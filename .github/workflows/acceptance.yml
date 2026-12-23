@@ -174,13 +174,21 @@ jobs:
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
           script: |
-            set -e
             adb wait-for-device
             mkdir -p results
             adb logcat -G 16M
             adb logcat -c
-            python3 gate/drive.py
-            test -f results/summary.md
+            set +e
+            python3 gate/drive.py > results/driver.log 2>&1
+            rc=$?
+            set -e
+            cat results/driver.log
+            if [ ! -f results/summary.md ]; then
+              echo "the driver wrote no summary.md, see driver.log" > results/summary.md
+            fi
+            echo "" >> results/summary.md
+            echo "driver exit $rc" >> results/summary.md
+            exit $rc
 
       - name: Publish the summary
         if: always()
@@ -200,7 +208,7 @@ jobs:
           fi
           git config user.name "ci"
           git config user.email "ci@users.noreply.github.com"
-          git add -f results/summary.md
+          git add -f results/summary.md results/driver.log
           git commit -m "ci: gate summary $(date -u +%FT%TZ)" || echo "nothing to commit"
           git pull --rebase --autostash || echo "rebase skipped"
           git push || echo "push skipped"
