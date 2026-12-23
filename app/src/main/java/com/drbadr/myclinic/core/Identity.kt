@@ -46,10 +46,13 @@ object Identity {
         if (member == null) {
             return IdentityState.Failed("مفيش مستند عضوية للحساب ده في العيادة")
         }
-        if (!member.active) {
+        // صاحب العيادة بيتعرّف عليه من مستند العيادة، وده مرساة موجودة.
+        // عضوياته هو شخصياً لو فيها active=false مش بتقفله بره عيادته —
+        // والقرار ده بيتسجل في السجل، مش بيتنفذ بصمت.
+        val isOwner = !clinic?.ownerUid.isNullOrBlank() && clinic.ownerUid == member.uid
+        if (!member.active && !isOwner) {
             return IdentityState.Inactive(member.email)
         }
-        val isOwner = !clinic?.ownerUid.isNullOrBlank() && clinic?.ownerUid == member.uid
         val role = when {
             isOwner -> Role.ADMIN
             member.role == Role.ADMIN -> Role.ADMIN
