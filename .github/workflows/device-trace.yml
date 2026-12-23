@@ -31,9 +31,12 @@
 
 name: device-trace
 
+# مابيشتغلش لوحده على أي push: البوابة بتتفتح بعد بناء ناجح بس.
+# السبب: فشل متوقع على كل push بيدرّب صاحب التطبيق على تجاهل الفشل الحقيقي.
 on:
-  push:
-    branches: [main]
+  workflow_run:
+    workflows: ["build"]
+    types: [completed]
   workflow_dispatch:
 
 # Least privilege: this job only needs to read the code.
@@ -56,6 +59,8 @@ defaults:
 jobs:
   device-trace:
     name: Build + drive on API 34 emulator
+    # بيشتغل بس لو البناء اللي شغّله نجح — أو لو اتشغّل بالإيد.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     # Pinned runner image — do not switch to ubuntu-latest; bump this line deliberately.
     runs-on: ubuntu-24.04
     # Hard ceiling so a stuck emulator cannot burn an hour of minutes.
