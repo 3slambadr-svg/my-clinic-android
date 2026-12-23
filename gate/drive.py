@@ -673,29 +673,118 @@ def lock_app(cfg):
     return False, "tapping «%s» did not show «%s»" % (cfg["lockButton"], cfg["lockedText"])
 
 
+def is_locked(cfg):
+    return any(cfg["lockedText"] in x for x in texts(ui()))
+
+
+def tap_first(labels, wait=2.0, swipes=3):
+    """Tap the first control whose label is one of these. Settings' own wording drifts, so
+    the caller supplies the variants instead of the driver guessing one."""
+    for lab in labels:
+        hits, _ = find_scroll(lab, max_swipes=swipes)
+        if hits:
+            tap(*hits[0]["tap"])
+            time.sleep(wait)
+            return lab
+    return None
+
+
+def enroll_fingerprint(d):
+    """Enrol a print on the emulator so the biometric prompt can actually be driven.
+
+    Settings is scripted with the same dump-and-tap method as the app, and every step is
+    screenshotted, so a failure says which screen it stopped on instead of "unreliable".
+    """
+    ev = os.path.join(d, "enroll")
+    os.makedirs(ev, exist_ok=True)
+    log = []
+    sh("svc", "power", "stayon", "true")
+    sh("locksettings", "set-pin", "1234")
+    time.sleep(1)
+    sh("am", "start", "-a", "android.settings.SECURITY_SETTINGS")
+    time.sleep(3)
+    shot(os.path.join(ev, "1_security.png"))
+    got = tap_first(["Fingerprint", "Pixel Imprint", "Fingerprint & Face Unlock", "Fingerprint unlock"])
+    log.append("security entry: %s" % (got or "not found"))
+    if not got:
+        return False, log
+    shot(os.path.join(ev, "2_fingerprint.png"))
+    got = tap_first(["Add fingerprint", "Set up fingerprint", "Add a fingerprint", "Add fingerprint "])
+    log.append("add entry: %s" % (got or "not found"))
+    # a PIN confirmation may sit in front of the sensor screen
+    edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
+    if edits:
+        tap(*center(edits[0]["bounds"]))
+        time.sleep(0.5)
+        sh("input", "text", "1234")
+        time.sleep(0.5)
+        tap_first(["Continue", "Next", "Confirm", "OK"], wait=2.5)
+        log.append("pin confirmed")
+    shot(os.path.join(ev, "3_sensor.png"))
+    for _ in range(16):
+        adb("emu", "finger", "touch", "1")
+        time.sleep(0.9)
+        if any(("Done" in x) or ("تم") in x for x in texts(ui())):
+            break
+    tap_first(["Done", "Finish", "تم"], wait=1.5)
+    shot(os.path.join(ev, "4_after.png"))
+    sh("input", "keyevent", "KEYCODE_HOME")
+    time.sleep(1.5)
+    log.append("touches sent")
+    return True, log
+
+
+def password_route(cfg, password, d, tag):
+    """Open the password route, type, submit. Returns (still_locked, new_texts, note)."""
+    before = set(texts(ui()))
+    hits, _ = find_scroll(cfg["passwordRoute"])
+    if not hits:
+        return None, [], "no «%s» control on the lock screen" % cfg["passwordRoute"]
+    tap(*hits[0]["tap"])
+    time.sleep(1.5)
+    edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
+    if not edits:
+        return None, [], "the password route opened with no field to type in"
+    tap(*center(edits[0]["bounds"]))
+    time.sleep(0.5)
+    sh("input", "text", password)
+    time.sleep(0.5)
+    shot(os.path.join(d, "shot_%s_filled.png" % tag))
+    if not tap_first(cfg["submitLabels"], wait=2.5, swipes=1):
+        sh("input", "keyevent", "KEYCODE_ENTER")
+        time.sleep(2.5)
+    after = texts(ui())
+    new = [x for x in after if x not in before]
+    shot(os.path.join(d, "shot_%s_after.png" % tag))
+    return any(cfg["lockedText"] in x for x in after), new, "typed and submitted"
+
+
 def run_lock():
-    global STEP
     cfg = CFG["lock"]
     d = os.path.join(OUT, cfg["id"])
-    ensure_home()
     os.makedirs(d, exist_ok=True)
     rec = {}
 
+    enrolled, elog = enroll_fingerprint(d)
+    rec["enrolment"] = elog
+    ensure_home()
+
     ok, why = lock_app(cfg)
     if ok is None:
-        check(cfg["id"], "lock_not_a_refusal", "NOT-TESTED",
-              "the lock control is not in this build yet: %s" % why, d)
-        check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED",
-              "the lock control is not in this build yet: %s" % why, d)
+        for cid, nm in ((cfg["id"], "lock_holds_without_password"),
+                        (cfg["id"] + "b", "biometric_prompt"),
+                        (cfg["id"] + "c", "wrong_password_stays_locked"),
+                        (cfg["id"] + "d", "right_password_opens_tapped_screen")):
+            check(cid, nm, "NOT-TESTED", "the lock control is not in this build yet: %s" % why, d)
         return
     if not ok:
-        check(cfg["id"], "lock_not_a_refusal", "FAIL", why, d)
-        check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED", "blocked: %s" % why, d)
+        check(cfg["id"], "lock_holds_without_password", "FAIL", why, d)
         return
     rec["lock"] = why
     shot(os.path.join(d, "shot_locked.png"))
+    shot(os.path.join(d, "shot_before.png"))
 
-    # a real tap on a tab while the lock is up
+    # 1. the lock holds: a tab tap under it must not open anything and must not refuse
     xml = ui()
     with open(os.path.join(d, "ui_locked.xml"), "w", encoding="utf-8") as f:
         f.write(xml)
@@ -703,92 +792,105 @@ def run_lock():
     if hits:
         tap(*hits[0]["tap"])
         time.sleep(1.5)
-    xml_after_tab = ui()
-    rec["after_tab_texts"] = texts(xml_after_tab)[:30]
-    refusal = [f for f in cfg["forbid"] if any(f in x for x in texts(xml_after_tab))]
-    still_locked = any(cfg["lockedText"] in x for x in texts(xml_after_tab))
-    rec["still_locked_after_tab"] = still_locked
-    rec["refusal_after_tab"] = refusal
+    shot(os.path.join(d, "shot_450ms.png"))
+    t = texts(ui())
+    refusal = [f for f in cfg["forbid"] if any(f in x for x in t)]
+    still = any(cfg["lockedText"] in x for x in t)
+    rec["after_tab_texts"] = t[:30]
+    if refusal:
+        check(cfg["id"], "lock_holds_without_password", "FAIL",
+              "a permission refusal appeared while the app was locked: %s" % ", ".join(refusal), d)
+    elif not still:
+        check(cfg["id"], "lock_holds_without_password", "FAIL",
+              "tapping a tab under the lock dismissed the lock instead of asking for it", d)
+    else:
+        check(cfg["id"], "lock_holds_without_password", "PASS",
+              "a tab tap under the lock opened nothing and refused nothing", d)
 
-    # request the unlock
-    xml = ui()
-    hits = find(xml, cfg["openWithBiometric"])
-    prompt_up, no_bio = False, False
+    # 2. the real biometric prompt, if the emulator has a print
+    unlocked_by = None
+    hits, _ = find_scroll(cfg["openWithBiometric"])
     if hits:
         tap(*hits[0]["tap"])
-        prompt_up, ms, xmlp = wait_text_any(cfg["promptTexts"], 5.0)
+        prompt_up, _, _ = wait_text_any(cfg["promptTexts"], 5.0)
         shot(os.path.join(d, "shot_prompt.png"))
-        if not prompt_up:
-            no_bio, _, xmlp = wait_text_any([cfg["noBiometricText"]], 2.0)
-    rec["prompt_up"] = prompt_up
-    rec["no_biometric_message"] = no_bio
-
-    if prompt_up:
-        sh("emu", "finger", "touch", "1")
-        t0 = time.time()
-        unlocked = False
-        while time.time() - t0 < 10.0:
-            if not any(cfg["lockedText"] in x for x in texts(ui())):
-                unlocked = True
-                break
-            time.sleep(0.5)
-        rec["unlocked_by_finger"] = unlocked
-        shot(os.path.join(d, "shot_unlocked.png"))
-        check(cfg["id"] + "b", "biometric_prompt_and_fingerprint",
-              "PASS" if unlocked else "FAIL",
-              ("system prompt up, one simulated fingerprint unlocked it in %d ms" % int((time.time() - t0) * 1000))
-              if unlocked else "prompt was up but the fingerprint did not unlock the app in 10 s", d)
+        rec["prompt_up"] = prompt_up
+        if prompt_up:
+            adb("emu", "finger", "touch", "1")
+            t0 = time.time()
+            while time.time() - t0 < 10.0:
+                if not is_locked(cfg):
+                    unlocked_by = "fingerprint"
+                    break
+                time.sleep(0.5)
+            check(cfg["id"] + "b", "biometric_prompt", "PASS" if unlocked_by else "FAIL",
+                  ("the system prompt was up and one simulated fingerprint unlocked it in %d ms"
+                   % int((time.time() - t0) * 1000)) if unlocked_by
+                  else "the prompt was up but the simulated fingerprint did not unlock the app in 10 s", d)
+        else:
+            no_bio, _, _ = wait_text_any([cfg["noBiometricText"]], 2.0)
+            check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED",
+                  ("ENV_FAIL: enrolment did not complete on this runner (%s), so the system prompt never "
+                   "appeared and the app showed its documented no-fingerprint message" % "; ".join(elog))
+                  if no_bio else
+                  "ENV_FAIL: tapping the biometric control produced neither a prompt nor the "
+                  "no-fingerprint message. enrolment log: %s" % "; ".join(elog), d)
     else:
-        # the documented fallback: no fingerprint enrolled on the device
-        if no_bio:
-            hits = find(ui(), cfg["passwordFallback"])
-            if hits:
-                tap(*hits[0]["tap"])
-                time.sleep(1.5)
-        check(cfg["id"] + "b", "biometric_prompt_and_fingerprint", "NOT-TESTED",
-              "ENV_FAIL: no fingerprint enrolled on the emulator, so the system prompt never appeared. "
-              "The app showed its documented «%s» message instead." % cfg["noBiometricText"], d)
+        check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED",
+              "no «%s» control on the lock screen" % cfg["openWithBiometric"], d)
 
-    # did the unlock open the screen that was tapped while locked, with no second tap?
-    xml = ui()
-    with open(os.path.join(d, "ui_after_unlock.xml"), "w", encoding="utf-8") as f:
-        f.write(xml)
-    t = texts(xml)
-    on_target = any(cfg["expectedScreenText"] in x for x in t)
-    still_on_lock_screen = any(cfg["lockButton"] in x for x in t) and not on_target
-    drawer_left_open = (not on_target and not still_on_lock_screen
-                        and any(cfg.get("drawerMarker", "") and cfg["drawerMarker"] in x for x in t))
-    rec["on_target_after_unlock"] = on_target
-    shot(os.path.join(d, "shot_after_unlock.png"))
+    # 3. a wrong password must keep the lock and say so
+    if unlocked_by is None:
+        still, new, note = password_route(cfg, cfg["wrongPassword"], d, "wrong")
+        if still is None:
+            check(cfg["id"] + "c", "wrong_password_stays_locked", "NOT-TESTED",
+                  "the password route is not in this build yet: %s" % note, d)
+            check(cfg["id"] + "d", "right_password_opens_tapped_screen", "NOT-TESTED",
+                  "the password route is not in this build yet: %s" % note, d)
+        else:
+            rec["wrong_password"] = {"still_locked": still, "new_texts": new[:10]}
+            if still and new:
+                check(cfg["id"] + "c", "wrong_password_stays_locked", "PASS",
+                      "a wrong password kept the lock and said: %s" % " | ".join(new[:4]), d)
+            elif still:
+                check(cfg["id"] + "c", "wrong_password_stays_locked", "FAIL",
+                      "a wrong password kept the lock but said nothing: no reason on screen", d)
+            else:
+                check(cfg["id"] + "c", "wrong_password_stays_locked", "FAIL",
+                      "a wrong password unlocked the app: anyone holding the phone is inside", d)
+
+            # 4. the right password opens the screen that was tapped under the lock
+            still, new, note = password_route(cfg, cfg["testPassword"], d, "right")
+            t = texts(ui())
+            on_target = any(cfg["expectedScreenText"] in x for x in t)
+            rec["right_password"] = {"still_locked": still, "on_target": on_target, "texts": t[:12]}
+            shot(os.path.join(d, "shot_after_unlock.png"))
+            if still is None:
+                check(cfg["id"] + "d", "right_password_opens_tapped_screen", "NOT-TESTED", note, d)
+            elif still:
+                check(cfg["id"] + "d", "right_password_opens_tapped_screen", "FAIL",
+                      "the right password did not unlock the app. texts: %s" % " | ".join(t[:6]), d)
+            elif on_target:
+                check(cfg["id"] + "d", "right_password_opens_tapped_screen", "PASS",
+                      "the right password opened «%s», the screen tapped under the lock"
+                      % cfg["tabToTapUnderLock"], d)
+            else:
+                check(cfg["id"] + "d", "right_password_opens_tapped_screen", "FAIL",
+                      "the right password unlocked the app but not onto «%s». texts: %s"
+                      % (cfg["tabToTapUnderLock"], " | ".join(t[:6])), d)
+    else:
+        t = texts(ui())
+        on_target = any(cfg["expectedScreenText"] in x for x in t)
+        rec["after_biometric"] = t[:12]
+        shot(os.path.join(d, "shot_after_unlock.png"))
+        check(cfg["id"] + "c", "wrong_password_stays_locked", "NOT-TESTED",
+              "the app was already unlocked by the fingerprint, so the password stage did not run", d)
+        check(cfg["id"] + "d", "right_password_opens_tapped_screen", "NOT-TESTED",
+              "the app was already unlocked by the fingerprint, so the password stage did not run", d)
+
+    shot(os.path.join(d, "shot_after.png"))
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump(rec, f, ensure_ascii=False, indent=1)
-
-    if refusal:
-        check(cfg["id"], "lock_not_a_refusal", "FAIL",
-              "step 2 broke: a permission refusal appeared while the app was locked: %s"
-              % ", ".join(refusal), d)
-    elif not still_locked:
-        check(cfg["id"], "lock_not_a_refusal", "FAIL",
-              "step 2 broke: tapping a tab under the lock dismissed the lock instead of asking for it", d)
-    elif on_target:
-        check(cfg["id"], "lock_not_a_refusal", "PASS",
-              "tap under the lock did not refuse, and unlocking opened «%s» with no second tap"
-              % cfg["tabToTapUnderLock"], d)
-    elif still_on_lock_screen:
-        check(cfg["id"], "lock_not_a_refusal", "FAIL",
-              "step 3 broke: the lock engaged and did not refuse, but after unlocking the app is still "
-              "on the screen it was locked from (its own lock control is on screen, first texts: %s), "
-              "so the tab tapped under the lock never became the destination"
-              % " | ".join(t[:6]), d)
-    elif drawer_left_open:
-        check(cfg["id"], "lock_not_a_refusal", "NOT-TESTED",
-              "after unlocking the drawer was still open, so whether the tapped screen opened "
-              "could not be read. The tap under the lock did not refuse.", d)
-    else:
-        check(cfg["id"], "lock_not_a_refusal", "FAIL",
-              "step 3 broke: the lock engaged and did not refuse, but after unlocking the app is not on "
-              "«%s» (first texts: %s)"
-              % (cfg["tabToTapUnderLock"], " | ".join(t[:6])), d)
 
 
 # ---------------------------------------------------------------- whole-run checks
@@ -959,7 +1061,7 @@ def main():
         guarded(lambda c=cfg: run_path(c, "round1", 1), cfg["id"], cfg["name"])
 
     guarded(check_nav, "C17", "bottom_nav_matches_spec")
-    guarded(run_lock, CFG["lock"]["id"], "lock_not_a_refusal")
+    guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
 
     # round 2: the same taps after force-stop and reopen, his own sequence
     sh("am", "force-stop", PKG)
