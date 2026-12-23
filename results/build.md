@@ -1,8 +1,8 @@
 # Build
 
-- commit: 1d928fbd9a50b486de11e8edbf9b4a09d2ab85bc
-- run: 51451165291
-- at: 2026-12-23T22:17:37Z
+- commit: efbb8de9a6033a782975c23ff28e9198bea9af6e
+- run: 51455951105
+- at: 2026-12-23T22:44:00Z
 - result: success
 
 ```
@@ -25,32 +25,28 @@ Daemon will be stopped at the end of the build
 > Task :app:processDemoManifest FROM-CACHE
 > Task :app:processDemoManifestForPackage FROM-CACHE
 > Task :app:processDemoResources FROM-CACHE
+> Task :app:compileDemoKotlin FROM-CACHE
 > Task :app:javaPreCompileDemo FROM-CACHE
+> Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
+> Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:bundleDemoClassesToCompileJar
 > Task :app:mergeDemoShaders
+> Task :app:compileDemoUnitTestKotlin FROM-CACHE
+> Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:compileDemoShaders NO-SOURCE
 > Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:mergeDemoAssets
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
-
-> Task :app:compileDemoKotlin
-w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:243:47 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
-w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:260:72 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
-
-> Task :app:compileDemoJavaWithJavac
-> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:processDemoJavaRes
-> Task :app:bundleDemoClassesToCompileJar
-> Task :app:compileDemoUnitTestKotlin
-> Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
-> Task :app:testDemoUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798064207192.json
+> Task :app:testDemoUnitTest FROM-CACHE
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798065813473.json
 
-BUILD SUCCESSFUL in 28s
-28 actionable tasks: 15 executed, 13 from cache
+BUILD SUCCESSFUL in 14s
+28 actionable tasks: 11 executed, 17 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -80,28 +76,28 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDemoAssets UP-TO-DATE
 > Task :app:compressDemoAssets FROM-CACHE
 > Task :app:desugarDemoFileDependencies FROM-CACHE
-> Task :app:dexBuilderDemo
+> Task :app:dexBuilderDemo FROM-CACHE
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
-> Task :app:mergeDemoJniLibFolders
 > Task :app:checkDemoDuplicateClasses
-> Task :app:mergeDemoNativeLibs
+> Task :app:mergeDemoJniLibFolders
 > Task :app:mergeExtDexDemo FROM-CACHE
 > Task :app:mergeLibDexDemo FROM-CACHE
+> Task :app:mergeProjectDexDemo FROM-CACHE
+> Task :app:mergeDemoNativeLibs
+> Task :app:mergeDemoJavaResource
+> Task :app:validateSigningDemo
+> Task :app:writeDemoAppMetadata
+> Task :app:writeDemoSigningConfigVersions
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:mergeDemoJavaResource
-> Task :app:mergeProjectDexDemo
-> Task :app:validateSigningDemo
-> Task :app:writeDemoAppMetadata
-> Task :app:writeDemoSigningConfigVersions
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798064239274.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798065827803.json
 
-BUILD SUCCESSFUL in 19s
-37 actionable tasks: 12 executed, 5 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 13s
+37 actionable tasks: 10 executed, 7 from cache, 20 up-to-date
 ```
