@@ -50,7 +50,7 @@ concurrency:
 
 env:
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false -Dorg.gradle.parallel=false"
-  APK_PATH: app/build/outputs/apk/debug/app-debug.apk
+  APK_PATH: app/build/outputs/apk/demo/app-demo.apk
 
 defaults:
   run:
@@ -137,21 +137,18 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
 
-      - name: Check the Gradle wrapper exists
-        run: |
-          set -euo pipefail
-          if [ ! -f gradlew ]; then
-            echo "::error file=gradlew::gradlew is missing — the Gradle project/wrapper is not in this repo yet, so there is nothing to build or test."
-            exit 1
-          fi
-          chmod +x gradlew
-          ./gradlew --version
+      # مفيش gradle wrapper في الريبو (الملف الـ jar ثنائي)، فبنستخدم Gradle من الـ action.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
 
       - name: Unit tests
-        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+        run: gradle :app:testDemoUnitTest --no-daemon --stacktrace
 
-      - name: Build debug APK
-        run: ./gradlew --no-daemon --stacktrace assembleDebug
+      # نكهة demo: بيانات مخترعة على الجهاز، من غير قفل، عشان المسارات تتشغّل من غير أي كتابة على السحابة.
+      - name: Build demo APK
+        run: gradle :app:assembleDemo --no-daemon --stacktrace
 
       # Module path assumption: the app module is `app` (standard single-module Compose project).
       # If the module is ever renamed, this path and APK_PATH at the top of the file move with it.
@@ -161,9 +158,9 @@ jobs:
           set -euo pipefail
           # `|| true` here only keeps the locator from aborting before the explicit empty check
           # below can print a useful message. It is not applied to anything under test.
-          APK=$(find app/build/outputs/apk -type f -name '*debug*.apk' 2>/dev/null | head -n 1 || true)
+          APK=$(find app/build/outputs/apk -type f -name '*demo*.apk' 2>/dev/null | head -n 1 || true)
           if [ -z "$APK" ]; then
-            echo "::error::assembleDebug produced no debug APK under app/build/outputs/apk"
+            echo "::error::assembleDemo produced no demo APK under app/build/outputs/apk"
             exit 1
           fi
           echo "apk=$APK" >> "$GITHUB_OUTPUT"
@@ -255,6 +252,6 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: app-debug-apk-${{ github.sha }}
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/demo/*.apk
           if-no-files-found: warn
           retention-days: 14
