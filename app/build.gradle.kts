@@ -8,6 +8,16 @@ android {
     namespace = "com.drbadr.myclinic"
     compileSdk = 35
 
+    // إعدادات Firebase بتيجي من local.properties أو متغيرات البيئة — **مش** من الريبو.
+    // الريبو عام، فمفيش مفتاح ولا project id مكتوب فيه. لو مفيش إعدادات، التطبيق بيشتغل
+    // على البيانات التجريبية (demo) وكل حاجة تفضل شغالة.
+    val fbApiKey = (project.findProperty("MYCLINIC_FB_API_KEY") as String?)
+        ?: System.getenv("MYCLINIC_FB_API_KEY") ?: ""
+    val fbProjectId = (project.findProperty("MYCLINIC_FB_PROJECT_ID") as String?)
+        ?: System.getenv("MYCLINIC_FB_PROJECT_ID") ?: ""
+    val fbAppId = (project.findProperty("MYCLINIC_FB_APP_ID") as String?)
+        ?: System.getenv("MYCLINIC_FB_APP_ID") ?: ""
+
     defaultConfig {
         applicationId = "com.drbadr.myclinic"
         minSdk = 26
@@ -20,6 +30,9 @@ android {
     buildTypes {
         debug {
             buildConfigField("boolean", "DEMO_MODE", "false")
+            buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
+            buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
+            buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
         }
         // نسخة التشغيل الآلي: بيانات مخترعة على الجهاز، عشان البوابة تقدر تمشي المسارات
         // من غير أي كتابة على السحابة الحقيقية.
@@ -28,11 +41,19 @@ android {
             applicationIdSuffix = ".demo"
             versionNameSuffix = "-demo"
             buildConfigField("boolean", "DEMO_MODE", "true")
+            // نكهة الاختبار ممنوع فيها أي إعداد سحابة حقيقي — ده اللي بيضمن إن
+            // تشغيل البوابة مايلمسش بيانات العيادة الحقيقية.
+            buildConfigField("String", "FB_API_KEY", "\"\"")
+            buildConfigField("String", "FB_PROJECT_ID", "\"\"")
+            buildConfigField("String", "FB_APP_ID", "\"\"")
             matchingFallbacks += listOf("debug")
         }
         release {
             isMinifyEnabled = false
             buildConfigField("boolean", "DEMO_MODE", "false")
+            buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
+            buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
+            buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
         }
     }
 
@@ -69,6 +90,12 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.security.crypto)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.messaging)
+    implementation(libs.coroutines.android)
+    implementation(libs.coroutines.play.services)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
