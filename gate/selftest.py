@@ -15,10 +15,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import drive  # noqa: E402
 
 FAILED = []
+_LINES = []
 
 
 def ok(name, cond, detail=""):
-    print("SELFTEST %s %s %s" % (name, "PASS" if cond else "FAIL", detail))
+    line = "SELFTEST %s %s %s" % (name, "PASS" if cond else "FAIL", detail)
+    _LINES.append(line)
+    print(line)
     if not cond:
         FAILED.append(name)
 
@@ -69,9 +72,9 @@ def main():
     # 5. verdicts
     WANT = "المتابعات القادمة"   # a Home-only label; absent from every other screen
 
-    def verdict(start, expect_ok, before, after, x450=None, separate=False):
+    def verdict(start, expect_ok, before, after, x450=None, separate=False, events=""):
         rec = {"_expect": {"all": [WANT]}, "pid": "", "separateActivity": separate}
-        sl = {"main": start, "events": ""}
+        sl = {"main": start, "events": events}
         return drive.classify(rec, sl, expect_ok, [] if expect_ok else [WANT], {}, [],
                               before, x450 if x450 is not None else after, after)
 
@@ -85,10 +88,29 @@ def main():
     ok("verdict_self_closing", verdict(START, False, PATIENTS, PATIENTS, x450=FLASH) == "SELF_CLOSING")
     crash = "12-23 22:00:00.100  1234  1300 E AndroidRuntime: FATAL EXCEPTION: main"
     ok("verdict_crash", verdict(crash, True, PATIENTS, PATIENTS) == "CRASH")
+
+    # the regression that shipped a false CRASH on a rendered screen: uiautomator's own
+    # AndroidRuntime chatter is not a crash, and this app has one START per launch
+    chatter = ("12-23 22:46:17.737  4026  4026 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<\n"
+               "12-23 22:46:17.747  4026  4026 I AndroidRuntime: Using default boot image\n"
+               "12-23 22:46:18.093  4026  4026 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher")
+    ok("verdict_androidruntime_chatter_is_not_a_crash",
+       verdict(chatter, True, PATIENTS, PATIENTS) == "IN_PROCESS_ROUTE")
+    ok("verdict_am_crash_is_a_crash",
+       verdict("", True, PATIENTS, PATIENTS, events="12-23 22:00:00.100  545  571 I am_crash: [1234,0,com.drbadr.myclinic.demo,1]") == "CRASH")
+
+    # a verdict that disagrees with its own evidence is its own failure
+    drive.CONTRADICTIONS.clear()
+    bad = drive.contradiction("C08", "CRASH", PATIENTS, [], {}, [])
+    ok("contradiction_caught", bad is not None and "C08" in bad)
+    drive.CONTRADICTIONS.clear()
+    ok("contradiction_silent_when_markers_missing",
+       drive.contradiction("C08", "CRASH", PATIENTS, [WANT], {}, []) is None)
     other = "12-23 22:00:00.100  1234  1300 I ActivityTaskManager: START u0 {cmp=com.other.app/.Thing}"
     ok("verdict_wrong_target", verdict(other, False, PATIENTS, PATIENTS) == "WRONG_TARGET")
 
-    print("::notice::selftest: %d checks, %d failed" % (8 + 8, len(FAILED)))
+    total = sum(1 for l in _LINES if l.startswith("SELFTEST"))
+    print("::notice::selftest: %d checks, %d failed" % (total, len(FAILED)))
     return 0 if not FAILED else 1
 
 
