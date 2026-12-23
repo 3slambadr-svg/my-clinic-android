@@ -32,6 +32,58 @@ def walk(root, exts=(".kt", ".kts", ".xml", ".toml", ".yml", ".yaml")):
                 yield os.path.join(base, f)
 
 
+def strip_comments(text):
+    """Drop Kotlin line and block comments, keeping string literals.
+
+    A check that a value is set must not be satisfiable by prose. Tonight produced three
+    instruments that reported on the whole from looking in one place; a comment mentioning
+    RTL is the fourth waiting to happen.
+    """
+    out, i, n = [], 0, len(text)
+    in_str = in_line = in_block = False
+    while i < n:
+        c = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        if in_line:
+            if c == "\n":
+                in_line = False
+                out.append(c)
+            i += 1
+            continue
+        if in_block:
+            if c == "*" and nxt == "/":
+                in_block = False
+                i += 2
+                continue
+            if c == "\n":
+                out.append(c)
+            i += 1
+            continue
+        if in_str:
+            out.append(c)
+            if c == "\\":
+                out.append(nxt)
+                i += 2
+                continue
+            if c == '"':
+                in_str = False
+            i += 1
+            continue
+        if c == "/" and nxt == "/":
+            in_line = True
+            i += 2
+            continue
+        if c == "/" and nxt == "*":
+            in_block = True
+            i += 2
+            continue
+        if c == '"':
+            in_str = True
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
 def read(p):
     try:
         return open(p, encoding="utf-8", errors="replace").read()
@@ -176,16 +228,23 @@ def main():
             check("S11", "test_apk_isolated", "NOT-APPLICABLE", "no --apk given, so the APK bytes were not scanned")
 
     # S13 the app is RTL because it is Arabic, not because the phone is
-    allsrc = "\n".join(read(p) for p in src)
-    forced = ("LocalLayoutDirection" in allsrc and "LayoutDirection.Rtl" in allsrc) or \
-             ("forceRtl" in allsrc) or ("layoutDirection = LayoutDirection.Rtl" in allsrc)
-    check("S13", "rtl_not_from_device_locale",
-          "PASS" if forced else "FAIL",
-          "the app forces RTL layout direction, so an English device still shows Arabic right to left"
-          if forced else
-          "nothing forces RTL: Compose takes the layout direction from the device locale, so on an "
-          "English device every row, the bottom bar and the drawer mirror. SPEC 1 says Arabic and RTL "
-          "from the first screen to the last")
+    code = "\n".join(strip_comments(read(p)) for p in src)
+    provided = re.search(r"LocalLayoutDirection\s+provides\s+LayoutDirection\.Rtl", code) or \
+        re.search(r"layoutDirection\s*=\s*LayoutDirection\.Rtl", code)
+    mentions = ("LocalLayoutDirection" in code) or ("layoutDirection" in code)
+    if provided:
+        check("S13", "rtl_not_from_device_locale", "PASS",
+              "LocalLayoutDirection is provided with LayoutDirection.Rtl, so an English device still "
+              "lays out Arabic right to left")
+    elif mentions:
+        check("S13", "rtl_not_from_device_locale", "FAIL",
+              "the provider is there but the value is not LayoutDirection.Rtl, so the app still follows "
+              "the device locale. Comments are stripped before this check, so a comment cannot pass it")
+    else:
+        check("S13", "rtl_not_from_device_locale", "FAIL",
+              "no LocalLayoutDirection provider at all: Compose takes the layout direction from the "
+              "device locale, so on an English device every row, the bottom bar and the drawer mirror. "
+              "SPEC 1 says Arabic and RTL from the first screen to the last")
 
     # S12 the notification path (SPEC 12) cannot be checked until it exists
     has_fcm = any("FirebaseMessagingService" in read(p) for p in src)
