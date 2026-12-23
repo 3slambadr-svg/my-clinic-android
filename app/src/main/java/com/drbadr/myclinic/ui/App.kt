@@ -107,9 +107,7 @@ sealed interface Route {
 }
 
 /** حالة التطبيق. كل حاجة بتتقرأ من هنا، ومفيش حالة مخبّية في شاشة. */
-class AppState(val demo: Boolean) {
-
-    val repo: ClinicRepo = DemoRepo()
+class AppState(val demo: Boolean, val repo: ClinicRepo = DemoRepo()) {
     val diag = Diagnostics()
     val session = Session()
 
