@@ -620,7 +620,9 @@ def run_lock():
         f.write(xml)
     t = texts(xml)
     on_target = any(cfg["expectedScreenText"] in x for x in t)
-    drawer_left_open = any(cfg.get("drawerMarker", "") and cfg["drawerMarker"] in x for x in t) and not on_target
+    still_on_lock_screen = any(cfg["lockButton"] in x for x in t) and not on_target
+    drawer_left_open = (not on_target and not still_on_lock_screen
+                        and any(cfg.get("drawerMarker", "") and cfg["drawerMarker"] in x for x in t))
     rec["on_target_after_unlock"] = on_target
     shot(os.path.join(d, "shot_after_unlock.png"))
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
@@ -628,23 +630,30 @@ def run_lock():
 
     if refusal:
         check(cfg["id"], "lock_not_a_refusal", "FAIL",
-              "a permission refusal appeared while the app was locked: %s" % ", ".join(refusal), d)
+              "step 2 broke: a permission refusal appeared while the app was locked: %s"
+              % ", ".join(refusal), d)
     elif not still_locked:
         check(cfg["id"], "lock_not_a_refusal", "FAIL",
-              "tapping a tab under the lock dismissed the lock instead of asking for it", d)
+              "step 2 broke: tapping a tab under the lock dismissed the lock instead of asking for it", d)
     elif on_target:
         check(cfg["id"], "lock_not_a_refusal", "PASS",
               "tap under the lock did not refuse, and unlocking opened «%s» with no second tap"
               % cfg["tabToTapUnderLock"], d)
+    elif still_on_lock_screen:
+        check(cfg["id"], "lock_not_a_refusal", "FAIL",
+              "step 3 broke: the lock engaged and did not refuse, but after unlocking the app is still "
+              "on the screen it was locked from (its own lock control is on screen, first texts: %s), "
+              "so the tab tapped under the lock never became the destination"
+              % " | ".join(t[:6]), d)
     elif drawer_left_open:
         check(cfg["id"], "lock_not_a_refusal", "NOT-TESTED",
               "after unlocking the drawer was still open, so whether the tapped screen opened "
               "could not be read. The tap under the lock did not refuse.", d)
     else:
         check(cfg["id"], "lock_not_a_refusal", "FAIL",
-              "tap under the lock did not refuse, but after unlocking the app was not on «%s»: "
-              "the tap was swallowed, so SPEC 3.3 «يفتح على اللي هو عايزه» is not met"
-              % cfg["tabToTapUnderLock"], d)
+              "step 3 broke: the lock engaged and did not refuse, but after unlocking the app is not on "
+              "«%s» (first texts: %s)"
+              % (cfg["tabToTapUnderLock"], " | ".join(t[:6])), d)
 
 
 # ---------------------------------------------------------------- whole-run checks
