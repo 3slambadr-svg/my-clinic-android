@@ -438,7 +438,7 @@ fun SettingsScreen(state: AppState) {
         CardBox {
             Text("الأمان", style = MaterialTheme.typography.titleMedium)
             Text("القفل بالبصمة أو الوش", style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = { state.lockNow() }) { Text("اقفل دلوقتي") }
+            Button(onClick = { state.lockNow() }) { Text("اقفل الآن") }
         }
         CardBox {
             Text("المستخدمين والصلاحيات", style = MaterialTheme.typography.titleMedium)
