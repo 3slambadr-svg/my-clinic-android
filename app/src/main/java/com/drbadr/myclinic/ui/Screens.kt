@@ -150,6 +150,18 @@ fun BookingsScreen(state: AppState) {
                 Column {
                     Text("الحجز = كشف. الخدمات بتتضاف وقت الدفع بعد العلاج.", style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(8.dp))
+                    // القاعدة: الحجز بيبدأ من مريض موجود، و«مريض جديد» هو البديل —
+                    // عشان الحجز مايقعش على مريض غلط بسبب اسم متشابه.
+                    Text("اختار مريض موجود", style = MaterialTheme.typography.titleMedium)
+                    val matches = state.repo.patients().filter { name.isBlank() || it.name.contains(name) }
+                    matches.take(4).forEach { p ->
+                        OutlinedButton(
+                            onClick = { name = p.name; phone = p.phone },
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                        ) { Text(p.name + " · " + p.phone, style = MaterialTheme.typography.bodyMedium) }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text("أو مريض جديد", style = MaterialTheme.typography.bodyMedium)
                     OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("اسم المريض") })
                     OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("التليفون") })
                 }
