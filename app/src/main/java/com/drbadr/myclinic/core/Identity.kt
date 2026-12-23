@@ -1,0 +1,181 @@
+package com.drbadr.myclinic.core
+
+/**
+ * الهوية والصلاحيات.
+ *
+ * القاعدة الحاكمة: السلطة مصدرها اتنين بس — مستند العيادة بيسمّي الحساب ownerUid،
+ * أو مستند العضوية بيقول admin و active. مفيش سلطة من غياب حاجة.
+ */
+enum class Role { ADMIN, ASSISTANT }
+
+/** مستند العيادة: clinics/main2 — الحقول اللي بنستخدمها. */
+data class ClinicDoc(val ownerUid: String?)
+
+/** مستند العضوية: clinics/main2/users/{uid} */
+data class Membership(
+    val uid: String,
+    val email: String,
+    val role: Role?,
+    val active: Boolean,
+    val perms: Map<String, Boolean>
+)
+
+sealed interface IdentityState {
+    /** لسه بتتحدد — الشاشة بتعرض هيكل تحميل، ممنوع أي بيانات مريض. */
+    data object Unknown : IdentityState
+    data object SignedOut : IdentityState
+    data class Ready(
+        val uid: String,
+        val email: String,
+        val role: Role,
+        val perms: Map<String, Boolean>
+    ) : IdentityState
+    /** الحساب موجود بس مش مفعّل من الدكتور. */
+    data class Inactive(val email: String) : IdentityState
+    /** مفيش عضوية، أو الدور مش معروف. */
+    data class Failed(val cause: String) : IdentityState
+}
+
+object Identity {
+
+    /**
+     * قراءة الهوية: مستندين بس. ممنوع تدخل هنا أي مجموعة مرضى، وممنوع أي بوابة
+     * (عدّاد قراءات، انتظار تحميل، مزامنة مقفولة) توقفها.
+     */
+    fun resolve(clinic: ClinicDoc?, member: Membership?): IdentityState {
+        if (member == null) {
+            return IdentityState.Failed("مفيش مستند عضوية للحساب ده في العيادة")
+        }
+        if (!member.active) {
+            return IdentityState.Inactive(member.email)
+        }
+        val isOwner = !clinic?.ownerUid.isNullOrBlank() && clinic?.ownerUid == member.uid
+        val role = when {
+            isOwner -> Role.ADMIN
+            member.role == Role.ADMIN -> Role.ADMIN
+            member.role == Role.ASSISTANT -> Role.ASSISTANT
+            else -> return IdentityState.Failed("دور الحساب مش معروف — لازم الدكتور يحدده")
+        }
+        return IdentityState.Ready(member.uid, member.email, role, member.perms)
+    }
+}
+
+/** الصلاحية: الدكتور دايماً كامل. المساعد باللي اتحدد له بس. */
+fun IdentityState.can(perm: String): Boolean = when (this) {
+    is IdentityState.Ready -> role == Role.ADMIN || perms[perm] == true
+    else -> false
+}
+
+/** رفض واحد، فيه السبب والفعل اللي يصلّحه. مفيش رفض من غير الاتنين. */
+data class Refusal(
+    val guard: String,
+    val cause: String,
+    val fixLabel: String
+)
+
+/**
+ * الطريق الوحيد للرفض. كل رفض بيسجل اسم البوابة، عشان الثغرة ماتختبيش ورا رسالة مبهمة.
+ */
+fun refuse(guard: String, cause: String, fixLabel: String, diag: Diagnostics? = null): Refusal {
+    diag?.record(guard = guard, cause = cause, action = "اتعرض للمستخدم مع فعل: $fixLabel")
+    return Refusal(guard, cause, fixLabel)
+}
+
+/** آخر حالة سليمة — عشان الـ crash يرجع لآخر شاشة مش لشِل فاضي. */
+data class LastGoodState(val uid: String?, val routeId: String)
+
+/**
+ * الجلسة: كل حاجة متخزنة مؤقتاً مختومة بـ uid. مفيش حاجة اتحسبت لحساب ترد على حساب تاني.
+ */
+class Session {
+    var uid: String? = null
+        private set
+    private val cache = mutableMapOf<String, Pair<String, Any>>()
+
+    fun signIn(uid: String) {
+        if (this.uid != uid) cache.clear()
+        this.uid = uid
+    }
+
+    fun <T : Any> put(key: String, value: T) {
+        val owner = uid ?: return
+        cache[key] = owner to value
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    fun <T : Any> get(key: String): T? {
+        val owner = uid ?: return null
+        val entry = cache[key] ?: return null
+        return if (entry.first == owner) entry.second as T else null
+    }
+
+    /** الخروج: كل حاجة تتمسح، مش بس الموديل. */
+    fun reset() {
+        cache.clear()
+        uid = null
+    }
+}
+
+/**
+ * سجل التشخيص: الوقت، المكان (اسم البوابة)، السبب، واللي التطبيق عمله.
+ * ممنوع أي بيانات مريض — أي اسم أو مبلغ بيتشال قبل التسجيل.
+ */
+class Diagnostics(private val max: Int = 200) {
+
+    data class Entry(
+        val at: Long,
+        val guard: String,
+        val cause: String,
+        val action: String,
+        val account: String
+    )
+
+    private val entries = ArrayDeque<Entry>()
+
+    fun record(guard: String, cause: String, action: String, account: String = "—") {
+        entries.addFirst(
+            Entry(
+                at = System.currentTimeMillis(),
+                guard = guard,
+                cause = sanitize(cause),
+                action = sanitize(action),
+                account = account
+            )
+        )
+        while (entries.size > max) entries.removeLast()
+    }
+
+    fun all(): List<Entry> = entries.toList()
+
+    fun clear() = entries.clear()
+
+    /** نص واحد جاهز يتبعت في رسالة واحدة. */
+    fun export(patientNames: List<String> = emptyList()): String {
+        if (entries.isEmpty()) return "مفيش أخطاء مسجلة"
+        return entries.joinToString("\n") { e ->
+            val when_ = Fmt.dateTime(java.time.Instant.ofEpochMilli(e.at))
+            "$when_ | ${e.guard} | ${sanitize(e.cause, patientNames)} | ${sanitize(e.action, patientNames)} | ${e.account}"
+        }
+    }
+
+    /** شيل أسماء المرضى وأي مبلغ قبل ما السطر يتكتب أو يتبعت. */
+    fun sanitize(text: String, patientNames: List<String> = emptyList()): String {
+        var out = text
+        for (name in patientNames) {
+            if (name.length >= 2) out = out.replace(name, "[اسم]")
+        }
+        out = Regex("\\d+(\\.\\d+)?").replace(out, "[رقم]")
+        return out
+    }
+}
+
+/** أسماء البوابات — كل رفض بيسجل واحدة منها، عشان مفيش رسالة مبهمة. */
+object Guards {
+    const val IDENTITY = "identity"
+    const val SYNC = "sync"
+    const val NETWORK = "network"
+    const val PERMISSION = "permission"
+    const val LOCK = "lock"
+    const val DATA = "data"
+    const val SCREEN = "screen"
+}
