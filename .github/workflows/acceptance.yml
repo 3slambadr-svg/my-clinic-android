@@ -1,0 +1,164 @@
+# Acceptance gate for my-clinic-android.
+#
+# Two jobs. `build` compiles the demo APK and runs the unit tests plus the static
+# checks. `device` boots an API 34 emulator, installs that exact APK, and drives
+# the five paths with real taps, judging every tap from outside the app.
+#
+# This repository is PUBLIC. No secret may ever be written here: no keystore, no
+# service account, no API key. Nothing in this workflow needs one.
+#
+# The gate is red unless every check passes. NOT-TESTED is not green.
+
+name: acceptance
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: acceptance-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APK_PATH: app/build/outputs/apk/demo/app-demo.apk
+  PKG: com.drbadr.myclinic.demo
+
+jobs:
+  build:
+    name: Compile, unit tests, static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Compile the demo APK
+        run: gradle :app:assembleDemo --no-daemon --stacktrace
+
+      - name: Unit tests
+        run: gradle :app:testDemoUnitTest --no-daemon --stacktrace
+
+      - name: Unit tests actually ran something
+        run: |
+          set -euo pipefail
+          N=$(find app/build/test-results -name '*.xml' 2>/dev/null | wc -l)
+          T=$(grep -ho 'tests="[0-9]*"' app/build/test-results/**/*.xml 2>/dev/null | grep -o '[0-9]*' | paste -sd+ - | bc 2>/dev/null || echo 0)
+          echo "GATE C02 unit_tests $([ "$N" -gt 0 ] && echo PASS || echo FAIL)  $N result files, $T tests"
+          test "$N" -gt 0
+
+      - name: Locate the APK
+        id: apk
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/demo -name '*.apk' | head -n 1)
+          test -n "$APK"
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "GATE C01 compile PASS  $APK $(md5sum "$APK" | cut -d' ' -f1)"
+
+      - name: Static acceptance checks
+        run: python3 gate/static_checks.py --root . --apk "${{ steps.apk.outputs.path }}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-apk
+          path: app/build/outputs/apk/demo/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  device:
+    name: Emulator, real taps, screenshots
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/share/boost /opt/ghc \
+            /usr/local/lib/android/sdk/ndk /usr/local/lib/android/sdk/ndk-bundle \
+            /usr/local/lib/android/sdk/sources /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo apt-get clean
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo-apk
+          path: apk
+
+      - name: Boot the emulator and drive the app
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          TRACE_APK: ${{ github.workspace }}/apk/app-demo.apk
+          TRACE_OUT: ${{ github.workspace }}/results
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          avd-name: clinic-gate-api34
+          force-avd-creation: true
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: |
+            set -e
+            adb wait-for-device
+            mkdir -p results
+            adb logcat -G 16M
+            adb logcat -c
+            python3 gate/drive.py
+            test -f results/summary.md
+
+      - name: Publish the summary
+        if: always()
+        run: |
+          if [ -f results/summary.md ]; then
+            cat results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "no summary.md was written: the driver never got to a verdict" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-evidence-${{ github.sha }}
+          path: results/
+          if-no-files-found: warn
+          retention-days: 14
