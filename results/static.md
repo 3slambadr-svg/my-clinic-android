@@ -1,4 +1,4 @@
-GATE S01 single_refusal_path PASS  0 direct Refusal( constructions outside Identity.kt, 17 files scanned
+GATE S01 single_refusal_path PASS  0 direct Refusal( constructions outside Identity.kt, 18 files scanned
 GATE S02 no_mutable_global_identity PASS  no mutable var on an object in identity files
 GATE S03 no_raw_threads_or_schedulers PASS  none found
 GATE S04 dependencies_from_catalog PASS  every dependency comes from gradle/libs.versions.toml
