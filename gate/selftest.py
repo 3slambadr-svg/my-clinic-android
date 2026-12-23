@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Offline self-test for the gate driver's judgement.
+
+No emulator, no device: feeds the driver synthetic accessibility trees and
+logcat slices and checks the verdict it returns. Run it in CI before the
+emulator so a broken driver fails in seconds instead of after a 6 minute boot.
+
+    python3 gate/selftest.py
+"""
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import drive  # noqa: E402
+
+FAILED = []
+
+
+def ok(name, cond, detail=""):
+    print("SELFTEST %s %s %s" % (name, "PASS" if cond else "FAIL", detail))
+    if not cond:
+        FAILED.append(name)
+
+
+PATIENTS = """<?xml version='1.0' encoding='UTF-8'?>
+<hierarchy rotation="0">
+ <node class="android.widget.FrameLayout" bounds="[0,0][1080,2340]" clickable="false">
+  <node class="android.view.View" bounds="[0,0][1080,200]" clickable="false">
+    <node class="android.widget.TextView" text="المرضى" bounds="[700,60][1000,140]" clickable="false"/>
+  </node>
+  <node class="android.view.View" bounds="[0,200][1080,600]" clickable="true">
+    <node class="android.widget.TextView" text="أحمد محمود" bounds="[700,240][1000,300]" clickable="false"/>
+    <node class="android.widget.TextView" text="01000000001" bounds="[700,310][1000,360]" clickable="false"/>
+  </node>
+  <node class="android.widget.TextView" text="ابحث عن مريض بالاسم" bounds="[100,700][900,780]" clickable="false"/>
+  <node class="android.view.View" bounds="[0,2100][1080,2340]" clickable="true">
+    <node class="android.widget.TextView" text="المرضى" bounds="[700,2200][1000,2280]" clickable="false"/>
+  </node>
+ </node>
+</hierarchy>"""
+
+
+def main():
+    # 1. a label inside a clickable card resolves to the card's centre
+    hits = drive.find(PATIENTS, "أحمد محمود")
+    ok("find_clickable_ancestor", len(hits) == 1 and hits[0]["clickable"] and hits[0]["tap"] == (540, 400),
+       str(hits[:1]))
+
+    # 2. a label with no clickable ancestor is reported as such, never tapped blindly
+    hits = drive.find(PATIENTS, "ابحث عن مريض بالاسم")
+    ok("find_no_clickable_ancestor", len(hits) == 1 and not hits[0]["clickable"], str(hits[:1]))
+
+    # 3. the same word twice: nav label vs page title, ordered by y
+    hits = drive.find(PATIENTS, "المرضى")
+    lowest = max(hits, key=lambda h: h["tap"][1])
+    ok("find_ambiguous_picks_by_y", len(hits) == 2 and lowest["tap"][1] > 2000, str([h["tap"] for h in hits]))
+
+    # 4. expectations: present, missing, alias, forbid
+    e = {"all": ["أحمد محمود", "01000000001"]}
+    ok("expect_all_present", drive.evaluate(PATIENTS, e)[0])
+    e = {"all": ["النهاردة"]}
+    ok("expect_missing", drive.evaluate(PATIENTS, e)[1] == ["النهاردة"])
+    e = {"all": ["النهاردة"], "aliases": {"النهاردة": ["اليوم"]}}
+    ok("expect_alias_reported", drive.evaluate(PATIENTS, e)[2] == {})
+    e = {"all": ["المرضى"], "forbid": ["مش مسموح"]}
+    ok("expect_forbid_clean", drive.evaluate(PATIENTS, e)[0])
+
+    # 5. verdicts
+    WANT = "المتابعات القادمة"   # a Home-only label; absent from every other screen
+
+    def verdict(start, expect_ok, before, after, x450=None, separate=False):
+        rec = {"_expect": {"all": [WANT]}, "pid": "", "separateActivity": separate}
+        sl = {"main": start, "events": ""}
+        return drive.classify(rec, sl, expect_ok, [] if expect_ok else [WANT], {}, [],
+                              before, x450 if x450 is not None else after, after)
+
+    START = "12-23 22:00:00.100  1234  1300 I ActivityTaskManager: START u0 {cmp=com.drbadr.myclinic.demo/.MainActivity} from uid 10123"
+    ok("verdict_opened", verdict(START, True, PATIENTS, PATIENTS) == "OPENED")
+    ok("verdict_in_process_route", verdict("", True, PATIENTS, PATIENTS) == "IN_PROCESS_ROUTE")
+    ok("verdict_refused_activity", verdict(START, False, PATIENTS, PATIENTS) == "REFUSED_ACTIVITY")
+    ok("verdict_silent_click", verdict("", False, PATIENTS, PATIENTS) == "SILENT_CLICK")
+    FLASH = PATIENTS.replace("</hierarchy>",
+        '<node class="android.widget.TextView" text="المتابعات القادمة" bounds="[100,900][900,980]" clickable="false"/></hierarchy>')
+    ok("verdict_self_closing", verdict(START, False, PATIENTS, PATIENTS, x450=FLASH) == "SELF_CLOSING")
+    crash = "12-23 22:00:00.100  1234  1300 E AndroidRuntime: FATAL EXCEPTION: main"
+    ok("verdict_crash", verdict(crash, True, PATIENTS, PATIENTS) == "CRASH")
+    other = "12-23 22:00:00.100  1234  1300 I ActivityTaskManager: START u0 {cmp=com.other.app/.Thing}"
+    ok("verdict_wrong_target", verdict(other, False, PATIENTS, PATIENTS) == "WRONG_TARGET")
+
+    print("::notice::selftest: %d checks, %d failed" % (8 + 8, len(FAILED)))
+    return 0 if not FAILED else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
