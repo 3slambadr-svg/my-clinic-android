@@ -4,14 +4,36 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.LaunchedEffect
 import androidx.fragment.app.FragmentActivity
+import com.drbadr.myclinic.core.AuthGate
+import com.drbadr.myclinic.core.Cloud
+import com.drbadr.myclinic.core.CloudAuth
+import com.drbadr.myclinic.core.ClinicRepo
+import com.drbadr.myclinic.core.DemoRepo
+import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.MyClinicApp
 
+/**
+ * السقالة: الكود ده اتكتب قبل ما المواصفات تخلص، وهو **مش** المواصفات منفّذة.
+ * الناقص فيه: حالات الكرسي (محجوز ← وصل ← في الكرسي ← خلص)، الـ8 طرق دفع،
+ * التخزين المحلي أولاً، مفاتيح الصلاحيات العشرة، ومسار التنبيهات data-only.
+ * المرجع الحقيقي هو SPEC.md، ولو حصل تعارض فالمواصفات هي الصح.
+ */
 class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val state = AppState(demo = BuildConfig.DEMO_MODE)
+
+        // السحابة ب تتظبط بس لو فيه إعدادات (مش في الريبو) وده مش بناء تجريبي.
+        val cloudOn = !BuildConfig.DEMO_MODE && Cloud.init(applicationContext)
+        val signedIn = AuthGate.current() as? CloudAuth.SignedIn
+        val repo: ClinicRepo =
+            if (cloudOn && signedIn != null) FirestoreRepo(signedIn.uid) else DemoRepo()
+
+        // أول تحميل: بيملا المرآة المحلية في الخلفية، والشاشات بتقرا منها.
+        (repo as? FirestoreRepo)?.loadAll { _, _ -> }
+
+        val state = AppState(demo = BuildConfig.DEMO_MODE, repo = repo)
 
         setContent {
             LaunchedEffect(Unit) { state.start() }
