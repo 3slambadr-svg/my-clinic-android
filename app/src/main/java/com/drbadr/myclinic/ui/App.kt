@@ -297,16 +297,19 @@ fun MoreScreen(state: AppState) {
         Route.Notifications, Route.DiagnosticsScreen, Route.Settings
     )
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
+        // القفل وخروج فوق خالص، مش آخر القايمة: تحت 12 زرار كانوا بره الشاشة،
+        // والقفل اللي مش على الشاشة مش موجود بالنسبة للي بيدوّر عليه.
+        // نفس الاسم «اقفل الآن» هنا وجوه الإعدادات ← الأمان.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { state.lockNow() }, modifier = Modifier.weight(1f)) { Text("اقفل الآن") }
+            OutlinedButton(onClick = { state.signOut() }, modifier = Modifier.weight(1f)) { Text("خروج") }
+        }
+        Spacer(Modifier.height(6.dp))
         all.forEach { r ->
             OutlinedButton(
                 onClick = { state.moreOpen = false; state.open(r) },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
             ) { Text(r.title, style = MaterialTheme.typography.bodyLarge) }
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { state.lockNow() }, modifier = Modifier.weight(1f)) { Text("اقفل الآن") }
-            OutlinedButton(onClick = { state.signOut() }, modifier = Modifier.weight(1f)) { Text("خروج") }
         }
     }
 }
