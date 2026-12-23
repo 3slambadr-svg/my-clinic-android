@@ -9,7 +9,7 @@ GATE S08 every_route_reachable PASS  12 routes, all reachable from a control
 GATE S09 no_secrets_in_repo PASS  no key, no keystore, no production config
 GATE S10 no_swallowed_failures PASS  no `|| true` on a build or a driver
 GATE S11 test_apk_isolated PASS  clinic-app-8a117 is not in any entry of the APK
-GATE S13 rtl_not_from_device_locale PASS  the app forces RTL layout direction, so an English device still shows Arabic right to left
+GATE S13 rtl_not_from_device_locale PASS  LocalLayoutDirection is provided with LayoutDirection.Rtl, so an English device still lays out Arabic right to left
 GATE S12 notification_text_has_no_patient_data NOT-APPLICABLE  no FirebaseMessagingService in this build, so there is no notification path to scan
 ::notice::static checks: 13, failed: 0, not applicable yet: 1
 ::notice::not applicable yet: S12 (notification_text_has_no_patient_data)
