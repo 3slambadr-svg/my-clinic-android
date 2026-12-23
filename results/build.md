@@ -1,8 +1,8 @@
 # Build
 
-- commit: 35be4719deb126af6864b5045688b3abdf7e8736
-- run: 51447160856
-- at: 2026-12-23T21:56:14Z
+- commit: 8275533612a09e5d85d27308460330835bbf9373
+- run: 51447954447
+- at: 2026-12-23T22:00:18Z
 - result: success
 
 ```
@@ -30,8 +30,8 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
-> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:bundleDemoClassesToCompileJar
+> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:mergeDemoShaders
 > Task :app:compileDemoUnitTestKotlin NO-SOURCE
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
@@ -43,9 +43,9 @@ Daemon will be stopped at the end of the build
 > Task :app:processDemoJavaRes
 > Task :app:processDemoUnitTestJavaRes NO-SOURCE
 > Task :app:testDemoUnitTest NO-SOURCE
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798062949644.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798063196202.json
 
-BUILD SUCCESSFUL in 15s
+BUILD SUCCESSFUL in 14s
 25 actionable tasks: 10 executed, 15 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -96,7 +96,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798062963387.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798063209161.json
 
 BUILD SUCCESSFUL in 10s
 37 actionable tasks: 10 executed, 7 from cache, 20 up-to-date
