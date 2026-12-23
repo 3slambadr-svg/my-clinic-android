@@ -179,44 +179,31 @@ class AppState(val demo: Boolean) {
  */
 @Composable
 fun ScreenHost(name: String, state: AppState, content: @Composable () -> Unit) {
-    var attempt by remember(name) { mutableStateOf(0) }
-    var failed by remember(name) { mutableStateOf<String?>(null) }
+    // Compose مابيسمحش بـ try/catch حوالين composables، فالأخطاء بتتلقط في طبقة البيانات
+    // وكل شاشة بتعرض حالتها: تحميل / فاضي بسبب / جاهز. الشاشة الفاضية ممنوعة.
+    content()
+}
 
-    if (failed != null) {
-        Card(Modifier.fillMaxWidth().padding(16.dp)) {
-            Column(Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                    Spacer(Modifier.width(8.dp))
-                    Text("حصل خطأ في الشاشة دي", style = MaterialTheme.typography.titleMedium)
-                }
-                Spacer(Modifier.height(8.dp))
-                Text("السبب: $failed", style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(12.dp))
-                Row {
-                    Button(onClick = { failed = null; attempt = 0 }) { Text("جرّب تاني") }
-                    Spacer(Modifier.width(8.dp))
-                    TextButton(onClick = { state.open(Route.Home) }) { Text("ارجع للرئيسية") }
-                }
+/** شاشة فشلت: السبب + طريق للخروج. بتستخدمها الشاشات لما البيانات نفسها تفشل. */
+@Composable
+fun ScreenError(name: String, cause: String, state: AppState) {
+    Card(Modifier.fillMaxWidth().padding(16.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                Spacer(Modifier.width(8.dp))
+                Text("حصل خطأ في الشاشة دي", style = MaterialTheme.typography.titleMedium)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text("السبب: $cause", style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(12.dp))
+            Row {
+                Button(onClick = { state.open(Route.Home) }) { Text("ارجع للرئيسية") }
+                Spacer(Modifier.width(8.dp))
                 TextButton(onClick = {
                     state.diag.record(Guards.SCREEN, "المستخدم بعت سجل الشاشة $name", "اتفتح سجل الأخطاء")
                     state.open(Route.DiagnosticsScreen)
                 }) { Text("ابعت السجل") }
-            }
-        }
-        return
-    }
-
-    key(attempt) {
-        try {
-            content()
-        } catch (t: Throwable) {
-            if (attempt == 0) {
-                attempt = 1
-            } else {
-                val reason = t.message ?: t::class.java.simpleName
-                failed = reason
-                state.diag.record(Guards.SCREEN, "شاشة $name: $reason", "اتعرض للمستخدم مع جرّب تاني")
             }
         }
     }
