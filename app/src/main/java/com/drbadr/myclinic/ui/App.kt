@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
@@ -26,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -118,6 +120,7 @@ class AppState(val demo: Boolean) {
     var dark by mutableStateOf(false)
     var refusal by mutableStateOf<Refusal?>(null)
     var lastGood by mutableStateOf(LastGoodState(null, Route.Home.id))
+    var moreOpen by mutableStateOf(false)
 
     /**
      * البداية: الهوية من مستندين بس، ومفيش بوابة تقدر توقفها.
@@ -224,7 +227,7 @@ fun MyClinicApp(state: AppState) {
                 TopAppBar(
                     title = {
                         Column {
-                            Text(state.route.title, fontWeight = FontWeight.Bold)
+                            Text(if (state.moreOpen) "المزيد" else state.route.title, fontWeight = FontWeight.Bold)
                             val who = when (val i = state.identity) {
                                 is IdentityState.Ready -> if (i.role == Role.ADMIN) "د. محمود" else i.email
                                 else -> ""
@@ -255,22 +258,54 @@ fun MyClinicApp(state: AppState) {
                     )
                     items.forEach { (r, label, icon) ->
                         NavigationBarItem(
-                            selected = state.route.id == r.id,
-                            onClick = { state.open(r) },
+                            selected = !state.moreOpen && state.route.id == r.id,
+                            onClick = { state.moreOpen = false; state.open(r) },
                             icon = { Icon(icon, contentDescription = label) },
                             label = { Text(label) }
                         )
                     }
+                    NavigationBarItem(
+                        selected = state.moreOpen,
+                        onClick = { state.moreOpen = true },
+                        icon = { Icon(Icons.Filled.MoreVert, contentDescription = "المزيد") },
+                        label = { Text("المزيد") }
+                    )
                 }
             }
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding)) {
-                Box2(state)
+                // القفل بيتعرض مكان المحتوى، مش فوق التطبيق:
+                // كده الشريط السفلي بيفضل شغال، والضغطة تحت القفل بتبقى "الشاشة المطلوبة"
+                // وبعد البصمة التطبيق بيفتح عليها — بدل ما الضغطة تتوه على طبقة فوق الكل.
+                when {
+                    state.locked -> LockScreen(state)
+                    state.moreOpen -> MoreScreen(state)
+                    else -> Box2(state)
+                }
             }
         }
+    }
+}
 
-        if (state.locked) {
-            LockScreen(state)
+/** «المزيد»: كل الشاشات بترتيب الصفحة، والإعدادات آخر حاجة. */
+@Composable
+fun MoreScreen(state: AppState) {
+    val all = listOf(
+        Route.Home, Route.Bookings, Route.Patients, Route.Accounts, Route.Payments,
+        Route.Expenses, Route.Supplies, Route.Prescriptions, Route.Reports,
+        Route.Notifications, Route.DiagnosticsScreen, Route.Settings
+    )
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
+        all.forEach { r ->
+            OutlinedButton(
+                onClick = { state.moreOpen = false; state.open(r) },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+            ) { Text(r.title, style = MaterialTheme.typography.bodyLarge) }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { state.lockNow() }, modifier = Modifier.weight(1f)) { Text("اقفل الآن") }
+            OutlinedButton(onClick = { state.signOut() }, modifier = Modifier.weight(1f)) { Text("خروج") }
         }
     }
 }
