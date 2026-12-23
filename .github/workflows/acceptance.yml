@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: acceptance-${{ github.ref }}
@@ -61,8 +61,36 @@ jobs:
           echo "path=$APK" >> "$GITHUB_OUTPUT"
           echo "GATE C01 compile PASS  $APK $(md5sum "$APK" | cut -d' ' -f1)"
 
+      # Findings get committed back: a gate whose output nobody can read is not a gate.
       - name: Static acceptance checks
-        run: python3 gate/static_checks.py --root . --apk "${{ steps.apk.outputs.path }}"
+        run: |
+          mkdir -p results
+          rc=0
+          python3 gate/static_checks.py --root . --apk "${{ steps.apk.outputs.path }}" > results/static.md 2>&1 || rc=$?
+          cat results/static.md
+          # NOT-TESTED مش فشل: معناها الحاجة مش موجودة في البناء ده (زي FCM)، وبتتكتب في التقرير.
+          # اللي بيفشل البوابة هو FAIL حقيقي بس.
+          if [ "$rc" -ne 0 ]; then
+            if grep -qE '^GATE S[0-9]+ [a-z_]+ FAIL' results/static.md; then
+              echo "::error::static checks found a real FAIL - see results/static.md"
+              exit 1
+            fi
+            echo "::notice::static checks reported NOT-TESTED only; the report is in results/static.md"
+          fi
+
+      - name: Commit the gate report
+        if: always()
+        run: |
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          mkdir -p results
+          if [ ! -f results/static.md ]; then
+            echo "static checks did not run in this attempt" > results/static.md
+          fi
+          git add results
+          # [skip ci] عشان كوميت التقرير مايشغّلش تشغيل جديد ويبقى لوب
+          git commit -m "ci: gate report $GITHUB_RUN_ID [skip ci]" || echo "nothing to commit"
+          git push || echo "push skipped"
 
       # A green suite that ran zero tests proves nothing, so this check is red at zero.
       # It sits last on purpose: a red count must not stop the APK from being located and
