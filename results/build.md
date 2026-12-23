@@ -1,8 +1,8 @@
 # Build
 
-- commit: efbb8de9a6033a782975c23ff28e9198bea9af6e
-- run: 51455951105
-- at: 2026-12-23T22:44:00Z
+- commit: 02b7313fe3c326f77fd9c41de0a88c01e22f5b94
+- run: 51458884504
+- at: 2026-12-23T23:01:34Z
 - result: success
 
 ```
@@ -25,28 +25,34 @@ Daemon will be stopped at the end of the build
 > Task :app:processDemoManifest FROM-CACHE
 > Task :app:processDemoManifestForPackage FROM-CACHE
 > Task :app:processDemoResources FROM-CACHE
-> Task :app:compileDemoKotlin FROM-CACHE
 > Task :app:javaPreCompileDemo FROM-CACHE
-> Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
-> Task :app:bundleDemoClassesToRuntimeJar
-> Task :app:bundleDemoClassesToCompileJar
 > Task :app:mergeDemoShaders
-> Task :app:compileDemoUnitTestKotlin FROM-CACHE
-> Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:compileDemoShaders NO-SOURCE
 > Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:mergeDemoAssets
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
-> Task :app:processDemoJavaRes
-> Task :app:processDemoUnitTestJavaRes
-> Task :app:testDemoUnitTest FROM-CACHE
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798065813473.json
 
-BUILD SUCCESSFUL in 14s
-28 actionable tasks: 11 executed, 17 from cache
+> Task :app:compileDemoKotlin
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:243:47 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:260:72 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
+
+> Task :app:compileDemoJavaWithJavac
+> Task :app:processDemoJavaRes
+> Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:bundleDemoClassesToCompileJar
+> Task :app:compileDemoUnitTestKotlin
+> Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDemoUnitTestJavaRes
+> Task :app:testDemoUnitTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798066848136.json
+
+BUILD SUCCESSFUL in 33s
+28 actionable tasks: 15 executed, 13 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -76,16 +82,16 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDemoAssets UP-TO-DATE
 > Task :app:compressDemoAssets FROM-CACHE
 > Task :app:desugarDemoFileDependencies FROM-CACHE
-> Task :app:dexBuilderDemo FROM-CACHE
+> Task :app:dexBuilderDemo
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
 > Task :app:checkDemoDuplicateClasses
 > Task :app:mergeDemoJniLibFolders
 > Task :app:mergeExtDexDemo FROM-CACHE
 > Task :app:mergeLibDexDemo FROM-CACHE
-> Task :app:mergeProjectDexDemo FROM-CACHE
 > Task :app:mergeDemoNativeLibs
 > Task :app:mergeDemoJavaResource
+> Task :app:mergeProjectDexDemo
 > Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
@@ -96,8 +102,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798065827803.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798066880268.json
 
-BUILD SUCCESSFUL in 13s
-37 actionable tasks: 10 executed, 7 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 14s
+37 actionable tasks: 12 executed, 5 from cache, 20 up-to-date
 ```
