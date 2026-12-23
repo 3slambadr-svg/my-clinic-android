@@ -1,0 +1,229 @@
+package com.drbadr.myclinic.core
+
+import java.time.Instant
+import java.time.LocalDate
+
+/**
+ * نموذج البيانات — نفس مجموعات Firestore في الصفحة: clinics/main2/{collection}
+ * الأسماء هنا مطابقة للأسماء هناك، عشان المزامنة تبقى واحدة.
+ */
+
+data class Patient(
+    val id: String,
+    val name: String,
+    val phone: String = "",
+    val address: String = "",
+    val note: String = "",
+    val createdAt: Instant = Instant.now()
+)
+
+data class Service(
+    val id: String,
+    val name: String,
+    val price: Double,
+    val active: Boolean = true
+)
+
+data class Visit(
+    val id: String,
+    val patientId: String,
+    val at: Instant,
+    val services: List<VisitLine> = emptyList(),
+    val discount: Double = 0.0,
+    val priceOverride: Double? = null,
+    val isFollowUp: Boolean = false
+) {
+    val total: Double
+        get() = priceOverride ?: (services.sumOf { it.price * it.qty } - discount)
+}
+
+data class VisitLine(val serviceId: String, val name: String, val price: Double, val qty: Int = 1)
+
+data class Payment(
+    val id: String,
+    val patientId: String,
+    val amount: Double,
+    val method: PayMethod,
+    val at: Instant,
+    val recordedBy: String,
+    val note: String = ""
+)
+
+enum class PayMethod(val label: String) {
+    CASH("كاش"),
+    INSTAPAY("إنستاباي"),
+    WALLET("محفظة")
+}
+
+data class Booking(
+    val id: String,
+    val patientId: String,
+    val patientName: String,
+    val date: LocalDate,
+    val at: Instant,
+    val isFollowUp: Boolean = false,
+    val note: String = ""
+)
+
+data class FollowUp(
+    val id: String,
+    val patientId: String,
+    val patientName: String,
+    val due: LocalDate,
+    val note: String = ""
+)
+
+data class Expense(
+    val id: String,
+    val type: String,
+    val amount: Double,
+    val at: Instant,
+    val note: String = ""
+)
+
+data class Supply(
+    val id: String,
+    val name: String,
+    val qty: Int,
+    val minQty: Int
+) {
+    val low: Boolean get() = qty <= minQty
+}
+
+data class Prescription(
+    val id: String,
+    val patientId: String,
+    val patientName: String,
+    val at: Instant,
+    val lines: List<RxLine>
+)
+
+/** سطر الروشتة: الاسم إنجليزي + رقمه، والجرعة عربي. */
+data class RxLine(val drugEn: String, val doseAr: String, val qty: Int = 1)
+
+/**
+ * مصدر البيانات. النسخة الحقيقية بتتكلم مع Firestore، والنسخة التجريبية في الذاكرة
+ * عشان البوابة الآلية تمشي المسارات من غير أي كتابة على السحابة الحقيقية.
+ */
+interface ClinicRepo {
+    fun patients(): List<Patient>
+    fun patient(id: String): Patient?
+    fun bookingsOn(date: LocalDate): List<Booking>
+    fun followUps(): List<FollowUp>
+    fun visitsOf(patientId: String): List<Visit>
+    fun paymentsOf(patientId: String): List<Payment>
+    fun services(): List<Service>
+    fun expenses(): List<Expense>
+    fun supplies(): List<Supply>
+    fun prescriptions(): List<Prescription>
+
+    /** الرصيد = الزيارات − المدفوعات − الخصومات. مفيش سالب. */
+    fun balance(patientId: String): Double
+
+    fun addPatient(p: Patient): Patient
+    fun addBooking(b: Booking)
+    fun addPayment(p: Payment)
+    fun addVisit(v: Visit)
+    fun deletePatient(id: String)
+}
+
+/** بيانات مخترعة بالكامل. أي اسم أو رقم هنا مش حقيقي. */
+class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo {
+
+    private val patientList = mutableListOf(
+        Patient("p1", "أحمد محمود", "01000000001", "ابودره", ""),
+        Patient("p2", "منى سعيد", "01000000002", "دمنهور", ""),
+        Patient("p3", "كريم عبد الله", "01000000003", "ابودره", ""),
+        Patient("p4", "هدى فتحي", "01000000004", "شبرا", "")
+    )
+    private val serviceList = mutableListOf(
+        Service("s1", "كشف", 50.0),
+        Service("s2", "حشو", 400.0),
+        Service("s3", "تنظيف جير", 250.0),
+        Service("s4", "خلع أطفال", 100.0),
+        Service("s5", "إعادة معالجة", 1500.0)
+    )
+    private val visitList = mutableListOf(
+        Visit("v1", "p1", Instant.now().minusSeconds(86400 * 3), listOf(VisitLine("s2", "حشو", 400.0))),
+        Visit("v2", "p2", Instant.now().minusSeconds(86400 * 10), listOf(VisitLine("s3", "تنظيف جير", 250.0)))
+    )
+    private val paymentList = mutableListOf(
+        Payment("pay1", "p1", 200.0, PayMethod.CASH, Instant.now().minusSeconds(86400 * 2), "د. محمود"),
+        Payment("pay2", "p2", 250.0, PayMethod.INSTAPAY, Instant.now().minusSeconds(86400 * 9), "منى (مساعد)")
+    )
+    private val bookingList = mutableListOf(
+        Booking("b1", "p3", "كريم عبد الله", today, Instant.now(), false, ""),
+        Booking("b2", "p4", "هدى فتحي", today, Instant.now(), false, "حساسية")
+    )
+    private val followUpList = mutableListOf(
+        FollowUp("f1", "p1", "أحمد محمود", today.minusDays(2), "مراجعة حشو"),
+        FollowUp("f2", "p2", "منى سعيد", today.plusDays(5), "تنظيف تاني")
+    )
+    private val expenseList = mutableListOf(
+        Expense("e1", "مستلزمات", 350.0, Instant.now().minusSeconds(86400), "قفازات"),
+        Expense("e2", "كهربا", 600.0, Instant.now().minusSeconds(86400 * 5), "")
+    )
+    private val supplyList = mutableListOf(
+        Supply("sup1", "قفازات", 2, 10),
+        Supply("sup2", "مخدر", 15, 5),
+        Supply("sup3", "حشو ضوء", 1, 4)
+    )
+    private val rxList = mutableListOf(
+        Prescription(
+            "rx1", "p1", "أحمد محمود", Instant.now().minusSeconds(86400 * 3),
+            listOf(RxLine("Augmentin 1g", "قرص كل 12 ساعة لمدة 5 أيام", 1), RxLine("Brufen 600", "قرص عند اللزوم", 1))
+        )
+    )
+
+    override fun patients(): List<Patient> = patientList.toList()
+
+    override fun patient(id: String): Patient? = patientList.firstOrNull { it.id == id }
+
+    override fun bookingsOn(date: LocalDate): List<Booking> = bookingList.filter { it.date == date }
+
+    override fun followUps(): List<FollowUp> = followUpList.sortedBy { it.due }
+
+    override fun visitsOf(patientId: String): List<Visit> = visitList.filter { it.patientId == patientId }
+
+    override fun paymentsOf(patientId: String): List<Payment> = paymentList.filter { it.patientId == patientId }
+
+    override fun services(): List<Service> = serviceList.toList()
+
+    override fun expenses(): List<Expense> = expenseList.toList()
+
+    override fun supplies(): List<Supply> = supplyList.toList()
+
+    override fun prescriptions(): List<Prescription> = rxList.toList()
+
+    override fun balance(patientId: String): Double {
+        val visits = visitList.filter { it.patientId == patientId }.sumOf { it.total }
+        val paid = paymentList.filter { it.patientId == patientId }.sumOf { it.amount }
+        return maxOf(0.0, visits - paid)
+    }
+
+    override fun addPatient(p: Patient): Patient {
+        patientList.add(p)
+        return p
+    }
+
+    override fun addBooking(b: Booking) {
+        bookingList.add(b)
+    }
+
+    override fun addPayment(p: Payment) {
+        paymentList.add(p)
+    }
+
+    override fun addVisit(v: Visit) {
+        visitList.add(v)
+    }
+
+    override fun deletePatient(id: String) {
+        patientList.removeAll { it.id == id }
+        visitList.removeAll { it.patientId == id }
+        paymentList.removeAll { it.patientId == id }
+        bookingList.removeAll { it.patientId == id }
+        followUpList.removeAll { it.patientId == id }
+        rxList.removeAll { it.patientId == id }
+    }
+}
