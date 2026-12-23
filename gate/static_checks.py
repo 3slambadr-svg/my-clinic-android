@@ -175,6 +175,18 @@ def main():
     else:
             check("S11", "test_apk_isolated", "NOT-APPLICABLE", "no --apk given, so the APK bytes were not scanned")
 
+    # S13 the app is RTL because it is Arabic, not because the phone is
+    allsrc = "\n".join(read(p) for p in src)
+    forced = ("LocalLayoutDirection" in allsrc and "LayoutDirection.Rtl" in allsrc) or \
+             ("forceRtl" in allsrc) or ("layoutDirection = LayoutDirection.Rtl" in allsrc)
+    check("S13", "rtl_not_from_device_locale",
+          "PASS" if forced else "FAIL",
+          "the app forces RTL layout direction, so an English device still shows Arabic right to left"
+          if forced else
+          "nothing forces RTL: Compose takes the layout direction from the device locale, so on an "
+          "English device every row, the bottom bar and the drawer mirror. SPEC 1 says Arabic and RTL "
+          "from the first screen to the last")
+
     # S12 the notification path (SPEC 12) cannot be checked until it exists
     has_fcm = any("FirebaseMessagingService" in read(p) for p in src)
     if has_fcm:
