@@ -753,7 +753,9 @@ def write_summary(sha, md5, version):
 def main():
     os.makedirs(OUT, exist_ok=True)
     if not APK or not os.path.exists(APK):
-        check("C01", "apk_present", "FAIL", "TRACE_APK is %r and does not exist" % APK, "")
+        check("C01b", "apk_present", "FAIL",
+              "TRACE_APK is %r and does not exist, so nothing could be installed" % APK, "")
+        write_summary(os.environ.get("GITHUB_SHA", ""), "none", "none")
         return 1
     sha = os.environ.get("GITHUB_SHA", "")
     import hashlib
@@ -763,6 +765,7 @@ def main():
     check("C05", "emulator_booted", "PASS" if boot == "1" else "FAIL",
           "sys.boot_completed=%s" % (boot or "empty"), "")
     if boot != "1":
+        write_summary(os.environ.get("GITHUB_SHA", ""), md5, "unknown")
         return 1
 
     start_logs()
@@ -778,6 +781,7 @@ def main():
     check("C06", "install_and_identity", "PASS" if ok else "FAIL",
           ("installed %s versionName=%s md5=%s" % (PKG, ver, md5)) if ok else inst.strip()[:200], "")
     if not ok:
+        write_summary(os.environ.get("GITHUB_SHA", ""), md5, "unknown")
         return 1
 
     sh("input", "keyevent", "KEYCODE_WAKEUP")
@@ -785,18 +789,27 @@ def main():
     sh("settings", "put", "system", "screen_off_timeout", "1800000")
     sh("settings", "put", "global", "window_animation_scale", "1")
 
+    def guarded(fn, cid, name):
+        """One broken step must not cost the other verdicts: record it and carry on."""
+        try:
+            fn()
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            check(cid, name, "FAIL", "driver exception: %s" % e, os.path.join(OUT, cid))
+
     # round 1: every path, from a cold install
     for cfg in CFG["paths"]:
-        run_path(cfg, "round1", 1)
+        guarded(lambda c=cfg: run_path(c, "round1", 1), cfg["id"], cfg["name"])
 
-    check_nav()
-    run_lock()
+    guarded(check_nav, "C17", "bottom_nav_matches_spec")
+    guarded(run_lock, CFG["lock"]["id"], "lock_not_a_refusal")
 
     # round 2: the same taps after force-stop and reopen, his own sequence
     sh("am", "force-stop", PKG)
     time.sleep(2)
     for cfg in CFG["paths"]:
-        run_path(cfg, "round2", 2)
+        guarded(lambda c=cfg: run_path(c, "round2", 2), cfg["id"] + "r2", cfg["name"] + " (round 2)")
 
     check_crash_scan()
     check_evidence()
@@ -817,6 +830,12 @@ if __name__ == "__main__":
         traceback.print_exc()
         try:
             stop_logs()
+        except Exception:
+            pass
+        # a run that died still owes a report: silence is what made the last failure unreadable
+        try:
+            check("C00", "driver_completed", "FAIL", "the driver aborted: %s" % e, "")
+            write_summary(os.environ.get("GITHUB_SHA", ""), "unknown", "unknown")
         except Exception:
             pass
         print("::error::gate aborted: %s" % e, flush=True)
