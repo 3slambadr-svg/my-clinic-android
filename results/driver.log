@@ -1,21 +1,21 @@
 GATE C05 emulator_booted PASS  sys.boot_completed=1  evidence 
-GATE C06 install_and_identity PASS  installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=7efbbc8211d8bae37dda6617544b67fc  evidence 
-GATE C08 icon_to_first_screen FAIL  CRASH in 4659 ms; START lines: 2  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C08
-GATE C09 patient_row_to_file FAIL  CRASH in 2256 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C09
-GATE C10 new_booking FAIL  CRASH in 2456 ms; spec says اختار مريض موجود, screen says اسم المريض  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C10
+GATE C06 install_and_identity PASS  installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=99722c210ad43e44e2cdd73962ec7e49  evidence 
+GATE C08 icon_to_first_screen FAIL  CRASH in 2752 ms; START lines: 2  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C08
+GATE C09 patient_row_to_file FAIL  CRASH in 2390 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C09
+GATE C10 new_booking FAIL  CRASH in 2174 ms; spec says اختار مريض موجود, screen says اسم المريض  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C10
 GATE C11 reports_tab FAIL  «التقارير» is not on the screen we arrived at, tap not attempted  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C11
 GATE C17 bottom_nav_matches_spec FAIL  nav is []; spec asks for 5 tabs, missing: ['الرئيسية', 'الحجوزات', 'المرضى', 'التقارير', 'المزيد']  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C17
 GATE C12 lock_not_a_refusal NOT-TESTED  the lock control is not in this build yet: no control labelled «اقفل الآن» on screen or in the drawer footer  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C12
 GATE C12b biometric_prompt NOT-TESTED  the lock control is not in this build yet: no control labelled «اقفل الآن» on screen or in the drawer footer  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C12
-GATE C08r2 icon_to_first_screen (round 2) FAIL  CRASH in 2457 ms; START lines: 2  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C08r2
-GATE C09r2 patient_row_to_file (round 2) FAIL  CRASH in 2216 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C09r2
-GATE C10r2 new_booking (round 2) FAIL  CRASH in 2211 ms; spec says اختار مريض موجود, screen says اسم المريض  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C10r2
+GATE C08r2 icon_to_first_screen (round 2) FAIL  CRASH in 2151 ms; START lines: 2  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C08r2
+GATE C09r2 patient_row_to_file (round 2) FAIL  CRASH in 2093 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C09r2
+GATE C10r2 new_booking (round 2) FAIL  CRASH in 2044 ms; spec says اختار مريض موجود, screen says اسم المريض  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C10r2
 GATE C11r2 reports_tab FAIL  «التقارير» is not on the screen we arrived at, tap not attempted  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C11r2
 GATE C14 no_crash_in_run PASS  no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C14
 GATE C15 evidence_complete FAIL  missing: C11/verdict.json, C11/shot_450ms.png, C11/shot_after.png, C17/shot_before.png, C17/shot_450ms.png, C17/shot_after.png, C11r2/verdict.json, C11r2/shot_450ms.png  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C15
 Emulator evidence, not a real device.
 
-commit c2a8936ddce9  apk md5 7efbbc8211d8bae37dda6617544b67fc  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
+commit efbb8de9a603  apk md5 99722c210ad43e44e2cdd73962ec7e49  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 34  profile pixel_5  google_apis x86_64
 
 **No Firebase dependency in this build** (no auth, no Firestore, no FCM): a green tap run here is a green UI run, not a shippable app.
@@ -23,17 +23,17 @@ runner ubuntu-latest  api 34  profile pixel_5  google_apis x86_64
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=7efbbc8211d8bae37dda6617544b67fc |
-| C08 | icon_to_first_screen | FAIL | CRASH in 4659 ms; START lines: 2 |
-| C09 | patient_row_to_file | FAIL | CRASH in 2256 ms |
-| C10 | new_booking | FAIL | CRASH in 2456 ms; spec says اختار مريض موجود, screen says اسم المريض |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=99722c210ad43e44e2cdd73962ec7e49 |
+| C08 | icon_to_first_screen | FAIL | CRASH in 2752 ms; START lines: 2 |
+| C09 | patient_row_to_file | FAIL | CRASH in 2390 ms |
+| C10 | new_booking | FAIL | CRASH in 2174 ms; spec says اختار مريض موجود, screen says اسم المريض |
 | C11 | reports_tab | FAIL | «التقارير» is not on the screen we arrived at, tap not attempted |
 | C17 | bottom_nav_matches_spec | FAIL | nav is []; spec asks for 5 tabs, missing: ['الرئيسية', 'الحجوزات', 'المرضى', 'التقارير', 'المزيد'] |
 | C12 | lock_not_a_refusal | NOT-TESTED | the lock control is not in this build yet: no control labelled «اقفل الآن» on screen or in the drawer footer |
 | C12b | biometric_prompt | NOT-TESTED | the lock control is not in this build yet: no control labelled «اقفل الآن» on screen or in the drawer footer |
-| C08r2 | icon_to_first_screen (round 2) | FAIL | CRASH in 2457 ms; START lines: 2 |
-| C09r2 | patient_row_to_file (round 2) | FAIL | CRASH in 2216 ms |
-| C10r2 | new_booking (round 2) | FAIL | CRASH in 2211 ms; spec says اختار مريض موجود, screen says اسم المريض |
+| C08r2 | icon_to_first_screen (round 2) | FAIL | CRASH in 2151 ms; START lines: 2 |
+| C09r2 | patient_row_to_file (round 2) | FAIL | CRASH in 2093 ms |
+| C10r2 | new_booking (round 2) | FAIL | CRASH in 2044 ms; spec says اختار مريض موجود, screen says اسم المريض |
 | C11r2 | reports_tab | FAIL | «التقارير» is not on the screen we arrived at, tap not attempted |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
 | C15 | evidence_complete | FAIL | missing: C11/verdict.json, C11/shot_450ms.png, C11/shot_after.png, C17/shot_before.png, C17/shot_450ms.png, C17/shot_after.png, C11r2/verdict.json, C11r2/shot_450ms.png |
