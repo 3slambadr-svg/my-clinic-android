@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -16,6 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -23,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.drbadr.myclinic.core.IdentityState
+import com.drbadr.myclinic.core.PasswordGate
+import kotlinx.coroutines.launch
 import androidx.fragment.app.FragmentActivity
 import com.drbadr.myclinic.core.Guards
 
@@ -35,6 +40,11 @@ fun LockScreen(state: AppState) {
     val ctx = LocalContext.current
     val activity = ctx as? FragmentActivity
     var message by remember { mutableStateOf<String?>(null) }
+    var askingPassword by remember { mutableStateOf(false) }
+    var password by remember { mutableStateOf("") }
+    var checking by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val email = (state.identity as? IdentityState.Ready)?.email ?: ""
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -63,7 +73,40 @@ fun LockScreen(state: AppState) {
             message?.let {
                 Spacer(Modifier.height(12.dp))
                 Text(it, style = MaterialTheme.typography.bodyMedium)
-                TextButton(onClick = { state.onUnlocked() }) { Text("دخول بالباسورد") }
+            }
+
+            // الباب التاني: باسورد الحساب نفسه. مفيش ضغطة بتفتح لوحدها —
+            // الضغطة بتفتح خانة الباسورد، والخانة هي اللي بتفتح التطبيق.
+            if (!askingPassword) {
+                TextButton(onClick = { askingPassword = true; message = null }) {
+                    Text("دخول بالباسورد")
+                }
+            } else {
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    singleLine = true,
+                    label = { Text("باسورد الحساب") },
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    enabled = !checking,
+                    onClick = {
+                        checking = true
+                        scope.launch {
+                            val v = PasswordGate.verify(email, password)
+                            checking = false
+                            if (v.ok) {
+                                state.onUnlocked()
+                            } else {
+                                message = v.message
+                                password = ""
+                            }
+                        }
+                    }
+                ) { Text(if (checking) "بيتأكد…" else "دخول") }
             }
         }
     }
