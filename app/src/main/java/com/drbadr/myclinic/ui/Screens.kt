@@ -41,7 +41,9 @@ import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
+import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Refusal
+import com.drbadr.myclinic.core.refuse
 import com.drbadr.myclinic.core.Visit
 import java.time.Instant
 import java.time.LocalDate
@@ -155,7 +157,7 @@ fun BookingsScreen(state: AppState) {
             confirmButton = {
                 Button(onClick = {
                     if (name.isBlank()) {
-                        state.refusal = Refusal(com.drbadr.myclinic.core.Guards.DATA, "لازم تكتب اسم المريض", "اكتب الاسم")
+                        state.refusal = refuse(Guards.DATA, "لازم تكتب اسم المريض", "اكتب الاسم", state.diag)
                     } else {
                         val existing = state.repo.patients().firstOrNull { it.name == name.trim() }
                         val p = existing ?: state.repo.addPatient(
