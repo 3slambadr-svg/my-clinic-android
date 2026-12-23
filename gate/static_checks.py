@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Static acceptance checks: the requirements that cannot be seen on screen.
+
+Runs in seconds, no emulator. Every check prints one line:
+
+    GATE S01 single_refusal_path PASS  0 direct Refusal( constructions outside Identity.kt
+
+Exit code 0 only when every check passed. NOT-TESTED is not green.
+
+Usage:
+    python3 gate/static_checks.py [--root .] [--apk path/to/app-demo.apk]
+"""
+
+import os
+import re
+import sys
+import zipfile
+
+RESULTS = []
+
+
+def check(cid, name, status, detail):
+    RESULTS.append((cid, name, status))
+    print("GATE %s %s %s  %s" % (cid, name, status, detail), flush=True)
+
+
+def walk(root, exts=(".kt", ".kts", ".xml", ".toml", ".yml", ".yaml")):
+    for base, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in (".git", "build", ".gradle", "results", "gate")]
+        for f in files:
+            if f.endswith(exts):
+                yield os.path.join(base, f)
+
+
+def read(p):
+    try:
+        return open(p, encoding="utf-8", errors="replace").read()
+    except Exception:
+        return ""
+
+
+def main():
+    root = "."
+    apk = ""
+    args = sys.argv[1:]
+    for i, a in enumerate(args):
+        if a == "--root" and i + 1 < len(args):
+            root = args[i + 1]
+        if a == "--apk" and i + 1 < len(args):
+            apk = args[i + 1]
+
+    src = [p for p in walk(root) if "/app/src/" in p.replace("\\", "/")]
+    scanned = len(src)
+
+    # S01 one refusal path
+    bad = []
+    for p in src:
+        if p.endswith("Identity.kt"):
+            continue
+        for n, line in enumerate(read(p).splitlines(), 1):
+            if re.search(r"\bRefusal\(", line) and "fun refuse" not in line and "data class Refusal" not in line:
+                bad.append("%s:%d" % (os.path.relpath(p, root), n))
+    check("S01", "single_refusal_path", "PASS" if not bad else "FAIL",
+          ("0 direct Refusal( constructions outside Identity.kt, %d files scanned" % scanned)
+          if not bad else "Refusal( built outside refuse(), so it is never logged: %s" % ", ".join(bad[:6]))
+
+    # S02 no mutable global identity state
+    bad = []
+    for p in src:
+        if not re.search(r"(Identity|Session|Auth|Perm)", os.path.basename(p)):
+            continue
+        for n, line in enumerate(read(p).splitlines(), 1):
+            if re.search(r"^\s*(companion object|object)\b", line) and "var " in line:
+                bad.append("%s:%d" % (os.path.relpath(p, root), n))
+    check("S02", "no_mutable_global_identity", "PASS" if not bad else "FAIL",
+          "no mutable var on an object in identity files" if not bad else "mutable global: %s" % ", ".join(bad[:6]))
+
+    # S03 no raw threads or hand-written schedulers
+    bad = []
+    for p in src:
+        for n, line in enumerate(read(p).splitlines(), 1):
+            if re.search(r"\b(Thread\(|Timer\(|ScheduledExecutorService|Handler\(\))", line):
+                bad.append("%s:%d" % (os.path.relpath(p, root), n))
+    check("S03", "no_raw_threads_or_schedulers", "PASS" if not bad else "FAIL",
+          "none found" if not bad else "found: %s" % ", ".join(bad[:6]))
+
+    # S04 versions come from the catalog, not from the module file
+    app = read(os.path.join(root, "app/build.gradle.kts"))
+    cat = read(os.path.join(root, "gradle/libs.versions.toml"))
+    hard = [l.strip() for l in app.splitlines()
+            if re.search(r"^\s*(implementation|api|testImplementation)\(", l) and "libs." not in l]
+    check("S04", "dependencies_from_catalog", "PASS" if not hard else "FAIL",
+          "every dependency comes from gradle/libs.versions.toml" if not hard
+          else "hardcoded coordinates: %s" % hard[:4])
+
+    # S05 targetSdk pinned in the spec's range, minSdk 26
+    m = re.search(r"targetSdk\s*=\s*(\d+)", app)
+    mn = re.search(r"minSdk\s*=\s*(\d+)", app)
+    ok = bool(m) and bool(mn) and mn.group(1) == "26" and int(m.group(1)) >= 35
+    check("S05", "sdk_levels", "PASS" if ok else "FAIL",
+          "targetSdk=%s minSdk=%s" % (m.group(1) if m else "?", mn.group(1) if mn else "?"))
+
+    # S06 app name on the device is the spec's, not the doctor's
+    strings = read(os.path.join(root, "app/src/main/res/values/strings.xml"))
+    name = re.search(r'name="app_name"[^>]*>([^<]+)<', strings)
+    ok = bool(name) and name.group(1).strip() == "My clinic"
+    check("S06", "app_name_my_clinic", "PASS" if ok else "FAIL",
+          'app_name is "%s", spec says "My clinic"' % (name.group(1).strip() if name else "missing"))
+
+    # S07 RTL support declared
+    man = read(os.path.join(root, "app/src/main/AndroidManifest.xml"))
+    check("S07", "supports_rtl", "PASS" if 'android:supportsRtl="true"' in man else "FAIL",
+          "android:supportsRtl=true" if 'android:supportsRtl="true"' in man else "supportsRtl is not true")
+
+    # S08 every declared route is reachable from a real control
+    appkt = read(os.path.join(root, "app/src/main/java/com/drbadr/myclinic/ui/App.kt"))
+    allsrc = "\n".join(read(p) for p in src)
+    routes = re.findall(r"data object (\w+) : Route", appkt)
+    unreachable = []
+    for r in routes:
+        # a route counts as reachable when a control opens it, or when it sits in a nav list
+        if ("open(Route.%s)" % r) in allsrc or ("Route.%s," % r) in allsrc or ("Route.%s)" % r) in allsrc:
+            continue
+        unreachable.append(r)
+    if "data class PatientFile" in appkt and "open(Route.PatientFile(" not in allsrc:
+        unreachable.append("PatientFile")
+    check("S08", "every_route_reachable", "PASS" if not unreachable else "FAIL",
+          "%d routes, all reachable from a control" % len(routes) if not unreachable
+          else "declared but nothing opens them: %s" % ", ".join(unreachable))
+
+    # S09 no secrets, no production Firebase config in the repo
+    hits = []
+    for p in walk(root, (".kt", ".kts", ".xml", ".toml", ".yml", ".yaml", ".json", ".properties")):
+        body = read(p)
+        if re.search(r"AIza[0-9A-Za-z_\-]{30,}", body):
+            hits.append(os.path.relpath(p, root) + " (API key)")
+        if "BEGIN PRIVATE KEY" in body or "BEGIN RSA PRIVATE KEY" in body:
+            hits.append(os.path.relpath(p, root) + " (private key)")
+        if "clinic-app-8a117" in body and "/app/src/" in p.replace("\\", "/"):
+            hits.append(os.path.relpath(p, root) + " (production project id in app source)")
+    for f in ("app/google-services.json", "keystore.jks", "release.jks"):
+        if os.path.exists(os.path.join(root, f)):
+            hits.append(f)
+    check("S09", "no_secrets_in_repo", "PASS" if not hits else "FAIL",
+          "no key, no keystore, no production config" if not hits else "; ".join(hits[:6]))
+
+    # S10 no swallowing of a failing command in the workflows under test
+    bad = []
+    for p in walk(os.path.join(root, ".github"), (".yml", ".yaml")):
+        for n, line in enumerate(read(p).splitlines(), 1):
+            if "|| true" in line or "|| echo" in line:
+                if re.search(r"(gradle|trace\.py|drive\.py|static_checks)", line):
+                    bad.append("%s:%d" % (os.path.relpath(p, root), n))
+    check("S10", "no_swallowed_failures", "PASS" if not bad else "FAIL",
+          "no `|| true` on a build or a driver" if not bad else "swallowed: %s" % ", ".join(bad[:6]))
+
+    # S11 the built APK cannot reach the production project
+    if apk and os.path.exists(apk):
+        found = []
+        try:
+            with zipfile.ZipFile(apk) as z:
+                for info in z.infolist():
+                    if info.file_size > 40 * 1024 * 1024:
+                        continue
+                    data = z.read(info.filename)
+                    if b"clinic-app-8a117" in data:
+                        found.append(info.filename)
+        except Exception as e:
+            check("S11", "test_apk_isolated", "FAIL", "could not read the APK: %s" % e)
+            found = None
+        if found is not None:
+            check("S11", "test_apk_isolated", "PASS" if not found else "FAIL",
+                  "clinic-app-8a117 is not in any entry of the APK" if not found
+                  else "production project id found in: %s" % ", ".join(found[:5]))
+    else:
+        check("S11", "test_apk_isolated", "NOT-TESTED", "no --apk given, so the APK bytes were not scanned")
+
+    # S12 the notification path (SPEC 12) cannot be checked until it exists
+    has_fcm = any("FirebaseMessagingService" in read(p) for p in src)
+    if has_fcm:
+        check("S12", "notification_text_has_no_patient_data", "NOT-TESTED",
+              "an FCM service exists; the text scan for patient fields is not implemented yet")
+    else:
+        check("S12", "notification_text_has_no_patient_data", "NOT-TESTED",
+              "no FirebaseMessagingService in this build, so there is no notification path to scan")
+
+    red = [r for r in RESULTS if r[2] != "PASS"]
+    print("::notice::static checks: %d, not green: %d" % (len(RESULTS), len(red)), flush=True)
+    return 0 if not red else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
