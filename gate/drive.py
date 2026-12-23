@@ -288,16 +288,21 @@ def wait_expect(expect, timeout=20.0):
 def classify(rec, sl, ok, missing, alias, forb, xml_before, xml_450, xml_after):
     starts = [l for l in sl["main"].splitlines()
               if "ActivityTaskManager" in l and "START u" in l]
-    crashes = [l for l in sl["main"].splitlines()
-               if "FATAL EXCEPTION" in l or "AndroidRuntime" in l]
+    # A crash is a crash record, a fatal exception, or the process dying. Nothing else.
+    # This app is one activity, so there is exactly one START per launch and never one per
+    # screen: a missing START line is an in-process route, never a crash. Matching the bare
+    # word "AndroidRuntime" matched the uiautomator process itself and called a rendered
+    # home screen a crash.
+    crashes = [l for l in sl["main"].splitlines() if "FATAL EXCEPTION" in l]
     crashes += [l for l in sl["events"].splitlines() if "am_crash" in l]
+    died = [l for l in sl["events"].splitlines() if "am_proc_died" in l and PKG in l]
     anrs = [l for l in sl["events"].splitlines() if "am_anr" in l]
     rec["start_lines"] = [l.strip()[:190] for l in starts[:6]]
-    rec["crash_lines"] = [l.strip()[:190] for l in crashes[:6]]
+    rec["crash_lines"] = [l.strip()[:190] for l in (crashes + died)[:6]]
     rec["anr_lines"] = [l.strip()[:190] for l in anrs[:4]]
     rec["app_log"] = app_lines(sl["main"], rec.get("pid", ""))[:40]
 
-    if crashes:
+    if crashes or died:
         return "CRASH"
     if anrs:
         return "ANR"
@@ -322,6 +327,26 @@ def classify(rec, sl, ok, missing, alias, forb, xml_before, xml_450, xml_after):
     if texts(xml_before) == texts(xml_after):
         return "SILENT_CLICK"
     return "WRONG_SCREEN"
+
+
+CONTRADICTIONS = []
+
+
+def contradiction(cid, verdict, xml_after, missing, alias, forb):
+    """A verdict and its own evidence must agree. When the tree shows the screen the check
+    expected and the verdict still says the tap failed, the verdict is the broken thing, and
+    the run has to say so instead of publishing a confident wrong answer."""
+    if verdict not in ("CRASH", "ANR", "REFUSAL_TEXT", "SILENT_CLICK", "WRONG_SCREEN",
+                       "REFUSED_ACTIVITY", "SELF_CLOSING"):
+        return None
+    if missing:
+        return None
+    if forb:
+        return None
+    t = texts(xml_after)
+    CONTRADICTIONS.append("%s: verdict %s, but the expected screen is on screen (%s)"
+                          % (cid, verdict, " | ".join(t[:5])))
+    return CONTRADICTIONS[-1]
 
 
 def check(cid, name, status, detail, evdir):
@@ -362,6 +387,40 @@ def open_app_from_launcher(label):
 
 # ---------------------------------------------------------------- one path
 
+def ensure_home():
+    """Come back to a known screen before the next path runs.
+
+    A dialog left open by the previous path is not the next path's failure: without this,
+    one open dialog turned C11, C17 and C12 into confident-looking failures that had nothing
+    to do with the app.
+    """
+    anchor = CFG.get("homeAnchor") or CFG["paths"][0]["expect"]["all"][0]
+    for _ in range(4):
+        t = texts(ui())
+        if any(anchor in x for x in t):
+            return True
+        if not any(CFG["bottomNavSpec"][0] in x for x in t):
+            sh("input", "keyevent", "KEYCODE_BACK")   # a dialog is on top
+            time.sleep(1.0)
+            continue
+        hits = find(ui(), CFG["bottomNavSpec"][0])
+        if hits:
+            tap(*max(hits, key=lambda h: h["tap"][1])["tap"])
+            time.sleep(1.2)
+            continue
+        break
+    sh("am", "force-stop", PKG)
+    time.sleep(1.5)
+    out = sh("cmd", "package", "resolve-activity", "--brief", "-a",
+             "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", PKG)
+    comp = [l.strip() for l in out.splitlines() if "/" in l]
+    if comp:
+        sh("am", "start", "-n", comp[-1])
+        time.sleep(3)
+    ok, _, _ = wait_text([anchor], 15.0)
+    return ok
+
+
 def run_path(cfg, phase, round_no):
     global STEP
     STEP += 1
@@ -370,6 +429,9 @@ def run_path(cfg, phase, round_no):
     os.makedirs(d, exist_ok=True)
     rec = {"id": cid, "phase": phase, "path": cfg["name"], "round": round_no,
            "expect": cfg.get("expect"), "_expect": cfg.get("expect") or {}}
+
+    if cfg.get("kind") != "launcher_icon":
+        ensure_home()
 
     for pre in cfg.get("pre", []):
         if pre.startswith("tab:"):
@@ -448,6 +510,9 @@ def run_path(cfg, phase, round_no):
     rec["edit_fields"] = edits
     verdict = classify(rec, sl, ok2, missing, alias, forb, xml_before, xml_450, xml_after)
     rec["verdict"] = verdict
+    bad = contradiction(cid, verdict, xml_after, missing, alias, forb)
+    if bad:
+        rec["contradiction"] = bad
 
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump({k: v for k, v in rec.items() if not k.startswith("_")}, f,
@@ -482,10 +547,15 @@ def screen_height():
 def check_nav():
     d = os.path.join(OUT, "C17")
     os.makedirs(d, exist_ok=True)
+    ensure_home()
     xml = ui()
-    with open(os.path.join(d, "ui.xml"), "w", encoding="utf-8") as f:
+    with open(os.path.join(d, "ui_before.xml"), "w", encoding="utf-8") as f:
         f.write(xml)
-    shot(os.path.join(d, "shot.png"))
+    for name in ("ui_at_450ms.xml", "ui_after.xml"):
+        with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+            f.write(xml)
+    for name in ("shot_before.png", "shot_450ms.png", "shot_after.png"):
+        shot(os.path.join(d, name))
     h = screen_height()
     nodes, _ = parse(xml)
     found = []
@@ -543,6 +613,7 @@ def run_lock():
     global STEP
     cfg = CFG["lock"]
     d = os.path.join(OUT, cfg["id"])
+    ensure_home()
     os.makedirs(d, exist_ok=True)
     rec = {}
 
@@ -677,6 +748,20 @@ def check_crash_scan():
         check("C14", "no_crash_in_run", "PASS", "no am_crash or FATAL EXCEPTION for %s" % PKG, d)
 
 
+def check_consistency():
+    d = os.path.join(OUT, "C18")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump({"contradictions": CONTRADICTIONS}, f, ensure_ascii=False, indent=1)
+    if CONTRADICTIONS:
+        check("C18", "verdict_matches_evidence", "FAIL",
+              "%d verdict(s) disagree with their own screenshot and tree: %s"
+              % (len(CONTRADICTIONS), CONTRADICTIONS[0]), d)
+    else:
+        check("C18", "verdict_matches_evidence", "PASS",
+              "every verdict agrees with the tree it recorded", d)
+
+
 def check_evidence():
     d = os.path.join(OUT, "C15")
     os.makedirs(d, exist_ok=True)
@@ -796,7 +881,12 @@ def main():
         except Exception as e:
             import traceback
             traceback.print_exc()
-            check(cid, name, "FAIL", "driver exception: %s" % e, os.path.join(OUT, cid))
+            d = os.path.join(OUT, cid)
+            os.makedirs(d, exist_ok=True)
+            with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+                json.dump({"check": cid, "verdict": "DRIVER_EXCEPTION", "error": str(e)},
+                          f, ensure_ascii=False, indent=1)
+            check(cid, name, "FAIL", "driver exception: %s" % e, d)
 
     # round 1: every path, from a cold install
     for cfg in CFG["paths"]:
@@ -812,6 +902,7 @@ def main():
         guarded(lambda c=cfg: run_path(c, "round2", 2), cfg["id"] + "r2", cfg["name"] + " (round 2)")
 
     check_crash_scan()
+    check_consistency()
     check_evidence()
     write_summary(sha, md5, ver)
     stop_logs()
