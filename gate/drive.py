@@ -1,0 +1,815 @@
+#!/usr/bin/env python3
+"""Acceptance gate driver for my-clinic-android.
+
+Deterministic. No language model. Nothing is taken from the app's own report of
+itself. Every claim comes from outside the app: unfiltered logcat, the events
+buffer, dumpsys, the accessibility tree, and a screenshot at the moment of the
+touch.
+
+Contract (matches .github/workflows/device-trace.yml):
+  run from the repository root as `python3 gate/drive.py`
+  reads TRACE_APK (absolute path to the demo APK) and TRACE_OUT (results dir)
+  honours ANDROID_SERIAL
+  writes $TRACE_OUT/summary.md, per-check evidence dirs, screenshots
+  exits 0 only if every required check passed
+
+Verdicts:
+  OPENED            ActivityTaskManager START fired and the expected text is up
+  IN_PROCESS_ROUTE  no START, expected text up (Compose navigation, one activity)
+  REFUSED_ACTIVITY  START fired, expected text absent: the intent fired and the
+                    activity refused or bounced
+  SILENT_CLICK      no START and the tree is unchanged: the click path never
+                    called startActivity
+  WRONG_TARGET      a START fired for a component we did not ask for
+  SELF_CLOSING      am_create then am_finish for the target inside 400 ms
+  CRASH / ANR       FATAL EXCEPTION / am_crash / am_anr for our pid
+  NO_CLICKABLE_ANCESTOR  the label we matched has no clickable ancestor
+  LABEL_MISMATCH    the screen opened but shows a word other than the spec's
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT = os.environ.get("TRACE_OUT") or os.path.join(ROOT, "results")
+APK = os.environ.get("TRACE_APK") or ""
+SERIAL = os.environ.get("ANDROID_SERIAL") or ""
+
+CFG = json.load(open(os.path.join(HERE, "paths.json"), encoding="utf-8"))
+PKG = CFG["applicationId"]
+
+RESULTS = []
+STEP = 0
+LOGS = {}
+
+
+# ---------------------------------------------------------------- plumbing
+
+def adb(*a, timeout=180, data=None):
+    cmd = ["adb"] + (["-s", SERIAL] if SERIAL else []) + [str(x) for x in a]
+    r = subprocess.run(cmd, capture_output=True, input=data, timeout=timeout)
+    return r.stdout.decode("utf-8", "replace")
+
+
+def adb_bytes(*a, timeout=180):
+    cmd = ["adb"] + (["-s", SERIAL] if SERIAL else []) + [str(x) for x in a]
+    return subprocess.run(cmd, capture_output=True, timeout=timeout).stdout
+
+
+def sh(*a, **kw):
+    return adb("shell", *a, **kw)
+
+
+def note(msg):
+    print("::notice::%s" % msg, flush=True)
+
+
+def start_logs():
+    os.makedirs(OUT, exist_ok=True)
+    for name, args in (("main", ["logcat", "-v", "threadtime"]),
+                       ("events", ["logcat", "-b", "events", "-v", "threadtime"])):
+        path = os.path.join(OUT, "logcat_%s.txt" % name)
+        f = open(path, "wb")
+        cmd = ["adb"] + (["-s", SERIAL] if SERIAL else []) + args
+        p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT)
+        LOGS[name] = (p, f, path)
+
+
+def mark():
+    m = {}
+    for name, (p, f, path) in LOGS.items():
+        f.flush()
+        m[name] = os.path.getsize(path)
+    return m
+
+
+def since(m):
+    out = {}
+    for name, (p, f, path) in LOGS.items():
+        f.flush()
+        with open(path, "rb") as g:
+            g.seek(m[name])
+            out[name] = g.read().decode("utf-8", "replace")
+    return out
+
+
+def stop_logs():
+    for name, (p, f, path) in LOGS.items():
+        try:
+            p.terminate()
+        except Exception:
+            pass
+        try:
+            f.close()
+        except Exception:
+            pass
+
+
+# ---------------------------------------------------------------- the tree
+
+def ui():
+    sh("uiautomator", "dump", "/sdcard/ui.xml")
+    return sh("cat", "/sdcard/ui.xml")
+
+
+def parse(xml):
+    """Return (nodes, parent): nodes in document order, parent maps index -> parent index.
+
+    Indexes, not object ids: the C implementation of ElementTree hands back a fresh
+    proxy on every access, so id() is not stable and a parent map keyed on it finds
+    nothing.
+    """
+    try:
+        root = ET.fromstring(xml)
+    except Exception:
+        return [], {}
+    nodes, parent = [], {}
+
+    def walk(e, pi):
+        idx = len(nodes)
+        d = {k: e.get(k, "") for k in
+             ("text", "content-desc", "class", "bounds", "clickable", "resource-id")}
+        d["_i"] = idx
+        nodes.append(d)
+        parent[idx] = pi
+        for c in list(e):
+            walk(c, idx)
+
+    walk(root, None)
+    return nodes, parent
+
+
+def center(b):
+    m = re.findall(r"\[(\d+),(\d+)\]", b or "")
+    if len(m) < 2:
+        return None
+    (x1, y1), (x2, y2) = [(int(a), int(c)) for a, c in m[:2]]
+    return ((x1 + x2) // 2, (y1 + y2) // 2)
+
+
+def texts(xml):
+    nodes, _ = parse(xml)
+    out = []
+    for n in nodes:
+        for v in (n["text"], n["content-desc"]):
+            v = (v or "").strip()
+            if v and v not in out:
+                out.append(v)
+    return out
+
+
+def edit_count(xml):
+    nodes, _ = parse(xml)
+    return len([n for n in nodes if "EditText" in n["class"]])
+
+
+def find(xml, needle, field="any"):
+    """Every node whose text or content-desc contains the needle, with the nearest
+    clickable ancestor's centre as the place a finger would land."""
+    nodes, parent = parse(xml)
+    hits = []
+    for n in nodes:
+        hay = (n["text"] or "") + " " + (n["content-desc"] or "")
+        if needle not in hay:
+            continue
+        if field == "contentDesc" and needle not in (n["content-desc"] or ""):
+            continue
+        idx, hops = n["_i"], 0
+        while idx is not None and nodes[idx]["clickable"] != "true":
+            idx = parent.get(idx)
+            hops += 1
+            if hops > 12:
+                break
+        target = nodes[idx] if idx is not None else n
+        c = center(target["bounds"])
+        if not c:
+            continue
+        hits.append({
+            "label": hay.strip()[:80],
+            "tap": c,
+            "bounds": target["bounds"],
+            "clickable": bool(target["clickable"] == "true"),
+            "hops": hops,
+        })
+    return hits
+
+
+def tap(x, y):
+    sh("input", "tap", str(x), str(y))
+
+
+def shot(path):
+    with open(path, "wb") as f:
+        f.write(adb_bytes("exec-out", "screencap", "-p"))
+
+
+def top_activity():
+    d = sh("dumpsys", "activity", "activities")
+    for line in d.splitlines():
+        if "topResumedActivity" in line or "mResumedActivity" in line:
+            return line.strip()
+    return ""
+
+
+PID_RE = re.compile(r"^\d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+\s+(\d+)\s+\d+")
+
+
+def app_lines(text, pid):
+    if not pid:
+        return []
+    return [l for l in text.splitlines()
+            if (lambda m: m and m.group(1) == pid)(PID_RE.match(l))]
+
+
+def wait_text(needles, timeout=20.0):
+    """Poll the tree until every needle is present. Returns (ok, ms, last_xml)."""
+    t0 = time.time()
+    xml = ui()
+    while time.time() - t0 < timeout:
+        t = texts(xml)
+        if all(any(nd in x for x in t) for nd in needles):
+            return True, int((time.time() - t0) * 1000), xml
+        time.sleep(0.5)
+        xml = ui()
+    return False, int((time.time() - t0) * 1000), xml
+
+
+def wait_text_any(needles, timeout=8.0):
+    t0 = time.time()
+    xml = ui()
+    while time.time() - t0 < timeout:
+        t = texts(xml)
+        if any(any(nd in x for x in t) for nd in needles):
+            return True, int((time.time() - t0) * 1000), xml
+        time.sleep(0.5)
+        xml = ui()
+    return False, int((time.time() - t0) * 1000), xml
+
+
+# ---------------------------------------------------------------- expectations
+
+def evaluate(xml, expect):
+    t = texts(xml)
+    missing, alias = [], {}
+    for want in expect.get("all", []):
+        if any(want in x for x in t):
+            continue
+        alts = expect.get("aliases", {}).get(want, [])
+        got = [a for a in alts if any(a in x for x in t)]
+        if got:
+            alias[want] = got[0]
+        else:
+            missing.append(want)
+    forb = [f for f in expect.get("forbid", []) if any(f in x for x in t)]
+    edits = edit_count(xml)
+    ok = (not missing) and (not forb) and edits >= expect.get("minEditText", 0)
+    return ok, missing, alias, forb, edits
+
+
+def wait_expect(expect, timeout=20.0):
+    """Poll until the expected labels are on screen, accepting a documented alias so a
+    wording difference costs one poll instead of the whole timeout."""
+    t0 = time.time()
+    xml = ui()
+    while True:
+        ok, missing, alias, forb, edits = evaluate(xml, expect)
+        if not missing or (time.time() - t0) * 1000 > timeout:
+            return ok, int((time.time() - t0) * 1000), xml, missing, alias, forb, edits
+        time.sleep(0.5)
+        xml = ui()
+
+
+def classify(rec, sl, ok, missing, alias, forb, xml_before, xml_450, xml_after):
+    starts = [l for l in sl["main"].splitlines()
+              if "ActivityTaskManager" in l and "START u" in l]
+    crashes = [l for l in sl["main"].splitlines()
+               if "FATAL EXCEPTION" in l or "AndroidRuntime" in l]
+    crashes += [l for l in sl["events"].splitlines() if "am_crash" in l]
+    anrs = [l for l in sl["events"].splitlines() if "am_anr" in l]
+    rec["start_lines"] = [l.strip()[:190] for l in starts[:6]]
+    rec["crash_lines"] = [l.strip()[:190] for l in crashes[:6]]
+    rec["anr_lines"] = [l.strip()[:190] for l in anrs[:4]]
+    rec["app_log"] = app_lines(sl["main"], rec.get("pid", ""))[:40]
+
+    if crashes:
+        return "CRASH"
+    if anrs:
+        return "ANR"
+    if forb:
+        return "REFUSAL_TEXT"
+    if ok and not alias:
+        if starts:
+            return "OPENED"
+        return "IN_PROCESS_ROUTE"
+    if ok and alias:
+        return "LABEL_MISMATCH"
+    # the expected text is missing
+    ok450, _, _, _, _ = evaluate(xml_450, rec["_expect"])
+    if ok450 and rec["_expect"].get("all"):
+        # the screen was there at +450 ms and gone by settle: it opened and closed itself
+        return "SELF_CLOSING"
+    if starts:
+        pkg_hit = any(PKG in l for l in starts)
+        if not pkg_hit:
+            return "WRONG_TARGET"
+        return "REFUSED_ACTIVITY"
+    if texts(xml_before) == texts(xml_after):
+        return "SILENT_CLICK"
+    return "WRONG_SCREEN"
+
+
+def check(cid, name, status, detail, evdir):
+    RESULTS.append({"id": cid, "name": name, "status": status,
+                    "detail": detail, "evidence": evdir})
+    print("GATE %s %s %s  %s  evidence %s" % (cid, name, status, detail, evdir), flush=True)
+
+
+# ---------------------------------------------------------------- pre steps
+
+def go_tab(label, timeout=12.0):
+    """Tap a bottom-nav label, choosing the lowest match (the nav bar sits at the bottom)."""
+    xml = ui()
+    hits = find(xml, label)
+    if not hits:
+        return False, "label %s not on screen" % label
+    h = max(hits, key=lambda x: x["tap"][1])
+    tap(*h["tap"])
+    ok, ms, _ = wait_text([label], timeout)
+    return True, "tab %s tapped in %d ms" % (label, ms)
+
+
+def open_app_from_launcher(label):
+    """Real tap on the app icon: home, then the app drawer, then the icon."""
+    sh("input", "keyevent", "KEYCODE_HOME")
+    time.sleep(2)
+    for attempt, opener in enumerate(("drawer", "workspace")):
+        if opener == "drawer":
+            sh("input", "swipe", "540", "1900", "540", "500", "250")
+            time.sleep(2)
+        xml = ui()
+        hits = find(xml, label)
+        if hits:
+            tap(*hits[0]["tap"])
+            return True, "icon tapped (%s, attempt %d)" % (opener, attempt + 1), xml
+    return False, "the icon labelled %s was not on the home screen or in the drawer" % label, xml
+
+
+# ---------------------------------------------------------------- one path
+
+def run_path(cfg, phase, round_no):
+    global STEP
+    STEP += 1
+    cid = cfg["id"] if round_no == 1 else cfg["id"] + "r2"
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    rec = {"id": cid, "phase": phase, "path": cfg["name"], "round": round_no,
+           "expect": cfg.get("expect"), "_expect": cfg.get("expect") or {}}
+
+    for pre in cfg.get("pre", []):
+        if pre.startswith("tab:"):
+            ok, why = go_tab(pre[4:])
+            if not ok:
+                check(cid, cfg["name"], "FAIL", "pre-step failed: %s" % why, d)
+                return
+
+    xml_before = ui()
+    with open(os.path.join(d, "ui_before.xml"), "w", encoding="utf-8") as f:
+        f.write(xml_before)
+    rec["texts_before"] = texts(xml_before)[:40]
+    rec["top_before"] = top_activity()
+    pid = sh("pidof", PKG).strip()
+    rec["pid"] = pid
+    shot(os.path.join(d, "shot_before.png"))
+    m = mark()
+
+    if cfg.get("kind") == "launcher_icon":
+        ok, why, _ = open_app_from_launcher(cfg.get("launcherLabel") or CFG["launcherLabel"])
+        rec["tap"] = why
+        if not ok:
+            check(cid, cfg["name"], "FAIL", why, d)
+            return
+    else:
+        hits = find(xml_before, cfg["tap"])
+        if not hits:
+            shot(os.path.join(d, "shot_no_label.png"))
+            check(cid, cfg["name"], "FAIL",
+                  "«%s» is not on the screen we arrived at, tap not attempted" % cfg["tap"], d)
+            return
+        h = hits[0]
+        if cfg.get("pick") == "lowest":
+            h = max(hits, key=lambda x: x["tap"][1])
+        elif cfg.get("pick") == "highest":
+            h = min(hits, key=lambda x: x["tap"][1])
+        rec["label"] = h["label"]
+        rec["tap"] = list(h["tap"])
+        rec["target_bounds"] = h["bounds"]
+        rec["clickable"] = h["clickable"]
+        if not h["clickable"]:
+            shot(os.path.join(d, "shot_no_clickable.png"))
+            check(cid, cfg["name"], "FAIL",
+                  "NO_CLICKABLE_ANCESTOR: «%s» at %s has no clickable ancestor" % (h["label"], h["bounds"]), d)
+            return
+        tap(*h["tap"])
+
+    time.sleep(0.45)
+    xml_450 = ui()
+    with open(os.path.join(d, "ui_at_450ms.xml"), "w", encoding="utf-8") as f:
+        f.write(xml_450)
+    shot(os.path.join(d, "shot_450ms.png"))
+
+    ok, ms, xml_after, missing, alias, forb, edits = wait_expect(
+        cfg["expect"], cfg.get("timeoutMs", 20000))
+    with open(os.path.join(d, "ui_after.xml"), "w", encoding="utf-8") as f:
+        f.write(xml_after)
+    shot(os.path.join(d, "shot_after.png"))
+    rec["ms_to_screen"] = ms
+    rec["texts_450"] = texts(xml_450)[:40]
+    rec["texts_after"] = texts(xml_after)[:40]
+    rec["top_after"] = top_activity()
+
+    sl = since(m)
+    with open(os.path.join(d, "logcat_window.txt"), "w", encoding="utf-8") as f:
+        f.write(sl["main"])
+    with open(os.path.join(d, "events_window.txt"), "w", encoding="utf-8") as f:
+        f.write(sl["events"])
+    with open(os.path.join(d, "dumpsys_after.txt"), "w", encoding="utf-8") as f:
+        f.write(rec["top_after"])
+
+    ok2 = ok
+    rec["missing"] = missing
+    rec["alias"] = alias
+    rec["forbid_hit"] = forb
+    rec["edit_fields"] = edits
+    verdict = classify(rec, sl, ok2, missing, alias, forb, xml_before, xml_450, xml_after)
+    rec["verdict"] = verdict
+
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump({k: v for k, v in rec.items() if not k.startswith("_")}, f,
+                  ensure_ascii=False, indent=1)
+
+    passed = verdict in ("OPENED", "IN_PROCESS_ROUTE")
+    if verdict == "IN_PROCESS_ROUTE" and cfg.get("separateActivity"):
+        passed = False
+        verdict = "IN_PROCESS_ROUTE_BUT_ACTIVITY_EXPECTED"
+    detail = "%s in %d ms" % (verdict, ms)
+    if missing:
+        detail += "; missing: %s" % ", ".join(missing)
+    if alias:
+        detail += "; spec says %s, screen says %s" % (
+            ", ".join(alias.keys()), ", ".join(alias.values()))
+    if forb:
+        detail += "; refusal text on screen: %s" % ", ".join(forb)
+    if rec.get("start_lines"):
+        detail += "; START lines: %d" % len(rec["start_lines"])
+    check(cid, cfg["name"] + ("" if round_no == 1 else " (round 2)"),
+          "PASS" if passed else "FAIL", detail, d)
+
+
+# ---------------------------------------------------------------- nav bar vs spec
+
+def screen_height():
+    out = sh("wm", "size")
+    m = re.search(r"(\d+)x(\d+)", out)
+    return int(m.group(2)) if m else 2400
+
+
+def check_nav():
+    d = os.path.join(OUT, "C17")
+    os.makedirs(d, exist_ok=True)
+    xml = ui()
+    with open(os.path.join(d, "ui.xml"), "w", encoding="utf-8") as f:
+        f.write(xml)
+    shot(os.path.join(d, "shot.png"))
+    h = screen_height()
+    nodes, _ = parse(xml)
+    found = []
+    for n in nodes:
+        label = (n["text"] or n["content-desc"] or "").strip()
+        if not label:
+            continue
+        c = center(n["bounds"])
+        if not c or c[1] < h * 0.86:
+            continue
+        if label not in [x[0] for x in found]:
+            found.append((label, c[0]))
+    order = [x[0] for x in sorted(found, key=lambda x: -x[1])]  # RTL: first item on the right
+    spec = CFG["bottomNavSpec"]
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump({"found": order, "spec": spec}, f, ensure_ascii=False, indent=1)
+    if order == spec:
+        check("C17", "bottom_nav_matches_spec", "PASS", "%d tabs in spec order" % len(order), d)
+    else:
+        missing = [s for s in spec if s not in order]
+        check("C17", "bottom_nav_matches_spec", "FAIL",
+              "nav is %s; spec asks for %d tabs, missing: %s" % (order, len(spec), missing), d)
+
+
+# ---------------------------------------------------------------- the lock
+
+def lock_app(cfg):
+    """Bring the app into its locked state from a real control.
+
+    SPEC 2.6 puts the lock action in the drawer footer next to the sign-out, so the
+    gate opens the drawer first when the control is not on the screen already.
+    Returns (True|False|None, why): None means the control is not in this build yet,
+    which is a missing button, not a broken lock.
+    """
+    xml = ui()
+    hits = find(xml, cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
+    if not hits and cfg.get("drawerOpener"):
+        opener = find(xml, cfg["drawerOpener"])
+        if opener:
+            tap(*opener[0]["tap"])
+            time.sleep(1.5)
+            xml = ui()
+            hits = find(xml, cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
+    if not hits:
+        return None, ("no control labelled «%s» on screen or in the drawer footer"
+                      % cfg["lockButton"])
+    tap(*hits[0]["tap"])
+    ok, ms, _ = wait_text([cfg["lockedText"]], 8.0)
+    if ok:
+        return True, "locked in %d ms from «%s»" % (ms, cfg["lockButton"])
+    return False, "tapping «%s» did not show «%s»" % (cfg["lockButton"], cfg["lockedText"])
+
+
+def run_lock():
+    global STEP
+    cfg = CFG["lock"]
+    d = os.path.join(OUT, cfg["id"])
+    os.makedirs(d, exist_ok=True)
+    rec = {}
+
+    ok, why = lock_app(cfg)
+    if ok is None:
+        check(cfg["id"], "lock_not_a_refusal", "NOT-TESTED",
+              "the lock control is not in this build yet: %s" % why, d)
+        check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED",
+              "the lock control is not in this build yet: %s" % why, d)
+        return
+    if not ok:
+        check(cfg["id"], "lock_not_a_refusal", "FAIL", why, d)
+        check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED", "blocked: %s" % why, d)
+        return
+    rec["lock"] = why
+    shot(os.path.join(d, "shot_locked.png"))
+
+    # a real tap on a tab while the lock is up
+    xml = ui()
+    with open(os.path.join(d, "ui_locked.xml"), "w", encoding="utf-8") as f:
+        f.write(xml)
+    hits = find(xml, cfg["tabToTapUnderLock"])
+    if hits:
+        tap(*hits[0]["tap"])
+        time.sleep(1.5)
+    xml_after_tab = ui()
+    rec["after_tab_texts"] = texts(xml_after_tab)[:30]
+    refusal = [f for f in cfg["forbid"] if any(f in x for x in texts(xml_after_tab))]
+    still_locked = any(cfg["lockedText"] in x for x in texts(xml_after_tab))
+    rec["still_locked_after_tab"] = still_locked
+    rec["refusal_after_tab"] = refusal
+
+    # request the unlock
+    xml = ui()
+    hits = find(xml, cfg["openWithBiometric"])
+    prompt_up, no_bio = False, False
+    if hits:
+        tap(*hits[0]["tap"])
+        prompt_up, ms, xmlp = wait_text_any(cfg["promptTexts"], 5.0)
+        shot(os.path.join(d, "shot_prompt.png"))
+        if not prompt_up:
+            no_bio, _, xmlp = wait_text_any([cfg["noBiometricText"]], 2.0)
+    rec["prompt_up"] = prompt_up
+    rec["no_biometric_message"] = no_bio
+
+    if prompt_up:
+        sh("emu", "finger", "touch", "1")
+        t0 = time.time()
+        unlocked = False
+        while time.time() - t0 < 10.0:
+            if not any(cfg["lockedText"] in x for x in texts(ui())):
+                unlocked = True
+                break
+            time.sleep(0.5)
+        rec["unlocked_by_finger"] = unlocked
+        shot(os.path.join(d, "shot_unlocked.png"))
+        check(cfg["id"] + "b", "biometric_prompt_and_fingerprint",
+              "PASS" if unlocked else "FAIL",
+              ("system prompt up, one simulated fingerprint unlocked it in %d ms" % int((time.time() - t0) * 1000))
+              if unlocked else "prompt was up but the fingerprint did not unlock the app in 10 s", d)
+    else:
+        # the documented fallback: no fingerprint enrolled on the device
+        if no_bio:
+            hits = find(ui(), cfg["passwordFallback"])
+            if hits:
+                tap(*hits[0]["tap"])
+                time.sleep(1.5)
+        check(cfg["id"] + "b", "biometric_prompt_and_fingerprint", "NOT-TESTED",
+              "ENV_FAIL: no fingerprint enrolled on the emulator, so the system prompt never appeared. "
+              "The app showed its documented «%s» message instead." % cfg["noBiometricText"], d)
+
+    # did the unlock open the screen that was tapped while locked, with no second tap?
+    xml = ui()
+    with open(os.path.join(d, "ui_after_unlock.xml"), "w", encoding="utf-8") as f:
+        f.write(xml)
+    t = texts(xml)
+    on_target = any(cfg["expectedScreenText"] in x for x in t)
+    drawer_left_open = any(cfg.get("drawerMarker", "") and cfg["drawerMarker"] in x for x in t) and not on_target
+    rec["on_target_after_unlock"] = on_target
+    shot(os.path.join(d, "shot_after_unlock.png"))
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump(rec, f, ensure_ascii=False, indent=1)
+
+    if refusal:
+        check(cfg["id"], "lock_not_a_refusal", "FAIL",
+              "a permission refusal appeared while the app was locked: %s" % ", ".join(refusal), d)
+    elif not still_locked:
+        check(cfg["id"], "lock_not_a_refusal", "FAIL",
+              "tapping a tab under the lock dismissed the lock instead of asking for it", d)
+    elif on_target:
+        check(cfg["id"], "lock_not_a_refusal", "PASS",
+              "tap under the lock did not refuse, and unlocking opened «%s» with no second tap"
+              % cfg["tabToTapUnderLock"], d)
+    elif drawer_left_open:
+        check(cfg["id"], "lock_not_a_refusal", "NOT-TESTED",
+              "after unlocking the drawer was still open, so whether the tapped screen opened "
+              "could not be read. The tap under the lock did not refuse.", d)
+    else:
+        check(cfg["id"], "lock_not_a_refusal", "FAIL",
+              "tap under the lock did not refuse, but after unlocking the app was not on «%s»: "
+              "the tap was swallowed, so SPEC 3.3 «يفتح على اللي هو عايزه» is not met"
+              % cfg["tabToTapUnderLock"], d)
+
+
+# ---------------------------------------------------------------- whole-run checks
+
+def check_crash_scan():
+    d = os.path.join(OUT, "C14")
+    os.makedirs(d, exist_ok=True)
+    bad = []
+    for name in ("logcat_main.txt", "logcat_events.txt"):
+        p = os.path.join(OUT, name)
+        if not os.path.exists(p):
+            continue
+        for line in open(p, encoding="utf-8", errors="replace"):
+            if ("am_crash" in line or "FATAL EXCEPTION" in line) and PKG in line:
+                bad.append(line.strip()[:190])
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump({"crash_lines": bad[:40]}, f, ensure_ascii=False, indent=1)
+    if bad:
+        check("C14", "no_crash_in_run", "FAIL", "%d crash lines for %s" % (len(bad), PKG), d)
+    else:
+        check("C14", "no_crash_in_run", "PASS", "no am_crash or FATAL EXCEPTION for %s" % PKG, d)
+
+
+def check_evidence():
+    d = os.path.join(OUT, "C15")
+    os.makedirs(d, exist_ok=True)
+    need = ["shot_before.png", "shot_450ms.png", "shot_after.png"]
+    missing = []
+    for r in RESULTS:
+        if r["status"] == "NOT-TESTED" or not r["evidence"]:
+            continue
+        if not os.path.exists(os.path.join(r["evidence"], "verdict.json")):
+            missing.append(r["id"] + "/verdict.json")
+        for n in need:
+            if not os.path.exists(os.path.join(r["evidence"], n)):
+                missing.append(r["id"] + "/" + n)
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump({"missing": missing}, f, ensure_ascii=False, indent=1)
+    if missing:
+        check("C15", "evidence_complete", "FAIL", "missing: %s" % ", ".join(missing[:8]), d)
+    else:
+        check("C15", "evidence_complete", "PASS", "every check has its screenshots and verdict.json", d)
+
+
+def data_layer_line():
+    """One line that decides what a green run is allowed to mean.
+
+    A tap run proves the screens open. It says nothing about a data layer that is not
+    there, so the summary says which one this build actually has.
+    """
+    p = os.path.join(ROOT, "app/build.gradle.kts")
+    body = ""
+    try:
+        body = open(p, encoding="utf-8", errors="replace").read().lower()
+    except Exception:
+        pass
+    have = [n for n in ("firebase-auth", "firebase-firestore", "firebase-messaging",
+                        "google-services") if n in body]
+    if not have:
+        return ("**No Firebase dependency in this build** (no auth, no Firestore, no FCM): "
+                "a green tap run here is a green UI run, not a shippable app.")
+    return "Data layer present: %s." % ", ".join(have)
+
+
+def write_summary(sha, md5, version):
+    d = os.path.join(OUT, "C16")
+    os.makedirs(d, exist_ok=True)
+    lines = [
+        "Emulator evidence, not a real device.",
+        "",
+        "commit %s  apk md5 %s  versionName %s  package %s" % (sha[:12] if sha else "?", md5, version, PKG),
+        "runner %s  api 34  profile pixel_5  google_apis x86_64" % CFG.get("runnerPinned", "ubuntu-latest"),
+        "",
+        data_layer_line(),
+        "",
+        "| check | name | verdict | detail |",
+        "|---|---|---|---|",
+    ]
+    for r in RESULTS:
+        lines.append("| %s | %s | %s | %s |" % (r["id"], r["name"], r["status"], r["detail"]))
+    lines.append("")
+    lines.append("## Evidence")
+    lines.append("")
+    for r in RESULTS:
+        if r["evidence"]:
+            lines.append("- %s %s: %s" % (r["id"], r["status"], os.path.relpath(r["evidence"], OUT)))
+    path = os.path.join(OUT, "summary.md")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump({"summary": path}, f, indent=1)
+    print("\n".join(lines), flush=True)
+
+
+# ---------------------------------------------------------------- main
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    if not APK or not os.path.exists(APK):
+        check("C01", "apk_present", "FAIL", "TRACE_APK is %r and does not exist" % APK, "")
+        return 1
+    sha = os.environ.get("GITHUB_SHA", "")
+    import hashlib
+    md5 = hashlib.md5(open(APK, "rb").read()).hexdigest()
+
+    boot = sh("getprop", "sys.boot_completed").strip()
+    check("C05", "emulator_booted", "PASS" if boot == "1" else "FAIL",
+          "sys.boot_completed=%s" % (boot or "empty"), "")
+    if boot != "1":
+        return 1
+
+    start_logs()
+    sh("am", "force-stop", PKG)
+    adb("uninstall", PKG)
+    inst = adb("install", "-r", "-t", APK)
+    ok = "Success" in inst
+    ver = ""
+    if ok:
+        dump = sh("dumpsys", "package", PKG)
+        m = re.search(r"versionName=(\S+)", dump)
+        ver = m.group(1) if m else ""
+    check("C06", "install_and_identity", "PASS" if ok else "FAIL",
+          ("installed %s versionName=%s md5=%s" % (PKG, ver, md5)) if ok else inst.strip()[:200], "")
+    if not ok:
+        return 1
+
+    sh("input", "keyevent", "KEYCODE_WAKEUP")
+    sh("wm", "dismiss-keyguard")
+    sh("settings", "put", "system", "screen_off_timeout", "1800000")
+    sh("settings", "put", "global", "window_animation_scale", "1")
+
+    # round 1: every path, from a cold install
+    for cfg in CFG["paths"]:
+        run_path(cfg, "round1", 1)
+
+    check_nav()
+    run_lock()
+
+    # round 2: the same taps after force-stop and reopen, his own sequence
+    sh("am", "force-stop", PKG)
+    time.sleep(2)
+    for cfg in CFG["paths"]:
+        run_path(cfg, "round2", 2)
+
+    check_crash_scan()
+    check_evidence()
+    write_summary(sha, md5, ver)
+    stop_logs()
+
+    red = [r for r in RESULTS if r["status"].startswith("FAIL")]
+    untested = [r for r in RESULTS if r["status"] == "NOT-TESTED"]
+    note("gate: %d checks, %d failed, %d not tested" % (len(RESULTS), len(red), len(untested)))
+    return 0 if not red and not untested else 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        try:
+            stop_logs()
+        except Exception:
+            pass
+        print("::error::gate aborted: %s" % e, flush=True)
+        sys.exit(1)
+
