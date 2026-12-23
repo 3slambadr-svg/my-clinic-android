@@ -33,6 +33,7 @@ android {
             buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
             buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
             buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
+            buildConfigField("String", "DEMO_PASSWORD", "\"\"")
         }
         // نسخة التشغيل الآلي: بيانات مخترعة على الجهاز، عشان البوابة تقدر تمشي المسارات
         // من غير أي كتابة على السحابة الحقيقية.
@@ -46,6 +47,9 @@ android {
             buildConfigField("String", "FB_API_KEY", "\"\"")
             buildConfigField("String", "FB_PROJECT_ID", "\"\"")
             buildConfigField("String", "FB_APP_ID", "\"\"")
+            // باسورد نسخة العرض بس: موثّق في docs/ACCEPTANCE.md، ومالوش أي علاقة
+            // بحساب الدكتور. النسخة دي مالهاش مفاتيح سحابة فمستحيل توصل للمشروع الحقيقي.
+            buildConfigField("String", "DEMO_PASSWORD", "\"demo-only\"")
             matchingFallbacks += listOf("debug")
         }
         release {
@@ -54,6 +58,7 @@ android {
             buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
             buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
             buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
+            buildConfigField("String", "DEMO_PASSWORD", "\"\"")
         }
     }
 
