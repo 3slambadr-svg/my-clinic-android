@@ -52,14 +52,6 @@ jobs:
       - name: Unit tests
         run: gradle :app:testDemoUnitTest --no-daemon --stacktrace
 
-      - name: Unit tests actually ran something
-        run: |
-          set -euo pipefail
-          N=$(find app/build/test-results -name '*.xml' 2>/dev/null | wc -l)
-          T=$(grep -ho 'tests="[0-9]*"' app/build/test-results/**/*.xml 2>/dev/null | grep -o '[0-9]*' | paste -sd+ - | bc 2>/dev/null || echo 0)
-          echo "GATE C02 unit_tests $([ "$N" -gt 0 ] && echo PASS || echo FAIL)  $N result files, $T tests"
-          test "$N" -gt 0
-
       - name: Locate the APK
         id: apk
         run: |
@@ -71,6 +63,28 @@ jobs:
 
       - name: Static acceptance checks
         run: python3 gate/static_checks.py --root . --apk "${{ steps.apk.outputs.path }}"
+
+      # A green suite that ran zero tests proves nothing, so this check is red at zero.
+      # It sits last on purpose: a red count must not stop the APK from being located and
+      # the static checks from reporting, or the run produces no evidence at all.
+      - name: Unit tests actually ran something
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, re, sys
+          files = glob.glob("app/build/test-results/**/*.xml", recursive=True)
+          tests = fails = 0
+          for f in files:
+              body = open(f, encoding="utf-8", errors="replace").read()
+              for m in re.finditer(r'tests="(\d+)"', body):
+                  tests += int(m.group(1))
+              for m in re.finditer(r'failures="(\d+)"', body):
+                  fails += int(m.group(1))
+          status = "PASS" if tests > 0 and fails == 0 else "FAIL"
+          print("GATE C02 unit_tests %s  %d tests, %d failures, %d result files" % (status, tests, fails, len(files)))
+          sys.exit(0 if status == "PASS" else 1)
+          PY
 
       - uses: actions/upload-artifact@v4
         if: always()
