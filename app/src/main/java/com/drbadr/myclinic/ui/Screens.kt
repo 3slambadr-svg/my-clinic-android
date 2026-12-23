@@ -69,7 +69,7 @@ fun HomeScreen(state: AppState) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         CardBox {
-            Text("حجوزات النهاردة: ${bookings.size}", style = MaterialTheme.typography.titleMedium)
+            Text("طابور النهاردة: ${bookings.size}", style = MaterialTheme.typography.titleMedium)
             bookings.take(3).forEach { Text("• ${it.patientName}", style = MaterialTheme.typography.bodyLarge) }
         }
         CardBox {
@@ -233,6 +233,7 @@ fun PatientScreen(state: AppState, patientId: String) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         CardBox {
+            Text("ملف المريض", style = MaterialTheme.typography.titleMedium)
             Text(p.name, style = MaterialTheme.typography.titleLarge)
             Text(p.phone, style = MaterialTheme.typography.bodyLarge)
             Text(p.address, style = MaterialTheme.typography.bodyMedium)
@@ -374,8 +375,8 @@ fun PrescriptionsScreen(state: AppState) {
 
 @Composable
 fun ReportsScreen(state: AppState) {
-    var period by remember { mutableStateOf("اليوم") }
-    val periods = listOf("اليوم", "الأسبوع", "الشهر", "فترة مخصصة")
+    var period by remember { mutableStateOf("النهاردة") }
+    val periods = listOf("النهاردة", "أسبوع", "شهر", "فترة مخصصة")
     val income = state.repo.patients().flatMap { state.repo.paymentsOf(it.id) }.sumOf { it.amount }
     val expenses = state.repo.expenses().sumOf { it.amount }
 
