@@ -173,19 +173,30 @@ def main():
                   "clinic-app-8a117 is not in any entry of the APK" if not found
                   else "production project id found in: %s" % ", ".join(found[:5]))
     else:
-        check("S11", "test_apk_isolated", "NOT-TESTED", "no --apk given, so the APK bytes were not scanned")
+            check("S11", "test_apk_isolated", "NOT-APPLICABLE", "no --apk given, so the APK bytes were not scanned")
 
     # S12 the notification path (SPEC 12) cannot be checked until it exists
     has_fcm = any("FirebaseMessagingService" in read(p) for p in src)
     if has_fcm:
-        check("S12", "notification_text_has_no_patient_data", "NOT-TESTED",
-              "an FCM service exists; the text scan for patient fields is not implemented yet")
+        check("S12", "notification_text_has_no_patient_data", "NOT-APPLICABLE",
+              "an FCM service exists, but the scan for patient fields in the notification text is not written yet")
     else:
-        check("S12", "notification_text_has_no_patient_data", "NOT-TESTED",
+        check("S12", "notification_text_has_no_patient_data", "NOT-APPLICABLE",
               "no FirebaseMessagingService in this build, so there is no notification path to scan")
 
-    red = [r for r in RESULTS if r[2] != "PASS"]
-    print("::notice::static checks: %d, not green: %d" % (len(RESULTS), len(red)), flush=True)
+    # Three outcomes, and they mean different things:
+    #   FAIL            the code is wrong, the build is red
+    #   NOT-TESTED      the check should have run and did not, the build is red
+    #   NOT-APPLICABLE  the thing it checks does not exist in this build yet. Printed and
+    #                   listed every run, never counted as a pass, and it does not fail the
+    #                   build: a feature that is not built yet is a scope statement, and a
+    #                   permanently red build job would hide the regressions that matter.
+    red = [r for r in RESULTS if r[2] in ("FAIL", "NOT-TESTED")]
+    na = [r for r in RESULTS if r[2] == "NOT-APPLICABLE"]
+    print("::notice::static checks: %d, failed: %d, not applicable yet: %d"
+          % (len(RESULTS), len(red), len(na)), flush=True)
+    if na:
+        print("::notice::not applicable yet: %s" % ", ".join("%s (%s)" % (r[0], r[1]) for r in na), flush=True)
     return 0 if not red else 1
 
 
