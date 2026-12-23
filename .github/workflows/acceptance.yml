@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write   # the gate commits its own report into results/, so findings are readable without a login
 
 concurrency:
   group: acceptance-${{ github.ref }}
@@ -30,6 +30,8 @@ env:
 jobs:
   build:
     name: Compile, unit tests, static checks
+    # our own report commits must not start another run
+    if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -61,35 +63,26 @@ jobs:
           echo "path=$APK" >> "$GITHUB_OUTPUT"
           echo "GATE C01 compile PASS  $APK $(md5sum "$APK" | cut -d' ' -f1)"
 
-      # Findings get committed back: a gate whose output nobody can read is not a gate.
       - name: Static acceptance checks
-        run: |
-          mkdir -p results
-          rc=0
-          python3 gate/static_checks.py --root . --apk "${{ steps.apk.outputs.path }}" > results/static.md 2>&1 || rc=$?
-          cat results/static.md
-          # NOT-TESTED مش فشل: معناها الحاجة مش موجودة في البناء ده (زي FCM)، وبتتكتب في التقرير.
-          # اللي بيفشل البوابة هو FAIL حقيقي بس.
-          if [ "$rc" -ne 0 ]; then
-            if grep -qE '^GATE S[0-9]+ [a-z_]+ FAIL' results/static.md; then
-              echo "::error::static checks found a real FAIL - see results/static.md"
-              exit 1
-            fi
-            echo "::notice::static checks reported NOT-TESTED only; the report is in results/static.md"
-          fi
-
-      - name: Commit the gate report
         if: always()
         run: |
+          mkdir -p results
+          set +e
+          python3 gate/static_checks.py --root . --apk "${{ steps.apk.outputs.path }}" 2>&1 | tee results/static.md
+          rc=${PIPESTATUS[0]}
+          echo "" >> results/static.md
+          echo "static checks exit $rc" >> results/static.md
+          exit $rc
+
+      - name: Publish the static report into the repo
+        if: always()
+        run: |
+          mkdir -p results
           git config user.name "ci"
           git config user.email "ci@users.noreply.github.com"
-          mkdir -p results
-          if [ ! -f results/static.md ]; then
-            echo "static checks did not run in this attempt" > results/static.md
-          fi
-          git add results
-          # [skip ci] عشان كوميت التقرير مايشغّلش تشغيل جديد ويبقى لوب
-          git commit -m "ci: gate report $GITHUB_RUN_ID [skip ci]" || echo "nothing to commit"
+          git add -f results/static.md
+          git commit -m "ci: static gate $(date -u +%FT%TZ)" || echo "nothing to commit"
+          git pull --rebase --autostash || echo "rebase skipped"
           git push || echo "push skipped"
 
       # A green suite that ran zero tests proves nothing, so this check is red at zero.
@@ -125,6 +118,7 @@ jobs:
   device:
     name: Emulator, real taps, screenshots
     needs: build
+    if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -196,6 +190,20 @@ jobs:
           else
             echo "no summary.md was written: the driver never got to a verdict" >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Publish the run report into the repo
+        if: always()
+        run: |
+          mkdir -p results
+          if [ ! -f results/summary.md ]; then
+            echo "the driver wrote no summary.md" > results/summary.md
+          fi
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -f results/summary.md
+          git commit -m "ci: gate summary $(date -u +%FT%TZ)" || echo "nothing to commit"
+          git pull --rebase --autostash || echo "rebase skipped"
+          git push || echo "push skipped"
 
       - uses: actions/upload-artifact@v4
         if: always()
