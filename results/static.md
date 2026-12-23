@@ -8,9 +8,9 @@ GATE S07 supports_rtl PASS  android:supportsRtl=true
 GATE S08 every_route_reachable PASS  12 routes, all reachable from a control
 GATE S09 no_secrets_in_repo PASS  no key, no keystore, no production config
 GATE S10 no_swallowed_failures PASS  no `|| true` on a build or a driver
-GATE S11 test_apk_isolated NOT-APPLICABLE  no --apk given, so the APK bytes were not scanned
+GATE S11 test_apk_isolated PASS  clinic-app-8a117 is not in any entry of the APK
 GATE S12 notification_text_has_no_patient_data NOT-APPLICABLE  no FirebaseMessagingService in this build, so there is no notification path to scan
-::notice::static checks: 12, failed: 0, not applicable yet: 2
-::notice::not applicable yet: S11 (test_apk_isolated), S12 (notification_text_has_no_patient_data)
+::notice::static checks: 12, failed: 0, not applicable yet: 1
+::notice::not applicable yet: S12 (notification_text_has_no_patient_data)
 
 static checks exit 0
