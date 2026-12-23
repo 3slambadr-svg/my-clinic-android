@@ -1,0 +1,149 @@
+{
+  "_comment": "Acceptance gate paths for my-clinic-android. Labels are the spec's own words (SPEC.md 2.5, 4.3.2, 4.4, 4.10). Where the app currently uses a different word, 'aliases' turns the miss into LABEL_MISMATCH instead of a vague 'did not open'.",
+  "applicationId": "com.drbadr.myclinic.demo",
+  "apkGlob": "app/build/outputs/apk/demo/*.apk",
+  "launcherLabel": "My clinic",
+  "buildTask": "assembleDemo",
+  "unitTestTask": "testDemoUnitTest",
+  "runnerPinned": "ubuntu-latest",
+  "bottomNavSpec": [
+    "الرئيسية",
+    "الحجوزات",
+    "المرضى",
+    "التقارير",
+    "المزيد"
+  ],
+  "paths": [
+    {
+      "id": "C08",
+      "name": "icon_to_first_screen",
+      "kind": "launcher_icon",
+      "pre": [],
+      "tap": "My clinic",
+      "expect": {
+        "all": [
+          "طابور النهاردة"
+        ],
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية",
+          "حصل خطأ في الشاشة"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 25000
+    },
+    {
+      "id": "C09",
+      "name": "patient_row_to_file",
+      "kind": "tap",
+      "pre": [
+        "tab:المرضى"
+      ],
+      "tap": "أحمد محمود",
+      "pick": "first",
+      "expect": {
+        "all": [
+          "ملف المريض"
+        ],
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية",
+          "المريض مش موجود"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
+    },
+    {
+      "id": "C10",
+      "name": "new_booking",
+      "kind": "tap",
+      "pre": [
+        "tab:الحجوزات"
+      ],
+      "tap": "حجز جديد",
+      "pick": "first",
+      "expect": {
+        "all": [
+          "اختار مريض موجود"
+        ],
+        "minEditText": 1,
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية"
+        ],
+        "aliases": {
+          "اختار مريض موجود": [
+            "اسم المريض"
+          ]
+        }
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
+    },
+    {
+      "id": "C11",
+      "name": "reports_tab",
+      "kind": "tap",
+      "pre": [],
+      "tap": "التقارير",
+      "pick": "lowest",
+      "expect": {
+        "all": [
+          "النهاردة",
+          "أسبوع",
+          "شهر"
+        ],
+        "aliases": {
+          "أسبوع": [
+            "الأسبوع"
+          ],
+          "شهر": [
+            "الشهر"
+          ]
+        },
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
+    }
+  ],
+  "lock": {
+    "id": "C12",
+    "lockButton": "اقفل الآن",
+    "lockButtonVia": "any",
+    "lockedText": "التطبيق مقفول",
+    "tabToTapUnderLock": "المرضى",
+    "expectedTitleAfterUnlock": "المرضى",
+    "openWithBiometric": "افتح بالبصمة",
+    "promptTexts": [
+      "بصمة أو وش",
+      "افتح My clinic"
+    ],
+    "noBiometricText": "مفيش بصمة متسجلة على الموبايل",
+    "passwordFallback": "دخول بالباسورد",
+    "forbid": [
+      "مش مسموح",
+      "مفيش صلاحية"
+    ],
+    "expectedScreenText": "ابحث عن مريض بالاسم",
+    "drawerOpener": "المزيد",
+    "drawerMarker": "خروج"
+  },
+  "drawerSpec": [
+    "الرئيسية",
+    "الحجوزات",
+    "المرضى",
+    "الحسابات",
+    "المصروفات",
+    "مستلزمات العيادة",
+    "الروشتات",
+    "التقارير",
+    "الإشعارات",
+    "الإعدادات"
+  ]
+}
