@@ -148,10 +148,13 @@ class AppState(val demo: Boolean) {
 
     /** أي انتقال بين الشاشات بيمر من هنا. القفل بيطلب فتح ويفتح الشاشة، مش بيرفض. */
     fun open(target: Route) {
+        // القفل مش بيرفض: بيسجّل الشاشة المطلوبة ويرجع لها بعد الفتح.
         if (locked) {
+            moreOpen = false
             pendingAfterUnlock = target
             return
         }
+        moreOpen = false
         route = target
         lastGood = LastGoodState(session.uid, target.id)
     }
