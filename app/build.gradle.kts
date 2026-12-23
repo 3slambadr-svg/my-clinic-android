@@ -49,7 +49,7 @@ android {
             buildConfigField("String", "FB_APP_ID", "\"\"")
             // باسورد نسخة العرض بس: موثّق في docs/ACCEPTANCE.md، ومالوش أي علاقة
             // بحساب الدكتور. النسخة دي مالهاش مفاتيح سحابة فمستحيل توصل للمشروع الحقيقي.
-            buildConfigField("String", "DEMO_PASSWORD", "\"demo-only\"")
+            buildConfigField("String", "DEMO_PASSWORD", "\"test1234\"")
             matchingFallbacks += listOf("debug")
         }
         release {
