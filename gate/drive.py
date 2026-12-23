@@ -200,6 +200,31 @@ def find(xml, needle, field="any"):
     return hits
 
 
+def swipe_up():
+    """Scroll the content up, the way a thumb does to reach what is below the fold."""
+    h = screen_height()
+    sh("input", "swipe", "540", str(int(h * 0.72)), "540", str(int(h * 0.32)), "300")
+    time.sleep(0.8)
+
+
+def find_scroll(needle, field="any", max_swipes=4):
+    """Look for a label, and scroll the container before concluding it is absent.
+
+    Compose only composes what is on screen. A control below the fold does not exist as
+    far as the accessibility tree is concerned, so "not found" without a scroll is a claim
+    the driver has not earned. Returns (hits, swipes_used).
+    """
+    hits = find(ui(), needle, field=field)
+    if hits:
+        return hits, 0
+    for i in range(1, max_swipes + 1):
+        swipe_up()
+        hits = find(ui(), needle, field=field)
+        if hits:
+            return hits, i
+    return [], max_swipes
+
+
 def tap(x, y):
     sh("input", "tap", str(x), str(y))
 
@@ -349,9 +374,9 @@ def contradiction(cid, verdict, xml_after, missing, alias, forb):
     return CONTRADICTIONS[-1]
 
 
-def check(cid, name, status, detail, evdir):
+def check(cid, name, status, detail, evdir, synthetic=False):
     RESULTS.append({"id": cid, "name": name, "status": status,
-                    "detail": detail, "evidence": evdir})
+                    "detail": detail, "evidence": evdir, "synthetic": synthetic})
     print("GATE %s %s %s  %s  evidence %s" % (cid, name, status, detail, evdir), flush=True)
 
 
@@ -457,11 +482,20 @@ def run_path(cfg, phase, round_no):
             check(cid, cfg["name"], "FAIL", why, d)
             return
     else:
-        hits = find(xml_before, cfg["tap"])
+        hits, swipes = find_scroll(cfg["tap"])
+        rec["scroll_swipes"] = swipes
+        if swipes:
+            # the tree we tap from is the one after scrolling, not the one we arrived at
+            xml_before = ui()
+            rec["texts_before"] = texts(xml_before)[:40]
+            with open(os.path.join(d, "ui_before.xml"), "w", encoding="utf-8") as f:
+                f.write(xml_before)
+            shot(os.path.join(d, "shot_before.png"))
         if not hits:
             shot(os.path.join(d, "shot_no_label.png"))
             check(cid, cfg["name"], "FAIL",
-                  "«%s» is not on the screen we arrived at, tap not attempted" % cfg["tap"], d)
+                  "«%s» is not on the screen we arrived at, and not after %d swipe(s) of the "
+                  "container it lives in, tap not attempted" % (cfg["tap"], swipes), d)
             return
         h = hits[0]
         if cfg.get("pick") == "lowest":
@@ -544,6 +578,17 @@ def screen_height():
     return int(m.group(2)) if m else 2400
 
 
+def nav_compare(order, spec):
+    """The spec's tabs must all be present, in the spec's order. A label that is not one of
+    the spec's tabs, found in the same band, is not a failure: the home screen's own grid
+    can sit low enough to land in the band the nav bar occupies."""
+    missing = [t for t in spec if t not in order]
+    seen = [t for t in order if t in spec]
+    expected = [t for t in spec if t in order]
+    extra = [t for t in order if t not in spec]
+    return missing, seen != expected, extra
+
+
 def check_nav():
     d = os.path.join(OUT, "C17")
     os.makedirs(d, exist_ok=True)
@@ -558,7 +603,7 @@ def check_nav():
         shot(os.path.join(d, name))
     h = screen_height()
     nodes, _ = parse(xml)
-    found = []
+    lowest = {}
     for n in nodes:
         label = (n["text"] or n["content-desc"] or "").strip()
         if not label:
@@ -566,18 +611,36 @@ def check_nav():
         c = center(n["bounds"])
         if not c or c[1] < h * 0.86:
             continue
-        if label not in [x[0] for x in found]:
-            found.append((label, c[0]))
-    order = [x[0] for x in sorted(found, key=lambda x: -x[1])]  # RTL: first item on the right
+        # the same word can sit in the home grid and in the nav bar: the nav bar's copy is
+        # the lower one, and that is the one whose position means anything
+        if label not in lowest or c[1] > lowest[label][1]:
+            lowest[label] = (c[0], c[1])
+    order = [k for k, _ in sorted(lowest.items(), key=lambda kv: -kv[1][0])]  # RTL: first item on the right
     spec = CFG["bottomNavSpec"]
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
-        json.dump({"found": order, "spec": spec}, f, ensure_ascii=False, indent=1)
-    if order == spec:
-        check("C17", "bottom_nav_matches_spec", "PASS", "%d tabs in spec order" % len(order), d)
+        json.dump({"found": order, "spec": spec,
+                   "positions": {k: list(v) for k, v in lowest.items()}},
+                  f, ensure_ascii=False, indent=1)
+    missing, out_of_order, extra = nav_compare(order, spec)
+    seen = [t for t in order if t in spec]
+    expected = [t for t in spec if t in order]
+    detail = "nav %s" % order
+    if missing:
+        detail += "; missing from the spec's %d tabs: %s" % (len(spec), missing)
+    if out_of_order:
+        detail += "; out of spec order: %s should come as %s" % (seen, expected)
+        if seen == list(reversed(expected)):
+            detail += ("; the bar is mirrored: it renders left to right, so the spec's first tab is "
+                       "the leftmost. The app is taking its layout direction from the device locale "
+                       "(en-US on this runner) instead of forcing RTL as SPEC 1 requires")
+    if extra:
+        detail += "; also in the bottom band, not a tab: %s" % extra
+    if missing or out_of_order:
+        check("C17", "bottom_nav_matches_spec", "FAIL", detail, d)
     else:
-        missing = [s for s in spec if s not in order]
-        check("C17", "bottom_nav_matches_spec", "FAIL",
-              "nav is %s; spec asks for %d tabs, missing: %s" % (order, len(spec), missing), d)
+        check("C17", "bottom_nav_matches_spec", "PASS",
+              "all %d spec tabs present and in order%s"
+              % (len(spec), ("; extra labels ignored: %s" % extra) if extra else ""), d)
 
 
 # ---------------------------------------------------------------- the lock
@@ -590,22 +653,23 @@ def lock_app(cfg):
     Returns (True|False|None, why): None means the control is not in this build yet,
     which is a missing button, not a broken lock.
     """
-    xml = ui()
-    hits = find(xml, cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
+    hits, swipes = find_scroll(cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
     if not hits and cfg.get("drawerOpener"):
-        opener = find(xml, cfg["drawerOpener"])
+        opener, oswipes = find_scroll(cfg["drawerOpener"])
         if opener:
             tap(*opener[0]["tap"])
             time.sleep(1.5)
-            xml = ui()
-            hits = find(xml, cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
+            hits, swipes = find_scroll(cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
+            swipes += oswipes
     if not hits:
-        return None, ("no control labelled «%s» on screen or in the drawer footer"
-                      % cfg["lockButton"])
+        return None, ("no control labelled «%s» on screen, and not after %d swipes of the "
+                      "container it lives in" % (cfg["lockButton"], swipes))
     tap(*hits[0]["tap"])
     ok, ms, _ = wait_text([cfg["lockedText"]], 8.0)
     if ok:
-        return True, "locked in %d ms from «%s»" % (ms, cfg["lockButton"])
+        return True, "locked in %d ms from «%s»%s" % (
+            ms, cfg["lockButton"],
+            (" after %d swipe(s) to reach it" % swipes) if swipes else " without scrolling")
     return False, "tapping «%s» did not show «%s»" % (cfg["lockButton"], cfg["lockedText"])
 
 
@@ -742,10 +806,11 @@ def check_crash_scan():
                 bad.append(line.strip()[:190])
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump({"crash_lines": bad[:40]}, f, ensure_ascii=False, indent=1)
+    shot(os.path.join(d, "shot_after.png"))
     if bad:
-        check("C14", "no_crash_in_run", "FAIL", "%d crash lines for %s" % (len(bad), PKG), d)
+        check("C14", "no_crash_in_run", "FAIL", "%d crash lines for %s" % (len(bad), PKG), d, synthetic=True)
     else:
-        check("C14", "no_crash_in_run", "PASS", "no am_crash or FATAL EXCEPTION for %s" % PKG, d)
+        check("C14", "no_crash_in_run", "PASS", "no am_crash or FATAL EXCEPTION for %s" % PKG, d, synthetic=True)
 
 
 def check_consistency():
@@ -753,13 +818,14 @@ def check_consistency():
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump({"contradictions": CONTRADICTIONS}, f, ensure_ascii=False, indent=1)
+    shot(os.path.join(d, "shot_after.png"))
     if CONTRADICTIONS:
         check("C18", "verdict_matches_evidence", "FAIL",
               "%d verdict(s) disagree with their own screenshot and tree: %s"
-              % (len(CONTRADICTIONS), CONTRADICTIONS[0]), d)
+              % (len(CONTRADICTIONS), CONTRADICTIONS[0]), d, synthetic=True)
     else:
         check("C18", "verdict_matches_evidence", "PASS",
-              "every verdict agrees with the tree it recorded", d)
+              "every verdict agrees with the tree it recorded", d, synthetic=True)
 
 
 def check_evidence():
@@ -772,7 +838,7 @@ def check_evidence():
             continue
         if not os.path.exists(os.path.join(r["evidence"], "verdict.json")):
             missing.append(r["id"] + "/verdict.json")
-        for n in need:
+        for n in (["shot_after.png"] if r.get("synthetic") else need):
             if not os.path.exists(os.path.join(r["evidence"], n)):
                 missing.append(r["id"] + "/" + n)
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
@@ -789,12 +855,12 @@ def data_layer_line():
     A tap run proves the screens open. It says nothing about a data layer that is not
     there, so the summary says which one this build actually has.
     """
-    p = os.path.join(ROOT, "app/build.gradle.kts")
     body = ""
-    try:
-        body = open(p, encoding="utf-8", errors="replace").read().lower()
-    except Exception:
-        pass
+    for rel in ("app/build.gradle.kts", "gradle/libs.versions.toml"):
+        try:
+            body += open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace").read().lower()
+        except Exception:
+            pass
     have = [n for n in ("firebase-auth", "firebase-firestore", "firebase-messaging",
                         "google-services") if n in body]
     if not have:
