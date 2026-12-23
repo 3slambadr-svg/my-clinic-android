@@ -677,13 +677,20 @@ def is_locked(cfg):
     return any(cfg["lockedText"] in x for x in texts(ui()))
 
 
-def tap_first(labels, wait=2.0, swipes=3):
-    """Tap the first control whose label is one of these. Settings' own wording drifts, so
-    the caller supplies the variants instead of the driver guessing one."""
+def tap_first(labels, wait=2.0, swipes=3, exclude=None):
+    """Tap the first control whose label is one of these.
+
+    Settings' own wording drifts, so the caller supplies the variants instead of the driver
+    guessing one. `exclude` keeps a submit tap from landing on the control that opened the
+    form: «دخول» is a substring of «دخول بالباسورد», and tapping the route twice submits
+    nothing.
+    """
     for lab in labels:
         hits, _ = find_scroll(lab, max_swipes=swipes)
+        hits = [h for h in hits if not (exclude and h["label"].strip() == exclude)]
         if hits:
-            tap(*hits[0]["tap"])
+            exact = [h for h in hits if h["label"].strip() == lab]
+            tap(*(exact[0] if exact else hits[0])["tap"])
             time.sleep(wait)
             return lab
     return None
@@ -750,7 +757,7 @@ def password_route(cfg, password, d, tag):
     sh("input", "text", password)
     time.sleep(0.5)
     shot(os.path.join(d, "shot_%s_filled.png" % tag))
-    if not tap_first(cfg["submitLabels"], wait=2.5, swipes=1):
+    if not tap_first(cfg["submitLabels"], wait=2.5, swipes=1, exclude=cfg["passwordRoute"]):
         sh("input", "keyevent", "KEYCODE_ENTER")
         time.sleep(2.5)
     after = texts(ui())
