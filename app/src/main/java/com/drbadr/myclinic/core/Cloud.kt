@@ -1,0 +1,90 @@
+package com.drbadr.myclinic.core
+
+import android.content.Context
+import com.drbadr.myclinic.BuildConfig
+import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseOptions
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+
+/**
+ * الاتصال بالسحابة — نفس مشروع الصفحة، ونفس المسار `clinics/main2`.
+ *
+ * **مفيش إعدادات في الريبو.** الريبو عام، فالمفتاح ومعرّف المشروع بييجوا من
+ * `local.properties` أو متغيرات البيئة وقت البناء. لو مش موجودين، التطبيق بيشتغل
+ * على البيانات التجريبية، وده اللي بيخلي نكهة الاختبار (demo) مستحيل تلمس بيانات
+ * العيادة الحقيقية.
+ */
+object Cloud {
+
+    /** المسار اللي الصفحة والتطبيق بيتقابلوا فيه. */
+    const val CLINIC_PATH = "clinics/main2"
+
+    val configured: Boolean
+        get() = BuildConfig.FB_API_KEY.isNotBlank() && BuildConfig.FB_PROJECT_ID.isNotBlank()
+
+    private var ready = false
+
+    fun init(ctx: Context): Boolean {
+        if (!configured) return false
+        if (FirebaseApp.getApps(ctx).isEmpty()) {
+            val builder = FirebaseOptions.Builder()
+                .setApiKey(BuildConfig.FB_API_KEY)
+                .setProjectId(BuildConfig.FB_PROJECT_ID)
+            if (BuildConfig.FB_APP_ID.isNotBlank()) builder.setApplicationId(BuildConfig.FB_APP_ID)
+            FirebaseApp.initializeApp(ctx, builder.build())
+        }
+        ready = true
+        return true
+    }
+
+    fun auth(): FirebaseAuth = FirebaseAuth.getInstance()
+
+    fun db(): FirebaseFirestore = FirebaseFirestore.getInstance()
+
+    fun isReady(): Boolean = ready && configured
+}
+
+/**
+ * حالة الدخول للسحابة. الهوية في التطبيق بتتقرأ من مستند العيادة ومستند العضوية،
+ * والدخول نفسه من Firebase Auth بالإيميل والباسورد.
+ */
+sealed interface CloudAuth {
+    data object NotConfigured : CloudAuth
+    data object SignedOut : CloudAuth
+    data class SignedIn(val uid: String, val email: String) : CloudAuth
+    data class Failed(val cause: String) : CloudAuth
+}
+
+object AuthGate {
+
+    fun current(): CloudAuth {
+        if (!Cloud.isReady()) return CloudAuth.NotConfigured
+        val user = Cloud.auth().currentUser ?: return CloudAuth.SignedOut
+        return CloudAuth.SignedIn(user.uid, user.email ?: "")
+    }
+
+    fun signIn(email: String, password: String, onResult: (CloudAuth) -> Unit) {
+        if (!Cloud.isReady()) {
+            onResult(CloudAuth.NotConfigured)
+            return
+        }
+        Cloud.auth().signInWithEmailAndPassword(email, password)
+            .addOnSuccessListener { result ->
+                val u = result.user
+                onResult(
+                    if (u == null) CloudAuth.Failed("الدخول رجع من غير حساب")
+                    else CloudAuth.SignedIn(u.uid, u.email ?: "")
+                )
+            }
+            .addOnFailureListener { e ->
+                // السبب الحقيقي، مش «حصل خطأ»
+                val why = e.message ?: e.javaClass.simpleName
+                onResult(CloudAuth.Failed(why))
+            }
+    }
+
+    fun signOut() {
+        if (Cloud.isReady()) Cloud.auth().signOut()
+    }
+}
