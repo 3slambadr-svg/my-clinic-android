@@ -6,9 +6,12 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 
 // بالِت الصفحة: تركوازي غامق + ذهبي اللوجو + أسود.
@@ -53,9 +56,15 @@ private val BigType = Typography(
 
 @Composable
 fun MyClinicTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = if (dark) DarkScheme else LightScheme,
-        typography = BigType,
-        content = content
-    )
+    // التطبيق عربي من أول شاشة لآخر شاشة (SPEC 1). الاتجاه هنا مفروض، مش متسايب على لغة
+    // الموبايل: من غير السطر ده، على موبايل لغته إنجليزي الشريط السفلي بيتقلب (الرئيسية
+    // تبقى على الشمال بدل اليمين) وكل صف فيه عربي ورقم بيتقلب معاه. الراوتر اللي شغّل
+    // الـ gate لغته إنجليزي، فالشريط ظهر مقلوب هناك قبل ما يظهر على موبايله.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        MaterialTheme(
+            colorScheme = if (dark) DarkScheme else LightScheme,
+            typography = BigType,
+            content = content
+        )
+    }
 }
