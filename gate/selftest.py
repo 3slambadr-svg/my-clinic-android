@@ -109,6 +109,16 @@ def main():
     other = "12-23 22:00:00.100  1234  1300 I ActivityTaskManager: START u0 {cmp=com.other.app/.Thing}"
     ok("verdict_wrong_target", verdict(other, False, PATIENTS, PATIENTS) == "WRONG_TARGET")
 
+    # the nav band: spec tabs present and in order, extra labels forgiven
+    spec = ["a", "b", "c", "d", "e"]
+    ok("nav_exact", drive.nav_compare(["a", "b", "c", "d", "e"], spec) == ([], False, []))
+    ok("nav_extra_label_forgiven",
+       drive.nav_compare(["a", "b", "c", "d", "e", "x", "y"], spec) == ([], False, ["x", "y"]))
+    m, ooo, _ = drive.nav_compare(["a", "b", "c", "d"], spec)
+    ok("nav_missing_fails", m == ["e"] and not ooo)
+    m, ooo, _ = drive.nav_compare(["b", "a", "c", "d", "e"], spec)
+    ok("nav_out_of_order_fails", m == [] and ooo)
+
     total = sum(1 for l in _LINES if l.startswith("SELFTEST"))
     print("::notice::selftest: %d checks, %d failed" % (total, len(FAILED)))
     return 0 if not FAILED else 1
