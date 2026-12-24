@@ -62,6 +62,9 @@ fun SuppliesTab(state: AppState) {
         return
     }
     val local = SuppliesLocal.of(state)
+    // أرقام فلوس الاستور ورا صلاحية «الحسابات» زي الصفحة: اللي ماسك المستلزمات
+    // ومش ماسك الحسابات بيشوف الأصناف والحالات، مش الأرصدة.
+    val money = ready.can("accounts")
     val items = state.repo.supplies()
     // القراءة مرة واحدة عند فتح الشاشة — مش مع فتح التطبيق، ومفيش مستمعين.
     LaunchedEffect(Unit) { local.load { } }
@@ -163,7 +166,7 @@ fun SuppliesTab(state: AppState) {
                         Text(s.whatsapp, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                StoreMoneyBlock(s.opening, local.paid(s.id), local.left(s.id))
+                if (money) StoreMoneyBlock(s.opening, local.paid(s.id), local.left(s.id))
                 FlowRow(
                     Modifier.fillMaxWidth().padding(top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -318,7 +321,7 @@ fun SuppliesTab(state: AppState) {
         )
     }
 
-    payStore?.let { s -> StorePayDialog(local, s, true, onClose = { payStore = null }) }
+    payStore?.let { s -> StorePayDialog(local, s, money, onClose = { payStore = null }) }
 
     moveItem?.let { item ->
         MoveSupplyDialog(
