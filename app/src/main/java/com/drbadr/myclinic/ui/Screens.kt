@@ -348,6 +348,7 @@ private fun ShortcutTile(modifier: Modifier, icon: Int, label: String, onClick: 
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BookingsScreen(state: AppState) {
     val today = LocalDate.now()
