@@ -173,8 +173,31 @@ interface ClinicRepo {
     fun clinicHours(): String? = null
 }
 
-/** بيانات مخترعة بالكامل. أي اسم أو رقم هنا مش حقيقي. */
+/**
+ * بيانات مخترعة بالكامل. أي اسم أو رقم هنا مش حقيقي.
+ *
+ * النسخة دي بتقلّد السحابة في حاجة مهمة: الكتابة **مابتتأكدش على طول**. بترجع
+ * `QUEUED` الأول وبعدها `ACKED` بعد جزء من الثانية، زي الطابور الحقيقي. النسخة
+ * القديمة كانت بترجع `ACKED` فوراً، فحالة «هيتبعت لما النت يرجع» ماكانتش بتتجرّب
+ * أبداً على المحاكي، وأي ترتيب غلط في الشاشة كان بيستخبى ورا تأكيد وهمي.
+ */
 class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo {
+
+    private val states = java.util.concurrent.ConcurrentHashMap<String, WriteState>()
+    private val acker = java.util.concurrent.Executors.newSingleThreadScheduledExecutor()
+
+    private fun queue(collection: String, id: String) {
+        val key = "$collection/$id"
+        states[key] = WriteState.QUEUED
+        acker.schedule({ states[key] = WriteState.ACKED }, 600, java.util.concurrent.TimeUnit.MILLISECONDS)
+    }
+
+    override fun writeState(collection: String, id: String): WriteState =
+        states["$collection/$id"] ?: WriteState.ACKED
+
+    override fun retryWrite(collection: String, id: String) {
+        queue(collection, id)
+    }
 
     private val patientList = mutableListOf(
         Patient("p1", "أحمد محمود", "01000000001", "ابودره", ""),
@@ -263,7 +286,8 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo {
     override fun addPayment(p: Payment): WriteReceipt {
         paymentList.removeAll { it.id == p.id }
         paymentList.add(p)
-        return WriteReceipt("payments", p.id, WriteState.ACKED)
+        queue("payments", p.id)
+        return WriteReceipt("payments", p.id, WriteState.QUEUED)
     }
 
     override fun addVisit(v: Visit) {
