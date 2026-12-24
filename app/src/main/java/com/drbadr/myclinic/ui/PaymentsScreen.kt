@@ -11,6 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Dialog
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -244,7 +250,7 @@ internal fun PaymentWriteLine(state: AppState, paymentId: String, onRetry: () ->
  * حوار «+ دفعة»: المريض (بحث بالاسم أو الرقم)، المبلغ (بيبدأ بالباقي عليه، وفاضي لو مسدد)،
  * التاريخ، الطريقة، ملاحظة. المبلغ لازم أكبر من صفر، ومفيش دفعة من غير مريض (SPEC 4.6).
  */
-@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 internal fun PaymentDialog(
     state: AppState,
@@ -254,9 +260,8 @@ internal fun PaymentDialog(
 ) {
     val money = Money(state.repo)
     val focus = LocalFocusManager.current
-    // الحوار بيقفل نفسه لما الحفظ ينجح، مش بس لما الشاشة اللي فوقه تقرر:
-    // الحفظ اللي رجع «اتسجلت» أو «في الطابور» معناه إن شغل الحوار خلص، والقاعدة
-    // إنه مايفضلش مفتوح فيخليه يدوس «احفظ» تاني.
+    // الحوار بيقفل نفسه لما الحفظ ينجح، مش بس لما الشاشة اللي فوقه تقرر: الحفظ اللي رجع
+    // «اتسجلت» أو «في الطابور» معناه إن شغل الحوار خلص، ومايفضلش مفتوح يخليه يدوس تاني.
     var closedAfterSave by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var patientId by remember { mutableStateOf(presetPatientId) }
@@ -268,7 +273,6 @@ internal fun PaymentDialog(
 
     val patient = patientId?.let { state.repo.patient(it) }
 
-
     if (!state.identity.can("accounts")) {
         AlertDialog(
             onDismissRequest = onDismiss,
@@ -279,148 +283,156 @@ internal fun PaymentDialog(
         return
     }
 
+    if (closedAfterSave) return
+
+    fun save() {
+        // الترتيب زي ترتيب الخانات: المريض الأول، وبعدين التاريخ، وبعدين المبلغ.
+        if (patientId == null) {
+            error = "اختار المريض"
+            return
+        }
+        val date = paymentDateOf(dateText)
+        if (date == null) {
+            error = "التاريخ غلط — اكتبه زي 16/12/2026"
+            return
+        }
+        // كل حالة ليها جملتها: «مفيش مبلغ» ≠ «مبلغ صفر» ≠ «مبلغ بالسالب».
+        val raw = amountText.trim()
+        val amount = payAmountOf(raw)
+        val problem = when {
+            raw.isEmpty() -> "اكتب المبلغ"
+            amount == 0.0 -> "المبلغ لازم أكبر من صفر"
+            amount < 0.0 -> "المبلغ بالسالب مش دفعة — اكتب مبلغ موجب"
+            else -> null
+        }
+        if (problem != null) {
+            error = problem
+            return
+        }
+        val at: Instant = if (date == LocalDate.now()) Instant.now()
+        else date.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant()
+        when (val result = recordPayment(state, patientId, amount, method, at, note)) {
+            is PaymentResult.Refused -> error = result.cause
+            is PaymentResult.Recorded -> {
+                focus.clearFocus()
+                state.bumpRevision()
+                closedAfterSave = true
+                onSaved(
+                    if (result.state == WriteState.ACKED) "الدفعة اتسجلت"
+                    else "الدفعة اتسجلت على الجهاز — هتتبعت لما النت يرجع"
+                )
+            }
+        }
+    }
+
     val matches = if (query.isBlank()) emptyList() else state.repo.patients()
         .filter { p -> p.name.contains(query.trim()) || payDigitsOf(p.phone).contains(payDigitsOf(query)) }
         .take(5)
 
-    if (closedAfterSave) return
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("دفعة جديدة") },
-        text = {
-            Column(
-                Modifier
-                    .verticalScroll(rememberScrollState())
-                    .semantics { testTagsAsResourceId = true }
-            ) {
-                // الرفض فوق خالص: العمود ده أطول من الشاشة، والرسالة اللي تحت آخر خانة
-                // مش بتتشاف غير بالسحب — والرسالة اللي مش بتتشاف مالهاش لازمة.
-                error?.let {
-                    Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
+    // شاشة كاملة بدل كارت قصير: المحتوى بيتسحب، وزرار «احفظ» مثبت تحت فوق الكيبورد.
+    // الكارت القديم كان أطول من المساحة فوق الكيبورد، فالكيبورد أو لوحة الحافظة بتغطي
+    // «احفظ» — واللي مش شايف الزرار بيدوس عليه مرتين ومفيش حاجة بتحصل.
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.fillMaxSize().imePadding()) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .semantics { testTagsAsResourceId = true }
+                ) {
+                    Text("دفعة جديدة", style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.height(6.dp))
+                    // الرفض فوق خالص، فوق كل الخانات: الرسالة اللي تحت آخر خانة مش بتتشاف.
+                    error?.let {
+                        Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    Text("الدفعة بتتسجل على حساب المريض، مش محتاجة زيارة ولا خدمة.", style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(8.dp))
-                }
-                Text("الدفعة بتتسجل على حساب المريض، مش محتاجة زيارة ولا خدمة.", style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(8.dp))
-                if (patient == null) {
+                    if (patient == null) {
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            label = { Text("ابحث باسم المريض أو رقمه") },
+                            modifier = Modifier.fillMaxWidth().testTag("payment_patient")
+                        )
+                        matches.forEach { p ->
+                            OutlinedButton(
+                                onClick = {
+                                    patientId = p.id
+                                    amountText = ""
+                                    query = ""
+                                },
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                            ) { Text(p.name + " · " + p.phone + " · " + money.owed(money.balance(p.id)), style = MaterialTheme.typography.bodyMedium) }
+                        }
+                    } else {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(patient.name, style = MaterialTheme.typography.bodyLarge)
+                            Text(money.owed(money.balance(patient.id)), style = MaterialTheme.typography.bodyLarge)
+                        }
+                        TextButton(onClick = {
+                            patientId = null
+                            amountText = ""
+                        }) { Text("تغيير المريض") }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    // الخانة بتبدأ فاضية والباقي عليه جنبها: الكتابة في خانة مليانة بتلزق في
+                    // الرقم اللي فيها (٠ على ٢٠٠ بقت ٢٠٠٠)، وده مبلغ غلط في دفاتره.
+                    val remaining = patient?.let { money.balance(it.id) } ?: 0L
                     OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        label = { Text("ابحث باسم المريض أو رقمه") },
-                        modifier = Modifier.fillMaxWidth().testTag("payment_patient")
+                        value = amountText,
+                        onValueChange = { amountText = it },
+                        label = { Text("المبلغ") },
+                        modifier = Modifier.fillMaxWidth().testTag("payment_amount")
                     )
-                    matches.forEach { p ->
-                        OutlinedButton(
-                            onClick = {
-                                patientId = p.id
-                                amountText = ""
-                                query = ""
-                            },
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
-                        ) { Text(p.name + " · " + p.phone + " · " + money.owed(money.balance(p.id)), style = MaterialTheme.typography.bodyMedium) }
+                    if (remaining > 0L) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("الباقي عليه ${money.text(remaining)}", style = MaterialTheme.typography.bodyMedium)
+                            TextButton(onClick = { amountText = money.plainText(remaining) }) { Text("دفع الباقي") }
+                        }
                     }
-                } else {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(patient.name, style = MaterialTheme.typography.bodyLarge)
-                        Text(money.owed(money.balance(patient.id)), style = MaterialTheme.typography.bodyLarge)
-                    }
-                    TextButton(onClick = {
-                        patientId = null
-                        amountText = ""
-                    }) { Text("تغيير المريض") }
-                }
-                Spacer(Modifier.height(6.dp))
-                // الخانة بتبدأ فاضية والباقي عليه جنبها كزرار: الكتابة في خانة مليانة
-                // بتلزق في الرقم اللي فيها (٠ على ٢٠٠ بقت ٢٠٠٠)، وده مبلغ غلط في دفاتره.
-                val remaining = patient?.let { money.balance(it.id) } ?: 0L
-                OutlinedTextField(
-                    value = amountText,
-                    onValueChange = { amountText = it },
-                    label = { Text("المبلغ") },
-                    modifier = Modifier.fillMaxWidth().testTag("payment_amount")
-                )
-                if (remaining > 0L) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("الباقي عليه ${money.text(remaining)}", style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = { amountText = money.plainText(remaining) }) { Text("دفع الباقي") }
-                    }
-                }
-                OutlinedTextField(
-                    value = dateText,
-                    onValueChange = { dateText = it },
-                    label = { Text("التاريخ (يوم/شهر/سنة)") },
-                    modifier = Modifier.fillMaxWidth().testTag("payment_date")
-                )
-                Spacer(Modifier.height(6.dp))
-                Text("الطريقة", style = MaterialTheme.typography.titleMedium)
-                // تسع طرق: تلاتة في كل سطر عشان كلهم يبقوا على الشاشة واللي بيتختار
-                // هو نفسه اللي بيتخزن باسمه، مش خانة تجميع.
-                PayMethod.entries.chunked(3).forEach { rowMethods ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        rowMethods.forEach { m ->
-                            if (m == method) Button(onClick = { method = m; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
-                                Text(m.label, style = MaterialTheme.typography.bodyMedium)
+                    OutlinedTextField(
+                        value = dateText,
+                        onValueChange = { dateText = it },
+                        label = { Text("التاريخ (يوم/شهر/سنة)") },
+                        modifier = Modifier.fillMaxWidth().testTag("payment_date")
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text("الطريقة", style = MaterialTheme.typography.titleMedium)
+                    // الأزرار بحجم كلامها وبتنزل سطر جديد لما تخلص المساحة — ممنوع تتقسم
+                    // الكلمة نصين («محفظ» + «ة») في سطر الدكتور بيبص له كل دفعة.
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        PayMethod.entries.forEach { m ->
+                            if (m == method) Button(onClick = { method = m; focus.clearFocus() }) {
+                                Text(m.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
                             }
-                            else OutlinedButton(onClick = { method = m; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
-                                Text(m.label, style = MaterialTheme.typography.bodyMedium)
+                            else OutlinedButton(onClick = { method = m; focus.clearFocus() }) {
+                                Text(m.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
                             }
                         }
                     }
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(6.dp))
+                    OutlinedTextField(
+                        value = note,
+                        onValueChange = { note = it },
+                        label = { Text("ملاحظة") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    label = { Text("ملاحظة") },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                // زرارين الحفظ والإلغاء مثبتين تحت، و`imePadding` بترفعهم فوق الكيبورد.
+                Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("إلغاء") }
+                    Button(onClick = { save() }, modifier = Modifier.weight(2f)) { Text("احفظ") }
+                }
             }
-        },
-        confirmButton = {
-            Button(onClick = {
-                // الترتيب زي ترتيب الخانات: المريض الأول، وبعدين التاريخ، وبعدين المبلغ.
-                if (patientId == null) {
-                    error = "اختار المريض"
-                    return@Button
-                }
-                val date = paymentDateOf(dateText)
-                if (date == null) {
-                    error = "التاريخ غلط — اكتبه زي 16/12/2026"
-                    return@Button
-                }
-                // كل حالة ليها جملتها: «مفيش مبلغ» ≠ «مبلغ صفر» ≠ «مبلغ بالسالب»،
-                // لأن الجملة هي اللي بتقول له يصلّح إيه.
-                val raw = amountText.trim()
-                val amount = payAmountOf(raw)
-                val amountProblem = when {
-                    raw.isEmpty() -> "اكتب المبلغ"
-                    amount == 0.0 -> "المبلغ لازم أكبر من صفر"
-                    amount < 0.0 -> "المبلغ بالسالب مش دفعة — اكتب مبلغ موجب"
-                    else -> null
-                }
-                if (amountProblem != null) {
-                    error = amountProblem
-                    return@Button
-                }
-                val at: Instant = if (date == LocalDate.now()) Instant.now()
-                else date.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant()
-                when (val result = recordPayment(state, patientId, amount, method, at, note)) {
-                    is PaymentResult.Refused -> error = result.cause
-                    is PaymentResult.Recorded -> {
-                        focus.clearFocus()
-                        state.bumpRevision()
-                        closedAfterSave = true
-                        onSaved(
-                            if (result.state == WriteState.ACKED) "الدفعة اتسجلت"
-                            else "الدفعة اتسجلت على الجهاز — هتتبعت لما النت يرجع"
-                        )
-                    }
-                }
-            }) { Text("احفظ") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
-    )
+        }
+    }
 }
 
 /** نتيجة تسجيل دفعة: اتسجلت بحالتها، أو مرفوضة بسبب حقيقي. */
