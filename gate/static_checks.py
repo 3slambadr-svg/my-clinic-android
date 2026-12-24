@@ -246,14 +246,40 @@ def main():
               "device locale, so on an English device every row, the bottom bar and the drawer mirror. "
               "SPEC 1 says Arabic and RTL from the first screen to the last")
 
-    # S12 the notification path (SPEC 12) cannot be checked until it exists
-    has_fcm = any("FirebaseMessagingService" in read(p) for p in src)
-    if has_fcm:
+    # S12 a lock screen is a public place: the notification text may carry no patient name
+    # and no amount. Two things are checked, both on code with comments stripped:
+    #   what the payload is allowed to contribute (kind, by), and
+    #   what the builder is allowed to interpolate into the visible text.
+    notif = [p for p in src
+             if ("FirebaseMessagingService" in read(p)) or ("NotificationCompat" in read(p))]
+    if not notif:
         check("S12", "notification_text_has_no_patient_data", "NOT-APPLICABLE",
-              "an FCM service exists, but the scan for patient fields in the notification text is not written yet")
+              "no FirebaseMessagingService and no NotificationCompat in this build, so there is "
+              "no notification path to scan")
     else:
-        check("S12", "notification_text_has_no_patient_data", "NOT-APPLICABLE",
-              "no FirebaseMessagingService in this build, so there is no notification path to scan")
+        allowed_keys = {"kind", "by"}
+        bad = []
+        for p in notif:
+            rel = os.path.relpath(p, root)
+            code = strip_comments(read(p))
+            for m in re.finditer(r'data\[\s*"([^"]+)"\s*\]', code):
+                if m.group(1) not in allowed_keys:
+                    bad.append("%s reads payload key %r" % (rel, m.group(1)))
+            for m in re.finditer(r'setContent(?:Title|Text)\(([^)]*)\)', code):
+                arg = m.group(1).strip()
+                if arg not in ("title", "body"):
+                    bad.append("%s puts %r into the notification text instead of the builder's output"
+                               % (rel, arg))
+            for m in re.finditer(r'\$\{?([A-Za-z_][A-Za-z0-9_]*)', code):
+                tok = m.group(1)
+                if re.search(r"(patient|amount|phone|mobile|money|balance|total|price|debt)", tok, re.I):
+                    bad.append("%s interpolates %r into a notification string" % (rel, tok))
+        if bad:
+            check("S12", "notification_text_has_no_patient_data", "FAIL", "; ".join(bad[:6]))
+        else:
+            check("S12", "notification_text_has_no_patient_data", "PASS",
+                  "%d notification file(s): the payload contributes only %s, and the visible text "
+                  "comes only from the builder" % (len(notif), " and ".join(sorted(allowed_keys))))
 
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
