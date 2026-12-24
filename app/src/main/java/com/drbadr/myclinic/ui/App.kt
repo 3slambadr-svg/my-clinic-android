@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -356,7 +357,14 @@ fun MyClinicApp(state: AppState) {
                 }
             }
         ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding)) {
+            // مساحة شريط النظام السفلي: من غيرها أي محتوى في آخر الشاشة بيقعد تحت
+            // شريط الإيماءات ويبقى مش بيتشاف ومش بيتدوس (زرار «نسخ/إغلاق» في الروشتة).
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .navigationBarsPadding()
+            ) {
                 // القفل بيتعرض مكان المحتوى، مش فوق التطبيق:
                 // كده الشريط السفلي بيفضل شغال، والضغطة تحت القفل بتبقى "الشاشة المطلوبة"
                 // وبعد البصمة التطبيق بيفتح عليها — بدل ما الضغطة تتوه على طبقة فوق الكل.
