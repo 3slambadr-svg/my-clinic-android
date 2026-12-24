@@ -81,12 +81,6 @@ fun MoneyTile(
     tone: TileTone,
     modifier: Modifier = Modifier
 ) {
-    val container = when (tone) {
-        TileTone.PLAIN -> MaterialTheme.colorScheme.surface
-        TileTone.OK -> MaterialTheme.colorScheme.surfaceVariant
-        TileTone.WARN -> MaterialTheme.colorScheme.secondaryContainer
-        TileTone.DANGER -> MaterialTheme.colorScheme.errorContainer
-    }
     Card(modifier.fillMaxWidth()) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp)
@@ -112,7 +106,7 @@ fun MoneyTile(
             )
         }
     }
-    // container يُستخدم لما الشل يوفّر توكنز الحالة؛ دلوقتي الكارت بياخد سطحه من الثيم
+    // خلفية المربع بتتلوّن لما الشل يوفّر توكنز الحالة؛ دلوقتي الكارت بياخد سطحه من الثيم
 }
 
 enum class TileTone { PLAIN, OK, WARN, DANGER }
