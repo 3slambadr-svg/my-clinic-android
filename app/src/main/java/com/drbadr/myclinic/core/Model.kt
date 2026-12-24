@@ -277,6 +277,13 @@ interface ClinicRepo {
         WriteReceipt("bookings", id, WriteState.FAILED)
 
     fun addBooking(b: Booking)
+
+    /**
+     * تعديل حجز موجود — حقول التعديل بس (المريض، الميعاد، الخدمة، السعر، الخصم، الملاحظات).
+     * `createdAt` مابيتكتبش عشان التعديل مايمسحش تاريخ إنشاء الحجز، والحالة مابتتلمسش.
+     * الافتراضي فشل مش نجاح: مستودع مايعرفش يعدّل لازم يقول «ماتعدلش».
+     */
+    fun updateBooking(b: Booking): WriteReceipt = WriteReceipt("bookings", b.id, WriteState.FAILED)
     fun addPayment(p: Payment): WriteReceipt
     fun addVisit(v: Visit)
     fun deletePatient(id: String)
@@ -624,6 +631,14 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         bookingList.removeAll { it.id == b.id }
         bookingList.add(b)
         queue("bookings", b.id)
+    }
+
+    override fun updateBooking(b: Booking): WriteReceipt {
+        val idx = bookingList.indexOfFirst { it.id == b.id }
+        if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
+        bookingList[idx] = b
+        queue("bookings", b.id)
+        return WriteReceipt("bookings", b.id, WriteState.QUEUED)
     }
 
     override fun setBookingStatus(id: String, status: String, cancelKind: String): WriteReceipt {

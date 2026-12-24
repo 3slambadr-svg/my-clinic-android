@@ -1,0 +1,1327 @@
+package com.drbadr.myclinic.ui.bookings
+
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.drbadr.myclinic.R
+import com.drbadr.myclinic.core.Booking
+import com.drbadr.myclinic.core.BookingStatus
+import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Guards
+import com.drbadr.myclinic.core.Money
+import com.drbadr.myclinic.core.PayMethod
+import com.drbadr.myclinic.core.Patient
+import com.drbadr.myclinic.core.Visit
+import com.drbadr.myclinic.core.VisitLine
+import com.drbadr.myclinic.core.Wa
+import com.drbadr.myclinic.core.WriteState
+import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.core.refuse
+import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.ClinicCard
+import com.drbadr.myclinic.ui.LineIcon
+import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.PaymentResult
+import com.drbadr.myclinic.ui.Route
+import com.drbadr.myclinic.ui.TS
+import com.drbadr.myclinic.ui.recordPayment
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/**
+ * تاب الحجوزات — مطابق للتطبيق القديم (BookingsTab.java وBookingFormActivity.java)
+ * وللصفحة (`viewBookings` و`checkoutModal` و`bookingModal` في app.js).
+ *
+ * الترتيب زي القديم بالحرف: «الحجوزات» + «+ حجز جديد»، كارت اليوم والبحث والعدّادات،
+ * وكارت القايمة. الصف: الوقت وحالته في عمود صغير، الاسم والسطر اللي تحته، والسعر.
+ * الضغط على الصف بيفتح قائمة الأفعال، وكل فعل بيظهر في حالته بس.
+ *
+ * الفلوس كلها ورا صلاحية «الحسابات»: المساعد بيشوف الأسماء والمواعيد من غير أي رقم.
+ * تحريك الحجز ورا «تسجيل حضور»، والحذف ورا «حذف»، والحجز الجديد والتعديل ورا «حجز».
+ */
+
+// ---------------------------------------------------------------- البحث
+
+/** تطبيع النص زي Search.norm في التطبيق القديم: أ/إ/آ = ا، ى/ئ = ي، ة = ه، وأرقام عربية = لاتينية. */
+private fun bnorm(text: String): String {
+    val out = StringBuilder(text.length + 4)
+    var lastSpace = false
+    for (raw in text) {
+        var c = raw
+        if (c in '\u064B'..'\u065F' || c == '\u0670' || c == '\u0640') continue
+        if (c == '\u200B' || c == '\u200C' || c == '\u200D' || c == '\u200E' || c == '\u200F' || c == '\uFEFF') continue
+        if (c == '\u0621') continue
+        when (c) {
+            '\u0623', '\u0625', '\u0622', '\u0671' -> c = '\u0627'
+            '\u0649', '\u0626', '\u06CC' -> c = '\u064A'
+            '\u0624' -> c = '\u0648'
+            '\u0629' -> c = '\u0647'
+            '\u06A9' -> c = '\u0643'
+        }
+        if (c in '\u0660'..'\u0669') c = '0' + (c - '\u0660')
+        else if (c in '\u06F0'..'\u06F9') c = '0' + (c - '\u06F0')
+        if (c.isWhitespace() || c == '\u00A0') {
+            if (out.isNotEmpty() && !lastSpace) {
+                out.append(' ')
+                lastSpace = true
+            }
+            continue
+        }
+        out.append(c)
+        lastSpace = false
+    }
+    return out.toString().trim().lowercase()
+}
+
+private fun bkey(text: String): String = bnorm(text).filter { it.isLetterOrDigit() }
+
+private fun bdigits(text: String): String {
+    val out = StringBuilder()
+    for (raw in text) {
+        var c = raw
+        if (c in '\u0660'..'\u0669') c = '0' + (c - '\u0660')
+        else if (c in '\u06F0'..'\u06F9') c = '0' + (c - '\u06F0')
+        if (c in '0'..'9') out.append(c)
+    }
+    return out.toString()
+}
+
+/** الرقم المصري: من غير الصفر الأول ومن غير كود الدولة. */
+private fun bphoneKey(text: String): String {
+    var d = bdigits(text)
+    if (d.startsWith("00")) d = d.substring(2)
+    if (d.startsWith("20") && d.length > 10) d = d.substring(2)
+    var i = 0
+    while (i < d.length - 1 && d[i] == '0') i++
+    return d.substring(i)
+}
+
+private fun nameHit(query: String, name: String): Boolean {
+    val q = bnorm(query)
+    if (q.isEmpty()) return true
+    val n = bnorm(name)
+    if (n.isEmpty()) return false
+    if (n.contains(q)) return true
+    val qk = bkey(query)
+    if (qk.isNotEmpty() && bkey(name).contains(qk)) return true
+    val parts = q.split(' ')
+    if (parts.size > 1) {
+        var all = true
+        for (part in parts) {
+            if (part.isEmpty()) continue
+            if (!n.contains(part)) {
+                all = false
+                break
+            }
+        }
+        if (all) return true
+    }
+    return false
+}
+
+private fun phoneHit(query: String, phone: String): Boolean {
+    val qd = bdigits(query)
+    if (qd.length < 3) return false
+    val qk = bphoneKey(qd)
+    val pk = bphoneKey(phone)
+    if (qk.isEmpty() || pk.isEmpty()) return false
+    if (pk.contains(qk)) return true
+    return pk.length >= 7 && qk.contains(pk)
+}
+
+private fun bmatch(query: String, name: String, phone: String): Boolean =
+    nameHit(query, name) || phoneHit(query, phone)
+
+// ---------------------------------------------------------------- أدوات صغيرة
+
+/** «النهاردة» / «بكرا» / «امبارح» / التاريخ — نفس U.dayLabel. */
+private fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
+    today -> "النهاردة"
+    today.plusDays(1) -> "بكرا"
+    today.minusDays(1) -> "امبارح"
+    else -> Fmt.date(day)
+}
+
+private fun zone(): ZoneId = ZoneId.systemDefault()
+
+private fun atOf(day: LocalDate, hour: Int, minute: Int): Instant =
+    day.atTime(hour, minute).atZone(zone()).toInstant()
+
+/** مبلغ مكتوب بأرقام عربية أو لاتينية → رقم. */
+private fun amountOf(text: String): Double {
+    val cleaned = text.trim()
+        .replace("٫", ".")
+        .replace(",", "")
+        .map { c -> if (c in '\u0660'..'\u0669') '0' + (c - '\u0660') else c }
+        .joinToString("")
+    return cleaned.toDoubleOrNull() ?: 0.0
+}
+
+private fun round2(value: Double): Double = Math.round(value * 100.0) / 100.0
+
+// ---------------------------------------------------------------- الشاشة
+
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+fun BookingsPage(state: AppState) {
+    val today = LocalDate.now()
+    val p = LocalPalette.current
+    var day by remember { mutableStateOf(today) }
+    var query by remember { mutableStateOf("") }
+    var refresh by remember { mutableStateOf(0) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var formOpen by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Booking?>(null) }
+    var actionsFor by remember { mutableStateOf<Booking?>(null) }
+    var cancelFor by remember { mutableStateOf<Booking?>(null) }
+    var deleteFor by remember { mutableStateOf<Booking?>(null) }
+    var checkoutFor by remember { mutableStateOf<Booking?>(null) }
+
+    val canBook = state.identity.can("book")
+    val canCheckin = state.identity.can("checkin")
+    val canMoney = state.identity.can("accounts")
+    val canDelete = state.identity.can("delete")
+    val money = Money(state.repo)
+
+    // المرآة مش observable: أي كتابة بتزوّد `state.revision`، والشاشة بتتقرا بيها.
+    val dayList = remember(state.revision, refresh, day) {
+        state.repo.bookingsOn(day).sortedBy { it.at }
+    }
+    val searching = query.trim().isNotEmpty()
+    // البحث في كل الأيام زي الصفحة، مش في اليوم المعروض بس.
+    val found = remember(state.revision, refresh, query) {
+        val q = query.trim()
+        if (q.isEmpty()) emptyList()
+        else state.repo.bookings()
+            .filter { b ->
+                val patient = state.repo.patient(b.patientId)
+                bmatch(q, b.patientName.ifBlank { patient?.name ?: "" }, patient?.phone ?: "")
+            }
+            .sortedWith(compareByDescending<Booking> { it.date }.thenBy { it.at })
+    }
+
+    val booked = dayList.count { it.status == BookingStatus.BOOKED }
+    val waiting = dayList.count { BookingStatus.waiting(it.status) }
+    val done = dayList.count { it.status == BookingStatus.DONE }
+    val noShow = dayList.count { it.status == BookingStatus.CANCELLED && it.cancelKind == BookingStatus.NO_SHOW }
+    val cancelled = dayList.count { it.status == BookingStatus.CANCELLED && it.cancelKind != BookingStatus.NO_SHOW }
+
+    fun afterWrite(text: String) {
+        state.bumpRevision()
+        refresh++
+        message = text
+    }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)
+            .semantics { testTagsAsResourceId = true }
+    ) {
+        if (message != null) {
+            ClinicCard {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(message ?: "", style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
+                    TextButton(onClick = { message = null }) { Text("تمام", style = TextStyle(fontSize = TS.secondary)) }
+                }
+            }
+        }
+
+        // عنوان الصفحة + «+ حجز جديد» — زي هيدر التطبيق القديم.
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("الحجوزات", style = TextStyle(fontSize = TS.pageTitle, fontWeight = FontWeight.Bold, color = p.text))
+            Spacer(Modifier.weight(1f))
+            Button(
+                onClick = {
+                    if (!canBook) {
+                        state.refusal = refuse(
+                            Guards.PERMISSION,
+                            "مش ضمن صلاحياتك — الحجز صلاحية المدير. الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
+                            "تمام",
+                            state.diag
+                        )
+                    } else {
+                        editing = null
+                        formOpen = true
+                    }
+                },
+                modifier = Modifier.testTag("bookings_new")
+            ) { Text("+ حجز جديد", style = TextStyle(fontSize = TS.button)) }
+        }
+
+        ClinicCard {
+            if (!searching) {
+                // شريط اليوم: «اليوم السابق» + التاريخ + «اليوم التالي».
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    SmallButton("‹ اليوم السابق", "bookings_prev") { day = day.minusDays(1) }
+                    Text(
+                        Fmt.date(day),
+                        style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text),
+                        modifier = Modifier.weight(1f).clickable { day = today }
+                    )
+                    SmallButton("اليوم التالي ›", "bookings_next") { day = day.plusDays(1) }
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = p.primaryWeak,
+                        modifier = Modifier.clickable { day = today }.testTag("bookings_today")
+                    ) {
+                        Text(
+                            "النهاردة",
+                            Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            style = TextStyle(fontSize = TS.pill, fontWeight = FontWeight.Bold, color = p.primaryDark)
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        dayLabel(day, today) + " · " + Fmt.date(day),
+                        style = TextStyle(fontSize = TS.secondary, color = p.muted)
+                    )
+                }
+            }
+
+            // حقل البحث: تسمية فوقه زي الصفحة والقديم.
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                label = { Text("بحث بالاسم أو رقم الموبايل", style = TextStyle(fontSize = TS.fieldLabel)) },
+                placeholder = { Text("اسم المريض أو رقم الموبايل", style = TextStyle(fontSize = TS.input)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("bookings_search")
+            )
+
+            if (searching) {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Surface(shape = RoundedCornerShape(50), color = p.infoWeak, border = BorderStroke(1.dp, p.info)) {
+                        Text(
+                            "نتايج البحث في كل الأيام (${found.size})",
+                            Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                            style = TextStyle(fontSize = TS.pill, color = p.info)
+                        )
+                    }
+                    SmallButton("مسح البحث", "bookings_clear") { query = "" }
+                }
+            } else {
+                // عدّادات الحالة: محجوز / في الانتظار / خلص / لم يحضر / ملغي.
+                FlowRow(
+                    Modifier.fillMaxWidth().padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    StatusCount("$booked محجوز", p.infoWeak, p.info)
+                    StatusCount("$waiting في الانتظار", p.warnWeak, p.warn)
+                    StatusCount("$done خلص", p.okWeak, p.ok)
+                    if (noShow > 0) StatusCount("$noShow لم يحضر", p.dangerWeak, p.danger)
+                    if (cancelled > 0) StatusCount("$cancelled ملغي", p.dangerWeak, p.danger)
+                }
+            }
+        }
+
+        ClinicCard {
+            val rows = if (searching) found else dayList
+            if (rows.isEmpty()) {
+                Text(
+                    if (searching) "مفيش حجز بالاسم أو الرقم ده." else "مفيش حجوزات في اليوم ده",
+                    Modifier.fillMaxWidth().padding(vertical = 18.dp),
+                    style = TextStyle(fontSize = TS.body, color = p.muted)
+                )
+            } else {
+                rows.forEach { b ->
+                    BookingRowCard(
+                        state = state,
+                        booking = b,
+                        showDate = searching,
+                        money = money,
+                        canMoney = canMoney,
+                        onTap = { actionsFor = b }
+                    )
+                }
+            }
+        }
+    }
+
+    if (formOpen) {
+        BookingFormDialog(
+            state = state,
+            day = day,
+            editing = editing,
+            onClose = { formOpen = false; editing = null },
+            onSaved = { text ->
+                formOpen = false
+                editing = null
+                afterWrite(text)
+            }
+        )
+    }
+
+    actionsFor?.let { b ->
+        BookingActionSheet(
+            state = state,
+            booking = b,
+            canCheckin = canCheckin,
+            canDelete = canDelete,
+            onClose = { actionsFor = null },
+            onMove = { status, text ->
+                val receipt = state.repo.setBookingStatus(b.id, status)
+                actionsFor = null
+                afterWrite(if (receipt.state == WriteState.FAILED) "الحجز ماتحركش — جرّب تاني" else text)
+            },
+            onCheckout = { actionsFor = null; checkoutFor = b },
+            onEdit = { actionsFor = null; editing = b; formOpen = true },
+            onCancel = { actionsFor = null; cancelFor = b },
+            onDelete = { actionsFor = null; deleteFor = b }
+        )
+    }
+
+    cancelFor?.let { b ->
+        CancelBookingDialog(
+            booking = b,
+            onClose = { cancelFor = null },
+            onConfirm = { kind, text ->
+                val receipt = state.repo.setBookingStatus(b.id, BookingStatus.CANCELLED, kind)
+                cancelFor = null
+                afterWrite(if (receipt.state == WriteState.FAILED) "الإلغاء ماتسجلش — جرّب تاني" else text)
+            }
+        )
+    }
+
+    deleteFor?.let { b ->
+        DeleteBookingDialog(
+            state = state,
+            booking = b,
+            onClose = { deleteFor = null },
+            onDeleted = { text -> deleteFor = null; afterWrite(text) }
+        )
+    }
+
+    checkoutFor?.let { b ->
+        CheckoutDialog(
+            state = state,
+            booking = b,
+            onClose = { checkoutFor = null },
+            onDone = { text -> checkoutFor = null; afterWrite(text) }
+        )
+    }
+
+    state.refusal?.let { r ->
+        AlertDialog(
+            onDismissRequest = { state.refusal = null },
+            title = { Text("محتاج حاجة كمان") },
+            text = { Text(r.cause, style = TextStyle(fontSize = TS.body)) },
+            confirmButton = {
+                Button(onClick = { state.refusal = null }) { Text(r.fixLabel) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun SmallButton(label: String, tag: String, onClick: () -> Unit) {
+    val p = LocalPalette.current
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = p.surface2,
+        border = BorderStroke(1.dp, p.line),
+        modifier = Modifier.clickable { onClick() }.testTag(tag)
+    ) {
+        Text(
+            label,
+            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            style = TextStyle(fontSize = TS.pill, color = p.text),
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+@Composable
+private fun StatusCount(label: String, fill: Color, ink: Color) {
+    Surface(shape = RoundedCornerShape(50), color = fill, border = BorderStroke(1.dp, ink)) {
+        Text(
+            label,
+            Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+            style = TextStyle(fontSize = TS.pill, color = ink),
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+// ---------------------------------------------------------------- الصف
+
+/**
+ * صف الحجز زي `item_booking.xml`: الوقت وحالته في عمود صغير، خط فاصل، الاسم وتحته السطر
+ * اللي فيه الخدمة والملاحظات والخصم، والسعر في الآخر. «خلص» و«ملغي» باهتين (alpha 0.55).
+ */
+@Composable
+private fun BookingRowCard(
+    state: AppState,
+    booking: Booking,
+    showDate: Boolean,
+    money: Money,
+    canMoney: Boolean,
+    onTap: () -> Unit
+) {
+    val p = LocalPalette.current
+    val context = LocalContext.current
+    val dim = booking.status == BookingStatus.DONE || booking.status == BookingStatus.CANCELLED
+    val phone = state.repo.patient(booking.patientId)?.phone ?: ""
+    val noShow = booking.status == BookingStatus.CANCELLED && booking.cancelKind == BookingStatus.NO_SHOW
+    val label = if (noShow) "لم يحضر" else BookingStatus.label(booking.status)
+    val fill = when {
+        noShow -> p.dangerWeak
+        BookingStatus.waiting(booking.status) -> p.warnWeak
+        booking.status == BookingStatus.DONE -> p.okWeak
+        booking.status == BookingStatus.CANCELLED -> p.dangerWeak
+        else -> p.primaryWeak
+    }
+    val ink = when {
+        noShow -> p.danger
+        BookingStatus.waiting(booking.status) -> p.warn
+        booking.status == BookingStatus.DONE -> p.ok
+        booking.status == BookingStatus.CANCELLED -> p.danger
+        else -> p.primaryDark
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { onTap() }
+            .testTag("booking_row_" + booking.id),
+        shape = RoundedCornerShape(16.dp),
+        color = p.surface,
+        border = BorderStroke(1.dp, p.line),
+        shadowElevation = 1.dp
+    ) {
+        Row(
+            Modifier.padding(12.dp).alpha(if (dim) 0.55f else 1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.width(62.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    Fmt.time(booking.at),
+                    style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark),
+                    maxLines = 1,
+                    softWrap = false
+                )
+                Surface(shape = RoundedCornerShape(50), color = fill) {
+                    Text(
+                        label,
+                        Modifier.padding(horizontal = 9.dp, vertical = 2.dp),
+                        style = TextStyle(fontSize = TS.meta, color = ink),
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+            Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(34.dp).background(p.line))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    booking.patientName,
+                    style = TextStyle(fontSize = TS.input, fontWeight = FontWeight.Bold, color = p.text),
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+                val meta = buildList {
+                    if (booking.serviceName.isNotBlank()) add(booking.serviceName)
+                    if (booking.note.isNotBlank()) add(booking.note)
+                    if (showDate) {
+                        add(Fmt.date(booking.date))
+                        if (phone.isNotBlank()) add(phone)
+                    }
+                    if (canMoney && booking.discount > 0.001) add("خصم " + Fmt.money(booking.discount))
+                    if (noShow) add("لم يحضر")
+                }.joinToString(" · ")
+                if (meta.isNotBlank()) Text(
+                    meta,
+                    style = TextStyle(fontSize = TS.secondary, color = p.muted),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (canMoney) Text(
+                Fmt.money(booking.price),
+                Modifier.padding(start = 6.dp),
+                style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text),
+                maxLines = 1,
+                softWrap = false
+            )
+            // واتساب على رقم المريض برسالة تذكير بالموعد — نفس قاعدة الصفحة (bookingWaText).
+            if (Wa.number(phone).isNotEmpty()) Box(
+                Modifier.padding(start = 4.dp).clickable {
+                    val text = "أهلاً " + booking.patientName + "، تذكير بموعدك في " +
+                        (state.repo.clinicName() ?: "") + " يوم " + Fmt.date(booking.date) +
+                        " الساعة " + Fmt.time(booking.at) + ". لو محتاج تغيّر الموعد كلمنا. شكراً 🙏"
+                    Wa.intent(phone, text)?.let { intent ->
+                        runCatching { context.startActivity(intent) }
+                    }
+                }.padding(4.dp)
+            ) { LineIcon(R.drawable.ic_chat, 18, p.primaryDark, "واتساب") }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- قائمة الأفعال
+
+/**
+ * قائمة أفعال الحجز — نفس ترتيب التطبيق القديم (BookingsTab.actions)، وكل فعل بيظهر
+ * في حالته بس. تحريك الحجز ورا «تسجيل حضور»، والتعديل ورا «حجز»، والحذف ورا «حذف».
+ */
+@Composable
+private fun BookingActionSheet(
+    state: AppState,
+    booking: Booking,
+    canCheckin: Boolean,
+    canDelete: Boolean,
+    onClose: () -> Unit,
+    onMove: (String, String) -> Unit,
+    onCheckout: () -> Unit,
+    onEdit: () -> Unit,
+    onCancel: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val p = LocalPalette.current
+    val canBook = state.identity.can("book")
+    val canMoney = state.identity.can("accounts")
+    val open = booking.status != BookingStatus.DONE && booking.status != BookingStatus.CANCELLED
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(booking.patientName + " · " + Fmt.time(booking.at), style = TextStyle(fontSize = TS.h2)) },
+        text = {
+            Column {
+                if (canCheckin && booking.status == BookingStatus.BOOKED) SheetItem("وصل (تسجيل حضور)") {
+                    onMove(BookingStatus.ARRIVED, "اتسجل حضوره")
+                }
+                if (canCheckin && booking.status == BookingStatus.ARRIVED) SheetItem("دخل الكرسي") {
+                    onMove(BookingStatus.IN_CHAIR, "دخل الكرسي")
+                }
+                if (canCheckin && open) SheetItem("خلص" + if (canMoney) " وحساب" else "") { onCheckout() }
+                if (canBook) SheetItem("تعديل الحجز") { onEdit() }
+                SheetItem("فتح ملف المريض") {
+                    onClose()
+                    state.open(Route.PatientFile(booking.patientId))
+                }
+                if (canCheckin && open) SheetItem("إلغاء الحجز") { onCancel() }
+                if (canDelete) SheetItem("حذف", danger = true) { onDelete() }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("إغلاق") } }
+    )
+}
+
+@Composable
+private fun SheetItem(label: String, danger: Boolean = false, onClick: () -> Unit) {
+    val p = LocalPalette.current
+    Text(
+        label,
+        Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 12.dp),
+        style = TextStyle(fontSize = TS.body, color = if (danger) p.danger else p.text)
+    )
+    HorizontalDivider(color = p.line)
+}
+
+// ---------------------------------------------------------------- إلغاء وحذف
+
+/** إلغاء الحجز — كلام الصفحة بالحرف (`cancelBookingModal`). */
+@Composable
+private fun CancelBookingDialog(
+    booking: Booking,
+    onClose: () -> Unit,
+    onConfirm: (String, String) -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("إلغاء الحجز") },
+        text = {
+            Column {
+                Text(
+                    booking.patientName + " — " + Fmt.date(booking.date) + " · " + Fmt.time(booking.at),
+                    style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold)
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "الحجز هيفضل في سجل اليوم، بس هيخرج من طابور النهاردة.",
+                    style = TextStyle(fontSize = TS.secondary)
+                )
+                Spacer(Modifier.height(10.dp))
+                Text("«لم يحضر» = كان متوقع ومجاش. «ملغي» = اتلغى قبل الميعاد.", style = TextStyle(fontSize = TS.meta))
+            }
+        },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { onConfirm(BookingStatus.NO_SHOW, "اتسجل «لم يحضر»") }) {
+                    Text("لم يحضر", style = TextStyle(fontSize = TS.secondary))
+                }
+                Button(onClick = { onConfirm("cancelled", "الحجز اتلغى") }) {
+                    Text("ملغي", style = TextStyle(fontSize = TS.secondary))
+                }
+            }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("رجوع") } }
+    )
+}
+
+/**
+ * حذف الحجز — كلام الصفحة بالحرف (`deleteBookingModal`): الحجز الجاي من متابعة بيرجّعها،
+ * والحجز الجديد بيتمسح خالص، والزيارة بتفضل في سجل المريض.
+ */
+@Composable
+private fun DeleteBookingDialog(
+    state: AppState,
+    booking: Booking,
+    onClose: () -> Unit,
+    onDeleted: (String) -> Unit
+) {
+    val visits = state.repo.visitsOf(booking.patientId).filter { it.bookingId == booking.id }
+    val fromFollowUp = booking.isFollowUp || state.repo.followUps().any { it.bookingId == booking.id }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("حذف الحجز") },
+        text = {
+            Column {
+                Text(
+                    booking.patientName + " — " + Fmt.date(booking.date) + " · " + Fmt.time(booking.at),
+                    style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold)
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    if (fromFollowUp)
+                        "الصف ده جاي من متابعة — لو مسحته: الحجز يتمسح من الطابور والعدادات، والمتابعة ترجع لقايمة المتابعات مستحقة زي ما كانت."
+                    else
+                        "هيتمسح خالص: هيخرج من طابور النهاردة، ومن العدّادات، ومن التقارير.",
+                    style = TextStyle(fontSize = TS.secondary)
+                )
+                if (visits.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "الزيارة اللي اتسجلت منه بتفضل في سجل المريض — هي حساب، مش ميعاد.",
+                        style = TextStyle(fontSize = TS.secondary)
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Text("المريض ودفعاته ما بيتلمسوش.", style = TextStyle(fontSize = TS.secondary))
+            }
+        },
+        confirmButton = {
+            Button(onClick = {
+                val receipt = state.repo.deleteBooking(booking.id)
+                // ممنوع نقول «اتمسح» قبل ما الصف يختفي فعلًا من المرآة.
+                val stillThere = state.repo.bookings().any { it.id == booking.id }
+                when {
+                    stillThere || receipt.state == WriteState.FAILED -> onClose()
+                    fromFollowUp -> onDeleted("الحجز اتحذف — والمتابعة رجعت للقايمة")
+                    else -> onDeleted("الحجز اتحذف — " + booking.patientName)
+                }
+            }) { Text("امسح الحجز") }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("رجوع") } }
+    )
+}
+
+// ---------------------------------------------------------------- «خلص» والحساب
+
+/**
+ * «خلص وحساب» — نفس مسار التطبيق القديم (BookingsTab.checkout / saveVisit): زيارة بتاريخ
+ * الحجز بخدماته، الحجز يبقى «خلص»، والدفعة تتسجل على الزيارة.
+ *
+ * قفل الحجز مرة واحدة: لو عنده زيارة مربوطة بيه، الضغط تاني بيقول «اتخلص قبل كده» ومش
+ * بيسجل زيارة تانية. والمساعد من غير «الحسابات» مابيشوفش ولا رقم: الزيارة بتتسجل بالخدمات
+ * والفلوس عند المدير.
+ */
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+private fun CheckoutDialog(
+    state: AppState,
+    booking: Booking,
+    onClose: () -> Unit,
+    onDone: (String) -> Unit
+) {
+    val p = LocalPalette.current
+    val money = Money(state.repo)
+    val canMoney = state.identity.can("accounts")
+    val price = round2(booking.price)
+    val discount = round2(booking.discount)
+    var paidText by remember { mutableStateOf(if (price > 0) price.toLong().toString() else "") }
+    var method by remember { mutableStateOf(PayMethod.CASH) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var done by remember { mutableStateOf(false) }
+
+    fun submit(hideMoney: Boolean) {
+        if (done) return
+        if (booking.status == BookingStatus.DONE ||
+            state.repo.visitsOf(booking.patientId).any { it.bookingId == booking.id }
+        ) {
+            error = "الحجز ده اتخلص قبل كده — الزيارة متسجلة بالفعل"
+            return
+        }
+        val paid = if (hideMoney) 0.0 else round2(amountOf(paidText))
+        // زي الصفحة: دفع أكتر من السعر مرفوض لو مفيش عليه فلوس قديمة.
+        if (!hideMoney && price > 0 && paid > price && money.balance(booking.patientId) <= 0L) {
+            error = "المبلغ أكبر من السعر — راجع الرقم"
+            return
+        }
+        val net = if (hideMoney) 0.0 else round2(maxOf(0.0, price - discount))
+        val at = atOf(booking.date, 12, 0)
+        val visitId = "v" + System.currentTimeMillis()
+        // سعر الحجز صافي بعد الخصم، فسطر الخدمة بياخد الإجمالي والخصم بيتسجل لوحده.
+        val gross = round2(price + discount)
+        val lines = if (booking.serviceName.isNotBlank() && !hideMoney) {
+            listOf(VisitLine("", booking.serviceName, gross))
+        } else if (booking.serviceName.isNotBlank()) {
+            listOf(VisitLine("", booking.serviceName, 0.0))
+        } else {
+            emptyList()
+        }
+        state.repo.addVisit(
+            Visit(
+                id = visitId,
+                patientId = booking.patientId,
+                at = at,
+                services = lines,
+                discount = if (hideMoney) 0.0 else minOf(discount, price),
+                priceOverride = net,
+                isFollowUp = booking.isFollowUp,
+                bookingId = booking.id
+            )
+        )
+        if (state.repo.visitsOf(booking.patientId).none { it.id == visitId }) {
+            error = "الزيارة متسجلتش — جرّب تاني"
+            return
+        }
+        val receipt = state.repo.setBookingStatus(booking.id, BookingStatus.DONE)
+        var text = when {
+            receipt.state == WriteState.FAILED -> "الزيارة اتسجلت بس الحجز ماتقفلش — جرّب تاني"
+            hideMoney -> "الحجز خلص — الحساب عند المدير"
+            paid > 0.0 -> "الحجز خلص والفلوس اتسجلت"
+            else -> "الحجز خلص — اتسجل زيارة"
+        }
+        if (!hideMoney && paid > 0.0) {
+            when (val result = recordPayment(state, booking.patientId, paid, method, at, "حساب الحجز", visitId)) {
+                is PaymentResult.Refused -> text = "الزيارة اتسجلت بس الدفعة مرفوضة: " + result.cause
+                is PaymentResult.Recorded -> if (result.state == WriteState.FAILED) {
+                    text = "الزيارة اتسجلت بس الدفعة فشلت"
+                }
+            }
+        }
+        done = true
+        onDone(text)
+    }
+
+    if (!canMoney) {
+        AlertDialog(
+            onDismissRequest = onClose,
+            title = { Text("خلص الحجز") },
+            text = { Text("هيتسجل زيارة بالخدمات. الفلوس والحساب عند المدير.", style = TextStyle(fontSize = TS.body)) },
+            confirmButton = { Button(onClick = { submit(true) }) { Text("خلص") } },
+            dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+        )
+        return
+    }
+
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = p.surface) {
+            Column(Modifier.fillMaxSize().imePadding()) {
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)
+                        .semantics { testTagsAsResourceId = true }
+                ) {
+                    Text("خلص — " + booking.patientName, style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text))
+                    Spacer(Modifier.height(8.dp))
+                    error?.let {
+                        Text(it, style = TextStyle(fontSize = TS.body, color = p.danger))
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    if (booking.serviceName.isNotBlank()) {
+                        Text(
+                            "• " + booking.serviceName + " — " + Fmt.money(price),
+                            style = TextStyle(fontSize = TS.body, color = p.text)
+                        )
+                    }
+                    if (discount > 0.001) {
+                        Text("خصم " + Fmt.money(discount), style = TextStyle(fontSize = TS.secondary, color = p.muted))
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "الإجمالي بعد الخصم: " + Fmt.money(price),
+                        style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text("المبلغ المدفوع", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    OutlinedTextField(
+                        value = paidText,
+                        onValueChange = { paidText = it; error = null },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth().testTag("checkout_paid")
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text("طريقة الدفع", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    FlowRow(
+                        Modifier.padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        CheckoutMethods.forEach { m ->
+                            if (m == method) Button(onClick = { method = m }) {
+                                Text(m.label, style = TextStyle(fontSize = TS.secondary), maxLines = 1, softWrap = false)
+                            } else OutlinedButton(onClick = { method = m }) {
+                                Text(m.label, style = TextStyle(fontSize = TS.secondary), maxLines = 1, softWrap = false)
+                            }
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onClose, modifier = Modifier.weight(1f)) { Text("إلغاء") }
+                    Button(onClick = { submit(false) }, modifier = Modifier.weight(2f)) { Text("حفظ") }
+                }
+            }
+        }
+    }
+}
+
+/** طرق الدفع اللي شاشة «خلص» في التطبيق القديم بتعرضها (`BookingsTab.METHODS`). */
+private val CheckoutMethods = listOf(
+    PayMethod.CASH,
+    PayMethod.INSTAPAY,
+    PayMethod.VODAFONE_CASH,
+    PayMethod.BANK
+)
+
+// ---------------------------------------------------------------- حجز جديد / تعديل
+
+/**
+ * فورم الحجز — نفس شاشة BookingFormActivity: مريض موجود أو جديد، خدمة اختيارية بسعرها
+ * (وسعر خاص للمريض ده)، خصم، التاريخ والوقت، وملاحظات.
+ *
+ * «الحجز مش محتاج خدمة»: الفورم بيفتح من غير أي خدمة، ومكتوب مكانها إن من غير خدمة = كشف.
+ * ولو اتحفظ من غير مريض ومن غير اسم، الرسالة «اختار مريض أو اكتب اسم مريض جديد» والفورم
+ * بيفضل مكانه. زرار الحفظ بيتقفل أول ما يتضغط، فضغطتين ورا بعض مش بيعملوا حجزين.
+ */
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+private fun BookingFormDialog(
+    state: AppState,
+    day: LocalDate,
+    editing: Booking?,
+    onClose: () -> Unit,
+    onSaved: (String) -> Unit
+) {
+    val p = LocalPalette.current
+    val context = LocalContext.current
+    val canMoney = state.identity.can("accounts")
+    val canBook = state.identity.can("book")
+    val money = Money(state.repo)
+
+    var patientId by remember { mutableStateOf(editing?.patientId) }
+    var query by remember { mutableStateOf("") }
+    var newName by remember { mutableStateOf("") }
+    var newPhone by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf(editing?.let { state.repo.patient(it.patientId)?.address } ?: "") }
+    var notes by remember { mutableStateOf(editing?.note ?: "") }
+    var serviceName by remember { mutableStateOf(editing?.serviceName ?: "") }
+    var servicePrice by remember { mutableStateOf(editing?.let { if (it.price > 0) it.price.toLong().toString() else "" } ?: "") }
+    var discountText by remember {
+        mutableStateOf(editing?.let { if (it.discount > 0) it.discount.toLong().toString() else "" } ?: "")
+    }
+    var date by remember { mutableStateOf(editing?.date ?: day) }
+    var hour by remember { mutableStateOf(editing?.at?.atZone(zone())?.hour ?: 16) }
+    var minute by remember { mutableStateOf(editing?.at?.atZone(zone())?.minute ?: 0) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    var pickerOpen by remember { mutableStateOf(false) }
+
+    val patient = patientId?.let { state.repo.patient(it) }
+    val gross = amountOf(servicePrice)
+    val discount = if (canMoney) maxOf(0.0, amountOf(discountText)) else 0.0
+    val net = round2(maxOf(0.0, gross - discount))
+
+    fun save() {
+        if (saving) return
+        if (!canBook) {
+            state.refusal = refuse(
+                Guards.PERMISSION,
+                "مش ضمن صلاحياتك — الحجز صلاحية المدير. الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
+                "تمام",
+                state.diag
+            )
+            return
+        }
+        val typedName = newName.trim()
+        if (patientId == null && typedName.isEmpty()) {
+            error = "اختار مريض أو اكتب اسم مريض جديد"
+            return
+        }
+        saving = true
+        // الاسم الجديد بيكسب على المريض المختار — مفيش حجز على المريض الغلط.
+        val target: Patient? = if (typedName.isNotEmpty()) {
+            state.repo.addPatient(
+                Patient(
+                    id = "pat" + System.currentTimeMillis(),
+                    name = typedName,
+                    phone = newPhone.trim(),
+                    address = address.trim()
+                )
+            )
+        } else {
+            patient
+        }
+        if (target == null) {
+            error = "المريض مش موجود — اختار مريض تاني"
+            saving = false
+            return
+        }
+        // العنوان اللي اتكتب في الحجز بيتحدّث في ملف المريض كمان — زي القديم.
+        if (typedName.isEmpty() && address.trim().isNotEmpty() && address.trim() != target.address) {
+            state.repo.updatePatient(target.copy(address = address.trim()))
+        }
+        val at = atOf(date, hour, minute)
+        val booking = Booking(
+            id = editing?.id ?: ("bk" + System.currentTimeMillis()),
+            patientId = target.id,
+            patientName = target.name,
+            date = date,
+            at = at,
+            isFollowUp = editing?.isFollowUp ?: false,
+            note = notes.trim(),
+            serviceName = serviceName.trim(),
+            price = net,
+            discount = discount,
+            status = editing?.status ?: BookingStatus.BOOKED,
+            cancelKind = editing?.cancelKind ?: ""
+        )
+        if (editing != null) {
+            val receipt = state.repo.updateBooking(booking)
+            if (receipt.state == WriteState.FAILED) {
+                error = "التعديل متحفظش — جرّب تاني"
+                saving = false
+                return
+            }
+            onSaved("الحجز اتعدل")
+        } else {
+            state.repo.addBooking(booking)
+            if (state.repo.bookings().none { it.id == booking.id }) {
+                error = "الحجز متسجلش — جرّب تاني"
+                saving = false
+                return
+            }
+            onSaved("الحجز اتسجل")
+        }
+    }
+
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = p.surface) {
+            Column(Modifier.fillMaxSize().imePadding()) {
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)
+                        .semantics { testTagsAsResourceId = true }
+                ) {
+                    Text(
+                        if (editing != null) "تعديل حجز" else "حجز جديد",
+                        style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)
+                    )
+                    error?.let {
+                        Spacer(Modifier.height(6.dp))
+                        Text(it, style = TextStyle(fontSize = TS.body, color = p.danger))
+                    }
+                    Spacer(Modifier.height(8.dp))
+
+                    // ---------- المريض
+                    Text("المريض", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    if (patient != null) {
+                        Text("المريض: " + patient.name, style = TextStyle(fontSize = TS.body, color = p.text))
+                        val info = buildList {
+                            if (patient.phone.isNotBlank()) add(patient.phone)
+                            if (address.isNotBlank()) add(address)
+                            if (canMoney) add(money.owed(money.balance(patient.id)))
+                        }.joinToString(" · ")
+                        if (info.isNotBlank()) Text(info, style = TextStyle(fontSize = TS.secondary, color = p.muted))
+                        TextButton(onClick = { patientId = null; newName = ""; newPhone = "" }) {
+                            Text("تغيير المريض", style = TextStyle(fontSize = TS.secondary))
+                        }
+                    } else {
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            label = { Text("اختار مريض موجود", style = TextStyle(fontSize = TS.fieldLabel)) },
+                            placeholder = { Text("ابحث بالاسم أو رقم الموبايل", style = TextStyle(fontSize = TS.input)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("booking_patient_search")
+                        )
+                        if (query.trim().isNotEmpty()) {
+                            val q = query.trim()
+                            val matches = state.repo.patients()
+                                .filter { bmatch(q, it.name, it.phone) }
+                                .take(5)
+                            if (matches.isEmpty()) {
+                                Text("مفيش مريض بالاسم ده — اكتبه تحت كمريض جديد", style = TextStyle(fontSize = TS.meta, color = p.muted))
+                            }
+                            matches.forEach { m ->
+                                OutlinedButton(
+                                    onClick = {
+                                        patientId = m.id
+                                        address = m.address
+                                        query = ""
+                                    },
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        m.name + " · " + m.phone + if (canMoney) " · " + money.owed(money.balance(m.id)) else "",
+                                        style = TextStyle(fontSize = TS.secondary)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // ---------- مريض جديد
+                    Spacer(Modifier.height(10.dp))
+                    Text("أو مريض جديد", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    OutlinedTextField(
+                        value = newName,
+                        onValueChange = { newName = it; error = null },
+                        label = { Text("اسم المريض", style = TextStyle(fontSize = TS.fieldLabel)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("booking_new_name")
+                    )
+                    OutlinedTextField(
+                        value = newPhone,
+                        onValueChange = { newPhone = it },
+                        label = { Text("الموبايل", style = TextStyle(fontSize = TS.fieldLabel)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = address,
+                        onValueChange = { address = it },
+                        label = { Text("العنوان (اختياري)", style = TextStyle(fontSize = TS.fieldLabel)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (newName.trim().isNotEmpty() && patientId != null) {
+                        Text(
+                            "الحجز هيتسجل لمريض جديد: " + newName.trim(),
+                            style = TextStyle(fontSize = TS.secondary, fontWeight = FontWeight.Bold, color = p.warn)
+                        )
+                    }
+
+                    // ---------- الخدمات
+                    Spacer(Modifier.height(12.dp))
+                    Text("الخدمات (اختياري)", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    if (serviceName.isBlank()) {
+                        Text(
+                            "من غير خدمة = كشف. الخدمات بتتضاف وقت الدفع.",
+                            style = TextStyle(fontSize = TS.meta, color = p.muted)
+                        )
+                    } else {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(serviceName, style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
+                            if (canMoney) OutlinedTextField(
+                                value = servicePrice,
+                                onValueChange = { servicePrice = it },
+                                label = { Text("السعر", style = TextStyle(fontSize = TS.fieldLabel)) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.width(110.dp)
+                            )
+                            TextButton(onClick = { serviceName = ""; servicePrice = "" }) {
+                                Text("مسح", style = TextStyle(fontSize = TS.secondary, color = p.danger))
+                            }
+                        }
+                    }
+                    TextButton(onClick = { pickerOpen = true }) {
+                        Text("+ ضيف خدمة", style = TextStyle(fontSize = TS.secondary, color = p.primaryDark))
+                    }
+
+                    // ---------- الخصم والإجمالي (لـ«الحسابات» بس)
+                    if (canMoney) {
+                        OutlinedTextField(
+                            value = discountText,
+                            onValueChange = { discountText = it },
+                            label = { Text("خصم (اختياري)", style = TextStyle(fontSize = TS.fieldLabel)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Text(
+                            "الإجمالي بعد الخصم: " + Fmt.money(net),
+                            style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)
+                        )
+                    }
+
+                    // ---------- الميعاد
+                    Spacer(Modifier.height(10.dp))
+                    Text("الميعاد", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        SmallButton("التاريخ: " + Fmt.date(date), "booking_date") {
+                            DatePickerDialog(
+                                context,
+                                { _, y, m, d -> date = LocalDate.of(y, m + 1, d) },
+                                date.year, date.monthValue - 1, date.dayOfMonth
+                            ).show()
+                        }
+                        SmallButton("الوقت: " + Fmt.time(atOf(date, hour, minute)), "booking_time") {
+                            TimePickerDialog(
+                                context,
+                                { _, h, mm -> hour = h; minute = mm },
+                                hour, minute, false
+                            ).show()
+                        }
+                    }
+
+                    // ---------- ملاحظات
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = notes,
+                        onValueChange = { notes = it },
+                        label = { Text("ملاحظات (اختياري)", style = TextStyle(fontSize = TS.fieldLabel)) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onClose, modifier = Modifier.weight(1f)) { Text("إلغاء") }
+                    Button(onClick = { save() }, modifier = Modifier.weight(2f), enabled = !saving) {
+                        Text(if (editing != null) "حفظ التعديل" else "حفظ الحجز")
+                    }
+                }
+            }
+        }
+    }
+
+    if (pickerOpen) {
+        ServicePickerDialog(
+            state = state,
+            canMoney = canMoney,
+            onClose = { pickerOpen = false },
+            onPick = { name, price ->
+                serviceName = name
+                servicePrice = if (price > 0) price.toLong().toString() else ""
+                pickerOpen = false
+            }
+        )
+    }
+}
+
+/** اختيار الخدمة من قايمة الأسعار أو خدمة بسعر مخصص — زي «اختار الخدمة» في القديم. */
+@Composable
+private fun ServicePickerDialog(
+    state: AppState,
+    canMoney: Boolean,
+    onClose: () -> Unit,
+    onPick: (String, Double) -> Unit
+) {
+    var customName by remember { mutableStateOf("") }
+    var customPrice by remember { mutableStateOf("") }
+    val services = state.repo.services().filter { it.active }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("اختار الخدمة") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                services.forEach { s ->
+                    OutlinedButton(
+                        onClick = { onPick(s.name, s.price) },
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                    ) {
+                        Text(
+                            if (canMoney) s.name + " · " + Fmt.money(s.price) else s.name,
+                            style = TextStyle(fontSize = TS.secondary)
+                        )
+                    }
+                }
+                if (services.isEmpty()) Text("مفيش خدمات في قايمة الأسعار لسه.", style = TextStyle(fontSize = TS.meta))
+                Spacer(Modifier.height(8.dp))
+                Text("خدمة بسعر مخصص (اكتب الاسم)", style = TextStyle(fontSize = TS.fieldLabel, color = LocalPalette.current.muted))
+                OutlinedTextField(
+                    value = customName,
+                    onValueChange = { customName = it },
+                    label = { Text("اسم الخدمة", style = TextStyle(fontSize = TS.fieldLabel)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (canMoney) OutlinedTextField(
+                    value = customPrice,
+                    onValueChange = { customPrice = it },
+                    label = { Text("السعر", style = TextStyle(fontSize = TS.fieldLabel)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                enabled = customName.trim().isNotEmpty(),
+                onClick = { onPick(customName.trim(), if (canMoney) amountOf(customPrice) else 0.0) }
+            ) { Text("إضافة") }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+    )
+}

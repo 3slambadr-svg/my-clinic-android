@@ -489,6 +489,25 @@ class FirestoreRepo(
     }
 
     /**
+     * تعديل حجز: نفس حقول التعديل بس، و`createdAt` مابيتكتبش عشان التعديل مايمسحش
+     * تاريخ إنشاء الحجز. الـ`set(merge)` بيسيب أي حقل تاني في المستند (زي `items`)
+     * زي ما هو، فالتعديل مش بيمسح حاجة الصفحة كتبتها.
+     */
+    override fun updateBooking(b: Booking): WriteReceipt {
+        refuseWrite("تعديل حجز")
+        val idx = bookingList.indexOfFirst { it.id == b.id }
+        if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
+        bookingList[idx] = b
+        return write("bookings", b.id, mapOf(
+            "patientId" to b.patientId, "patientName" to b.patientName,
+            "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
+            "price" to b.price, "serviceName" to b.serviceName, "discount" to b.discount,
+            "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
+    /**
      * المرآة بتتحدث **بالاستبدال بالمعرّف**، مش بالإضافة. إعادة المحاولة بتبعت نفس
      * المعرّف، فالإضافة العمياء كانت بتخلي الدفعة تظهر مرتين على الشاشة ومستند واحد في السحابة.
      */
