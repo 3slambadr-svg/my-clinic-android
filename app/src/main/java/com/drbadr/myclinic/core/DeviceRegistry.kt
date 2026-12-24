@@ -44,7 +44,7 @@ object DeviceRegistry {
     fun fingerprint(token: String): String {
         val bytes = MessageDigest.getInstance("SHA-256").digest(token.toByteArray())
         val hex = StringBuilder()
-        for (b in bytes) hex.append(String.format("%02x", b))
+        for (b in bytes) hex.append(String.format(java.util.Locale.US, "%02x", b))
         return hex.substring(0, 16)
     }
 
