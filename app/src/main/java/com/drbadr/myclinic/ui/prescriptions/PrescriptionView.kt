@@ -104,7 +104,12 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(rx.patientName, style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = { RxPdf.print(ctx, pages, "روشتة-${rx.patientName}") }) { Text("طباعة") }
+            TextButton(onClick = {
+                // «طباعة» = ورقة الطباعة بجدولها وهيدر العيادة (زي زرار الطباعة في الصفحة)،
+                // مش صورة الورقة — دي مسار الواتساب.
+                val sheet = RxPrintPage.pages(ctx, rx, patient, notes, state.repo as? ClinicInfo)
+                RxPdf.print(ctx, sheet, "روشتة-${rx.patientName}", RxPrintPage.W, RxPrintPage.H)
+            }) { Text("طباعة") }
         }
         Card(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
             Column {

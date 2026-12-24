@@ -88,11 +88,12 @@ fun PrescriptionsTab(state: AppState) {
                             firstDrug = rx.lines.firstOrNull { it.drugEn.isNotBlank() }?.drugEn ?: "من غير دوا",
                             onOpen = { viewing = rx },
                             onPrint = {
-                                RxPdf.print(
-                                    ctx,
-                                    RxPaper.pages(ctx, rx, age = null, notes = store.notesOf[rx.id] ?: ""),
-                                    "روشتة-${rx.patientName}"
+                                val notes = store.notesOf[rx.id] ?: ""
+                                val patient = state.repo.patient(rx.patientId)
+                                val sheet = RxPrintPage.pages(
+                                    ctx, rx, patient, notes, state.repo as? ClinicInfo
                                 )
+                                RxPdf.print(ctx, sheet, "روشتة-${rx.patientName}", RxPrintPage.W, RxPrintPage.H)
                             },
                             onDelete = { askDelete = rx }
                         )
