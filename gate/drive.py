@@ -169,6 +169,40 @@ def edit_count(xml):
     return len([n for n in nodes if "EditText" in n["class"]])
 
 
+def digest(cid, **fields):
+    """One line of decisive text into driver.log.
+
+    Until the workflow publishes the whole results folder, driver.log is the only file that
+    reaches the repo on every run. So the words that decide a verdict travel in it, and a
+    reader never has to take the screenshot's word for it.
+    """
+    parts = []
+    for k in sorted(fields):
+        v = fields[k]
+        if isinstance(v, (list, tuple)):
+            v = " | ".join(str(x) for x in v[:20])
+        parts.append("%s=%s" % (k, str(v)[:700]))
+    print("EVIDENCE %s %s" % (cid, "  ".join(parts)), flush=True)
+
+
+def button_labels(limit=40):
+    """Every clickable label on the current screen.
+
+    A failure that lists what it saw turns the next run into an answer instead of another guess.
+    """
+    nodes, _ = parse(ui())
+    out = []
+    for n in nodes:
+        if n["clickable"] != "true":
+            continue
+        lab = (n["text"] or n["content-desc"] or "").strip()
+        if lab and lab not in out:
+            out.append(lab)
+        if len(out) >= limit:
+            break
+    return out
+
+
 def find(xml, needle, field="any"):
     """Every node whose text or content-desc contains the needle, with the nearest
     clickable ancestor's centre as the place a finger would land."""
@@ -207,6 +241,13 @@ def swipe_up():
     time.sleep(0.8)
 
 
+def swipe_down():
+    """Scroll the content back down, the way a thumb does to return to the top."""
+    h = screen_height()
+    sh("input", "swipe", "540", str(int(h * 0.32)), "540", str(int(h * 0.72)), "300")
+    time.sleep(0.8)
+
+
 def find_scroll(needle, field="any", max_swipes=4):
     """Look for a label, and scroll the container before concluding it is absent.
 
@@ -219,6 +260,13 @@ def find_scroll(needle, field="any", max_swipes=4):
         return hits, 0
     for i in range(1, max_swipes + 1):
         swipe_up()
+        hits = find(ui(), needle, field=field)
+        if hits:
+            return hits, i
+    # a control can also be above where the walk already scrolled to: the prescription header
+    # with «طباعة» sits inside the scrolling column and leaves the tree once you scroll down.
+    for i in range(1, max_swipes + 1):
+        swipe_down()
         hits = find(ui(), needle, field=field)
         if hits:
             return hits, i
@@ -805,19 +853,33 @@ def enroll_fingerprint(d):
         time.sleep(3)
         snap("01_enroll_component")
 
-    # 2. agree to the intro until the sensor is on screen
-    for i in range(3):
+    def budget_left():
+        return deadline - time.time()
+
+    def tap_budget(labels, wait=2.0, swipes=1):
+        """Tap one of these labels, but never spend the whole budget looking for it."""
+        for lab in labels:
+            if budget_left() < 6:
+                log.append("no time left to look for «%s»" % lab)
+                return None
+            hits, _ = find_scroll(lab, max_swipes=swipes)
+            if hits:
+                tap(*hits[0]["tap"])
+                time.sleep(wait)
+                return lab
+        return None
+
+    # 2. agree to the intro until the sensor is on screen. Two labels and one swipe each: the
+    # first version asked eleven labels with two swipes and burned two minutes not finding them.
+    for i in range(2):
         if on_sensor():
             break
-        if time.time() > deadline:
-            log.append("enrolment stopped at its 75 s ceiling during the intro")
+        if budget_left() < 8:
+            log.append("enrolment stopped at its ceiling during the intro")
             sh("input", "keyevent", "KEYCODE_HOME")
             return False, log
-        got = tap_first(["I AGREE", "Agree", "I agree", "Add fingerprint", "Add a fingerprint",
-                         "Set up", "Continue", "Next", "متابعة", "التالي", "موافق"], wait=2.5,
-                        swipes=2)
+        got = tap_budget(["I AGREE", "Add fingerprint"], wait=2.0, swipes=1)
         log.append("intro %d -> %s" % (i, got or "not found"))
-        snap("02_intro_%d" % i)
         if not got:
             break
 
@@ -833,8 +895,7 @@ def enroll_fingerprint(d):
         time.sleep(0.8)
         sh("input", "keyevent", "KEYCODE_ENTER")
         time.sleep(1.0)
-        got = tap_first(["Continue", "Next", "Confirm", "OK", "Done", "متابعة", "تأكيد", "تم"],
-                        wait=2.5)
+        got = tap_budget(["Continue", "Next", "OK", "Done"], wait=2.0, swipes=1)
         after_texts = set(texts(ui()))
         log.append("pin submit -> %s; screen changed: %s"
                    % (got or "no button matched", "yes" if after_texts != before_texts else "no"))
@@ -846,18 +907,25 @@ def enroll_fingerprint(d):
             log.append("pin enter -> screen changed: %s"
                        % ("yes" if set(texts(ui())) != before_texts else "no"))
 
-    # 4. touch the sensor; the count is the only thing that decides
-    if time.time() > deadline:
-        log.append("enrolment stopped at its 75 s ceiling before the sensor stage")
+    # 4. touch the sensor, but only when a sensor screen is actually up: fourteen blind touches
+    # on the wrong screen cost twenty seconds and prove nothing.
+    if budget_left() < 10:
+        log.append("enrolment stopped at its ceiling before the sensor stage")
+        sh("input", "keyevent", "KEYCODE_HOME")
+        return False, log
+    if not on_sensor():
+        log.append("no sensor screen after the intro and the PIN step: not touching blind. "
+                   "On screen: %s" % " | ".join(labels_now(10))[:200])
+        snap("04_no_sensor")
         sh("input", "keyevent", "KEYCODE_HOME")
         return False, log
     snap("04_sensor")
-    for _ in range(14):
+    for _ in range(12):
         adb("emu", "finger", "touch", "1")
-        time.sleep(0.8)
-        if enrolled_count() > 0:
+        time.sleep(0.7)
+        if enrolled_count() > 0 or budget_left() < 4:
             break
-    tap_first(["Done", "Finish", "تم"], wait=1.5)
+    tap_budget(["Done", "Finish"], wait=1.5, swipes=1)
     snap("05_done")
     count = enrolled_count()
     log.append("enrolled prints: %d" % count)
@@ -1167,6 +1235,26 @@ def _prescription_walk():
         t2 = texts(xml2)
         missing = [x for x in missing if not any(x in y for y in t2)]
         t = t + [x for x in t2 if x not in t]
+    nav = nav_bar_top()
+    where = []
+    nodes_now, _ = parse(ui())
+    for want in ("نسخ", "إغلاق", "طباعة"):
+        found = None
+        for n in nodes_now:
+            if want in ((n["text"] or "") + " " + (n["content-desc"] or "")):
+                found = center(n["bounds"])
+                break
+        if not found:
+            where.append("%s: not in the tree" % want)
+        elif nav is None:
+            where.append("%s: at y=%d, nav bar not found" % (want, found[1]))
+        else:
+            where.append("%s: at y=%d, nav bar starts y=%d, %s"
+                         % (want, found[1], nav,
+                            "above it" if found[1] < nav else "BEHIND the nav bar"))
+    digest(cid, paper=("%dx%d px" % (paper["w"], paper["h"])) if paper else "none",
+           scrolled="yes" if scrolled else "no",
+           missing=missing, texts=t[:20], controls=where, buttons=button_labels(12))
     rec = {"screen_texts": t[:30], "missing": missing, "paper": paper, "scrolled": scrolled}
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump(rec, f, ensure_ascii=False, indent=1)
@@ -1187,12 +1275,30 @@ def _prescription_walk():
               "the paper renders %dx%d px with %s around it"
               % (paper["w"], paper["h"], ", ".join(cfg.get("screenTexts", []))), d)
 
-    # the print sheet
+    # the print stage continues on the screen C19 just judged. It confirms that screen first:
+    # the paper node and the print control together. Scrolling down for the bottom row takes the
+    # header off screen, so a walk that scrolls back to the top before asking is the honest one.
+    def on_paper_screen():
+        nodes_here, _ = parse(ui())
+        paper_here = any("ورقة الروشتة" in ((n["content-desc"] or "") + (n["text"] or ""))
+                         for n in nodes_here)
+        return paper_here, find(ui(), cfg.get("printLabel", "طباعة"))
+
     before_pdf = newest_pdf(cfg)
-    hits, _ = find_scroll(cfg.get("printLabel", "طباعة"))
-    if not hits:
+    paper_here, hits = on_paper_screen()
+    if not (paper_here and hits):
+        for _ in range(2):
+            swipe_down()
+            paper_here, hits = on_paper_screen()
+            if paper_here and hits:
+                break
+    if not (paper_here and hits):
         check(cid + "b", "prescription_prints_to_pdf", "NOT-TESTED",
-              "the prescription screen has no «%s» control" % cfg.get("printLabel", "طباعة"), d)
+              "the print stage could not confirm it was still on the screen C19 judged: the paper "
+              "node is %s and «%s» is %s. On screen now: %s. top activity: %s"
+              % ("present" if paper_here else "gone",
+                 cfg.get("printLabel", "طباعة"), "present" if hits else "gone",
+                 " | ".join(texts(ui())[:10]) or "nothing", top_activity()[:80]), d)
         return
     tap(*hits[0]["tap"])
     sheet, ms, _ = wait_text_any(cfg.get("sheetTexts", []), 20.0)
@@ -1200,17 +1306,34 @@ def _prescription_walk():
     top = top_activity()
     with open(os.path.join(d, "print_sheet.txt"), "w", encoding="utf-8") as f:
         f.write("top: %s\nwaited %d ms\n%s" % (top, ms, "\n".join(texts(ui())[:40])))
+    digest(cid + "b", stage="print sheet", top=top[:80], waited_ms=ms,
+           sheet_texts=texts(ui())[:20], buttons=button_labels(20))
+    app_log = [l.strip() for l in sh("logcat", "-d", "-t", "600").splitlines()
+               if "RxPrint" in l or "pdf" in l.lower() and "Print" in l]
+    digest(cid + "b", app_log=app_log[-6:] or ["no RxPrint line in the last 600 log lines"])
     if not sheet and "printspooler" not in top.lower():
         check(cid + "b", "prescription_prints_to_pdf", "FAIL",
               "tapping «%s» opened no print sheet within 20 s. top activity: %s"
               % (cfg.get("printLabel", "طباعة"), top[:90]), d)
         return
-    # save as PDF, then to Downloads
-    tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2)
+    # save as PDF, then to Downloads. The spooler's confirm control is not labelled «Save» on
+    # Android 14, so a miss now prints every button the sheet actually had.
+    first = tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2)
     shot(os.path.join(d, "shot_save_picker.png"))
-    tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2)
+    second = tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2)
     time.sleep(3.0)
     shot(os.path.join(d, "shot_after_save.png"))
+    if not first or not second:
+        labels = button_labels()
+        with open(os.path.join(d, "sheet_buttons.txt"), "w", encoding="utf-8") as f:
+            f.write("first tap: %s\nsecond tap: %s\nbuttons:\n%s\n"
+                    % (first, second, "\n".join(labels)))
+        check(cid + "b", "prescription_prints_to_pdf", "FAIL",
+              "the print sheet opened, but no confirm control matched %s. The buttons on the sheet "
+              "were: %s. top activity: %s"
+              % (cfg.get("saveLabels", ["Save"]), " | ".join(labels[:20]) or "none",
+                 top_activity()[:90]), d)
+        return
 
     pdf = None
     for _ in range(8):
@@ -1295,6 +1418,37 @@ def open_nav(path, d, tag):
     return True
 
 
+def ime_top():
+    """The y where the keyboard panel starts, or None when no panel is up.
+
+    uiautomator lists a button that is underneath the keyboard, so "found in the tree" is not
+    the same as "tappable": a tap at its centre lands on Gboard. That is what pressed «احفظ»
+    once while the clipboard panel was covering the dialog.
+    """
+    nodes, _ = parse(ui())
+    tops = []
+    for n in nodes:
+        rid = (n["resource-id"] or "").lower()
+        cls = (n["class"] or "").lower()
+        if "inputmethod" in rid or "keyboard" in rid or "keyboard" in cls:
+            m = re.search(r"\[\d+,(\d+)\]", n["bounds"] or "")
+            if m:
+                tops.append(int(m.group(1)))
+    return min(tops) if tops else None
+
+
+def nav_bar_top():
+    """The y where the system navigation bar starts, so a control can be called visible or
+    hidden behind it instead of guessed at."""
+    nodes, _ = parse(ui())
+    for n in nodes:
+        if "navigationbar" in ((n["resource-id"] or "") + (n["content-desc"] or "")).lower():
+            m = re.search(r"\[\d+,(\d+)\]", n["bounds"] or "")
+            if m:
+                return int(m.group(1))
+    return None
+
+
 def field_by_id(tag):
     """The input the app itself named. Present only once the screen carries a test tag
     exposed as a resource id, which is the stable way to find a field."""
@@ -1358,6 +1512,7 @@ def fill_payment_dialog(cfg, name, amount, d, tag):
     shot(os.path.join(d, "shot_%s_dialog.png" % tag))
     nodes, _ = parse(ui())
     edits = [n for n in nodes if "EditText" in n["class"]]
+    patient_state = "no patient field in the dialog"
     if edits:
         tap(*center(edits[0]["bounds"]))
         time.sleep(0.4)
@@ -1367,6 +1522,12 @@ def fill_payment_dialog(cfg, name, amount, d, tag):
         if h:
             tap(*h[0]["tap"])
             time.sleep(1.0)
+            patient_state = "patient «%s» picked from the list after typing «%s»" % (name, name.split()[0])
+        else:
+            # the app refuses a save with no patient («اختار المريض»), and that is correct
+            # behaviour: say the form was never completed instead of calling the dialog stuck.
+            patient_state = ("patient NOT picked: no «%s» appeared in the list after typing «%s»"
+                             % (name, name.split()[0]))
     at = field_by_id(cfg.get("amountTag"))
     how = "by test tag"
     if not at:
@@ -1382,15 +1543,32 @@ def fill_payment_dialog(cfg, name, amount, d, tag):
         tap(*h[0]["tap"])
         time.sleep(0.8)
     shot(os.path.join(d, "shot_%s_filled.png" % tag))
+    # the keyboard panel covers the confirm button while the tree still lists it, so it goes
+    # away first and the button is only pressed if its centre is above whatever is left
+    sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.0)
+    panel = ime_top()
+    if panel is not None:
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.0)
+        panel = ime_top()
+    ime_note = ("no keyboard panel up" if panel is None
+                else "a keyboard panel is STILL up from y=%d" % panel)
+    shot(os.path.join(d, "shot_%s_nopanel.png" % tag))
     pressed = None
     for lab in cfg.get("submitLabels", [cfg["submit"]]):
         h, _ = find_scroll(lab, max_swipes=1)
-        if h:
-            tap(*h[0]["tap"])
-            pressed = lab
-            break
+        if not h:
+            continue
+        usable = [x for x in h if panel is None or (center(x["bounds"]) or (0, 10 ** 6))[1] < panel]
+        if not usable:
+            return None, ("«%s» is in the tree but its centre is under the keyboard panel, so it "
+                          "was not pressed; %s" % (lab, ime_note))
+        tap(*usable[0]["tap"])
+        pressed = lab
+        break
     time.sleep(4.0)
-    return pressed, "amount field %s" % how
+    return pressed, "amount field %s; %s; %s" % (how, patient_state, ime_note)
 
 
 def run_money():
@@ -1459,8 +1637,10 @@ def run_money():
         shot(os.path.join(d, "shot_after.png"))
         with open(os.path.join(d, "ui_after_save.xml"), "w", encoding="utf-8") as f:
             f.write(ui())
+        says = " | ".join(texts(ui())[:12])[:400]
         stop_at("b", "the dialog's amount field is still on screen after «%s», so the dialog never "
-                     "closed and nothing can be said about the save" % pressed)
+                     "closed and nothing can be said about the save. The dialog says: %s"
+                     % (pressed, says or "nothing"))
         return
     check(ids["b"], names["b"], "PASS", "the dialog closed after «%s»" % pressed, d)
 
