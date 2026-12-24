@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -63,6 +65,7 @@ private enum class AccountsFilter(val label: String) {
 
 private val CreditGreen = Color(0xFF1B7F3B)
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AccountsScreen(state: AppState) {
     if (!state.identity.can("accounts")) {
@@ -206,10 +209,20 @@ fun AccountsScreen(state: AppState) {
         }
 
         // الفلاتر: الكل / متأخرين / في المتابعة / لهم رصيد — وكل واحد بيغيّر القايمة.
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // فلاتر بحجم كلامها وبتنزل سطر جديد لما تخلص المساحة: ممنوع تتقسم الكلمة نصين
+        // («لهم رص» + «يد») — الدكتور بيقرا كل واحدة منهم.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             AccountsFilter.entries.forEach { f ->
-                if (f == filter) Button(onClick = { filter = f }) { Text(f.label, style = MaterialTheme.typography.bodyMedium) }
-                else OutlinedButton(onClick = { filter = f }) { Text(f.label, style = MaterialTheme.typography.bodyMedium) }
+                if (f == filter) Button(onClick = { filter = f }) {
+                    Text(f.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+                }
+                else OutlinedButton(onClick = { filter = f }) {
+                    Text(f.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+                }
             }
         }
 
