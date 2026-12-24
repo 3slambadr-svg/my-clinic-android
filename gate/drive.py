@@ -1285,6 +1285,27 @@ def newest_pdf(cfg):
     return None
 
 
+def expand_print_sheet(d, tag):
+    """The spooler's sheet opens COLLAPSED, and a collapsed sheet has no confirm control.
+
+    Under ar-EG the sheet came up showing only «اختر طابعة», «النسخ: 1», «حجم الورق: ISO A4» and
+    the page preview. Every label the driver knew — Save to PDF, SAVE, Save, حفظ, PDF, حفظ في
+    التنزيلات, Downloads — was genuinely absent, because the bar that holds them was not on the
+    screen at all. A tenth label would have found nothing either. The handle the dump calls
+    «مقبض التوسيع» is the chevron at the top; tapping it opens the sheet and the action bar
+    appears. Returns (changed, why).
+    """
+    before = screen_key()
+    for lab in ("مقبض التوسيع", "Expand", "توسيع", "توسيع الورقة"):
+        hits, _ = find_scroll(lab, max_swipes=0)
+        if hits:
+            tap(*hits[0]["tap"])
+            time.sleep(1.6)
+            shot(os.path.join(d, "shot_%s_expanded.png" % tag))
+            return (screen_key() != before), "tapped «%s»" % lab
+    return False, "no expand handle on the sheet (it may already be expanded)"
+
+
 def run_prescription():
     """One walk, two verdicts. If the screen stage raises, C19 says what broke and C19b says
     NOT-TESTED with that reason: an exception is not a verdict, and a check that never ran
@@ -1495,6 +1516,11 @@ def _prescription_walk():
               "tapping «%s» opened no print sheet within 20 s. top activity: %s"
               % (cfg.get("printLabel", "طباعة"), top[:90]), d)
         return
+    # A collapsed sheet has no confirm control on it, in any language, so it is opened first.
+    opened, open_why = expand_print_sheet(d, "sheet")
+    digest(cid + "b", stage="expand", changed=opened, detail=open_why,
+           buttons=button_labels(12))
+
     # the spooler opens on «Select a printer» when the device has none. The destination that
     # writes a file is «Save as PDF», and it has to be chosen before there is a confirm at all.
     sel, sel_why = press(cfg.get("printerLabels", ["Select a printer", "اختار الطابعة"]),
@@ -1525,13 +1551,13 @@ def _prescription_walk():
     if not first or not second:
         labels = button_labels()
         with open(os.path.join(d, "sheet_buttons.txt"), "w", encoding="utf-8") as f:
-            f.write("first tap: %s\nsecond tap: %s\nbuttons:\n%s\n"
-                    % (first, second, "\n".join(labels)))
+            f.write("first tap: %s\nsecond tap: %s\nbuttons:\n%s\ntexts on the sheet:\n%s\n"
+                    % (first, second, "\n".join(labels), "\n".join(texts(ui())[:40])))
         check(cid + "b", "prescription_prints_to_pdf", "FAIL",
               "the print sheet opened, but no confirm control matched %s. The buttons on the sheet "
-              "were: %s. top activity: %s"
+              "were: %s. The sheet itself said: %s. top activity: %s"
               % (cfg.get("saveLabels", ["Save"]), " | ".join(labels[:20]) or "none",
-                 top_activity()[:90]), d)
+                 " | ".join(texts(ui())[:14])[:300], top_activity()[:90]), d)
         return
 
     pdf = None
