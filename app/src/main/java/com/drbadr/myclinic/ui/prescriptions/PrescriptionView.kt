@@ -111,8 +111,13 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                 TextButton(onClick = {
                     // «طباعة» = ورقة الطباعة بجدولها وهيدر العيادة (زي زرار الطباعة في الصفحة)،
                     // مش صورة الورقة — دي مسار الواتساب.
-                    val sheet = RxPrintPage.pages(ctx, rx, patient, notes, clinicInfoOf(state.repo))
-                    RxPdf.print(ctx, sheet, "روشتة-${rx.patientName}", RxPrintPage.PX_W, RxPrintPage.PX_H)
+                    // اللي بيتطبع هو ورقته نفسها (هيدر العيادة المطبوع في الصورة) على A4
+                    // حقيقي — زي القديم: نفس اللي بيتبعت على واتساب، مش ورقة بهيدر تاني.
+                    val sheet = RxPaper.a4Pages(ctx, rx, age = null, notes = notes)
+                    RxPdf.print(
+                        ctx, sheet, "روشتة-${rx.patientName}",
+                        RxPaper.A4_W_PX, RxPaper.A4_H_PX, 300
+                    )
                 }) { Text("طباعة") }
             }
             Card(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {

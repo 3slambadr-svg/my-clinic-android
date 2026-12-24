@@ -123,11 +123,12 @@ fun PrescriptionsTab(state: AppState) {
                             onOpen = { viewing = rx },
                             onPrint = {
                                 val notes = store.notesOf[rx.id] ?: ""
-                                val patient = state.repo.patient(rx.patientId)
-                                val sheet = RxPrintPage.pages(
-                                    ctx, rx, patient, notes, clinicInfoOf(state.repo)
+                                // نفس ورقته (هيدر العيادة المطبوع في الصورة) على A4 حقيقي
+                                val sheet = RxPaper.a4Pages(ctx, rx, age = null, notes = notes)
+                                RxPdf.print(
+                                    ctx, sheet, "روشتة-${rx.patientName}",
+                                    RxPaper.A4_W_PX, RxPaper.A4_H_PX, 300
                                 )
-                                RxPdf.print(ctx, sheet, "روشتة-${rx.patientName}", RxPrintPage.PX_W, RxPrintPage.PX_H)
                             },
                             onDelete = { askDelete = rx }
                         )

@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
 import com.drbadr.myclinic.core.Fmt
@@ -112,7 +113,13 @@ object RxPaper {
     fun dateSpaced(at: java.time.Instant): String = Fmt.date(at).replace("/", " / ")
 
     /** الورق الناتج: ورقة لكل صفحة، بنفس مقاس الورقة. ممنوع دوا يتقطع بين ورقتين. */
-    fun pages(ctx: Context, rx: Prescription, age: String?, notes: String): List<Bitmap> {
+    fun pages(
+        ctx: Context,
+        rx: Prescription,
+        age: String?,
+        notes: String,
+        scale: Float = 1f
+    ): List<Bitmap> {
         val rows = rx.lines
             .filter { it.drugEn.isNotBlank() }
             .mapIndexed { i, l -> row(ctx, i, l.drugEn, l.doseAr) }
@@ -127,7 +134,9 @@ object RxPaper {
         }
         split.add(current)
         val base = letterhead(ctx)
-        return split.mapIndexed { i, pageRows -> drawPage(ctx, base, rx, age, notes, pageRows, i, split.size) }
+        return split.mapIndexed { i, pageRows ->
+            drawPage(ctx, base, rx, age, notes, pageRows, i, split.size, scale)
+        }
     }
 
     private fun drawPage(
@@ -138,10 +147,20 @@ object RxPaper {
         notes: String,
         rows: List<Row>,
         page: Int,
-        total: Int
+        total: Int,
+        scale: Float = 1f
     ): Bitmap {
-        val bmp = base.copy(Bitmap.Config.ARGB_8888, true) ?: base
+        // بنرسم على مقاس الورقة مضروب في scale، والقلم بيتحرك في إحداثيات rx-canvas.js
+        // زي ما هي — كده الطباعة بتطلع بنفس الشكل بس بدقة أعلى (نص حاد مش صورة مكبّرة).
+        val w = (W * scale).toInt()
+        val h = (H * scale).toInt()
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
+        c.drawBitmap(
+            base, null, RectF(0f, 0f, w.toFloat(), h.toFloat()),
+            Paint(Paint.FILTER_BITMAP_FLAG)
+        )
+        c.scale(scale, scale)
 
         // الاسم: محاذي يمين عند 1120، أساس 468
         val nameP = paint(ctx, 46f, bold = true)
@@ -204,5 +223,30 @@ object RxPaper {
             c.drawText("صفحة ${page + 1} من $total", 90f, 1752f, pageP)
         }
         return bmp
+    }
+
+    // ---- الطباعة على A4 ----
+
+    const val A4_W_PX = 2480   // 210mm × 300dpi
+    const val A4_H_PX = 3508   // 297mm × 300dpi
+
+    /**
+     * صفحات زرار «طباعة»: نفس ورقة الواتساب بالظبط (هيدر العيادة المطبوع في الصورة،
+     * من غير أي هيدر مرسوم فوقه)، بس على ورقة A4 حقيقية 2480×3508 عند 300dpi،
+     * والورقة في نص الورقة بنسبها زي التطبيق القديم (204.4×297 جوّه 210×297).
+     *
+     * الرسم بيتم على مقاس الطباعة نفسه (مش تكبير صورة)، فالنص بيطلع حاد.
+     */
+    fun a4Pages(ctx: Context, rx: Prescription, age: String?, notes: String): List<Bitmap> {
+        val scale = A4_H_PX / H.toFloat()
+        return pages(ctx, rx, age, notes, scale).map { inner ->
+            val sheet = Bitmap.createBitmap(A4_W_PX, A4_H_PX, Bitmap.Config.ARGB_8888)
+            val c = Canvas(sheet)
+            c.drawColor(Color.WHITE)
+            val left = (A4_W_PX - inner.width) / 2f
+            c.drawBitmap(inner, left, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
+            inner.recycle()
+            sheet
+        }
     }
 }
