@@ -766,6 +766,19 @@ def enroll_fingerprint(d):
         time.sleep(0.4)
         type_text("1234")
         log.append("%s -> typed into %d field(s)" % (tag, len(edits)))
+        # «Re-enter your PIN» مابيعرضش زرار باسم معروف بعد الكتابة — الشاشة بتفضل
+        # واقفة بـ •••• والإنرول كله بيقف وراها. Enter هو اللي بيكمّل هنا، ولو
+        # لسه واقفين بنجرّب الزرار اللي تحت على اليمين.
+        sh("input", "keyevent", "KEYCODE_ENTER")
+        time.sleep(1.5)
+        if any(any(k in x for x in texts(ui())) for k in KEYGUARD_HINTS):
+            size = sh("wm", "size")
+            m = re.search(r"(\d+)x(\d+)", size)
+            if m:
+                w, h = int(m.group(1)), int(m.group(2))
+                sh("input", "tap", str(int(w * 0.85)), str(int(h * 0.92)))
+                time.sleep(1.5)
+            log.append("%s -> enter did not clear it, tapped bottom-right" % tag)
         return True
 
     def sensor_here():
