@@ -59,7 +59,7 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         val stamp = now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm"))
         val json = BackupPayload.build(repo, now.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
         return when (val r = DriveBackup(tokens).backupNow(json, "clinic-backup-$stamp.json")) {
-            is DriveBackup.Result.Ok -> {
+            is DriveBackup.Result.Ok<BackupFile> -> {
                 diag.record("BACKUP", "تم", "نسخة احتياطية: ${r.value.name} (${r.value.size} بايت)")
                 Result.success()
             }
