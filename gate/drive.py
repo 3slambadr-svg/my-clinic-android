@@ -1273,45 +1273,20 @@ def patient_balance(name, d, tag):
     return None
 
 
-def run_money():
-    """Record a non-cash payment, read it back, delete it, and refuse a zero amount.
+def method_rows(cfg):
+    """Rows on the payments list that carry the chosen method. Never called while a dialog
+    is open: a chip inside the dialog reads exactly like a row and once did."""
+    return [x for x in texts(ui()) if cfg["method"] in x]
 
-    Every number here is read off the screen before and after, so a balance that moves by
-    anything other than the amount recorded is a failure, not a rounding note.
-    """
-    cfg = CFG.get("money") or {}
-    cid = cfg.get("id", "C20")
-    d = os.path.join(OUT, cid)
-    os.makedirs(d, exist_ok=True)
-    name, method, amount = cfg.get("patient"), cfg.get("method"), float(cfg.get("amount", "0"))
-    ids = {k: cid + k for k in "abcdef"}
 
-    before = patient_balance(name, d, "before")
-    if before is None:
-        for k in "abcdef":
-            check(ids[k], "money_flow", "NOT-TESTED",
-                  "the balance of «%s» could not be read on screen, so nothing about the money path "
-                  "can be measured" % name, d)
-        return
-
-    # 1. record it
-    ensure_home()
-    if not open_nav(cfg["navPayments"], d, "payments"):
-        for k in "abcdef":
-            check(ids[k], "money_flow", "NOT-TESTED", "the payments screen could not be reached", d)
-        return
+def fill_payment_dialog(cfg, name, amount, d, tag):
+    """Open the dialog and fill it. Returns (submit_label_pressed or None, note)."""
     hits, _ = find_scroll(cfg["newPayment"])
     if not hits:
-        for k in "abcdef":
-            check(ids[k], "money_flow", "NOT-TESTED",
-                  "no «%s» control on the payments screen" % cfg["newPayment"], d)
-        return
+        return None, "no «%s» control on the payments screen" % cfg["newPayment"]
     tap(*hits[0]["tap"])
     time.sleep(2.0)
-    shot(os.path.join(d, "shot_before.png"))
-    shot(os.path.join(d, "shot_dialog.png"))
-
-    # patient: type into the search field, then take the suggestion
+    shot(os.path.join(d, "shot_%s_dialog.png" % tag))
     nodes, _ = parse(ui())
     edits = [n for n in nodes if "EditText" in n["class"]]
     if edits:
@@ -1319,163 +1294,179 @@ def run_money():
         time.sleep(0.4)
         sh("input", "text", name.split()[0])
         time.sleep(1.5)
-        hits, _ = find_scroll(name, max_swipes=2)
-        if hits:
-            tap(*hits[0]["tap"])
+        h, _ = find_scroll(name, max_swipes=2)
+        if h:
+            tap(*h[0]["tap"])
             time.sleep(1.0)
     at = field_by_id(cfg.get("amountTag"))
     how = "by test tag"
     if not at:
         at = field_below("المبلغ")
         how = "by the label nearest it, no test tag in this build"
-    rec_how = how
     if at:
         tap(*at)
         time.sleep(0.3)
-        sh("input", "text", cfg["amount"])
+        sh("input", "text", amount)
         time.sleep(0.5)
-    hits, _ = find_scroll(method)
-    if hits:
-        tap(*hits[0]["tap"])
+    h, _ = find_scroll(cfg["method"])
+    if h:
+        tap(*h[0]["tap"])
         time.sleep(0.8)
-    shot(os.path.join(d, "shot_filled.png"))
-    hits, _ = find_scroll(cfg["submit"])
-    if hits:
-        tap(*hits[0]["tap"])
+    shot(os.path.join(d, "shot_%s_filled.png" % tag))
+    pressed = None
+    for lab in cfg.get("submitLabels", [cfg["submit"]]):
+        h, _ = find_scroll(lab, max_swipes=1)
+        if h:
+            tap(*h[0]["tap"])
+            pressed = lab
+            break
     time.sleep(4.0)
+    return pressed, "amount field %s" % how
+
+
+def run_money():
+    """Record a non-cash payment, but only judge what it can see.
+
+    The chain is explicit: the save control was pressed, the dialog closed, the row count
+    went up by exactly one. Nothing downstream runs on a state that was not verified, which
+    is how a dialog chip once passed as a row and a balance that never moved passed as
+    restored.
+    """
+    cfg = CFG.get("money") or {}
+    cid = cfg.get("id", "C20")
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    name, method, amount = cfg.get("patient"), cfg.get("method"), float(cfg.get("amount", "0"))
+    ids = {k: cid + k for k in "abcdefgh"}
+    names = {"a": "save_tap_pressed", "b": "dialog_closed", "c": "row_added_once",
+             "d": "balance_moved_by_amount", "e": "row_reads_acked",
+             "f": "shows_in_accounts_today", "g": "delete_restores_balance",
+             "h": "zero_amount_refused"}
+
+    def stop_at(k, detail):
+        check(ids[k], names[k], "FAIL", detail, d)
+        for later in "abcdefgh"[("abcdefgh".index(k) + 1):]:
+            check(ids[later], names[later], "NOT-TESTED",
+                  "stopped at %s: %s" % (names[k], detail), d)
+
+    before = patient_balance(name, d, "before")
+    if before is None:
+        for k in "abcdefgh":
+            check(ids[k], names[k], "NOT-TESTED",
+                  "the balance of «%s» could not be read on screen, so the money path cannot be "
+                  "measured" % name, d)
+        return
+
+    ensure_home()
+    if not open_nav(cfg["navPayments"], d, "payments"):
+        for k in "abcdefgh":
+            check(ids[k], names[k], "NOT-TESTED", "the payments screen could not be reached", d)
+        return
+    before_rows = len(method_rows(cfg))
+    shot(os.path.join(d, "shot_before.png"))
+
+    pressed, note = fill_payment_dialog(cfg, name, cfg["amount"], d, "record")
     shot(os.path.join(d, "shot_450ms.png"))
-    shot(os.path.join(d, "shot_after_record.png"))
-    shot(os.path.join(d, "shot_after.png"))
-    # if the dialog is still up, its own method chip would read as a row: close it first
-    dialog_open = any(cfg["submit"] in x for x in texts(ui()))
-    if dialog_open:
-        for lab in ("إلغاء", "رجوع", "إغلاق"):
-            h, _ = find_scroll(lab, max_swipes=1)
-            if h:
-                tap(*h[0]["tap"])
-                time.sleep(1.2)
-                break
-        shot(os.path.join(d, "shot_after_close.png"))
+    if not pressed:
+        stop_at("a", "no save control was found among %s" % cfg.get("submitLabels"))
+        return
+    check(ids["a"], names["a"], "PASS", "pressed «%s»; %s" % (pressed, note), d)
 
     t = texts(ui())
-    row = [x for x in t if method in x]
-    if dialog_open:
-        row = []   # a chip inside the dialog is not a row on the list
-    acked = [x for x in t if cfg["ackedWord"] in x]
-    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
-        json.dump({"before": before, "amount": amount, "amount_field": rec_how, "texts": t[:40],
-                   "row": row[:4], "acked": acked[:4]}, f, ensure_ascii=False, indent=1)
-    if not row:
-        check(ids["a"], "payment_row_method", "FAIL",
-              "no row on the payments screen carries «%s» after recording it. texts: %s"
-              % (method, " | ".join(t[:8])), d)
-    else:
-        check(ids["a"], "payment_row_method", "PASS",
-              "the row reads «%s», the method that was chosen" % method, d)
-    check(ids["e"], "payment_acked_word",
-          "PASS" if acked else "FAIL",
-          ("the row's state reads «%s»" % cfg["ackedWord"]) if acked
-          else "no row reads «%s» after the write; states on screen: %s"
-               % (cfg["ackedWord"], " | ".join([x for x in t if "حفظ" in x or "تبعت" in x][:4]) or "none"), d)
+    if any(pressed in x for x in t):
+        shot(os.path.join(d, "shot_after.png"))
+        stop_at("b", "the dialog was still open after «%s», so nothing can be said about the save"
+                % pressed)
+        return
+    check(ids["b"], names["b"], "PASS", "the dialog closed after «%s»" % pressed, d)
 
-    # 2. the balance moved by exactly the amount
+    after_rows = len(method_rows(cfg))
+    shot(os.path.join(d, "shot_after.png"))
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump({"before_balance": before, "amount": amount, "submit": pressed,
+                   "rows_before": before_rows, "rows_after": after_rows,
+                   "texts": texts(ui())[:40]}, f, ensure_ascii=False, indent=1)
+    if after_rows != before_rows + 1:
+        stop_at("c", "rows carrying «%s» went %d -> %d, expected exactly one more"
+                % (method, before_rows, after_rows))
+        return
+    check(ids["c"], names["c"], "PASS",
+          "rows carrying «%s» went %d -> %d" % (method, before_rows, after_rows), d)
+
     mid = patient_balance(name, d, "after")
+    moved = None if mid is None else round(before - mid, 2)
     if mid is None:
-        check(ids["b"], "balance_decreased_by_amount", "FAIL",
-              "the balance could not be read after recording the payment", d)
+        check(ids["d"], names["d"], "FAIL", "the balance could not be read after the save", d)
     else:
-        moved = round(before - mid, 2)
-        check(ids["b"], "balance_decreased_by_amount",
+        check(ids["d"], names["d"],
               "PASS" if abs(moved - amount) < 0.01 else "FAIL",
               "balance %s -> %s, moved %s, recorded %s" % (before, mid, moved, amount), d)
 
-    # 3. it shows in the accounts screen's today block
     ensure_home()
-    ok = open_nav(cfg["navAccounts"], d, "accounts")
-    acc = texts(ui()) if ok else []
+    open_nav(cfg["navPayments"], d, "payments_ack")
+    t = texts(ui())
+    check(ids["e"], names["e"],
+          "PASS" if any(cfg["ackedWord"] in x for x in t) else "FAIL",
+          ("the row reads «%s»" % cfg["ackedWord"]) if any(cfg["ackedWord"] in x for x in t)
+          else "no row reads «%s»; state words on screen: %s"
+               % (cfg["ackedWord"], " | ".join([x for x in t if "حفظ" in x or "تبعت" in x][:4]) or "none"), d)
+
+    ensure_home()
+    open_nav(cfg["navAccounts"], d, "accounts")
+    acc = texts(ui())
     shot(os.path.join(d, "shot_accounts.png"))
     has_block = any(cfg["todayPayments"] in x for x in acc)
-    has_row = any((name in x and cfg["amount"] in x) or (name in x and method in x) for x in acc)
-    check(ids["c"], "shows_in_accounts_today",
+    has_row = any((name in x) and (cfg["amount"] in x or method in x) for x in acc)
+    check(ids["f"], names["f"],
           "PASS" if has_block and has_row else "FAIL",
           ("«%s» lists the payment for %s" % (cfg["todayPayments"], name)) if has_block and has_row
-          else "accounts screen: block present=%s, row found=%s. texts: %s"
+          else "block present=%s, row found=%s. texts: %s"
                % (has_block, has_row, " | ".join(acc[:10])), d)
 
-    # 4. delete it and the balance comes back
     ensure_home()
     open_nav(cfg["navPayments"], d, "payments_delete")
+    rows_now = len(method_rows(cfg))
     hits, _ = find_scroll(cfg["deleteRow"])
     if hits:
         tap(*hits[0]["tap"])
         time.sleep(1.5)
-        hits, _ = find_scroll(cfg["confirmDelete"])
-        if hits:
-            tap(*hits[0]["tap"])
+        h2, _ = find_scroll(cfg["confirmDelete"])
+        if h2:
+            tap(*h2[0]["tap"])
             time.sleep(3.5)
     shot(os.path.join(d, "shot_after_delete.png"))
+    rows_after_delete = len(method_rows(cfg))
     after = patient_balance(name, d, "deleted")
-    t = texts(ui())
-    gone = not any(method in x for x in t)
-    recorded = bool(row) and mid is not None and abs(round(before - mid, 2) - amount) < 0.01
-    if not recorded:
-        check(ids["d"], "delete_restores_balance", "NOT-TESTED",
-              "nothing was recorded, so there was nothing to delete; a balance that never moved "
-              "cannot be restored", d)
-    else:
-        check(ids["d"], "delete_restores_balance",
-          "PASS" if (after is not None and abs(after - before) < 0.01 and gone) else "FAIL",
-          ("the row is gone and the balance is back to %s" % before) if (after is not None and abs(after - before) < 0.01 and gone)
-          else "after delete: balance %s (was %s), row still on screen=%s" % (after, before, not gone), d)
+    check(ids["g"], names["g"],
+          "PASS" if (after is not None and abs(after - before) < 0.01 and rows_after_delete < rows_now)
+          else "FAIL",
+          ("the row is gone and the balance is back to %s" % before)
+          if (after is not None and abs(after - before) < 0.01 and rows_after_delete < rows_now)
+          else "after delete: balance %s (was %s), rows %d -> %d"
+               % (after, before, rows_now, rows_after_delete), d)
 
-    # 5. a zero amount must be refused, not written
     ensure_home()
     open_nav(cfg["navPayments"], d, "payments_zero")
-    before_zero = len([x for x in texts(ui()) if method in x])
-    hits, _ = find_scroll(cfg["newPayment"])
-    if hits:
-        tap(*hits[0]["tap"])
-        time.sleep(2.0)
-        nodes, _ = parse(ui())
-        edits = [n for n in nodes if "EditText" in n["class"]]
-        if edits:
-            tap(*center(edits[0]["bounds"]))
-            time.sleep(0.3)
-            sh("input", "text", name.split()[0])
-            time.sleep(1.5)
-            h2, _ = find_scroll(name, max_swipes=2)
-            if h2:
-                tap(*h2[0]["tap"])
-                time.sleep(1.0)
-        at = field_below("المبلغ")
-        if at:
-            tap(*at)
-            time.sleep(0.3)
-            sh("input", "text", "0")
-            time.sleep(0.4)
-        h3, _ = find_scroll(cfg["submit"])
-        if h3:
-            tap(*h3[0]["tap"])
-        time.sleep(3.0)
-        shot(os.path.join(d, "shot_zero.png"))
-        # a dialog left open would count its own summary line as a row: close it first
-        for lab in ("إلغاء", "رجوع", "إغلاق"):
-            h4, _ = find_scroll(lab, max_swipes=1)
-            if h4:
-                tap(*h4[0]["tap"])
-                time.sleep(1.2)
-                break
-        t = texts(ui())
-        said = any(k in " ".join(t) for k in ("أكبر من صفر", "مبلغ", "صفر"))
-        dialog_still = any(cfg["submit"] in x for x in t)
-        rows = len([x for x in t if method in x])
-        check(cid + "e", "zero_amount_refused",
-              "PASS" if (rows == before_zero and (said or dialog_still)) else "FAIL",
-              ("a zero amount wrote nothing and said why") if (rows == before_zero and (said or dialog_still))
-              else "zero amount: rows %d -> %d, message on screen=%s" % (before_zero, rows, said), d)
-    else:
-        check(ids["f"], "zero_amount_refused", "NOT-TESTED",
-              "the «%s» control was not on the payments screen for the second pass" % cfg["newPayment"], d)
+    zero_before = len(method_rows(cfg))
+    pressed, note = fill_payment_dialog(cfg, name, "0", d, "zero")
+    if not pressed:
+        check(ids["h"], names["h"], "NOT-TESTED", "no save control was found for the zero pass", d)
+        return
+    for lab in ("إلغاء", "رجوع", "إغلاق"):
+        h, _ = find_scroll(lab, max_swipes=1)
+        if h:
+            tap(*h[0]["tap"])
+            time.sleep(1.2)
+            break
+    shot(os.path.join(d, "shot_zero.png"))
+    t = texts(ui())
+    zero_after = len(method_rows(cfg))
+    said = any(k in " ".join(t) for k in ("أكبر من صفر", "مبلغ", "صفر"))
+    check(ids["h"], names["h"],
+          "PASS" if (zero_after == zero_before and said) else "FAIL",
+          ("a zero amount wrote no row and said why") if (zero_after == zero_before and said)
+          else "zero amount: rows %d -> %d, a reason on screen=%s"
+               % (zero_before, zero_after, said), d)
 
 
 # ---------------------------------------------------------------- whole-run checks
