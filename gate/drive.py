@@ -2089,6 +2089,175 @@ def run_money():
                % (zero_before, zero_after, said), d)
 
 
+# ---------------------------------------------------------------- visit items
+def _norm_lines():
+    """The screen's own text, Arabic-Indic digits turned into ASCII so a number can be read."""
+    return [l.translate(AR_DIGITS) for l in texts(ui())]
+
+
+def _has(lines, needle, num=None):
+    """A line carrying this word, and — when a number is given — carrying that number too."""
+    for l in lines:
+        if needle not in l:
+            continue
+        if num is None:
+            return l
+        for m in re.finditer(r"([\d,]+(?:\.\d+)?)", l):
+            if abs(float(m.group(1).replace(",", "")) - float(num)) < 0.001:
+                return l
+    return None
+
+
+def run_visit_items():
+    """Add a visit with two services and a discount, then read what every surface says.
+
+    This is a money record, not cosmetics: SPEC 5.10 says a visit carries items, and the old
+    app prints each service on its own line with its price, then the discount, then the net.
+    A statement that prints one number for a two-service visit is wrong even when the number
+    is right. Every step is verified before the next one runs, and a step that cannot be read
+    fails loudly rather than going quiet as NOT-TESTED.
+    """
+    cfg = CFG.get("visits") or {}
+    cid = cfg.get("id", "C21")
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    ids = {k: cid + k for k in "abcdef"}
+    names = {"a": "visit_form_opened", "b": "services_selected", "c": "discount_typed",
+             "d": "visit_saved", "e": "visit_lines_on_the_visits_tab",
+             "f": "statement_row_and_net"}
+
+    def stop_at(k, detail):
+        check(ids[k], names[k], "FAIL", detail, d)
+        for later in "abcdef"[("abcdef".index(k) + 1):]:
+            check(ids[later], names[later], "NOT-TESTED",
+                  "stopped at %s: %s" % (names[k], detail), d)
+
+    ensure_home()
+    if not open_nav([CFG["bottomNavSpec"][2]], d, "patients"):
+        for k in "abcdef":
+            check(ids[k], names[k], "NOT-TESTED", "the patients screen could not be reached", d)
+        return
+    hits, _ = find_scroll(cfg["patient"])
+    if not hits:
+        stop_at("a", "no row for «%s» on the patients screen" % cfg["patient"])
+        return
+    tap(*hits[0]["tap"])
+    time.sleep(2.0)
+    shot(os.path.join(d, "shot_patient.png"))
+
+    pressed, note = press([cfg["newVisit"]])
+    shot(os.path.join(d, "shot_form.png"))
+    if not pressed:
+        stop_at("a", "no «%s» control on the patient file: %s" % (cfg["newVisit"], note))
+        return
+    check(ids["a"], names["a"], "PASS", "opened the visit form with «%s»; %s" % (pressed, note), d)
+
+    # the services: each one is pressed and then read back, because a chip that does not take
+    # the tap leaves a form that looks filled and saves nothing.
+    picked = []
+    for label in cfg["services"]:
+        got, why = press([label])
+        if not got:
+            shot(os.path.join(d, "shot_service_missing.png"))
+            says = " | ".join(texts(ui())[:16])[:400]
+            stop_at("b", "could not pick «%s» in the visit form (%s). The form says: %s"
+                     % (label, why, says or "nothing"))
+            return
+        picked.append(got)
+        time.sleep(0.6)
+    shot(os.path.join(d, "shot_services.png"))
+    check(ids["b"], names["b"], "PASS", "picked %s" % "; ".join(picked), d)
+
+    spot = field_below(cfg["discountLabel"])
+    if not spot:
+        stop_at("c", "no input under «%s» in the visit form" % cfg["discountLabel"])
+        return
+    tap(*spot)
+    time.sleep(0.5)
+    type_text(cfg["discount"])
+    time.sleep(0.8)
+    typed = None
+    for tag in (cfg.get("discountTag"), "discount", "visit_discount"):
+        if tag and field_text(tag) is not None:
+            typed = field_text(tag)
+            break
+    if typed is None:
+        lines = _norm_lines()
+        typed = next((l for l in lines if l.strip() == cfg["discount"]), None)
+    if typed is None or cfg["discount"] not in typed:
+        shot(os.path.join(d, "shot_discount.png"))
+        stop_at("c", "typed %s into the discount but the field reads %r"
+                 % (cfg["discount"], typed))
+        return
+    check(ids["c"], names["c"], "PASS", "the discount field reads %r" % typed, d)
+
+    saved, why = press(cfg["submitLabels"])
+    shot(os.path.join(d, "shot_saved.png"))
+    if not saved:
+        stop_at("d", "no save control among %s: %s" % (cfg["submitLabels"], why))
+        return
+    time.sleep(2.0)
+    # the form is closed when its own discount label is gone from the screen
+    if _has(_norm_lines(), cfg["discountLabel"]) is not None:
+        stop_at("d", "«%s» is still on screen after «%s», so the visit form never closed"
+                 % (cfg["discountLabel"], saved))
+        return
+    check(ids["d"], names["d"], "PASS", "saved with «%s» and the form closed" % saved, d)
+
+    # the visits tab: two service lines with their own prices, the discount line, the gross,
+    # and the net the row carries.
+    got, why = press([cfg["visitsTab"]])
+    if not got:
+        stop_at("e", "no «%s» tab on the patient file: %s" % (cfg["visitsTab"], why))
+        return
+    time.sleep(1.5)
+    shot(os.path.join(d, "shot_visits.png"))
+    with open(os.path.join(d, "ui_visits.xml"), "w", encoding="utf-8") as f:
+        f.write(ui())
+    lines = _norm_lines()
+    exp = cfg["expect"]
+    missing = []
+    for word, price in zip(exp["serviceLines"], exp["prices"]):
+        if _has(lines, word, price) is None:
+            missing.append("a line «%s» carrying %s" % (word, price))
+    if _has(lines, exp["discountLine"]) is None:
+        missing.append("«%s»" % exp["discountLine"])
+    if _has(lines, exp["gross"]) is None:
+        missing.append("«%s»" % exp["gross"])
+    if _has(lines, exp["net"]) is None:
+        missing.append("the net %s on the row" % exp["net"])
+    if missing:
+        stop_at("e", "the الزيارات tab is missing %s. It says: %s"
+                 % ("; ".join(missing), " | ".join(lines[:24])[:500]))
+        return
+    check(ids["e"], names["e"], "PASS",
+          "two service lines with their prices, the discount line, «%s», and net %s"
+          % (exp["gross"], exp["net"]), d)
+
+    # the statement: one row for the visit, both services named, the arithmetic under it, and
+    # the net in the amount column.
+    got, why = press([cfg["statementTab"]])
+    if not got:
+        stop_at("f", "no «%s» tab on the patient file: %s" % (cfg["statementTab"], why))
+        return
+    time.sleep(1.5)
+    shot(os.path.join(d, "shot_statement.png"))
+    with open(os.path.join(d, "ui_statement.xml"), "w", encoding="utf-8") as f:
+        f.write(ui())
+    lines = _norm_lines()
+    missing = []
+    for needle in (exp["statementServices"], exp["statementMath"], exp["statementNet"]):
+        if _has(lines, needle) is None:
+            missing.append("«%s»" % needle)
+    if missing:
+        stop_at("f", "the statement is missing %s. It says: %s"
+                 % ("; ".join(missing), " | ".join(lines[:24])[:500]))
+        return
+    check(ids["f"], names["f"], "PASS",
+          "«%s» with «%s» under it and %s in the amount column"
+          % (exp["statementServices"], exp["statementMath"], exp["statementNet"]), d)
+
+
 # ---------------------------------------------------------------- whole-run checks
 
 def check_crash_scan():
@@ -2322,6 +2491,7 @@ def main():
         guarded(run_prescription, CFG.get("prescription", {}).get("id", "C19"), "prescription_screen")
     if want("money"):
         guarded(run_money, CFG.get("money", {}).get("id", "C20"), "payment_flow")
+        guarded(run_visit_items, CFG.get("visits", {}).get("id", "C21"), "visit_items")
     if want("lock"):
         guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
 
