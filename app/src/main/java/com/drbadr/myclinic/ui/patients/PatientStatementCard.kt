@@ -1,0 +1,158 @@
+package com.drbadr.myclinic.ui.patients
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.ClinicRepo
+import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.ui.ClinicCard
+import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.TS
+
+/** حركة في كشف الحساب: التاريخ، البيان، المبلغ، والرصيد بعدها. */
+class StatementRow(
+    val at: java.time.Instant,
+    val label: String,
+    val amount: Double,
+    val charge: Boolean,
+    val after: Double
+)
+
+/**
+ * كشف الحساب زي الصفحة: الزيارات بتحمّل، والمدفوعات والخصومات بتنزل، والرصيد
+ * بيتحسب بعد كل سطر — «بيوريك فاضل كام بعد كل سطر». آخر ١٥ حركة بس هي اللي بتتعرض،
+ * والأقدم بيتقال إنه موجود.
+ */
+fun statementRows(repo: ClinicRepo, patientId: String): List<StatementRow> {
+    val moves = mutableListOf<Triple<java.time.Instant, Pair<String, Boolean>, Double>>()
+    repo.visitsOf(patientId).forEach { v ->
+        val label = v.services.joinToString(" · ") { it.name }.ifBlank { "زيارة" }
+        moves.add(Triple(v.at, label to true, v.priceOverride ?: v.total))
+    }
+    repo.paymentsOf(patientId).forEach { p ->
+        val label = "دفعة · " + p.method.label
+        moves.add(Triple(p.at, label to false, p.amount))
+    }
+    // خصومات الملف مش داخلة الحركات: نموذج الخصم مفيهوش تاريخ، فمستحيل تتحط في
+    // مكانها الصح في الكشف. بتتعرض كسطر لوحدها تحت الجدول لحد ما يبقى للخصم تاريخ.
+    var running = 0.0
+    return moves.sortedBy { it.first }.map { (at, pair, amount) ->
+        running = Math.round((running + if (pair.second) amount else -amount) * 100.0) / 100.0
+        StatementRow(at, pair.first, amount, pair.second, running)
+    }
+}
+
+/** المبلغ والوحدة: الوحدة أصغر وبـ muted، زي كروت الحسابات. */
+@Composable
+fun AmountText(amount: Double, charge: Boolean, bold: Boolean = false) {
+    val p = LocalPalette.current
+    val text = Fmt.money(Math.abs(amount))
+    val unit = " ج.م"
+    val number = if (text.endsWith(unit)) text.dropLast(unit.length) else text
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(
+            text = (if (charge) "+" else "−") + number,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+            color = if (charge) p.text else p.ok
+        )
+        Text(" ج.م", style = MaterialTheme.typography.labelSmall, color = p.muted)
+    }
+}
+
+/**
+ * كارت كشف الحساب: العنوان، بادج «عليه X»، الشرح، وجدول التاريخ · البيان · المبلغ ·
+ * الرصيد بعدها. بيتنادى من الشاشة لما الحساب مسموح بس (صلاحية accounts).
+ */
+@Composable
+fun PatientStatementCard(rows: List<StatementRow>, balance: Double, fileDiscount: Double = 0.0) {
+    val p = LocalPalette.current
+    val shown = rows.takeLast(15)
+    ClinicCard {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("كشف الحساب", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(
+                text = if (balance > 0.001) "عليه " + Fmt.money(balance) else "مسدد",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (balance > 0.001) p.danger else p.ok
+            )
+        }
+        Text(
+            "بيوريك فاضل كام بعد كل سطر",
+            Modifier.padding(top = 4.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = p.muted
+        )
+        if (shown.isEmpty()) {
+            Text(
+                "مفيش حركة على الحساب لسه",
+                Modifier.padding(top = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = p.muted
+            )
+            return@ClinicCard
+        }
+        // رأس الجدول: التاريخ · البيان · المبلغ · الرصيد بعدها
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("التاريخ", Modifier.weight(0.9f), style = MaterialTheme.typography.labelSmall, color = p.muted)
+            Text("البيان", Modifier.weight(1.8f), style = MaterialTheme.typography.labelSmall, color = p.muted)
+            Text(
+                "المبلغ", Modifier.weight(1f), style = MaterialTheme.typography.labelSmall,
+                color = p.muted, textAlign = TextAlign.End
+            )
+            Text(
+                "الرصيد بعدها", Modifier.weight(1f), style = MaterialTheme.typography.labelSmall,
+                color = p.muted, textAlign = TextAlign.End
+            )
+        }
+        shown.forEach { r ->
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    Fmt.date(r.at),
+                    Modifier.weight(0.9f),
+                    style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta)
+                )
+                Text(r.label, Modifier.weight(1.8f), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                    AmountText(r.amount, r.charge)
+                }
+                Text(
+                    Fmt.money(r.after),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.End
+                )
+            }
+        }
+        if (fileDiscount > 0.001) {
+            Text(
+                "خصومات على الملف: " + Fmt.money(fileDiscount) + " (مش متسجلة بتاريخ، فمش في الجدول)",
+                Modifier.padding(top = 6.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = p.muted
+            )
+        }
+        if (rows.size > shown.size) {
+            Text(
+                "آخر ${shown.size} حركة من ${rows.size}",
+                Modifier.padding(top = 6.dp),
+                style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                color = p.muted
+            )
+        }
+    }
+}
