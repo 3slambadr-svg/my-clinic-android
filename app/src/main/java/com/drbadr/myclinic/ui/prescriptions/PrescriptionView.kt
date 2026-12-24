@@ -33,16 +33,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Prescription
 import com.drbadr.myclinic.core.Patient
 
 /** نص الروشتة — نسخة واحدة بس، «نسخ» والواتساب بياخدوا منها نفس الحاجة (SPEC 8.4). */
 object RxText {
-    fun forPatient(rx: Prescription): String = buildString {
-        appendLine(rx.patientName)
-        appendLine(RxPaper.dateSpaced(rx.at))
-        rx.lines.filter { it.drugEn.isNotBlank() }.forEachIndexed { i, l ->
-            appendLine("${i + 1}. ${l.drugEn.trim()} — ${l.doseAr.trim()}")
+    /**
+     * نفس شكل النص اللي في الصفحة (`rxText`): المريض، التاريخ، فاصل، الأدوية برقمها،
+     * الملاحظات. اسم العيادة والتليفون مش هنا لأن المستودع مابيوصلهمش — أول ما يوصلوا
+     * (اسم وتليفون في مستند العيادة) بيتضافوا في أول سطر وآخر سطر زي الصفحة.
+     */
+    fun forPatient(rx: Prescription, notes: String = ""): String = buildString {
+        appendLine("المريض: ${rx.patientName}")
+        appendLine("التاريخ: " + Fmt.date(rx.at))
+        appendLine("— — — — —")
+        appendLine(
+            rx.lines.filter { it.drugEn.isNotBlank() }.mapIndexed { i, l ->
+                val dose = l.doseAr.trim()
+                "${i + 1}. ${l.drugEn.trim()}" + if (dose.isBlank()) "" else " — $dose"
+            }.joinToString("\n")
+        )
+        if (notes.isNotBlank()) {
+            appendLine()
+            appendLine("ملاحظات: ${notes.trim()}")
         }
     }.trim()
 }
@@ -123,7 +137,7 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                             line = "الصورة ماتحفظتش في المعرض: ${saved.exceptionOrNull()?.message}"
                         } else {
                             line = "الصورة اتحفظت في المعرض — دوس 📎 وارفقها"
-                            val text = Uri.encode(RxText.forPatient(rx))
+                            val text = Uri.encode(RxText.forPatient(rx, notes))
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$intl?text=$text"))
                                 .setPackage("com.whatsapp.w4b")
                             try {
@@ -137,7 +151,7 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
             }
             OutlinedButton(onClick = {
                 val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                cm?.setPrimaryClip(ClipData.newPlainText("روشتة", RxText.forPatient(rx)))
+                cm?.setPrimaryClip(ClipData.newPlainText("روشتة", RxText.forPatient(rx, notes)))
                 line = "اتنسخ"
             }) { Text("نسخ") }
             OutlinedButton(onClick = onClose) { Text("إغلاق") }
