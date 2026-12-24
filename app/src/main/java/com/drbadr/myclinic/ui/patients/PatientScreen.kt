@@ -126,16 +126,19 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         }
     }
 
+    // كل حوار بيرجع برسالة، ولازم يقول للملف يقرا تاني. القوايم في الملف محفوظة بـ
+    // `remember(state.revision)`، فمن غير الزيادة دي الزيارة أو الدفعة بتتكتب في المستودع
+    // والشاشة بتفضل عرضة القايمة القديمة — اللي بيسجّل بيشوف «مفيش» ويفتكر إنه ضاع.
     when (dialog) {
-        "visit" -> AddVisitDialog(state.repo, p, onDone = { notice = it }, onClose = { dialog = null })
+        "visit" -> AddVisitDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
         "pay" -> AddPaymentDialog(
             state.repo, p, (ready?.email ?: "").ifBlank { "—" },
-            onDone = { notice = it }, onClose = { dialog = null }
+            onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null }
         )
-        "disc" -> AddDiscountDialog(state.repo, p, onDone = { notice = it }, onClose = { dialog = null })
-        "fu" -> AddFollowUpDialog(state.repo, p, onDone = { notice = it }, onClose = { dialog = null })
-        "money" -> EditMoneyDialog(state.repo, p, onDone = { notice = it }, onClose = { dialog = null })
-        "data" -> EditPatientDialog(state.repo, p, onDone = { notice = it }, onClose = { dialog = null })
+        "disc" -> AddDiscountDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
+        "fu" -> AddFollowUpDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
+        "money" -> EditMoneyDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
+        "data" -> EditPatientDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
         "delete" -> AlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text("مسح الملف بالكامل؟") },

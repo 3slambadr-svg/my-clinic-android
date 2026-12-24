@@ -2027,6 +2027,14 @@ def fill_payment_dialog(cfg, name, amount, d, tag):
         time.sleep(1.5)
         shot(os.path.join(d, "shot_%s_patient.png" % tag))
         row, why = press([name], max_swipes=2)
+        if not row and cfg.get("patientPhone"):
+            # The dialog is a search box now: nothing is listed until something is typed, and
+            # adb cannot type Arabic. The phone is digits, so it is typed and the row the search
+            # returns is pressed by the patient's name.
+            sh("input", "text", cfg["patientPhone"])
+            time.sleep(1.8)
+            shot(os.path.join(d, "shot_%s_patient_search.png" % tag))
+            row, why = press([name], max_swipes=2)
         if row:
             patient_state = "patient «%s» picked from the list the field offers (%s)" % (name, why)
         else:
