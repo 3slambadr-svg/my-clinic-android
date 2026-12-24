@@ -29,6 +29,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Patient
@@ -59,6 +62,7 @@ fun PrescriptionForm(
     var dateText by remember { mutableStateOf(Fmt.date(LocalDate.now())) }
     var notes by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<String?>(null) }
+    var active by remember { mutableStateOf(0) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp)) {
         Text(patient.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -78,11 +82,14 @@ fun PrescriptionForm(
         Spacer(Modifier.height(10.dp))
 
         drafts.forEachIndexed { i, d ->
+            // نفس ترتيب الورقة: الرقم والاسم على الشمال والجرعة على اليمين.
+            // الصف بيتفرض LTR صريح، لأن في RTL أول عنصر بيقعد على اليمين فيتقلب.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("${i + 1}.", Modifier.width(26.dp), style = MaterialTheme.typography.bodyLarge)
                 OutlinedTextField(
                     value = d.name,
-                    onValueChange = { d.name = it },
+                    onValueChange = { d.name = it; active = i },
                     label = { Text("اسم الدوا") },
                     singleLine = true,
                     modifier = Modifier.weight(0.55f)
@@ -98,6 +105,17 @@ fun PrescriptionForm(
                 IconButton(onClick = {
                     if (drafts.size == 1) { d.name = ""; d.dose = "" } else drafts.removeAt(i)
                 }) { Icon(Icons.Filled.Delete, contentDescription = "مسح") }
+            }
+            }
+            if (active == i) {
+                MedicinePicker(
+                    store = RxStore.of(state),
+                    query = d.name,
+                    onPick = { m ->
+                        d.name = m.name
+                        if (d.dose.isBlank()) d.dose = m.dose
+                    }
+                )
             }
             Spacer(Modifier.height(6.dp))
         }
@@ -168,6 +186,8 @@ internal fun parseInstant(text: String): Instant? {
  */
 class RxStore private constructor() {
     val added = mutableListOf<Prescription>()
+    /** قايمة الأدوية المحفوظة اللي بتفتح في خانة الدوا. */
+    val medicines = mutableListOf<Medicine>()
     val removed = mutableSetOf<String>()
     val notesOf = mutableMapOf<String, String>()
 
