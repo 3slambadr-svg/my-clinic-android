@@ -1,8 +1,8 @@
 # Build
 
-- commit: 6195ce668d07900c75b79bfbb0361a47994e89aa
-- run: 51550348566
-- at: 2026-12-24T08:58:47Z
+- commit: ce49a4d8f69b83523b1cb00b608512d8b1a28d30
+- run: 51553195881
+- at: 2026-12-24T09:15:40Z
 - result: success
 
 ```
@@ -36,20 +36,22 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDemoUnitTestConfig
 
 > Task :app:compileDemoKotlin
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:345:47 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:363:72 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
 
 > Task :app:compileDemoJavaWithJavac
-> Task :app:processDemoJavaRes
 > Task :app:bundleDemoClassesToCompileJar
 > Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:processDemoJavaRes
 > Task :app:compileDemoUnitTestKotlin
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798102652860.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798103663930.json
 
-BUILD SUCCESSFUL in 34s
+BUILD SUCCESSFUL in 36s
 28 actionable tasks: 15 executed, 13 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -130,8 +132,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
-> Task :app:mergeProjectDexDemo
 > Task :app:mergeDemoJavaResource
+> Task :app:mergeProjectDexDemo
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 
@@ -149,8 +151,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798102687230.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798103700635.json
 
-BUILD SUCCESSFUL in 39s
+BUILD SUCCESSFUL in 40s
 74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
