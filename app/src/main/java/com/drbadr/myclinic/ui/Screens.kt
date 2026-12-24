@@ -45,6 +45,7 @@ import androidx.fragment.app.FragmentActivity
 import com.drbadr.myclinic.core.Booking
 import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
@@ -251,6 +252,15 @@ fun PatientScreen(state: AppState, patientId: String) {
         return
     }
     var visits by remember(state.revision, patientId) { mutableStateOf(state.repo.visitsOf(patientId)) }
+    var payOpen by remember { mutableStateOf(false) }
+    if (payOpen) {
+        PaymentDialog(
+            state = state,
+            presetPatientId = patientId,
+            onDismiss = { payOpen = false },
+            onSaved = { payOpen = false; state.bumpRevision() }
+        )
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         PatientStatement(state, patientId)
@@ -260,7 +270,13 @@ fun PatientScreen(state: AppState, patientId: String) {
             Text(p.phone, style = MaterialTheme.typography.bodyLarge)
             Text(p.address, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(6.dp))
-            Text("الرصيد: ${Fmt.money(remember(state.revision, patientId) { state.repo.balance(patientId) })}", style = MaterialTheme.typography.titleMedium)
+            // نفس `Money.balance` اللي شاشة الحسابات بتعرضه — خصم الحساب داخل في الحساب.
+            Text(
+                "الرصيد: " + remember(state.revision, patientId) {
+                    Money(state.repo).text(Money(state.repo).balance(patientId))
+                },
+                style = MaterialTheme.typography.titleMedium
+            )
         }
         CardBox {
             Text("الزيارات", style = MaterialTheme.typography.titleMedium)
@@ -279,11 +295,9 @@ fun PatientScreen(state: AppState, patientId: String) {
                 OutlinedButton(onClick = {
                     state.diag.record("money-edit", "فتح تعديل الفلوس", "اتفتح الحوار")
                 }) { Text("تعديل الفلوس") }
-                OutlinedButton(onClick = {
-                    state.repo.addPayment(
-                        Payment("pay" + System.currentTimeMillis(), patientId, 0.0, PayMethod.CASH, Instant.now(), "د. محمود")
-                    )
-                }) { Text("خلص الحساب") }
+                // زرار الفلوس مابيكتبش فلوس بنفسه. بيفتح نفس حوار الدفعة اللي بيرفض
+                // أي مبلغ مش أكبر من صفر — قبل كده كان بيكتب دفعة صفر في دفاتر حقيقية.
+                OutlinedButton(onClick = { payOpen = true }) { Text("خلص الحساب") }
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { state.open(Route.Patients) }) { Text("واتساب") }
