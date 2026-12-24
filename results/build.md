@@ -1,8 +1,8 @@
 # Build
 
-- commit: 28438a5deb9d8558a91fe5cf1f85ec3571d99eaf
-- run: 51499894037
-- at: 2026-12-24T03:24:51Z
+- commit: 7c0d8080f18941a36e65061fd0e318a9be232a19
+- run: 51501602793
+- at: 2026-12-24T03:35:50Z
 - result: success
 
 ```
@@ -25,32 +25,28 @@ Daemon will be stopped at the end of the build
 > Task :app:processDemoManifest FROM-CACHE
 > Task :app:processDemoManifestForPackage FROM-CACHE
 > Task :app:processDemoResources FROM-CACHE
+> Task :app:compileDemoKotlin FROM-CACHE
 > Task :app:javaPreCompileDemo FROM-CACHE
+> Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
+> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:mergeDemoShaders
+> Task :app:bundleDemoClassesToCompileJar
 > Task :app:compileDemoShaders NO-SOURCE
+> Task :app:compileDemoUnitTestKotlin FROM-CACHE
+> Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:mergeDemoAssets
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
-
-> Task :app:compileDemoKotlin
-w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:241:47 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
-w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:258:72 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
-
-> Task :app:compileDemoJavaWithJavac
 > Task :app:processDemoJavaRes
-> Task :app:bundleDemoClassesToRuntimeJar
-> Task :app:bundleDemoClassesToCompileJar
-> Task :app:compileDemoUnitTestKotlin
-> Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
-> Task :app:testDemoUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798082626642.json
+> Task :app:testDemoUnitTest FROM-CACHE
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798083319895.json
 
-BUILD SUCCESSFUL in 44s
-28 actionable tasks: 15 executed, 13 from cache
+BUILD SUCCESSFUL in 18s
+28 actionable tasks: 11 executed, 17 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -80,7 +76,7 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDemoAssets UP-TO-DATE
 > Task :app:compressDemoAssets FROM-CACHE
 > Task :app:desugarDemoFileDependencies FROM-CACHE
-> Task :app:dexBuilderDemo
+> Task :app:dexBuilderDemo FROM-CACHE
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
 > Task :app:mergeDemoJniLibFolders
@@ -88,20 +84,20 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDemoNativeLibs
 > Task :app:mergeExtDexDemo FROM-CACHE
 > Task :app:mergeLibDexDemo FROM-CACHE
+> Task :app:mergeProjectDexDemo FROM-CACHE
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
 > Task :app:mergeDemoJavaResource
-> Task :app:mergeProjectDexDemo
 > Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798082671140.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798083336891.json
 
-BUILD SUCCESSFUL in 22s
-37 actionable tasks: 12 executed, 5 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 15s
+37 actionable tasks: 10 executed, 7 from cache, 20 up-to-date
 ```
