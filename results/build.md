@@ -1,8 +1,8 @@
 # Build
 
-- commit: df7f6aa0d6bdd43116e380aa004a12f04349837b
-- run: 51488274221
-- at: 2026-12-24T02:06:24Z
+- commit: 03913cc2b41ee42e5ba1e88196fbc8be65bde46f
+- run: 51488461005
+- at: 2026-12-24T02:07:50Z
 - result: failure
 
 ```
@@ -36,24 +36,10 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDemoUnitTestConfig
 
 > Task :app:compileDemoKotlin FAILED
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/BackupWorker.kt/BackupWorker.kt:52:22 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/BackupWorker.kt/BackupWorker.kt:55:27 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:46:33 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:514:35 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:515:20 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:516:20 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:516:48 Unresolved reference 'why'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:540:40 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:541:32 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:542:32 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:543:64 Unresolved reference 'intent'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:543:85 Unresolved reference 'build'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:545:32 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:545:69 Unresolved reference 'why'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:550:26 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:557:5 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:558:5 Unresolved reference 'DriveAuth'.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798077967319.json
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/DriveAuth.kt:77:22 None of the following candidates is applicable:
+suspend fun <T> Task<T>.await(): T
+suspend fun <T> Task<T>.await(cancellationTokenSource: CancellationTokenSource): T
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798078047187.json
 
 FAILURE: Build failed with an exception.
 
@@ -262,6 +248,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 21s
+BUILD FAILED in 27s
 21 actionable tasks: 8 executed, 13 from cache
 ```
