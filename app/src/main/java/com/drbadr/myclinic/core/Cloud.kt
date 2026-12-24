@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.core
 
 import android.content.Context
+import android.util.Log
 import com.drbadr.myclinic.BuildConfig
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
@@ -20,8 +21,35 @@ object Cloud {
     /** المسار اللي الصفحة والتطبيق بيتقابلوا فيه. */
     const val CLINIC_PATH = "clinics/main2"
 
+    /**
+     * شكل معرّف التطبيق اللي في السر — من غير ما نطبع قيمته.
+     *
+     * معرّف تطبيق أندرويد في فايربيز بيبقى `1:<رقم>:android:<هيكس>`، ومعرّف الويب
+     * `1:<رقم>:web:<هيكس>`. لو السر فيه معرّف الويب، فايربيز بيعتبر الجهاز مش مسجّل،
+     * فمفيش توكن بيتصدر خالص — وكل حاجة بتبان شغالة لأن الـ API key والمشروع سليمين.
+     * ده بالظبط السكوت اللي بيكلّف أيام، فبيبان هنا في سطر واحد.
+     */
+    val appIdKind: String
+        get() {
+            val id = BuildConfig.FB_APP_ID.trim()
+            return when {
+                id.isBlank() -> "missing"
+                id.contains(":android:") -> "android"
+                id.contains(":web:") -> "web"
+                else -> "unknown"
+            }
+        }
+
     val configured: Boolean
         get() = BuildConfig.FB_API_KEY.isNotBlank() && BuildConfig.FB_PROJECT_ID.isNotBlank()
+
+    /** مشكلة إعداد تستاهل تظهر في سجل الأخطاء: null يعني مفيش مشكلة معروفة. */
+    fun configProblem(): String? = when (appIdKind) {
+        "android" -> null
+        "missing" -> "FB_APP_ID فاضي: التوكن مش هيتصدر، والإشعارات مش هتوصل"
+        "web" -> "FB_APP_ID فيه معرّف الويب مش معرّف أندرويد: التوكن مش هيتصدر"
+        else -> "FB_APP_ID مش على شكل معرّف فايربيز: التوكن مش هيتصدر"
+    }
 
     private var ready = false
 
@@ -34,6 +62,9 @@ object Cloud {
             if (BuildConfig.FB_APP_ID.isNotBlank()) builder.setApplicationId(BuildConfig.FB_APP_ID)
             FirebaseApp.initializeApp(ctx, builder.build())
         }
+        // السطر ده هو الفرق بين «مش شغال» و«بيبان شغال ومش بيوصل»: بيتكتب مرة عند الإقلاع
+        // ومش بيطبع أي سر — بيقول بس شكل معرّف التطبيق.
+        configProblem()?.let { Log.w("ClinicCloud", it) }
         Outbox.init(ctx)
         ready = true
         return true
