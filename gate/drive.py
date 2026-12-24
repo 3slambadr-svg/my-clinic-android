@@ -1209,9 +1209,26 @@ def _prescription_walk():
     with open(os.path.join(d, "ui_after.xml"), "w", encoding="utf-8") as f:
         f.write(xml)
     t = texts(xml)
+    # «طباعة» sits at the top of this screen, inside the scrolling column, so it is recorded
+    # here, on the untouched screen, and pressed from that point later. Hunting for it after a
+    # scroll is how it went missing twice.
+    print_xy = None
+    for n in nodes_pre:
+        if cfg.get("printLabel", "طباعة") in ((n["text"] or "") + " " + (n["content-desc"] or "")):
+            if n["clickable"] == "true":
+                print_xy = center(n["bounds"])
+                break
+            up, hops = n["_i"], 0
+            while up is not None and nodes_pre[up]["clickable"] != "true" and hops < 3:
+                up = parents_pre.get(up)
+                hops += 1
+            if up is not None:
+                print_xy = center(nodes_pre[up]["bounds"])
+                break
     # the paper is a Bitmap drawn with Image(): its own words never reach the tree, so the
     # check looks for the image and its size, plus the words he actually reads around it.
-    nodes, _ = parse(xml)
+    nodes, parents_pre = parse(xml)
+    nodes_pre = nodes
     paper = None
     for n in nodes:
         if "ورقة الروشتة" in (n["content-desc"] or n["text"] or ""):
@@ -1296,14 +1313,20 @@ def _prescription_walk():
     if not (paper_here and hits):
         check(cid + "b", "prescription_prints_to_pdf", "NOT-TESTED",
               "the print stage could not confirm it was still on the screen C19 judged: the paper "
-              "node is %s and «%s» is %s. On screen now: %s. top activity: %s"
+              "node is %s and «%s» is %s in the dump. %s On screen now: %s. top activity: %s"
               % ("present" if paper_here else "gone",
-                 cfg.get("printLabel", "طباعة"), "present" if hits else "gone",
+                 cfg.get("printLabel", "طباعة"), "present" if hits else "missing",
+                 ("The paper is on screen, so the screen is right and the dump is missing a "
+                  "control the screenshot shows at the top of it: that is a dump gap, not an "
+                  "absence, and it is not scored as one.") if paper_here else "",
                  " | ".join(texts(ui())[:10]) or "nothing", top_activity()[:80]), d)
         return
-    # a press, not a tap at a coordinate: the print control is in the header of the scrolling
-    # column and has been lost to a scroll before now
-    print_hit, print_why = press([cfg.get("printLabel", "طباعة")], max_swipes=1)
+    # the control was on the untouched screen; press exactly there, without hunting
+    if print_xy:
+        tap(*print_xy)
+        print_hit, print_why = cfg.get("printLabel", "طباعة"), "pressed at the point recorded on the untouched screen (%d,%d)" % print_xy
+    else:
+        print_hit, print_why = press([cfg.get("printLabel", "طباعة")], max_swipes=1)
     if not print_hit:
         check(cid + "b", "prescription_prints_to_pdf", "NOT-TESTED",
               "the print control could not be pressed: %s" % print_why, d)
@@ -1323,6 +1346,19 @@ def _prescription_walk():
               "tapping «%s» opened no print sheet within 20 s. top activity: %s"
               % (cfg.get("printLabel", "طباعة"), top[:90]), d)
         return
+    # the spooler opens on «Select a printer» when the device has none. The destination that
+    # writes a file is «Save as PDF», and it has to be chosen before there is a confirm at all.
+    sel, sel_why = press(cfg.get("printerLabels", ["Select a printer", "اختار الطابعة"]),
+                         max_swipes=1)
+    if sel:
+        time.sleep(1.5)
+        shot(os.path.join(d, "shot_printer_list.png"))
+        dest, dest_why = press(cfg.get("pdfDestinationLabels", ["Save as PDF", "حفظ كـ PDF"]),
+                               max_swipes=2)
+        digest(cid + "b", stage="destination", selected=dest or "none",
+               detail=(dest_why if not dest else sel_why))
+        time.sleep(2.0)
+        shot(os.path.join(d, "shot_pdf_destination.png"))
     # save as PDF, then to Downloads. The spooler's confirm control is not labelled «Save» on
     # Android 14, so a miss now prints every button the sheet actually had.
     first = tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2)
@@ -1731,28 +1767,84 @@ def run_money():
           else "no row reads «%s»; state words on screen: %s"
                % (cfg["ackedWord"], " | ".join([x for x in t if "حفظ" in x or "تبعت" in x][:4]) or "none"), d)
 
+    def today_block(screen_texts):
+        """The block draws the patient's name and the amount as two separate Text nodes on one
+        row, so both are looked for inside the block, not in one string."""
+        i = next((k for k, x in enumerate(screen_texts) if cfg["todayPayments"] in x), None)
+        if i is None:
+            return None, False, False
+        block_here = screen_texts[i:]
+        return (block_here, any(name in x for x in block_here),
+                any(cfg["amount"] in x for x in block_here))
+
     ensure_home()
     open_nav(cfg["navAccounts"], d, "accounts")
     acc = texts(ui())
     shot(os.path.join(d, "shot_accounts.png"))
-    has_block = any(cfg["todayPayments"] in x for x in acc)
-    has_row = any((name in x) and (cfg["amount"] in x or method in x) for x in acc)
+    block, has_name, has_amount = today_block(acc)
+    # the block can sit below the fold, and Compose only composes what is on screen
+    if block is None or not (has_name and has_amount):
+        swipe_up()
+        time.sleep(1.0)
+        acc = texts(ui())
+        shot(os.path.join(d, "shot_accounts_scrolled.png"))
+        block, has_name, has_amount = today_block(acc)
+    where = "الحسابات"
+    if block is None or not (has_name and has_amount):
+        # the same today block is drawn on the payments screen, so it is asked there too
+        ensure_home()
+        open_nav(cfg["navPayments"], d, "payments_today")
+        acc2 = texts(ui())
+        shot(os.path.join(d, "shot_payments_today.png"))
+        b2, n2, a2 = today_block(acc2)
+        if b2 is not None and n2 and a2:
+            block, has_name, has_amount, where = b2, n2, a2, "المدفوعات"
+    has_block = block is not None
+    has_row = has_name and has_amount
     check(ids["f"], names["f"],
           "PASS" if has_block and has_row else "FAIL",
-          ("«%s» lists the payment for %s" % (cfg["todayPayments"], name)) if has_block and has_row
-          else "block present=%s, row found=%s. texts: %s"
-               % (has_block, has_row, " | ".join(acc[:10])), d)
+          ("«%s» on %s lists %s with %s" % (cfg["todayPayments"], where, name, cfg["amount"]))
+          if has_block and has_row
+          else "block present=%s on %s, name in block=%s, amount in block=%s. the block says: %s"
+               % (has_block, where, has_name, has_amount, " | ".join((block or [])[:12]) or "nothing"), d)
 
     ensure_home()
     open_nav(cfg["navPayments"], d, "payments_delete")
     rows_now = len(method_rows(cfg))
     hits, _ = find_scroll(cfg["deleteRow"])
-    if hits:
-        tap(*hits[0]["tap"])
+    if not hits:
+        # the row only draws its delete control when the signed-in identity carries the
+        # permission (PaymentsScreen.kt:161), so its absence is a fact about the identity
+        shot(os.path.join(d, "shot_no_delete_control.png"))
+        check(ids["g"], names["g"], "NOT-TESTED",
+              "no «%s» control on the payment row: the app only draws it when the signed-in "
+              "identity carries the delete permission, so the delete path cannot be measured "
+              "with this identity. On screen: %s"
+              % (cfg["deleteRow"], " | ".join(texts(ui())[:10]) or "nothing"), d)
+        ensure_home()
+        open_nav(cfg["navPayments"], d, "payments_zero")
+        zero_before = len(method_rows(cfg))
+        pressed, note = fill_payment_dialog(cfg, name, "0", d, "zero")
+        if not pressed:
+            check(ids["h"], names["h"], "NOT-TESTED",
+                  "no save control was found for the zero pass: %s" % note, d)
+            return
+        zero_texts = texts(ui())
+        said = any(k in " ".join(zero_texts) for k in ("أكبر من صفر", "مبلغ", "صفر"))
+        zero_after = len(method_rows(cfg))
+        check(ids["h"], names["h"],
+              "PASS" if (zero_after == zero_before and said) else "FAIL",
+              ("a zero amount wrote no row and said: %s"
+               % next((x for x in zero_texts if "صفر" in x), "why")) if (zero_after == zero_before and said)
+              else "zero amount: rows %d -> %d, a reason on screen=%s. the dialog says: %s"
+                   % (zero_before, zero_after, said, " | ".join(zero_texts[:10]) or "nothing"), d)
+        return
+    pressed_delete, why_delete = press([cfg["deleteRow"]], max_swipes=2)
+    if pressed_delete:
         time.sleep(1.5)
         h2, _ = find_scroll(cfg["confirmDelete"])
         if h2:
-            tap(*h2[0]["tap"])
+            press([cfg["confirmDelete"]], max_swipes=1)
             time.sleep(3.5)
     shot(os.path.join(d, "shot_after_delete.png"))
     rows_after_delete = len(method_rows(cfg))
@@ -1770,18 +1862,20 @@ def run_money():
     zero_before = len(method_rows(cfg))
     pressed, note = fill_payment_dialog(cfg, name, "0", d, "zero")
     if not pressed:
-        check(ids["h"], names["h"], "NOT-TESTED", "no save control was found for the zero pass", d)
+        check(ids["h"], names["h"], "NOT-TESTED",
+              "no save control was found for the zero pass: %s" % note, d)
         return
+    # the refusal lives inside the dialog: read it before anything closes it
+    zero_texts = texts(ui())
+    shot(os.path.join(d, "shot_zero.png"))
+    said = any(k in " ".join(zero_texts) for k in ("أكبر من صفر", "مبلغ", "صفر"))
     for lab in ("إلغاء", "رجوع", "إغلاق"):
         h, _ = find_scroll(lab, max_swipes=1)
         if h:
             tap(*h[0]["tap"])
             time.sleep(1.2)
             break
-    shot(os.path.join(d, "shot_zero.png"))
-    t = texts(ui())
     zero_after = len(method_rows(cfg))
-    said = any(k in " ".join(t) for k in ("أكبر من صفر", "مبلغ", "صفر"))
     check(ids["h"], names["h"],
           "PASS" if (zero_after == zero_before and said) else "FAIL",
           ("a zero amount wrote no row and said why") if (zero_after == zero_before and said)
