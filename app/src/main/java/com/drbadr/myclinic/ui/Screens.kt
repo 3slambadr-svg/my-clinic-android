@@ -146,11 +146,12 @@ fun HomeScreen(state: AppState) {
                 hint = null, tint = if (debts > 0) p.dangerWeak else null,
                 onClick = { state.open(Route.Accounts) }
             )
+            val waiting = bookings.count { com.drbadr.myclinic.core.BookingStatus.waiting(it.status) }
             HomeTile(
-                Modifier.weight(1f), "متابعات قريبة", followUps.size.toString(),
-                hint = if (followUps.isEmpty()) "مفيش متابعة" else "مستنية",
-                tint = if (followUps.isNotEmpty()) p.warnWeak else null,
-                onClick = { state.open(Route.Notifications) }
+                Modifier.weight(1f), "مستنيين الدكتور", waiting.toString(),
+                hint = if (waiting == 0) "مفيش حد مستني" else "في الانتظار",
+                tint = if (waiting > 0) p.warnWeak else null,
+                onClick = { state.open(Route.Bookings) }
             )
         }
 
@@ -186,7 +187,9 @@ fun HomeScreen(state: AppState) {
                 Spacer(Modifier.height(6.dp))
                 Button(onClick = { state.open(Route.Bookings) }) { Text("ضيف حجز") }
             } else {
-                bookings.sortedBy { it.at }.forEach { b ->
+                // اللي خلص خرج من الطابور — زي الصفحة، الحجز بيفضل في سجله بس.
+                bookings.filter { it.status != com.drbadr.myclinic.core.BookingStatus.DONE }
+                    .sortedBy { it.at }.forEach { b ->
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -199,8 +202,11 @@ fun HomeScreen(state: AppState) {
                         )
                         Text(b.patientName, style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
                         Text(
-                            if (b.isFollowUp) "متابعة" else "محجوز",
-                            style = TextStyle(fontSize = TS.meta, color = p.muted)
+                            com.drbadr.myclinic.core.BookingStatus.label(b.status),
+                            style = TextStyle(
+                                fontSize = TS.meta,
+                                color = if (com.drbadr.myclinic.core.BookingStatus.waiting(b.status)) p.warn else p.muted
+                            )
                         )
                     }
                 }
