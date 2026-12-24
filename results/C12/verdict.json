@@ -1,13 +1,23 @@
 {
  "enrolment": [
+  "cmd lock_settings set-pin 1234 -> Pin set to '1234'",
+  "locksettings set-pin 1234 -> no output",
   "direct intent -> on screen: Re-enter your PIN | Enter your device PIN to continue | PIN",
-  "security_entry -> not found | on screen: Security & privacy | Navigate up | More alerts | 2 | Settings | App security | No info yet | Device unlock | None | Account security | Add a Google Account | Device finders",
-  "add_fingerprint -> not found | on screen: Security & privacy | Navigate up | More alerts | 2 | Settings | App security | No info yet | Device unlock | None | Account security | Add a Google Account | Device finders",
-  "sensor screen: Security & privacy | Navigate up | More alerts | 2 | Settings | App security | No info yet | Device unlock | None | Account security | Add a Google Account | Device finders",
-  "done -> not found | on screen: Security & privacy | Navigate up | More alerts | 2 | Settings | App security | No info yet | Device unlock | None | Account security | Add a Google Account | Device finders",
+  "security page -> on screen: Security & privacy | Navigate up | Security and privacy status. Device may be at risk. See alerts | Device may be at risk | See alerts | Device unlock | Alert. Device unlock | Dismiss | Set a screen lock | For added security, set a PIN, pattern, or password for this device. | Set screen lock | More alerts | 2 | Settings | App security | No info yet",
+  "device_unlock -> Device unlock | on screen: Device unlock | Navigate up | Security & privacy | Alert. Device unlock | Dismiss | Set a screen lock | For added security, set a PIN, pattern, or password for this device. | Set screen lock | Screen lock | None | Face & Fingerprint Unlock | Tap to set up",
+  "choose_pin -> PIN | on screen: Device unlock | Navigate up | Security & privacy | Alert. Device unlock | Dismiss | Set a screen lock | For added security, set a PIN, pattern, or password for this device. | Set screen lock | Screen lock | None | Face & Fingerprint Unlock | Tap to set up",
+  "after pin -> on screen: Device unlock | Navigate up | Security & privacy | Alert. Device unlock | Dismiss | Set a screen lock | For added security, set a PIN, pattern, or password for this device. | Set screen lock | Screen lock | None | Face & Fingerprint Unlock | Tap to set up",
+  "enrol after pin -> on screen: Device unlock | Navigate up | Security & privacy | Alert. Device unlock | Dismiss | Set a screen lock | For added security, set a PIN, pattern, or password for this device. | Set screen lock | Screen lock | None | Face & Fingerprint Unlock | Tap to set up",
+  "device_unlock_again -> Device unlock | on screen: Device unlock | Navigate up | Security & privacy | Alert. Device unlock | Dismiss | Set a screen lock | For added security, set a PIN, pattern, or password for this device. | Set screen lock | Screen lock | None | Face & Fingerprint Unlock | Tap to set up",
+  "fingerprint_entry -> Fingerprint | on screen: Re-enter your PIN | Enter your device PIN to continue | PIN",
+  "add_fingerprint -> not found | on screen: Re-enter your PIN | Enter your device PIN to continue | PIN",
+  "pin_before_sensor -> typed into 1 field(s)",
+  "pin_continue -> not found | on screen: Re-enter your PIN | Enter your device PIN to continue | •••• | PIN",
+  "sensor screen -> on screen: Re-enter your PIN | Enter your device PIN to continue | •••• | PIN",
+  "done -> not found | on screen: Re-enter your PIN | Enter your device PIN to continue | •••• | PIN",
   "fingerprint service: Dumping for sensorId: 0, provider: FingerprintProvider | Fps state: 0 | {\"service\":\"FingerprintProvider\\/default\",\"prints\":[{\"id\":0,\"count\":0,\"accept\":0,\"reject\":0,\"acquire\":0,\"lockout\":0,\"permanentLockout\":0,\"acceptCrypto\":0,\"rejectCrypto\":0,\"acquireCrypto\":0}]} | HAL deaths since last reboot: 0"
  ],
- "lock": "locked in 2171 ms from «اقفل الآن» without scrolling",
+ "lock": "locked in 2037 ms from «اقفل الآن» without scrolling",
  "after_tab_texts": [
   "My clinic",
   "التطبيق مقفول",
