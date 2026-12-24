@@ -766,19 +766,6 @@ def enroll_fingerprint(d):
         time.sleep(0.4)
         type_text("1234")
         log.append("%s -> typed into %d field(s)" % (tag, len(edits)))
-        # «Re-enter your PIN» مابيعرضش زرار باسم معروف بعد الكتابة — الشاشة بتفضل
-        # واقفة بـ •••• والإنرول كله بيقف وراها. Enter هو اللي بيكمّل هنا، ولو
-        # لسه واقفين بنجرّب الزرار اللي تحت على اليمين.
-        sh("input", "keyevent", "KEYCODE_ENTER")
-        time.sleep(1.5)
-        if any(any(k in x for x in texts(ui())) for k in KEYGUARD_HINTS):
-            size = sh("wm", "size")
-            m = re.search(r"(\d+)x(\d+)", size)
-            if m:
-                w, h = int(m.group(1)), int(m.group(2))
-                sh("input", "tap", str(int(w * 0.85)), str(int(h * 0.92)))
-                time.sleep(1.5)
-            log.append("%s -> enter did not clear it, tapped bottom-right" % tag)
         return True
 
     def sensor_here():
@@ -822,24 +809,34 @@ def enroll_fingerprint(d):
                 step("fingerprint_entry", ["Face & Fingerprint Unlock", "Fingerprint",
                                            "Pixel Imprint", "Fingerprints", "البصمة",
                                            "بصمة الإصبع"], wait=2.0)
-                step("add_fingerprint", ["Tap to set up", "Add fingerprint",
-                                         "Set up fingerprint", "Add a fingerprint",
-                                         "إضافة بصمة", "Set up"], wait=2.0)
+                # Android 14 opens FACE setup first behind that entry: the intro screen talks
+                # about looking at the phone. The print is a choice on or after it, so ask for
+                # it explicitly instead of waiting for a Done that only comes after a capture.
+                step("intro_continue", ["Tap to set up", "Set up", "Get started", "Continue",
+                                        "Next", "متابعة", "التالي"], wait=2.0)
+                step("choose_fingerprint", ["Fingerprint", "Add fingerprint",
+                                            "Fingerprint Unlock", "Use your fingerprint",
+                                            "بصمة", "إضافة بصمة", "بصمة الإصبع"], wait=2.5)
+                step("add_fingerprint", ["Add fingerprint", "Set up fingerprint",
+                                         "Add a fingerprint", "إضافة بصمة", "Set up"], wait=2.0)
 
     # a PIN confirmation can sit in front of the sensor screen
     if pin_confirm("pin_before_sensor"):
         step("pin_continue", ["Continue", "Next", "Confirm", "OK", "متابعة", "تأكيد"], wait=3.0)
     shot(os.path.join(ev, "04_sensor.png"))
     log.append("sensor screen -> on screen: %s" % " | ".join(labels_now(14)))
-    for _ in range(18):
+    for _ in range(20):
         adb("emu", "finger", "touch", "1")
         time.sleep(0.9)
         if any(("Done" in x) or ("تم") in x for x in texts(ui())):
             break
     step("done", ["Done", "Finish", "تم"], wait=1.5)
     shot(os.path.join(ev, "05_after.png"))
-    log.append("fingerprint service: %s"
-               % " | ".join(sh("dumpsys", "fingerprint").splitlines()[:4]).strip()[:300])
+    dump = sh("dumpsys", "fingerprint")
+    log.append("fingerprint service: %s" % " | ".join(dump.splitlines()[:4]).strip()[:300])
+    # the only proof that a print exists is the sensor's own count
+    m = re.search(r'"count"\s*:\s*(\d+)', dump)
+    log.append("enrolled prints: %s" % (m.group(1) if m else "unknown"))
     sh("input", "keyevent", "KEYCODE_HOME")
     time.sleep(1.5)
     return True, log
@@ -953,7 +950,7 @@ def run_lock():
         else:
             no_bio, _, _ = wait_text_any([cfg["noBiometricText"]], 2.0)
             # the summary line stays readable: the last two steps, and the folder with the rest
-            tail = " || ".join(x[:180] for x in elog[-2:]) or "no enrolment steps recorded"
+            tail = " || ".join(x[:180] for x in elog[-3:]) or "no enrolment steps recorded"
             check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED",
                   ("ENV_FAIL: enrolment did not complete, so the system prompt never appeared and the app "
                    "showed its documented no-fingerprint message. Last steps: %s. Screens and the full "
@@ -1226,4 +1223,5 @@ if __name__ == "__main__":
             pass
         print("::error::gate aborted: %s" % e, flush=True)
         sys.exit(1)
+
 
