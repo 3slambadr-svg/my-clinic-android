@@ -21,6 +21,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.ClinicRepo
+import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Money
@@ -41,14 +44,15 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.delay
 
 /**
- * المدفوعات — SPEC 4.6.
+ * المدفوعات — SPEC 4.6 و5.9.
  *
  * فوق: تحصيل النهاردة وتحصيل الشهر (مبلغ وعدد). تحت: قايمة المدفوعات: التاريخ، المريض،
- * المبلغ، الطريقة، الملاحظة، ومين سجّلها.
+ * المبلغ، الطريقة، الملاحظة، ومين سجّلها، وحالة الكتابة.
  *
- * الدفعة بتتسجل على حساب المريض من غير خدمة، والمبلغ لازم أكبر من صفر.
+ * الدفعة بتتسجل على حساب المريض من غير خدمة، والمبلغ لازم أكبر من صفر، وممنوع دفعة صفر.
  * كل الأرقام من `Money` — الشاشة مابتجمعش مبالغ بنفسها.
  */
 @Composable
@@ -63,6 +67,7 @@ fun PaymentsScreen(state: AppState) {
     var showNew by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableStateOf(0) }
+    var checks by remember { mutableStateOf(0) }
 
     val ready = state.repo.isReady()
     val todayTotals = remember(refresh) { money.collectedOn(today) }
@@ -71,6 +76,17 @@ fun PaymentsScreen(state: AppState) {
         state.repo.patients()
             .flatMap { p -> state.repo.paymentsOf(p.id).map { p to it } }
             .sortedByDescending { (_, pay) -> pay.at }
+    }
+
+    // الكتابة اللي لسه في الطابور بتتراجع كام مرة محدودة بعد الحفظ، وبعدها الشاشة بتسيب
+    // الحالة زي ما هي لحد «تحديث». ده مش poll في الخلفية: بيقف لوحده بعد 6 مرات.
+    LaunchedEffect(refresh, checks) {
+        val pending = rows.count { (_, pay) -> writeStateOf(state.repo, "payments", pay.id) != WriteState.ACKED }
+        if (pending > 0 && checks < 6) {
+            delay(2500)
+            checks++
+            refresh++
+        }
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
@@ -127,6 +143,7 @@ fun PaymentsScreen(state: AppState) {
                         if (pay.note.isNotBlank()) {
                             Text(pay.note, style = MaterialTheme.typography.bodyMedium)
                         }
+                        PaymentWriteLine(state, pay.id)
                     }
                     HorizontalDivider()
                 }
@@ -154,6 +171,24 @@ private fun PaymentBox(content: @Composable () -> Unit) {
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) { Column(Modifier.padding(14.dp)) { content() } }
+}
+
+/**
+ * حالة كتابة الدفعة على السطر نفسه: «اتحفظ» / «هيتبعت لما النت يرجع» / «متحفظش، جرّب تاني».
+ * ممنوع السطر يقول محفوظ قبل ما السحابة تأكد، وممنوع يختفي وهو لسه في الطابور.
+ */
+@Composable
+private fun PaymentWriteLine(state: AppState, paymentId: String) {
+    val write = writeStateOf(state.repo, "payments", paymentId)
+    Text(
+        writeLabel(write),
+        style = MaterialTheme.typography.bodyMedium,
+        color = when (write) {
+            WriteState.ACKED -> MaterialTheme.colorScheme.onSurface
+            WriteState.QUEUED -> MaterialTheme.colorScheme.primary
+            WriteState.FAILED -> MaterialTheme.colorScheme.error
+        }
+    )
 }
 
 /**
@@ -196,7 +231,7 @@ internal fun PaymentDialog(
     }
 
     val matches = if (query.isBlank()) emptyList() else state.repo.patients()
-        .filter { p -> p.name.contains(query.trim()) || digitsOf(p.phone).contains(digitsOf(query)) }
+        .filter { p -> p.name.contains(query.trim()) || payDigitsOf(p.phone).contains(payDigitsOf(query)) }
         .take(5)
 
     AlertDialog(
@@ -271,44 +306,89 @@ internal fun PaymentDialog(
         },
         confirmButton = {
             Button(onClick = {
-                val pid = patientId
-                if (pid == null) {
-                    error = "اختار المريض"
-                    return@Button
-                }
-                val amount = parseAmount(amountText)
-                if (amount <= 0.0) {
-                    error = "اكتب المبلغ"
-                    return@Button
-                }
-                val date = parseDate(dateText)
+                val date = paymentDateOf(dateText)
                 if (date == null) {
                     error = "التاريخ غلط — اكتبه زي 16/12/2026"
                     return@Button
                 }
                 val at: Instant = if (date == LocalDate.now()) Instant.now()
                 else date.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant()
-                state.repo.addPayment(
-                    Payment(
-                        id = "pay" + System.currentTimeMillis(),
-                        patientId = pid,
-                        amount = amount,
-                        method = method,
-                        at = at,
-                        recordedBy = recorderName(state),
-                        note = note.trim()
+                when (val result = recordPayment(state, patientId, payAmountOf(amountText), method, at, note)) {
+                    is PaymentResult.Refused -> error = result.cause
+                    is PaymentResult.Recorded -> onSaved(
+                        if (result.state == WriteState.ACKED) "الدفعة اتسجلت"
+                        else "الدفعة اتسجلت على الجهاز — هتتبعت لما النت يرجع"
                     )
-                )
-                onSaved("الدفعة اتسجلت")
+                }
             }) { Text("احفظ") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
     )
 }
 
-private fun digitsOf(value: String): String = value.filter { it.isDigit() }
+/** حالة كتابة سجل مالي على الشاشة (SPEC 5.9). */
+internal enum class WriteState { ACKED, QUEUED, FAILED }
 
-private fun parseAmount(text: String): Double {
+/** نتيجة تسجيل دفعة: اتسجلت بحالتها، أو مرفوضة بسبب حقيقي. */
+internal sealed interface PaymentResult {
+    data class Recorded(val id: String, val state: WriteState) : PaymentResult
+    data class Refused(val cause: String) : PaymentResult
+}
+
+internal fun writeLabel(write: WriteState): String = when (write) {
+    WriteState.ACKED -> "اتحفظ"
+    WriteState.QUEUED -> "هيتبعت لما النت يرجع"
+    WriteState.FAILED -> "متحفظش، جرّب تاني"
+}
+
+/**
+ * حالة الكتابة من المستودع: السجل لسه في الطابور، أو فشل، أو اتأكد من السحابة.
+ *
+ * ملاحظة للمرحلة الجاية: لما `ClinicRepo` ياخد `writeState(collection, id)`، الدالة دي
+ * بتتحول لسطر واحد عليه. دلوقتي بتقرا من `FirestoreRepo` نفسه: `pendingWrites` بتزيد
+ * مع الكتابة وبتتشال لما السحابة تأكد، و`lastError` بتحمل السجل اللي فشل.
+ */
+internal fun writeStateOf(repo: ClinicRepo, collection: String, id: String): WriteState {
+    val fs = repo as? FirestoreRepo ?: return WriteState.ACKED
+    val key = "$collection/$id"
+    val failure = fs.lastError
+    if (failure != null && failure.contains(key)) return WriteState.FAILED
+    if (key in fs.pendingWrites) return WriteState.QUEUED
+    return WriteState.ACKED
+}
+
+/**
+ * المسار الوحيد لتسجيل دفعة من الشاشات. ممنوع دفعة صفر، وممنوع دفعة من غير مريض،
+ * وممنوع «اتحفظ» قبل تأكيد الكتابة. الكتابة بتظهر في الذاكرة والشاشة على طول
+ * والسحابة بعد كده (SPEC 5.9).
+ */
+internal fun recordPayment(
+    state: AppState,
+    patientId: String?,
+    amount: Double,
+    method: PayMethod,
+    at: Instant,
+    note: String
+): PaymentResult {
+    val pid = patientId ?: return PaymentResult.Refused("اختار المريض")
+    if (state.repo.patient(pid) == null) return PaymentResult.Refused("المريض مش موجود — اختار مريض تاني")
+    if (!(amount > 0.0)) return PaymentResult.Refused("المبلغ لازم أكبر من صفر — اكتب المبلغ")
+    val payment = Payment(
+        id = "pay" + System.currentTimeMillis(),
+        patientId = pid,
+        amount = amount,
+        method = method,
+        at = at,
+        recordedBy = paymentRecorder(state),
+        note = note.trim()
+    )
+    state.repo.addPayment(payment)
+    return PaymentResult.Recorded(payment.id, writeStateOf(state.repo, "payments", payment.id))
+}
+
+private fun payDigitsOf(value: String): String = value.filter { it.isDigit() }
+
+private fun payAmountOf(text: String): Double {
     val cleaned = text.trim()
         .replace("٫", ".")
         .replace(",", "")
@@ -317,13 +397,13 @@ private fun parseAmount(text: String): Double {
     return cleaned.toDoubleOrNull() ?: 0.0
 }
 
-private fun parseDate(text: String): LocalDate? = try {
+private fun paymentDateOf(text: String): LocalDate? = try {
     LocalDate.parse(text.trim(), DateTimeFormatter.ofPattern("dd/MM/yyyy"))
 } catch (e: Exception) {
     null
 }
 
-private fun recorderName(state: AppState): String = when (val i = state.identity) {
+private fun paymentRecorder(state: AppState): String = when (val i = state.identity) {
     is IdentityState.Ready -> if (i.role == Role.ADMIN) "د. محمود" else i.email
     else -> "—"
 }
