@@ -687,10 +687,28 @@ def run_path(cfg, phase, round_no):
     if cfg.get("kind") != "launcher_icon":
         ensure_home()
 
+    def finish():
+        """Leave the evidence C15 reads, whatever way this path ended.
+
+        C15 reads the folder, not the verdict, so a path that stopped at its pre-step or never
+        found its label was reported as an incomplete-evidence failure on top of its real one —
+        a second red that says nothing about the app.
+        """
+        for n in ("shot_before.png", "shot_450ms.png", "shot_after.png"):
+            path = os.path.join(d, n)
+            if not os.path.exists(path) or os.path.getsize(path) < 1024:
+                shot(path)
+        try:
+            with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+                json.dump(rec, f, ensure_ascii=False, indent=1)
+        except Exception:
+            pass
+
     for pre in cfg.get("pre", []):
         if pre.startswith("tab:"):
             ok, why = go_tab(pre[4:])
             if not ok:
+                finish()
                 check(cid, cfg["name"], "FAIL", "pre-step failed: %s" % why, d)
                 return
 
@@ -709,6 +727,7 @@ def run_path(cfg, phase, round_no):
         rec["tap"] = why
         if not ok:
             check(cid, cfg["name"], "FAIL", why, d)
+            finish()
             return
     else:
         hits, swipes = find_scroll(cfg["tap"])
@@ -725,6 +744,7 @@ def run_path(cfg, phase, round_no):
             check(cid, cfg["name"], "FAIL",
                   "«%s» is not on the screen we arrived at, and not after %d swipe(s) of the "
                   "container it lives in, tap not attempted" % (cfg["tap"], swipes), d)
+            finish()
             return
         h = hits[0]
         if cfg.get("pick") == "lowest":
@@ -739,6 +759,7 @@ def run_path(cfg, phase, round_no):
             shot(os.path.join(d, "shot_no_clickable.png"))
             check(cid, cfg["name"], "FAIL",
                   "NO_CLICKABLE_ANCESTOR: «%s» at %s has no clickable ancestor" % (h["label"], h["bounds"]), d)
+            finish()
             return
         tap(*h["tap"])
 
@@ -1782,6 +1803,13 @@ def press(labels, max_swipes=1, above=None, exclude=None):
     with the node's own attributes, because a press that quietly types corrupts the state the
     next check reads.
     """
+    # The keyboard goes first, before the tree is read. A save row sits above the keyboard while
+    # it is up and drops back down when it closes, so a coordinate read before the dismissal
+    # lands on whatever was under the button — the visit form's save tap ended up back in the
+    # discount field exactly that way. Read after, tap after.
+    if ime_shown():
+        close_ime()
+    before_key = screen_key()
     seen = []
     for lab in labels:
         hits, _ = find_scroll(lab, max_swipes=max_swipes)
@@ -1812,8 +1840,14 @@ def press(labels, max_swipes=1, above=None, exclude=None):
             if ime_shown():
                 close_ime()
             tap(*h["tap"])
-            return lab, "«%s»<%s> hops=%s at (%d,%d)" % (h["label"], cls, h.get("hops"),
-                                                         h["tap"][0], h["tap"][1])
+            time.sleep(0.6)
+            # What the tap did, not just where it went: without this a check cannot tell "the
+            # app refused" from "the press never landed", which is exactly the question C20g
+            # left open.
+            moved = screen_key() != before_key
+            return lab, ("«%s»<%s> hops=%s at (%d,%d) keyboard_up=%s screen_changed=%s"
+                         % (h["label"], cls, h.get("hops"), h["tap"][0], h["tap"][1],
+                            ime_shown(), "yes" if moved else "no"))
     return None, "no pressable control among %s; what was there: %s" % (
         labels, " | ".join(seen[:6]) or "nothing")
 
