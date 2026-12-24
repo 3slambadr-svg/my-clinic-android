@@ -6,59 +6,36 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.RectF
 import android.graphics.Typeface
-import android.text.Layout
-import android.text.StaticLayout
-import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Prescription
 import java.util.Locale
 
 /**
- * ورقة الروشتة (SPEC 8.1 و8.2) — الرسم على ورقته الحقيقية.
- *
- * الورقة نفسها فيها الهيدر واللوجو وحرف الـ R والخطوط، فالتطبيق **مش بيرسم هيدر
- * ولا لوجو ولا عنوان ولا تليفون**. اللي بيرسمه بس: اسم المريض، السن، التاريخ،
- * الأدوية، الملاحظات، ورقم الصفحة. أي هيدر بيتضاف هنا بيتطبع مرتين.
- *
- * كل الإحداثيات كسور من عرض/طول الورقة (1409×2047) مش بكسل ثابت، عشان تفضل صح
- * على أي شاشة وأي كثافة.
+ * ورقة الروشتة — نفس رسمة الصفحة (`rx-canvas.js` في ريبو clinic-app)، رقم برقم.
+ * ده المرجع: الورقة فيها الهيدر واللوجو وحرف الـ R والخطوط، والتطبيق **مش بيرسم هيدر
+ * ولا لوجو ولا عنوان ولا تليفون**. اللي بيرسمه بس: اسم المريض، السن، التاريخ، الأدوية،
+ * الملاحظات، ورقم الصفحة. أي هيدر بيتضاف هنا بيتطبع مرتين.
  */
 object RxPaper {
     const val W = 1409
     const val H = 2047
     private const val INK = 0xFF16232B.toInt()
     private const val RULE = 0x8C967E4A.toInt()
-    private const val ARABIC = "ar"
+    private const val PAGE_NO = 0xFF7A7A7A.toInt()
+    private const val AR = "ar"
 
-    // الكسور من جدول SPEC 8.1
-    private const val NAME_X = 0.795f
-    private const val AGE_X = 0.309f
-    private const val HEAD_BASE = 0.229f
-    private const val DATE_BOX_X = 0.423f
-    private const val DATE_BOX_Y = 0.243f
-    private const val DATE_BOX_W = 0.388f
-    private const val DATE_BOX_H = 0.048f
-    private const val DATE_X = 0.616f
-    private const val DATE_BASE = 0.280f
-    private const val COL_X = 0.234f
-    private const val COL_END = 0.880f
-    private const val FIRST_BASE = 0.348f
-    private const val BLOCK_MAX = 0.493f
-    private const val LINE_H = 0.0674f
-    private const val DOSE_EXTRA = 0.0215f
-    private const val NAME_SIZE = 0.0312f
-    private const val DOSE_SIZE = 0.0241f
-    private const val PANEL_X = 0.2243f
-    private const val PANEL_Y = 0.3175f
-    private const val PANEL_W = 0.6657f
-    private const val NOTES_BASE = 0.845f
-    private const val PAGE_NO_X = 0.064f
-    private const val PAGE_NO_BASE = 0.856f
+    // أرقام rx-canvas.js زي ما هي (بكسل على 1409×2047)
+    private const val ROW_LEFT = 330f
+    private const val ROW_RIGHT = 1240f
+    private const val NAME_SIZE = 44f
+    private const val DOSE_SIZE = 34f
+    private const val ROW_H = 138f
+    private const val DOSE_LINE_H = 44f
+    private const val START_Y = 712f
+    private const val MAX_BLOCK_H = 1010f
 
-    /** الورق: صورته الحقيقية لو موجودة، وإلا ورقة بيضا بنفس المقاس (من غير أي هيدر مرسوم). */
     fun letterhead(ctx: Context): Bitmap {
         val id = ctx.resources.getIdentifier("rx_letterhead", "drawable", ctx.packageName)
         val raw = if (id != 0) BitmapFactory.decodeResource(ctx.resources, id) else null
@@ -71,148 +48,160 @@ object RxPaper {
         return sized.copy(Bitmap.Config.ARGB_8888, true) ?: sized
     }
 
-    private fun paint(size: Float, bold: Boolean = false, italic: Boolean = false): TextPaint {
+    /** خط الورقة: Cairo لو مضموم في assets، وإلا خط النظام. */
+    private fun typeface(ctx: Context, bold: Boolean, italic: Boolean): Typeface {
+        val style = if (bold && italic) Typeface.BOLD_ITALIC else if (bold) Typeface.BOLD else Typeface.NORMAL
+        val cairo = runCatching {
+            Typeface.createFromAsset(ctx.assets, if (bold) "fonts/Cairo-Bold.ttf" else "fonts/Cairo-Regular.ttf")
+        }.getOrNull()
+        return Typeface.create(cairo ?: Typeface.SANS_SERIF, style)
+    }
+
+    private fun paint(ctx: Context, size: Float, bold: Boolean = false, italic: Boolean = false): TextPaint {
         val p = TextPaint(Paint.ANTI_ALIAS_FLAG)
         p.textSize = size
         p.color = INK
-        p.textLocale = Locale(ARABIC)
-        p.typeface = Typeface.create(
-            Typeface.SANS_SERIF,
-            if (bold && italic) Typeface.BOLD_ITALIC else if (bold) Typeface.BOLD else Typeface.NORMAL
-        )
+        p.textLocale = Locale(AR)
+        p.typeface = typeface(ctx, bold, italic)
         return p
     }
 
-    /** نص واحد بيتحول لبلوك ملفوف: الجرعة العربي بتلف على عرض عمود الأدوية. */
-    private fun wrap(text: String, p: TextPaint, width: Int): StaticLayout =
-        StaticLayout.Builder
-            .obtain(text, 0, text.length, p, width)
-            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-            .setTextDirection(TextDirectionHeuristics.RTL)
-            .setIncludePad(false)
-            .build()
+    /** لفّ النص على عرض معيّن، كلمة كلمة — نفس wrapText في الصفحة. */
+    private fun wrap(text: String, p: TextPaint, maxW: Float): List<String> {
+        val words = text.split(" ").filter { it.isNotBlank() }
+        if (words.isEmpty()) return emptyList()
+        val lines = mutableListOf<String>()
+        var cur = ""
+        for (w in words) {
+            val t = if (cur.isEmpty()) w else "$cur $w"
+            if (cur.isNotEmpty() && p.measureText(t) > maxW) { lines.add(cur); cur = w } else cur = t
+        }
+        if (cur.isNotEmpty()) lines.add(cur)
+        return lines
+    }
 
-    private class Line(
-        val number: Int,
-        val name: String,
+    private class Row(
+        val label: String,
         val namePaint: TextPaint,
-        val dose: StaticLayout,
-        val height: Int,
-        val baseline: Float
+        val dosePaint: TextPaint,
+        val doseLines: List<String>,
+        val height: Float
     )
 
-    /** سطر واحد: الرقم + الاسم على الشمال (LTR)، والجرعة على اليمين، والخط الرفيع تحته. */
-    private fun line(index: Int, drugEn: String, doseAr: String): Line {
-        val columnW = (COL_END - COL_X) * W
-        var size = NAME_SIZE * W
-        val name = drugEn.trim()
-        var p = paint(size, bold = true, italic = true)
+    private fun row(ctx: Context, index: Int, drugEn: String, doseAr: String): Row {
+        val label = "${index + 1}. ${drugEn.trim()}"
+        val availAll = ROW_RIGHT - ROW_LEFT
+        var size = NAME_SIZE
+        var p = paint(ctx, size, bold = true, italic = true)
         p.textLocale = Locale.US
-        while (p.measureText("${index + 1}. $name") > columnW * 0.60f && size > 26f) {
+        while (size > 26f && p.measureText(label) > availAll * 0.60f) {
             size -= 2f
-            p = paint(size, bold = true, italic = true)
+            p = paint(ctx, size, bold = true, italic = true)
             p.textLocale = Locale.US
         }
-        val dose = wrap(doseAr.trim(), paint(DOSE_SIZE * W), columnW.toInt())
-        val extra = (dose.lineCount - 1) * (DOSE_EXTRA * H)
-        return Line(index + 1, name, p, dose, (LINE_H * H + extra).toInt(), 0f)
+        val nameW = p.measureText(label)
+        // عرض الجرعة بيعتمد على عرض الاسم — زي الصفحة بالظبط
+        val doseMax = maxOf(240f, availAll - nameW - 60f)
+        val dosePaint = paint(ctx, DOSE_SIZE)
+        val doseLines = wrap(doseAr.trim(), dosePaint, doseMax)
+        val h = ROW_H + maxOf(0, doseLines.size - 1) * DOSE_LINE_H
+        return Row(label, p, dosePaint, doseLines, h)
     }
 
     /** التاريخ المطبوع: 16 / 12 / 2026 — بمسافة حوالين الشرطة، مش 16/12/2026 ملزوقة. */
     fun dateSpaced(at: java.time.Instant): String = Fmt.date(at).replace("/", " / ")
 
-    /**
-     * الورق الناتج: ورقة لكل صفحة، بمقاس الورقة بالظبط. الأدوية بتتقسم على الورق
-     * بحد أقصى 1010 بكسل للبلوك، وممنوع دوا يتقطع بين ورقتين.
-     */
+    /** الورق الناتج: ورقة لكل صفحة، بنفس مقاس الورقة. ممنوع دوا يتقطع بين ورقتين. */
     fun pages(ctx: Context, rx: Prescription, age: String?, notes: String): List<Bitmap> {
-        val lines = rx.lines
+        val rows = rx.lines
             .filter { it.drugEn.isNotBlank() }
-            .mapIndexed { i, l -> line(i, l.drugEn, l.doseAr) }
-        val capacity = (BLOCK_MAX * H).toInt()
-        val split = mutableListOf<MutableList<Line>>()
-        var current = mutableListOf<Line>()
-        var used = 0
-        for (l in lines) {
-            if (used + l.height > capacity && current.isNotEmpty()) {
-                split.add(current); current = mutableListOf(); used = 0
+            .mapIndexed { i, l -> row(ctx, i, l.drugEn, l.doseAr) }
+        val split = mutableListOf<MutableList<Row>>()
+        var current = mutableListOf<Row>()
+        var used = 0f
+        for (r in rows) {
+            if (used + r.height > MAX_BLOCK_H && current.isNotEmpty()) {
+                split.add(current); current = mutableListOf(); used = 0f
             }
-            current.add(l); used += l.height
+            current.add(r); used += r.height
         }
         split.add(current)
         val base = letterhead(ctx)
-        return split.mapIndexed { i, pageLines -> drawPage(base, rx, age, notes, pageLines, i, split.size) }
+        return split.mapIndexed { i, pageRows -> drawPage(ctx, base, rx, age, notes, pageRows, i, split.size) }
     }
 
     private fun drawPage(
+        ctx: Context,
         base: Bitmap,
         rx: Prescription,
         age: String?,
         notes: String,
-        lines: List<Line>,
+        rows: List<Row>,
         page: Int,
         total: Int
     ): Bitmap {
         val bmp = base.copy(Bitmap.Config.ARGB_8888, true) ?: base
         val c = Canvas(bmp)
-        val colX = COL_X * W
-        val colEnd = COL_END * W
-        val columnW = colEnd - colX
 
-        if (lines.isNotEmpty()) {
-            val h = lines.sumOf { it.height }.coerceAtMost((BLOCK_MAX * H).toInt())
-            val panel = Paint().apply { color = Color.WHITE; alpha = (0.92f * 255).toInt() }
-            c.drawRect(PANEL_X * W, PANEL_Y * H, PANEL_X * W + PANEL_W * W, PANEL_Y * H + h + 6f, panel)
-        }
-
-        // التاريخ: نغطي المطبوع في الورقة الأول، وبعدين نكتب تاريخنا في نص المستطيل
-        val box = Paint().apply { color = Color.WHITE }
-        c.drawRect(
-            DATE_BOX_X * W, DATE_BOX_Y * H,
-            DATE_BOX_X * W + DATE_BOX_W * W, DATE_BOX_Y * H + DATE_BOX_H * H, box
-        )
-        val dateP = paint(46f, bold = true)
-        dateP.textAlign = Paint.Align.CENTER
-        dateP.textLocale = Locale.US
-        c.drawText(dateSpaced(rx.at), DATE_X * W, DATE_BASE * H, dateP)
-
-        val nameP = paint(46f, bold = true)
+        // الاسم: محاذي يمين عند 1120، أساس 468
+        val nameP = paint(ctx, 46f, bold = true)
         nameP.textAlign = Paint.Align.RIGHT
-        c.drawText(rx.patientName, NAME_X * W, HEAD_BASE * H, nameP)
+        c.drawText(rx.patientName, 1120f, 468f, nameP)
 
         // السن في خانته لو مسجّل؛ مش مسجّل = الخانة فاضية، ممنوع رقم مخترع
         if (!age.isNullOrBlank()) {
-            val ageP = paint(40f, bold = true)
+            val ageP = paint(ctx, 40f, bold = true)
             ageP.textAlign = Paint.Align.RIGHT
             ageP.textLocale = Locale.US
-            c.drawText(age, AGE_X * W, HEAD_BASE * H, ageP)
+            c.drawText(age, 436f, 468f, ageP)
+        }
+
+        // التاريخ: نغطي المطبوع في الورقة الأول، وبعدين نكتب تاريخنا في نص المستطيل
+        c.drawRect(596f, 498f, 596f + 546f, 498f + 98f, Paint().apply { color = Color.WHITE })
+        val dateP = paint(ctx, 46f, bold = true)
+        dateP.textAlign = Paint.Align.CENTER
+        dateP.textLocale = Locale.US
+        c.drawText(dateSpaced(rx.at), 868f, 574f, dateP)
+
+        // لوحة بيضا تحت الأدوية عشان الخطوط المطبوعة في الورقة ماتلغبطش النص
+        if (rows.isNotEmpty()) {
+            val blockH = rows.sumOf { it.height.toDouble() }.toFloat()
+            val panel = Paint().apply { color = Color.WHITE; alpha = (0.92f * 255).toInt() }
+            c.drawRect(ROW_LEFT - 14f, START_Y - 62f, ROW_RIGHT + 14f, START_Y - 62f + blockH + 6f, panel)
         }
 
         val rule = Paint().apply { color = RULE; strokeWidth = 1.6f }
-        var y = FIRST_BASE * H
-        for (l in lines) {
-            c.drawText("${l.number}. ${l.name}", colX, y, l.namePaint)
-            c.save()
-            c.translate(colX, y - l.dose.getLineBaseline(0))
-            l.dose.draw(c)
-            c.restore()
-            val ruleY = y + (l.dose.lineCount - 1) * (DOSE_EXTRA * H) + 18f
-            c.drawLine(colX, ruleY, colEnd, ruleY, rule)
-            y += l.height
+        var y = START_Y
+        for (r in rows) {
+            // الاسم الإنجليزي من الشمال، LTR لوحده
+            c.drawText(r.label, ROW_LEFT, y, r.namePaint)
+            // الجرعة العربي من اليمين، على نفس السطر (أساس +34)
+            val doseP = r.dosePaint
+            doseP.textAlign = Paint.Align.RIGHT
+            r.doseLines.forEachIndexed { i, ln ->
+                c.drawText(ln, ROW_RIGHT, y + 34f + i * DOSE_LINE_H, doseP)
+            }
+            val n = maxOf(1, r.doseLines.size)
+            val ry = y + 34f + (n - 1) * DOSE_LINE_H + 30f
+            c.drawLine(ROW_LEFT, ry, ROW_RIGHT, ry, rule)
+            y += r.height
         }
 
-        if (page == total - 1 && notes.isNotBlank()) {
-            val layout = wrap(notes.trim(), paint(34f), columnW.toInt())
-            c.save()
-            c.translate(colX, NOTES_BASE * H - layout.getLineBaseline(layout.lineCount - 1))
-            layout.draw(c)
-            c.restore()
+        // الملاحظات: آخر صفحة بس، آخر سطر عند 1730، واللي فوقه بيطلع لفوق 44 لكل سطر
+        if (notes.isNotBlank() && page == total - 1) {
+            val notesP = paint(ctx, DOSE_SIZE)
+            notesP.textAlign = Paint.Align.RIGHT
+            val lines = wrap("ملاحظات: " + notes.trim(), notesP, ROW_RIGHT - ROW_LEFT)
+            lines.forEachIndexed { i, ln ->
+                c.drawText(ln, ROW_RIGHT, 1730f - (lines.size - 1 - i) * DOSE_LINE_H, notesP)
+            }
         }
 
         if (total > 1) {
-            val p = paint(28f)
-            p.textAlign = Paint.Align.LEFT
-            c.drawText("صفحة ${page + 1} من $total", PAGE_NO_X * W, PAGE_NO_BASE * H, p)
+            val pageP = paint(ctx, 28f)
+            pageP.color = PAGE_NO
+            pageP.textAlign = Paint.Align.LEFT
+            c.drawText("صفحة ${page + 1} من $total", 90f, 1752f, pageP)
         }
         return bmp
     }

@@ -62,6 +62,21 @@ fun international(phone: String): String? {
 @Composable
 fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
     val ctx = LocalContext.current
+    // روشتة من غير أدوية = السجل جه من غير بنوده. ممنوع نعرض ورقة فاضية وتبان روشتة
+    // حقيقية: بنقول الحقيقة وجنبه طريق يرجع.
+    if (rx.lines.none { it.drugEn.isNotBlank() }) {
+        Column(Modifier.fillMaxSize().padding(14.dp)) {
+            Text(rx.patientName, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "الروشتة مش محمّلة — السجل جه من غير أدويته، فالورقة مش هتتطبع فاضية.",
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = onClose) { Text("ارجع للقايمة") }
+        }
+        return
+    }
     val notes = RxStore.of(state).notesOf[rx.id] ?: ""
     val pages = remember(rx.id, notes) { RxPaper.pages(ctx, rx, age = null, notes = notes) }
     val patient: Patient? = state.repo.patient(rx.patientId)

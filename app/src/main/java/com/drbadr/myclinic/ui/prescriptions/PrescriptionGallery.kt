@@ -19,7 +19,7 @@ import java.io.FileOutputStream
 object RxGallery {
 
     fun fileName(patientName: String, index: Int, total: Int): String {
-        val safe = patientName.trim().ifBlank { "مريض" }.replace("/", "-")
+        val safe = patientName.trim().ifBlank { "مريض" }.replace(Regex("[\\\\/:*?\"<>|]+"), "")
         return if (total <= 1) "روشتة-$safe.jpg" else "روشتة-$safe-${index + 1}.jpg"
     }
 

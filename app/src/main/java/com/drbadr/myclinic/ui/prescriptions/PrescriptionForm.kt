@@ -112,8 +112,9 @@ fun PrescriptionForm(
                     store = RxStore.of(state),
                     query = d.name,
                     onPick = { m ->
+                        // الدوا بياخد جرعته المحفوظة معاه؛ والجرعة تفضل قابلة للتعديل هنا
                         d.name = m.name
-                        if (d.dose.isBlank()) d.dose = m.dose
+                        d.dose = m.dose
                     }
                 )
             }
@@ -141,6 +142,16 @@ fun PrescriptionForm(
                     lines.isEmpty() -> "اكتب اسم دوا واحد على الأقل — روشتة من غير دوا مش بتتحفظ"
                     at == null -> "التاريخ لازم يبقى بالأرقام كده: 16/12/2026"
                     else -> {
+                        // أول روشتة بتحط جرعة لدوا لسه من غير جرعة بتحفظها عليه،
+                        // عشان يكتبها مرة واحدة بس. الجرعة اللي في الروشتة هي اللي بتتطبع.
+                        val store = RxStore.of(state)
+                        lines.forEach { line ->
+                            val med = store.medicines.firstOrNull { it.name.equals(line.drugEn, true) }
+                            when {
+                                med == null -> store.medicines.add(Medicine(line.drugEn, line.doseAr))
+                                med.dose.isBlank() && line.doseAr.isNotBlank() -> med.dose = line.doseAr
+                            }
+                        }
                         val saved = RxStore.of(state).add(
                             Prescription(
                                 id = "rx-" + System.currentTimeMillis(),

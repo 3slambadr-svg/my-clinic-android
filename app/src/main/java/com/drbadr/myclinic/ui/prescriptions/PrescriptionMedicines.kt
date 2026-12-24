@@ -51,7 +51,7 @@ fun MedicinePicker(
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
-            found.take(8).forEach { m ->
+            found.forEach { m ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).clickable { onPick(m) }) {
                         Text(m.name, style = MaterialTheme.typography.bodyLarge)
