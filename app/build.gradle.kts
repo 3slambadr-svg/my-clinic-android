@@ -110,7 +110,10 @@ android {
  * عن التجميع، الـ job بيفشل في دقيقتين بدل ما نصدّق بناء عمره ما اتجمع.
  * ماتشيلهوش على إنه زيادة.
  */
-tasks.named("assembleDemo") { dependsOn("assembleReadonly") }
+// tasks.named() بيتنفذ وقت الإعداد، و AGP بتعمل مهمة assembleDemo بعد كده، فبترمي
+// "Task with name 'assembleDemo' not found" (حصلت فعلًا في run 51546750272).
+// matching().configureEach بتستنى المهمة تظهر، وبعدها تربطها.
+tasks.matching { it.name == "assembleDemo" }.configureEach { dependsOn("assembleReadonly") }
 
 dependencies {
     implementation(libs.androidx.core.ktx)
