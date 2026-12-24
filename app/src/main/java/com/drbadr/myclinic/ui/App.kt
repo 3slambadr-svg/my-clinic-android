@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +56,22 @@ import com.drbadr.myclinic.core.Membership
 import com.drbadr.myclinic.core.Refusal
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Session
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.platform.testTag
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import com.drbadr.myclinic.core.AuthGate
+import com.drbadr.myclinic.core.Cloud
+import com.drbadr.myclinic.core.CloudAuth
+import com.drbadr.myclinic.core.IdentityReader
+import com.drbadr.myclinic.core.Outbox
+import com.drbadr.myclinic.core.FirestoreRepo
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseNetworkException
 
 /**
  * المسارات: sealed + when شامل. مستحيل يتكتب مسار مش موجود،
@@ -107,7 +124,13 @@ sealed interface Route {
 }
 
 /** حالة التطبيق. كل حاجة بتتقرأ من هنا، ومفيش حالة مخبّية في شاشة. */
-class AppState(val demo: Boolean, val repo: ClinicRepo = DemoRepo()) {
+class AppState(val demo: Boolean, initialRepo: ClinicRepo = DemoRepo()) {
+
+    /**
+     * المستودع بيتغيّر بعد الدخول: قبل الدخول مفيش مستودع سحابي أصلاً، فمستحيل
+     * شاشة تقرا بيانات عيادة من غير جلسة.
+     */
+    var repo by mutableStateOf<ClinicRepo>(initialRepo)
     val diag = Diagnostics()
     val session = Session()
 
@@ -135,9 +158,49 @@ class AppState(val demo: Boolean, val repo: ClinicRepo = DemoRepo()) {
      * لو القراءة فشلت، بنعيد المحاولة في الخلفية والشاشة بتفضل قابلة للاستخدام.
      */
     fun start() {
-        identity = resolveIdentity()
-        (identity as? IdentityState.Ready)?.let { session.signIn(it.uid) }
-        if (!demo) locked = true
+        if (demo) {
+            identity = resolveIdentity()
+            (identity as? IdentityState.Ready)?.let { session.signIn(it.uid) }
+            return
+        }
+        // النسخة الحقيقية: الهوية مش معروفة لحد ما نسأل السحابة. مفيش صلاحية من الفاضي.
+        identity = when (val a = AuthGate.current()) {
+            is CloudAuth.SignedIn -> IdentityState.Unknown     // restoreSession بتقراها
+            CloudAuth.SignedOut -> IdentityState.SignedOut
+            CloudAuth.NotConfigured -> IdentityState.Failed("إعدادات السحابة مش موجودة في النسخة دي")
+            is CloudAuth.Failed -> IdentityState.Failed(a.cause)
+        }
+    }
+
+    /** جلسة محفوظة من مرة فاتت: التوكن بيشتغل من غير ما يكتب باسورد تاني. */
+    suspend fun restoreSession() {
+        val a = AuthGate.current()
+        if (a !is CloudAuth.SignedIn) return
+        val id = IdentityReader.load(a.uid, a.email)
+        identity = id
+        if (id is IdentityState.Ready) {
+            session.signIn(id.uid)
+            if (repo !is FirestoreRepo) {
+                val r = FirestoreRepo(id.uid)
+                repo = r
+                r.loadAll { _, _ -> }
+            }
+            locked = true
+            bumpRevision()
+        }
+    }
+
+    /** بعد دخول ناجح: الجلسة، والمستودع الحقيقي، والقراءات اللي الشاشة الأولى محتاجاها. */
+    fun onSignedIn(id: IdentityState) {
+        identity = id
+        val ready = id as? IdentityState.Ready ?: return
+        session.signIn(ready.uid)
+        val r = FirestoreRepo(ready.uid)
+        repo = r
+        r.loadAll { _, _ -> }
+        locked = true
+        route = Route.Home
+        bumpRevision()
     }
 
     fun resolveIdentity(): IdentityState {
@@ -181,6 +244,10 @@ class AppState(val demo: Boolean, val repo: ClinicRepo = DemoRepo()) {
     fun signOut() {
         session.reset()
         diag.clear()
+        // المرآة والطابور بيتفضّوا: حساب خارج مابيسيبش كتاباته ولا بياناته لحساب تاني.
+        (repo as? FirestoreRepo)?.reset()
+        Outbox.clear()
+        repo = DemoRepo()
         identity = IdentityState.SignedOut
         route = Route.Home
         locked = false
@@ -227,6 +294,10 @@ fun ScreenError(name: String, cause: String, state: AppState) {
 @Composable
 fun MyClinicApp(state: AppState) {
     MyClinicTheme(dark = state.dark) {
+        // جلسة محفوظة: التوكن بيفتح التطبيق من غير باسورد، والهوية بتتقرا بقراءتين.
+        LaunchedEffect(Unit) {
+            if (!state.demo) state.restoreSession()
+        }
         val signedIn = state.identity is IdentityState.Ready
         if (!signedIn) {
             LoginScreen(state)
@@ -349,6 +420,20 @@ fun Box2(state: AppState) {
 
 @Composable
 fun LoginScreen(state: AppState) {
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    // رسالة الشاشة: رفض الهوية (مفيش عضوية/دور مش معروف) بيتقال زي ما هو.
+    val identityMessage = when (val i = state.identity) {
+        is IdentityState.Inactive -> "حسابك لسه مش مفعّل. كلّم الدكتور يفعّله من الإعدادات"
+        is IdentityState.Failed -> i.cause
+        IdentityState.SignedOut -> null
+        else -> null
+    }
+
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -358,14 +443,71 @@ fun LoginScreen(state: AppState) {
         Spacer(Modifier.height(8.dp))
         Text("عيادة دكتور محمود سعيد بدر", style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(24.dp))
-        val msg = when (val i = state.identity) {
-            is IdentityState.Inactive -> "حسابك لسه مش مفعّل. كلّم الدكتور يفعّله من الإعدادات"
-            is IdentityState.Failed -> i.cause
-            IdentityState.SignedOut -> "اتعمل خروج. ادخل تاني"
-            else -> "جاري التحقق من الحساب…"
-        }
-        Text(msg, style = MaterialTheme.typography.bodyLarge)
+
+        OutlinedTextField(
+            value = email,
+            onValueChange = { email = it; error = null },
+            label = { Text("الإيميل") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            modifier = Modifier.fillMaxWidth().testTag("signin_email")
+        )
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it; error = null },
+            label = { Text("الباسورد") },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            modifier = Modifier.fillMaxWidth().testTag("signin_password")
+        )
         Spacer(Modifier.height(16.dp))
-        Button(onClick = { state.start() }) { Text("جرّب تاني") }
+
+        val shown = error ?: identityMessage
+        if (shown != null) {
+            Text(shown, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(10.dp))
+        }
+        if (busy) Text("بندخل…", style = MaterialTheme.typography.bodyMedium)
+
+        Button(
+            enabled = !busy && email.isNotBlank() && password.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().testTag("signin_button"),
+            onClick = {
+                busy = true
+                error = null
+                scope.launch {
+                    // مفيش باسورد بيتخزن: Firebase بس هو اللي بيعرف الباسورد، والتوكن هو الجلسة.
+                    val failure = try {
+                        val result = Cloud.auth().signInWithEmailAndPassword(email.trim(), password).await()
+                        val user = result.user
+                        if (user == null) {
+                            "الدخول رجع من غير حساب"
+                        } else {
+                            val id = IdentityReader.load(user.uid, user.email ?: email.trim())
+                            if (id is IdentityState.Ready) {
+                                state.onSignedIn(id)
+                                null
+                            } else {
+                                state.identity = id
+                                null
+                            }
+                        }
+                    } catch (e: Exception) {
+                        when (e) {
+                            // الباسورد الغلط والنت المقطوع جملتين مختلفين، لأن الفعل مختلف.
+                            is FirebaseAuthInvalidCredentialsException -> "الباسورد غلط — جرّب تاني"
+                            is FirebaseAuthInvalidUserException -> "مفيش حساب بالإيميل ده"
+                            is FirebaseNetworkException -> "مفيش نت — جرّب تاني"
+                            else -> "مش عارفين ندخل: " + (e.message ?: "سبب غير معروف")
+                        }
+                    }
+                    error = failure
+                    busy = false
+                }
+            }
+        ) { Text("دخول") }
     }
 }
+
