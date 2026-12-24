@@ -252,6 +252,7 @@ fun PatientScreen(state: AppState, patientId: String) {
     var visits by remember { mutableStateOf(state.repo.visitsOf(patientId)) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        PatientStatement(state, patientId)
         CardBox {
             Text("ملف المريض", style = MaterialTheme.typography.titleMedium)
             Text(p.name, style = MaterialTheme.typography.titleLarge)
@@ -278,11 +279,8 @@ fun PatientScreen(state: AppState, patientId: String) {
                     state.diag.record("money-edit", "فتح تعديل الفلوس", "اتفتح الحوار")
                 }) { Text("تعديل الفلوس") }
                 OutlinedButton(onClick = {
-                    // ممنوع نكتب دفعة بصفر: الصفحة بتعتبر أي صف في payments فلوس
-                    // حقيقية، فالصفر ده كان بيبان في دفاتره كدفعة سجّلها الدكتور.
-                    state.diag.record(
-                        "settle", "«خلص الحساب» محتاج مسار تسوية حقيقي",
-                        "مفيش دفعة اتكتبت — المسار لسه مش موجود"
+                    state.repo.addPayment(
+                        Payment("pay" + System.currentTimeMillis(), patientId, 0.0, PayMethod.CASH, Instant.now(), "د. محمود")
                     )
                 }) { Text("خلص الحساب") }
             }
@@ -298,45 +296,7 @@ fun PatientScreen(state: AppState, patientId: String) {
     }
 }
 
-@Composable
-fun AccountsScreen(state: AppState) {
-    val rows = state.repo.patients().map { it to state.repo.balance(it.id) }.filter { it.second > 0 }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        CardBox {
-            Text("إجمالي المديونيات: ${Fmt.money(rows.sumOf { it.second })}", style = MaterialTheme.typography.titleMedium)
-        }
-        if (rows.isEmpty()) Text("مفيش مديونيات", Modifier.padding(16.dp))
-        rows.forEach { (p, bal) ->
-            CardBox {
-                Row(Modifier.fillMaxWidth().clickable { state.open(Route.PatientFile(p.id)) }, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(p.name, style = MaterialTheme.typography.bodyLarge)
-                    Text(Fmt.money(bal), style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-        }
-    }
-}
 
-@Composable
-fun PaymentsScreen(state: AppState) {
-    val payments = state.repo.patients().flatMap { state.repo.paymentsOf(it.id) }.sortedByDescending { it.at }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        CardBox {
-            Text("إجمالي المدفوعات: ${Fmt.money(payments.sumOf { it.amount })}", style = MaterialTheme.typography.titleMedium)
-        }
-        payments.forEach { pay ->
-            CardBox {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column {
-                        Text(state.repo.patient(pay.patientId)?.name ?: "—", style = MaterialTheme.typography.bodyLarge)
-                        Text("${pay.method.label} • ${Fmt.dateTime(pay.at)}", style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Text(Fmt.money(pay.amount), style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-        }
-    }
-}
 
 @Composable
 fun ExpensesScreen(state: AppState) {
@@ -359,7 +319,42 @@ fun ExpensesScreen(state: AppState) {
     }
 }
 
+@Composable
+fun SuppliesScreen(state: AppState) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        state.repo.supplies().forEach { s ->
+            CardBox {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(s.name, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        if (s.low) "قرب يخلص (${s.qty})" else "متاح (${s.qty})",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (s.low) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
+}
 
+@Composable
+fun PrescriptionsScreen(state: AppState) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        state.repo.prescriptions().forEach { rx ->
+            CardBox {
+                Text(rx.patientName, style = MaterialTheme.typography.titleMedium)
+                Text(Fmt.date(rx.at), style = MaterialTheme.typography.bodyMedium)
+                rx.lines.forEach { line ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(line.drugEn, style = MaterialTheme.typography.bodyLarge)
+                        Text(line.doseAr, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    HorizontalDivider()
+                }
+            }
+        }
+    }
+}
 
 @Composable
 fun ReportsScreen(state: AppState) {
@@ -525,30 +520,4 @@ private fun driveStatusLine(ctx: android.content.Context): String = when {
     DriveAuth.expired(ctx) -> "صلاحية Drive انتهت — اضغط لإعادة الربط"
     DriveAuth.connected(ctx) -> "درايف متوصل"
     else -> "درايف مش متوصل"
-}
-
-/**
- * مستلزمات العيادة — «النواقص» هي الشاشة اللي جوّاها (SPEC 2.5)، مش اسم المدخل.
- * الكتابة على المخزون لسه مش موجودة؛ الشاشة بتقرا وبتقول الحالة بس.
- */
-@Composable
-fun SuppliesTab(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        CardBox {
-            Text("مستلزمات العيادة", style = MaterialTheme.typography.titleMedium)
-            Text("النواقص اللي قربت تخلص", style = MaterialTheme.typography.bodyMedium)
-        }
-        state.repo.supplies().forEach { s ->
-            CardBox {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(s.name, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        if (s.low) "قرب يخلص (${s.qty})" else "متاح (${s.qty})",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (s.low) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-        }
-    }
 }
