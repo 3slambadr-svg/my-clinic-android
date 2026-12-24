@@ -15,7 +15,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
-import java.io.FileOutputStream
 import java.util.Locale
 
 /**
@@ -135,9 +134,17 @@ private class RxPrintAdapter(
             try {
                 signal?.throwIfCanceled()
                 val pdf = RxPdf.build(jpegs, pxW, pxH, dpi.toFloat())
-                FileOutputStream(destination.fileDescriptor).use { it.write(pdf) }
+                // AutoCloseOutputStream هو اللي بيقفل الملف بالطريقة اللي أندرويد بيتوقعها.
+                // FileOutputStream على الـ descriptor نفسه بيقفل المقبض تحت إيد الـ spooler،
+                // وده اللي بيخلي الشغل «يخلص» من غير ملف.
+                ParcelFileDescriptor.AutoCloseOutputStream(destination).use { out ->
+                    out.write(pdf)
+                    out.flush()
+                }
+                android.util.Log.i("RxPrint", "pdf bytes written: ${pdf.size}")
                 callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
             } catch (e: Exception) {
+                android.util.Log.e("RxPrint", "print write failed: ${e.message}", e)
                 callback.onWriteFailed(e.message ?: "الكتابة وقفت قبل ما تخلص")
             }
         }

@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
@@ -135,6 +136,7 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
             } else {
                 Button(
                     modifier = Modifier.weight(1f),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                     onClick = {
                         val saved = runCatching { RxGallery.save(ctx, pages, rx.patientName) }
                         if (saved.isFailure) {
@@ -152,14 +154,22 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                             }
                         }
                     }
-                ) { Text("افتح شات المريض على واتساب") }
+                ) { Text("افتح شات المريض على واتساب", maxLines = 2, textAlign = TextAlign.Center) }
             }
-            OutlinedButton(onClick = {
-                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                cm?.setPrimaryClip(ClipData.newPlainText("روشتة", RxText.forPatient(rx, notes)))
-                line = "اتنسخ"
-            }) { Text("نسخ") }
-            OutlinedButton(onClick = onClose) { Text("إغلاق") }
+            OutlinedButton(
+                modifier = Modifier.weight(1f),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                onClick = {
+                    val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                    cm?.setPrimaryClip(ClipData.newPlainText("روشتة", RxText.forPatient(rx, notes)))
+                    line = "اتنسخ"
+                }
+            ) { Text("نسخ", maxLines = 2, textAlign = TextAlign.Center) }
+            OutlinedButton(
+                modifier = Modifier.weight(1f),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                onClick = onClose
+            ) { Text("إغلاق", maxLines = 2, textAlign = TextAlign.Center) }
         }
         if (missingBiz) {
             Card(Modifier.fillMaxWidth().padding(14.dp)) {
