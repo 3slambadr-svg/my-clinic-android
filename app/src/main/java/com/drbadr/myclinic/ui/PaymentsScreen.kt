@@ -146,11 +146,11 @@ fun PaymentsScreen(state: AppState) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).semantics(mergeDescendants = true) {}) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(patient.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                            Text(money.text(money.piasters(pay.amount)), style = MaterialTheme.typography.bodyLarge)
+                            MoneyText(money, money.piasters(pay.amount), MaterialTheme.colorScheme.onSurface)
                         }
                         Text(
-                            Fmt.dateTime(pay.at) + " • " + pay.method.label +
-                                " • سجّلها: " + pay.recordedBy.ifBlank { "—" },
+                            Fmt.dateTime(pay.at) + " · " + pay.method.label +
+                                " · سجّلها: " + pay.recordedBy.ifBlank { "—" },
                             style = MaterialTheme.typography.bodyMedium
                         )
                         if (pay.note.isNotBlank()) {

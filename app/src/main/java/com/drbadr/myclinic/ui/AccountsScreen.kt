@@ -229,7 +229,7 @@ fun AccountsScreen(state: AppState) {
                                 message = if (openClinicWhatsApp(context, row.patient.phone, text)) {
                                     "فتحنا واتساب بيزنس العيادة على شات ${row.patient.name}"
                                 } else {
-                                    "واتساب بيزنس مش متسطّب — مفيش رسالة اتبعتت"
+                                    "واتساب بيزنس مش متسطب — مفيش رسالة اتبعتت"
                                 }
                             })
                         }
@@ -353,7 +353,7 @@ private fun BalanceLine(
                     if (openClinicWhatsApp(context, row.patient.phone, text)) {
                         "فتحنا واتساب بيزنس العيادة على شات ${row.patient.name}"
                     } else {
-                        "واتساب بيزنس مش متسطّب — مفيش رسالة اتبعتت"
+                        "واتساب بيزنس مش متسطب — مفيش رسالة اتبعتت"
                     }
                 )
             }) { Text("تذكير واتساب", style = MaterialTheme.typography.bodyMedium) }
@@ -403,7 +403,7 @@ private fun amountPart(money: Money, piasters: Long): String {
 
 /** المبلغ بالجنيه والوحدة أصغر جنبه، عشان الرقم يبان والوحدة تفضل في مكانها. */
 @Composable
-private fun MoneyText(money: Money, piasters: Long, color: Color?) {
+internal fun MoneyText(money: Money, piasters: Long, color: Color?) {
     val text = money.text(piasters)
     val unit = " ج.م"
     val amount = if (text.endsWith(unit)) text.dropLast(unit.length) else text
@@ -480,7 +480,7 @@ private fun reminderText(name: String, amount: String): String =
 
 /**
  * واتساب بزنس العيادة بس، على شات المريض مباشرة — ممنوع شيت مشاركة وممنوع
- * الرجوع لواتساب الشخصي (SPEC 4.5). لو مش متسطّب، بترجع false والشاشة بتقول السبب.
+ * الرجوع لواتساب الشخصي (SPEC 4.5). لو مش متسطب، بترجع false والشاشة بتقول السبب.
  */
 private fun openClinicWhatsApp(context: Context, phone: String, text: String): Boolean {
     val digits = phone.filter { it.isDigit() }
@@ -501,7 +501,7 @@ private fun openClinicWhatsApp(context: Context, phone: String, text: String): B
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage("com.whatsapp.w4b"))
             return true
         } catch (e: android.content.ActivityNotFoundException) {
-            // نجرب الشكل التاني، وبعدهم نقول للمستخدم إن بيزنس مش متسطّب
+            // نجرب الشكل التاني، وبعدهم نقول للمستخدم إن بيزنس مش متسطب
         }
     }
     return false
