@@ -118,16 +118,19 @@ object RxPrintPage {
             p.textAlign = Paint.Align.RIGHT
             c.drawText(it, W - M, 122f, p)
         }
-        var cy = 92f
-        listOf(info?.clinicAddress(), info?.clinicPhone()?.let { "ت: $it" }, info?.clinicHours()).forEach { line ->
-            if (!line.isNullOrBlank()) {
-                val p = paint(ctx, 20f, muted = true)
-                p.textAlign = Paint.Align.LEFT
-                c.drawText(line, M, cy, p)
-                cy += 24f
-            }
+        // العنوان بيتلف على عرض محدود ومابيتلزقش في الاسم: بلوك العيادة شمال بعرض 520
+        val contactP = paint(ctx, 20f, muted = true)
+        contactP.textAlign = Paint.Align.LEFT
+        var cy = 96f
+        val contactLines = mutableListOf<String>()
+        info?.clinicAddress()?.takeIf { it.isNotBlank() }?.let { contactLines.addAll(wrap(it, contactP, 520f)) }
+        info?.clinicPhone()?.takeIf { it.isNotBlank() }?.let { contactLines.add("ت: $it") }
+        info?.clinicHours()?.takeIf { it.isNotBlank() }?.let { contactLines.add(it) }
+        contactLines.forEach { line ->
+            c.drawText(line, M, cy, contactP)
+            cy += 28f
         }
-        c.drawLine(M, 166f, W - M, 166f, rule)
+        c.drawLine(M, maxOf(174f, cy + 10f), W - M, maxOf(174f, cy + 10f), rule)
 
         // المريض والتاريخ
         val meta = paint(ctx, 28f, bold = true)
@@ -145,13 +148,14 @@ object RxPrintPage {
 
         // جدول # / الدوا / الجرعة — في RTL عمود الرقم على اليمين
         val right = W - M
+        // عمود الرقم على اليمين زي عنوانه بالظبط، وبعده الدوا، والجرعة على الشمال
         val colNumRight = right
-        val colNameRight = right - 70f
-        val colDoseRight = right - 640f
-        val tableTop = 280f
+        val colNameRight = right - 110f
+        val colDoseRight = right - 700f
+        val tableTop = 290f
         val head = paint(ctx, 24f, bold = true)
         head.textAlign = Paint.Align.RIGHT
-        c.drawText("#", colNumRight, tableTop, head)
+        c.drawText("رقم", colNumRight, tableTop, head)
         c.drawText("الدوا", colNameRight, tableTop, head)
         c.drawText("الجرعة", colDoseRight, tableTop, head)
         c.drawLine(M, tableTop + 16f, right, tableTop + 16f, rule)
