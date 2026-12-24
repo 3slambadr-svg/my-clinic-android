@@ -77,6 +77,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
                     }
                 }
             },
+            canDelete = canDelete,
             onEditMoney = { dialog = "money" },
             onEditData = { dialog = "data" },
             onDelete = { if (canDelete) dialog = "delete" else notice = "مسح الملف محتاج صلاحية الحذف" }
@@ -150,6 +151,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
 private fun HeadRow(
     p: Patient,
     canMoney: Boolean,
+    canDelete: Boolean,
     onBack: () -> Unit,
     onWhatsapp: () -> Unit,
     onEditMoney: () -> Unit,
@@ -157,23 +159,38 @@ private fun HeadRow(
     onDelete: () -> Unit
 ) {
     val pal = LocalPalette.current
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        TextButton(onClick = onBack) { Text("‹ المرضى") }
-        Text(
-            p.name,
-            Modifier.weight(1f).padding(horizontal = 6.dp),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1
-        )
-        TextButton(onClick = onWhatsapp) { Text("واتساب") }
-        if (canMoney) TextButton(onClick = onEditMoney) { Text("تعديل الفلوس") }
-        TextButton(onClick = onEditData) { Text("تعديل البيانات") }
-        TextButton(onClick = onDelete) {
-            Text("مسح الملف بالكامل", color = pal.danger, maxLines = 1, softWrap = false)
+    // تلات صفوف مش صف واحد: ست حاجات في سطر واحد بتقص آخر واحدة، وكانت «مسح الملف بالكامل»
+    // اللي بتتقص — أخطر زرار في الشاشة.
+    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("‹ المرضى", maxLines = 1, softWrap = false) }
+            Text(
+                "ملف المريض",
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+            )
+            TextButton(onClick = onEditData) { Text("تعديل البيانات", maxLines = 1, softWrap = false) }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                p.name,
+                Modifier.weight(1f).padding(horizontal = 6.dp),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+            TextButton(onClick = onWhatsapp) { Text("واتساب", maxLines = 1, softWrap = false) }
+            if (canMoney) {
+                TextButton(onClick = onEditMoney) { Text("تعديل الفلوس", maxLines = 1, softWrap = false) }
+            }
+        }
+        if (canDelete) {
+            TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
+                Text("مسح الملف بالكامل", color = pal.danger, maxLines = 1, softWrap = false)
+            }
         }
     }
 }

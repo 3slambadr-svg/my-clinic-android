@@ -2,6 +2,7 @@ package com.drbadr.myclinic.ui.patients
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,14 +41,17 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
     val pal = LocalPalette.current
 
     ClinicCard {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TabChip("visits", "الزيارات", visits.size, tab, onTab, Modifier.weight(1f))
-            TabChip("payments", "المدفوعات", pays.size, tab, onTab, Modifier.weight(1f))
-            TabChip("discounts", "الخصومات", discs.size, tab, onTab, Modifier.weight(1f))
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TabChip("followups", "المتابعات", fus.size, tab, onTab, Modifier.weight(1f))
-            TabChip("rx", "الروشتات", rxs.size, tab, onTab, Modifier.weight(1f))
+        // شرايط التابات بعرض كلامها وبتتزحلق أفقيًا: الوزن الثابت كان بيقص
+        // «المدفوعات» و«الخصومات» من أول حرف.
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            TabChip("visits", "الزيارات", visits.size, tab, onTab)
+            TabChip("payments", "المدفوعات", pays.size, tab, onTab)
+            TabChip("discounts", "الخصومات", discs.size, tab, onTab)
+            TabChip("followups", "المتابعات", fus.size, tab, onTab)
+            TabChip("rx", "الروشتات", rxs.size, tab, onTab)
         }
 
         when (tab) {
@@ -127,15 +132,14 @@ private fun TabChip(
     label: String,
     count: Int,
     current: String,
-    onTab: (String) -> Unit,
-    modifier: Modifier
+    onTab: (String) -> Unit
 ) {
     if (current == id) {
-        androidx.compose.material3.Button(onClick = { onTab(id) }, modifier = modifier) {
+        androidx.compose.material3.Button(onClick = { onTab(id) }) {
             Text("$label ($count)", maxLines = 1, softWrap = false)
         }
     } else {
-        OutlinedButton(onClick = { onTab(id) }, modifier = modifier) {
+        OutlinedButton(onClick = { onTab(id) }) {
             Text("$label ($count)", maxLines = 1, softWrap = false)
         }
     }
