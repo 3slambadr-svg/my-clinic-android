@@ -34,12 +34,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
 import com.drbadr.myclinic.core.Booking
+import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.PayMethod
@@ -50,6 +54,7 @@ import com.drbadr.myclinic.core.refuse
 import com.drbadr.myclinic.core.Visit
 import java.time.Instant
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 @Composable
 private fun CardBox(content: @Composable () -> Unit) {
