@@ -57,6 +57,7 @@ import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.BookingStatus
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
+import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
