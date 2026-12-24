@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,17 +24,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.IdentityState
+import com.drbadr.myclinic.core.Patient
+import com.drbadr.myclinic.core.Prescription
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.can
-import com.drbadr.myclinic.ui.AppState
-import com.drbadr.myclinic.ui.Route
 
 /**
- * شاشة الروشتات (SPEC 4.9): القايمة + «+ روشتة جديدة».
- * الورقة والطباعة في PrescriptionPrint.kt، والفورم في PrescriptionForm.kt.
+ * شاشة الروشتات (SPEC 4.9): القايمة + «+ روشتة جديدة»، والفورم والورقة جوه نفس التاب
+ * عشان App.kt مايتلمسش. الطباعة من صف الروشتة ومن شاشة الروشتة نفسها (SPEC 8.3).
  */
 @Composable
 fun PrescriptionsTab(state: AppState) {
@@ -41,54 +44,77 @@ fun PrescriptionsTab(state: AppState) {
         RxRefused(state, ready)
         return
     }
-    val all = state.repo.prescriptions().sortedByDescending { it.at }
-    // الشاشات الفرعية (الفورم والورقة) بتتعرض جوه نفس التاب، عشان App.kt مايتلمسش.
-    var notice by remember { mutableStateOf<String?>(null) }
+    val ctx = LocalContext.current
+    val store = RxStore.of(state)
+    val all = (store.added + state.repo.prescriptions().filter { it.id !in store.removed })
+        .sortedByDescending { it.at }
 
-    Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text("الروشتات", style = MaterialTheme.typography.titleLarge)
-                Text("${all.size} روشتة", style = MaterialTheme.typography.bodyMedium)
+    var picking by remember { mutableStateOf(false) }
+    var formFor by remember { mutableStateOf<Patient?>(null) }
+    var viewing by remember { mutableStateOf<Prescription?>(null) }
+    var askDelete by remember { mutableStateOf<Prescription?>(null) }
+
+    val openView = viewing
+    val openForm = formFor
+    when {
+        openView != null -> PrescriptionView(state, openView, onClose = { viewing = null })
+        openForm != null -> PrescriptionForm(state, openForm, onClose = { formFor = null })
+        picking -> RxPatientPicker(
+            patients = state.repo.patients(),
+            onPick = { picking = false; formFor = it },
+            onClose = { picking = false }
+        )
+        else -> Column(Modifier.fillMaxSize()) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column {
+                    Text("الروشتات", style = MaterialTheme.typography.titleLarge)
+                    Text("${all.size} روشتة", style = MaterialTheme.typography.bodyMedium)
+                }
+                Button(onClick = { picking = true }) { Text("+ روشتة جديدة") }
             }
-            Button(onClick = { notice = "روشتة جديدة بتبدأ باختيار المريض" }) { Text("+ روشتة جديدة") }
-        }
-        notice?.let {
-            Text(it, Modifier.padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyMedium)
-        }
-        if (all.isEmpty()) {
-            RxEmpty("مفيش روشتات لسه. أول روشتة بتبدأ باختيار المريض.")
-        } else {
-            LazyColumn(Modifier.fillMaxSize()) {
-                items(all, key = { it.id }) { rx ->
-                    RxPlaceholderRow(
-                        title = rx.patientName,
-                        sub = Fmt.date(rx.at) + " · " + rx.lines.size + " دوا",
-                        onOpen = { notice = "ورقة " + rx.patientName }
-                    )
+            if (all.isEmpty()) {
+                RxEmpty("مفيش روشتات لسه. أول روشتة بتبدأ باختيار المريض.")
+            } else {
+                LazyColumn(Modifier.fillMaxSize()) {
+                    items(all, key = { it.id }) { rx ->
+                        RxListRow(
+                            name = rx.patientName,
+                            date = Fmt.date(rx.at),
+                            count = rx.lines.count { it.drugEn.isNotBlank() },
+                            firstDrug = rx.lines.firstOrNull { it.drugEn.isNotBlank() }?.drugEn ?: "من غير دوا",
+                            onOpen = { viewing = rx },
+                            onPrint = {
+                                RxPdf.print(
+                                    ctx,
+                                    RxPaper.pages(ctx, rx, age = null, notes = store.notesOf[rx.id] ?: ""),
+                                    "روشتة-${rx.patientName}"
+                                )
+                            },
+                            onDelete = { askDelete = rx }
+                        )
+                    }
                 }
             }
         }
     }
-}
 
-@Composable
-fun RxPlaceholderRow(title: String, sub: String, onOpen: () -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp)) {
-        Row(
-            Modifier.fillMaxWidth().padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge)
-                Text(sub, style = MaterialTheme.typography.bodyMedium)
-            }
-            OutlinedButton(onClick = onOpen) { Text("فتح") }
-        }
+    askDelete?.let { rx ->
+        AlertDialog(
+            onDismissRequest = { askDelete = null },
+            title = { Text("مسح الروشتة؟") },
+            text = { Text("روشتة ${rx.patientName} هتتشال. مش هينفع ترجع تاني.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    store.delete(rx.id)
+                    askDelete = null
+                }) { Text("امسح") }
+            },
+            dismissButton = { TextButton(onClick = { askDelete = null }) { Text("رجوع") } }
+        )
     }
 }
 
