@@ -1,8 +1,8 @@
 # Build
 
-- commit: b69f534a981230dab9f66220143515d807d2a00f
-- run: 51490197062
-- at: 2026-12-24T02:20:26Z
+- commit: 1e2bd296527871de522a7085b26741b47a02aa67
+- run: 51491982511
+- at: 2026-12-24T02:31:09Z
 - result: success
 
 ```
@@ -25,32 +25,28 @@ Daemon will be stopped at the end of the build
 > Task :app:processDemoManifest FROM-CACHE
 > Task :app:processDemoManifestForPackage FROM-CACHE
 > Task :app:processDemoResources FROM-CACHE
+> Task :app:compileDemoKotlin FROM-CACHE
 > Task :app:javaPreCompileDemo FROM-CACHE
+> Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
+> Task :app:bundleDemoClassesToCompileJar
+> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:mergeDemoShaders
+> Task :app:compileDemoUnitTestKotlin FROM-CACHE
+> Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:compileDemoShaders NO-SOURCE
 > Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:mergeDemoAssets
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
-
-> Task :app:compileDemoKotlin
-w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:241:47 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
-w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:258:72 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
-
-> Task :app:compileDemoJavaWithJavac
-> Task :app:bundleDemoClassesToRuntimeJar
-> Task :app:bundleDemoClassesToCompileJar
 > Task :app:processDemoJavaRes
-> Task :app:compileDemoUnitTestKotlin
-> Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
-> Task :app:testDemoUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798078738051.json
+> Task :app:testDemoUnitTest FROM-CACHE
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798079442692.json
 
-BUILD SUCCESSFUL in 32s
-28 actionable tasks: 15 executed, 13 from cache
+BUILD SUCCESSFUL in 14s
+28 actionable tasks: 11 executed, 17 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -78,30 +74,30 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDemoShaders NO-SOURCE
 > Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:mergeDemoAssets UP-TO-DATE
-> Task :app:compressDemoAssets
-> Task :app:desugarDemoFileDependencies
-> Task :app:dexBuilderDemo
-> Task :app:mergeDemoGlobalSynthetics
+> Task :app:compressDemoAssets FROM-CACHE
+> Task :app:desugarDemoFileDependencies FROM-CACHE
+> Task :app:dexBuilderDemo FROM-CACHE
+> Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
-> Task :app:checkDemoDuplicateClasses
 > Task :app:mergeDemoJniLibFolders
-> Task :app:mergeLibDexDemo
-> Task :app:mergeDemoJavaResource
+> Task :app:checkDemoDuplicateClasses
 > Task :app:mergeDemoNativeLibs
-> Task :app:mergeProjectDexDemo
-> Task :app:validateSigningDemo
-> Task :app:writeDemoAppMetadata
-> Task :app:writeDemoSigningConfigVersions
+> Task :app:mergeExtDexDemo FROM-CACHE
+> Task :app:mergeLibDexDemo FROM-CACHE
+> Task :app:mergeProjectDexDemo FROM-CACHE
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:mergeExtDexDemo
+> Task :app:mergeDemoJavaResource
+> Task :app:validateSigningDemo
+> Task :app:writeDemoAppMetadata
+> Task :app:writeDemoSigningConfigVersions
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798078769568.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798079456517.json
 
-BUILD SUCCESSFUL in 57s
-37 actionable tasks: 17 executed, 20 up-to-date
+BUILD SUCCESSFUL in 13s
+37 actionable tasks: 10 executed, 7 from cache, 20 up-to-date
 ```
