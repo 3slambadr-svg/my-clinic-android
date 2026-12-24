@@ -1,8 +1,8 @@
 # Build
 
-- commit: 03913cc2b41ee42e5ba1e88196fbc8be65bde46f
-- run: 51488461005
-- at: 2026-12-24T02:07:50Z
+- commit: c28ebda3a604ad3df640633a68a483e83dd51bea
+- run: 51489079577
+- at: 2026-12-24T02:11:40Z
 - result: failure
 
 ```
@@ -39,7 +39,7 @@ Daemon will be stopped at the end of the build
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/DriveAuth.kt:77:22 None of the following candidates is applicable:
 suspend fun <T> Task<T>.await(): T
 suspend fun <T> Task<T>.await(cancellationTokenSource: CancellationTokenSource): T
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798078047187.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798078286759.json
 
 FAILURE: Build failed with an exception.
 
@@ -248,6 +248,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 27s
+BUILD FAILED in 16s
 21 actionable tasks: 8 executed, 13 from cache
 ```
