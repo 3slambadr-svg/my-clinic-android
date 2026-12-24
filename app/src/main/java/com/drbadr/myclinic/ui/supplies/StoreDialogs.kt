@@ -134,14 +134,14 @@ fun MoveSupplyDialog(local: SuppliesLocal, item: Supply, onClose: () -> Unit) {
         title = { Text("حوّله للتاني") },
         text = {
             Column {
-                Text("هينقل من: " + (local.storeOf[item.id]?.let { id -> local.stores.firstOrNull { it.id == id }?.name } ?: "من غير استور"))
+                Text("هينقل من: " + (local.storeOf(item)?.let { id -> local.stores.firstOrNull { it.id == id }?.name } ?: "من غير استور"))
                 Spacer(Modifier.height(6.dp))
                 if (options.size == 1) Text("مفيش مخزن تاني")
                 options.forEach { s ->
                     TextButton(onClick = {
-                        val from = local.storeOf[item.id]?.let { id -> local.stores.firstOrNull { it.id == id }?.name }
-                        if (s == null) local.storeOf.remove(item.id) else local.storeOf[item.id] = s.id
-                        local.move(item.name, from, s?.name)
+                        // النقل بقى كتابة على مستند المستلزم نفسه (`storeId`)،
+                        // مش سطر في ذاكرة الجلسة.
+                        local.setStore(item, s?.id)
                         onClose()
                     }) { Text(if (s == null) "من غير استور" else s.name) }
                 }

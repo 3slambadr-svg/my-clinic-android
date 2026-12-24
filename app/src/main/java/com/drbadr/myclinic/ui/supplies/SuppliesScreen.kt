@@ -45,7 +45,9 @@ fun SuppliesTab(state: AppState) {
     val money = ready.can("accounts")
     val local = SuppliesLocal.of(state)
     val items = state.repo.supplies()
-    val low = items.filter { it.low && it.id !in local.arrived }
+    // القراءة مرة واحدة عند فتح الشاشة — مش مع فتح التطبيق، ومفيش مستمعين.
+    androidx.compose.runtime.LaunchedEffect(Unit) { local.load { } }
+    val low = items.filter { local.needsOrder(it) }
     val requested = local.requestedItems(items)
     // «النواقص» بتتعرض على طول؛ الزرار بيفتح الأفعال (اتطلب / وصل / نقل) والطلب للاستور.
     var open by remember { mutableStateOf(false) }
@@ -83,22 +85,18 @@ fun SuppliesTab(state: AppState) {
                     Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(onClick = { low.forEach { local.requested.add(it.id) } }) { Text("الكل اتطلب") }
-                    OutlinedButton(onClick = { local.requested.forEach { local.arrived.add(it) } }) { Text("الكل وصل") }
-                    OutlinedButton(onClick = {
-                        local.arrived.clear()
-                        local.requested.clear()
-                    }) { Text("شيل اللي وصل") }
+                    OutlinedButton(onClick = { local.requestAll(low) }) { Text("الكل اتطلب") }
+                    OutlinedButton(onClick = { local.arriveAll(requested) }) { Text("الكل وصل") }
+                    // اللي وصل بيخرج من النواقص لوحده (حالته `arrived`)، فالزرار القديم
+                    // اللي كان بيصفّر قوايم الجلسة مابقاش ليه لازمة — بقى عدّاد.
+                    Text("وصل: ${local.arrivedItems(items).size}", style = MaterialTheme.typography.bodyMedium)
                 }
                 low.forEach { item ->
                     SupplyRow(
                         item = item,
-                        requested = item.id in local.requested,
-                        onRequest = { local.requested.add(item.id) },
-                        onArrive = {
-                            local.arrived.add(item.id)
-                            local.requested.remove(item.id)
-                        },
+                        requested = item.status == "ordered",
+                        onRequest = { local.request(item) },
+                        onArrive = { local.arrive(item) },
                         onMove = { moveItem = item.id }
                     )
                 }

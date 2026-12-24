@@ -242,6 +242,10 @@ interface ClinicRepo {
     fun setSupplyStore(itemId: String, storeId: String): WriteReceipt =
         WriteReceipt("supplies", itemId, WriteState.FAILED)
 
+    /** حالة البند عند الصفحة: `need` / `ordered` / `arrived`. */
+    fun setSupplyStatus(itemId: String, status: String): WriteReceipt =
+        WriteReceipt("supplies", itemId, WriteState.FAILED)
+
     /**
      * تعديل فلوس زيارة موجودة — «تعديل الفلوس».
      *
@@ -491,6 +495,14 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         val idx = supplyList.indexOfFirst { it.id == itemId }
         if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
         supplyList[idx] = supplyList[idx].copy(storeId = storeId)
+        queue("supplies", itemId)
+        return WriteReceipt("supplies", itemId, WriteState.QUEUED)
+    }
+
+    override fun setSupplyStatus(itemId: String, status: String): WriteReceipt {
+        val idx = supplyList.indexOfFirst { it.id == itemId }
+        if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
+        supplyList[idx] = supplyList[idx].copy(status = status)
         queue("supplies", itemId)
         return WriteReceipt("supplies", itemId, WriteState.QUEUED)
     }

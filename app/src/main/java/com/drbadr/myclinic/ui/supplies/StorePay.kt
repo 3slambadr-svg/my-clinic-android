@@ -65,8 +65,12 @@ fun StorePayDialog(local: SuppliesLocal, store: StoreDoc, money: Boolean, onClos
                     when {
                         v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
                         else -> {
-                            local.addPay(store.id, v, java.time.Instant.now())
-                            line = "الدفعة اتسجلت في الجلسة دي — الحفظ الدائم لسه مش موصول"
+                            val r = local.addPay(store.id, v, java.time.Instant.now())
+                            // الرقم بقى متحفوظ بجد: الدفعة ومصروفها في فايربيز. لو الرفض
+                            // حصل (نسخة قراءة فقط) بنقولها، مش بنقول «اتسجلت».
+                            line = if (r.state == com.drbadr.myclinic.core.WriteState.FAILED)
+                                "الدفعة ماتسجلتش — الحفظ مرفوض في النسخة دي"
+                            else "الدفعة اتسجلت في المصروفات"
                             amount = ""
                         }
                     }

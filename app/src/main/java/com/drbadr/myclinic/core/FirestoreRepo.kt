@@ -650,6 +650,17 @@ class FirestoreRepo(
         ))
     }
 
+    override fun setSupplyStatus(itemId: String, status: String): WriteReceipt {
+        refuseWrite("تغيير حالة مستلزم")
+        val idx = supplyList.indexOfFirst { it.id == itemId }
+        if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
+        supplyList[idx] = supplyList[idx].copy(status = status)
+        return write("supplies", itemId, mapOf(
+            "status" to status,
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
     override fun deletePatient(id: String) {
         refuseWrite("مسح ملف مريض")
         patientList.removeAll { it.id == id }

@@ -458,7 +458,9 @@ fun Box2(state: AppState) {
             Route.Accounts -> AccountsScreen(state)
             Route.Payments -> PaymentsScreen(state)
             Route.Expenses -> ExpensesScreen(state)
-            Route.Supplies -> SuppliesScreen(state)
+            // الشاشة المبنية (استورات، رصيد كل استور، الطلب والوصول، رسالة الواتساب،
+            // دفعات الاستور بمصروفها) هي اللي بتفتح — كانت ميتة والقايمة القديمة هي اللي بتظهر.
+            Route.Supplies -> SuppliesTab(state)
             Route.Prescriptions -> PrescriptionsTab(state)
             is Route.PrescriptionsFor -> PrescriptionsTab(state)
             Route.Reports -> ReportsScreen(state)
