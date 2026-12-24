@@ -117,6 +117,8 @@ private class RxPrintAdapter(
         callback: LayoutResultCallback,
         extras: android.os.Bundle?
     ) {
+        // سطر واحد بيقول إن التطبيق استلم الشغل: من غيره بنفضل نخمّن هل الشغل وصل ولا لأ
+        android.util.Log.i("RxPrint", "layout: ${jpegs.size} page(s), ${pxW}x$pxH px")
         val info = PrintDocumentInfo.Builder("روشتة.pdf")
             .setContentType(PrintDocumentInfo.CONTENT_TYPE_PHOTO)
             .setPageCount(jpegs.size)
@@ -131,6 +133,7 @@ private class RxPrintAdapter(
         callback: WriteResultCallback
     ) {
         scope.launch {
+            android.util.Log.i("RxPrint", "onWrite: ${pages?.size ?: 0} range(s), dest stat=${runCatching { destination.statSize }.getOrDefault(-1L)}")
             try {
                 signal?.throwIfCanceled()
                 val pdf = RxPdf.build(jpegs, pxW, pxH, dpi.toFloat())
@@ -144,7 +147,13 @@ private class RxPrintAdapter(
                 android.util.Log.i("RxPrint", "pdf bytes written: ${pdf.size}")
                 callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
             } catch (e: Exception) {
-                android.util.Log.e("RxPrint", "print write failed: ${e.message}", e)
+                // الخطأ بيتكتب بنوعه ورسالته: السجل ده هو اللي هيتبعت من موبايله لو الطابعة علّقت
+                android.util.Log.e(
+                    "RxPrint",
+                    "print write failed: ${e.javaClass.simpleName}: ${e.message} " +
+                        "(pages=${jpegs.size}, px=${pxW}x$pxH, dpi=$dpi)",
+                    e
+                )
                 callback.onWriteFailed(e.message ?: "الكتابة وقفت قبل ما تخلص")
             }
         }
