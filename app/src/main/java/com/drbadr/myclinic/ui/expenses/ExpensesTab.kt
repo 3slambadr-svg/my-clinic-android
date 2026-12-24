@@ -369,8 +369,7 @@ fun ExpensesTab(state: AppState) {
 @Composable
 private fun ExpenseWriteLine(state: AppState, expenseId: String) {
     val write = state.repo.writeState("expenses", expenseId)
-    if (write == WriteState.ACKED) return
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    if (write != WriteState.ACKED) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             if (write == WriteState.FAILED) "متحفظش، جرّب تاني" else "هيتبعت لما النت يرجع",
             style = MaterialTheme.typography.bodyMedium,

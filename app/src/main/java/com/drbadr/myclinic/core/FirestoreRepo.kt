@@ -79,6 +79,8 @@ class FirestoreRepo(
     private var overdueDaysCache: Long = 7L
     /** أنواع المصروفات اللي الدكتور ضافها — `expenseCats` على مستند العيادة. */
     private var expenseCatsCache: List<String> = emptyList()
+    /** نص رسالة طلب المستلزمات — `supplyTemplate` على مستند العيادة. */
+    private var supplyTemplateCache: String = ""
     private var clinicNameCache: String = ""
     private var clinicSubtitleCache: String = ""
     private var clinicHoursCache: String = ""
@@ -109,6 +111,9 @@ class FirestoreRepo(
                 val cats = d.get("expenseCats") as? List<*>
                 expenseCatsCache = cats?.mapNotNull { it as? String }?.filter { it.isNotBlank() }
                     ?: emptyList()
+                supplyTemplateCache = str(d, "supplyTemplate").ifBlank {
+                    (settings?.get("supplyTemplate") as? String) ?: ""
+                }
             }
         var remaining = collections.size
         var failed: String? = null
@@ -842,6 +847,49 @@ class FirestoreRepo(
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
+
+    override fun saveSupply(s: Supply): WriteReceipt {
+        refuseWrite("حفظ صنف مستلزمات")
+        val idx = supplyList.indexOfFirst { it.id == s.id }
+        if (idx >= 0) supplyList[idx] = s else supplyList.add(s)
+        return write("supplies", s.id, mapOf(
+            "name" to s.name, "qty" to s.qty, "minQty" to s.minQty, "storeId" to s.storeId,
+            "status" to s.status, "orderedAt" to s.orderedAt,
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
+    override fun deleteSupply(id: String): WriteReceipt {
+        refuseWrite("مسح صنف مستلزمات")
+        val existed = supplyList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("supplies", id, WriteState.FAILED)
+        val key = "supplies/$id"
+        writeStates[key] = WriteState.QUEUED
+        clinic.collection("supplies").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("supplies", id) }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "حذف صنف $id فشل: ${e.message}"
+            }
+        return WriteReceipt("supplies", id, writeStates[key] ?: WriteState.QUEUED)
+    }
+
+    override fun deleteStore(id: String): WriteReceipt {
+        refuseWrite("مسح استور")
+        val existed = storeList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("stores", id, WriteState.FAILED)
+        val key = "stores/$id"
+        writeStates[key] = WriteState.QUEUED
+        clinic.collection("stores").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("stores", id) }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "حذف استور $id فشل: ${e.message}"
+            }
+        return WriteReceipt("stores", id, writeStates[key] ?: WriteState.QUEUED)
+    }
+
+    override fun supplyTemplate(): String = supplyTemplateCache
 
     override fun setSupplyStore(itemId: String, storeId: String): WriteReceipt {
         refuseWrite("نقل مستلزمات")

@@ -361,6 +361,24 @@ interface ClinicRepo {
     fun setSupplyStore(itemId: String, storeId: String): WriteReceipt =
         WriteReceipt("supplies", itemId, WriteState.FAILED)
 
+    /**
+     * إضافة أو تعديل صنف مستلزمات — نفس `supply` عند الصفحة (app.js:5081):
+     * استبدال بالمعرّف، والحالة بتتحفظ زي ما هي عند التعديل.
+     */
+    fun saveSupply(s: Supply): WriteReceipt = WriteReceipt("supplies", s.id, WriteState.FAILED)
+
+    /** مسح صنف — «تشيل «X» من النواقص؟» عند الصفحة (app.js:5085). */
+    fun deleteSupply(id: String): WriteReceipt = WriteReceipt("supplies", id, WriteState.FAILED)
+
+    /**
+     * مسح استور — الأصناف اللي عليه بتتنقل للاستور التاني قبل المسح
+     * (`delStore`، app.js:5097)، فتاريخها مايضيعش.
+     */
+    fun deleteStore(id: String): WriteReceipt = WriteReceipt("stores", id, WriteState.FAILED)
+
+    /** نص رسالة طلب المستلزمات من مستند العيادة — `supplyTemplate` (SPEC ح11). */
+    fun supplyTemplate(): String = ""
+
     /** حالة البند عند الصفحة: `need` / `ordered` / `arrived`. */
     fun setSupplyStatus(itemId: String, status: String): WriteReceipt =
         WriteReceipt("supplies", itemId, WriteState.FAILED)
@@ -578,6 +596,29 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         queue("stores", s.id)
         return WriteReceipt("stores", s.id, WriteState.QUEUED)
     }
+
+    override fun saveSupply(s: Supply): WriteReceipt {
+        supplyList.removeAll { it.id == s.id }
+        supplyList.add(s)
+        queue("supplies", s.id)
+        return WriteReceipt("supplies", s.id, WriteState.QUEUED)
+    }
+
+    override fun deleteSupply(id: String): WriteReceipt {
+        val existed = supplyList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("supplies", id, WriteState.FAILED)
+        queue("supplies", id)
+        return WriteReceipt("supplies", id, WriteState.QUEUED)
+    }
+
+    override fun deleteStore(id: String): WriteReceipt {
+        val existed = storeList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("stores", id, WriteState.FAILED)
+        queue("stores", id)
+        return WriteReceipt("stores", id, WriteState.QUEUED)
+    }
+
+    override fun supplyTemplate(): String = ""
 
     override fun addStorePay(storeId: String, amount: Double, date: String, note: String): WriteReceipt {
         val store = storeList.firstOrNull { it.id == storeId }

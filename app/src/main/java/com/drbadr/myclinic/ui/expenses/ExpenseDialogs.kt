@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.ui.expenses
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -100,7 +101,7 @@ internal fun ExpenseDialog(
                             color = if (selected) MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.surfaceVariant,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            onClick = { cat = c }
+                            modifier = Modifier.clickable { cat = c }
                         ) {
                             Text(
                                 c,
@@ -115,7 +116,7 @@ internal fun ExpenseDialog(
                         shape = RoundedCornerShape(99.dp),
                         color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                        onClick = onAddCat
+                        modifier = Modifier.clickable { onAddCat() }
                     ) {
                         Text(
                             "+ نوع",
