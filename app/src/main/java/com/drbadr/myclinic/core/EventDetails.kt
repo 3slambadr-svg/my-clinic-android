@@ -1,0 +1,33 @@
+package com.drbadr.myclinic.core
+
+/**
+ * سطور **السجل المحلي** لحدث حجز أو دفعة — مش نص إشعار.
+ *
+ * الفرق مقصود ومهم: نص الإشعار ([NotifyText]) بيمشي على شاشة مقفولة، فمافيهوش
+ * اسم ولا مبلغ. السجل اللي جوه التطبيق ورا القفل بالبصمة هو اللي فيه التفاصيل
+ * (SPEC 12.4)، زي التطبيق القديم بالحرف (`EventWatch`: «حجز جديد · منى»).
+ *
+ * وحكمه هو اللي بيحدد التفاصيل: **الدكتور بيشوف تفاصيل الدفعة، والمساعد اسم
+ * المريض والمبلغ بس** (كلامه، 21/12). الدور مش معروف = بنمشي بأضيق نسخة، مش بأوسعها.
+ */
+object EventDetails {
+
+    fun booking(name: String, day: String, time: String, service: String, by: String): Pair<String, String> {
+        val title = "حجز جديد — " + (name.ifBlank { "حجز من غير اسم" })
+        val parts = mutableListOf<String>()
+        if (day.isNotBlank()) parts.add(day)
+        if (time.isNotBlank()) parts.add(time)
+        if (service.isNotBlank()) parts.add(service)
+        if (by.isNotBlank()) parts.add("سجّله " + by)
+        return title to parts.joinToString(" · ")
+    }
+
+    fun payment(role: Role, name: String, paid: String, method: String, by: String): Pair<String, String> {
+        val title = "دفعة جديدة — " + (name.ifBlank { "دفعة على حساب" })
+        if (role != Role.ADMIN) return title to paid
+        val parts = mutableListOf(paid)
+        if (method.isNotBlank()) parts.add(method)
+        if (by.isNotBlank()) parts.add("سجّلها " + by)
+        return title to parts.joinToString(" · ")
+    }
+}
