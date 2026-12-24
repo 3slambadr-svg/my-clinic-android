@@ -5,7 +5,7 @@ GATE S04 dependencies_from_catalog PASS  every dependency comes from gradle/libs
 GATE S05 sdk_levels PASS  targetSdk=35 minSdk=26
 GATE S06 app_name_my_clinic PASS  app_name is "My clinic", spec says "My clinic"
 GATE S07 supports_rtl PASS  android:supportsRtl=true
-GATE S08 every_route_reachable PASS  12 routes, all reachable from a control
+GATE S08 every_route_reachable PASS  13 routes, all reachable from a control
 GATE S09 no_secrets_in_repo PASS  no key, no keystore, no production config
 GATE S10 no_swallowed_failures PASS  no `|| true` on a build or a driver
 GATE S11 test_apk_isolated NOT-APPLICABLE  no --apk given, so the APK bytes were not scanned
