@@ -161,6 +161,16 @@ interface ClinicRepo {
 
     /** `overdueDays` من مستند العيادة، والافتراضي 7 (SPEC 4.5). */
     fun clinicOverdueDays(): Long = 7L
+
+    /**
+     * بيانات العيادة اللي بتتطبع في الهيدر وبتتكتب في رسالة الواتساب.
+     * `null` يعني الحقل مش موجود — والورقة بتشيله، ممنوع نكتب اسم أو رقم من دماغنا.
+     */
+    fun clinicName(): String? = null
+    fun clinicSubtitle(): String? = null
+    fun clinicPhone(): String? = null
+    fun clinicAddress(): String? = null
+    fun clinicHours(): String? = null
 }
 
 /** بيانات مخترعة بالكامل. أي اسم أو رقم هنا مش حقيقي. */
@@ -230,6 +240,10 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo {
     override fun supplies(): List<Supply> = supplyList.toList()
 
     override fun prescriptions(): List<Prescription> = rxList.toList()
+
+    override fun clinicName(): String = "عيادة تجريبية"
+    override fun clinicPhone(): String = "01000000000"
+    override fun clinicAddress(): String = "عنوان تجريبي"
 
     override fun balance(patientId: String): Double {
         val visits = visitList.filter { it.patientId == patientId }.sumOf { it.total }
