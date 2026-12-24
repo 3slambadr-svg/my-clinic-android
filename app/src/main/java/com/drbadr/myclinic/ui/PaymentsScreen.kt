@@ -28,6 +28,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.ClinicRepo
@@ -69,7 +72,6 @@ fun PaymentsScreen(state: AppState) {
     var message by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableStateOf(0) }
     var checks by remember { mutableStateOf(0) }
-    var deleting by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     val ready = state.repo.isReady()
     val todayTotals = remember(refresh) { money.collectedOn(today) }
@@ -145,45 +147,12 @@ fun PaymentsScreen(state: AppState) {
                         if (pay.note.isNotBlank()) {
                             Text(pay.note, style = MaterialTheme.typography.bodyMedium)
                         }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            PaymentWriteLine(state, pay.id, onRetry = { refresh++ })
-                            // المسح بصلاحية `delete`، وبيسأل الأول، وبيرجع المبلغ للحساب في نفس اللحظة.
-                            if (state.identity.can("delete")) {
-                                TextButton(onClick = { deleting = pay.id to patient.name }) {
-                                    Text("مسح", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                                }
-                            }
-                        }
+                        PaymentWriteLine(state, pay.id, onRetry = { refresh++ })
                     }
                     HorizontalDivider()
                 }
             }
         }
-    }
-
-    val pendingDelete = deleting
-    if (pendingDelete != null) {
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text("مسح الدفعة") },
-            text = {
-                Text(
-                    "هيتشال المبلغ من حساب " + pendingDelete.second +
-                        " ويرجع للرصيد زي ما كان قبل الدفعة. ده مش بيترجع.",
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            },
-            confirmButton = {
-                Button(onClick = {
-                    val receipt = state.repo.deletePayment(pendingDelete.first)
-                    deleting = null
-                    refresh++
-                    message = if (receipt.state == WriteState.ACKED) "الدفعة اتمسحت"
-                    else "اتمسحت من الجهاز — والمسح مستني يتبعت"
-                }) { Text("أيوه، امسح") }
-            },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("إلغاء") } }
-        )
     }
 
     if (showNew) {
@@ -286,7 +255,11 @@ internal fun PaymentDialog(
         onDismissRequest = onDismiss,
         title = { Text("دفعة جديدة") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .semantics { testTagsAsResourceId = true }
+            ) {
                 Text("الدفعة بتتسجل على حساب المريض، مش محتاجة زيارة ولا خدمة.", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
                 if (patient == null) {
@@ -294,7 +267,7 @@ internal fun PaymentDialog(
                         value = query,
                         onValueChange = { query = it },
                         label = { Text("ابحث باسم المريض أو رقمه") },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().testTag("payment_patient")
                     )
                     matches.forEach { p ->
                         OutlinedButton(
@@ -323,13 +296,13 @@ internal fun PaymentDialog(
                     value = amountText,
                     onValueChange = { amountText = it; amountTouched = true },
                     label = { Text("المبلغ") },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().testTag("payment_amount")
                 )
                 OutlinedTextField(
                     value = dateText,
                     onValueChange = { dateText = it },
                     label = { Text("التاريخ (يوم/شهر/سنة)") },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().testTag("payment_date")
                 )
                 Spacer(Modifier.height(6.dp))
                 Text("الطريقة", style = MaterialTheme.typography.titleMedium)
