@@ -41,6 +41,14 @@ OUT = os.environ.get("TRACE_OUT") or os.path.join(ROOT, "results")
 APK = os.environ.get("TRACE_APK") or ""
 SERIAL = os.environ.get("ANDROID_SERIAL") or ""
 
+# شرايح التشغيل: مجموعة أو أكتر من {paths, nav, rx, money, lock, round2}. فاضية = كل حاجة،
+# زي الأول بالحرف. كل شريحة بتشتغل على جهاز لوحدها، والملخص بتاعها بيقول إنها شريحة.
+ONLY = [x.strip() for x in (os.environ.get("TRACE_ONLY") or "").split(",") if x.strip()]
+
+
+def want(group):
+    return not ONLY or group in ONLY
+
 CFG = json.load(open(os.path.join(HERE, "paths.json"), encoding="utf-8"))
 PKG = CFG["applicationId"]
 
@@ -507,10 +515,10 @@ def open_app_from_launcher(label, tries=3):
         time.sleep(2)
         for attempt, opener in enumerate(("drawer", "workspace", "drawer_scrolled")):
             if opener == "drawer":
-                sh("input", "swipe", "540", "1900", "540", "500", "250")
+                sh("input", "swipe", str(screen_width() // 2), str(int(screen_height() * 0.81)), str(screen_width() // 2), str(int(screen_height() * 0.21)), "250")
                 time.sleep(2)
             elif opener == "drawer_scrolled":
-                sh("input", "swipe", "540", "1600", "540", "700", "250")
+                sh("input", "swipe", str(screen_width() // 2), str(int(screen_height() * 0.68)), str(screen_width() // 2), str(int(screen_height() * 0.30)), "250")
                 time.sleep(1.5)
             xml = ui()
             hits = find(xml, label)
@@ -642,7 +650,7 @@ def run_path(cfg, phase, round_no):
     scrolled = 0
     if not ok and missing and cfg.get("scrollToFind"):
         for _ in range(int(cfg["scrollToFind"])):
-            sh("input", "swipe", "540", "1700", "540", "700", "250")
+            sh("input", "swipe", str(screen_width() // 2), str(int(screen_height() * 0.73)), str(screen_width() // 2), str(int(screen_height() * 0.30)), "250")
             time.sleep(1.0)
             scrolled += 1
             xml_after = ui()
@@ -708,6 +716,13 @@ def screen_height():
     out = sh("wm", "size")
     m = re.search(r"(\d+)x(\d+)", out)
     return int(m.group(2)) if m else 2400
+
+
+def screen_width():
+    """عرض الشاشة الحقيقي — عشان السحبات والأحجام ماتكونش مكتوبة على مقاس جهاز واحد."""
+    out = sh("wm", "size")
+    m = re.search(r"(\d+)x(\d+)", out)
+    return int(m.group(1)) if m else 1080
 
 
 def nav_compare(order, spec):
@@ -1303,7 +1318,7 @@ def _prescription_walk():
     if missing:
         # the نسخ/إغلاق row sits under a full-page paper, and Compose never composes it until
         # the screen is scrolled. Ask again before calling the words absent.
-        sh("input", "swipe", "540", "1900", "540", "900", "300")
+        sh("input", "swipe", str(screen_width() // 2), str(int(screen_height() * 0.81)), str(screen_width() // 2), str(int(screen_height() * 0.38)), "300")
         time.sleep(1.2)
         scrolled = True
         shot(os.path.join(d, "shot_scrolled.png"))
@@ -1599,7 +1614,7 @@ def press(labels, max_swipes=1, above=None, exclude=None):
                     continue
                 bw = int(m.group(3)) - int(m.group(1))
                 bh = int(m.group(4)) - int(m.group(2))
-                full = 1080 * screen_height()
+                full = screen_width() * screen_height()
                 if bw * bh > 0.35 * full:
                     continue
             cy = (h["tap"] or (0, 0))[1]
@@ -2124,8 +2139,14 @@ def write_summary(sha, md5, version):
         "Emulator evidence, not a real device.",
         "",
         "commit %s  apk md5 %s  versionName %s  package %s" % (sha[:12] if sha else "?", md5, version, PKG),
-        "runner %s  api 34  profile pixel_5  google_apis x86_64" % CFG.get("runnerPinned", "ubuntu-latest"),
+        "runner %s  api %s  profile %s  google_apis x86_64"
+        % (CFG.get("runnerPinned", "ubuntu-latest"),
+           os.environ.get("TRACE_API", "34"), os.environ.get("TRACE_PROFILE", "pixel_5")),
         "gate files sha256 %s (drive.py, paths.json, static_checks.py)" % gate_fingerprint(),
+    ]
+    if ONLY:
+        lines.append("shard %s — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه" % ",".join(ONLY))
+    lines += [
         "",
         data_layer_line(),
         "",
@@ -2235,19 +2256,25 @@ def main():
             check(cid, name, "FAIL", "driver exception: %s" % e, d)
 
     # round 1: every path, from a cold install
-    for cfg in CFG["paths"]:
-        guarded(lambda c=cfg: run_path(c, "round1", 1), cfg["id"], cfg["name"])
+    if want("paths"):
+        for cfg in CFG["paths"]:
+            guarded(lambda c=cfg: run_path(c, "round1", 1), cfg["id"], cfg["name"])
 
-    guarded(check_nav, "C17", "bottom_nav_matches_spec")
-    guarded(run_prescription, CFG.get("prescription", {}).get("id", "C19"), "prescription_screen")
-    guarded(run_money, CFG.get("money", {}).get("id", "C20"), "payment_flow")
-    guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
+    if want("nav"):
+        guarded(check_nav, "C17", "bottom_nav_matches_spec")
+    if want("rx"):
+        guarded(run_prescription, CFG.get("prescription", {}).get("id", "C19"), "prescription_screen")
+    if want("money"):
+        guarded(run_money, CFG.get("money", {}).get("id", "C20"), "payment_flow")
+    if want("lock"):
+        guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
 
     # round 2: the same taps after force-stop and reopen, his own sequence
-    sh("am", "force-stop", PKG)
-    time.sleep(2)
-    for cfg in CFG["paths"]:
-        guarded(lambda c=cfg: run_path(c, "round2", 2), cfg["id"] + "r2", cfg["name"] + " (round 2)")
+    if want("round2"):
+        sh("am", "force-stop", PKG)
+        time.sleep(2)
+        for cfg in CFG["paths"]:
+            guarded(lambda c=cfg: run_path(c, "round2", 2), cfg["id"] + "r2", cfg["name"] + " (round 2)")
 
     check_crash_scan()
     check_consistency()
