@@ -489,16 +489,68 @@ def check(cid, name, status, detail, evdir, synthetic=False, env=False):
 
 # ---------------------------------------------------------------- pre steps
 
+ANR_WORDS = ("isn't responding", "is not responding", "Not responding", "لا يستجيب", "لا تستجيب")
+ANR_BUTTONS = ("Wait", "Close app", "انتظار", "إغلاق التطبيق")
+
+
+def screen_key():
+    """What is on the screen, as one comparable value. Two identical keys mean the tap did
+    nothing — the only way to tell a silent click from a screen change without a spec anchor."""
+    import hashlib
+    return hashlib.md5("\n".join(texts(ui())).encode("utf-8")).hexdigest()
+
+
+def dismiss_system_dialogs():
+    """A system ANR dialog belongs to the device, not to the app.
+
+    Six cold emulators boot with the launcher still warming up, and «Pixel Launcher isn't
+    responding» sits over the app: every tap then lands on the dialog and the driver reads an
+    empty screen as a missing nav bar. That is an instrument lying about the app, so the dialog
+    is pressed away, the log says it happened, and the walk carries on.
+    """
+    for _ in range(3):
+        t = texts(ui())
+        if not any(any(w in x for w in ANR_WORDS) for x in t):
+            return False
+        note("a system dialog was covering the screen: %s" % " | ".join(t[:3]))
+        pressed = False
+        for lab in ANR_BUTTONS:
+            got, _ = press([lab])
+            if got:
+                pressed = True
+                break
+        if not pressed:
+            sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(2.5)
+    return True
+
+
 def go_tab(label, timeout=12.0):
-    """Tap a bottom-nav label, choosing the lowest match (the nav bar sits at the bottom)."""
-    xml = ui()
-    hits = find(xml, label)
+    """Tap a bottom-nav label, choosing the lowest match (the nav bar sits at the bottom).
+
+    The old version waited for the label to be on screen and called that success — but the label
+    is the nav bar itself, so it was true before the tap and after it. A tab that never changed
+    the screen came back as a clean pass and the next check failed on a screen it never reached.
+    Now the screen has to actually change, and a tap that changes nothing is a refusal that says
+    what was on screen.
+    """
+    if not find(ui(), label):
+        dismiss_system_dialogs()
+    hits = find(ui(), label)
     if not hits:
         return False, "label %s not on screen" % label
-    h = max(hits, key=lambda x: x["tap"][1])
-    tap(*h["tap"])
-    ok, ms, _ = wait_text([label], timeout)
-    return True, "tab %s tapped in %d ms" % (label, ms)
+    before = screen_key()
+    for attempt in (1, 2):
+        h = max(find(ui(), label) or hits, key=lambda x: x["tap"][1])
+        tap(*h["tap"])
+        ok, ms, _ = wait_text([label], timeout)
+        time.sleep(0.9)
+        if screen_key() != before:
+            return True, "tab %s tapped in %d ms (attempt %d)" % (label, ms, attempt)
+        dismiss_system_dialogs()
+    return False, ("tapping «%s» changed nothing on the screen — a silent click, so the tab was "
+                   "never reached. On screen: %s"
+                   % (label, " | ".join(texts(ui())[:10])[:300]))
 
 
 def open_app_from_launcher(label, tries=3):
@@ -541,6 +593,7 @@ def ensure_home():
     to do with the app.
     """
     anchor = CFG.get("homeAnchor") or CFG["paths"][0]["expect"]["all"][0]
+    dismiss_system_dialogs()
     for _ in range(4):
         t = texts(ui())
         if any(anchor in x for x in t):
@@ -564,6 +617,9 @@ def ensure_home():
         sh("am", "start", "-n", comp[-1])
         time.sleep(3)
     ok, _, _ = wait_text([anchor], 15.0)
+    if not ok:
+        dismiss_system_dialogs()
+        ok, _, _ = wait_text([anchor], 15.0)
     return ok
 
 
