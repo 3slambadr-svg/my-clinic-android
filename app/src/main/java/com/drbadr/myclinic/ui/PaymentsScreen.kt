@@ -69,6 +69,7 @@ fun PaymentsScreen(state: AppState) {
     var message by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableStateOf(0) }
     var checks by remember { mutableStateOf(0) }
+    var deleting by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     val ready = state.repo.isReady()
     val todayTotals = remember(refresh) { money.collectedOn(today) }
@@ -144,12 +145,45 @@ fun PaymentsScreen(state: AppState) {
                         if (pay.note.isNotBlank()) {
                             Text(pay.note, style = MaterialTheme.typography.bodyMedium)
                         }
-                        PaymentWriteLine(state, pay.id, onRetry = { refresh++ })
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            PaymentWriteLine(state, pay.id, onRetry = { refresh++ })
+                            // المسح بصلاحية `delete`، وبيسأل الأول، وبيرجع المبلغ للحساب في نفس اللحظة.
+                            if (state.identity.can("delete")) {
+                                TextButton(onClick = { deleting = pay.id to patient.name }) {
+                                    Text("مسح", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                                }
+                            }
+                        }
                     }
                     HorizontalDivider()
                 }
             }
         }
+    }
+
+    val pendingDelete = deleting
+    if (pendingDelete != null) {
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text("مسح الدفعة") },
+            text = {
+                Text(
+                    "هيتشال المبلغ من حساب " + pendingDelete.second +
+                        " ويرجع للرصيد زي ما كان قبل الدفعة. ده مش بيترجع.",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val receipt = state.repo.deletePayment(pendingDelete.first)
+                    deleting = null
+                    refresh++
+                    message = if (receipt.state == WriteState.ACKED) "الدفعة اتمسحت"
+                    else "اتمسحت من الجهاز — والمسح مستني يتبعت"
+                }) { Text("أيوه، امسح") }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("إلغاء") } }
+        )
     }
 
     if (showNew) {
