@@ -52,7 +52,9 @@ data class Payment(
 enum class PayMethod(val label: String) {
     CASH("كاش"),
     INSTAPAY("إنستاباي"),
-    WALLET("محفظة")
+    WALLET("محفظة"),
+    /** تحويل بنكي — الصفحة بتقبله، والتطبيق كان بيحوّله كاش. */
+    BANK("تحويل بنكي")
 }
 
 data class Booking(
