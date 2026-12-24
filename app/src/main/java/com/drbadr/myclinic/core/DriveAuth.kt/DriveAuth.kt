@@ -65,18 +65,24 @@ class DriveAuth(private val ctx: Context) : TokenSource {
                 .build()
             Identity.getAuthorizationClient(activity)
                 .authorize(req)
-                .addOnSuccessListener { r -> if (cont.isActive) cont.resume(step(activity, r)) }
-                .addOnFailureListener { e ->
-                    if (cont.isActive) cont.resume(Step.Failed(e.message ?: "مقدرتش أوصل لجوجل"))
+                .addOnCompleteListener { task ->
+                    if (!cont.isActive) return@addOnCompleteListener
+                    cont.resume(
+                        if (task.isSuccessful && task.result != null) step(activity, task.result)
+                        else Step.Failed(task.exception?.message ?: "مقدرتش أوصل لجوجل")
+                    )
                 }
         }
 
         suspend fun finish(activity: Activity, data: Intent?): Step = suspendCancellableCoroutine { cont ->
             Identity.getAuthorizationClient(activity)
                 .getAuthorizationResultFromIntent(data)
-                .addOnSuccessListener { r -> if (cont.isActive) cont.resume(step(activity, r)) }
-                .addOnFailureListener { e ->
-                    if (cont.isActive) cont.resume(Step.Failed(e.message ?: "مقدرتش أكمّل الربط"))
+                .addOnCompleteListener { task ->
+                    if (!cont.isActive) return@addOnCompleteListener
+                    cont.resume(
+                        if (task.isSuccessful && task.result != null) step(activity, task.result)
+                        else Step.Failed(task.exception?.message ?: "مقدرتش أكمّل الربط")
+                    )
                 }
         }
 
@@ -87,8 +93,9 @@ class DriveAuth(private val ctx: Context) : TokenSource {
             }
             val tok = r.accessToken
                 ?: return Step.Failed("جوجل مارجّعتش توكن — التطبيق مش متوصل بدرايف")
-            val exp = if (r.accessTokenExpirationTime != null)
-                r.accessTokenExpirationTime!!.time else System.currentTimeMillis() + 50 * 60 * 1000L
+            // الصلاحية بتعيش ساعة تقريباً؛ بنخزن وقت انتهائها عشان الشاشة
+            // تعرف تقول «انتهت» بدل ما تحاول وترجع فاضي من غير سبب.
+            val exp = System.currentTimeMillis() + 50 * 60 * 1000L
             save(activity, tok, exp)
             return Step.Ok
         }
