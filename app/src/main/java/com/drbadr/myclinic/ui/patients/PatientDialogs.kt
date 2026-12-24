@@ -109,10 +109,20 @@ fun AddPaymentDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PayMethod.entries.take(3).forEach { m ->
-                        OutlinedButton(onClick = { method = m }) {
-                            Text((if (m == method) "✓ " else "") + m.label)
+                // كل طرق الدفع، أربعة في السطر — القديم بيعرضها كلها
+                PayMethod.entries.chunked(4).forEach { row ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        row.forEach { m ->
+                            OutlinedButton(onClick = { method = m }, modifier = Modifier.weight(1f)) {
+                                Text(
+                                    (if (m == method) "✓ " else "") + m.label,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         }
                     }
                 }
