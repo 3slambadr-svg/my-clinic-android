@@ -101,7 +101,7 @@ object BackupRestore {
                     id = id,
                     patientId = pid,
                     amount = o.optDouble("amount", 0.0),
-                    method = method,
+                    method = safeMethod,
                     at = at,
                     recordedBy = o.optString("recordedBy")
                 )
