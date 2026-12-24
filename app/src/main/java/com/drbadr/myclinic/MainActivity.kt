@@ -7,7 +7,6 @@ import androidx.fragment.app.FragmentActivity
 import com.drbadr.myclinic.core.AuthGate
 import com.drbadr.myclinic.core.BackupSchedule
 import com.drbadr.myclinic.core.Cloud
-import com.drbadr.myclinic.core.BackupSchedule
 import com.drbadr.myclinic.core.CloudAuth
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.DemoRepo
