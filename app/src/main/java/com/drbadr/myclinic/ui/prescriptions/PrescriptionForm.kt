@@ -118,7 +118,7 @@ fun PrescriptionForm(
                 val lines = drafts
                     .filter { it.name.isNotBlank() }
                     .map { RxLine(it.name.trim(), it.dose.trim()) }
-                val at = parseDate(dateText)
+                val at = parseInstant(dateText)
                 message = when {
                     lines.isEmpty() -> "اكتب اسم دوا واحد على الأقل — روشتة من غير دوا مش بتتحفظ"
                     at == null -> "التاريخ لازم يبقى بالأرقام كده: 16/12/2026"
@@ -148,7 +148,7 @@ fun PrescriptionForm(
 }
 
 /** يوم/شهر/سنة بالأرقام. أي صيغة تانية بترجع null والسبب بيتقال للدكتور. */
-internal fun parseDate(text: String): Instant? {
+internal fun parseInstant(text: String): Instant? {
     val parts = text.trim().split("/")
     if (parts.size != 3) return null
     val d = parts[0].trim().toIntOrNull() ?: return null
