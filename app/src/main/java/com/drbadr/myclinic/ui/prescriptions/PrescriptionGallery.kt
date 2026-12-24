@@ -1,0 +1,69 @@
+package com.drbadr.myclinic.ui
+
+import android.content.ContentValues
+import android.content.Context
+import android.graphics.Bitmap
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import java.io.File
+import java.io.FileOutputStream
+
+/**
+ * حفظ صورة الروشتة في المعرض (SPEC 8.4 و8.6): واتساب مابياخدش صورة من لينك،
+ * فالصورة بتتحفظ في «My clinic» في المعرض، والدكتور بيرفقها بنفسه.
+ *
+ * الاسم: «روشتة-<اسم المريض>.jpg»، ولو أكتر من ورقة «-1» و«-2».
+ * ونفس الملف ده هو اللي بيتطبع — صورة واحدة، مفيش نسختين بمقاسين.
+ */
+object RxGallery {
+
+    fun fileName(patientName: String, index: Int, total: Int): String {
+        val safe = patientName.trim().ifBlank { "مريض" }.replace("/", "-")
+        return if (total <= 1) "روشتة-$safe.jpg" else "روشتة-$safe-${index + 1}.jpg"
+    }
+
+    /** بيرجع أسماء الملفات اللي اتحفظت. أي فشل بيطلع برسالة عربي فيها السبب الحقيقي. */
+    fun save(ctx: Context, pages: List<Bitmap>, patientName: String): List<String> {
+        if (pages.isEmpty()) throw IllegalStateException("مفيش ورق اترسم")
+        val saved = mutableListOf<String>()
+        pages.forEachIndexed { i, bmp ->
+            val name = fileName(patientName, i, pages.size)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, name)
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                    put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/My clinic")
+                    put(MediaStore.Images.Media.IS_PENDING, 1)
+                }
+                val resolver = ctx.contentResolver
+                val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                    ?: throw IllegalStateException("المعرض رفض يستقبل الصورة")
+                resolver.openOutputStream(uri).use { out ->
+                    if (out == null || !bmp.compress(Bitmap.CompressFormat.JPEG, 93, out)) {
+                        throw IllegalStateException("الكتابة في المعرض وقفت قبل ما تخلص")
+                    }
+                }
+                values.clear()
+                values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                resolver.update(uri, values, null, null)
+            } else {
+                val dir = File(
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
+                    "My clinic"
+                )
+                if (!dir.exists() && !dir.mkdirs()) {
+                    throw IllegalStateException("مش قادر أعمل فولدر «My clinic» في المعرض")
+                }
+                val file = File(dir, name)
+                FileOutputStream(file).use { out ->
+                    if (!bmp.compress(Bitmap.CompressFormat.JPEG, 93, out)) {
+                        throw IllegalStateException("الكتابة في الملف وقفت قبل ما تخلص")
+                    }
+                }
+            }
+            saved.add(name)
+        }
+        return saved
+    }
+}
