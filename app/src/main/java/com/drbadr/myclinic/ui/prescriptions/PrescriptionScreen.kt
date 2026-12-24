@@ -53,12 +53,18 @@ fun PrescriptionsTab(state: AppState) {
     var formFor by remember { mutableStateOf<Patient?>(null) }
     var viewing by remember { mutableStateOf<Prescription?>(null) }
     var askDelete by remember { mutableStateOf<Prescription?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
 
     val openView = viewing
     val openForm = formFor
     when {
         openView != null -> PrescriptionView(state, openView, onClose = { viewing = null })
-        openForm != null -> PrescriptionForm(state, openForm, onClose = { formFor = null })
+        openForm != null -> PrescriptionForm(
+            state = state,
+            patient = openForm,
+            onClose = { formFor = null },
+            onSaved = { notice = it }
+        )
         picking -> RxPatientPicker(
             patients = state.repo.patients(),
             onPick = { picking = false; formFor = it },
@@ -75,6 +81,9 @@ fun PrescriptionsTab(state: AppState) {
                     Text("${all.size} روشتة", style = MaterialTheme.typography.bodyMedium)
                 }
                 Button(onClick = { picking = true }) { Text("+ روشتة جديدة") }
+            }
+            notice?.let {
+                Text(it, Modifier.padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyMedium)
             }
             if (all.isEmpty()) {
                 RxEmpty("مفيش روشتات لسه. أول روشتة بتبدأ باختيار المريض.")

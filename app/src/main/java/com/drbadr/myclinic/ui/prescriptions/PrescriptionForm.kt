@@ -56,7 +56,8 @@ class RxDraft(name: String = "", dose: String = "") {
 fun PrescriptionForm(
     state: AppState,
     patient: Patient,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    onSaved: (String) -> Unit = {}
 ) {
     val drafts = remember { mutableStateListOf(RxDraft("", "")) }
     var dateText by remember { mutableStateOf(Fmt.date(LocalDate.now())) }
@@ -162,6 +163,7 @@ fun PrescriptionForm(
                             ),
                             notes
                         )
+                        onSaved(saved)
                         onClose()
                         saved
                     }

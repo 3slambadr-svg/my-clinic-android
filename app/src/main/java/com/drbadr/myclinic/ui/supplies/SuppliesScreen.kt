@@ -47,6 +47,7 @@ fun SuppliesTab(state: AppState) {
     val items = state.repo.supplies()
     val low = items.filter { it.low && it.id !in local.arrived }
     val requested = local.requestedItems(items)
+    // «النواقص» بتتعرض على طول؛ الزرار بيفتح الأفعال (اتطلب / وصل / نقل) والطلب للاستور.
     var open by remember { mutableStateOf(false) }
     var moveItem by remember { mutableStateOf<String?>(null) }
     var payStore by remember { mutableStateOf<StoreDoc?>(null) }
@@ -64,6 +65,16 @@ fun SuppliesTab(state: AppState) {
             Button(onClick = { open = !open }) { Text(if (open) "اقفل النواقص" else "افتح النواقص") }
         }
 
+        if (!open && low.isNotEmpty()) {
+            low.forEach { item ->
+                Text(
+                    "• ${item.name} — الكمية ${item.qty} · الحد الأدنى ${item.minQty}",
+                    Modifier.padding(horizontal = 18.dp, vertical = 2.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        }
         if (open) {
             if (low.isEmpty()) {
                 Text("مفيش حاجة ناقصة دلوقتي.", Modifier.padding(horizontal = 16.dp))
