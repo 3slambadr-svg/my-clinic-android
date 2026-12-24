@@ -1,8 +1,8 @@
 # Build
 
-- commit: 45a6e5abc767090f063ee55b681a1eb8e37e7d6f
-- run: 51574223029
-- at: 2026-12-24T11:22:30Z
+- commit: aa4289b3384048150f6d941e97fc9e7de3a05c32
+- run: 51575181822
+- at: 2026-12-24T11:28:18Z
 - result: success
 
 ```
@@ -36,6 +36,8 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDemoUnitTestConfig
 
 > Task :app:compileDemoKotlin
+e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
+    1. Kotlin compile daemon is ready
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/MainActivity.kt:73:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
 
 > Task :app:compileDemoJavaWithJavac
@@ -46,9 +48,9 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798111270474.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798111623685.json
 
-BUILD SUCCESSFUL in 35s
+BUILD SUCCESSFUL in 34s
 28 actionable tasks: 15 executed, 13 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -129,8 +131,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
-> Task :app:mergeDemoJavaResource
 > Task :app:mergeProjectDexDemo
+> Task :app:mergeDemoJavaResource
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 
@@ -147,8 +149,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798111305821.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798111658482.json
 
-BUILD SUCCESSFUL in 42s
+BUILD SUCCESSFUL in 38s
 74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
