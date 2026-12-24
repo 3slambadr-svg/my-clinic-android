@@ -1,8 +1,8 @@
 # Build
 
-- commit: 4bd157a4f108195d66e0eb16d830b71ad762ea83
-- run: 51670667285
-- at: 2026-12-24T21:33:22Z
+- commit: dce9dec3450c3fbf84a81ea48f567ed47376c780
+- run: 51675275057
+- at: 2026-12-24T22:08:16Z
 - result: success
 
 ```
@@ -25,28 +25,30 @@ Daemon will be stopped at the end of the build
 > Task :app:processDemoManifest FROM-CACHE
 > Task :app:processDemoManifestForPackage FROM-CACHE
 > Task :app:processDemoResources FROM-CACHE
-> Task :app:compileDemoKotlin FROM-CACHE
 > Task :app:javaPreCompileDemo FROM-CACHE
-> Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
-> Task :app:bundleDemoClassesToCompileJar
 > Task :app:mergeDemoShaders
-> Task :app:bundleDemoClassesToRuntimeJar
-> Task :app:compileDemoUnitTestKotlin FROM-CACHE
-> Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:compileDemoShaders NO-SOURCE
 > Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:mergeDemoAssets
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
-> Task :app:processDemoJavaRes
-> Task :app:processDemoUnitTestJavaRes
-> Task :app:testDemoUnitTest FROM-CACHE
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798147972003.json
+> Task :app:compileDemoKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/MainActivity.kt:125:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
 
-BUILD SUCCESSFUL in 15s
-28 actionable tasks: 11 executed, 17 from cache
+> Task :app:compileDemoJavaWithJavac
+> Task :app:processDemoJavaRes
+> Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:bundleDemoClassesToCompileJar
+> Task :app:compileDemoUnitTestKotlin
+> Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDemoUnitTestJavaRes
+> Task :app:testDemoUnitTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798149973211.json
+
+BUILD SUCCESSFUL in 52s
+28 actionable tasks: 15 executed, 13 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -67,34 +69,27 @@ Daemon will be stopped at the end of the build
 > Task :app:processReadonlyManifest FROM-CACHE
 > Task :app:processReadonlyManifestForPackage FROM-CACHE
 > Task :app:processReadonlyResources FROM-CACHE
-> Task :app:compileReadonlyKotlin FROM-CACHE
 > Task :app:javaPreCompileReadonly FROM-CACHE
-> Task :app:compileReadonlyJavaWithJavac FROM-CACHE
 > Task :app:mergeReadonlyShaders
 > Task :app:compileReadonlyShaders NO-SOURCE
 > Task :app:generateReadonlyAssets UP-TO-DATE
 > Task :app:mergeReadonlyAssets
 > Task :app:compressReadonlyAssets FROM-CACHE
 > Task :app:desugarReadonlyFileDependencies FROM-CACHE
+> Task :app:mergeReadonlyJniLibFolders
 > Task :app:checkReadonlyDuplicateClasses
-> Task :app:dexBuilderReadonly FROM-CACHE
+> Task :app:mergeReadonlyNativeLibs
 > Task :app:mergeExtDexReadonly FROM-CACHE
 > Task :app:mergeLibDexReadonly FROM-CACHE
-> Task :app:mergeProjectDexReadonly FROM-CACHE
-> Task :app:mergeReadonlyGlobalSynthetics FROM-CACHE
-> Task :app:processReadonlyJavaRes
-> Task :app:mergeReadonlyJniLibFolders
-> Task :app:mergeReadonlyNativeLibs
-> Task :app:mergeReadonlyJavaResource
+
+> Task :app:stripReadonlyDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
 > Task :app:validateSigningReadonly
 > Task :app:writeReadonlyAppMetadata
 > Task :app:writeReadonlySigningConfigVersions
 > Task :app:preDemoBuild UP-TO-DATE
 > Task :app:mergeDemoNativeDebugMetadata NO-SOURCE
-
-> Task :app:stripReadonlyDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
-
 > Task :app:generateDemoBuildConfig UP-TO-DATE
 > Task :app:checkDemoAarMetadata UP-TO-DATE
 > Task :app:generateDemoResValues UP-TO-DATE
@@ -118,31 +113,40 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeDemoAssets UP-TO-DATE
 > Task :app:compressDemoAssets FROM-CACHE
 > Task :app:desugarDemoFileDependencies FROM-CACHE
-> Task :app:packageReadonly
-> Task :app:createReadonlyApkListingFileRedirect
-> Task :app:assembleReadonly
-> Task :app:dexBuilderDemo FROM-CACHE
+> Task :app:dexBuilderDemo
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
 > Task :app:mergeDemoJniLibFolders
-> Task :app:validateSigningDemo
+> Task :app:checkDemoDuplicateClasses
 > Task :app:mergeDemoNativeLibs
-> Task :app:writeDemoAppMetadata
-> Task :app:writeDemoSigningConfigVersions
+> Task :app:mergeExtDexDemo FROM-CACHE
+> Task :app:mergeLibDexDemo FROM-CACHE
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:checkDemoDuplicateClasses
-> Task :app:mergeExtDexDemo FROM-CACHE
-> Task :app:mergeLibDexDemo FROM-CACHE
-> Task :app:mergeProjectDexDemo FROM-CACHE
+> Task :app:validateSigningDemo
+> Task :app:writeDemoAppMetadata
+> Task :app:writeDemoSigningConfigVersions
 > Task :app:mergeDemoJavaResource
+> Task :app:mergeProjectDexDemo
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
-> Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798147986241.json
+> Task :app:compileReadonlyKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/MainActivity.kt:125:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
 
-BUILD SUCCESSFUL in 14s
-74 actionable tasks: 26 executed, 28 from cache, 20 up-to-date
+> Task :app:compileReadonlyJavaWithJavac
+> Task :app:dexBuilderReadonly
+> Task :app:mergeReadonlyGlobalSynthetics FROM-CACHE
+> Task :app:processReadonlyJavaRes
+> Task :app:mergeProjectDexReadonly
+> Task :app:mergeReadonlyJavaResource
+> Task :app:packageReadonly
+> Task :app:createReadonlyApkListingFileRedirect
+> Task :app:assembleReadonly
+> Task :app:assembleDemo
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798150025278.json
+
+BUILD SUCCESSFUL in 1m 11s
+74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
