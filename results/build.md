@@ -1,8 +1,8 @@
 # Build
 
-- commit: 77f87affbfd0702e532f0785a9bfd7eb0a44a331
-- run: 51486019217
-- at: 2026-12-24T01:51:28Z
+- commit: a97941e245a2ed8cf99a0c3fa99d2ade70239fbe
+- run: 51487188060
+- at: 2026-12-24T01:59:23Z
 - result: failure
 
 ```
@@ -43,7 +43,7 @@ e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/DriveAuth.kt/DriveAuth.kt:83:55 Unresolved reference 'result'.
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/DriveAuth.kt/DriveAuth.kt:83:91 Unresolved reference 'result'.
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/DriveAuth.kt/DriveAuth.kt:84:47 Unresolved reference 'exception'.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798077071626.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798077545776.json
 
 FAILURE: Build failed with an exception.
 
@@ -252,6 +252,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 19s
+BUILD FAILED in 20s
 21 actionable tasks: 8 executed, 13 from cache
 ```
