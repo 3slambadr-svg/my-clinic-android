@@ -58,8 +58,8 @@ import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.Route
 import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.WeightBold
-import com.drbadr.myclinic.ui.prescriptions.Medicine
-import com.drbadr.myclinic.ui.prescriptions.RxStore
+import com.drbadr.myclinic.ui.Medicine
+import com.drbadr.myclinic.ui.RxStore
 import kotlinx.coroutines.launch
 import java.time.Instant
 
@@ -85,7 +85,8 @@ fun SettingsPage(state: AppState) {
     val rev = state.revision
     val scope = rememberCoroutineScope()
 
-    fun say(msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+    // دالة واحدة للرسائل السريعة. نوعها (String) -> Unit عشان تتبعت للكروت زي ما هي.
+    val say: (String) -> Unit = { msg -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show() }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
 
@@ -464,7 +465,7 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
         note?.let { CardHint(it) }
         CardHint("المساعد بيدخل بإيميله وكلمة السر اللي هتحددها. الصلاحيات بتتحكم في اللي بيشوفه ويعمله.")
         if (pending.isNotEmpty()) {
-            CardHint("فيه ${pending.size()} طلب انضمام مستني موافقتك فوق.")
+            CardHint("فيه ${pending.size} طلب انضمام مستني موافقتك فوق.")
         }
     }
 
