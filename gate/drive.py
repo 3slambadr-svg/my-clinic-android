@@ -1156,6 +1156,10 @@ def run_prescription():
         traceback.print_exc()
         with open(os.path.join(d, "exception.txt"), "w", encoding="utf-8") as f:
             f.write(traceback.format_exc())
+        # the evidence folder still has to be complete: C15 reads verdict.json from it
+        with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+            json.dump({"check": cid, "verdict": "DRIVER_EXCEPTION", "error": str(e),
+                       "traceback": traceback.format_exc()}, f, ensure_ascii=False, indent=1)
         if not any(r["id"] == cid for r in RESULTS):
             check(cid, "prescription_screen", "FAIL",
                   "the prescription walk broke before it could judge the screen: %s: %s"
@@ -1209,6 +1213,8 @@ def _prescription_walk():
     with open(os.path.join(d, "ui_after.xml"), "w", encoding="utf-8") as f:
         f.write(xml)
     t = texts(xml)
+    nodes_pre, parents_pre = parse(xml)
+    print_xy = None
     # «طباعة» sits at the top of this screen, inside the scrolling column, so it is recorded
     # here, on the untouched screen, and pressed from that point later. Hunting for it after a
     # scroll is how it went missing twice.
@@ -1227,8 +1233,7 @@ def _prescription_walk():
                 break
     # the paper is a Bitmap drawn with Image(): its own words never reach the tree, so the
     # check looks for the image and its size, plus the words he actually reads around it.
-    nodes, parents_pre = parse(xml)
-    nodes_pre = nodes
+    nodes = nodes_pre
     paper = None
     for n in nodes:
         if "ورقة الروشتة" in (n["content-desc"] or n["text"] or ""):
