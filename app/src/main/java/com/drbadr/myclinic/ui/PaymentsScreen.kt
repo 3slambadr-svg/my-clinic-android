@@ -220,7 +220,6 @@ internal fun PaymentDialog(
     var query by remember { mutableStateOf("") }
     var patientId by remember { mutableStateOf(presetPatientId) }
     var amountText by remember { mutableStateOf("") }
-    var amountTouched by remember { mutableStateOf(false) }
     var dateText by remember { mutableStateOf(Fmt.date(LocalDate.now())) }
     var method by remember { mutableStateOf(PayMethod.CASH) }
     var note by remember { mutableStateOf("") }
@@ -228,15 +227,6 @@ internal fun PaymentDialog(
 
     val patient = patientId?.let { state.repo.patient(it) }
 
-    // المبلغ بيبدأ بالباقي عليه، ولو مسدد بيفضل فاضي. الكتابة في الحالة بتحصل في
-    // LaunchedEffect مش وقت البناء، عشان تغيير حالة أثناء الـ composition ممنوع.
-    LaunchedEffect(patientId) {
-        val chosen = patientId?.let { state.repo.patient(it) }
-        if (chosen != null && !amountTouched) {
-            val rest = money.balance(chosen.id)
-            amountText = if (rest > 0L) money.plainText(rest) else ""
-        }
-    }
 
     if (!state.identity.can("accounts")) {
         AlertDialog(
@@ -274,7 +264,6 @@ internal fun PaymentDialog(
                         OutlinedButton(
                             onClick = {
                                 patientId = p.id
-                                amountTouched = false
                                 amountText = ""
                                 query = ""
                             },
@@ -289,16 +278,24 @@ internal fun PaymentDialog(
                     TextButton(onClick = {
                         patientId = null
                         amountText = ""
-                        amountTouched = false
                     }) { Text("تغيير المريض") }
                 }
                 Spacer(Modifier.height(6.dp))
+                // الخانة بتبدأ فاضية والباقي عليه جنبها كزرار: الكتابة في خانة مليانة
+                // بتلزق في الرقم اللي فيها (٠ على ٢٠٠ بقت ٢٠٠٠)، وده مبلغ غلط في دفاتره.
+                val remaining = patient?.let { money.balance(it.id) } ?: 0L
                 OutlinedTextField(
                     value = amountText,
-                    onValueChange = { amountText = it; amountTouched = true },
+                    onValueChange = { amountText = it },
                     label = { Text("المبلغ") },
                     modifier = Modifier.fillMaxWidth().testTag("payment_amount")
                 )
+                if (remaining > 0L) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("الباقي عليه ${money.text(remaining)}", style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = { amountText = money.plainText(remaining) }) { Text("دفع الباقي") }
+                    }
+                }
                 OutlinedTextField(
                     value = dateText,
                     onValueChange = { dateText = it },
