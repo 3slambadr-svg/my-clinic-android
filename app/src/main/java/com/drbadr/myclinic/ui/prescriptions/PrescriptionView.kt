@@ -99,32 +99,68 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
     var missingBiz by remember { mutableStateOf(false) }
     var needsStorage by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(rx.patientName, style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = {
-                // «طباعة» = ورقة الطباعة بجدولها وهيدر العيادة (زي زرار الطباعة في الصفحة)،
-                // مش صورة الورقة — دي مسار الواتساب.
-                val sheet = RxPrintPage.pages(ctx, rx, patient, notes, clinicInfoOf(state.repo))
-                RxPdf.print(ctx, sheet, "روشتة-${rx.patientName}", RxPrintPage.PX_W, RxPrintPage.PX_H)
-            }) { Text("طباعة") }
-        }
-        Card(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
-            Column {
-                pages.forEach { bmp ->
-                    Image(
-                        bitmap = bmp.asImageBitmap(),
-                        contentDescription = "ورقة الروشتة",
-                        modifier = Modifier.fillMaxWidth()
-                    )
+    // الأزرار قاعدة تحت الشاشة على طول، زي أزرار الشيت في القديم («الروشتة جاهزة»):
+    // الورقة بتسكرول جوه، والأزرار مابتسكرولش معاها — مش تحت الطية.
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(rx.patientName, style = MaterialTheme.typography.titleMedium)
+                TextButton(onClick = {
+                    // «طباعة» = ورقة الطباعة بجدولها وهيدر العيادة (زي زرار الطباعة في الصفحة)،
+                    // مش صورة الورقة — دي مسار الواتساب.
+                    val sheet = RxPrintPage.pages(ctx, rx, patient, notes, clinicInfoOf(state.repo))
+                    RxPdf.print(ctx, sheet, "روشتة-${rx.patientName}", RxPrintPage.PX_W, RxPrintPage.PX_H)
+                }) { Text("طباعة") }
+            }
+            Card(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+                Column {
+                    pages.forEach { bmp ->
+                        Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = "ورقة الروشتة",
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            line?.let { Text(it, Modifier.padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyMedium) }
+            if (missingBiz) {
+                Card(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(
+                            "واتساب بيزنس مش متسطب على التليفون — التطبيق بيبعت من رقم العيادة عن طريق " +
+                                "واتساب بزنس بس، ومفيش أي رسالة اتبعتت",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Button(onClick = { missingBiz = false }) { Text("رجوع") }
+                    }
+                }
+            }
+            if (needsStorage) {
+                Card(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(
+                            "التطبيق محتاج صلاحية التخزين عشان يحفظ الصورة في المعرض",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Button(onClick = {
+                            needsStorage = false
+                            val i = Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:" + ctx.packageName)
+                            )
+                            ctx.startActivity(i)
+                        }) { Text("افتح إعدادات التطبيق") }
+                    }
                 }
             }
         }
-        Spacer(Modifier.height(10.dp))
-        line?.let { Text(it, Modifier.padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyMedium) }
         Row(
             Modifier.fillMaxWidth().padding(14.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -170,38 +206,6 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                 onClick = onClose
             ) { Text("إغلاق", maxLines = 2, textAlign = TextAlign.Center) }
-        }
-        if (missingBiz) {
-            Card(Modifier.fillMaxWidth().padding(14.dp)) {
-                Column(Modifier.padding(14.dp)) {
-                    Text(
-                        "واتساب بيزنس مش متسطب على التليفون — التطبيق بيبعت من رقم العيادة عن طريق " +
-                            "واتساب بزنس بس، ومفيش أي رسالة اتبعتت",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Button(onClick = { missingBiz = false }) { Text("رجوع") }
-                }
-            }
-        }
-        if (needsStorage) {
-            Card(Modifier.fillMaxWidth().padding(14.dp)) {
-                Column(Modifier.padding(14.dp)) {
-                    Text(
-                        "التطبيق محتاج صلاحية التخزين عشان يحفظ الصورة في المعرض",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Button(onClick = {
-                        needsStorage = false
-                        val i = Intent(
-                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.parse("package:" + ctx.packageName)
-                        )
-                        ctx.startActivity(i)
-                    }) { Text("افتح إعدادات التطبيق") }
-                }
-            }
         }
     }
 }
