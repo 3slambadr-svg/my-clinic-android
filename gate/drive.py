@@ -1682,6 +1682,18 @@ def patient_balance(name, d, tag):
         if m:
             val = float(m.group(2).replace(",", ""))
             return -val if m.group(1) == "له" else val
+    # الملف بعد إعادة الشكل بيعرض الرصيد في مربع «المتبقي عليه» / «رصيد له» / «مسدد»،
+    # والقيمة سطر لوحدها تحته — مش سطر «الرصيد: عليه ٢٠٠ ج.م» زي الأول.
+    for i, line in enumerate(lines):
+        norm = line.translate(AR_DIGITS)
+        if "مسدد" == norm.strip() and "القديم كله متسدد" not in norm:
+            return 0.0
+        if "المتبقي عليه" in norm or "رصيد له" in norm:
+            sign = -1.0 if "رصيد له" in norm else 1.0
+            for nxt in lines[i:i + 4]:
+                m2 = re.search(r"([\d,]+(?:\.\d+)?)\s*ج", nxt.translate(AR_DIGITS))
+                if m2:
+                    return sign * float(m2.group(1).replace(",", ""))
     near = [l for l in lines if "رصيد" in l][:3]
     print("BALANCE unreadable on «%s»: %s"
           % (name, " | ".join(near) if near else "no line on the screen carries «رصيد»"), flush=True)
