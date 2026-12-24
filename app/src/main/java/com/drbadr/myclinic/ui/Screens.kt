@@ -53,6 +53,7 @@ import androidx.fragment.app.FragmentActivity
 import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.core.Booking
 import com.drbadr.myclinic.core.DriveAuth
+import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.Patient
@@ -250,7 +251,10 @@ fun HomeScreen(state: AppState) {
             debtors.take(4).forEach { (pat, bal) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(pat.name, style = TextStyle(fontSize = TS.body, color = p.text))
-                    Text(Money(state.repo).owed(bal), style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.danger))
+                    Text(
+                        Money(state.repo).owed(Math.round(bal * 100)),
+                        style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.danger)
+                    )
                 }
             }
         }
@@ -298,7 +302,6 @@ private fun ShortcutTile(modifier: Modifier, icon: Int, label: String, onClick: 
             Text(label, style = TextStyle(fontSize = TS.secondary, color = p.text))
         }
     }
-}
 }
 
 @Composable
