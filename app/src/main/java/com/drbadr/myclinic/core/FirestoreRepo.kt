@@ -331,7 +331,11 @@ class FirestoreRepo(
 
     private fun hhmm(i: Instant): String {
         val t = i.atZone(ZoneId.systemDefault()).toLocalTime()
-        return String.format("%02d:%02d", t.hour, t.minute)
+        // Locale.US is load-bearing, not cosmetic. java.util.Formatter localises digits, so on
+        // his ar-EG phone this wrote «٠٢:٣٠» into the `time` field of every booking — a field the
+        // web page shares, and one instantOrTime reads back with a \d regex that cannot match
+        // ٠-٩. The booking then came back at midnight, silently, for both apps.
+        return String.format(java.util.Locale.US, "%02d:%02d", t.hour, t.minute)
     }
 
     /**
