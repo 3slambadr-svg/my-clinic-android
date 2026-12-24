@@ -1,8 +1,8 @@
 # Build
 
-- commit: e08b9cd1f218b0d29369d9ae48597c4e14e56bbd
-- run: 51547100924
-- at: 2026-12-24T08:39:24Z
+- commit: 6195ce668d07900c75b79bfbb0361a47994e89aa
+- run: 51550348566
+- at: 2026-12-24T08:58:47Z
 - result: success
 
 ```
@@ -11,7 +11,7 @@ Daemon will be stopped at the end of the build
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDemoBuild UP-TO-DATE
-> Task :app:generateDemoBuildConfig
+> Task :app:generateDemoBuildConfig FROM-CACHE
 > Task :app:generateDemoResValues FROM-CACHE
 > Task :app:checkDemoAarMetadata
 > Task :app:mapDemoSourceSetPaths
@@ -41,57 +41,57 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 
 > Task :app:compileDemoJavaWithJavac
 > Task :app:processDemoJavaRes
-> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:bundleDemoClassesToCompileJar
+> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:compileDemoUnitTestKotlin
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798101451213.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798102652860.json
 
-BUILD SUCCESSFUL in 55s
-28 actionable tasks: 16 executed, 12 from cache
+BUILD SUCCESSFUL in 34s
+28 actionable tasks: 15 executed, 13 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preReadonlyBuild UP-TO-DATE
 > Task :app:mergeReadonlyNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :app:generateReadonlyBuildConfig
+> Task :app:generateReadonlyBuildConfig FROM-CACHE
 > Task :app:generateReadonlyResValues FROM-CACHE
 > Task :app:checkReadonlyAarMetadata
 > Task :app:mapReadonlySourceSetPaths
-> Task :app:generateReadonlyResources
-> Task :app:packageReadonlyResources
+> Task :app:generateReadonlyResources FROM-CACHE
+> Task :app:mergeReadonlyResources FROM-CACHE
+> Task :app:packageReadonlyResources FROM-CACHE
 > Task :app:parseReadonlyLocalResources FROM-CACHE
 > Task :app:createReadonlyCompatibleScreenManifests
 > Task :app:extractDeepLinksReadonly FROM-CACHE
-> Task :app:processReadonlyMainManifest
-> Task :app:mergeReadonlyResources
-> Task :app:processReadonlyManifest
+> Task :app:processReadonlyMainManifest FROM-CACHE
+> Task :app:processReadonlyManifest FROM-CACHE
+> Task :app:processReadonlyManifestForPackage FROM-CACHE
+> Task :app:processReadonlyResources FROM-CACHE
 > Task :app:javaPreCompileReadonly FROM-CACHE
 > Task :app:mergeReadonlyShaders
 > Task :app:compileReadonlyShaders NO-SOURCE
 > Task :app:generateReadonlyAssets UP-TO-DATE
 > Task :app:mergeReadonlyAssets
 > Task :app:compressReadonlyAssets FROM-CACHE
-> Task :app:processReadonlyManifestForPackage
-> Task :app:checkReadonlyDuplicateClasses
 > Task :app:desugarReadonlyFileDependencies FROM-CACHE
+> Task :app:mergeReadonlyJniLibFolders
+> Task :app:checkReadonlyDuplicateClasses
+> Task :app:mergeReadonlyNativeLibs
 > Task :app:mergeExtDexReadonly FROM-CACHE
 > Task :app:mergeLibDexReadonly FROM-CACHE
-> Task :app:mergeReadonlyJniLibFolders
-> Task :app:mergeReadonlyNativeLibs
-> Task :app:processReadonlyResources
+
+> Task :app:stripReadonlyDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
 > Task :app:validateSigningReadonly
 > Task :app:writeReadonlyAppMetadata
 > Task :app:writeReadonlySigningConfigVersions
 > Task :app:preDemoBuild UP-TO-DATE
 > Task :app:mergeDemoNativeDebugMetadata NO-SOURCE
-
-> Task :app:stripReadonlyDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
-
 > Task :app:generateDemoBuildConfig UP-TO-DATE
 > Task :app:checkDemoAarMetadata UP-TO-DATE
 > Task :app:generateDemoResValues UP-TO-DATE
@@ -119,14 +119,14 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
 > Task :app:mergeDemoJniLibFolders
-> Task :app:mergeDemoNativeLibs
 > Task :app:checkDemoDuplicateClasses
+> Task :app:mergeDemoNativeLibs
+> Task :app:mergeExtDexDemo FROM-CACHE
+> Task :app:mergeLibDexDemo FROM-CACHE
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:mergeExtDexDemo FROM-CACHE
-> Task :app:mergeLibDexDemo FROM-CACHE
 > Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
@@ -134,6 +134,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeDemoJavaResource
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
+
 > Task :app:compileReadonlyKotlin
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:345:47 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:363:72 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
@@ -148,8 +149,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798101505044.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798102687230.json
 
-BUILD SUCCESSFUL in 1m
-74 actionable tasks: 40 executed, 14 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 39s
+74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
