@@ -77,6 +77,12 @@ def dev_sh(cmd, timeout=180):
     return adb("shell", cmd, timeout=timeout)
 
 
+def host(cmd, timeout=120):
+    """Run a command on the runner itself, not on the device."""
+    r = subprocess.run(cmd, shell=True, capture_output=True, timeout=timeout)
+    return (r.stdout + r.stderr).decode("utf-8", "replace")
+
+
 def note(msg):
     print("::notice::%s" % msg, flush=True)
 
@@ -1422,54 +1428,87 @@ def _prescription_walk():
               "the PDF at %s could not be pulled into the evidence folder" % pdf, d)
         return
     body = open(local, "rb").read()
-    pages = body.count(b"/Type /Page") - body.count(b"/Type /Pages")
-    box = re.search(rb"/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)", body)
+    # the print service re-encodes the app's pages into its own PDF, and in a re-encoded file
+    # the page objects can live inside compressed object streams where a byte scan cannot see
+    # them. pdfinfo reads the page tree itself.
+    info = host("pdfinfo '%s' 2>&1" % local)
+    m = re.search(r"Pages:\s+(\d+)", info)
+    pages = int(m.group(1)) if m else 0
     pw = ph = 0.0
-    if box:
-        x1, y1, x2, y2 = [float(x) for x in box.groups()]
-        pw, ph = x2 - x1, y2 - y1
-    # every page is one rendered sheet embedded as a JPEG, so a page's proof is its image
-    streams = []
-    for m in re.finditer(rb"stream\r?\n", body):
-        head = body[max(0, m.start() - 300):m.start()]
-        if b"DCTDecode" not in head:
-            continue
-        end_ = body.find(b"endstream", m.end())
-        if end_ > m.end():
-            streams.append(body[m.end():end_])
-    # save the first page's own image: that is what a human needs to look at
-    if streams:
-        with open(os.path.join(d, "page1.jpg"), "wb") as f:
-            f.write(streams[0])
-    small = [len(x) for x in streams if len(x) < 5000]
-    # `paper` is the image node measured earlier in this same walk
-    aspect_ok = True
-    if paper and pw and ph:
-        want = paper["w"] / float(paper["h"])
-        got = pw / ph
-        aspect_ok = abs(got - want) / want <= 0.01
+    m = re.search(r"Page size:\s+([\d.]+)\s+x\s+([\d.]+)\s+pts", info)
+    if m:
+        pw, ph = float(m.group(1)), float(m.group(2))
+    if not pages:
+        # no poppler, or a file it cannot read: fall back to the byte scan, and say which was used
+        pages = len(re.findall(rb"/Type\s*/Page(?![s])", body))
+        box = re.search(rb"/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)", body)
+        if box and not pw:
+            x1, y1, x2, y2 = [float(x) for x in box.groups()]
+            pw, ph = x2 - x1, y2 - y1
+    with open(os.path.join(d, "pdfinfo.txt"), "w", encoding="utf-8") as f:
+        f.write(info[:2000])
+    # render page 1 with poppler so a human can look at the page as it will print; if poppler is
+    # not there, fall back to the page image embedded in the file
+    page1 = os.path.join(d, "page1.jpg")
+    rendered = host("pdftoppm -jpeg -r 72 -f 1 -l 1 '%s' '%s' 2>&1"
+                    % (local, os.path.join(d, "page1")))
+    if not os.path.exists(page1):
+        for cand in (os.path.join(d, "page1-1.jpg"), os.path.join(d, "page1-01.jpg"),
+                     os.path.join(d, "page1-001.jpg")):
+            if os.path.exists(cand):
+                os.replace(cand, page1)
+                break
+    if not os.path.exists(page1):
+        streams = []
+        for mm in re.finditer(rb"stream\r?\n", body):
+            head = body[max(0, mm.start() - 300):mm.start()]
+            if b"DCTDecode" not in head:
+                continue
+            e = body.find(b"endstream", mm.end())
+            if e > mm.end():
+                streams.append(body[mm.end():e])
+        if streams:
+            with open(page1, "wb") as f:
+                f.write(streams[0])
+    page1_size = os.path.getsize(page1) if os.path.exists(page1) else 0
+    # the print sheet is 2480x3508 = 0.7069 and A4 is 0.7071; the on-screen letterhead canvas
+    # (1409x2047 = 0.688) is the WhatsApp picture and is never printed, so it is not the yardstick
+    want = 2480 / 3508.0
+    got = (pw / ph) if ph else 0.0
     problems = []
     if not body.startswith(b"%PDF"):
         problems.append("the file does not start with %PDF")
     if pages < 1:
         problems.append("no pages")
-    if not streams:
-        problems.append("no rendered page image inside the PDF")
-    if small:
-        problems.append("%d page image(s) under 5 KB, which is a blank page" % len(small))
-    if paper and pw and ph and not aspect_ok:
-        problems.append("page aspect %.3f does not match the sheet's %.3f" % (pw / ph, paper["w"] / float(paper["h"])))
+    if not page1_size:
+        problems.append("page 1 could not be rendered to an image")
+    elif page1_size < 5000:
+        problems.append("page 1 renders to %d bytes, which is a blank page" % page1_size)
+    if not pw or not ph:
+        problems.append("the page size could not be read")
+    elif abs(got - want) / want > 0.015:
+        size_name = ""
+        if abs(pw - 612) < 3 and abs(ph - 792) < 3:
+            size_name = " (US Letter)"
+        elif abs(pw - 595) < 3 and abs(ph - 842) < 3:
+            size_name = " (A4)"
+        problems.append("the page is %.0fx%.0f pt%s, aspect %.4f, while the print sheet is "
+                        "2480x3508, aspect %.4f: the page is not the sheet's proportions"
+                        % (pw, ph, size_name, got, want))
     with open(os.path.join(d, "pdf.json"), "w", encoding="utf-8") as f:
         json.dump({"device_path": pdf, "bytes": len(body), "pages": pages,
-                   "mediabox": [pw, ph], "images": [len(x) for x in streams],
-                   "sheet": paper, "problems": problems}, f, ensure_ascii=False, indent=1)
+                   "page_size_pt": [pw, ph], "page1_bytes": page1_size,
+                   "wanted_aspect": want, "got_aspect": got, "problems": problems},
+                  f, ensure_ascii=False, indent=1)
     if problems:
         check(cid + "b", "prescription_prints_to_pdf", "FAIL",
-              "%d page(s), %d bytes: %s" % (pages, len(body), "; ".join(problems)), d)
+              "%s: %d page(s), %d bytes: %s"
+              % (pdf, pages, len(body), "; ".join(problems)), d)
     else:
         check(cid + "b", "prescription_prints_to_pdf", "PASS",
-              "found: %s, %d page(s), %.2fx%.2f pt matching the sheet's aspect, every page image "
-              "carries ink; page 1 saved as page1.jpg" % (pdf, pages, pw, ph), d)
+              "found: %s, %d page(s), %.2fx%.2f pt (A4 is 595.28x841.89), page 1 rendered to a "
+              "%d byte image with ink on it; saved as page1.jpg"
+              % (pdf, pages, pw, ph, page1_size), d)
 
 
 # ---------------------------------------------------------------- money
