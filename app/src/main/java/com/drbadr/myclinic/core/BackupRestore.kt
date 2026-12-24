@@ -83,8 +83,18 @@ object BackupRestore {
             val pid = o.optString("patientId").trim()
             if (id.isEmpty() || pid.isEmpty()) continue
             if (pid !in knownPatients) { s++; continue }          // مريض مش موجود — مفيش دفع يتيم
-            val method = PayMethod.entries.firstOrNull { it.label == o.optString("method") }
-                ?: PayMethod.CASH
+            // الطريقة بتتطابق بالاسم بالحرف. طريقة مش معروفة **مش** بتتحول كاش:
+            // الدفعة بتتخطى وتتعدّ في «اتخطى» بسبب مكتوب، أحسن من رقم غلط في الحساب.
+            val methodLabel = o.optString("method").trim()
+            val method = PayMethod.entries.firstOrNull { it.label == methodLabel }
+            if (method == null && methodLabel.isNotBlank()) {
+                s++
+                // السبب بيظهر في التقرير كسطر باسمه، مش رقم مبهم.
+                val k = "مدفوعات (طريقة مش معروفة: $methodLabel)"
+                skipped[k] = (skipped[k] ?: 0) + 1
+                continue
+            }
+            val safeMethod = method ?: PayMethod.CASH
             val at = try { Instant.parse(o.optString("date")) } catch (e: Exception) { Instant.now() }
             repo.addPayment(
                 Payment(
