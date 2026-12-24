@@ -8,6 +8,7 @@ import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 
@@ -67,7 +68,9 @@ class DriveAuth(private val ctx: Context) : TokenSource {
                 val req = AuthorizationRequest.Builder()
                     .setRequestedScopes(listOf(Scope(SCOPE)))
                     .build()
-                step(activity, Identity.getAuthorizationClient(activity).authorize(req))
+                // authorize() بيرجّع Task؛ getAuthorizationResultFromIntent بيرجّع
+                // النتيجة على طول. الاتنين مختلفين، والكومبايلر قالنا بالظبط.
+                step(activity, Identity.getAuthorizationClient(activity).authorize(req).await())
             } catch (e: Exception) {
                 Step.Failed(e.message ?: "مقدرتش أوصل لجوجل")
             }
