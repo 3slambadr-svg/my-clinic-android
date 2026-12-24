@@ -187,6 +187,11 @@ class AppState(
     var identity by mutableStateOf<IdentityState>(IdentityState.Unknown)
     var route by mutableStateOf<Route>(Route.Home)
     var locked by mutableStateOf(false)
+    /**
+     * التطبيق فاتح على آخر هوية محفوظة لأن الشبكة وقعت. الشاشة بتقولها بصراحة بدل ما
+     * الدكتور يفتكر إن اللي شايفه هو آخر حاجة على السيرفر.
+     */
+    var offline by mutableStateOf(false)
     var pendingAfterUnlock by mutableStateOf<Route?>(null)
     // الوضع الليلي بيتحفظ على الجهاز (SharedPreferences "clinic"/"theme_dark")، زي
     // التطبيق القديم: من غير كده التطبيق بيرجع فاتح مع كل فتحة. والحفظ في الـ setter نفسه،
@@ -291,7 +296,21 @@ class AppState(
     suspend fun restoreSession() {
         val a = AuthGate.current()
         if (a !is CloudAuth.SignedIn) return
-        val id = IdentityReader.load(a.uid, a.email)
+        val live = IdentityReader.load(a.uid, a.email)
+        var id = live
+        if (live is IdentityState.Ready) {
+            appContext?.let { IdentityCache.save(it, live) }
+            offline = false
+        } else if (live is IdentityState.Failed && IdentityCache.looksLikeNetwork(live.cause)) {
+            // الشبكة وقعت: بنفتح بآخر هوية معروفة بدل ما نقف بره العيادة. الرفض الحقيقي
+            // (حساب مش متفعّل، أو مش عضو) مابيستخدمش الكاش — ده لازم يتقفل.
+            val cached = appContext?.let { IdentityCache.load(it, a.uid) }
+            if (cached != null) {
+                id = cached
+                offline = true
+                diag.record(Guards.IDENTITY, "مفيش نت: فتحنا بآخر هوية محفوظة", "شغال على آخر نسخة")
+            }
+        }
         identity = id
         if (id is IdentityState.Ready) {
             session.signIn(id.uid)
@@ -473,6 +492,17 @@ fun MyClinicApp(state: AppState) {
                 // مفيش هيدر والقفل شغال: خانة البحث كانت بتفضل شغالة فوق شاشة القفل،
                 // وأي كتابة فيها بتفضل ظاهرة على الشاشة — الباسورد اتكتب فيها مرة.
                 if (!state.locked) ClinicHeader(state, onMenu = { scope.launch { drawerState.open() } })
+                // شريط رفيع لما التطبيق يبقى شغال على آخر نسخة محفوظة: الدكتور لازم يعرف
+                // إن اللي قدامه مش آخر حاجة على السيرفر، بدل ما يفتكره ويبني عليه.
+                if (state.offline && !state.locked) {
+                    Text(
+                        "مفيش نت — بتبص على آخر نسخة محفوظة على الجهاز",
+                        Modifier.fillMaxWidth()
+                            .background(LocalPalette.current.warnWeak)
+                            .padding(horizontal = 14.dp, vertical = 5.dp),
+                        style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.text)
+                    )
+                }
                 Column(Modifier.weight(1f)) {
                     // عنوان الصفحة لو الشاشة ليها واحد مختلف عن اسمها في القايمة.
                     state.route.pageHead?.let { head ->
