@@ -228,19 +228,45 @@ class AppState(
      * اللي بيتقفل هو **عرض** الطلب مش التحقق نفسه: النظام هو اللي بيعرض اللي متسجل على
      * الجهاز (صباع أو وش أو الاتنين)، فالسويتش ده معناه «من غير ما أسألني كل مرة».
      */
-    private var bioState by mutableStateOf(
+    private fun prefs() =
         appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
-            ?.getBoolean("biometric_unlock", true) ?: true
-    )
-    var biometricEnabled: Boolean
-        get() = bioState
+
+    private var fingerState by mutableStateOf(prefs()?.getBoolean("bio_finger", true) ?: true)
+    private var faceState by mutableStateOf(prefs()?.getBoolean("bio_face", true) ?: true)
+
+    /** بصمة الصباع — مفتاح لوحده، زي ما الدكتور طلب. */
+    var bioFinger: Boolean
+        get() = fingerState
         set(value) {
-            bioState = value
-            appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
-                ?.edit()?.putBoolean("biometric_unlock", value)?.apply()
-            diag.record(Guards.LOCK,
-                if (value) "الدكتور شغّل الفتح بالبصمة أو الوش" else "الدكتور قفل الفتح بالبصمة أو الوش",
-                if (value) "الطلب هيتعرض عند القفل" else "الباسورد بس")
+            fingerState = value
+            prefs()?.edit()?.putBoolean("bio_finger", value)?.apply()
+            diag.record(Guards.LOCK, if (value) "اتشغّل الفتح ببصمة الصباع" else "اتقفل الفتح ببصمة الصباع",
+                "الوضع دلوقتي: ${bioMode ?: "الباسورد بس"}")
+        }
+
+    /** بصمة الوش — مفتاح لوحده. */
+    var bioFace: Boolean
+        get() = faceState
+        set(value) {
+            faceState = value
+            prefs()?.edit()?.putBoolean("bio_face", value)?.apply()
+            diag.record(Guards.LOCK, if (value) "اتشغّل الفتح ببصمة الوش" else "اتقفل الفتح ببصمة الوش",
+                "الوضع دلوقتي: ${bioMode ?: "الباسورد بس"}")
+        }
+
+    /**
+     * اللي هنطلبه من النظام، من المفتاحين. `null` يعني مفيش بصمة خالص — الباسورد بس.
+     *
+     * الصباع لوحده بيتطلب strong، فالوش (weak على معظم الأجهزة) بيتستبعد فعلاً. الوش لوحده
+     * بيتطلب weak، وده **مش بيمنع الصباع** على الأجهزة اللي بتسجّل الاتنين في نفس الدرجة —
+     * الواجهة بتقول ده، والكود مابيوعدش بيه.
+     */
+    val bioMode: BioMode?
+        get() = when {
+            bioFinger && bioFace -> BioMode.BOTH
+            bioFinger -> BioMode.FINGER_ONLY
+            bioFace -> BioMode.FACE_ONLY
+            else -> null
         }
 
     private var backgroundedAt = 0L
@@ -710,9 +736,9 @@ private fun AutoUnlock(state: AppState) {
     LaunchedEffect(state.locked, state.identity) {
         if (!state.locked || asked) return@LaunchedEffect
         if (activity == null) return@LaunchedEffect
-        if (!state.biometricEnabled) return@LaunchedEffect
-        if (!canUseBiometric(activity)) return@LaunchedEffect
+        val mode = state.bioMode ?: return@LaunchedEffect
+        if (!canUseBiometric(activity, mode)) return@LaunchedEffect
         asked = true
-        promptBiometric(activity, onOk = { state.locked = false }, onFail = { /* الباسورد زي ما هو */ })
+        promptBiometric(activity, mode, onOk = { state.locked = false }, onFail = { /* الباسورد زي ما هو */ })
     }
 }

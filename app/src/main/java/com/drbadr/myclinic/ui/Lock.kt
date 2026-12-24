@@ -61,12 +61,13 @@ fun LockScreen(state: AppState) {
                 Text("هيفتح على: ${pending.title}", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
             }
-            if (state.biometricEnabled) Button(onClick = {
+            if (state.bioMode != null) Button(onClick = {
                 if (activity == null) {
                     message = "مفيش بصمة ولا وش متسجل على الموبايل — ادخل بالباسورد"
                     state.diag.record(Guards.LOCK, "القفل مالوش activity", "اتعرضت رسالة مع طريق للباسورد")
                 } else {
-                    promptBiometric(activity, onOk = { state.onUnlocked() }, onFail = { why -> message = why })
+                    promptBiometric(activity, state.bioMode, onOk = { state.onUnlocked() },
+                        onFail = { why -> message = why })
                 }
             }) { Text("افتح ببصمتك أو وشك") }
 
@@ -112,15 +113,48 @@ fun LockScreen(state: AppState) {
     }
 }
 
+/**
+ * اللي هنطلبه من النظام. الفرق بينهم مش شكلي:
+ *
+ * - [FINGER_ONLY] بيطلب `BIOMETRIC_STRONG`. الصباع بيتسجل strong على كل الأجهزة، والوش
+ *   على معظمها weak — فالطلب ده **بيستبعد الوش فعلاً**.
+ * - [FACE_ONLY] و[BOTH] بيطلبوا `BIOMETRIC_WEAK`، والفرق بينهم في الكلام اللي بنقوله بس.
+ *   **مش قادرين نمنع الصباع في وضع الوش**: الاتنين بيتسجلوا في نفس الدرجة على معظم
+ *   الأجهزة، فالنظام هيعرض الصباع برضه. الواجهة بتقول ده صراحةً بدل ما توعد بحاجة مش مضمونة.
+ */
+enum class BioMode { FINGER_ONLY, FACE_ONLY, BOTH }
+
 fun canUseBiometric(activity: FragmentActivity): Boolean {
     val mgr = BiometricManager.from(activity)
     return mgr.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) ==
         BiometricManager.BIOMETRIC_SUCCESS
 }
 
-fun promptBiometric(activity: FragmentActivity, onOk: () -> Unit, onFail: (String) -> Unit) {
-    if (!canUseBiometric(activity)) {
-        onFail("مفيش بصمة ولا وش متسجل على الموبايل — سجّل واحد منهم من إعدادات الجهاز، أو ادخل بالباسورد")
+/** هل الجهاز بيدعم الوضع المطلوب تحديداً (الصباع لوحده محتاج strong). */
+fun canUseBiometric(activity: FragmentActivity, mode: BioMode): Boolean {
+    val mgr = BiometricManager.from(activity)
+    val kind = if (mode == BioMode.FINGER_ONLY) BiometricManager.Authenticators.BIOMETRIC_STRONG
+    else BiometricManager.Authenticators.BIOMETRIC_WEAK
+    return mgr.canAuthenticate(kind) == BiometricManager.BIOMETRIC_SUCCESS
+}
+
+fun promptBiometric(activity: FragmentActivity, onOk: () -> Unit, onFail: (String) -> Unit) =
+    promptBiometric(activity, BioMode.BOTH, onOk, onFail)
+
+fun promptBiometric(
+    activity: FragmentActivity,
+    mode: BioMode,
+    onOk: () -> Unit,
+    onFail: (String) -> Unit
+) {
+    if (!canUseBiometric(activity, mode)) {
+        onFail(
+            when (mode) {
+                BioMode.FINGER_ONLY -> "مفيش بصمة صباع متسجلة على الموبايل — سجّلها من إعدادات الجهاز، أو ادخل بالباسورد"
+                BioMode.FACE_ONLY -> "مفيش وش متسجل على الموبايل — سجّله من إعدادات الجهاز، أو ادخل بالباسورد"
+                BioMode.BOTH -> "مفيش بصمة ولا وش متسجل على الموبايل — سجّل واحد منهم، أو ادخل بالباسورد"
+            }
+        )
         return
     }
     val executor = ContextCompat.getMainExecutor(activity)
@@ -141,7 +175,10 @@ fun promptBiometric(activity: FragmentActivity, onOk: () -> Unit, onFail: (Strin
         .setTitle("افتح My clinic")
         .setSubtitle("بصمة أو وش")
         .setNegativeButtonText("بالباسورد")
-        .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+        .setAllowedAuthenticators(
+            if (mode == BioMode.FINGER_ONLY) BiometricManager.Authenticators.BIOMETRIC_STRONG
+            else BiometricManager.Authenticators.BIOMETRIC_WEAK
+        )
         .build()
     prompt.authenticate(info)
 }
