@@ -162,11 +162,27 @@ class FirestoreRepo(
             "visits" -> {
                 visitList.clear()
                 docs.forEach { d ->
+                    // بنود الزيارة (`items` في SPEC 5.10) — من غيرها كشف الحساب بيفقد
+                    // سطور الخدمات وأسعارها، والزيارة بتبان رقم واحد بدل ورقة.
+                    val lines = mutableListOf<VisitLine>()
+                    (d.get("items") as? List<*>)?.forEach { row ->
+                        val m = row as? Map<*, *> ?: return@forEach
+                        val nm = (m["name"] as? String) ?: ""
+                        if (nm.isNotBlank()) lines.add(
+                            VisitLine(
+                                serviceId = (m["serviceId"] as? String) ?: "",
+                                name = nm,
+                                price = (m["price"] as? Number)?.toDouble() ?: 0.0,
+                                qty = (m["qty"] as? Number)?.toInt() ?: 1
+                            )
+                        )
+                    }
                     visitList.add(
                         Visit(
                             id = d.id,
                             patientId = str(d, "patientId"),
                             at = instant(str(d, "date")),
+                            services = lines,
                             discount = num(d, "discount"),
                             priceOverride = if (d.contains("price")) num(d, "price") else null,
                             isFollowUp = bool(d, "followUp"),
@@ -512,6 +528,10 @@ class FirestoreRepo(
             "patientId" to v.patientId, "price" to v.total, "discount" to v.discount,
             "date" to dayOf(v.at), "createdAt" to v.at.toString(),
             "bookingId" to v.bookingId,
+            // `items` زي الصفحة بالحرف (SPEC 5.10): البنود قبل الخصم، و`price` الصافي.
+            "items" to v.services.map {
+                mapOf("serviceId" to it.serviceId, "name" to it.name, "price" to it.price, "qty" to it.qty)
+            },
             "followUp" to v.isFollowUp, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
