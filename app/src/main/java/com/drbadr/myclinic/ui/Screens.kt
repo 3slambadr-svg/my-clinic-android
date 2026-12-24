@@ -91,10 +91,12 @@ fun HomeScreen(state: AppState) {
     val followUpIds = followUps.map { it.patientId }.toSet()
     val followUpDebt = followUpIds.sumOf { id -> maxOf(0.0, state.repo.balance(id)) }
     val p = LocalPalette.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // الحجز المفتوح على نافذة المسح — null يعني مفيش نافذة
+    var bookingToDelete by remember { mutableStateOf<com.drbadr.myclinic.core.Booking?>(null) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         // ---- الإشعارات: لو مطفية على الجهاز، الكارت بيقولها ويفتح إعدادات التطبيق
-        val ctx = androidx.compose.ui.platform.LocalContext.current
         val notifOn = remember {
             androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
         }
@@ -278,6 +280,21 @@ fun HomeScreen(state: AppState) {
                                 state.repo.setBookingStatus(b.id, next.second)
                                 state.bumpRevision()
                             }) { Text(next.first, style = TextStyle(fontSize = TS.pill, fontWeight = FontWeight.Bold, color = p.primaryDark)) }
+                            // واتساب على رقم المريض، برسالة الصفحة نفسها (queueItem، app.js:1978)،
+                            // على واتساب بزنس زي كل رسايل المرضى.
+                            val phone = state.repo.patient(b.patientId)?.phone ?: ""
+                            if (com.drbadr.myclinic.core.Wa.number(phone).isNotEmpty()) TextButton(onClick = {
+                                com.drbadr.myclinic.core.Wa.intent(
+                                    phone,
+                                    "أهلاً " + b.patientName + "، عيادة " + (state.repo.clinicName() ?: "") + " 👋"
+                                )?.let { i ->
+                                    runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                }
+                            }) { Text("واتساب", style = TextStyle(fontSize = TS.pill, color = p.primaryDark)) }
+                            // المسح بصلاحية `delete` بس، وبيسأل الأول (queueItem 1979)
+                            if (state.identity.can("delete")) TextButton(onClick = { bookingToDelete = b }) {
+                                Text("مسح", style = TextStyle(fontSize = TS.pill, color = p.danger))
+                            }
                         }
                     }
                 val doneToday = bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.DONE }
@@ -394,10 +411,72 @@ fun HomeScreen(state: AppState) {
         }
         Spacer(Modifier.height(12.dp))
     }
+
+    // ---- مسح حجز: الكلام اللي في الصفحة قبل المسح بالحرف (deleteBookingModal، app.js:3692-3707).
+    // المسح مابيتمش غير بعد ما يقول إيه اللي هيمشي وإيه اللي هيفضل — زيارة اتسجلت من الحجز
+    // بتفضل لأنها حساب، ودفعاتها مابتتلمسش.
+    val doomed = bookingToDelete
+    if (doomed != null) {
+        val pointing = state.repo.followUps().filter { it.bookingId == doomed.id }
+        val fromFollowUp = pointing.firstOrNull()
+        val visitsFromIt = state.repo.visitsOf(doomed.patientId).filter { it.bookingId == doomed.id }
+        val paysOnThem = state.repo.paymentsOf(doomed.patientId).count { pay -> visitsFromIt.any { it.id == pay.visitId } }
+        AlertDialog(
+            onDismissRequest = { bookingToDelete = null },
+            title = { Text("حذف الحجز") },
+            text = {
+                Column {
+                    Text(
+                        doomed.patientName + " — " + Fmt.date(doomed.date) + " · " + Fmt.time(doomed.at),
+                        style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text)
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    if (fromFollowUp != null) {
+                        Text(
+                            "الصف ده جاي من متابعة" +
+                                (if (fromFollowUp.note.isNotBlank()) " (" + fromFollowUp.note + ")" else "") +
+                                " — لو مسحته: الحجز يتمسح من الطابور والعدّادات، والمتابعة ترجع لقايمة المتابعات مستحقة زي ما كانت.",
+                            style = TextStyle(fontSize = TS.meta, color = p.muted)
+                        )
+                    } else {
+                        Text(
+                            "هيتمسح خالص: هيخرج من طابور النهاردة، ومن العدّادات، ومن التقارير.",
+                            style = TextStyle(fontSize = TS.meta, color = p.muted)
+                        )
+                        if (pointing.isNotEmpty()) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                "ومعاه " + (if (pointing.size == 1) "متابعة واحدة" else "${pointing.size} متابعات") + " اتعملوا من الحجز ده.",
+                                style = TextStyle(fontSize = TS.meta, color = p.muted)
+                            )
+                        }
+                    }
+                    if (visitsFromIt.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "الزيارة اللي اتسجلت منه بتفضل في سجل المريض — هي حساب، مش ميعاد." +
+                                (if (paysOnThem > 0) " وفيه $paysOnThem دفعة متسجلة عليها، مش هتتمسح." else ""),
+                            style = TextStyle(fontSize = TS.meta, color = p.muted)
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text("المريض ودفعاته ما بيتلمسوش.", style = TextStyle(fontSize = TS.meta, color = p.muted))
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    state.repo.deleteBooking(doomed.id)
+                    bookingToDelete = null
+                    state.bumpRevision()
+                }) { Text("امسح الحجز") }
+            },
+            dismissButton = {
+                TextButton(onClick = { bookingToDelete = null }) { Text("رجوع") }
+            }
+        )
+    }
 }
 
-/** مربع رقم في الصفحة الرئيسية: عنوان صغير، رقم كبير، وشرح اختياري. */
-@Composable
 /** «كل يوم / كل يومين / كل أسبوع / كل 15 يوم / كل شهر» — نفس fuEveryLabel في الصفحة (app.js:1671). */
 private fun everyLabel(n: Int): String = when (n) {
     1 -> "كل يوم"
@@ -408,6 +487,8 @@ private fun everyLabel(n: Int): String = when (n) {
     else -> "كل $n أيام"
 }
 
+/** مربع رقم في الصفحة الرئيسية: عنوان صغير، رقم كبير، وشرح اختياري. */
+@Composable
 private fun HomeTile(
     modifier: Modifier, label: String, value: String,
     hint: String?, tint: androidx.compose.ui.graphics.Color?,

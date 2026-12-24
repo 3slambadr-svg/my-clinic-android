@@ -169,7 +169,8 @@ class FirestoreRepo(
                             at = instant(str(d, "date")),
                             discount = num(d, "discount"),
                             priceOverride = if (d.contains("price")) num(d, "price") else null,
-                            isFollowUp = bool(d, "followUp")
+                            isFollowUp = bool(d, "followUp"),
+                            bookingId = str(d, "bookingId")
                         )
                     )
                 }
@@ -206,7 +207,8 @@ class FirestoreRepo(
                             everyDays = num(d, "everyDays").toInt(),
                             missedCount = num(d, "missedCount").toInt(),
                             rollCount = num(d, "rollCount").toInt(),
-                            origDate = str(d, "origDate").takeIf { it.isNotBlank() }?.let { localDate(it) }
+                            origDate = str(d, "origDate").takeIf { it.isNotBlank() }?.let { localDate(it) },
+                            bookingId = str(d, "bookingId")
                         )
                     )
                 }
@@ -509,8 +511,59 @@ class FirestoreRepo(
         write("visits", v.id, mapOf(
             "patientId" to v.patientId, "price" to v.total, "discount" to v.discount,
             "date" to dayOf(v.at), "createdAt" to v.at.toString(),
+            "bookingId" to v.bookingId,
             "followUp" to v.isFollowUp, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
+    }
+
+    /**
+     * مسح حجز — نفس مسار `deleteBookingNow` في الصفحة (`app.js:3710-3730`):
+     * الحجز بيتشال، والمتابعات اللي اتعملت منه بتتشال، لكن المتابعة اللي الحجز جاء منها
+     * بترجع مستحقة زي ما كانت (بتاريخ الحجز، مش خلصت ومش متلغية، ومن غير رابط)،
+     * والزيارة اللي اتسجلت منه بتفضل لأنها حساب — بيتشال منها رقم الحجز بس عشان
+     * مايفضلش صف بيشاور على ممسوح. الدفعات مابتتلمسش خالص: الدفعة على المريض مش على الميعاد.
+     */
+    override fun deleteBooking(id: String): WriteReceipt {
+        refuseWrite("مسح حجز")
+        val b = bookingList.firstOrNull { it.id == id }
+            ?: return WriteReceipt("bookings", id, WriteState.FAILED)
+        val fromFollowUp = followUpList.firstOrNull { it.bookingId == id }
+        if (fromFollowUp != null) {
+            val back = fromFollowUp.copy(due = b.date, done = false, cancelled = false, bookingId = "")
+            followUpList[followUpList.indexOf(fromFollowUp)] = back
+            write("followups", back.id, mapOf(
+                "date" to back.due.toString(), "done" to false, "cancelled" to false,
+                "bookingId" to "", "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+            ))
+        } else {
+            followUpList.filter { it.bookingId == id }.forEach { f ->
+                followUpList.removeAll { it.id == f.id }
+                val fk = "followups/${f.id}"
+                writeStates[fk] = WriteState.QUEUED
+                clinic.collection("followups").document(f.id).delete()
+                    .addOnSuccessListener { writeStates[fk] = WriteState.ACKED; Outbox.remove("followups", f.id) }
+                    .addOnFailureListener { e ->
+                        writeStates[fk] = WriteState.QUEUED
+                        lastError = "حذف متابعة ${f.id} فشل: ${e.message}"
+                    }
+            }
+        }
+        visitList.filter { it.bookingId == id }.forEach { v ->
+            visitList[visitList.indexOf(v)] = v.copy(bookingId = "")
+            write("visits", v.id, mapOf(
+                "bookingId" to "", "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+            ))
+        }
+        bookingList.removeAll { it.id == id }
+        val key = "bookings/$id"
+        writeStates[key] = WriteState.QUEUED
+        clinic.collection("bookings").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("bookings", id) }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "حذف حجز $id فشل: ${e.message}"
+            }
+        return WriteReceipt("bookings", id, writeStates[key] ?: WriteState.QUEUED)
     }
 
     /**
@@ -560,6 +613,7 @@ class FirestoreRepo(
             "everyDays" to f.everyDays, "done" to f.done, "cancelled" to f.cancelled,
             "missedCount" to f.missedCount, "rollCount" to f.rollCount,
             "origDate" to (f.origDate?.toString() ?: ""),
+            "bookingId" to f.bookingId,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }

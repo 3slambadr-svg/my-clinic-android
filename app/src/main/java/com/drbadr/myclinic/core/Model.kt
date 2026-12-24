@@ -32,7 +32,12 @@ data class Visit(
     val services: List<VisitLine> = emptyList(),
     val discount: Double = 0.0,
     val priceOverride: Double? = null,
-    val isFollowUp: Boolean = false
+    val isFollowUp: Boolean = false,
+    /**
+     * الحجز اللي الزيارة اتسجلت منه. مسح الحجز **مابيمسحش** الزيارة — هي حساب مش ميعاد —
+     * بس بيشيل الرقم ده عشان مايفضلش صف بيشاور على ممسوح (`app.js:3722`).
+     */
+    val bookingId: String = ""
 ) {
     val total: Double
         get() = priceOverride ?: (services.sumOf { it.price * it.qty } - discount)
@@ -142,7 +147,13 @@ data class FollowUp(
     /** عدد مرات ما اتحوّل تاريخه — سطر «متحوّل من … · اتأجل …» (`rolledNote`, `app.js:1751`). */
     val rollCount: Int = 0,
     /** التاريخ الأصلي قبل التحويل — بيتقرا في نفس السطر. */
-    val origDate: java.time.LocalDate? = null
+    val origDate: java.time.LocalDate? = null,
+    /**
+     * الحجز اللي المتابعة دي اتعملت منه — مسح الحجز بيمسح المتابعات اللي جوه منه
+     * (`app.js:3714`)، إلا لو الحجز نفسه جاي من متابعة: ساعتها المتابعة **بترجع**
+     * مستحقة زي ما كانت، مش بتتمسح.
+     */
+    val bookingId: String = ""
 )
 
 data class Expense(
@@ -270,6 +281,14 @@ interface ClinicRepo {
     fun addVisit(v: Visit)
     fun deletePatient(id: String)
 
+    /**
+     * مسح حجز — نفس مسار `deleteBookingNow` في الصفحة (`app.js:3710-3730`):
+     * الحجز بيتشال، والمتابعات اللي اتعملت منه بتتشال، لكن المتابعة اللي الحجز جاء منها
+     * **بترجع** مستحقة زي ما كانت، والزيارة اللي اتسجلت منه بتفضل (حساب) ويشال منها رقم
+     * الحجز بس، والدفعات مابتتلمسش. الافتراضي فشل مش نجاح: مستودع مايعرفش يمسح
+     * لازم يقول «ماتمسحش».
+     */
+    fun deleteBooking(id: String): WriteReceipt = WriteReceipt("bookings", id, WriteState.FAILED)
     /**
      * خصم على حساب المريض — نفس مجموعة `discounts` اللي الصفحة بتكتبها
      * (`{patientId, amount, date, note}` مع `createdAt`).
@@ -624,6 +643,26 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
 
     override fun addVisit(v: Visit) {
         visitList.add(v)
+    }
+
+    /** مسح حجز بالمسار اللي في الصفحة: المتابعة اللي جاء منها بترجع، واللي جوه منه بتتشال. */
+    override fun deleteBooking(id: String): WriteReceipt {
+        val b = bookingList.firstOrNull { it.id == id }
+            ?: return WriteReceipt("bookings", id, WriteState.FAILED)
+        // الحجز جاي من متابعة: المتابعة ترجع مستحقة زي ما كانت، مش بتتمسح
+        val fromFollowUp = followUpList.firstOrNull { it.bookingId == id }
+        if (fromFollowUp != null) {
+            followUpList[followUpList.indexOf(fromFollowUp)] = fromFollowUp.copy(
+                due = b.date, done = false, cancelled = false, bookingId = ""
+            )
+        } else {
+            followUpList.removeAll { it.bookingId == id }
+        }
+        // الزيارة بتفضل (حساب)، ويشال منها رقم الحجز عشان مايفضلش صف بيشاور على ممسوح
+        visitList.forEachIndexed { i, v -> if (v.bookingId == id) visitList[i] = v.copy(bookingId = "") }
+        bookingList.removeAll { it.id == id }
+        queue("bookings", id)
+        return WriteReceipt("bookings", id, WriteState.QUEUED)
     }
 
     override fun deletePatient(id: String) {
