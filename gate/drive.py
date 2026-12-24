@@ -1911,46 +1911,37 @@ def run_money():
           else "no row reads «%s»; state words on screen: %s"
                % (cfg["ackedWord"], " | ".join([x for x in t if "حفظ" in x or "تبعت" in x][:4]) or "none"), d)
 
-    def today_block(screen_texts):
-        """The block draws the patient's name and the amount as two separate Text nodes on one
-        row, so both are looked for inside the block, not in one string."""
-        i = next((k for k, x in enumerate(screen_texts) if cfg["todayPayments"] in x), None)
-        if i is None:
-            return None, False, False
-        block_here = screen_texts[i:]
-        return (block_here, any(name in x for x in block_here),
-                any(cfg["amount"] in x for x in block_here))
+    # «مدفوعات النهاردة» في الصفحة وضع من أوضاع الحسابات، مش كارت في الشاشة الافتراضية —
+    # فالسؤال بقى على شاشة المدفوعات: الدفعة اللي اتسجلت بتظهر في فلوس النهاردة هناك؟
+    # الفحص بيدوّر على سطر واحد فيه الاسم والطريقة والمبلغ، مش على المبلغ في أي مكان في
+    # الشاشة: «50» موجودة جوّه «500» في إجمالي الشهر، والمطابقة الجزئية كانت هتنجح غلط.
+    def payment_row(t):
+        for i, x in enumerate(t):
+            if name in x:
+                window = t[i:i + 6]
+                if any(cfg["method"] in y for y in window) and any(y.strip() == cfg["amount"] for y in window):
+                    return True, window
+        return False, []
 
     ensure_home()
-    open_nav(cfg["navAccounts"], d, "accounts")
-    acc = texts(ui())
-    shot(os.path.join(d, "shot_accounts.png"))
-    block, has_name, has_amount = today_block(acc)
-    # the block can sit below the fold, and Compose only composes what is on screen
-    if block is None or not (has_name and has_amount):
+    if not open_nav(cfg["navPayments"], d, "payments_today"):
+        check(ids["f"], names["f"], "FAIL", "the payments screen could not be reached", d)
+        return
+    pays = texts(ui())
+    shot(os.path.join(d, "shot_payments_today.png"))
+    found, row = payment_row(pays)
+    if not found:
+        # السطر ممكن يكون تحت الشاشة، وCompose مابيرسمش غير اللي على الشاشة
         swipe_up()
         time.sleep(1.0)
-        acc = texts(ui())
-        shot(os.path.join(d, "shot_accounts_scrolled.png"))
-        block, has_name, has_amount = today_block(acc)
-    where = "الحسابات"
-    if block is None or not (has_name and has_amount):
-        # the same today block is drawn on the payments screen, so it is asked there too
-        ensure_home()
-        open_nav(cfg["navPayments"], d, "payments_today")
-        acc2 = texts(ui())
-        shot(os.path.join(d, "shot_payments_today.png"))
-        b2, n2, a2 = today_block(acc2)
-        if b2 is not None and n2 and a2:
-            block, has_name, has_amount, where = b2, n2, a2, "المدفوعات"
-    has_block = block is not None
-    has_row = has_name and has_amount
-    check(ids["f"], names["f"],
-          "PASS" if has_block and has_row else "FAIL",
-          ("«%s» on %s lists %s with %s" % (cfg["todayPayments"], where, name, cfg["amount"]))
-          if has_block and has_row
-          else "block present=%s on %s, name in block=%s, amount in block=%s. the block says: %s"
-               % (has_block, where, has_name, has_amount, " | ".join((block or [])[:12]) or "nothing"), d)
+        pays = texts(ui())
+        shot(os.path.join(d, "shot_payments_today_scrolled.png"))
+        found, row = payment_row(pays)
+    check(ids["f"], names["f"], "PASS" if found else "FAIL",
+          ("the payments screen lists a row with %s, %s and %s" % (name, cfg["method"], cfg["amount"]))
+          if found
+          else "no row on the payments screen carries %s with %s and %s; the screen says: %s"
+               % (name, cfg["method"], cfg["amount"], " | ".join(pays[:20]) or "nothing"), d)
 
     ensure_home()
     open_nav(cfg["navPayments"], d, "payments_delete")
