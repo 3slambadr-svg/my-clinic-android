@@ -19,9 +19,9 @@ on:
 permissions:
   contents: write   # the gate commits its own report into results/, so findings are readable without a login
 
-concurrency:
-  group: acceptance-${{ github.ref }}
-  cancel-in-progress: true
+# No workflow-level concurrency on purpose: cancelling the run cancels its device job too,
+# and an emulator run killed at minute twelve measures nothing. Each job carries its own
+# group instead: a newer push cancels the cheap build, never the emulator.
 
 env:
   APK_PATH: app/build/outputs/apk/demo/app-demo.apk
@@ -32,6 +32,9 @@ jobs:
     name: Compile, unit tests, static checks
     # our own report commits must not start another run
     if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
+    concurrency:
+      group: acceptance-build-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -119,9 +122,8 @@ jobs:
     name: Emulator, real taps, screenshots
     needs: build
     if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
-    # A newer push cancels the build job, which is cheap, but never the device job: an
-    # emulator run that dies at minute twelve measures nothing and costs the whole run.
-    # Job-level concurrency overrides the workflow-level group for this job only.
+    # A newer push may cancel the build, never this: an emulator run that dies at minute
+    # twelve measures nothing and costs the whole run.
     concurrency:
       group: acceptance-device-${{ github.ref }}
       cancel-in-progress: false
