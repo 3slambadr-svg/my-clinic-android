@@ -18,11 +18,21 @@ concurrency:
 
 jobs:
   record:
-    name: Record the lock flow
+    name: Record the lock flow · ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: head
+            ref: main
+          - name: pinned
+            ref: d5b5f36ee0047a96393c6fe775eb3ce64610d702
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
 
       - name: Free disk space
         run: |
@@ -209,7 +219,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: lock-video
+          name: lock-video-${{ matrix.name }}
           path: results/lock.mp4
           if-no-files-found: warn
           retention-days: 7
@@ -221,8 +231,8 @@ jobs:
           if [ ! -s results/lock.mp4 ]; then echo "::error::no recording was produced"; exit 1; fi
           git config user.name "ci"
           git config user.email "ci@users.noreply.github.com"
-          git checkout -B ci/lock-video
+          git checkout -B ci/lock-video-${{ matrix.name }}
           cp results/lock.mp4 lock-flow.mp4
           git add -f lock-flow.mp4
           git commit -m "ci: lock flow recording $GITHUB_RUN_ID"
-          git push -f origin ci/lock-video
+          git push -f origin ci/lock-video-${{ matrix.name }}
