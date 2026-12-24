@@ -1,4 +1,4 @@
-GATE S01 single_refusal_path PASS  0 direct Refusal( constructions outside Identity.kt, 105 files scanned
+GATE S01 single_refusal_path PASS  0 direct Refusal( constructions outside Identity.kt, 118 files scanned
 GATE S02 no_mutable_global_identity PASS  no mutable var on an object in identity files
 GATE S03 no_raw_threads_or_schedulers PASS  none found
 GATE S04 dependencies_from_catalog PASS  every dependency comes from gradle/libs.versions.toml
@@ -12,7 +12,7 @@ GATE S11 test_apk_isolated PASS  clinic-app-8a117 is not in any entry of the APK
 GATE S13 rtl_not_from_device_locale PASS  LocalLayoutDirection is provided with LayoutDirection.Rtl, so an English device still lays out Arabic right to left
 GATE S12 notification_text_has_no_patient_data PASS  3 notification file(s): the payload contributes only by and kind, and the visible text comes only from the builder
 GATE S14 no_api34_only_time_calls PASS  no java.time call that needs API 34; the app's floor is minSdk 26
-GATE S15 no_locale_or_digit_traps PASS  no digit or locale trap in 105 files
+GATE S15 no_locale_or_digit_traps PASS  no digit or locale trap in 118 files
 ::notice::static checks: 15, failed: 0, not applicable yet: 0
 
 static checks exit 0
