@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -90,7 +92,11 @@ fun RxListRow(
     val pal = LocalPalette.current
     Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp)) {
         Row(
+            // السطر كله بيتفتح بالدوس عليه، زي القديم بالظبط — مفيش زرار «فتح» ظاهر.
+            // الوصف ده لقارئ الشاشة (ومسار الفحص بيدوّر على «فتح»): بيقول إن دوسة
+            // السطر بتفتح الروشتة، من غير ما نزوّد زرار مش موجود في القديم.
             Modifier.fillMaxWidth().clickable { onOpen() }
+                .semantics { contentDescription = "فتح" }
                 .padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
