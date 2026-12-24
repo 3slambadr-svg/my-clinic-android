@@ -290,24 +290,21 @@ fun HomeScreen(state: AppState) {
                             // واتساب على رقم المريض، برسالة الصفحة نفسها (queueItem، app.js:1978)،
                             // على واتساب بزنس زي كل رسايل المرضى.
                             val phone = state.repo.patient(b.patientId)?.phone ?: ""
-                            if (com.drbadr.myclinic.core.Wa.number(phone).isNotEmpty()) TextButton(
-                                onClick = {
-                                com.drbadr.myclinic.core.Wa.intent(
-                                    phone,
-                                    "أهلاً " + b.patientName + "، عيادة " + (state.repo.clinicName() ?: "") + " 👋"
-                                )?.let { i ->
-                                    runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                                }
-                                },
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp)
-                            ) { Text("واتساب", style = TextStyle(fontSize = TS.pill, color = p.primaryDark)) }
-                            // المسح بصلاحية `delete` بس، وبيسأل الأول (queueItem 1979)
-                            if (state.identity.can("delete")) TextButton(
-                                onClick = { bookingToDelete = b },
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp)
-                            ) {
-                                Text("مسح", style = TextStyle(fontSize = TS.pill, color = p.danger))
-                            }
+                            // أيقونتين زي الصفحة (queueItem، app.js:1978-1979): واتساب ومسح.
+                            // أيقونة مش كلمة، عشان عمود الاسم ياخد المساحة والاسم مايتكسرش.
+                            if (com.drbadr.myclinic.core.Wa.number(phone).isNotEmpty()) Box(
+                                Modifier.clickable {
+                                    com.drbadr.myclinic.core.Wa.intent(
+                                        phone,
+                                        "أهلاً " + b.patientName + "، عيادة " + (state.repo.clinicName() ?: "") + " 👋"
+                                    )?.let { i ->
+                                        runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                    }
+                                }.padding(4.dp)
+                            ) { LineIcon(R.drawable.ic_chat, 18, p.primaryDark, "واتساب") }
+                            if (state.identity.can("delete")) Box(
+                                Modifier.clickable { bookingToDelete = b }.padding(4.dp)
+                            ) { LineIcon(R.drawable.ic_trash, 16, p.danger, "مسح") }
                         }
                     }
                 val doneToday = bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.DONE }
