@@ -34,6 +34,7 @@ object DeviceRegistry {
     private const val K_ACCOUNTS = "accounts"
     private const val K_SEEN = "seen"
     private const val RESEND_AFTER_MS = 24L * 60L * 60L * 1000L
+    private const val K_WARNED = "warned_app_id"
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -74,6 +75,7 @@ object DeviceRegistry {
                     unregister(app)
                 } else {
                     register(app, user.uid)
+                    EventFeed.start(app, user.uid)
                     // الجدولة بتتظبط من هنا كمان، عشان الدخول من شاشة الدخول جوه الجلسة
                     // ما يخليش التذكيرات مستنية إعادة تشغيل التطبيق.
                     ReminderSchedule.ensure(app)
@@ -85,6 +87,12 @@ object DeviceRegistry {
     /** قراءة التوكن وكتابة مستند الجهاز. آمنة للنداء المتكرر: بتتخطى لو مسجّل من أقل من يوم. */
     suspend fun register(ctx: Context, uid: String) {
         if (!Cloud.isReady()) return
+        // `Cloud.configured` بيتأكد من المفتاح ومعرّف المشروع بس. معرّف التطبيق لو ناقص
+        // أو بتاع الويب، كل حاجة بتبان مضبوطة وبعدين FCM مايديش توكن — فشل ساكت.
+        if (!fcmReady()) {
+            warnOnce(ctx)
+            return
+        }
         val p = prefs(ctx)
         val known = p.getString(K_TOKEN, "") ?: ""
         val sameAccount = p.getString(K_UID, "") == uid
@@ -94,7 +102,13 @@ object DeviceRegistry {
         val token = try {
             FirebaseMessaging.getInstance().token.await()
         } catch (e: Exception) {
-            // مفيش توكن = مفيش تسجيل. مفيش ادعاء إن الجهاز مسجّل.
+            // مفيش توكن = مفيش تسجيل. والسبب بيتكتب، مش بيتخبى.
+            AlertLog.record(
+                ctx,
+                "الإشعارات الفورية مش متظبطة",
+                "التطبيق ماقدرش ياخد توكن من فايربيز (" + (e.message ?: e.javaClass.simpleName) +
+                    ") — التنبيهات بتوصلك من المزامنة لحد ما يتظبط"
+            )
             return
         }
         if (token.isBlank()) return
@@ -160,11 +174,27 @@ object DeviceRegistry {
             }
         }
         prefs(ctx).edit().clear().apply()
+        EventFeed.stop()
+        EventLog.clear(ctx)
         ReminderSchedule.cancel(ctx)
         NotificationCenter.cancelAll(ctx)
         AlertLog.clear(ctx)
         ReminderLog.clear(ctx)
         SyncWorker.clear(ctx)
+    }
+
+    /** معرّف تطبيق أندرويد لازم يكون بصيغة `1:…:android:…`، مش معرّف الويب. */
+    fun fcmReady(): Boolean = Cloud.configured && BuildConfig.FB_APP_ID.contains(":android:")
+
+    private fun warnOnce(ctx: Context) {
+        val p = prefs(ctx)
+        if (p.getBoolean(K_WARNED, false)) return
+        p.edit().putBoolean(K_WARNED, true).apply()
+        AlertLog.record(
+            ctx,
+            "الإشعارات الفورية مش متظبطة",
+            "معرّف تطبيق أندرويد في إعدادات البناء ناقص أو بتاع الويب — التنبيهات بتوصلك من المزامنة كل ربع ساعة لحد ما يتظبط"
+        )
     }
 
     /** توكن جديد من FCM — بيتنادى من [Notify.onNewToken]. */

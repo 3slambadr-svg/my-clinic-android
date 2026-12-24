@@ -13,7 +13,6 @@ import com.drbadr.myclinic.BuildConfig
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.Query
 import java.time.Instant
-import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
 /**
@@ -108,66 +107,19 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
     }
 
     /**
-     * حدث لكل حجز ودفعة. الإشعار نصه مسموح، والسجل بياخد التفاصيل:
-     * اسم المريض والمبلغ ومين سجّلها — الدكتور بيشوف التفاصيل، والمساعد اسم ومبلغ بس.
+     * حدث لكل حجز ودفعة — من نفس المسار اللي المستمع اللحظي بيستخدمه ([EventPoster])،
+     * ومفتاح [EventLog] بيمنع نفس الحدث إنه يتقال مرتين: مرة من المستمع والتطبيق مفتوح،
+     * ومرة من هنا بعد ما يتقفل.
      */
     private suspend fun postEvents(found: Map<String, List<DocumentSnapshot>>) {
         val ctx = applicationContext
-        val role = DeviceRegistry.role(ctx)
-
-        for (doc in found["bookings"].orEmpty()) {
-            val by = text(doc, "by").ifBlank { text(doc, "recordedBy") }
-            val name = text(doc, "patientName").ifBlank { patientName(text(doc, "patientId")) }
-            val details = EventDetails.booking(
-                name = name,
-                day = day(text(doc, "date")),
-                time = text(doc, "time"),
-                service = text(doc, "serviceName"),
-                by = by
-            )
-            NotificationCenter.event(ctx, NotifyText.KIND_BOOKING, by, details, "bookings")
-        }
-
-        for (doc in found["payments"].orEmpty()) {
-            val by = text(doc, "by").ifBlank { text(doc, "recordedBy") }
-            val name = patientName(text(doc, "patientId"))
-            val details = EventDetails.payment(
-                role = role,
-                name = name,
-                paid = money(doc.get("amount")),
-                method = text(doc, "method"),
-                by = by
-            )
-            NotificationCenter.event(ctx, NotifyText.KIND_PAYMENT, by, details, "accounts")
-        }
-    }
-
-    private fun text(doc: DocumentSnapshot, key: String): String = doc.getString(key).orEmpty()
-
-    /** التاريخ في المستند «YYYY-MM-DD»، والعرض «dd/MM/yyyy» زي كل التطبيق. */
-    private fun day(raw: String): String {
-        if (raw.isBlank()) return ""
-        val parsed = try {
-            LocalDate.parse(raw)
-        } catch (e: Exception) {
-            return raw
-        }
-        return Fmt.date(parsed)
-    }
-
-    private fun money(raw: Any?): String {
-        val value = (raw as? Number)?.toDouble() ?: 0.0
-        return Fmt.money(value)
-    }
-
-    /** الدفعة مابتحملش اسم المريض في المستند — قراية واحدة للمريض، ومش أكتر. */
-    private suspend fun patientName(id: String): String {
-        if (id.isBlank()) return ""
-        return try {
-            Cloud.db().document(Cloud.CLINIC_PATH).collection("patients").document(id)
-                .get().await().getString("name").orEmpty()
-        } catch (e: Exception) {
-            ""
+        for (entry in found) {
+            for (doc in entry.value) {
+                val key = EventLog.key(entry.key, doc)
+                if (EventLog.wasSeen(ctx, key)) continue
+                EventLog.markSeen(ctx, key)
+                EventPoster.post(ctx, entry.key, doc)
+            }
         }
     }
 }
