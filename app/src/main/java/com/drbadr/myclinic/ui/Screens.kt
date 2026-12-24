@@ -93,27 +93,6 @@ fun HomeScreen(state: AppState) {
     val p = LocalPalette.current
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        // ---- الإشعارات: لو مطفية على الجهاز، الكارت بيقولها ويفتح إعدادات التطبيق
-        val ctx = androidx.compose.ui.platform.LocalContext.current
-        val notifOn = remember {
-            androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
-        }
-        if (!notifOn) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
-            Text("فعّل الإشعارات على الجهاز ده", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text))
-            Text("من غيرها مش هيوصلك تنبيه بحجز جديد ولا بمتابعة مستحقة.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
-            Spacer(Modifier.height(6.dp))
-            Button(onClick = {
-                runCatching {
-                    ctx.startActivity(
-                        android.content.Intent(
-                            android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
-                            android.net.Uri.parse("package:" + ctx.packageName)
-                        ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }
-            }) { Text("اسمح بالإشعارات") }
-        }
-
         // ---- الهيرو: كارت بلون البراند، تحية وتاريخ وزرار «حجز جديد»
         // الهيرو في التطبيق القديم تدرّج ثابت (0F766E → 0B6B63) في الوضعين، مش لون البراند:
         // في الليل PRIMARY بيبقى تركواز فاتح والنص الأبيض عليه مش مقروء.
@@ -158,6 +137,65 @@ fun HomeScreen(state: AppState) {
                 }
             }
             }
+        }
+
+        // ---- طابور النهاردة: أول كارت بعد التحية، قبل كارت الإشعارات وأي كارت تاني.
+        // ده اللي الدكتور بيبص له وهو واقف بين مريضين — كارت بيقول «الإشعارات مطفية» مش أولى منه.
+        ClinicCard {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("طابور النهاردة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
+                TextButton(onClick = { state.open(Route.Bookings) }) { Text("كل الحجوزات", style = TextStyle(fontSize = TS.secondary, color = p.primaryDark)) }
+            }
+            if (bookings.isEmpty()) {
+                Text("مفيش حجوزات النهاردة لسه.", style = TextStyle(fontSize = TS.body, color = p.muted))
+                Spacer(Modifier.height(6.dp))
+                Button(onClick = { state.open(Route.Bookings) }) { Text("ضيف حجز") }
+            } else {
+                // اللي خلص خرج من الطابور — زي الصفحة، الحجز بيفضل في سجله بس.
+                bookings.filter { it.status != com.drbadr.myclinic.core.BookingStatus.DONE }
+                    .sortedBy { it.at }.forEach { b ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            Fmt.time(b.at),
+                            style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark),
+                            modifier = Modifier.width(56.dp)
+                        )
+                        Text(b.patientName, style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
+                        Text(
+                            com.drbadr.myclinic.core.BookingStatus.label(b.status),
+                            style = TextStyle(
+                                fontSize = TS.meta,
+                                color = if (com.drbadr.myclinic.core.BookingStatus.waiting(b.status)) p.warn else p.muted
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        // ---- الإشعارات: لو مطفية على الجهاز، الكارت بيقولها ويفتح إعدادات التطبيق
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val notifOn = remember {
+            androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+        }
+        if (!notifOn) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
+            Text("فعّل الإشعارات على الجهاز ده", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text))
+            Text("من غيرها مش هيوصلك تنبيه بحجز جديد ولا بمتابعة مستحقة.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
+            Spacer(Modifier.height(6.dp))
+            Button(onClick = {
+                runCatching {
+                    ctx.startActivity(
+                        android.content.Intent(
+                            android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
+                            android.net.Uri.parse("package:" + ctx.packageName)
+                        ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            }) { Text("اسمح بالإشعارات") }
         }
 
         // ---- ٢×٢: أرقام النهاردة، كل واحد بيفتح شاشته
@@ -210,43 +248,6 @@ fun HomeScreen(state: AppState) {
                 ShortcutTile(Modifier.weight(1f), R.drawable.ic_bookings, "حجز جديد") { state.open(Route.Bookings) }
                 ShortcutTile(Modifier.weight(1f), R.drawable.ic_rx, "روشتة") { state.open(Route.Prescriptions) }
                 ShortcutTile(Modifier.weight(1f), R.drawable.ic_receipt, "مصروف") { state.open(Route.Expenses) }
-            }
-        }
-
-        // ---- طابور النهاردة
-        ClinicCard {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("طابور النهاردة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
-                TextButton(onClick = { state.open(Route.Bookings) }) { Text("كل الحجوزات", style = TextStyle(fontSize = TS.secondary, color = p.primaryDark)) }
-            }
-            if (bookings.isEmpty()) {
-                Text("مفيش حجوزات النهاردة لسه.", style = TextStyle(fontSize = TS.body, color = p.muted))
-                Spacer(Modifier.height(6.dp))
-                Button(onClick = { state.open(Route.Bookings) }) { Text("ضيف حجز") }
-            } else {
-                // اللي خلص خرج من الطابور — زي الصفحة، الحجز بيفضل في سجله بس.
-                bookings.filter { it.status != com.drbadr.myclinic.core.BookingStatus.DONE }
-                    .sortedBy { it.at }.forEach { b ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            Fmt.time(b.at),
-                            style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark),
-                            modifier = Modifier.width(56.dp)
-                        )
-                        Text(b.patientName, style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
-                        Text(
-                            com.drbadr.myclinic.core.BookingStatus.label(b.status),
-                            style = TextStyle(
-                                fontSize = TS.meta,
-                                color = if (com.drbadr.myclinic.core.BookingStatus.waiting(b.status)) p.warn else p.muted
-                            )
-                        )
-                    }
-                }
             }
         }
 
