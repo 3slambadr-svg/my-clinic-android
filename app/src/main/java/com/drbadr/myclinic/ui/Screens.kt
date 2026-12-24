@@ -214,27 +214,49 @@ fun HomeScreen(state: AppState) {
             }
         }
 
-        // ---- متابعات قريبة
+        // ---- متابعات قريبة: مجمّعة النهارده / بكره / بعد كده، وكل واحدة بأفعالها
         ClinicCard {
             Text("متابعات قريبة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
             if (followUps.isEmpty()) {
                 Text("مفيش متابعات مسجلة.", style = TextStyle(fontSize = TS.body, color = p.muted))
             } else {
-                followUps.sortedBy { it.due }.take(6).forEach { f ->
-                    val late = f.due.isBefore(today)
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(f.patientName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text))
-                            if (f.note.isNotBlank()) Text(f.note, style = TextStyle(fontSize = TS.meta, color = p.muted))
+                val groups = listOf(
+                    "النهارده" to followUps.filter { it.due == today },
+                    "بكره" to followUps.filter { it.due == today.plusDays(1) },
+                    "بعد كده" to followUps.filter { it.due.isAfter(today.plusDays(1)) },
+                    "متأخرة" to followUps.filter { it.due.isBefore(today) }
+                )
+                groups.forEach { (title, items) ->
+                    if (items.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(title, style = TextStyle(fontSize = TS.meta, fontWeight = FontWeight.Bold, color = p.muted))
+                        items.sortedBy { it.due }.take(5).forEach { f ->
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(f.patientName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text))
+                                    val bal = state.repo.balance(f.patientId)
+                                    val bits = buildList {
+                                        if (f.note.isNotBlank()) add(f.note)
+                                        if (bal > 0.0) add("عليه " + Money(state.repo).owed(Math.round(bal * 100)))
+                                    }
+                                    if (bits.isNotEmpty()) Text(
+                                        bits.joinToString(" · "),
+                                        style = TextStyle(fontSize = TS.meta, color = p.muted)
+                                    )
+                                }
+                                // حضر = المتابعة خلصت، ولم يحضر = اتلغت. الاتنين كتابة على السجل نفسه.
+                                TextButton(onClick = {
+                                    state.repo.addFollowUp(f.copy(done = true)); state.bumpRevision()
+                                }) { Text("حضر", style = TextStyle(fontSize = TS.pill)) }
+                                TextButton(onClick = {
+                                    state.repo.addFollowUp(f.copy(cancelled = true)); state.bumpRevision()
+                                }) { Text("لم يحضر", style = TextStyle(fontSize = TS.pill)) }
+                            }
                         }
-                        Text(
-                            Fmt.relativeDay(f.due, today),
-                            style = TextStyle(fontSize = TS.secondary, color = if (late) p.danger else p.muted)
-                        )
                     }
                 }
             }
