@@ -59,7 +59,6 @@ object SettingsStore {
 
     private const val PREFS = "clinic_settings"
     private const val K_SYNC = "sync_enabled"      // لكل حساب: sync_enabled_<uid>
-    private const val K_MOTION = "motion"          // a / b / c
     private const val K_LAST_SYNC = "last_sync_at" // لكل حساب
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -72,13 +71,6 @@ object SettingsStore {
         prefs(ctx).edit().putBoolean(K_SYNC + "_" + (uid ?: "—"), on).apply()
         // الإيقاف بيوقف المزامنة الدورية فعلاً (WorkManager)، والتشغيل بيرجّعها.
         if (on) SyncSchedule.ensure(ctx) else SyncSchedule.cancel(ctx)
-    }
-
-    /** شكل الحركة: a انزلاق من الجانب · b عمق ونعومة · c تتابع الكروت (الافتراضي c). */
-    fun motion(ctx: Context): String = prefs(ctx).getString(K_MOTION, "c") ?: "c"
-
-    fun setMotion(ctx: Context, key: String) {
-        prefs(ctx).edit().putString(K_MOTION, key).apply()
     }
 
     fun lastSyncAt(ctx: Context, uid: String?): Long =
