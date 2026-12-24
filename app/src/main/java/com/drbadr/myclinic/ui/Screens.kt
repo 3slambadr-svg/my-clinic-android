@@ -24,6 +24,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.Surface
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -73,58 +77,222 @@ private fun CardBox(content: @Composable () -> Unit) {
 fun HomeScreen(state: AppState) {
     val today = LocalDate.now()
     val bookings = state.repo.bookingsOn(today)
-    val followUps = state.repo.followUps()
+    val followUps = state.repo.followUps().filter { !it.done && !it.cancelled }
     // نفس رقم «إجمالي المديونيات» في الحسابات، من نفس الدالة.
     val debts = Money(state.repo).totalDebt()
-    val income = state.repo.patients()
+    val paymentsToday = state.repo.patients()
         .flatMap { state.repo.paymentsOf(it.id) }
         .filter { Fmt.date(it.at) == Fmt.date(today) }
-        .sumOf { it.amount }
+    val income = paymentsToday.sumOf { it.amount }
+    // مديونيات المتابعات: أرصدة المرضى اللي لسه في متابعة — بتظهر هنا بس،
+    // لأن المريض اللي في متابعة مش مديون لحد ما متابعته تتشال (قاعدة الصفحة).
+    val followUpIds = followUps.map { it.patientId }.toSet()
+    val followUpDebt = followUpIds.sumOf { id -> maxOf(0.0, state.repo.balance(id)) }
+    val p = LocalPalette.current
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        CardBox {
-            Text("طابور النهاردة: ${bookings.size}", style = MaterialTheme.typography.titleMedium)
-            bookings.take(3).forEach { Text("• ${it.patientName}", style = MaterialTheme.typography.bodyLarge) }
-        }
-        CardBox {
-            Text("الدخل النهاردة", style = MaterialTheme.typography.titleMedium)
-            Text(Fmt.money(income), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-        }
-        CardBox {
-            Text("المديونيات", style = MaterialTheme.typography.titleMedium)
-            Text(Money(state.repo).text(debts), style = MaterialTheme.typography.titleLarge)
-        }
-        CardBox {
-            Text("المتابعات القادمة", style = MaterialTheme.typography.titleMedium)
-            followUps.take(5).forEach { f ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(f.patientName, style = MaterialTheme.typography.bodyLarge)
-                    Text(Fmt.relativeDay(f.due, today), style = MaterialTheme.typography.bodyMedium)
+        // ---- الهيرو: كارت بلون البراند، تحية وتاريخ وزرار «حجز جديد»
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
+            shape = RoundedCornerShape(16.dp),
+            color = p.primary
+        ) {
+            Column(Modifier.padding(14.dp)) {
+                Text(
+                    "أهلاً " + displayName(state),
+                    style = TextStyle(fontSize = TS.hero, fontWeight = FontWeight.ExtraBold, color = p.onFill)
+                )
+                Text(
+                    Fmt.date(today.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()),
+                    style = TextStyle(fontSize = TS.heroDate, color = p.primaryWeak)
+                )
+                Spacer(Modifier.height(10.dp))
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = p.onFill,
+                    modifier = Modifier.clickable { state.open(Route.Bookings) }
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        LineIcon(R.drawable.ic_bookings, 16, p.primaryDark)
+                        Text(
+                            "حجز جديد",
+                            style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.ExtraBold, color = p.primaryDark)
+                        )
+                    }
                 }
             }
         }
-        CardBox {
-            Text("كل الشاشات", style = MaterialTheme.typography.titleMedium)
-            val links = listOf(
-                Route.Accounts, Route.Payments, Route.Expenses, Route.Supplies,
-                Route.Prescriptions, Route.Reports, Route.Settings,
-                Route.Notifications, Route.DiagnosticsScreen
+
+        // ---- ٢×٢: أرقام النهاردة، كل واحد بيفتح شاشته
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+            HomeTile(
+                Modifier.weight(1f), "حجوزات النهاردة", bookings.size.toString(),
+                hint = if (bookings.isEmpty()) "مفيش حجز لسه" else null,
+                tint = null, onClick = { state.open(Route.Bookings) }
             )
-            // الأزرار بحجم كلامها، والكسر بين الأزرار مش جوه الكلمة: «المصروفات» كانت
-            // بتطلع «المصروفا» + «ت» في أول شاشة بيفتحها كل يوم.
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                links.forEach { r ->
-                    OutlinedButton(onClick = { state.open(r) }) {
-                        Text(r.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+            HomeTile(
+                Modifier.weight(1f), "محصّل النهاردة", Fmt.money(income),
+                hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else null,
+                tint = p.okWeak, onClick = { state.open(Route.Payments) }
+            )
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+            HomeTile(
+                Modifier.weight(1f), "إجمالي المديونيات", Money(state.repo).text(debts),
+                hint = null, tint = if (debts > 0) p.dangerWeak else null,
+                onClick = { state.open(Route.Accounts) }
+            )
+            HomeTile(
+                Modifier.weight(1f), "متابعات قريبة", followUps.size.toString(),
+                hint = if (followUps.isEmpty()) "مفيش متابعة" else "مستنية",
+                tint = if (followUps.isNotEmpty()) p.warnWeak else null,
+                onClick = { state.open(Route.Notifications) }
+            )
+        }
+
+        // ---- كارت الدهبي: مديونيات المتابعات
+        if (followUpDebt > 0.0) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
+            Text("إجمالي مديونيات المتابعات", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = p.text))
+            Text(Fmt.money(followUpDebt), style = TextStyle(fontSize = TS.bigMoney, fontWeight = FontWeight.ExtraBold, color = p.text))
+            Text(
+                "${followUpIds.size} مرضى في المتابعة · بتتحسب في المديونيات أول ما تتشال متابعتهم",
+                style = TextStyle(fontSize = TS.meta, color = p.muted)
+            )
+        }
+
+        // ---- اختصارات
+        ClinicCard {
+            Text("اختصارات", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ShortcutTile(Modifier.weight(1f), R.drawable.ic_bookings, "حجز جديد") { state.open(Route.Bookings) }
+                ShortcutTile(Modifier.weight(1f), R.drawable.ic_rx, "روشتة") { state.open(Route.Prescriptions) }
+                ShortcutTile(Modifier.weight(1f), R.drawable.ic_receipt, "مصروف") { state.open(Route.Expenses) }
+            }
+        }
+
+        // ---- طابور النهاردة
+        ClinicCard {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("طابور النهاردة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
+                TextButton(onClick = { state.open(Route.Bookings) }) { Text("كل الحجوزات", style = TextStyle(fontSize = TS.secondary, color = p.primaryDark)) }
+            }
+            if (bookings.isEmpty()) {
+                Text("مفيش حجوزات النهاردة لسه.", style = TextStyle(fontSize = TS.body, color = p.muted))
+                Spacer(Modifier.height(6.dp))
+                Button(onClick = { state.open(Route.Bookings) }) { Text("ضيف حجز") }
+            } else {
+                bookings.sortedBy { it.at }.forEach { b ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            Fmt.time(b.at),
+                            style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark),
+                            modifier = Modifier.width(56.dp)
+                        )
+                        Text(b.patientName, style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
+                        Text(
+                            if (b.isFollowUp) "متابعة" else "محجوز",
+                            style = TextStyle(fontSize = TS.meta, color = p.muted)
+                        )
                     }
+                }
+            }
+        }
+
+        // ---- متابعات قريبة
+        ClinicCard {
+            Text("متابعات قريبة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
+            if (followUps.isEmpty()) {
+                Text("مفيش متابعات مسجلة.", style = TextStyle(fontSize = TS.body, color = p.muted))
+            } else {
+                followUps.sortedBy { it.due }.take(6).forEach { f ->
+                    val late = f.due.isBefore(today)
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(f.patientName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text))
+                            if (f.note.isNotBlank()) Text(f.note, style = TextStyle(fontSize = TS.meta, color = p.muted))
+                        }
+                        Text(
+                            Fmt.relativeDay(f.due, today),
+                            style = TextStyle(fontSize = TS.secondary, color = if (late) p.danger else p.muted)
+                        )
+                    }
+                }
+            }
+        }
+
+        // ---- مديونيات متأخرة
+        val debtors = state.repo.patients().map { it to state.repo.balance(it.id) }.filter { it.second > 0.0 }
+            .sortedByDescending { it.second }
+        if (debtors.isNotEmpty()) ClinicCard {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("مديونيات متأخرة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
+                TextButton(onClick = { state.open(Route.Accounts) }) { Text("عرض الكل", style = TextStyle(fontSize = TS.secondary, color = p.primaryDark)) }
+            }
+            debtors.take(4).forEach { (pat, bal) ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(pat.name, style = TextStyle(fontSize = TS.body, color = p.text))
+                    Text(Money(state.repo).owed(bal), style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.danger))
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
     }
+}
+
+/** مربع رقم في الصفحة الرئيسية: عنوان صغير، رقم كبير، وشرح اختياري. */
+@Composable
+private fun HomeTile(
+    modifier: Modifier, label: String, value: String,
+    hint: String?, tint: androidx.compose.ui.graphics.Color?, onClick: () -> Unit
+) {
+    val p = LocalPalette.current
+    Surface(
+        modifier = modifier.padding(4.dp).clickable { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        color = tint ?: p.surface,
+        border = BorderStroke(1.dp, p.line)
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            Text(label, style = TextStyle(fontSize = TS.statLabel, color = p.muted))
+            Text(value, style = TextStyle(fontSize = TS.statValue, fontWeight = FontWeight.ExtraBold, color = p.text))
+            if (hint != null) Text(hint, style = TextStyle(fontSize = TS.statLabel, color = p.muted))
+        }
+    }
+}
+
+/** مربع اختصار: أيقونة فوق واسم تحتها. */
+@Composable
+private fun ShortcutTile(modifier: Modifier, icon: Int, label: String, onClick: () -> Unit) {
+    val p = LocalPalette.current
+    Surface(
+        modifier = modifier.clickable { onClick() },
+        shape = RoundedCornerShape(14.dp),
+        color = p.surface2,
+        border = BorderStroke(1.dp, p.line)
+    ) {
+        Column(
+            Modifier.padding(vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            LineIcon(icon, 20, p.primaryDark)
+            Text(label, style = TextStyle(fontSize = TS.secondary, color = p.text))
+        }
+    }
+}
 }
 
 @Composable
