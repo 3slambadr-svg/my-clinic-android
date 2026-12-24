@@ -359,52 +359,7 @@ fun ExpensesScreen(state: AppState) {
     }
 }
 
-@Composable
-fun SuppliesScreen(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        state.repo.supplies().forEach { s ->
-            CardBox {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(s.name, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        if (s.low) "قرب يخلص (${s.qty})" else "متاح (${s.qty})",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (s.low) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-        }
-    }
-}
 
-@Composable
-fun PrescriptionsScreen(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        state.repo.prescriptions().forEach { rx ->
-            CardBox {
-                Text(rx.patientName, style = MaterialTheme.typography.titleMedium)
-                Text(Fmt.date(rx.at), style = MaterialTheme.typography.bodyMedium)
-                // في صف RTL أول عنصر بيقعد على اليمين. ورقته: الرقم، اسم الدوا،
-                // الجرعة — يعني الاسم على اليمين والجرعة على الشمال. الاسم إنجليزي
-                // فاتجاهه LTR جوّه نفسه، وإلا الحروف بتتقلب.
-                rx.lines.forEachIndexed { i, line ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("${i + 1}.", style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                line.drugEn,
-                                style = MaterialTheme.typography.bodyLarge,
-                                textDirection = androidx.compose.ui.text.style.TextDirection.Ltr
-                            )
-                        }
-                        Text(line.doseAr, style = MaterialTheme.typography.bodyMedium)
-                    }
-                    HorizontalDivider()
-                }
-            }
-        }
-    }
-}
 
 @Composable
 fun ReportsScreen(state: AppState) {
@@ -570,4 +525,30 @@ private fun driveStatusLine(ctx: android.content.Context): String = when {
     DriveAuth.expired(ctx) -> "صلاحية Drive انتهت — اضغط لإعادة الربط"
     DriveAuth.connected(ctx) -> "درايف متوصل"
     else -> "درايف مش متوصل"
+}
+
+/**
+ * مستلزمات العيادة — «النواقص» هي الشاشة اللي جوّاها (SPEC 2.5)، مش اسم المدخل.
+ * الكتابة على المخزون لسه مش موجودة؛ الشاشة بتقرا وبتقول الحالة بس.
+ */
+@Composable
+fun SuppliesTab(state: AppState) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        CardBox {
+            Text("مستلزمات العيادة", style = MaterialTheme.typography.titleMedium)
+            Text("النواقص اللي قربت تخلص", style = MaterialTheme.typography.bodyMedium)
+        }
+        state.repo.supplies().forEach { s ->
+            CardBox {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(s.name, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        if (s.low) "قرب يخلص (${s.qty})" else "متاح (${s.qty})",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (s.low) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
 }
