@@ -300,16 +300,19 @@ private fun AccountLine(
             Text("بيتابع، مش مديونية", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-            OutlinedButton(onClick = {
-                val text = reminderText(row.patient.name, money.text(if (row.balance > 0L) row.balance else 0L))
-                onMessage(
-                    if (openClinicWhatsApp(context, row.patient.phone, text)) {
-                        "فتحنا واتساب بيزنس العيادة على شات ${row.patient.name}"
-                    } else {
-                        "واتساب بيزنس مش متسطّب — مفيش رسالة اتبعتت"
-                    }
-                )
-            }) { Text("تذكير واتساب", style = MaterialTheme.typography.bodyMedium) }
+            // التذكير للمديون بس: اللي له رصيد أو مسدد مابنبعتلوش مطالبة بمبلغ.
+            if (row.balance > 0L) {
+                OutlinedButton(onClick = {
+                    val text = reminderText(row.patient.name, money.text(row.balance))
+                    onMessage(
+                        if (openClinicWhatsApp(context, row.patient.phone, text)) {
+                            "فتحنا واتساب بيزنس العيادة على شات ${row.patient.name}"
+                        } else {
+                            "واتساب بيزنس مش متسطّب — مفيش رسالة اتبعتت"
+                        }
+                    )
+                }) { Text("تذكير واتساب", style = MaterialTheme.typography.bodyMedium) }
+            }
             OutlinedButton(onClick = onPay) { Text("دفعة", style = MaterialTheme.typography.bodyMedium) }
             OutlinedButton(onClick = { state.open(Route.PatientFile(row.patient.id)) }) {
                 Text("ملف", style = MaterialTheme.typography.bodyMedium)
