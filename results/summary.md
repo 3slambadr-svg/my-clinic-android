@@ -1,41 +1,41 @@
-RUN 51510566394  commit 3a9684e902c0  gate 571204fb42
+RUN 51514166689  commit 8c351c81440f  gate 36635b2441
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 3a9684e902c0  apk md5 6f9129fb428f9bf0d2a87e94b11a523d  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
+commit 8c351c81440f  apk md5 f6ef7227c3450aba9e0262647be3e112  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 34  profile pixel_5  google_apis x86_64
-gate files sha256 571204fb42 (drive.py, paths.json, static_checks.py)
+gate files sha256 36635b2441 (drive.py, paths.json, static_checks.py)
 
 Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=6f9129fb428f9bf0d2a87e94b11a523d |
-| C08 | icon_to_first_screen | PASS | OPENED in 2292 ms; START lines: 2 |
-| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 2139 ms |
-| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 2097 ms |
-| C11 | reports_tab | PASS | IN_PROCESS_ROUTE in 2081 ms |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=f6ef7227c3450aba9e0262647be3e112 |
+| C08 | icon_to_first_screen | PASS | OPENED in 4157 ms; START lines: 2 |
+| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 2702 ms |
+| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 2144 ms |
+| C11 | reports_tab | PASS | IN_PROCESS_ROUTE in 2265 ms |
 | C17 | bottom_nav_matches_spec | PASS | all 5 spec tabs present and in order; extra labels ignored: ['سجل الأخطاء'] |
-| C19 | prescription_screen | FAIL | the paper is 1024x1488 px but the screen is missing: نسخ, إغلاق. texts: أحمد محمود | طباعة | ورقة الروشتة | الروشتات | د. محمود | التنبيهات | الإعدادات | قفل |
-| C19b | prescription_prints_to_pdf | FAIL | the print sheet was completed but no PDF file landed in /sdcard/Download, /sdcard/Documents, /sdcard/Downloads |
+| C19 | prescription_screen | PASS | the paper renders 1024x1488 px with طباعة, نسخ, إغلاق around it |
+| C19b | prescription_prints_to_pdf | NOT-TESTED | the prescription screen has no «طباعة» control |
 | C20a | save_tap_pressed | PASS | pressed «احفظ»; amount field by test tag |
-| C20b | dialog_closed | FAIL | the dialog was still open after «احفظ», so nothing can be said about the save |
-| C20c | row_added_once | NOT-TESTED | stopped at dialog_closed: the dialog was still open after «احفظ», so nothing can be said about the save |
-| C20d | balance_moved_by_amount | NOT-TESTED | stopped at dialog_closed: the dialog was still open after «احفظ», so nothing can be said about the save |
-| C20e | row_reads_acked | NOT-TESTED | stopped at dialog_closed: the dialog was still open after «احفظ», so nothing can be said about the save |
-| C20f | shows_in_accounts_today | NOT-TESTED | stopped at dialog_closed: the dialog was still open after «احفظ», so nothing can be said about the save |
-| C20g | delete_restores_balance | NOT-TESTED | stopped at dialog_closed: the dialog was still open after «احفظ», so nothing can be said about the save |
-| C20h | zero_amount_refused | NOT-TESTED | stopped at dialog_closed: the dialog was still open after «احفظ», so nothing can be said about the save |
+| C20b | dialog_closed | FAIL | the dialog's amount field is still on screen after «احفظ», so the dialog never closed and nothing can be said about the save |
+| C20c | row_added_once | NOT-TESTED | stopped at dialog_closed: the dialog's amount field is still on screen after «احفظ», so the dialog never closed and nothing can be said about the save |
+| C20d | balance_moved_by_amount | NOT-TESTED | stopped at dialog_closed: the dialog's amount field is still on screen after «احفظ», so the dialog never closed and nothing can be said about the save |
+| C20e | row_reads_acked | NOT-TESTED | stopped at dialog_closed: the dialog's amount field is still on screen after «احفظ», so the dialog never closed and nothing can be said about the save |
+| C20f | shows_in_accounts_today | NOT-TESTED | stopped at dialog_closed: the dialog's amount field is still on screen after «احفظ», so the dialog never closed and nothing can be said about the save |
+| C20g | delete_restores_balance | NOT-TESTED | stopped at dialog_closed: the dialog's amount field is still on screen after «احفظ», so the dialog never closed and nothing can be said about the save |
+| C20h | zero_amount_refused | NOT-TESTED | stopped at dialog_closed: the dialog's amount field is still on screen after «احفظ», so the dialog never closed and nothing can be said about the save |
 | C12 | lock_holds_without_password | PASS | a tab tap under the lock opened nothing and refused nothing |
-| C12b | biometric_prompt | NOT-TESTED | ENV_FAIL: tapping the biometric control produced neither a prompt nor the no-fingerprint message, and the emulator's fingerprint sensor reports no enrolled print(s) after enrolment was attempted, so a system prompt cannot be raised here. The biometric prompt has to be verified on his phone. Last steps: 04_sensor -> on screen: Re-enter your PIN | Enter your device PIN to continue | •••• | PIN || 05_done -> on screen: Re-enter your PIN | Enter your device PIN to continue | •••• | PIN || enrolled prints: 0. Screens and the full log: results/C12/enroll/ |
+| C12b | biometric_prompt | NOT-TESTED | ENV_FAIL: tapping the biometric control produced neither a prompt nor the no-fingerprint message, and the emulator's fingerprint sensor reports no enrolled print(s) after enrolment was attempted, so a system prompt cannot be raised here. The biometric prompt has to be verified on his phone. Last steps: pin submit -> no button matched; screen changed: yes || 03_after_pin -> on screen: How it works | Pixel Imprint creates a unique model of your fingerprint to verify it’s you. To create this fingerprint model during setup, you will take  || enrolment stopped at its 75 s ceiling before the sensor stage. Screens and the full log: results/C12/enroll/ |
 | C12c | wrong_password_stays_locked | PASS | a wrong password kept the lock and said: الباسورد غلط — التطبيق لسه مقفول | باسورد الحساب | دخول |
 | C12d | right_password_opens_tapped_screen | PASS | the right password opened «المرضى», the screen tapped under the lock |
-| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 2119 ms; START lines: 2 |
-| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 2042 ms |
-| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 2034 ms |
-| C11r2 | reports_tab (round 2) | PASS | IN_PROCESS_ROUTE in 2086 ms |
+| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 2251 ms; START lines: 2 |
+| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 2203 ms |
+| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 2086 ms |
+| C11r2 | reports_tab (round 2) | PASS | IN_PROCESS_ROUTE in 2163 ms |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
 | C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
 | C15 | evidence_complete | PASS | every check has its screenshots and verdict.json |
@@ -45,34 +45,34 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 2.7 |
-| C08 | 23.6 |
-| C09 | 18.9 |
-| C10 | 22.8 |
-| C11 | 20.5 |
-| C17 | 10.2 |
-| C19 | 18.1 |
-| C19b | 127.7 |
-| C20a | 75.3 |
-| C20b | 2.3 |
+| C06 | 3.4 |
+| C08 | 28.2 |
+| C09 | 20.2 |
+| C10 | 26.1 |
+| C11 | 23.4 |
+| C17 | 11.1 |
+| C19 | 23.7 |
+| C19b | 16.3 |
+| C20a | 76.9 |
+| C20b | 4.6 |
 | C20c | 0.0 |
 | C20d | 0.0 |
 | C20e | 0.0 |
 | C20f | 0.0 |
 | C20g | 0.0 |
 | C20h | 0.0 |
-| C12 | 305.3 |
-| C12b | 11.7 |
-| C12c | 19.6 |
-| C12d | 15.1 |
-| C08r2 | 18.0 |
-| C09r2 | 15.7 |
-| C10r2 | 21.5 |
-| C11r2 | 19.9 |
-| C14 | 0.2 |
-| C18 | 0.2 |
+| C12 | 295.0 |
+| C12b | 9.9 |
+| C12c | 20.9 |
+| C12d | 15.7 |
+| C08r2 | 20.7 |
+| C09r2 | 16.9 |
+| C10r2 | 23.2 |
+| C11r2 | 21.3 |
+| C14 | 0.3 |
+| C18 | 0.3 |
 | C15 | 0.0 |
-| total in the walk | 749.3 |
+| total in the walk | 658.1 |
 
 ## Evidence
 
@@ -81,8 +81,8 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 - C10 PASS: C10
 - C11 PASS: C11
 - C17 PASS: C17
-- C19 FAIL: C19
-- C19b FAIL: C19
+- C19 PASS: C19
+- C19b NOT-TESTED: C19
 - C20a PASS: C20
 - C20b FAIL: C20
 - C20c NOT-TESTED: C20
