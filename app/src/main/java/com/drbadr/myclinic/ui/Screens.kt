@@ -1,5 +1,8 @@
 package com.drbadr.myclinic.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -444,10 +447,7 @@ fun SettingsScreen(state: AppState) {
             Text("المستخدمين والصلاحيات", style = MaterialTheme.typography.titleMedium)
             Text("تفعيل المساعدين وتحديد الشاشات — مربوط بمستند العيادة", style = MaterialTheme.typography.bodyMedium)
         }
-        CardBox {
-            Text("النسخ الاحتياطي", style = MaterialTheme.typography.titleMedium)
-            Text("Drive كل 12 ساعة • آخر 15 نسخة • الاسترجاع يعرض آخر 3", style = MaterialTheme.typography.bodyMedium)
-        }
+        DriveBackupCard(state)
         CardBox {
             Text("قايمة الخدمات والأسعار", style = MaterialTheme.typography.titleMedium)
             state.repo.services().forEach { s ->
@@ -488,4 +488,68 @@ fun DiagnosticsScreen(state: AppState) {
             if (entries.isEmpty()) Text("مفيش أخطاء مسجلة", style = MaterialTheme.typography.bodyMedium)
         }
     }
+}
+
+/**
+ * النسخ الاحتياطي: الحالة الحقيقية للربط، وزرار ربط صريح.
+ * مفيش ادعاء إن فيه نسخة — لو مش متوصل، الشاشة بتقول كده.
+ */
+@Composable
+fun DriveBackupCard(state: AppState) {
+    val ctx = LocalContext.current
+    val activity = ctx as? FragmentActivity
+    var line by remember { mutableStateOf(driveStatusLine(ctx)) }
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val consent = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { res ->
+        if (activity == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            line = when (val st = DriveAuth.finish(activity, res.data)) {
+                is DriveAuth.Step.Ok -> "درايف متوصل — النسخة بترفع كل 12 ساعة"
+                is DriveAuth.Step.Failed -> st.why
+                else -> "الربط ماتمّش — درايف لسه مش متوصل"
+            }
+            busy = false
+        }
+    }
+    CardBox {
+        Text("النسخ الاحتياطي", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Drive كل 12 ساعة • آخر 15 نسخة • الاسترجاع يعرض آخر 3",
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(line, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(8.dp))
+        if (busy) {
+            Text("بيتصل بجوجل…", style = MaterialTheme.typography.bodyMedium)
+        } else {
+            Button(onClick = {
+                if (activity == null) {
+                    line = "مش قادر أفتح شاشة الموافقة من هنا"
+                } else {
+                    busy = true
+                    scope.launch {
+                        when (val st = DriveAuth.request(activity)) {
+                            is DriveAuth.Step.Ok -> { line = "درايف متوصل — النسخة بترفع كل 12 ساعة"; busy = false }
+                            is DriveAuth.Step.NeedsConsent -> consent.launch(
+                                IntentSenderRequest.Builder(st.intent.intentSender).build()
+                            )
+                            is DriveAuth.Step.Failed -> { line = st.why; busy = false }
+                        }
+                    }
+                }
+            }) {
+                Text(if (DriveAuth.connected(ctx)) "إعادة ربط درايف" else "اربط درايف")
+            }
+        }
+    }
+}
+
+private fun driveStatusLine(ctx: android.content.Context): String = when {
+    DriveAuth.expired(ctx) -> "صلاحية Drive انتهت — اضغط لإعادة الربط"
+    DriveAuth.connected(ctx) -> "درايف متوصل"
+    else -> "درايف مش متوصل"
 }
