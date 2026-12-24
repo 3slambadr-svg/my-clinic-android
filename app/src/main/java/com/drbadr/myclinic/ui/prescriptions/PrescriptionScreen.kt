@@ -1,4 +1,4 @@
-package com.drbadr.myclinic.ui.prescriptions
+package com.drbadr.myclinic.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

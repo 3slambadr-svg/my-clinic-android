@@ -1,4 +1,4 @@
-package com.drbadr.myclinic.ui.prescriptions
+package com.drbadr.myclinic.ui
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -85,12 +85,12 @@ object RxPaper {
 
     /** نص واحد بيتحول لبلوك ملفوف: الجرعة العربي بتلف على عرض عمود الأدوية. */
     private fun wrap(text: String, p: TextPaint, width: Int): StaticLayout =
-        StaticLayout(
-            text, p, width,
-            Layout.Alignment.ALIGN_NORMAL,
-            TextDirectionHeuristics.RTL,
-            1f, 0f, false
-        )
+        StaticLayout.Builder
+            .obtain(text, 0, text.length, p, width)
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+            .setTextDirection(TextDirectionHeuristics.RTL)
+            .setIncludePad(false)
+            .build()
 
     private class Line(
         val number: Int,
