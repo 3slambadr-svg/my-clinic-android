@@ -53,6 +53,14 @@ jobs:
       - name: Save build log into the repo
         if: always()
         run: |
+          # الفرع بيتحرك تحت إيدينا: الـ acceptance بيبعت على main في نفس الوقت.
+          # عشان كده بنجيب آخر main، بنثبت عليه، وبعدين بنكتب اللوج ونبعته —
+          # مش بنكتب الأول ونحاول ندفع فوق فرع اتغيّر.
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git fetch origin main
+          git checkout -- results 2>/dev/null || true
+          git checkout -B ci-log origin/main
           mkdir -p results
           {
             echo "# Build"
@@ -66,18 +74,7 @@ jobs:
             tail -n 300 build.log 2>/dev/null || echo "no log"
             echo '```'
           } > results/build.md
-
-      - name: Commit build log
-        if: always()
-        run: |
-          git config user.name "ci"
-          git config user.email "ci@users.noreply.github.com"
           git add results
           git commit -m "ci: build log $GITHUB_RUN_ID" || echo "nothing to commit"
-          # الـ acceptance بيبعت هو كمان على نفس الفرع، فممكن يكون سبقنا.
-          # من غير rebase، الدفع بيرفض وبيتبلع في `|| echo` — والنتيجة إن
-          # لوج البناء الأحمر مابيوصلش أبداً، وبنقعد نخمّن ليه فشل.
-          git pull --rebase --autostash origin main
-          # checkout@v4 بيسيب الـ HEAD مش على فرع، فـ git push لوحده بيرفض.
-          # بنقول له صراحة: ادفع الـ HEAD على main.
-          git push origin HEAD:main || { echo "::error::تعذّر دفع لوج البناء — اللوج ده هو الدليل، ومش مسموح يضيع"; exit 1; }
+          # اللوج ده هو الدليل. لو مابيوصلش، البناء الأحمر بيبقى إشاعة.
+          git push origin ci-log:main || { echo "::error::تعذّر دفع لوج البناء"; exit 1; }
