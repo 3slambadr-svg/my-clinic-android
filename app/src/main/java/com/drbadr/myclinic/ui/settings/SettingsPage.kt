@@ -1,0 +1,759 @@
+package com.drbadr.myclinic.ui.settings
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.BuildConfig
+import com.drbadr.myclinic.core.AlertLog
+import com.drbadr.myclinic.core.Cloud
+import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.FirestoreRepo
+import com.drbadr.myclinic.core.Guards
+import com.drbadr.myclinic.core.IdentityState
+import com.drbadr.myclinic.core.Outbox
+import com.drbadr.myclinic.core.Role
+import com.drbadr.myclinic.core.Service
+import com.drbadr.myclinic.core.SettingsStore
+import com.drbadr.myclinic.core.SyncWorker
+import com.drbadr.myclinic.core.WriteState
+import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.DriveBackupCard
+import com.drbadr.myclinic.ui.canUseBiometric
+import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.Route
+import com.drbadr.myclinic.ui.TS
+import com.drbadr.myclinic.ui.WeightBold
+import com.drbadr.myclinic.ui.prescriptions.Medicine
+import com.drbadr.myclinic.ui.prescriptions.RxStore
+import kotlinx.coroutines.launch
+import java.time.Instant
+
+/**
+ * شاشة «الإعدادات» — آخر تاب، والقاعدة الحاكمة من SPEC §4.12:
+ *
+ *   تاب الإعدادات بيفتح **دايمًا**، حتى لو الهوية لسه بتتحدد أو باقي الشاشات مرفوضة،
+ *   لأن جواه الحاجة اللي بتصلّح الرفض (المزامنة، سجل الأخطاء، الخروج). الأقسام اللي
+ *   محتاجة مدير بتظهر «بنتأكد من حسابك…» لحد ما الهوية تستقر، وبعدها تفتح أو تقول
+ *   السبب وجنبه زرار يصلّحه.
+ *
+ * الترتيب والكلام من التطبيق القديم (`SettingsPage.java`) و`SPEC §4.12`، وبفرق واحد
+ * مقصود: قسم «الإشعارات» اتشال من الإعدادات بقراره 23/12 — الإشعارات شاشة مستقلة.
+ */
+@Composable
+fun SettingsPage(state: AppState) {
+    val ctx = LocalContext.current
+    val p = LocalPalette.current
+    val ready = state.identity as? IdentityState.Ready
+    val isAdmin = ready?.role == Role.ADMIN
+    val canPrices = state.identity.can("prices")
+    val canSettings = state.identity.can("settings")
+    val rev = state.revision
+    val scope = rememberCoroutineScope()
+
+    fun say(msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+
+        // ---------- 1) حسابي ----------
+        SettingsCard {
+            SectionTitle("حسابي")
+            when (val id = state.identity) {
+                is IdentityState.Ready -> {
+                    Line("مين داخل", id.email.ifBlank { id.uid })
+                    Line("الدور", if (id.role == Role.ADMIN) "مدير" else "مساعد")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Pill("انت", p.primaryWeak, p.primaryDark)
+                        Spacer(Modifier.height(0.dp))
+                    }
+                    CardHint("الحساب ده هو اللي التطبيق بيكتب باسمه.")
+                }
+                is IdentityState.Inactive -> {
+                    Line("مين داخل", id.email)
+                    Row { Pill("موقوف", p.dangerWeak, p.danger) }
+                    CardHint("حسابك لسه مش مفعّل. كلّم الدكتور يفعّله من الإعدادات ← المستخدمين والصلاحيات.")
+                }
+                is IdentityState.Failed -> {
+                    CardHint("مش قادر أتأكد من حسابك: ${id.cause}")
+                }
+                IdentityState.SignedOut -> CardHint("مفيش حساب داخل.")
+                IdentityState.Unknown -> CardHint("بنتأكد من حسابك…")
+            }
+            if (state.identity !is IdentityState.Ready) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GhostBtn("جرّب تاني") { state.open(Route.Home) }
+                    GhostBtn("تسجيل الخروج") { state.signOut() }
+                }
+            }
+        }
+
+        // ---------- 2) المزامنة السحابية ----------
+        SyncCard(state, ctx, isAdmin, ready?.uid, rev, say)
+
+        // ---------- 3) بيانات العيادة (مدير) ----------
+        if (isAdmin) ClinicCard(state, ctx, rev, say)
+
+        // ---------- 4) المظهر ----------
+        SettingsCard {
+            SectionTitle("المظهر")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SegBtn("☀️ فاتح", !state.dark) { if (state.dark) state.dark = false }
+                SegBtn("🌙 ليلي", state.dark) { if (!state.dark) state.dark = true }
+            }
+            CardHint("الاختيار بيتحفظ على الجهاز وبيسري على طول.")
+        }
+
+        // ---------- 5) شكل الحركة ----------
+        val motion = remember(rev) { SettingsStore.motion(ctx) }
+        SettingsCard {
+            SectionTitle("شكل الحركة")
+            CardHint("جرّب التلاتة واختار اللي يعجبك.")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SegBtn("انزلاق من الجانب", motion == "a") { SettingsStore.setMotion(ctx, "a"); state.bumpRevision() }
+                SegBtn("عمق ونعومة", motion == "b") { SettingsStore.setMotion(ctx, "b"); state.bumpRevision() }
+                SegBtn("تتابع الكروت", motion == "c") { SettingsStore.setMotion(ctx, "c"); state.bumpRevision() }
+            }
+        }
+
+        // ---------- 6) كلمة السر ----------
+        PasswordCard(state, ctx, ready?.email ?: "", say, scope)
+
+        // ---------- 7) الأمان ----------
+        SecurityCard(state, ctx, say)
+
+        // ---------- 8) المستخدمين والصلاحيات (مدير) ----------
+        if (isAdmin) UsersCard(state, ctx, ready?.uid ?: "", say)
+        else if (canSettings) CardHint("المستخدمين والصلاحيات للدكتور بس.")
+        else AdminSectionReason(state, "المستخدمين والصلاحيات")
+
+        // ---------- 9) الخدمات والأسعار ----------
+        if (isAdmin || canPrices) ServicesCard(state, ctx, rev, say)
+        else AdminSectionReason(state, "الخدمات والأسعار")
+
+        // ---------- 10) قائمة الأدوية ----------
+        MedicinesCard(state, say)
+
+        // ---------- 11) النسخ الاحتياطي والاسترجاع ----------
+        DriveBackupCard(state)
+
+        // ---------- 12) سجل الأخطاء ----------
+        DiagnosticsCard(state, ctx, say)
+
+        // ---------- 13) منطقة خطر (مدير) ----------
+        if (isAdmin) DangerCard(state, ctx, say)
+
+        // ---------- 14) تحت خالص: الإصدار ----------
+        Text(
+            (state.repo.clinicName() ?: "My clinic") + " · الإصدار " + BuildConfig.VERSION_NAME,
+            style = TextStyle(fontSize = TS.secondary, color = p.muted),
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
+        )
+    }
+}
+
+/** قسم محتاج مدير: بيقول السبب وجنبه الزرار اللي بيصلّحه — ممنوع يختفي. */
+@Composable
+private fun AdminSectionReason(state: AppState, name: String) {
+    val p = LocalPalette.current
+    SettingsCard {
+        SectionTitle(name)
+        CardBody("الحساب ده مش مسموح له بـ«$name». الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات.")
+        GhostBtn("روح للرئيسية") { state.open(Route.Home) }
+    }
+}
+
+@Composable
+private fun SyncCard(
+    state: AppState,
+    ctx: Context,
+    isAdmin: Boolean,
+    uid: String?,
+    rev: Int,
+    say: (String) -> Unit
+) {
+    val p = LocalPalette.current
+    var busy by remember { mutableStateOf(false) }
+    val enabled = remember(rev) { SettingsStore.syncEnabled(ctx, uid) }
+    val pending = remember(rev) { Outbox.size() }
+    val lastMine = remember(rev) { SettingsStore.lastSyncAt(ctx, uid) }
+    val lastWorker = remember(rev) {
+        uid?.let { u ->
+            listOf("bookings", "payments", "patients").mapNotNull {
+                SyncWorker.lastSync(ctx, u, it)
+            }.maxOrNull()
+        }
+    }
+
+    SettingsCard {
+        HeadRow("المزامنة السحابية") {
+            when {
+                !Cloud.isReady() -> Pill("📱 محلي", p.surface2, p.muted)
+                !enabled -> Pill("موقوف", p.warnWeak, p.warn)
+                else -> Pill("☁️ متزامن", p.okWeak, p.ok)
+            }
+        }
+        when {
+            !Cloud.isReady() ->
+                CardBody("مش قادر أوصل: السحابة مش مربوطة في النسخة دي. التطبيق شغال على البيانات اللي على الجهاز.")
+            !enabled ->
+                CardBody("المزامنة موقوفة، شغال على الجهاز. مفيش قراءة ولا كتابة على السحابة لحد ما ترجّعها.")
+            else -> CardBody("التعديلات بتوصل السحابة لوحدها، وأول ما ترجع الشبكة الطابور بيتبعت.")
+        }
+        Line("آخر مزامنة", when {
+            lastMine > 0 -> Fmt.dateTime(Instant.ofEpochMilli(lastMine))
+            !lastWorker.isNullOrBlank() -> lastWorker ?: ""
+            else -> "لسه ما اتزامنتش"
+        })
+        Line("تعديلات مستنية", if (pending == 0) "مفيش" else "$pending")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GhostBtn(if (busy) "بيزامن…" else "زامن دلوقتي", enabled = !busy && Cloud.isReady()) {
+                busy = true
+                Outbox.schedule()
+                val repo = state.repo as? FirestoreRepo
+                if (repo == null) {
+                    busy = false
+                    say("مفيش مستودع سحابي في النسخة دي")
+                } else {
+                    repo.loadAll { ok, err ->
+                        busy = false
+                        if (ok) {
+                            SettingsStore.markSynced(ctx, uid)
+                            state.bumpRevision()
+                            say("اتزامن")
+                        } else {
+                            state.diag.record(Guards.SYNC, err ?: "مزامنة فشلت", "اتعرضت الرسالة للدكتور")
+                            state.bumpRevision()
+                            say("المزامنة فشلت — السبب في سجل الأخطاء")
+                        }
+                    }
+                }
+            }
+        }
+        if (isAdmin) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SegBtn("شغالة", enabled) { if (!enabled) { SettingsStore.setSyncEnabled(ctx, uid, true); state.bumpRevision() } }
+                SegBtn("موقوفة", !enabled) { if (enabled) { SettingsStore.setSyncEnabled(ctx, uid, false); state.bumpRevision() } }
+            }
+            CardHint("الإيقاف بيوقف المزامنة الدورية على الجهاز ده. الدكتور بس اللي بيغيّرها.")
+        } else {
+            CardHint("الدكتور يقدر يشغّلها أو يوقفها.")
+        }
+    }
+}
+
+@Composable
+private fun ClinicCard(state: AppState, ctx: Context, rev: Int, say: (String) -> Unit) {
+    var name by remember(rev) { mutableStateOf(state.repo.clinicName() ?: "") }
+    var phone by remember(rev) { mutableStateOf(state.repo.clinicPhone() ?: "") }
+    var address by remember(rev) { mutableStateOf(state.repo.clinicAddress() ?: "") }
+    var hours by remember(rev) { mutableStateOf(state.repo.clinicHours() ?: "") }
+    var note by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    SettingsCard {
+        SectionTitle("بيانات العيادة")
+        Field("اسم العيادة", name, { name = it })
+        Field("التليفون", phone, { phone = it }, KeyboardType.Phone)
+        Field("العنوان", address, { address = it })
+        Field("المواعيد", hours, { hours = it })
+        note?.let { CardHint(it) }
+        PrimaryBtn(if (busy) "بيحفظ…" else "حفظ بيانات العيادة", enabled = !busy && name.isNotBlank()) {
+            if (name.isBlank()) { say("اكتب اسم العيادة"); return@PrimaryBtn }
+            busy = true
+            SettingsStore.saveClinic(name, phone, address, hours) { receipt, err ->
+                busy = false
+                note = when (receipt.state) {
+                    WriteState.ACKED -> "اتحفظت على السحابة"
+                    else -> err ?: "متحفظتش"
+                }
+                if (receipt.state == WriteState.ACKED) {
+                    (state.repo as? FirestoreRepo)?.loadAll { _, _ -> state.bumpRevision() }
+                }
+                state.bumpRevision()
+            }
+        }
+        CardHint("الاسم والتليفون والعنوان والمواعيد هم اللي بيطبعوا على الروشتة.")
+    }
+}
+
+@Composable
+private fun PasswordCard(
+    state: AppState,
+    ctx: Context,
+    email: String,
+    say: (String) -> Unit,
+    scope: kotlinx.coroutines.CoroutineScope
+) {
+    var current by remember { mutableStateOf("") }
+    var next by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+
+    SettingsCard {
+        SectionTitle("كلمة السر")
+        Field("كلمة السر الحالية", current, { current = it }, password = true)
+        Field("الجديدة", next, { next = it }, password = true)
+        Field("تأكيد الجديدة", confirm, { confirm = it }, password = true)
+        note?.let { CardHint(it) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrimaryBtn(if (busy) "بيغيّر…" else "تغيير كلمة السر", enabled = !busy) {
+                when {
+                    next.length < 6 -> note = "كلمة السر قصيرة (6 حروف على الأقل)"
+                    next != confirm -> note = "الجديدة مش زي التأكيد"
+                    else -> {
+                        busy = true
+                        scope.launch {
+                            val r = SettingsStore.changePassword(current, next)
+                            busy = false
+                            note = when (r) {
+                                is SettingsStore.PasswordResult.Ok -> {
+                                    current = ""; next = ""; confirm = ""
+                                    "اتغيرت — هتدخل بيها المرة الجاية"
+                                }
+                                is SettingsStore.PasswordResult.Failed -> r.message
+                            }
+                        }
+                    }
+                }
+            }
+            GhostBtn("نسيت كلمة السر", enabled = !busy) {
+                scope.launch {
+                    val r = SettingsStore.sendResetLink(email)
+                    note = when (r) {
+                        is SettingsStore.PasswordResult.Ok -> "لو الإيميل مسجل، اللينك هيوصلك على البريد"
+                        is SettingsStore.PasswordResult.Failed -> r.message
+                    }
+                    if (r is SettingsStore.PasswordResult.Ok) say("اتبعت اللينك على الإيميل")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
+    val p = LocalPalette.current
+    val activity = ctx as? androidx.fragment.app.FragmentActivity
+    val bioOk = activity?.let { canUseBiometric(it) } ?: false
+    val ready = state.identity as? IdentityState.Ready
+
+    SettingsCard {
+        SectionTitle("الأمان")
+        Line("القفل بالبصمة", if (bioOk) "متاح على الجهاز" else "مش متاح على الجهاز")
+        CardHint(
+            if (bioOk) "التطبيق بيتقفل ويفتح ببصمة وشك أو صباعك، ولو البصمة اتلغت بترجع للباسورد."
+            else "الجهاز ده ما فيهوش بصمة متسجلة، أو قافل البصمة من إعدادات الموبايل — الدخول بالباسورد."
+        )
+        if (ready != null) {
+            Line("مين داخل", ready.email.ifBlank { ready.uid })
+            Line("معرّف الحساب", ready.uid)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GhostBtn("اقفل الآن") { state.lockNow() }
+            GhostBtn("تسجيل الخروج") {
+                state.signOut()
+                say("خرجت — البيانات اللي على الجهاز اتمسحت من الجلسة")
+            }
+        }
+        CardHint("الخروج بيمسح الجلسة والصلاحيات والطابور، واللي بعده بيدخل بالباسورد مرة.")
+    }
+}
+
+@Composable
+private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String) -> Unit) {
+    val p = LocalPalette.current
+    var members by remember { mutableStateOf<List<SettingsStore.Member>?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var reload by remember { mutableStateOf(0) }
+    var showAdd by remember { mutableStateOf(false) }
+    var permsFor by remember { mutableStateOf<SettingsStore.Member?>(null) }
+    var removeFor by remember { mutableStateOf<SettingsStore.Member?>(null) }
+    var note by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(reload, Cloud.isReady()) {
+        SettingsStore.loadMembers { list, err ->
+            members = list
+            error = err
+        }
+    }
+
+    fun afterWrite(receipt: com.drbadr.myclinic.core.WriteReceipt, err: String?) {
+        note = when (receipt.state) {
+            WriteState.ACKED -> "اتحفظ"
+            else -> err ?: "متحفظش — محفوظ على الجهاز وهيتعاد"
+        }
+        reload++
+        state.bumpRevision()
+    }
+
+    val all = members
+    val pending = all?.filter { !it.isAdmin && !it.active } ?: emptyList()
+
+    SettingsCard {
+        HeadRow("المستخدمين والصلاحيات") { GhostBtn("+ مساعد") { showAdd = true } }
+        when {
+            error != null -> CardBody("القراءة فشلت: $error")
+            all == null -> CardHint("بنجيب المستخدمين…")
+            all.isEmpty() -> CardHint("مفيش مستخدمين لسه.")
+            else -> {
+                all.forEach { m ->
+                    RowDivider()
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                (m.name.ifBlank { m.email }).ifBlank { m.uid },
+                                style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text)
+                            )
+                            CardHint(m.email.ifBlank { m.uid })
+                        }
+                        Pill(if (m.isAdmin) "مدير" else "مساعد", if (m.isAdmin) p.primaryWeak else p.surface2, if (m.isAdmin) p.primaryDark else p.text)
+                        if (!m.isAdmin && !m.active) {
+                            Spacer(Modifier.padding(horizontal = 3.dp))
+                            Pill("موقوف", p.dangerWeak, p.danger)
+                        }
+                    }
+                    if (!m.isAdmin) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            GhostBtn("الصلاحيات") { permsFor = m }
+                            if (m.uid != myUid) {
+                                GhostBtn(if (m.active) "إيقاف" else "تفعيل") {
+                                    SettingsStore.setUserActive(m.uid, !m.active) { r, e -> afterWrite(r, e) }
+                                }
+                                GhostBtn("مسح") { removeFor = m }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        note?.let { CardHint(it) }
+        CardHint("المساعد بيدخل بإيميله وكلمة السر اللي هتحددها. الصلاحيات بتتحكم في اللي بيشوفه ويعمله.")
+        if (pending.isNotEmpty()) {
+            CardHint("فيه ${pending.size()} طلب انضمام مستني موافقتك فوق.")
+        }
+    }
+
+    if (showAdd) AlertDialog(
+        onDismissRequest = { showAdd = false },
+        title = { Text("إضافة مساعد") },
+        text = {
+            Text(
+                "في الوضع السحابي، المساعد بيعمل حسابه بنفسه:\n\n" +
+                    "1. ابعتهوله لينك التطبيق.\n" +
+                    "2. يفتحه ويختار «مساعد جديد؟ اعمل حساب» ويكتب اسمه وإيميله وكلمة سر.\n" +
+                    "3. هتلاقيه هنا تحت «طلبات انضمام» وتوافق عليه وتحدد صلاحياته."
+            )
+        },
+        confirmButton = { TextButton(onClick = { showAdd = false }) { Text("تمام") } }
+    )
+
+    permsFor?.let { m ->
+        var checked by remember(m.uid) {
+            mutableStateOf(SettingsStore.PERMS.associate { it.first to (m.perms[it.first] == true) })
+        }
+        AlertDialog(
+            onDismissRequest = { permsFor = null },
+            title = { Text("صلاحيات " + (m.name.ifBlank { m.email })) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    SettingsStore.PERMS.forEach { (key, label) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = checked[key] == true,
+                                onCheckedChange = { on -> checked = checked + (key to on) }
+                            )
+                            Text(label, style = TextStyle(fontSize = TS.body))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    permsFor = null
+                    SettingsStore.savePermissions(m.uid, checked) { r, e -> afterWrite(r, e) }
+                }) { Text("حفظ الصلاحيات") }
+            },
+            dismissButton = { TextButton(onClick = { permsFor = null }) { Text("إلغاء") } }
+        )
+    }
+
+    removeFor?.let { m ->
+        AlertDialog(
+            onDismissRequest = { removeFor = null },
+            title = { Text("مسح المستخدم") },
+            text = { Text("تمسح ${m.name.ifBlank { m.email }} من العيادة؟ مش هيشوف بياناتها، ولو دخل تاني هيطلب انضمام من جديد.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    removeFor = null
+                    SettingsStore.removeUser(m.uid) { ok, err ->
+                        note = if (ok) "اتمسح" else (err ?: "ماتمسحش")
+                        reload++
+                        state.bumpRevision()
+                    }
+                }) { Text("مسح") }
+            },
+            dismissButton = { TextButton(onClick = { removeFor = null }) { Text("إلغاء") } }
+        )
+    }
+}
+
+@Composable
+private fun ServicesCard(state: AppState, ctx: Context, rev: Int, say: (String) -> Unit) {
+    val p = LocalPalette.current
+    val services = remember(rev) { state.repo.services() }
+    var edit by remember { mutableStateOf<Service?>(null) }
+    var adding by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+
+    SettingsCard {
+        HeadRow("الخدمات والأسعار") { GhostBtn("+ خدمة") { adding = true } }
+        if (services.isEmpty()) {
+            CardHint("مفيش خدمات لسه — دوس «+ خدمة».")
+        } else {
+            services.forEach { s ->
+                RowDivider()
+                Row(
+                    Modifier.fillMaxWidth().clickable { edit = s },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        s.name,
+                        style = TextStyle(fontSize = TS.body, color = p.text),
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (!s.active) {
+                        Pill("متوقف", p.surface2, p.muted)
+                        Spacer(Modifier.padding(horizontal = 3.dp))
+                    }
+                    Text(
+                        Fmt.money(s.price),
+                        style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text)
+                    )
+                }
+            }
+        }
+        note?.let { CardHint(it) }
+        CardHint("تقدر تضيف خدمة بسعر مخصص وقت الحجز أو الزيارة من غير ما تحفظها هنا.")
+    }
+
+    val target = edit
+    if (adding || target != null) {
+        var name by remember(target) { mutableStateOf(target?.name ?: "") }
+        var price by remember(target) { mutableStateOf(target?.let { Fmt.money(it.price) } ?: "") }
+        var active by remember(target) { mutableStateOf(target?.active ?: true) }
+        AlertDialog(
+            onDismissRequest = { adding = false; edit = null },
+            title = { Text(if (target == null) "خدمة جديدة" else "تعديل الخدمة") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Field("اسم الخدمة", name, { name = it })
+                    Field("السعر", price, { price = it }, KeyboardType.Decimal)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = active, onCheckedChange = { active = it })
+                        Text("شغالة", style = TextStyle(fontSize = TS.body))
+                    }
+                    CardHint("الخدمة «المتوقفة» بتفضل في تاريخ المرضى، وبتختفي من القوايم الجديدة.")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val value = price.replace("٫", ".").replace(",", ".").trim().toDoubleOrNull()
+                    if (name.isBlank()) { note = "اكتب اسم الخدمة"; return@TextButton }
+                    if (value == null) { note = "السعر مش رقم"; return@TextButton }
+                    val id = target?.id ?: ""
+                    adding = false; edit = null
+                    SettingsStore.saveService(id, name, value, active) { r, e ->
+                        note = if (r.state == WriteState.ACKED) "اتحفظت" else (e ?: "متحفظتش")
+                        state.bumpRevision()
+                        (state.repo as? FirestoreRepo)?.loadAll { _, _ -> state.bumpRevision() }
+                    }
+                }) { Text("حفظ") }
+            },
+            dismissButton = {
+                Row {
+                    if (target != null) TextButton(onClick = {
+                        val id = target.id
+                        edit = null
+                        SettingsStore.deleteService(id) { ok, e ->
+                            note = if (ok) "اتمسحت" else (e ?: "ماتمسحتش")
+                            state.bumpRevision()
+                            (state.repo as? FirestoreRepo)?.loadAll { _, _ -> state.bumpRevision() }
+                        }
+                    }) { Text("مسح", color = p.danger) }
+                    TextButton(onClick = { adding = false; edit = null }) { Text("إلغاء") }
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun MedicinesCard(state: AppState, say: (String) -> Unit) {
+    val p = LocalPalette.current
+    val store = RxStore.of(state)
+    var edit by remember { mutableStateOf<Medicine?>(null) }
+    var adding by remember { mutableStateOf(false) }
+    var rev by remember { mutableStateOf(0) }
+    // القايمة نفسها مش observable، فبنقراها في نسخة بتتغير مع `rev` عشان الشاشة تتحدث.
+    val list = remember(rev) { store.medicines.toList() }
+
+    SettingsCard {
+        HeadRow("قائمة الأدوية") { GhostBtn("+ دوا") { adding = true } }
+        if (list.isEmpty()) {
+            CardHint("ضيف الأدوية والجرعات اللي بتستخدمها كتير عشان تختارها بسرعة في الروشتة.")
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                list.forEach { m ->
+                    val label = if (m.dose.isBlank()) m.name else m.name + " · " + m.dose
+                    Text(
+                        label,
+                        style = TextStyle(fontSize = TS.secondary, color = p.primaryDark),
+                        modifier = Modifier
+                            .background(p.primaryWeak, RoundedCornerShape(20.dp))
+                            .clickable { edit = m }
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
+                }
+            }
+            CardHint("دوس على أي دوا تعدّل اسمه أو جرعته، ومن هناك تقدر تمسحه كمان.")
+        }
+    }
+
+    val target = edit
+    if (adding || target != null) {
+        var name by remember(target) { mutableStateOf(target?.name ?: "") }
+        var dose by remember(target) { mutableStateOf(target?.dose ?: "") }
+        AlertDialog(
+            onDismissRequest = { adding = false; edit = null },
+            title = { Text(if (target == null) "دوا جديد" else "تعديل الدوا") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Field("اسم الدوا", name, { name = it })
+                    Field("الجرعة", dose, { dose = it })
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (name.isBlank()) { say("اكتب اسم الدوا"); return@TextButton }
+                    if (target == null) store.medicines.add(Medicine(name.trim(), dose.trim()))
+                    else {
+                        target.name = name.trim()
+                        target.dose = dose.trim()
+                    }
+                    adding = false; edit = null
+                    rev++
+                    state.bumpRevision()
+                }) { Text("حفظ") }
+            },
+            dismissButton = {
+                Row {
+                    if (target != null) TextButton(onClick = {
+                        store.medicines.removeAll { it.name == target.name }
+                        edit = null
+                        rev++
+                        state.bumpRevision()
+                    }) { Text("مسح", color = p.danger) }
+                    TextButton(onClick = { adding = false; edit = null }) { Text("إلغاء") }
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun DiagnosticsCard(state: AppState, ctx: Context, say: (String) -> Unit) {
+    val p = LocalPalette.current
+    val entries = remember(state.revision) { state.diag.all().take(8) }
+    SettingsCard {
+        HeadRow("سجل الأخطاء") {
+            GhostBtn("افتح الكل") { state.open(Route.DiagnosticsScreen) }
+        }
+        if (entries.isEmpty()) {
+            CardHint("مفيش أخطاء مسجلة — تمام.")
+        } else {
+            entries.forEach { e ->
+                CardHint(
+                    Fmt.dateTime(Instant.ofEpochMilli(e.at)) + " · " + e.guard + " · " + e.cause +
+                        " · " + e.action
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GhostBtn("انسخ") {
+                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("سجل الأخطاء", state.diag.export(state.repo.patients().map { it.name })))
+                say("اتنسخ")
+            }
+        }
+        CardHint("السجل مافيهوش أسماء مرضى ولا مبالغ — بتتشال قبل التسجيل.")
+    }
+}
+
+@Composable
+private fun DangerCard(state: AppState, ctx: Context, say: (String) -> Unit) {
+    val p = LocalPalette.current
+    var step by remember { mutableStateOf(0) }
+
+    SettingsCard(border = p.danger) {
+        SectionTitle("منطقة خطر")
+        CardBody("مسح البيانات من الجهاز ده (المرضى، الحجوزات، الحسابات). البيانات على السحابة مش هتتمسح.")
+        DangerBtn("مسح البيانات من الجهاز ده") { step = 1 }
+    }
+
+    if (step == 1) AlertDialog(
+        onDismissRequest = { step = 0 },
+        title = { Text("مسح البيانات من الجهاز") },
+        text = { Text("ده هيمسح بيانات العيادة من الجهاز ده بس. البيانات على السحابة مش هتتمسح. متأكد؟") },
+        confirmButton = { TextButton(onClick = { step = 2 }) { Text("مسح") } },
+        dismissButton = { TextButton(onClick = { step = 0 }) { Text("إلغاء") } }
+    )
+
+    if (step == 2) AlertDialog(
+        onDismissRequest = { step = 0 },
+        title = { Text("آخر تأكيد") },
+        text = { Text("مسح نهائي من الجهاز؟") },
+        confirmButton = {
+            TextButton(onClick = {
+                step = 0
+                SettingsStore.clearLocal(ctx, state)
+                say("اتمسح من الجهاز — السحابة زي ما هي")
+            }) { Text("مسح", color = p.danger) }
+        },
+        dismissButton = { TextButton(onClick = { step = 0 }) { Text("إلغاء") } }
+    )
+}

@@ -1,0 +1,244 @@
+package com.drbadr.myclinic.ui.settings
+
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.AlertLog
+import com.drbadr.myclinic.core.Cloud
+import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.FirestoreRepo
+import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.Route
+import com.drbadr.myclinic.ui.TS
+import com.drbadr.myclinic.ui.WeightBold
+import java.time.Instant
+import java.time.LocalDate
+
+/**
+ * شاشة «الإشعارات» — نسخة الشاشة القديمة (`NotificationsTab.java`) بالحرف:
+ *
+ *   كارت واحد فوق: الصفوف اللي لسه محتاجة انتباه (إشعارات لسه ما اتقريتش + متأخرات
+ *   الديون للمدير بس)، ورقم العنوان = عدد الصفوف. الحدث اللي بيتقرا بيخرج من القايمة.
+ *   وتحته زرار مطوي «حالة الإشعارات والإعدادات ‹» بيفتح كارت الحالة (الإذن، آخر إشعار
+ *   وصل، «جرّب إشعار»، «زامن دلوقتي»).
+ *
+ * ومفيش قسم إشعارات جوه الإعدادات — اتشال بقراره 23/12.
+ */
+@Composable
+fun NotificationsPage(state: AppState) {
+    val ctx = LocalContext.current
+    val p = LocalPalette.current
+    var showStatus by remember { mutableStateOf(false) }
+    var rev by remember { mutableStateOf(0) }
+
+    val alerts = remember(rev) { AlertLog.all(ctx) }
+    val unread = alerts.filter { !it.read }
+    val overdue = remember(rev, state.revision) { overdueRows(state) }
+    val total = unread.size + overdue.size
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 20.dp)) {
+
+        SettingsCard {
+            HeadRow("الإشعارات" + if (total > 0) " ($total)" else "") {
+                if (unread.isNotEmpty()) {
+                    GhostBtn("علّم الكل مقروء") {
+                        AlertLog.markAllRead(ctx)
+                        rev++
+                        state.bumpRevision()
+                    }
+                }
+            }
+
+            if (total == 0) {
+                CardHint("مفيش إشعارات دلوقتي — كل حاجة ماشية تمام.")
+            }
+
+            unread.forEach { a ->
+                RowDivider()
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clickable {
+                            AlertLog.markRead(ctx, a.id)
+                            rev++
+                            state.bumpRevision()
+                        }
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(a.title, style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
+                        CardHint(a.body)
+                    }
+                    Text(
+                        Fmt.date(Instant.ofEpochMilli(a.at)) + " · " + Fmt.time(Instant.ofEpochMilli(a.at)),
+                        style = TextStyle(fontSize = TS.meta, color = p.muted)
+                    )
+                }
+            }
+
+            overdue.forEach { o ->
+                RowDivider()
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(o.name, style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
+                        CardHint(
+                            Fmt.money(o.balance) + " · متأخر " + o.days + " يوم" +
+                                if (o.lastActivity != null) " · آخر حركة " + o.lastActivity else ""
+                        )
+                    }
+                    GhostBtn("افتح") { state.open(Route.PatientFile(o.patientId)) }
+                }
+            }
+        }
+
+        // زرار الحالة المطوي — مش بياخد مكان الإشعارات نفسها.
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+            GhostBtn(if (showStatus) "إخفاء حالة الإشعارات ‹" else "حالة الإشعارات والإعدادات ‹") {
+                showStatus = !showStatus
+            }
+        }
+
+        if (showStatus) StatusCard(state, rev) { rev++ }
+    }
+}
+
+@Composable
+private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
+    val ctx = LocalContext.current
+    val p = LocalPalette.current
+    var busy by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+
+    val perm = remember(rev) { AlertLog.permissionState(ctx) }
+    val lastAt = remember(rev) { AlertLog.lastAt(ctx) }
+    val lastTitle = remember(rev) { AlertLog.lastTitle(ctx) }
+    val pending = remember(rev, state.revision) { com.drbadr.myclinic.core.Outbox.size() }
+
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        note = if (granted) "اتسمح — جرّب إشعار" else "الإذن مقفول من إعدادات الموبايل"
+        onChanged()
+        state.bumpRevision()
+    }
+
+    SettingsCard {
+        SectionTitle("حالة الإشعارات والإعدادات")
+
+        if (perm == 1) {
+            CardBody("الإشعارات شغالة على الجهاز ده. هتوصلك لوحدها: حجز جديد ودفعة جديدة، ويوم المستلزمات، وتذكير الديون، وتقرير اليوم.")
+        } else {
+            CardBody("دوسة واحدة بس على الزرار اللي تحت، وبعدها كل التنبيهات بتيجي لوحدها على شاشة الموبايل حتى لو التطبيق مقفول.")
+            CardHint("كل واحد بيفعّلها على جهازه هو — المدير والمساعدين كلهم.")
+            PrimaryBtn("اسمح بالإشعارات") {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    note = "الإشعارات مقفولة من إعدادات الموبايل — افتحها من هناك"
+                }
+            }
+        }
+
+        Line("الإذن على الجهاز", if (perm == 1) "مسموح ✅" else "مقفول ⛔")
+        Line(
+            "آخر إشعار وصل الجهاز",
+            if (lastAt == 0L) "ماوصلش أي إشعار للجهاز لسه"
+            else Fmt.dateTime(Instant.ofEpochMilli(lastAt)) + " · " + lastTitle
+        )
+
+        if (perm != 1) {
+            CardHint("الإذن مقفول من إعدادات الموبايل. افتح إعدادات الموبايل ← التطبيقات ← التطبيق ده ← الإشعارات ← سماح.")
+        }
+        CardHint("«جرّب إشعار» بيطلع إشعار من التطبيق نفسه من غير إنترنت — لو ظهر يبقى الشاشة والإذن تمام، ولو مش ظهر يبقى المانع من الموبايل.")
+
+        note?.let { CardHint(it) }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GhostBtn("جرّب إشعار") {
+                val ok = AlertLog.postTest(ctx)
+                note = if (ok) "طلع إشعار تجريبي — شوف شريط الموبايل"
+                else "مش قادر أطلع إشعار: الإذن مقفول من إعدادات الموبايل"
+                onChanged()
+            }
+            GhostBtn(if (busy) "بيزامن…" else "زامن دلوقتي", enabled = !busy && Cloud.isReady()) {
+                busy = true
+                val repo = state.repo as? FirestoreRepo
+                if (repo == null) {
+                    busy = false
+                    note = "مفيش مستودع سحابي في النسخة دي"
+                } else {
+                    repo.loadAll { ok, err ->
+                        busy = false
+                        note = if (ok) "اتزامن — الطابور فيه $pending تعديل" else ("المزامنة فشلت: " + (err ?: "سبب غير معروف"))
+                        onChanged()
+                        state.bumpRevision()
+                    }
+                }
+            }
+            GhostBtn("حدّث الحالة") { onChanged() }
+        }
+
+        if (!Cloud.isReady()) {
+            CardHint("السحابة مش مربوطة في النسخة دي، فالمزامنة مش شغالة.")
+        }
+    }
+}
+
+/** صف مديونية متأخرة — نفس اللي في شاشة الإشعارات القديمة (للمدير/الحسابات بس). */
+private data class OverdueRow(
+    val patientId: String,
+    val name: String,
+    val balance: Double,
+    val days: Long,
+    val lastActivity: String?
+)
+
+private fun overdueRows(state: AppState): List<OverdueRow> {
+    if (!state.identity.can("accounts")) return emptyList()
+    val win = state.repo.clinicOverdueDays()
+    val today = LocalDate.now()
+    val out = mutableListOf<OverdueRow>()
+    for (patient in state.repo.patients()) {
+        val balance = state.repo.balance(patient.id)
+        if (balance <= 0.0) continue
+        val last = (state.repo.visitsOf(patient.id).map { it.at } +
+            state.repo.paymentsOf(patient.id).map { it.at }).maxOrNull()
+        val lastDate = last?.atZone(java.time.ZoneId.systemDefault())?.toLocalDate()
+        val days = if (lastDate == null) win else Fmt.daysBetween(lastDate, today)
+        if (days < win) continue
+        out.add(
+            OverdueRow(
+                patientId = patient.id,
+                name = patient.name,
+                balance = balance,
+                days = days,
+                lastActivity = lastDate?.let { Fmt.date(it) }
+            )
+        )
+    }
+    return out.sortedByDescending { it.days }
+}

@@ -66,6 +66,9 @@ class Notify : FirebaseMessagingService() {
         val kind = message.data["kind"].orEmpty()
         val by = message.data["by"].orEmpty()
         val (title, body) = textFor(kind, by)
+        // السجل المحلي لشاشة الإشعارات: نفس النص المسموح بالحرف، من غير أي بيانات مريض.
+        // التسجيل بيحصل حتى لو الإذن مقفول — الحدث وصل الجهاز، واللي اتعرض مش هو اللي اتسجل.
+        AlertLog.record(this, title, body)
         post(title, body)
     }
 
