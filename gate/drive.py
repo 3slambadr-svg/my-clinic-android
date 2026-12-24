@@ -696,11 +696,17 @@ def tap_first(labels, wait=2.0, swipes=3, exclude=None):
     return None
 
 
+def labels_now(n=14):
+    return [x for x in texts(ui())][:n]
+
+
 def enroll_fingerprint(d):
     """Enrol a print on the emulator so the biometric prompt can actually be driven.
 
-    Settings is scripted with the same dump-and-tap method as the app, and every step is
-    screenshotted, so a failure says which screen it stopped on instead of "unreliable".
+    Two routes, because the first one failed on this image: the enrolment screen's own
+    intent, which has no navigation to get wrong, and then the Settings walk in both
+    languages. Every step writes the screen's own labels into the log, so a failure names
+    what was actually in front of the driver instead of saying "not found".
     """
     ev = os.path.join(d, "enroll")
     os.makedirs(ev, exist_ok=True)
@@ -708,52 +714,80 @@ def enroll_fingerprint(d):
     sh("svc", "power", "stayon", "true")
     sh("locksettings", "set-pin", "1234")
     time.sleep(1)
-    sh("am", "start", "-a", "android.settings.SECURITY_SETTINGS")
+
+    def step(name, labels, wait=2.5, swipes=3):
+        got = tap_first(labels, wait=wait, swipes=swipes)
+        log.append("%s -> %s | on screen: %s"
+                   % (name, got or "not found", " | ".join(labels_now(12))))
+        shot(os.path.join(ev, "%02d_%s.png" % (len(log), name.replace(" ", "_"))))
+        return bool(got)
+
+    # 1. the direct route
+    sh("am", "start", "-a", "android.settings.FINGERPRINT_ENROLL")
     time.sleep(3)
-    shot(os.path.join(ev, "1_security.png"))
-    got = tap_first(["Fingerprint", "Pixel Imprint", "Fingerprint & Face Unlock", "Fingerprint unlock"])
-    log.append("security entry: %s" % (got or "not found"))
-    if not got:
-        return False, log
-    shot(os.path.join(ev, "2_fingerprint.png"))
-    got = tap_first(["Add fingerprint", "Set up fingerprint", "Add a fingerprint", "Add fingerprint "])
-    log.append("add entry: %s" % (got or "not found"))
-    # a PIN confirmation may sit in front of the sensor screen
+    here = " | ".join(labels_now(16))
+    log.append("direct intent -> on screen: %s" % here)
+    shot(os.path.join(ev, "00_direct.png"))
+    reached = any(k in here for k in ("Touch the sensor", "Fingerprint", "بصمة",
+                                      "Touch the fingerprint sensor"))
+    # 2. the walk
+    if not reached:
+        sh("am", "start", "-a", "android.settings.SECURITY_SETTINGS")
+        time.sleep(3)
+        shot(os.path.join(ev, "01_security.png"))
+        step("security_entry", ["Fingerprint", "Pixel Imprint", "Fingerprint & Face Unlock",
+                                "القفل بالبصمة", "كلمة المرور والأمان", "الأمان", "البصمة"])
+        step("add_fingerprint", ["Add fingerprint", "Set up fingerprint", "Add a fingerprint",
+                                 "إضافة بصمة", "إضافة بصمة إصبع", "Set up"])
+    # a PIN confirmation can sit in front of the sensor screen
     edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
     if edits:
         tap(*center(edits[0]["bounds"]))
         time.sleep(0.5)
         sh("input", "text", "1234")
         time.sleep(0.5)
-        tap_first(["Continue", "Next", "Confirm", "OK"], wait=2.5)
-        log.append("pin confirmed")
-    shot(os.path.join(ev, "3_sensor.png"))
+        step("pin_confirm", ["Continue", "Next", "Confirm", "OK", "متابعة", "تأكيد"], wait=3.0)
+    shot(os.path.join(ev, "02_sensor.png"))
+    log.append("sensor screen: %s" % " | ".join(labels_now(12)))
     for _ in range(16):
         adb("emu", "finger", "touch", "1")
         time.sleep(0.9)
         if any(("Done" in x) or ("تم") in x for x in texts(ui())):
             break
-    tap_first(["Done", "Finish", "تم"], wait=1.5)
-    shot(os.path.join(ev, "4_after.png"))
+    step("done", ["Done", "Finish", "تم"], wait=1.5)
+    shot(os.path.join(ev, "03_after.png"))
+    log.append("fingerprint service: %s"
+               % " | ".join(sh("dumpsys", "fingerprint").splitlines()[:4]).strip()[:300])
     sh("input", "keyevent", "KEYCODE_HOME")
     time.sleep(1.5)
-    log.append("touches sent")
     return True, log
 
 
 def password_route(cfg, password, d, tag):
-    """Open the password route, type, submit. Returns (still_locked, new_texts, note)."""
+    """Type a password and submit it. Returns (still_locked, new_texts, note).
+
+    The form may already be open: after a wrong password it is, and that is exactly where a
+    person is when they try again. So the open field is used as it stands, and the control
+    that opened it is only tapped when there is no field on screen.
+    """
     before = set(texts(ui()))
-    hits, _ = find_scroll(cfg["passwordRoute"])
-    if not hits:
-        return None, [], "no «%s» control on the lock screen" % cfg["passwordRoute"]
-    tap(*hits[0]["tap"])
-    time.sleep(1.5)
     edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
     if not edits:
-        return None, [], "the password route opened with no field to type in"
+        hits, _ = find_scroll(cfg["passwordRoute"])
+        if not hits:
+            return None, [], ("no «%s» control on the lock screen and no open password field"
+                              % cfg["passwordRoute"])
+        tap(*hits[0]["tap"])
+        time.sleep(1.5)
+        edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
+        if not edits:
+            return None, [], "the password route opened with no field to type in"
+    # a field that already holds the previous attempt must be emptied first
     tap(*center(edits[0]["bounds"]))
-    time.sleep(0.5)
+    time.sleep(0.4)
+    sh("input", "keyevent", "KEYCODE_MOVE_END")
+    sh("shell", "sh", "-c", "for i in $(seq 1 24); do input keyevent 67; done")
+    time.sleep(0.4)
     sh("input", "text", password)
     time.sleep(0.5)
     shot(os.path.join(d, "shot_%s_filled.png" % tag))
