@@ -775,7 +775,7 @@ private fun DeleteBookingDialog(
                 // ممنوع نقول «اتمسح» قبل ما الصف يختفي فعلًا من المرآة.
                 val stillThere = state.repo.bookings().any { it.id == booking.id }
                 when {
-                    stillThere || receipt.state == WriteState.FAILED -> onClose()
+                    stillThere || receipt.state == WriteState.FAILED -> onDeleted("الحجز ماتمسحش — جرّب تاني")
                     fromFollowUp -> onDeleted("الحجز اتحذف — والمتابعة رجعت للقايمة")
                     else -> onDeleted("الحجز اتحذف — " + booking.patientName)
                 }
