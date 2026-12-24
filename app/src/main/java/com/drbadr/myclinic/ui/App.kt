@@ -327,7 +327,7 @@ fun Box2(state: AppState) {
             Route.Accounts -> AccountsScreen(state)
             Route.Payments -> PaymentsScreen(state)
             Route.Expenses -> ExpensesScreen(state)
-            Route.Supplies -> SuppliesTab(state)
+            Route.Supplies -> SuppliesScreen(state)
             Route.Prescriptions -> PrescriptionsTab(state)
             Route.Reports -> ReportsScreen(state)
             Route.Settings -> SettingsScreen(state)
