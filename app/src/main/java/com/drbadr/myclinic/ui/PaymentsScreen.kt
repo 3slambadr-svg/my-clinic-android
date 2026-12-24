@@ -56,7 +56,6 @@ import com.drbadr.myclinic.core.loadError
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 
 /**
@@ -605,11 +604,7 @@ private fun payAmountOf(text: String): Double {
     return cleaned.toDoubleOrNull() ?: 0.0
 }
 
-private fun paymentDateOf(text: String): LocalDate? = try {
-    LocalDate.parse(text.trim(), DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-} catch (e: Exception) {
-    null
-}
+private fun paymentDateOf(text: String): LocalDate? = Fmt.day(text)
 
 private fun paymentRecorder(state: AppState): String = when (val i = state.identity) {
     is IdentityState.Ready -> if (i.role == Role.ADMIN) "د. محمود" else i.email

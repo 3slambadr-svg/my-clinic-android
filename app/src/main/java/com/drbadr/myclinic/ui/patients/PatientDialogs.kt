@@ -169,7 +169,7 @@ fun AddPaymentDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                val v = amount.trim().toDoubleOrNull()
+                val v = Fmt.amount(amount)
                 if (v == null || v <= 0.0) {
                     onDone("المبلغ لازم يبقى أكبر من صفر")
                 } else {
@@ -204,7 +204,7 @@ fun AddDiscountDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                val v = amount.trim().toDoubleOrNull()
+                val v = Fmt.amount(amount)
                 if (v == null || v <= 0.0) {
                     onDone("المبلغ لازم يبقى أكبر من صفر")
                 } else {
@@ -328,21 +328,10 @@ fun EditMoneyDialog(
 }
 
 /** رقم من نص مكتوب بالعربي أو اللاتيني، ومن غير «ج.م». */
-internal fun numberOf(text: String): Double? {
-    val map = "٠١٢٣٤٥٦٧٨٩"
-    val latin = text.map { ch -> if (ch in map) ('0' + map.indexOf(ch)) else ch }.joinToString("")
-    return latin.filter { it.isDigit() || it == '.' }.toDoubleOrNull()
-}
+internal fun numberOf(text: String): Double? = Fmt.amount(text)
 
-/** تاريخ يوم/شهر/سنة بالأرقام. */
-internal fun parseDay(text: String): LocalDate? {
-    val parts = text.trim().split("/")
-    if (parts.size != 3) return null
-    val d = parts[0].trim().toIntOrNull() ?: return null
-    val m = parts[1].trim().toIntOrNull() ?: return null
-    val y = parts[2].trim().toIntOrNull() ?: return null
-    return runCatching { LocalDate.of(y, m, d) }.getOrNull()
-}
+/** تاريخ يوم/شهر/سنة بالأرقام — عربية أو لاتينية. */
+internal fun parseDay(text: String): LocalDate? = Fmt.day(text)
 
 /** «تعديل البيانات»: الاسم والتليفون والعنوان والملاحظة — استبدال لملف المريض نفسه. */
 @Composable

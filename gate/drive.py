@@ -1511,6 +1511,27 @@ def _prescription_walk():
                detail=(dest_why if not dest else sel_why))
         time.sleep(2.0)
         shot(os.path.join(d, "shot_pdf_destination.png"))
+    elif not any(find(ui(), lab) for lab in cfg.get("saveLabels", ["Save"])):
+        # Neither a printer control nor a confirm control matched. Before this branch existed the
+        # walk fell through to the confirm step and reported «no confirm control matched», which
+        # blames the confirm button for a miss that happened one screen earlier: the ar-EG lane
+        # said exactly that while the spooler was still sitting on «اختر طابعة». Name the screen
+        # it is actually on, and fail there.
+        labels = button_labels(20)
+        texts_here = texts(ui())[:20]
+        with open(os.path.join(d, "spooler_buttons.txt"), "w", encoding="utf-8") as f:
+            f.write("printer miss: %s\nbuttons:\n%s\ntexts:\n%s\n"
+                    % (sel_why, "\n".join(labels), "\n".join(texts_here)))
+        shot(os.path.join(d, "shot_printer_miss.png"))
+        check(cid + "b", "prescription_prints_to_pdf", "FAIL",
+              "the print sheet opened, but no printer control matched %s and no confirm control "
+              "matched %s either, so the walk never reached the step that writes the file. "
+              "Buttons: %s. Texts: %s. top activity: %s"
+              % (cfg.get("printerLabels", ["Select a printer"]),
+                 cfg.get("saveLabels", ["Save"]),
+                 " | ".join(labels[:20]) or "none", " | ".join(texts_here) or "none",
+                 top_activity()[:90]), d)
+        return
     # save as PDF, then to Downloads. The spooler's confirm control is not labelled «Save» on
     # Android 14, so a miss now prints every button the sheet actually had.
     first = tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2)
