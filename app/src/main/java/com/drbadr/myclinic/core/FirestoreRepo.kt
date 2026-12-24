@@ -4,6 +4,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.WriteBatch
+import com.drbadr.myclinic.ui.ClinicInfo
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -17,7 +18,7 @@ import java.time.ZoneId
  *
  * **المرآة مختومة بـ uid**: أي بيانات اتحمّلت لحساب ممنوع ترد على حساب تاني.
  */
-class FirestoreRepo(private val uid: String) : ClinicRepo, com.drbadr.myclinic.ui.prescriptions.ClinicInfo {
+class FirestoreRepo(private val uid: String) : ClinicRepo, ClinicInfo {
 
     private val db: FirebaseFirestore get() = Cloud.db()
     private val clinic = db.document(Cloud.CLINIC_PATH)
