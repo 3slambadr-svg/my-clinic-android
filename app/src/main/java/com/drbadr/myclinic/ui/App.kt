@@ -200,10 +200,13 @@ class AppState(
      *
      * بيتحفظ على الجهاز زي الوضع الليلي: لو ضاع مع كل فتحة، الدكتور اللي ظبّطه الصبح
      * هيلاقيه رجع تاني بعد الغدا. والقيمة بالدقايق عشان الفحص يقدر يجرّبها في دقيقة.
+     *
+     * الافتراضي **٥ دقايق** — ده اللي الدكتور قاله بنفسه، مش اختيار مننا. الشيبس
+     * (مفيش / ١ / ٥ / ١٥) لسه موجودة عشان يقدر يوقّفه أو يقرّبه.
      */
     private var lockAfterState by mutableStateOf(
         appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
-            ?.getInt("lock_after_minutes", 0) ?: 0
+            ?.getInt("lock_after_minutes", 5) ?: 5
     )
     var lockAfterMinutes: Int
         get() = lockAfterState
