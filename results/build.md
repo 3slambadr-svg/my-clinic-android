@@ -1,9 +1,9 @@
 # Build
 
-- commit: 5d3392c92e321aea4a0d61c0f2f6c0b4f6fafb8c
-- run: 51482443563
-- at: 2026-12-24T01:27:56Z
-- result: failure
+- commit: 47517b5de05331b9841d84933df6d6839740a53f
+- run: 51482946132
+- at: 2026-12-24T01:30:58Z
+- result: cancelled
 
 ```
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
@@ -43,24 +43,7 @@ e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/DriveAuth.kt/DriveAuth.kt:90:29 Unresolved reference 'accessTokenExpirationTime'.
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/DriveAuth.kt/DriveAuth.kt:91:19 Unresolved reference 'accessTokenExpirationTime'.
 e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/DriveAuth.kt/DriveAuth.kt:91:47 Unresolved reference 'time'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:499:15 Unresolved reference 'LocalContext'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:500:28 Unresolved reference 'FragmentActivity'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:503:17 Unresolved reference 'rememberCoroutineScope'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:509:35 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:510:20 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:511:20 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:511:48 Unresolved reference 'why'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:535:40 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:536:32 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:537:32 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:538:64 Unresolved reference 'intent'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:538:85 Unresolved reference 'build'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:540:32 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:540:69 Unresolved reference 'why'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:545:26 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:552:5 Unresolved reference 'DriveAuth'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/Screens.kt:553:5 Unresolved reference 'DriveAuth'.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798075659417.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798075843601.json
 
 FAILURE: Build failed with an exception.
 
@@ -269,6 +252,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 19s
+BUILD FAILED in 16s
 21 actionable tasks: 8 executed, 13 from cache
 ```
