@@ -43,10 +43,15 @@ fun statementRows(repo: ClinicRepo, patientId: String): List<StatementRow> {
         val label = "دفعة · " + p.method.label
         moves.add(Triple(p.at, label to false, p.amount))
     }
-    // خصومات الملف مش داخلة الحركات: نموذج الخصم مفيهوش تاريخ، فمستحيل تتحط في
-    // مكانها الصح في الكشف. بتتعرض كسطر لوحدها تحت الجدول لحد ما يبقى للخصم تاريخ.
+    // الخصومات داخلة الحركات بتاريتها، بترتيب المستودع نفسه (تاريخ ثم createdAt) —
+    // نفس ترتيب الصفحة، عشان «الرصيد بعدها» يطلع زي ورقه.
+    repo.discountsOf(patientId).forEach { d ->
+        val at = runCatching { java.time.Instant.parse(d.date) }.getOrNull()
+            ?: runCatching { java.time.LocalDate.parse(d.date.take(10)).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant() }.getOrNull()
+        if (at != null) moves.add(Triple(at, ("خصم" + (if (d.note.isBlank()) "" else " · " + d.note)) to false, d.amount))
+    }
     var running = 0.0
-    return moves.sortedBy { it.first }.map { (at, pair, amount) ->
+    return moves.sortedWith(compareBy({ it.first })).map { (at, pair, amount) ->
         running = Math.round((running + if (pair.second) amount else -amount) * 100.0) / 100.0
         StatementRow(at, pair.first, amount, pair.second, running)
     }
@@ -75,7 +80,7 @@ fun AmountText(amount: Double, charge: Boolean, bold: Boolean = false) {
  * الرصيد بعدها. بيتنادى من الشاشة لما الحساب مسموح بس (صلاحية accounts).
  */
 @Composable
-fun PatientStatementCard(rows: List<StatementRow>, balance: Double, fileDiscount: Double = 0.0) {
+fun PatientStatementCard(rows: List<StatementRow>, balance: Double) {
     val p = LocalPalette.current
     val shown = rows.takeLast(15)
     ClinicCard {
@@ -137,14 +142,6 @@ fun PatientStatementCard(rows: List<StatementRow>, balance: Double, fileDiscount
                     textAlign = TextAlign.End
                 )
             }
-        }
-        if (fileDiscount > 0.001) {
-            Text(
-                "خصومات على الملف: " + Fmt.money(fileDiscount) + " (مش متسجلة بتاريخ، فمش في الجدول)",
-                Modifier.padding(top = 6.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = p.muted
-            )
         }
         if (rows.size > shown.size) {
             Text(
