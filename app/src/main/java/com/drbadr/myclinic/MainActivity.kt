@@ -12,6 +12,7 @@ import com.drbadr.myclinic.core.CloudAuth
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.DemoRepo
 import com.drbadr.myclinic.core.DeviceRegistry
+import com.drbadr.myclinic.core.EventFeed
 import com.drbadr.myclinic.core.Foreground
 import com.drbadr.myclinic.core.NotificationCenter
 import com.drbadr.myclinic.core.ReminderSchedule
@@ -41,12 +42,15 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         Foreground.active = true
+        startEventFeed()
         catchUpReminders()
     }
 
     override fun onPause() {
         super.onPause()
         Foreground.active = false
+        // التطبيق راح للخلفية: المستمع بيتشال، والمزامنة كل ربع ساعة هي اللي بتغطي.
+        EventFeed.stop()
     }
 
     /**
@@ -126,6 +130,17 @@ class MainActivity : FragmentActivity() {
             LaunchedEffect(Unit) { state.start() }
             MyClinicApp(state)
         }
+    }
+
+    /**
+     * المسار السريع: مستمع لحظي والتطبيق مفتوح بس. اختيار «مش في الخلفية» مقصود —
+     * خدمة في المقدمة ممنوعة (SPEC 15.3)، ومستمع في الخلفية بيقتله أندرويد وبيستهلك
+     * بطارية قبل ما يقتله.
+     */
+    private fun startEventFeed() {
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
+        val signedIn = AuthGate.current() as? CloudAuth.SignedIn ?: return
+        EventFeed.start(applicationContext, signedIn.uid)
     }
 
     /**
