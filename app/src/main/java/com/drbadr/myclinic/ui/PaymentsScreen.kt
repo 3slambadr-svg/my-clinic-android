@@ -51,6 +51,7 @@ import com.drbadr.myclinic.core.WriteReceipt
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.isReady
+import com.drbadr.myclinic.core.loadError
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -68,8 +69,19 @@ import kotlinx.coroutines.delay
  */
 @Composable
 fun PaymentsScreen(state: AppState) {
+    // التطبيق القديم بيفتح الشاشة للمساعد ويكتب السطر ده، مابيرفضش من الباب:
+    // نفس الأمان، ونفس اللي هو متعوّد عليه.
     if (!state.identity.can("accounts")) {
-        MoneyRefusal(state, "المدفوعات")
+        Column(Modifier.fillMaxSize().padding(12.dp)) {
+            PaymentBox {
+                Text("الفلوس دي صلاحية المدير", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "المدفوعات والمبالغ مش بتظهر للمساعدين — نفس قاعدة صفحة الويب.",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
         return
     }
 
@@ -82,6 +94,7 @@ fun PaymentsScreen(state: AppState) {
     var deleting by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     val ready = state.repo.isReady()
+    val failed = state.repo.loadError()
     val todayTotals = remember(state.revision, refresh) { money.collectedOn(today) }
     val monthTotals = remember(state.revision, refresh) { money.collectedThisMonth(today) }
     val rows = remember(state.revision, refresh) {
@@ -120,25 +133,30 @@ fun PaymentsScreen(state: AppState) {
         PaymentBox {
             Text("تحصيل النهاردة", style = MaterialTheme.typography.titleMedium)
             Text(
-                if (ready) money.text(todayTotals.collected) else "بيتم التحميل…",
+                if (ready) money.text(todayTotals.collected) else "…",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary
             )
-            Text(if (ready) "${todayTotals.payments} دفعة" else "بيتم التحميل…", style = MaterialTheme.typography.bodyMedium)
+            Text(if (ready) "${todayTotals.payments} دفعة" else "…", style = MaterialTheme.typography.bodyMedium)
         }
         PaymentBox {
             Text("تحصيل الشهر", style = MaterialTheme.typography.titleMedium)
             Text(
-                if (ready) money.text(monthTotals.collected) else "بيتم التحميل…",
+                if (ready) money.text(monthTotals.collected) else "…",
                 style = MaterialTheme.typography.titleLarge
             )
-            Text(if (ready) "${monthTotals.payments} دفعة" else "بيتم التحميل…", style = MaterialTheme.typography.bodyMedium)
+            Text(if (ready) "${monthTotals.payments} دفعة" else "…", style = MaterialTheme.typography.bodyMedium)
         }
 
         PaymentBox {
             Text("${rows.size} دفعة مسجلة", style = MaterialTheme.typography.titleMedium)
             if (!ready) {
-                Text("بيتم التحميل…", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    if (failed != null) "البيانات ما اتحمّلتش من السحابة.\nاتأكد من النت وجرّب تاني."
+                    else "بيتم التحميل…",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                if (failed != null) TextButton(onClick = { refresh++ }) { Text("جرّب تاني") }
             } else if (rows.isEmpty()) {
                 Text("مفيش دفعات مسجلة", style = MaterialTheme.typography.bodyLarge)
             } else {
@@ -452,7 +470,7 @@ internal sealed interface PaymentResult {
 internal fun writeLabel(write: WriteState): String = when (write) {
     WriteState.ACKED -> "اتحفظ"
     WriteState.QUEUED -> "هيتبعت لما النت يرجع"
-    WriteState.FAILED -> "متحفظش، جرّب تاني"
+    WriteState.FAILED -> "الدفعة متحفظتش"
 }
 
 /**
