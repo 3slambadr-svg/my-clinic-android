@@ -71,22 +71,18 @@ fun PrescriptionsTab(state: AppState) {
             onClose = { picking = false }
         )
         else -> Column(Modifier.fillMaxSize()) {
+            // العنوان في التوب بار مرة واحدة. العنوان اللي كان هنا كان بيطبع الشاشة مرتين.
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.End
             ) {
-                Column {
-                    Text("الروشتات", style = MaterialTheme.typography.titleLarge)
-                    Text("${all.size} روشتة", style = MaterialTheme.typography.bodyMedium)
-                }
                 Button(onClick = { picking = true }) { Text("+ روشتة جديدة") }
             }
             notice?.let {
                 Text(it, Modifier.padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyMedium)
             }
             if (all.isEmpty()) {
-                RxEmpty("مفيش روشتات لسه. أول روشتة بتبدأ باختيار المريض.")
+                RxEmpty("مفيش روشتات لسه.")
             } else {
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(all, key = { it.id }) { rx ->
@@ -94,7 +90,6 @@ fun PrescriptionsTab(state: AppState) {
                             name = rx.patientName,
                             date = Fmt.date(rx.at),
                             count = rx.lines.count { it.drugEn.isNotBlank() },
-                            firstDrug = rx.lines.firstOrNull { it.drugEn.isNotBlank() }?.drugEn ?: "من غير دوا",
                             onOpen = { viewing = rx },
                             onPrint = {
                                 val notes = store.notesOf[rx.id] ?: ""
