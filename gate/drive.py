@@ -705,6 +705,30 @@ def type_text(v):
     time.sleep(0.4)
 
 
+KEYGUARD_HINTS = ("Enter your device PIN", "Re-enter your PIN", "Enter PIN",
+                   "Enter your PIN", "أدخل رقم PIN", "أعد إدخال")
+
+
+def dismiss_keyguard(pin="1234"):
+    """Setting a PIN immediately raises the keyguard, and everything behind it is
+    unreachable: the enrolment walk's own log shows every later step stuck on
+    "Re-enter your PIN". Clear it before every step instead of once at the top."""
+    for _ in range(3):
+        t = texts(ui())
+        if not any(any(k in x for x in t) for k in KEYGUARD_HINTS):
+            return True
+        edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
+        if edits:
+            tap(*center(edits[0]["bounds"]))
+            time.sleep(0.3)
+        sh("input", "text", pin)
+        time.sleep(0.4)
+        sh("input", "keyevent", "KEYCODE_ENTER")
+        time.sleep(1.5)
+    t = texts(ui())
+    return not any(any(k in x for x in t) for k in KEYGUARD_HINTS)
+
+
 def enroll_fingerprint(d):
     """Enrol a print on the emulator so the biometric prompt can actually be driven.
 
@@ -727,6 +751,7 @@ def enroll_fingerprint(d):
         time.sleep(1)
 
     def step(name, labels, wait=2.5, swipes=3):
+        dismiss_keyguard()
         got = tap_first(labels, wait=wait, swipes=swipes)
         log.append("%s -> %s | on screen: %s"
                    % (name, got or "not found", " | ".join(labels_now(12))))
@@ -744,6 +769,7 @@ def enroll_fingerprint(d):
         return True
 
     def sensor_here():
+        dismiss_keyguard()
         here = " | ".join(labels_now(16))
         return any(k in here for k in ("Touch the sensor", "Touch the fingerprint",
                                        "بصمة", "Fingerprint enrolment", "Move your finger"))
@@ -780,10 +806,12 @@ def enroll_fingerprint(d):
             log.append("enrol after pin -> on screen: %s" % " | ".join(labels_now(16)))
             if not sensor_here():
                 step("device_unlock_again", ["Device unlock", "Screen lock"], wait=2.0)
-                step("fingerprint_entry", ["Fingerprint", "Pixel Imprint", "Fingerprints",
-                                           "البصمة", "بصمة الإصبع"], wait=2.0)
-                step("add_fingerprint", ["Add fingerprint", "Set up fingerprint",
-                                         "Add a fingerprint", "إضافة بصمة", "Set up"], wait=2.0)
+                step("fingerprint_entry", ["Face & Fingerprint Unlock", "Fingerprint",
+                                           "Pixel Imprint", "Fingerprints", "البصمة",
+                                           "بصمة الإصبع"], wait=2.0)
+                step("add_fingerprint", ["Tap to set up", "Add fingerprint",
+                                         "Set up fingerprint", "Add a fingerprint",
+                                         "إضافة بصمة", "Set up"], wait=2.0)
 
     # a PIN confirmation can sit in front of the sensor screen
     if pin_confirm("pin_before_sensor"):
@@ -911,12 +939,16 @@ def run_lock():
                   else "the prompt was up but the simulated fingerprint did not unlock the app in 10 s", d)
         else:
             no_bio, _, _ = wait_text_any([cfg["noBiometricText"]], 2.0)
+            # the summary line stays readable: the last two steps, and the folder with the rest
+            tail = " || ".join(x[:180] for x in elog[-2:]) or "no enrolment steps recorded"
             check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED",
-                  ("ENV_FAIL: enrolment did not complete on this runner (%s), so the system prompt never "
-                   "appeared and the app showed its documented no-fingerprint message" % "; ".join(elog))
+                  ("ENV_FAIL: enrolment did not complete, so the system prompt never appeared and the app "
+                   "showed its documented no-fingerprint message. Last steps: %s. Screens and the full "
+                   "log: results/%s/enroll/" % (tail, cfg["id"]))
                   if no_bio else
-                  "ENV_FAIL: tapping the biometric control produced neither a prompt nor the "
-                  "no-fingerprint message. enrolment log: %s" % "; ".join(elog), d)
+                  ("ENV_FAIL: tapping the biometric control produced neither a prompt nor the "
+                   "no-fingerprint message. Last steps: %s. Screens and the full log: results/%s/enroll/"
+                   % (tail, cfg["id"])), d)
     else:
         check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED",
               "no «%s» control on the lock screen" % cfg["openWithBiometric"], d)
