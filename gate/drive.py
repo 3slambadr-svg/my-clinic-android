@@ -770,6 +770,7 @@ def enroll_fingerprint(d):
     ev = os.path.join(d, "enroll")
     os.makedirs(ev, exist_ok=True)
     log = []
+    deadline = time.time() + 75.0
     sh("svc", "power", "stayon", "true")
 
     def enrolled_count():
@@ -808,6 +809,10 @@ def enroll_fingerprint(d):
     for i in range(3):
         if on_sensor():
             break
+        if time.time() > deadline:
+            log.append("enrolment stopped at its 75 s ceiling during the intro")
+            sh("input", "keyevent", "KEYCODE_HOME")
+            return False, log
         got = tap_first(["I AGREE", "Agree", "I agree", "Add fingerprint", "Add a fingerprint",
                          "Set up", "Continue", "Next", "متابعة", "التالي", "موافق"], wait=2.5,
                         swipes=2)
@@ -816,16 +821,36 @@ def enroll_fingerprint(d):
         if not got:
             break
 
-    # 3. a PIN can sit in front of the sensor
+    # 3. the settings flow asks for the device PIN before it will talk to the sensor. Type it,
+    # then submit, then prove the screen actually moved on: a filled field that nobody
+    # submitted looks exactly like a failed enrolment.
+    before_texts = set(texts(ui()))
     edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
     if not on_sensor() and edits:
         tap(*center(edits[0]["bounds"]))
-        time.sleep(0.4)
+        time.sleep(0.5)
         type_text("1234")
-        tap_first(["Continue", "Next", "Confirm", "OK", "متابعة", "تأكيد"], wait=3.0)
+        time.sleep(0.8)
+        sh("input", "keyevent", "KEYCODE_ENTER")
+        time.sleep(1.0)
+        got = tap_first(["Continue", "Next", "Confirm", "OK", "Done", "متابعة", "تأكيد", "تم"],
+                        wait=2.5)
+        after_texts = set(texts(ui()))
+        log.append("pin submit -> %s; screen changed: %s"
+                   % (got or "no button matched", "yes" if after_texts != before_texts else "no"))
         snap("03_after_pin")
+        if after_texts == before_texts:
+            # the keyboard can cover the button; try the IME action, then look again
+            sh("input", "keyevent", "KEYCODE_ENTER")
+            time.sleep(1.5)
+            log.append("pin enter -> screen changed: %s"
+                       % ("yes" if set(texts(ui())) != before_texts else "no"))
 
     # 4. touch the sensor; the count is the only thing that decides
+    if time.time() > deadline:
+        log.append("enrolment stopped at its 75 s ceiling before the sensor stage")
+        sh("input", "keyevent", "KEYCODE_HOME")
+        return False, log
     snap("04_sensor")
     for _ in range(14):
         adb("emu", "finger", "touch", "1")
@@ -1022,14 +1047,27 @@ def run_lock():
 # ---------------------------------------------------------------- the prescription
 
 def newest_pdf(cfg):
-    """The newest real PDF on the device. A path that is a directory once got pulled and
-    crashed the walk, so the candidate is tested as a file before it is returned."""
+    """The newest real PDF anywhere under /sdcard.
+
+    Three fixed folders were too narrow: a run reported "no PDF landed" while the print spooler
+    may have written into a folder nobody guessed. A directory is still tested as a file before
+    it is returned, because one of them once crashed the walk as an IsADirectoryError.
+    """
+    cands = []
     for dd in cfg.get("pdfDirs", []):
-        out = sh("sh", "-c", "ls -t %s/*.pdf 2>/dev/null | head -1" % dd).strip()
-        cand = out.splitlines()[0].strip() if out else ""
+        out = sh("sh", "-c", "ls -t " + dd + "/*.pdf 2>/dev/null").strip()
+        cands += [x.strip() for x in out.splitlines() if x.strip().endswith(".pdf")]
+    out = sh("sh", "-c", "find /sdcard -type f -name '*.pdf' 2>/dev/null | head -40").strip()
+    for cand in out.splitlines():
+        cand = cand.strip()
         if not cand.endswith(".pdf"):
             continue
-        if sh("sh", "-c", "test -f '%s' && echo yes" % cand).strip() == "yes":
+        mt = sh("sh", "-c", "stat -c %Y '" + cand + "' 2>/dev/null").strip()
+        cands.append((mt or "0", cand))
+    ordered = [(c if isinstance(c, tuple) else ("0", c)) for c in cands]
+    ordered.sort(key=lambda x: x[0], reverse=True)
+    for _, cand in ordered:
+        if sh("sh", "-c", "test -f '" + cand + "' && echo yes").strip() == "yes":
             return cand
     return None
 
@@ -1115,7 +1153,21 @@ def _prescription_walk():
                 x1, y1, x2, y2 = (int(v) for v in m[0])
                 paper = {"w": x2 - x1, "h": y2 - y1, "class": n["class"]}
     missing = [x for x in cfg.get("screenTexts", []) if not any(x in y for y in t)]
-    rec = {"screen_texts": t[:30], "missing": missing, "paper": paper}
+    scrolled = False
+    if missing:
+        # the نسخ/إغلاق row sits under a full-page paper, and Compose never composes it until
+        # the screen is scrolled. Ask again before calling the words absent.
+        sh("input", "swipe", "540", "1900", "540", "900", "300")
+        time.sleep(1.2)
+        scrolled = True
+        shot(os.path.join(d, "shot_scrolled.png"))
+        xml2 = ui()
+        with open(os.path.join(d, "ui_after_scroll.xml"), "w", encoding="utf-8") as f:
+            f.write(xml2)
+        t2 = texts(xml2)
+        missing = [x for x in missing if not any(x in y for y in t2)]
+        t = t + [x for x in t2 if x not in t]
+    rec = {"screen_texts": t[:30], "missing": missing, "paper": paper, "scrolled": scrolled}
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump(rec, f, ensure_ascii=False, indent=1)
     if not paper:
@@ -1127,8 +1179,9 @@ def _prescription_walk():
               "the paper renders at %dx%d px, which is not a page" % (paper["w"], paper["h"]), d)
     elif missing:
         check(cid, "prescription_screen", "FAIL",
-              "the paper is %dx%d px but the screen is missing: %s. texts: %s"
-              % (paper["w"], paper["h"], ", ".join(missing), " | ".join(t[:8])), d)
+              "the paper is %dx%d px but the screen is missing: %s%s. texts: %s"
+              % (paper["w"], paper["h"], ", ".join(missing),
+                 " (after one scroll)" if scrolled else "", " | ".join(t[:8])), d)
     else:
         check(cid, "prescription_screen", "PASS",
               "the paper renders %dx%d px with %s around it"
@@ -1400,11 +1453,14 @@ def run_money():
         return
     check(ids["a"], names["a"], "PASS", "pressed «%s»; %s" % (pressed, note), d)
 
-    t = texts(ui())
-    if any(pressed in x for x in t):
+    # the dialog's signature is its own amount field, not the word on the button: a receipt
+    # screen that keeps a chip with «احفظ» is not an open dialog.
+    if field_by_id(cfg.get("amountTag")) is not None:
         shot(os.path.join(d, "shot_after.png"))
-        stop_at("b", "the dialog was still open after «%s», so nothing can be said about the save"
-                % pressed)
+        with open(os.path.join(d, "ui_after_save.xml"), "w", encoding="utf-8") as f:
+            f.write(ui())
+        stop_at("b", "the dialog's amount field is still on screen after «%s», so the dialog never "
+                     "closed and nothing can be said about the save" % pressed)
         return
     check(ids["b"], names["b"], "PASS", "the dialog closed after «%s»" % pressed, d)
 
