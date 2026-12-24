@@ -107,10 +107,38 @@ data class Supply(
     val id: String,
     val name: String,
     val qty: Int,
-    val minQty: Int
+    val minQty: Int,
+    /** الاستور اللي البند بيتطلب منه — `storeId` عند الصفحة. */
+    val storeId: String = "",
+    /** `pending` أو `ordered` — زي `status` عند الصفحة. */
+    val status: String = "pending",
+    /** وقت ما الطلب اتبعت للاستور (`orderedAt`). */
+    val orderedAt: String = ""
 ) {
     val low: Boolean get() = qty <= minQty
 }
+
+/** استور مستلزمات — مجموعة `stores` عند الصفحة: {name, phone, opening, createdAt}. */
+data class Store(
+    val id: String,
+    val name: String,
+    val phone: String = "",
+    /** «كان عليا» وقت ما الاستور اتضاف. */
+    val opening: Double = 0.0
+)
+
+/**
+ * دفعة لاستور — مجموعة `storePays` عند الصفحة، ومربوطة بمصروف في «المصروفات»
+ * بـ [expenseId]. المصروف هو اللي بيخلي الفلوس تبان مرة واحدة، ومسح الدفعة بيمسحه.
+ */
+data class StorePay(
+    val id: String,
+    val storeId: String,
+    val amount: Double,
+    val at: Instant,
+    val note: String = "",
+    val expenseId: String? = null
+)
 
 data class Prescription(
     val id: String,
@@ -182,6 +210,37 @@ interface ClinicRepo {
 
     /** متابعة — مجموعة `followups` عند الصفحة: `{patientId, date, note, everyDays, done, cancelled}`. */
     fun addFollowUp(f: FollowUp): WriteReceipt = WriteReceipt("followups", f.id, WriteState.FAILED)
+
+    // ---------- المستلزمات والاستورات ----------
+    // بتتقري عند فتح شاشة المستلزمات بس، مش مع فتح التطبيق: قراءة واحدة لكل شاشة،
+    // زي قاعدة الدكتور — مفيش سحب على حصة فايربيز وهو مش واقف على الشاشة.
+
+    fun stores(): List<Store> = emptyList()
+    fun storePaysOf(storeId: String): List<StorePay> = emptyList()
+
+    /** قراءة الاستورات ودفعاتها مرة واحدة. */
+    fun loadStores(onDone: (Boolean) -> Unit = {}) = onDone(false)
+
+    fun addStore(s: Store): WriteReceipt = WriteReceipt("stores", s.id, WriteState.FAILED)
+
+    /**
+     * دفعة استور = مصروف مربوط بيها، زي `addStorePay` عند الصفحة: بيكتب `storePays`
+     * و`expenses` بتصنيف «خامات ومستلزمات»، ويرجّع معرّف المصروف جوه الدفعة.
+     * من غير الربط ده الفلوس تتحسب مرتين أو تختفي.
+     */
+    fun addStorePay(storeId: String, amount: Double, date: String, note: String): WriteReceipt =
+        WriteReceipt("storePays", "", WriteState.FAILED)
+
+    /** مسح دفعة الاستور **والمصروف اللي اتعمل معاها** — مصروف بيفضل لوحده فلوس مدفوعة مش حقيقية. */
+    fun deleteStorePay(id: String): WriteReceipt = WriteReceipt("storePays", id, WriteState.FAILED)
+
+    /** الطلب اتبعت للاستور: `status = ordered` و`orderedAt`. */
+    fun markSupplyOrdered(itemId: String, at: Instant): WriteReceipt =
+        WriteReceipt("supplies", itemId, WriteState.FAILED)
+
+    /** نقل بند لاستور تاني. */
+    fun setSupplyStore(itemId: String, storeId: String): WriteReceipt =
+        WriteReceipt("supplies", itemId, WriteState.FAILED)
 
     /**
      * تعديل فلوس زيارة موجودة — «تعديل الفلوس».
@@ -372,6 +431,68 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         visitList[idx] = visitList[idx].copy(priceOverride = price, discount = discount)
         queue("visits", visitId)
         return WriteReceipt("visits", visitId, WriteState.QUEUED)
+    }
+
+    // ---------- المستلزمات والاستورات ----------
+
+    private val storeList = mutableListOf(
+        Store("st1", "استور النور", "01000000011", 1200.0),
+        Store("st2", "استور الشفاء", "01000000012", 0.0)
+    )
+    private val storePayList = mutableListOf<StorePay>()
+
+    override fun stores(): List<Store> = storeList.toList()
+
+    override fun storePaysOf(storeId: String): List<StorePay> =
+        storePayList.filter { it.storeId == storeId }.sortedBy { it.at }
+
+    override fun loadStores(onDone: (Boolean) -> Unit) { onDone(true) }
+
+    override fun addStore(s: Store): WriteReceipt {
+        storeList.removeAll { it.id == s.id }
+        storeList.add(s)
+        queue("stores", s.id)
+        return WriteReceipt("stores", s.id, WriteState.QUEUED)
+    }
+
+    override fun addStorePay(storeId: String, amount: Double, date: String, note: String): WriteReceipt {
+        val store = storeList.firstOrNull { it.id == storeId }
+            ?: return WriteReceipt("storePays", "", WriteState.FAILED)
+        if (amount <= 0.0) return WriteReceipt("storePays", "", WriteState.FAILED)
+        val now = Instant.now()
+        val payId = "sp-" + now.toEpochMilli()
+        val expId = "ex-" + now.toEpochMilli()
+        val expNote = "دفعة لاستور ${store.name}" + if (note.isNotBlank()) " — $note" else ""
+        storePayList.add(StorePay(payId, storeId, amount, now, note, expId))
+        expenseList.add(Expense(expId, FirestoreRepo.SUPPLY_EXPENSE_CAT, amount, now, expNote))
+        queue("storePays", payId)
+        queue("expenses", expId)
+        return WriteReceipt("storePays", payId, WriteState.QUEUED)
+    }
+
+    override fun deleteStorePay(id: String): WriteReceipt {
+        val pay = storePayList.firstOrNull { it.id == id }
+            ?: return WriteReceipt("storePays", id, WriteState.FAILED)
+        storePayList.removeAll { it.id == id }
+        pay.expenseId?.let { exId -> expenseList.removeAll { it.id == exId } }
+        queue("storePays", id)
+        return WriteReceipt("storePays", id, WriteState.QUEUED)
+    }
+
+    override fun markSupplyOrdered(itemId: String, at: Instant): WriteReceipt {
+        val idx = supplyList.indexOfFirst { it.id == itemId }
+        if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
+        supplyList[idx] = supplyList[idx].copy(status = "ordered", orderedAt = at.toString())
+        queue("supplies", itemId)
+        return WriteReceipt("supplies", itemId, WriteState.QUEUED)
+    }
+
+    override fun setSupplyStore(itemId: String, storeId: String): WriteReceipt {
+        val idx = supplyList.indexOfFirst { it.id == itemId }
+        if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
+        supplyList[idx] = supplyList[idx].copy(storeId = storeId)
+        queue("supplies", itemId)
+        return WriteReceipt("supplies", itemId, WriteState.QUEUED)
     }
 
     override fun addPatient(p: Patient): Patient {

@@ -7,6 +7,7 @@ import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
+import com.drbadr.myclinic.core.Store
 import com.drbadr.myclinic.core.ReadOnlyWriteRefused
 import com.drbadr.myclinic.core.Visit
 import org.junit.Assert.assertTrue
@@ -64,6 +65,12 @@ class ReadOnlyTest {
             repo.addFollowUp(FollowUp("f1", "p1", "اسم تجريبي", today, everyDays = 7))
         }
         refuses("setVisitPrice") { repo.setVisitPrice("v1", 100.0, 0.0) }
+        // المستلزمات: استور، دفعة استور (بمصروفها)، مسحها، طلب البند، ونقله.
+        refuses("addStore") { repo.addStore(Store("st1", "استور تجريبي", "01000000000", 0.0)) }
+        refuses("addStorePay") { repo.addStorePay("st1", 100.0, "2026-12-24", "") }
+        refuses("deleteStorePay") { repo.deleteStorePay("sp1") }
+        refuses("markSupplyOrdered") { repo.markSupplyOrdered("sup1", Instant.now()) }
+        refuses("setSupplyStore") { repo.setSupplyStore("sup1", "st1") }
         refuses("retryWrite") { repo.retryWrite("payments", "pay1") }
     }
 

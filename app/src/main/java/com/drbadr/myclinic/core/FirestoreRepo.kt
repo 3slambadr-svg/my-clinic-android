@@ -34,6 +34,11 @@ class FirestoreRepo(
 ) : ClinicRepo, ClinicInfo {
 
     private val db: FirebaseFirestore get() = Cloud.db()
+
+    companion object {
+        /** تصنيف مصروف دفعة الاستور — نفس تصنيف الصفحة `SUPPLY_EXPENSE_CAT`. */
+        const val SUPPLY_EXPENSE_CAT = "خامات ومستلزمات"
+    }
     // lazy عشان نسخة القراءة فقط تقدر تتبني من غير Firebase أصلاً (اختبار الوحدة بيثبت الرفض).
     private val clinic by lazy { db.document(Cloud.CLINIC_PATH) }
 
@@ -54,6 +59,8 @@ class FirestoreRepo(
     private val serviceList = mutableListOf<Service>()
     private val expenseList = mutableListOf<Expense>()
     private val supplyList = mutableListOf<Supply>()
+    private val storeList = mutableListOf<Store>()
+    private val storePayList = mutableListOf<StorePay>()
     private val rxList = mutableListOf<Prescription>()
     /** خصم كما هو في مجموعة `discounts` — بالتاريخ والملاحظة، مش المبلغ بس. */
     private data class DiscountRec(
@@ -220,7 +227,14 @@ class FirestoreRepo(
             "supplies" -> {
                 supplyList.clear()
                 docs.forEach { d ->
-                    supplyList.add(Supply(d.id, str(d, "name"), num(d, "qty").toInt(), if (d.contains("minQty")) num(d, "minQty").toInt() else 0))
+                    supplyList.add(
+                        Supply(
+                            d.id, str(d, "name"), num(d, "qty").toInt(),
+                            if (d.contains("minQty")) num(d, "minQty").toInt() else 0,
+                            str(d, "storeId"), str(d, "status").ifBlank { "pending" },
+                            str(d, "orderedAt")
+                        )
+                    )
                 }
             }
             "prescriptions" -> {
@@ -365,7 +379,8 @@ class FirestoreRepo(
     fun reset() {
         patientList.clear(); bookingList.clear(); visitList.clear(); paymentList.clear()
         followUpList.clear(); serviceList.clear(); expenseList.clear(); supplyList.clear()
-        rxList.clear(); discountList.clear(); pendingWrites.clear(); writeStates.clear()
+        rxList.clear(); discountList.clear(); storeList.clear(); storePayList.clear()
+        pendingWrites.clear(); writeStates.clear()
         loaded = false; lastError = null
         Outbox.clear()
     }
@@ -503,6 +518,134 @@ class FirestoreRepo(
         visitList[idx] = updated
         return write("visits", visitId, mapOf(
             "price" to updated.total, "discount" to discount,
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
+    // ---------- المستلزمات والاستورات ----------
+
+    override fun stores(): List<Store> = storeList.toList()
+
+    override fun storePaysOf(storeId: String): List<StorePay> =
+        storePayList.filter { it.storeId == storeId }.sortedBy { it.at }
+
+    /**
+     * قراءة الاستورات ودفعاتها — مرة واحدة عند فتح شاشة المستلزمات.
+     * مش جزء من `loadAll`: التطبيق بيفتح على الرئيسية، وسحب مجموعتين زيادة مع كل فتحة
+     * بياكل من حصة فايربيز اليومية من غير ما حد يطلب.
+     */
+    override fun loadStores(onDone: (Boolean) -> Unit) {
+        var left = 2
+        var ok = true
+        val done: (Boolean) -> Unit = { one ->
+            if (!one) ok = false
+            left--
+            if (left == 0) onDone(ok)
+        }
+        clinic.collection("stores").get()
+            .addOnSuccessListener { snap ->
+                storeList.clear()
+                snap.documents.forEach { d ->
+                    storeList.add(Store(d.id, str(d, "name"), str(d, "phone"), num(d, "opening")))
+                }
+                done(true)
+            }
+            .addOnFailureListener { e -> lastError = "قراءة الاستورات فشلت: ${e.message}"; done(false) }
+        clinic.collection("storePays").get()
+            .addOnSuccessListener { snap ->
+                storePayList.clear()
+                snap.documents.forEach { d ->
+                    storePayList.add(
+                        StorePay(
+                            d.id, str(d, "storeId"), num(d, "amount"), instant(str(d, "date")),
+                            str(d, "note"), str(d, "expenseId").ifBlank { null }
+                        )
+                    )
+                }
+                done(true)
+            }
+            .addOnFailureListener { e -> lastError = "قراءة دفعات الاستورات فشلت: ${e.message}"; done(false) }
+    }
+
+    override fun addStore(s: Store): WriteReceipt {
+        refuseWrite("إضافة استور")
+        storeList.removeAll { it.id == s.id }
+        storeList.add(s)
+        return write("stores", s.id, mapOf(
+            "name" to s.name, "phone" to s.phone, "opening" to s.opening,
+            "createdAt" to Instant.now().toString(),
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
+    /**
+     * دفعة استور = مصروف مربوط بيها. نفس `addStorePay` عند الصفحة (app.js 4633):
+     * `storePays` + `expenses` بتصنيف «خامات ومستلزمات»، وبعدها `expenseId` على الدفعة.
+     */
+    override fun addStorePay(storeId: String, amount: Double, date: String, note: String): WriteReceipt {
+        refuseWrite("تسجيل دفعة استور")
+        val store = storeList.firstOrNull { it.id == storeId }
+            ?: return WriteReceipt("storePays", "", WriteState.FAILED)
+        if (amount <= 0.0) return WriteReceipt("storePays", "", WriteState.FAILED)
+        val now = Instant.now()
+        val day = date.ifBlank { dayOf(now) }
+        val payId = "sp-" + now.toEpochMilli()
+        val expId = "ex-" + now.toEpochMilli()
+        val expNote = "دفعة لاستور ${store.name}" + if (note.isNotBlank()) " — $note" else ""
+        storePayList.add(StorePay(payId, storeId, amount, now, note, expId))
+        expenseList.add(Expense(expId, SUPPLY_EXPENSE_CAT, amount, now, expNote))
+        write("storePays", payId, mapOf(
+            "storeId" to storeId, "amount" to amount, "date" to day, "note" to note,
+            "createdAt" to now.toString(), "expenseId" to expId,
+            "updatedBy" to uid, "updatedAt" to now.toString()
+        ))
+        write("expenses", expId, mapOf(
+            "category" to SUPPLY_EXPENSE_CAT, "amount" to amount, "date" to day,
+            "note" to expNote, "supplyPayId" to payId, "createdAt" to now.toString(),
+            "updatedBy" to uid, "updatedAt" to now.toString()
+        ))
+        return WriteReceipt("storePays", payId, WriteState.QUEUED)
+    }
+
+    override fun deleteStorePay(id: String): WriteReceipt {
+        refuseWrite("مسح دفعة استور")
+        val pay = storePayList.firstOrNull { it.id == id }
+            ?: return WriteReceipt("storePays", id, WriteState.FAILED)
+        storePayList.removeAll { it.id == id }
+        // المصروف بيمسح معاها. مصروف بيفضل بعد مسح الدفعة = مبلغ في حساباته اتدفعش.
+        pay.expenseId?.let { exId ->
+            expenseList.removeAll { it.id == exId }
+            clinic.collection("expenses").document(exId).delete()
+        }
+        val key = "storePays/$id"
+        writeStates[key] = WriteState.QUEUED
+        clinic.collection("storePays").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("storePays", id) }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "حذف دفعة استور $id فشل: ${e.message}"
+            }
+        return WriteReceipt("storePays", id, writeStates[key] ?: WriteState.QUEUED)
+    }
+
+    override fun markSupplyOrdered(itemId: String, at: Instant): WriteReceipt {
+        refuseWrite("طلب مستلزمات")
+        val idx = supplyList.indexOfFirst { it.id == itemId }
+        if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
+        supplyList[idx] = supplyList[idx].copy(status = "ordered", orderedAt = at.toString())
+        return write("supplies", itemId, mapOf(
+            "status" to "ordered", "orderedAt" to at.toString(),
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
+    override fun setSupplyStore(itemId: String, storeId: String): WriteReceipt {
+        refuseWrite("نقل مستلزمات")
+        val idx = supplyList.indexOfFirst { it.id == itemId }
+        if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
+        supplyList[idx] = supplyList[idx].copy(storeId = storeId)
+        return write("supplies", itemId, mapOf(
+            "storeId" to storeId,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
