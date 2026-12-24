@@ -147,17 +147,25 @@ interface ClinicRepo {
     fun addVisit(v: Visit)
     fun deletePatient(id: String)
 
-    /** حذف دفعة — بيرجع إيصال، والمرآة بتتشال بنفس اللحظة. */
-    fun deletePayment(id: String): WriteReceipt = WriteReceipt("payments", id, WriteState.ACKED)
+    /**
+     * حذف دفعة — بيرجع إيصال، والمرآة بتتشال بنفس اللحظة.
+     * الافتراضي **بيفشل** مش بينجح: مستودع ماعندهوش حذف لازم يقول «متحذفتش»،
+     * مش يقول «اتمسحت» وهو مابيمسحش حاجة. ده كان بيخلي الشاشة تكدب على الدكتور.
+     */
+    fun deletePayment(id: String): WriteReceipt = WriteReceipt("payments", id, WriteState.FAILED)
 
     /** خصومات الحساب — الرصيد بيطرحها زي الصفحة. */
     fun discountsOf(patientId: String): List<Discount> = emptyList()
 
-    /** حالة كتابة سجل واحد. الافتراضي: اتأكدت، والنسخة الحقيقية بتحسبها بنفسها. */
-    fun writeState(collection: String, id: String): WriteState = WriteState.ACKED
+    /**
+     * حالة كتابة سجل واحد. الافتراضي `FAILED` مش `ACKED`: أي مستودع مابيقلش الحقيقة
+     * عن كتابة لازم يبان إنه مش متأكد، مش يبان إنه نجح.
+     */
+    fun writeState(collection: String, id: String): WriteState = WriteState.FAILED
 
-    /** إعادة إرسال سجل من الطابور. */
-    fun retryWrite(collection: String, id: String) {}
+    /** إعادة إرسال سجل من الطابور. مستودع ماعندهوش طابور مايدّعيش إنه بيعيد. */
+    fun retryWrite(collection: String, id: String): Unit =
+        throw UnsupportedOperationException("retryWrite مش متنفذ في المستودع ده")
 
     /** `overdueDays` من مستند العيادة، والافتراضي 7 (SPEC 4.5). */
     fun clinicOverdueDays(): Long = 7L
@@ -194,6 +202,14 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo {
 
     override fun writeState(collection: String, id: String): WriteState =
         states["$collection/$id"] ?: WriteState.ACKED
+
+    /** الحذف في النسخة التجريبية بيحذف بجد، مش بيقول إنه حذف. */
+    override fun deletePayment(id: String): WriteReceipt {
+        val existed = paymentList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("payments", id, WriteState.FAILED)
+        queue("payments", id)
+        return WriteReceipt("payments", id, WriteState.QUEUED)
+    }
 
     override fun retryWrite(collection: String, id: String) {
         queue(collection, id)
