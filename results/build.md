@@ -1,8 +1,8 @@
 # Build
 
-- commit: a0f5e611c0a06d1f7596b5bdcfa8004aa8f88dd3
-- run: 51565010444
-- at: 2026-12-24T10:26:19Z
+- commit: 603194cb9841fcb8ac8ad08ad75fa62601f71090
+- run: 51566348713
+- at: 2026-12-24T10:34:29Z
 - result: success
 
 ```
@@ -41,15 +41,15 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 
 > Task :app:compileDemoJavaWithJavac
 > Task :app:processDemoJavaRes
-> Task :app:bundleDemoClassesToCompileJar
 > Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:bundleDemoClassesToCompileJar
 > Task :app:compileDemoUnitTestKotlin
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798107896258.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798108391532.json
 
-BUILD SUCCESSFUL in 38s
+BUILD SUCCESSFUL in 34s
 28 actionable tasks: 15 executed, 13 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -120,16 +120,16 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:processDemoJavaRes UP-TO-DATE
 > Task :app:mergeDemoJniLibFolders
 > Task :app:mergeDemoNativeLibs
-> Task :app:checkDemoDuplicateClasses
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:mergeExtDexDemo FROM-CACHE
-> Task :app:mergeLibDexDemo FROM-CACHE
 > Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
+> Task :app:checkDemoDuplicateClasses
+> Task :app:mergeExtDexDemo FROM-CACHE
+> Task :app:mergeLibDexDemo FROM-CACHE
 > Task :app:mergeDemoJavaResource
 > Task :app:mergeProjectDexDemo
 > Task :app:packageDemo
@@ -149,8 +149,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798107932913.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798108425735.json
 
-BUILD SUCCESSFUL in 43s
+BUILD SUCCESSFUL in 40s
 74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
