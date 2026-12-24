@@ -1,0 +1,57 @@
+name: write-file
+# بوابة كتابة ملف واحد من غير محرّر الويب: المدخلات مسار ومحتوى base64،
+# والـ GITHUB_TOKEN بيكتب ويعمل كوميت. ده أداة داخلية للبناء، مش جزء من التطبيق.
+
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: 'مسار الملف داخل الريبو'
+        required: true
+      content_b64:
+        description: 'محتوى الملف بصيغة base64'
+        required: true
+      message:
+        description: 'رسالة الكوميت'
+        required: false
+        default: 'write file'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: write-file
+  cancel-in-progress: false
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: اكتب الملف
+        env:
+          P: ${{ inputs.path }}
+          C: ${{ inputs.content_b64 }}
+        run: |
+          python3 -c "import base64,os;p=os.environ['P'].strip();assert p and not p.startswith('/') and '..' not in p.split('/'), 'bad path';os.makedirs(os.path.dirname(p) or '.',exist_ok=True);d=base64.b64decode(os.environ['C']);open(p,'wb').write(d);print('wrote',len(d),'bytes to',p)"
+
+      - name: تحقق من المسار
+        env:
+          P: ${{ inputs.path }}
+        run: |
+          test -f "$P" || { echo "::error::الملف مش موجود بعد الكتابة"; exit 1; }
+          git status --porcelain
+
+      - name: كوميت
+        env:
+          M: ${{ inputs.message }}
+          P: ${{ inputs.path }}
+        run: |
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A
+          git commit -m "${M:-write file}: $P" || echo "nothing to commit"
+          git push origin HEAD:main
