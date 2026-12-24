@@ -208,6 +208,7 @@ internal fun PaymentWriteLine(state: AppState, paymentId: String, onRetry: () ->
  * حوار «+ دفعة»: المريض (بحث بالاسم أو الرقم)، المبلغ (بيبدأ بالباقي عليه، وفاضي لو مسدد)،
  * التاريخ، الطريقة، ملاحظة. المبلغ لازم أكبر من صفر، ومفيش دفعة من غير مريض (SPEC 4.6).
  */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 internal fun PaymentDialog(
     state: AppState,
