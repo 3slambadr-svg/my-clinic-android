@@ -71,7 +71,7 @@ private enum class AccountsFilter(val label: String) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AccountsScreen(state: AppState) {
+fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
     if (!state.identity.can("accounts")) {
         MoneyRefusal(state, "الحسابات والمديونيات")
         return
@@ -118,6 +118,7 @@ fun AccountsScreen(state: AppState) {
             Button(onClick = { payingFor = "" }) { Text("+ تسجيل دفعة") }
         }
 
+        if (todayMode) {
         // مدفوعات النهاردة
         AccountsCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -162,6 +163,8 @@ fun AccountsScreen(state: AppState) {
                     }
                 }
             }
+        }
+
         }
 
         // التلات أرقام في صف واحد، كل واحد بلونه ومعناه.
@@ -252,6 +255,7 @@ fun AccountsScreen(state: AppState) {
             }
         }
 
+        if (todayMode) {
         // الفلاتر — حاجة جديدة في التطبيق، وسايبينها بقراره.
         FlowRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
@@ -266,6 +270,8 @@ fun AccountsScreen(state: AppState) {
                     Text(f.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
                 }
             }
+        }
+
         }
 
         val shown = when (filter) {

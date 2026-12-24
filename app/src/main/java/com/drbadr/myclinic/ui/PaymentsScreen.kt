@@ -160,7 +160,18 @@ fun PaymentsScreen(state: AppState) {
             } else if (rows.isEmpty()) {
                 Text("مفيش دفعات مسجلة", style = MaterialTheme.typography.bodyLarge)
             } else {
+                // مجمّعة يوم بيوم زي القديم: سطر اليوم، وتحته دفعاته.
+                var lastDay = ""
                 rows.forEach { (patient, pay) ->
+                    val day = Fmt.date(pay.at)
+                    if (day != lastDay) {
+                        lastDay = day
+                        Text(
+                            day,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
+                        )
+                    }
                     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).semantics(mergeDescendants = true) {}) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(patient.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
