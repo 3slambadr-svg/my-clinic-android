@@ -143,8 +143,11 @@ fun SupplyItemDialog(
                 if (clean.isBlank()) {
                     line = "اكتب اسم الصنف"
                 } else {
-                    val q = (qty.trim().toIntOrNull() ?: 1).coerceAtLeast(1)
-                    val min = (minQty.trim().toIntOrNull() ?: 0).coerceAtLeast(0)
+                    // الأرقام العربية بتتحوّل قبل القراءة — نفس `Fmt.latinDigits` اللي الشاشات التانية بتستخدمه.
+                    val q = (com.drbadr.myclinic.core.Fmt.latinDigits(qty).trim().toIntOrNull() ?: 1)
+                        .coerceAtLeast(1)
+                    val min = (com.drbadr.myclinic.core.Fmt.latinDigits(minQty).trim().toIntOrNull() ?: 0)
+                        .coerceAtLeast(0)
                     val rec = Supply(
                         id = existing?.id ?: ("sup-" + System.currentTimeMillis()),
                         name = clean,
@@ -238,7 +241,7 @@ fun StoreDialog(
                 if (clean.isBlank()) {
                     line = "اكتب اسم الاستور"
                 } else {
-                    val amount = opening.trim().toDoubleOrNull() ?: 0.0
+                    val amount = com.drbadr.myclinic.core.Fmt.amount(opening) ?: 0.0
                     val ok = try {
                         local.saveStore(
                             existing?.id,

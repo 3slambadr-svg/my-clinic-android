@@ -77,7 +77,8 @@ internal fun monthTextOf(m: YearMonth): String {
  * شهر 1..12 وسنة 2000..2100، وأي حاجة تانية بترجع null.
  */
 internal fun parseMonthText(text: String): YearMonth? {
-    val m = Regex("^(\\d{1,2})\\s*[/\\-.]\\s*(\\d{4})$").find(text.trim()) ?: return null
+    val m = Regex("^(\\d{1,2})\\s*[/\\-.]\\s*(\\d{4})$")
+        .find(com.drbadr.myclinic.core.Fmt.latinDigits(text.trim())) ?: return null
     val mo = m.groupValues[1].toIntOrNull() ?: return null
     val y = m.groupValues[2].toIntOrNull() ?: return null
     if (mo < 1 || mo > 12 || y < 2000 || y > 2100) return null
