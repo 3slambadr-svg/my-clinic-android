@@ -64,6 +64,7 @@ import com.drbadr.myclinic.core.DemoRepo
 import com.drbadr.myclinic.core.Diagnostics
 import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Identity
+import com.drbadr.myclinic.core.IdentityCache
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.LastGoodState
 import com.drbadr.myclinic.core.Membership
