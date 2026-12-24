@@ -78,6 +78,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
                 }
             },
             onEditMoney = { dialog = "money" },
+            onEditData = { dialog = "data" },
             onDelete = { if (canDelete) dialog = "delete" else notice = "مسح الملف محتاج صلاحية الحذف" }
         )
 
@@ -128,6 +129,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         "disc" -> AddDiscountDialog(state.repo, p, onDone = { notice = it }, onClose = { dialog = null })
         "fu" -> AddFollowUpDialog(state.repo, p, onDone = { notice = it }, onClose = { dialog = null })
         "money" -> EditMoneyDialog(state.repo, p, onDone = { notice = it }, onClose = { dialog = null })
+        "data" -> EditPatientDialog(state.repo, p, onDone = { notice = it }, onClose = { dialog = null })
         "delete" -> AlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text("مسح الملف بالكامل؟") },
@@ -151,6 +153,7 @@ private fun HeadRow(
     onBack: () -> Unit,
     onWhatsapp: () -> Unit,
     onEditMoney: () -> Unit,
+    onEditData: () -> Unit,
     onDelete: () -> Unit
 ) {
     val pal = LocalPalette.current
@@ -168,6 +171,7 @@ private fun HeadRow(
         )
         TextButton(onClick = onWhatsapp) { Text("واتساب") }
         if (canMoney) TextButton(onClick = onEditMoney) { Text("تعديل الفلوس") }
+        TextButton(onClick = onEditData) { Text("تعديل البيانات") }
         TextButton(onClick = onDelete) {
             Text("مسح الملف بالكامل", color = pal.danger, maxLines = 1, softWrap = false)
         }

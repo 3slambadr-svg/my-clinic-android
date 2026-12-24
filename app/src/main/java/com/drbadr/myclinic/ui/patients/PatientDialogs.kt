@@ -304,3 +304,48 @@ internal fun parseDay(text: String): LocalDate? {
     val y = parts[2].trim().toIntOrNull() ?: return null
     return runCatching { LocalDate.of(y, m, d) }.getOrNull()
 }
+
+/** «تعديل البيانات»: الاسم والتليفون والعنوان والملاحظة — استبدال لملف المريض نفسه. */
+@Composable
+fun EditPatientDialog(
+    repo: ClinicRepo,
+    patient: Patient,
+    onDone: (String) -> Unit,
+    onClose: () -> Unit
+) {
+    var name by remember { mutableStateOf(patient.name) }
+    var phone by remember { mutableStateOf(patient.phone) }
+    var address by remember { mutableStateOf(patient.address) }
+    var note by remember { mutableStateOf(patient.note) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("تعديل البيانات") },
+        text = {
+            Column {
+                OutlinedTextField(name, { name = it }, label = { Text("الاسم") }, singleLine = true)
+                OutlinedTextField(phone, { phone = it }, label = { Text("التليفون") }, singleLine = true)
+                OutlinedTextField(address, { address = it }, label = { Text("العنوان") }, singleLine = true)
+                OutlinedTextField(note, { note = it }, label = { Text("ملاحظة") }, singleLine = true)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                if (name.isBlank()) {
+                    onDone("الاسم مينفعش يفضل فاضي")
+                } else {
+                    val r = repo.updatePatient(
+                        patient.copy(
+                            name = name.trim(),
+                            phone = phone.trim(),
+                            address = address.trim(),
+                            note = note.trim()
+                        )
+                    )
+                    onDone("البيانات: " + receiptLine(r))
+                    onClose()
+                }
+            }) { Text("حفظ") }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+    )
+}
