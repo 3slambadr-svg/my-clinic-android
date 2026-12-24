@@ -167,6 +167,54 @@ def parse(xml):
             walk(c, idx)
 
     walk(root, None)
+
+    # A label inside a Compose NavigationBarItem comes back from uiautomator with
+    # bounds="[0,0][0,0]" on Android 11, while the bar itself is drawn and tappable on screen.
+    # C17 read that as "the nav bar is missing" and failed a screen that was right in front of
+    # it: the dump held «الرئيسية … المزيد», all five at zero size. So a zero-size node takes the
+    # bounds of its nearest ancestor that has a real size and is narrow enough to be that item
+    # and not the whole bar — a full-width ancestor would make every tab tap the middle one,
+    # which is worse than failing.
+    width = _screen_size()[0]
+    for d in nodes:
+        if d["bounds"] and d["bounds"] != "[0,0][0,0]":
+            continue
+        a = parent.get(d["_i"])
+        hops = 0
+        while a is not None and hops < 6:
+            anc = nodes[a]
+            b = anc["bounds"]
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b or "")
+            if m:
+                w = int(m.group(3)) - int(m.group(1))
+                h = int(m.group(4)) - int(m.group(2))
+                if w > 0 and h > 0 and w < 0.30 * width:
+                    d["bounds"] = b
+                    d["_inherited"] = True
+                    break
+            a = parent.get(a)
+            hops += 1
+
+    # On Android 11 the whole NavigationBar comes back at zero size — the label, the clickable
+    # item and the bar itself — while it is drawn and tappable on the screen (C17's own
+    # screenshot shows all five tabs). Nothing in the tree can be tapped there, so the bar is
+    # placed where it visibly is: the bottom band, split into one column per tab in the spec's
+    # order, right to left because the app is RTL. The order is the spec's, not a guess, and
+    # go_tab still requires the screen to change before it calls a tap a success.
+    spec = CFG.get("bottomNavSpec") or []
+    if spec:
+        w, h = _screen_size()
+        top, bottom = int(h * 0.87), int(h * 0.945)
+        for d in nodes:
+            if d["bounds"] not in ("", "[0,0][0,0]"):
+                continue
+            lab = (d["text"] or d["content-desc"] or "").strip()
+            if lab in spec:
+                i = spec.index(lab)
+                x2 = w - int(w * i / float(len(spec)))
+                x1 = w - int(w * (i + 1) / float(len(spec)))
+                d["bounds"] = "[%d,%d][%d,%d]" % (x1, top, x2, bottom)
+                d["_synthetic_nav"] = True
     return nodes, parent
 
 
@@ -767,6 +815,21 @@ def run_path(cfg, phase, round_no):
 
 
 # ---------------------------------------------------------------- nav bar vs spec
+
+_SCREEN_CACHE = {}
+
+
+def _screen_size():
+    """(width, height) read once: parse() needs it on every dump and `wm size` is a shell call."""
+    if not _SCREEN_CACHE:
+        out = sh("wm", "size")
+        m = re.search(r"(\d+)x(\d+)", out)
+        if m:
+            _SCREEN_CACHE["w"], _SCREEN_CACHE["h"] = int(m.group(1)), int(m.group(2))
+        else:
+            _SCREEN_CACHE["w"], _SCREEN_CACHE["h"] = 1080, 2400
+    return _SCREEN_CACHE["w"], _SCREEN_CACHE["h"]
+
 
 def screen_height():
     out = sh("wm", "size")
