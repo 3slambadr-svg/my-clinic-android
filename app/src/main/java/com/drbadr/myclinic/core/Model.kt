@@ -117,8 +117,24 @@ data class Prescription(
     val notes: String = ""
 )
 
-/** خصم على حساب المريض — مجموعة `discounts` في الصفحة، والرصيد بيطرحها. */
-data class Discount(val id: String, val patientId: String, val amount: Double)
+/**
+ * خصم على حساب المريض — مجموعة `discounts` في الصفحة، والرصيد بيطرحها.
+ *
+ * [date] و[note] من نفس السجل اللي الصفحة بتكتبه: `{patientId, amount, date, note}` مع
+ * `createdAt`. الصفحة بترتب الخصومات بـ `date` وبعدها `createdAt`، وفلتر الفترة في
+ * التقارير بيقارن `d.date` — فالسجل اللي من غير تاريخ بيفقد مكانه في كشف الحساب
+ * وبيخلي التقرير يحسبه في الفترة الغلط. [date] نص ISO (`yyyy-MM-dd`) زي ما الصفحة
+ * بتكتبه بالظبط، عشان الترتيب يبقى نفسه ترتيبها.
+ */
+data class Discount(
+    val id: String,
+    val patientId: String,
+    val amount: Double,
+    val date: String = "",
+    val note: String = "",
+    /** وقت إنشاء السجل — الفاصل بين خصمين في نفس اليوم، زي ما الصفحة بتعمل. */
+    val createdAt: String = ""
+)
 
 /** سطر الروشتة: الاسم إنجليزي + رقمه، والجرعة عربي. */
 data class RxLine(val drugEn: String, val doseAr: String, val qty: Int = 1)

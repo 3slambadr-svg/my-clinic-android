@@ -1653,8 +1653,19 @@ def field_below(label):
     return center(pick["bounds"])
 
 
+AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+
+
 def patient_balance(name, d, tag):
-    """Open the patient file and read the balance the screen shows. Returns a float or None."""
+    """Open the patient file and read the balance the screen shows. Returns a float or None.
+
+    The screen prints the balance the way the old app does — «الرصيد: عليه ٢٠٠ ج.م» when he
+    owes, «الرصيد: له ٢٠٠ ج.م» when he is in credit — and it prints Arabic-Indic digits. A
+    reader that only took a bare ASCII number after the colon went quiet on every money check
+    instead of saying it could not read the line, which is worse than a failure: ten NOT-TESTED
+    rows look like the app was never measured. So this accepts the two words and both digit
+    sets, and the caller now fails loudly when it comes back with nothing.
+    """
     ensure_home()
     if not open_nav([CFG["bottomNavSpec"][2]], d, tag):   # المرضى
         return None
@@ -1664,10 +1675,16 @@ def patient_balance(name, d, tag):
     tap(*hits[0]["tap"])
     time.sleep(2.0)
     shot(os.path.join(d, "shot_balance_%s.png" % tag))
-    for line in texts(ui()):
-        m = re.search(r"الرصيد\s*:?\s*([\d,]+(?:\.\d+)?)", line)
+    lines = texts(ui())
+    for line in lines:
+        norm = line.translate(AR_DIGITS)
+        m = re.search(r"الرصيد\s*:?\s*(عليه|له)?\s*([\d,]+(?:\.\d+)?)", norm)
         if m:
-            return float(m.group(1).replace(",", ""))
+            val = float(m.group(2).replace(",", ""))
+            return -val if m.group(1) == "له" else val
+    near = [l for l in lines if "رصيد" in l][:3]
+    print("BALANCE unreadable on «%s»: %s"
+          % (name, " | ".join(near) if near else "no line on the screen carries «رصيد»"), flush=True)
     return None
 
 
@@ -1782,10 +1799,14 @@ def run_money():
 
     before = patient_balance(name, d, "before")
     if before is None:
-        for k in "abcdefgh":
+        # Loud on purpose: an instrument that cannot read the number has not measured the money
+        # path, and saying NOT-TESTED eight times reads like the app was never the problem.
+        check(ids["a"], names["a"], "FAIL",
+              "the balance line on «%s» could not be read, so the money path cannot be measured"
+              % name, d)
+        for k in "bcdefgh":
             check(ids[k], names[k], "NOT-TESTED",
-                  "the balance of «%s» could not be read on screen, so the money path cannot be "
-                  "measured" % name, d)
+                  "stopped at %s: the balance line could not be read" % names["a"], d)
         return
 
     ensure_home()

@@ -55,8 +55,14 @@ class FirestoreRepo(
     private val expenseList = mutableListOf<Expense>()
     private val supplyList = mutableListOf<Supply>()
     private val rxList = mutableListOf<Prescription>()
+    /** خصم كما هو في مجموعة `discounts` — بالتاريخ والملاحظة، مش المبلغ بس. */
+    private data class DiscountRec(
+        val id: String, val patientId: String, val amount: Double,
+        val date: String, val note: String, val createdAt: String
+    )
+
     /** خصومات على مستوى الملف — الصفحة بتطرحها من الرصيد، والتطبيق ماكانش بيقراها. */
-    private val discountList = mutableListOf<Triple<String, String, Double>>()   // (id, patientId, amount)
+    private val discountList = mutableListOf<DiscountRec>()
 
     /** اللي اتكتب محلياً ولسه ما اتأكدش من السحابة. */
     val pendingWrites = mutableListOf<String>()
@@ -190,7 +196,12 @@ class FirestoreRepo(
             "discounts" -> {
                 discountList.clear()
                 docs.forEach { d ->
-                    discountList.add(Triple(d.id, str(d, "patientId"), num(d, "amount")))
+                    discountList.add(
+                        DiscountRec(
+                            d.id, str(d, "patientId"), num(d, "amount"),
+                            str(d, "date"), str(d, "note"), str(d, "createdAt")
+                        )
+                    )
                 }
             }
             "services" -> {
@@ -316,7 +327,7 @@ class FirestoreRepo(
         if (inFollowUp(patientId)) return 0.0
         val visits = visitList.filter { it.patientId == patientId }.sumOf { it.total }
         val paid = paymentList.filter { it.patientId == patientId }.sumOf { it.amount }
-        val discounts = discountList.filter { it.second == patientId }.sumOf { it.third }
+        val discounts = discountList.filter { it.patientId == patientId }.sumOf { it.amount }
         return maxOf(0.0, visits - paid - discounts)
     }
 
@@ -324,8 +335,11 @@ class FirestoreRepo(
     private fun inFollowUp(patientId: String): Boolean =
         followUpList.any { it.patientId == patientId && !it.done && !it.cancelled }
 
+    /** خصومات المريض بترتيب الصفحة: التاريخ، وبعده وقت الإنشاء. */
     override fun discountsOf(patientId: String): List<Discount> =
-        discountList.filter { it.second == patientId }.map { Discount(it.first, it.second, it.third) }
+        discountList.filter { it.patientId == patientId }
+            .sortedWith(compareBy({ it.date }, { it.createdAt }))
+            .map { Discount(it.id, it.patientId, it.amount, it.date, it.note, it.createdAt) }
 
     override fun clinicOverdueDays(): Long = overdueDaysCache
 
@@ -438,7 +452,7 @@ class FirestoreRepo(
         // المسح الحقيقي: دفعة واحدة على المريض وكل مجموعاته المرتبطة — زي
         // `deletePatientFull` في الصفحة. قبل كده كان بيقول «اتمسح» وهو مابيمسحش
         // حاجة من السحابة، فالمريض بيرجع في أول تحميل.
-        discountList.removeAll { it.second == id }
+        discountList.removeAll { it.patientId == id }
         val batch: WriteBatch = db.batch()
         val links = listOf("bookings", "visits", "payments", "discounts", "prescriptions", "followups")
         val key = "delete:$id"
