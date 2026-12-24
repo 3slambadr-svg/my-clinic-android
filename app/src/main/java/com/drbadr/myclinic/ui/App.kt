@@ -28,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -71,7 +72,7 @@ import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
-import com.google.firebase.auth.FirebaseNetworkException
+import com.google.firebase.FirebaseNetworkException
 
 /**
  * المسارات: sealed + when شامل. مستحيل يتكتب مسار مش موجود،
