@@ -1,6 +1,8 @@
 package com.drbadr.myclinic
 
 import com.drbadr.myclinic.core.Booking
+import com.drbadr.myclinic.core.Discount
+import com.drbadr.myclinic.core.FollowUp
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.PayMethod
@@ -52,6 +54,16 @@ class ReadOnlyTest {
         }
         refuses("deletePayment") { repo.deletePayment("pay1") }
         refuses("deletePatient") { repo.deletePatient("p1") }
+        // الكتابات الجديدة: خصم، مسح خصم، متابعة، وتعديل فلوس زيارة — كلها لازم ترفض
+        // في نسخة القراءة فقط قبل ما تلمس المرآة أو الطابور، زي اللي قبلها بالظبط.
+        refuses("addDiscount") {
+            repo.addDiscount(Discount("d1", "p1", 50.0, "2026-12-24", "", ""))
+        }
+        refuses("deleteDiscount") { repo.deleteDiscount("d1") }
+        refuses("addFollowUp") {
+            repo.addFollowUp(FollowUp("f1", "p1", "اسم تجريبي", today, everyDays = 7))
+        }
+        refuses("setVisitPrice") { repo.setVisitPrice("v1", 100.0, 0.0) }
         refuses("retryWrite") { repo.retryWrite("payments", "pay1") }
     }
 

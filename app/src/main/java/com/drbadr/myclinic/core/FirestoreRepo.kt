@@ -188,7 +188,8 @@ class FirestoreRepo(
                             due = localDate(str(d, "date").ifBlank { str(d, "due") }),
                             note = str(d, "notes").ifBlank { str(d, "note") },
                             done = bool(d, "done"),
-                            cancelled = bool(d, "cancelled")
+                            cancelled = bool(d, "cancelled"),
+                            everyDays = num(d, "everyDays").toInt()
                         )
                     )
                 }
@@ -438,6 +439,71 @@ class FirestoreRepo(
             "patientId" to v.patientId, "price" to v.total, "discount" to v.discount,
             "date" to dayOf(v.at), "createdAt" to v.at.toString(),
             "followUp" to v.isFollowUp, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
+    /**
+     * خصم على حساب المريض. الحقول نفس اللي الصفحة بتكتبها في `discounts`:
+     * `{patientId, amount, date, note}` مع `createdAt`. `date` يوم بس «YYYY-MM-DD»
+     * لأن فلتر الفترة في الصفحة بيقارن النص `d.date >= from`.
+     */
+    override fun addDiscount(d: Discount): WriteReceipt {
+        refuseWrite("تسجيل خصم")
+        val created = d.createdAt.ifBlank { Instant.now().toString() }
+        val day = d.date.ifBlank { dayOf(Instant.now()) }
+        discountList.removeAll { it.id == d.id }
+        discountList.add(DiscountRec(d.id, d.patientId, d.amount, day, d.note, created))
+        return write("discounts", d.id, mapOf(
+            "patientId" to d.patientId, "amount" to d.amount,
+            "date" to day, "note" to d.note, "createdAt" to created,
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
+    override fun deleteDiscount(id: String): WriteReceipt {
+        refuseWrite("مسح خصم")
+        discountList.removeAll { it.id == id }
+        val key = "discounts/$id"
+        writeStates[key] = WriteState.QUEUED
+        clinic.collection("discounts").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("discounts", id) }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "حذف خصم $id فشل: ${e.message}"
+            }
+        return WriteReceipt("discounts", id, writeStates[key] ?: WriteState.QUEUED)
+    }
+
+    /**
+     * متابعة. الحقول زي مجموعة `followups` عند الصفحة:
+     * `{patientId, date, note, everyDays, done, cancelled}` — و`patientName` كمان عشان
+     * شاشة المتابعات في التطبيق بتقراه من السجل نفسه.
+     */
+    override fun addFollowUp(f: FollowUp): WriteReceipt {
+        refuseWrite("تسجيل متابعة")
+        followUpList.removeAll { it.id == f.id }
+        followUpList.add(f)
+        return write("followups", f.id, mapOf(
+            "patientId" to f.patientId, "patientName" to f.patientName,
+            "date" to f.due.toString(), "note" to f.note,
+            "everyDays" to f.everyDays, "done" to f.done, "cancelled" to f.cancelled,
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
+    /**
+     * «تعديل الفلوس»: استبدال بالمعرّف، مش إضافة. الإضافة كانت بتعمل خصم مزدوج
+     * وتزحزح كل «الرصيد بعدها». مفيش زيارة بالمعرّف = فشل صريح.
+     */
+    override fun setVisitPrice(visitId: String, price: Double, discount: Double): WriteReceipt {
+        refuseWrite("تعديل فلوس زيارة")
+        val idx = visitList.indexOfFirst { it.id == visitId }
+        if (idx < 0) return WriteReceipt("visits", visitId, WriteState.FAILED)
+        val updated = visitList[idx].copy(priceOverride = price, discount = discount)
+        visitList[idx] = updated
+        return write("visits", visitId, mapOf(
+            "price" to updated.total, "discount" to discount,
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
 

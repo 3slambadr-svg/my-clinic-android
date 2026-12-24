@@ -87,7 +87,12 @@ data class FollowUp(
     val note: String = "",
     /** المتابعة خلصت ولا اتلغت — من غيرهم المتابعة القديمة بتفضل «مفتوحة» للأبد. */
     val done: Boolean = false,
-    val cancelled: Boolean = false
+    val cancelled: Boolean = false,
+    /**
+     * كل كام يوم تتكرر — الصفحة بتحفظها في `everyDays` (كل يوم / يومين / أسبوع / 15 يوم /
+     * شهر). صفر يعني متابعة مرة واحدة. من غيرها المتابعة المتكررة بتفقد دورتها.
+     */
+    val everyDays: Int = 0
 )
 
 data class Expense(
@@ -163,6 +168,30 @@ interface ClinicRepo {
     fun addPayment(p: Payment): WriteReceipt
     fun addVisit(v: Visit)
     fun deletePatient(id: String)
+
+    /**
+     * خصم على حساب المريض — نفس مجموعة `discounts` اللي الصفحة بتكتبها
+     * (`{patientId, amount, date, note}` مع `createdAt`).
+     *
+     * الافتراضي **بيفشل** مش بينجح، نفس قاعدة [deletePayment]: مستودع ماعندهوش كتابة
+     * خصم لازم يقول «ماحفظتش»، مش يدّي إيصال بكتابة ماحصلتش.
+     */
+    fun addDiscount(d: Discount): WriteReceipt = WriteReceipt("discounts", d.id, WriteState.FAILED)
+
+    fun deleteDiscount(id: String): WriteReceipt = WriteReceipt("discounts", id, WriteState.FAILED)
+
+    /** متابعة — مجموعة `followups` عند الصفحة: `{patientId, date, note, everyDays, done, cancelled}`. */
+    fun addFollowUp(f: FollowUp): WriteReceipt = WriteReceipt("followups", f.id, WriteState.FAILED)
+
+    /**
+     * تعديل فلوس زيارة موجودة — «تعديل الفلوس».
+     *
+     * الاستبدال بالمعرّف مقصود: [addVisit] بتضيف، فتصحيح زيارة بالإضافة كان بيحسب
+     * الخدمة مرتين ويزحزح كل «الرصيد بعدها» اللي بعده. مفيش زيارة بالمعرّف ده = فشل،
+     * مش زيارة جديدة.
+     */
+    fun setVisitPrice(visitId: String, price: Double, discount: Double): WriteReceipt =
+        WriteReceipt("visits", visitId, WriteState.FAILED)
 
     /**
      * حذف دفعة — بيرجع إيصال، والمرآة بتتشال بنفس اللحظة.
@@ -303,10 +332,46 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
     override fun clinicAddress(): String = "عنوان تجريبي"
     override fun clinicHours(): String = "من 4 لـ 10 مساءً"
 
+    private val discountList = mutableListOf<Discount>()
+
+    override fun discountsOf(patientId: String): List<Discount> =
+        discountList.filter { it.patientId == patientId }
+            .sortedWith(compareBy({ it.date }, { it.createdAt }))
+
     override fun balance(patientId: String): Double {
         val visits = visitList.filter { it.patientId == patientId }.sumOf { it.total }
         val paid = paymentList.filter { it.patientId == patientId }.sumOf { it.amount }
-        return maxOf(0.0, visits - paid)
+        val discounts = discountList.filter { it.patientId == patientId }.sumOf { it.amount }
+        return maxOf(0.0, visits - paid - discounts)
+    }
+
+    override fun addDiscount(d: Discount): WriteReceipt {
+        discountList.removeAll { it.id == d.id }
+        discountList.add(d)
+        queue("discounts", d.id)
+        return WriteReceipt("discounts", d.id, WriteState.QUEUED)
+    }
+
+    override fun deleteDiscount(id: String): WriteReceipt {
+        val existed = discountList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("discounts", id, WriteState.FAILED)
+        queue("discounts", id)
+        return WriteReceipt("discounts", id, WriteState.QUEUED)
+    }
+
+    override fun addFollowUp(f: FollowUp): WriteReceipt {
+        followUpList.removeAll { it.id == f.id }
+        followUpList.add(f)
+        queue("followups", f.id)
+        return WriteReceipt("followups", f.id, WriteState.QUEUED)
+    }
+
+    override fun setVisitPrice(visitId: String, price: Double, discount: Double): WriteReceipt {
+        val idx = visitList.indexOfFirst { it.id == visitId }
+        if (idx < 0) return WriteReceipt("visits", visitId, WriteState.FAILED)
+        visitList[idx] = visitList[idx].copy(priceOverride = price, discount = discount)
+        queue("visits", visitId)
+        return WriteReceipt("visits", visitId, WriteState.QUEUED)
     }
 
     override fun addPatient(p: Patient): Patient {
@@ -336,5 +401,6 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         bookingList.removeAll { it.patientId == id }
         followUpList.removeAll { it.patientId == id }
         rxList.removeAll { it.patientId == id }
+        discountList.removeAll { it.patientId == id }
     }
 }

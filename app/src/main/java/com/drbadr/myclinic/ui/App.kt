@@ -127,6 +127,15 @@ sealed interface Route {
     data object Prescriptions : Route {
         override val id = "prescriptions"; override val title = "الروشتات"
     }
+
+    /**
+     * روشتات مريض واحد، من ملفه. المسار موجود عشان ملف المريض يقدر يفتح الروشتات
+     * بتاعته؛ الشاشة نفسها بتقرا المريض من [AppState.rxPatient] — صاحبها مش محتاج
+     * يلمس App.kt عشان يضيف الفلتر.
+     */
+    data class PrescriptionsFor(val patientId: String) : Route {
+        override val id = "prescriptions"; override val title = "الروشتات"
+    }
     data object Reports : Route {
         override val id = "reports"; override val title = "التقارير"
     }
@@ -180,6 +189,9 @@ class AppState(
     var refusal by mutableStateOf<Refusal?>(null)
     var lastGood by mutableStateOf(LastGoodState(null, Route.Home.id))
     var moreOpen by mutableStateOf(false)
+
+    /** المريض اللي الروشتات مفتوحة عليه — `null` يعني الشاشة بتعرض الكل. */
+    var rxPatient by mutableStateOf<String?>(null)
 
     /**
      * عدّاد الكتابات. المرآة المحلية قائمة عادية مش observable، فأي كتابة بتنجح
@@ -266,6 +278,9 @@ class AppState(
             return
         }
         moreOpen = false
+        // فلتر الروشتات بيتحدد من المسار، ويتشال مع أي انتقال تاني — وإلا الشاشة تفضل
+        // مقيّدة بمريض قديم من غير ما حد يطلب.
+        rxPatient = (target as? Route.PrescriptionsFor)?.patientId
         route = target
         lastGood = LastGoodState(session.uid, target.id)
     }
@@ -445,6 +460,7 @@ fun Box2(state: AppState) {
             Route.Expenses -> ExpensesScreen(state)
             Route.Supplies -> SuppliesScreen(state)
             Route.Prescriptions -> PrescriptionsTab(state)
+            is Route.PrescriptionsFor -> PrescriptionsTab(state)
             Route.Reports -> ReportsScreen(state)
             Route.Settings -> SettingsScreen(state)
             Route.Notifications -> NotificationsScreen(state)
