@@ -13,7 +13,19 @@ import kotlinx.coroutines.tasks.await
 enum class Role { ADMIN, ASSISTANT }
 
 /** مستند العيادة: clinics/main2 — الحقول اللي بنستخدمها. */
-data class ClinicDoc(val ownerUid: String?)
+/**
+ * مستند العيادة `clinics/main2` — نفس أسماء الحقول اللي في الصفحة:
+ * `name` و`phone` و`address` و`hours`، و`overdueDays` جوه `settings`.
+ * الأسماء دي بتتكتب في رسالة الواتساب، فمصدرها الصفحة مش تخمين.
+ */
+data class ClinicDoc(
+    val ownerUid: String?,
+    val name: String = "",
+    val subtitle: String = "",
+    val phone: String = "",
+    val address: String = "",
+    val hours: String = ""
+)
 
 /** مستند العضوية: clinics/main2/users/{uid} */
 data class Membership(
