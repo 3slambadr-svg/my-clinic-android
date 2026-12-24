@@ -1,8 +1,8 @@
 # Build
 
-- commit: 208e545e4326c957ce07e319efd13952686bfd3c
-- run: 51504568106
-- at: 2026-12-24T03:57:01Z
+- commit: 47073ab656bb7990827c6e7ce4e70e7ccdf7bae9
+- run: 51504741436
+- at: 2026-12-24T03:58:02Z
 - result: cancelled
 
 ```
@@ -36,8 +36,6 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDemoUnitTestConfig
 
 > Task :app:compileDemoKotlin
-e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
-    1. Kotlin compile daemon is ready
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:251:47 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:268:72 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
 
@@ -45,4 +43,12 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:processDemoJavaRes
 > Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:bundleDemoClassesToCompileJar
+> Task :app:compileDemoUnitTestKotlin
+> Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDemoUnitTestJavaRes
+> Task :app:testDemoUnitTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798084654045.json
+
+BUILD SUCCESSFUL in 30s
+28 actionable tasks: 15 executed, 13 from cache
 ```
