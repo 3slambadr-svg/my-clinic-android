@@ -327,6 +327,7 @@ class FirestoreRepo(
     override fun patients(): List<Patient> = patientList.toList()
     override fun patient(id: String): Patient? = patientList.firstOrNull { it.id == id }
     override fun bookingsOn(date: LocalDate): List<Booking> = bookingList.filter { it.date == date }
+    override fun bookings(): List<Booking> = bookingList.toList()
     override fun followUps(): List<FollowUp> = followUpList.sortedBy { it.due }
     override fun visitsOf(patientId: String): List<Visit> = visitList.filter { it.patientId == patientId }
     override fun paymentsOf(patientId: String): List<Payment> = paymentList.filter { it.patientId == patientId }

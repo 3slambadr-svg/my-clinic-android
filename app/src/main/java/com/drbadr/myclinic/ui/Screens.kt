@@ -307,32 +307,96 @@ private fun ShortcutTile(modifier: Modifier, icon: Int, label: String, onClick: 
 @Composable
 fun BookingsScreen(state: AppState) {
     val today = LocalDate.now()
-    // المرآة مش observable: أي كتابة بتزوّد `state.revision`، والشاشة بتتقرا بيها.
-    var list by remember(state.revision) { mutableStateOf(state.repo.bookingsOn(today)) }
+    var day by remember { mutableStateOf(today) }
+    var statusFilter by remember { mutableStateOf<String?>(null) }
+    var q by remember { mutableStateOf("") }
     var showNew by remember { mutableStateOf(false) }
+    // المرآة مش observable: أي كتابة بتزوّد `state.revision`، والشاشة بتتقرا بيها.
+    var list by remember(state.revision, day) { mutableStateOf(state.repo.bookingsOn(day)) }
+    val p = LocalPalette.current
 
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { showNew = true }) { Text("حجز جديد") }
-            OutlinedButton(onClick = { list = state.repo.bookingsOn(today) }) { Text("تحديث") }
+    // البحث بيدوّر في كل الأيام زي الصفحة، مش في اليوم المعروض بس.
+    val searched = if (q.isBlank()) emptyList() else state.repo.bookings().filter { b ->
+        b.patientName.contains(q.trim(), true) ||
+            (state.repo.patient(b.patientId)?.phone ?: "").contains(q.trim())
+    }.sortedByDescending { it.at }
+
+    val counts = mapOf(
+        BookingStatus.BOOKED to list.count { it.status == BookingStatus.BOOKED },
+        "waiting" to list.count { BookingStatus.waiting(it.status) },
+        BookingStatus.DONE to list.count { it.status == BookingStatus.DONE },
+        BookingStatus.NO_SHOW to list.count { it.status == BookingStatus.CANCELLED && it.cancelKind == BookingStatus.NO_SHOW },
+        BookingStatus.CANCELLED to list.count { it.status == BookingStatus.CANCELLED && it.cancelKind != BookingStatus.NO_SHOW }
+    )
+    val shown = when (statusFilter) {
+        null -> list
+        "waiting" -> list.filter { BookingStatus.waiting(it.status) }
+        BookingStatus.NO_SHOW -> list.filter { it.status == BookingStatus.CANCELLED && it.cancelKind == BookingStatus.NO_SHOW }
+        BookingStatus.CANCELLED -> list.filter { it.status == BookingStatus.CANCELLED && it.cancelKind != BookingStatus.NO_SHOW }
+        else -> list.filter { it.status == statusFilter }
+    }.sortedBy { it.at }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { showNew = true }) { Text("+ حجز جديد") }
+            OutlinedButton(onClick = { list = state.repo.bookingsOn(day) }) { Text("تحديث") }
         }
-        if (list.isEmpty()) {
-            Text("مفيش حجوزات النهاردة", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge)
+        // شريط اليوم: مفيش عرض ثابت لحاجة — كل زرار بحجم كلامه.
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            TextButton(onClick = { day = day.minusDays(1) }) { Text("‹ اليوم السابق", maxLines = 1, softWrap = false, style = TextStyle(fontSize = TS.secondary)) }
+            Text(
+                Fmt.date(day.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()),
+                style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text),
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = { day = day.plusDays(1) }) { Text("اليوم التالي ›", maxLines = 1, softWrap = false, style = TextStyle(fontSize = TS.secondary)) }
         }
-        LazyColumn(Modifier.fillMaxSize()) {
-            items(list) { b ->
-                CardBox {
-                    Text(b.patientName, style = MaterialTheme.typography.titleMedium)
-                    Text(Fmt.time(b.at), style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { list = list.filterNot { it.id == b.id } }) { Text("حضر") }
-                        OutlinedButton(onClick = { list = list.filterNot { it.id == b.id } }) { Text("لم يحضر") }
-                        TextButton(onClick = { list = list.filterNot { it.id == b.id } }) { Text("إلغاء") }
-                    }
+        if (day != today) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            OutlinedButton(onClick = { day = today }) { Text("النهاردة") }
+        }
+        OutlinedTextField(
+            value = q, onValueChange = { q = it },
+            label = { Text("بحث بالاسم أو رقم الموبايل") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
+        )
+        // العدّادات الخمسة — كل واحد بحجم كلامه وبيلف سطر لو المساحة ضاقت.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            val chips = listOf(
+                null to "الكل (${list.size})",
+                BookingStatus.BOOKED to "محجوز (${counts[BookingStatus.BOOKED]})",
+                "waiting" to "في الانتظار (${counts["waiting"]})",
+                BookingStatus.DONE to "خلص (${counts[BookingStatus.DONE]})",
+                BookingStatus.NO_SHOW to "لم يحضر (${counts[BookingStatus.NO_SHOW]})",
+                BookingStatus.CANCELLED to "ملغي (${counts[BookingStatus.CANCELLED]})"
+            )
+            chips.forEach { (key, label) ->
+                val on = statusFilter == key
+                if (on) Button(onClick = { statusFilter = key }) {
+                    Text(label, maxLines = 1, softWrap = false, style = TextStyle(fontSize = TS.pill))
+                } else OutlinedButton(onClick = { statusFilter = key }) {
+                    Text(label, maxLines = 1, softWrap = false, style = TextStyle(fontSize = TS.pill))
                 }
             }
         }
+
+        if (q.isNotBlank()) {
+            Text("نتايج البحث في كل الأيام (${searched.size})", Modifier.padding(horizontal = 14.dp, vertical = 6.dp), style = TextStyle(fontSize = TS.meta, color = p.muted))
+            searched.take(20).forEach { b -> BookingRow(state, b, onChanged = { list = state.repo.bookingsOn(day) }) }
+        } else if (shown.isEmpty()) {
+            Text("مفيش حجوزات في اليوم ده.", Modifier.padding(16.dp), style = TextStyle(fontSize = TS.body, color = p.muted))
+        } else {
+            shown.forEach { b -> BookingRow(state, b, onChanged = { list = state.repo.bookingsOn(day) }) }
+        }
+        Spacer(Modifier.height(12.dp))
     }
 
     if (showNew) {
@@ -788,4 +852,72 @@ private fun driveStatusLine(ctx: android.content.Context): String = when {
     DriveAuth.expired(ctx) -> "صلاحية Drive انتهت — اضغط لإعادة الربط"
     DriveAuth.connected(ctx) -> "درايف متوصل"
     else -> "درايف مش متوصل"
+}
+
+/**
+ * صف حجز: الوقت وحالته، الاسم، اللي عليه، والأفعال اللي حالته بتسمح بيها.
+ * كل حاجة بحجم كلامها — مفيش عرض ثابت، لأن آخر تلات مشاكل على شاشاته كانت
+ * عنصر بعرض ثابت اتزق بره الشاشة.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun BookingRow(state: AppState, b: com.drbadr.myclinic.core.Booking, onChanged: () -> Unit) {
+    val p = LocalPalette.current
+    val bal = state.repo.balance(b.patientId)
+    fun move(status: String, kind: String = "") {
+        state.repo.setBookingStatus(b.id, status, kind)
+        state.bumpRevision()
+        onChanged()
+    }
+    ClinicCard {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Column {
+                Text(Fmt.time(b.at), style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark))
+                Text(
+                    com.drbadr.myclinic.core.BookingStatus.label(b.status),
+                    style = TextStyle(
+                        fontSize = TS.meta,
+                        color = when {
+                            com.drbadr.myclinic.core.BookingStatus.waiting(b.status) -> p.warn
+                            b.status == com.drbadr.myclinic.core.BookingStatus.DONE -> p.ok
+                            b.status == com.drbadr.myclinic.core.BookingStatus.CANCELLED -> p.danger
+                            else -> p.muted
+                        }
+                    )
+                )
+            }
+            Text(b.patientName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text), modifier = Modifier.weight(1f))
+            if (bal > 0.0) Text(
+                Money(state.repo).owed(Math.round(bal * 100)),
+                style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.danger)
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            when (b.status) {
+                com.drbadr.myclinic.core.BookingStatus.BOOKED -> {
+                    Button(onClick = { move(com.drbadr.myclinic.core.BookingStatus.ARRIVED) }) { Text("وصل") }
+                    OutlinedButton(onClick = { move(com.drbadr.myclinic.core.BookingStatus.CANCELLED, com.drbadr.myclinic.core.BookingStatus.NO_SHOW) }) { Text("لم يحضر") }
+                    TextButton(onClick = { move(com.drbadr.myclinic.core.BookingStatus.CANCELLED) }) { Text("إلغاء") }
+                }
+                com.drbadr.myclinic.core.BookingStatus.ARRIVED -> {
+                    Button(onClick = { move(com.drbadr.myclinic.core.BookingStatus.IN_CHAIR) }) { Text("دخل الكرسي") }
+                    OutlinedButton(onClick = { move(com.drbadr.myclinic.core.BookingStatus.CANCELLED, com.drbadr.myclinic.core.BookingStatus.NO_SHOW) }) { Text("لم يحضر") }
+                    TextButton(onClick = { move(com.drbadr.myclinic.core.BookingStatus.CANCELLED) }) { Text("إلغاء") }
+                }
+                com.drbadr.myclinic.core.BookingStatus.IN_CHAIR -> {
+                    Button(onClick = { move(com.drbadr.myclinic.core.BookingStatus.DONE) }) { Text("خلص وحساب") }
+                }
+                com.drbadr.myclinic.core.BookingStatus.DONE -> Text(
+                    "خلص", style = TextStyle(fontSize = TS.meta, color = p.ok)
+                )
+                else -> Text("ملغي", style = TextStyle(fontSize = TS.meta, color = p.danger))
+            }
+            TextButton(onClick = { state.open(Route.PatientFile(b.patientId)) }) { Text("فتح ملف") }
+        }
+    }
 }

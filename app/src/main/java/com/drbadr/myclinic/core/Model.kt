@@ -212,6 +212,9 @@ interface ClinicRepo {
     fun patients(): List<Patient>
     fun patient(id: String): Patient?
     fun bookingsOn(date: LocalDate): List<Booking>
+
+    /** كل الحجوزات — بحث الشاشة بيدوّر في كل الأيام، مش في اليوم المعروض بس. */
+    fun bookings(): List<Booking> = emptyList()
     fun followUps(): List<FollowUp>
     fun visitsOf(patientId: String): List<Visit>
     fun paymentsOf(patientId: String): List<Payment>
@@ -426,6 +429,7 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
     override fun patient(id: String): Patient? = patientList.firstOrNull { it.id == id }
 
     override fun bookingsOn(date: LocalDate): List<Booking> = bookingList.filter { it.date == date }
+    override fun bookings(): List<Booking> = bookingList.toList()
 
     override fun followUps(): List<FollowUp> = followUpList.sortedBy { it.due }
 
