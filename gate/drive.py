@@ -700,13 +700,19 @@ def labels_now(n=14):
     return [x for x in texts(ui())][:n]
 
 
+def type_text(v):
+    sh("input", "text", v)
+    time.sleep(0.4)
+
+
 def enroll_fingerprint(d):
     """Enrol a print on the emulator so the biometric prompt can actually be driven.
 
-    Two routes, because the first one failed on this image: the enrolment screen's own
-    intent, which has no navigation to get wrong, and then the Settings walk in both
-    languages. Every step writes the screen's own labels into the log, so a failure names
-    what was actually in front of the driver instead of saying "not found".
+    Android 14's Security & privacy page has no fingerprint entry until the device has a
+    screen lock, and `locksettings set-pin` did not take on this image: the screenshot from
+    the first attempt shows "Device unlock: None" and a "Set a screen lock" card. So the
+    walk sets the lock through the UI first, then goes Device unlock -> Fingerprint.
+    Every step logs the screen's own labels and saves a screenshot.
     """
     ev = os.path.join(d, "enroll")
     os.makedirs(ev, exist_ok=True)
@@ -722,31 +728,41 @@ def enroll_fingerprint(d):
         shot(os.path.join(ev, "%02d_%s.png" % (len(log), name.replace(" ", "_"))))
         return bool(got)
 
-    # 1. the direct route
+    def pin_confirm():
+        edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
+        if not edits:
+            return False
+        tap(*center(edits[0]["bounds"]))
+        time.sleep(0.4)
+        type_text("1234")
+        return True
+
+    # 1. the enrolment screen's own intent, in case this image opens it directly
     sh("am", "start", "-a", "android.settings.FINGERPRINT_ENROLL")
     time.sleep(3)
     here = " | ".join(labels_now(16))
     log.append("direct intent -> on screen: %s" % here)
     shot(os.path.join(ev, "00_direct.png"))
-    reached = any(k in here for k in ("Touch the sensor", "Fingerprint", "بصمة",
-                                      "Touch the fingerprint sensor"))
-    # 2. the walk
-    if not reached:
+    if not any(k in here for k in ("Touch the sensor", "بصمة", "Touch the fingerprint")):
+        # 2. the walk, starting from the security page
         sh("am", "start", "-a", "android.settings.SECURITY_SETTINGS")
         time.sleep(3)
         shot(os.path.join(ev, "01_security.png"))
-        step("security_entry", ["Fingerprint", "Pixel Imprint", "Fingerprint & Face Unlock",
-                                "القفل بالبصمة", "كلمة المرور والأمان", "الأمان", "البصمة"])
+        step("set_screen_lock", ["Set a screen lock", "Set screen lock", "Change screen lock",
+                                 "Screen lock", "تعيين قفل الشاشة", "قفل الشاشة"])
+        if step("choose_pin", ["PIN", "PIN code", "رقم سري", "رمز PIN"], wait=2.0):
+            if pin_confirm():
+                step("pin_next", ["Next", "Continue", "OK", "التالي", "متابعة"], wait=2.0)
+                if pin_confirm():
+                    step("pin_confirm", ["Confirm", "Done", "OK", "تأكيد", "تم"], wait=2.5)
+        step("device_unlock", ["Device unlock", "Screen lock", "قفل الشاشة", "فتح الجهاز"], wait=2.0)
+        step("fingerprint_entry", ["Fingerprint", "Pixel Imprint", "Fingerprint & Face Unlock",
+                                   "Fingerprints", "البصمة", "بصمة الإصبع"])
         step("add_fingerprint", ["Add fingerprint", "Set up fingerprint", "Add a fingerprint",
-                                 "إضافة بصمة", "إضافة بصمة إصبع", "Set up"])
+                                 "إضافة بصمة", "Set up"], wait=2.0)
     # a PIN confirmation can sit in front of the sensor screen
-    edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
-    if edits:
-        tap(*center(edits[0]["bounds"]))
-        time.sleep(0.5)
-        sh("input", "text", "1234")
-        time.sleep(0.5)
-        step("pin_confirm", ["Continue", "Next", "Confirm", "OK", "متابعة", "تأكيد"], wait=3.0)
+    if pin_confirm():
+        step("pin_before_sensor", ["Continue", "Next", "Confirm", "OK", "متابعة", "تأكيد"], wait=3.0)
     shot(os.path.join(ev, "02_sensor.png"))
     log.append("sensor screen: %s" % " | ".join(labels_now(12)))
     for _ in range(16):
