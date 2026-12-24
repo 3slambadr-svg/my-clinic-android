@@ -1,8 +1,8 @@
 # Build
 
-- commit: 5fd4bda3594ddfdd74bb2b6a325d52d4b4f6f194
-- run: 51524946290
-- at: 2026-12-24T06:17:01Z
+- commit: 0c463029dd10c7eb68847bcd295dd0eaf5059faf
+- run: 51527995791
+- at: 2026-12-24T06:37:08Z
 - result: success
 
 ```
@@ -25,28 +25,32 @@ Daemon will be stopped at the end of the build
 > Task :app:processDemoManifest FROM-CACHE
 > Task :app:processDemoManifestForPackage FROM-CACHE
 > Task :app:processDemoResources FROM-CACHE
-> Task :app:compileDemoKotlin FROM-CACHE
 > Task :app:javaPreCompileDemo FROM-CACHE
-> Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
-> Task :app:bundleDemoClassesToRuntimeJar
-> Task :app:bundleDemoClassesToCompileJar
 > Task :app:mergeDemoShaders
-> Task :app:compileDemoUnitTestKotlin FROM-CACHE
-> Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:compileDemoShaders NO-SOURCE
 > Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:mergeDemoAssets
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
-> Task :app:processDemoJavaRes
-> Task :app:processDemoUnitTestJavaRes
-> Task :app:testDemoUnitTest FROM-CACHE
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798092989727.json
 
-BUILD SUCCESSFUL in 18s
-28 actionable tasks: 11 executed, 17 from cache
+> Task :app:compileDemoKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:324:47 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:341:72 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
+
+> Task :app:compileDemoJavaWithJavac
+> Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:processDemoJavaRes
+> Task :app:bundleDemoClassesToCompileJar
+> Task :app:compileDemoUnitTestKotlin
+> Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDemoUnitTestJavaRes
+> Task :app:testDemoUnitTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798094183721.json
+
+BUILD SUCCESSFUL in 29s
+28 actionable tasks: 15 executed, 13 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -76,28 +80,28 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDemoAssets UP-TO-DATE
 > Task :app:compressDemoAssets FROM-CACHE
 > Task :app:desugarDemoFileDependencies FROM-CACHE
-> Task :app:dexBuilderDemo FROM-CACHE
+> Task :app:dexBuilderDemo
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
 > Task :app:checkDemoDuplicateClasses
 > Task :app:mergeDemoJniLibFolders
 > Task :app:mergeExtDexDemo FROM-CACHE
 > Task :app:mergeLibDexDemo FROM-CACHE
-> Task :app:mergeProjectDexDemo FROM-CACHE
 > Task :app:mergeDemoNativeLibs
 > Task :app:mergeDemoJavaResource
+> Task :app:mergeProjectDexDemo
 > Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
-> Task :app:writeDemoSigningConfigVersions
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
+> Task :app:writeDemoSigningConfigVersions
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798093007550.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798094213794.json
 
-BUILD SUCCESSFUL in 15s
-37 actionable tasks: 10 executed, 7 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 14s
+37 actionable tasks: 12 executed, 5 from cache, 20 up-to-date
 ```
