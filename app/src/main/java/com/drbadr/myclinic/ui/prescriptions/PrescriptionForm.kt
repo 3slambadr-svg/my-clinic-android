@@ -15,7 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -103,9 +103,13 @@ fun PrescriptionForm(
                     singleLine = true,
                     modifier = Modifier.weight(0.45f)
                 )
-                IconButton(onClick = {
+                // «مسح» بالكلمة والأيقونة (SPEC 4.9): آخر سطر بيفضى نفسه ومابيختفيش
+                TextButton(onClick = {
                     if (drafts.size == 1) { d.name = ""; d.dose = "" } else drafts.removeAt(i)
-                }) { Icon(Icons.Filled.Delete, contentDescription = "مسح") }
+                }) {
+                    Icon(Icons.Filled.Delete, contentDescription = null)
+                    Text("مسح", style = MaterialTheme.typography.bodyMedium)
+                }
             }
             }
             if (active == i) {
