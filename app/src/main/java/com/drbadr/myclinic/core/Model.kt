@@ -198,6 +198,12 @@ interface ClinicRepo {
      */
     fun updatePatient(p: Patient): WriteReceipt = WriteReceipt("patients", p.id, WriteState.FAILED)
 
+    /**
+     * مصروف — مجموعة `expenses` عند الصفحة: `{category, amount, date, note}`.
+     * الحقل عندنا اسمه [Expense.type] لكنه بيتكتب `category`، لأن ده اللي الصفحة بتقراه.
+     */
+    fun addExpense(e: Expense): WriteReceipt = WriteReceipt("expenses", e.id, WriteState.FAILED)
+
     fun addPatient(p: Patient): Patient
     fun addBooking(b: Booking)
     fun addPayment(p: Payment): WriteReceipt
@@ -525,6 +531,13 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         patientList[idx] = p
         queue("patients", p.id)
         return WriteReceipt("patients", p.id, WriteState.QUEUED)
+    }
+
+    override fun addExpense(e: Expense): WriteReceipt {
+        expenseList.removeAll { it.id == e.id }
+        expenseList.add(e)
+        queue("expenses", e.id)
+        return WriteReceipt("expenses", e.id, WriteState.QUEUED)
     }
 
     override fun addBooking(b: Booking) {

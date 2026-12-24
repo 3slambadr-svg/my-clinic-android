@@ -416,6 +416,18 @@ class FirestoreRepo(
         ))
     }
 
+    /** مصروف — نفس حقول الصفحة: `category` (مش `type`)، `amount`، `date` يوم، `note`. */
+    override fun addExpense(e: Expense): WriteReceipt {
+        refuseWrite("تسجيل مصروف")
+        expenseList.removeAll { it.id == e.id }
+        expenseList.add(e)
+        return write("expenses", e.id, mapOf(
+            "category" to e.type, "amount" to e.amount, "date" to dayOf(e.at),
+            "note" to e.note, "createdAt" to e.at.toString(),
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
     override fun addBooking(b: Booking) {
         refuseWrite("حجز جديد")
         bookingList.removeAll { it.id == b.id }

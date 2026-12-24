@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -266,10 +268,15 @@ fun PatientScreen(state: AppState, patientId: String) {
 @Composable
 fun ExpensesScreen(state: AppState) {
     val expenses = state.repo.expenses().sortedByDescending { it.at }
+    var adding by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         CardBox {
-            Text("إجمالي المصروفات: ${Fmt.money(expenses.sumOf { it.amount })}", style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("إجمالي المصروفات: ${Fmt.money(expenses.sumOf { it.amount })}", style = MaterialTheme.typography.titleMedium)
+                Button(onClick = { adding = true }) { Text("+ مصروف") }
+            }
         }
+        if (adding) AddExpenseDialog(state) { adding = false }
         expenses.forEach { e ->
             CardBox {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -282,6 +289,61 @@ fun ExpensesScreen(state: AppState) {
             }
         }
     }
+}
+
+/**
+ * تسجيل مصروف: التصنيف والمبلغ والملاحظة. التاريخ هو النهاردة، زي زرار «+ مصروف»
+ * في الصفحة — والحفظ بيرجع إيصال، فالشاشة بتقول «اتسجل» لما يتكتب فعلاً بس.
+ */
+@Composable
+fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
+    var category by remember { mutableStateOf("") }
+    var amount by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+    var line by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("مصروف جديد") },
+        text = {
+            Column {
+                OutlinedTextField(value = category, onValueChange = { category = it },
+                    label = { Text("التصنيف (كهربا، إيجار، مستلزمات…)") }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = amount, onValueChange = { amount = it },
+                    label = { Text("المبلغ") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = note, onValueChange = { note = it },
+                    label = { Text("ملاحظة") }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth())
+                line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val v = amount.trim().toDoubleOrNull()
+                when {
+                    category.isBlank() -> line = "اكتب التصنيف — المصروف من غير تصنيف مابينفعش"
+                    v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
+                    else -> {
+                        val now = java.time.Instant.now()
+                        val r = state.repo.addExpense(
+                            com.drbadr.myclinic.core.Expense(
+                                "ex-" + now.toEpochMilli(), category.trim(), v, now, note.trim()
+                            )
+                        )
+                        line = if (r.state == com.drbadr.myclinic.core.WriteState.FAILED)
+                            "المصروف ماتسجلش — الحفظ مرفوض في النسخة دي"
+                        else "المصروف اتسجل"
+                        if (r.state != com.drbadr.myclinic.core.WriteState.FAILED) {
+                            state.bumpRevision(); onClose()
+                        }
+                    }
+                }
+            }) { Text("احفظ") }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+    )
 }
 
 @Composable
