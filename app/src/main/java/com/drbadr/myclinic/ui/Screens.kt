@@ -333,7 +333,8 @@ fun HomeScreen(state: AppState) {
                     val head = when {
                         d == today -> "النهارده"
                         d == today.plusDays(1) -> "بكره"
-                        else -> "%02d/%02d".format(d.dayOfMonth, d.monthValue)
+                        // Fmt.two مش "%02d": على جهاز لغته عربي الـ format بيرجع ٠٢/٠١
+                        else -> Fmt.two(d.dayOfMonth) + "/" + Fmt.two(d.monthValue)
                     } + if (d.isBefore(today)) " · متأخرة" else ""
                     Spacer(Modifier.height(8.dp))
                     Text("$head (${items.size})", style = TextStyle(fontSize = TS.meta, fontWeight = FontWeight.Bold, color = p.muted))
@@ -648,7 +649,7 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
         },
         confirmButton = {
             TextButton(onClick = {
-                val v = amount.trim().toDoubleOrNull()
+                val v = Fmt.amount(amount)
                 when {
                     category.isBlank() -> line = "اكتب التصنيف — المصروف من غير تصنيف مابينفعش"
                     v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
@@ -712,7 +713,9 @@ fun PrescriptionsScreen(state: AppState) {
 
 /** تاريخ مكتوب «يوم/شهر/سنة» — نفس اللي الدكتور بيكتبه، مش ISO. */
 private fun parseDay(text: String): java.time.LocalDate? {
-    val m = Regex("^\\s*(\\d{1,2})/(\\d{1,2})/(\\d{4})\\s*$").find(text) ?: return null
+    // الأرقام العربيـة بتتحوّل قبل الـ regex: `\d` في Java مابيطابقش ٠-٩،
+    // فتاريخ مكتوب من لوحة مفاتيح عربية كان بيترفض على إنه «مش مفهوم».
+    val m = Regex("^\\s*(\\d{1,2})/(\\d{1,2})/(\\d{4})\\s*$").find(Fmt.latinDigits(text)) ?: return null
     return runCatching {
         java.time.LocalDate.of(m.groupValues[3].toInt(), m.groupValues[2].toInt(), m.groupValues[1].toInt())
     }.getOrNull()
