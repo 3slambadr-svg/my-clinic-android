@@ -53,7 +53,7 @@ class MainActivity : FragmentActivity() {
         // بتتظبط مرة واحدة؛ النظام بيعيدها لوحده بعد إعادة التشغيل.
         SyncSchedule.ensure(applicationContext)
 
-        val state = AppState(demo = BuildConfig.DEMO_MODE, repo = repo)
+        val state = AppState(demo = BuildConfig.DEMO_MODE, initialRepo = repo)
 
         setContent {
             LaunchedEffect(Unit) { state.start() }
