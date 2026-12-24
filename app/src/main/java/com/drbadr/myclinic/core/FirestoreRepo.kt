@@ -41,6 +41,10 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
     /** اللي اتكتب محلياً ولسه ما اتأكدش من السحابة. */
     val pendingWrites = mutableListOf<String>()
 
+    /** حالة كل سجل على حدة — الشاشة بتعرض حالة السطر بتاعها، مش حالة عامة. */
+    private val writeStates = mutableMapOf<String, WriteState>()
+    private var overdueDaysCache: Long = 7L
+
     fun isLoaded(): Boolean = loaded
 
     /** تحميل كل المجموعات. بترجع عدد اللي اتحمّل، أو -1 لو فشلت. */
@@ -49,6 +53,12 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
             "patients", "bookings", "visits", "payments", "followups", "discounts",
             "services", "expenses", "supplies", "prescriptions"
         )
+        // مستند العيادة: إعداد واحد بنحتاجه (overdueDays). قراءة مستند واحد، مرة عند الفتح.
+        clinic.get()
+            .addOnSuccessListener { d ->
+                val v = (d.get("overdueDays") as? Number)?.toLong()
+                if (v != null && v > 0L) overdueDaysCache = v
+            }
         var remaining = collections.size
         var failed: String? = null
         for (name in collections) {
@@ -137,7 +147,9 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
                             patientId = str(d, "patientId"),
                             patientName = str(d, "patientName"),
                             due = localDate(str(d, "date").ifBlank { str(d, "due") }),
-                            note = str(d, "notes").ifBlank { str(d, "note") }
+                            note = str(d, "notes").ifBlank { str(d, "note") },
+                            done = bool(d, "done"),
+                            cancelled = bool(d, "cancelled")
                         )
                     )
                 }
@@ -169,8 +181,23 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
             "prescriptions" -> {
                 rxList.clear()
                 docs.forEach { d ->
+                    // البنود والملاحظات بتيجي مع الروشتة — روشتة فاضية بتطبع ورقة بيضة
+                    // وبتبان روشتة سليمة، وده أسوأ من الرفض.
+                    val items = mutableListOf<RxLine>()
+                    val arr = d.get("items") as? List<*>
+                    arr?.forEach { row ->
+                        val m = row as? Map<*, *> ?: return@forEach
+                        val nm = (m["name"] as? String) ?: (m["drug"] as? String) ?: ""
+                        val dose = (m["dose"] as? String) ?: (m["doseAr"] as? String) ?: ""
+                        if (nm.isNotBlank() || dose.isNotBlank()) items.add(RxLine(nm, dose))
+                    }
                     rxList.add(
-                        Prescription(d.id, str(d, "patientId"), str(d, "patientName"), instant(str(d, "date")), emptyList())
+                        Prescription(
+                            d.id, str(d, "patientId"), str(d, "patientName"),
+                            instant(str(d, "date").ifBlank { str(d, "createdAt") }),
+                            items,
+                            str(d, "notes").ifBlank { str(d, "note") }
+                        )
                     )
                 }
             }
@@ -244,12 +271,36 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
 
     /** متابعة مفتوحة (مش خلصت ومش ملغية) — زي ما الصفحة بتحددها. */
     private fun inFollowUp(patientId: String): Boolean =
-        followUpList.any { it.patientId == patientId && it.due >= LocalDate.now().minusDays(90) }
+        followUpList.any { it.patientId == patientId && !it.done && !it.cancelled }
+
+    override fun discountsOf(patientId: String): List<Discount> =
+        discountList.filter { it.second == patientId }.map { Discount(it.first, it.second, it.third) }
+
+    override fun clinicOverdueDays(): Long = overdueDaysCache
+
+    override fun writeState(collection: String, id: String): WriteState =
+        writeStates["$collection/$id"] ?: if (pendingWrites.contains("$collection/$id")) WriteState.QUEUED else WriteState.ACKED
+
+    override fun retryWrite(collection: String, id: String) {
+        val key = "$collection/$id"
+        writeStates[key] = WriteState.QUEUED
+        Outbox.schedule()
+    }
+
+    /** بيمسح المرآة والطابور — الحساب اللي خرج مابيسيبش كتاباته لحساب تاني. */
+    fun reset() {
+        patientList.clear(); bookingList.clear(); visitList.clear(); paymentList.clear()
+        followUpList.clear(); serviceList.clear(); expenseList.clear(); supplyList.clear()
+        rxList.clear(); discountList.clear(); pendingWrites.clear(); writeStates.clear()
+        loaded = false; lastError = null
+        Outbox.clear()
+    }
 
     // ---------- الكتابة ----------
     // كل كتابة: تحديث المرآة على طول (الشاشة تتحرك فوراً)، وكتابة على السحابة
     // بحقول محددة بس (merge) — مش المستند كله، عشان ما نمسحش حقول الصفحة.
     override fun addPatient(p: Patient): Patient {
+        patientList.removeAll { it.id == p.id }
         patientList.add(p)
         write("patients", p.id, mapOf(
             // الصفحة بتقرا `notes` — `note` لوحدها ملاحظة طبية بتضيع على الطرفين.
@@ -261,6 +312,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
     }
 
     override fun addBooking(b: Booking) {
+        bookingList.removeAll { it.id == b.id }
         bookingList.add(b)
         write("bookings", b.id, mapOf(
             "patientId" to b.patientId, "patientName" to b.patientName,
@@ -272,9 +324,14 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
         ))
     }
 
-    override fun addPayment(p: Payment) {
+    /**
+     * المرآة بتتحدث **بالاستبدال بالمعرّف**، مش بالإضافة. إعادة المحاولة بتبعت نفس
+     * المعرّف، فالإضافة العمياء كانت بتخلي الدفعة تظهر مرتين على الشاشة ومستند واحد في السحابة.
+     */
+    override fun addPayment(p: Payment): WriteReceipt {
+        paymentList.removeAll { it.id == p.id }
         paymentList.add(p)
-        write("payments", p.id, mapOf(
+        return write("payments", p.id, mapOf(
             "patientId" to p.patientId, "amount" to p.amount, "method" to p.method.label,
             // `date` يوم بس «YYYY-MM-DD»: الصفحة بتفلتر نصياً `d >= from && d <= to`،
             // فأي وقت جوه النص بيخلي الدفعة مستحيلة الظهور في نفس يومها.
@@ -283,7 +340,21 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
         ))
     }
 
+    override fun deletePayment(id: String): WriteReceipt {
+        paymentList.removeAll { it.id == id }
+        val key = "payments/$id"
+        writeStates[key] = WriteState.QUEUED
+        clinic.collection("payments").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("payments", id) }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "حذف دفعة $id فشل: ${e.message}"
+            }
+        return WriteReceipt("payments", id, writeStates[key] ?: WriteState.QUEUED)
+    }
+
     override fun addVisit(v: Visit) {
+        visitList.removeAll { it.id == v.id }
         visitList.add(v)
         write("visits", v.id, mapOf(
             "patientId" to v.patientId, "price" to v.total, "discount" to v.discount,
@@ -307,6 +378,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
         val links = listOf("bookings", "visits", "payments", "discounts", "prescriptions", "followups")
         val key = "delete:$id"
         pendingWrites.add(key)
+        writeStates["patients/$id"] = WriteState.QUEUED
         // نجيب مستندات المريض من كل مجموعة الأول، بعدين نمسحهم كلهم في دفعة واحدة
         var pending = links.size + 1
         var failure: String? = null
@@ -315,12 +387,19 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
             if (pending > 0) return
             if (failure != null) {
                 lastError = failure
+                pendingWrites.remove(key)
+                writeStates["patients/$id"] = WriteState.FAILED
                 return          // القائمة بتفضل فيها، فمفيش ادعاء بمسح
             }
             batch.commit()
-                .addOnSuccessListener { pendingWrites.remove(key) }
+                .addOnSuccessListener {
+                    pendingWrites.remove(key)
+                    writeStates["patients/$id"] = WriteState.ACKED
+                }
                 .addOnFailureListener { e ->
                     lastError = "مسح ملف $id فشل: ${e.message}"
+                    pendingWrites.remove(key)
+                    writeStates["patients/$id"] = WriteState.QUEUED
                 }
         }
         clinic.collection("patients").document(id).get()
@@ -333,14 +412,30 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
         }
     }
 
-    private fun write(collection: String, id: String, fields: Map<String, Any?>) {
-        pendingWrites.add("$collection/$id")
+    /**
+     * الكتابة: المرآة على طول، وبعدين السحابة.
+     * نجحت = ACKED. فشلت = السجل بيتخزن في الطابور الدائم ويتبعت لما النت يرجع.
+     */
+    private fun write(collection: String, id: String, fields: Map<String, Any?>): WriteReceipt {
+        val key = "$collection/$id"
+        val clean = fields.filterValues { it != null }
+        pendingWrites.add(key)
+        writeStates[key] = WriteState.QUEUED
         clinic.collection(collection).document(id)
-            .set(fields.filterValues { it != null }, com.google.firebase.firestore.SetOptions.merge())
-            .addOnSuccessListener { pendingWrites.remove("$collection/$id") }
-            .addOnFailureListener { e ->
-                // مفيش ضياع: الكتابة تفضل في القائمة، والسبب بيتسجل
-                lastError = "كتابة $collection/$id فشلت: ${e.message}"
+            .set(clean, com.google.firebase.firestore.SetOptions.merge())
+            .addOnSuccessListener {
+                pendingWrites.remove(key)
+                writeStates[key] = WriteState.ACKED
+                Outbox.remove(collection, id)
             }
+            .addOnFailureListener { e ->
+                pendingWrites.remove(key)
+                writeStates[key] = WriteState.QUEUED
+                Outbox.enqueue(collection, id, clean, uid)
+                Outbox.schedule()
+                lastError = "كتابة $collection/$id فشلت — اتحفظت في الطابور: ${e.message}"
+            }
+        return WriteReceipt(collection, id, WriteState.QUEUED)
     }
+
 }
