@@ -149,7 +149,9 @@ class FirestoreRepo(
                             date = localDate(str(d, "date")),
                             at = instant(str(d, "at") ?: str(d, "date")),
                             isFollowUp = bool(d, "followUp"),
-                            note = str(d, "notes").ifBlank { str(d, "note") }
+                            note = str(d, "notes").ifBlank { str(d, "note") },
+                            status = str(d, "status").ifBlank { BookingStatus.BOOKED },
+                            cancelKind = str(d, "cancelKind")
                         )
                     )
                 }
@@ -417,6 +419,22 @@ class FirestoreRepo(
     }
 
     /** مصروف — نفس حقول الصفحة: `category` (مش `type`)، `amount`، `date` يوم، `note`. */
+    /** حالة الحجز — نفس قيم الصفحة (`booked` / `arrived` / `inchair` / `done` / `cancelled`). */
+    override fun setBookingStatus(id: String, status: String, cancelKind: String): WriteReceipt {
+        refuseWrite("تغيير حالة حجز")
+        val idx = bookingList.indexOfFirst { it.id == id }
+        if (idx < 0) return WriteReceipt("bookings", id, WriteState.FAILED)
+        bookingList[idx] = bookingList[idx].copy(status = status, cancelKind = cancelKind)
+        val fields = mutableMapOf<String, Any?>(
+            "status" to status,
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        )
+        if (cancelKind.isNotBlank()) fields["cancelKind"] = cancelKind
+        if (status == BookingStatus.ARRIVED) fields["arrivedAt"] = Instant.now().toString()
+        if (status == BookingStatus.DONE) fields["doneAt"] = Instant.now().toString()
+        return write("bookings", id, fields)
+    }
+
     override fun addExpense(e: Expense): WriteReceipt {
         refuseWrite("تسجيل مصروف")
         expenseList.removeAll { it.id == e.id }
@@ -435,7 +453,7 @@ class FirestoreRepo(
         write("bookings", b.id, mapOf(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
-            "status" to "booked", "phone" to (patient(b.patientId)?.phone ?: ""),
+            "status" to b.status, "phone" to (patient(b.patientId)?.phone ?: ""),
             "price" to 0.0, "notes" to b.note, "createdAt" to Instant.now().toString(),
             "followUp" to b.isFollowUp, "fromFollowup" to b.isFollowUp,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()

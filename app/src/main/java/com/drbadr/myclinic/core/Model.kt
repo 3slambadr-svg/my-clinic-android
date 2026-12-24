@@ -76,8 +76,40 @@ data class Booking(
     val date: LocalDate,
     val at: Instant,
     val isFollowUp: Boolean = false,
-    val note: String = ""
+    val note: String = "",
+    /**
+     * حالة الحجز — نفس قيم الصفحة بالحرف (`STATUS` في app.js:1656):
+     * `booked` محجوز · `arrived` وصل/مستني · `inchair` في الكرسي · `done` خلص ·
+     * `cancelled` ملغي. و[status] نص مش enum مقصود: قيمة جديدة من الصفحة ماينفعش
+     * توقّف التطبيق، والقايمة هنا للعرض بس.
+     */
+    val status: String = BookingStatus.BOOKED,
+    /** `noshow` لما الإلغاء يكون «لم يحضر» — الصفحة بتعدّه لوحده في العدّادات. */
+    val cancelKind: String = ""
 )
+
+/** قيم حالة الحجز زي ما الصفحة بتكتبها بالظبط. */
+object BookingStatus {
+    const val BOOKED = "booked"
+    const val ARRIVED = "arrived"
+    const val IN_CHAIR = "inchair"
+    const val DONE = "done"
+    const val CANCELLED = "cancelled"
+    const val NO_SHOW = "noshow"
+
+    /** الاسم اللي الدكتور بيقراه — نفس تسميات الصفحة. */
+    fun label(status: String): String = when (status) {
+        BOOKED -> "محجوز"
+        ARRIVED -> "وصل / مستني"
+        IN_CHAIR -> "في الكرسي"
+        DONE -> "خلص"
+        CANCELLED -> "ملغي"
+        else -> status
+    }
+
+    /** اللي لسه في العيادة: وصل أو في الكرسي — ده اللي «مستنيين الدكتور» بيعدّه. */
+    fun waiting(status: String): Boolean = status == ARRIVED || status == IN_CHAIR
+}
 
 data class FollowUp(
     val id: String,
@@ -205,6 +237,13 @@ interface ClinicRepo {
     fun addExpense(e: Expense): WriteReceipt = WriteReceipt("expenses", e.id, WriteState.FAILED)
 
     fun addPatient(p: Patient): Patient
+    /**
+     * تغيير حالة حجز — وصل / دخل الكرسي / خلص / إلغاء (و«لم يحضر» بـ cancelKind).
+     * استبدال بالمعرّف: حجز مش موجود = فشل، مش حجز جديد.
+     */
+    fun setBookingStatus(id: String, status: String, cancelKind: String = ""): WriteReceipt =
+        WriteReceipt("bookings", id, WriteState.FAILED)
+
     fun addBooking(b: Booking)
     fun addPayment(p: Payment): WriteReceipt
     fun addVisit(v: Visit)
@@ -541,7 +580,17 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
     }
 
     override fun addBooking(b: Booking) {
+        bookingList.removeAll { it.id == b.id }
         bookingList.add(b)
+        queue("bookings", b.id)
+    }
+
+    override fun setBookingStatus(id: String, status: String, cancelKind: String): WriteReceipt {
+        val idx = bookingList.indexOfFirst { it.id == id }
+        if (idx < 0) return WriteReceipt("bookings", id, WriteState.FAILED)
+        bookingList[idx] = bookingList[idx].copy(status = status, cancelKind = cancelKind)
+        queue("bookings", id)
+        return WriteReceipt("bookings", id, WriteState.QUEUED)
     }
 
     override fun addPayment(p: Payment): WriteReceipt {
