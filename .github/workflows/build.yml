@@ -78,4 +78,6 @@ jobs:
           # من غير rebase، الدفع بيرفض وبيتبلع في `|| echo` — والنتيجة إن
           # لوج البناء الأحمر مابيوصلش أبداً، وبنقعد نخمّن ليه فشل.
           git pull --rebase --autostash origin main
-          git push || { echo "::error::تعذّر دفع لوج البناء — اللوج ده هو الدليل، ومش مسموح يضيع"; exit 1; }
+          # checkout@v4 بيسيب الـ HEAD مش على فرع، فـ git push لوحده بيرفض.
+          # بنقول له صراحة: ادفع الـ HEAD على main.
+          git push origin HEAD:main || { echo "::error::تعذّر دفع لوج البناء — اللوج ده هو الدليل، ومش مسموح يضيع"; exit 1; }
