@@ -1,15 +1,6 @@
 package com.drbadr.myclinic.core
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -19,10 +10,10 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.drbadr.myclinic.BuildConfig
-import com.drbadr.myclinic.MainActivity
-import com.drbadr.myclinic.R
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.Query
 import java.time.Instant
+import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
 /**
@@ -35,13 +26,11 @@ import java.util.concurrent.TimeUnit
  *  - **آخر مزامنة مابيتقدمش لو الجولة فشلت.** جولة فاشلة بتقدّم العلامة = سجلات بتضيع
  *    بصمت، وده أسوأ من إشعار متأخر.
  *  - **مابيشتغلش والتطبيق مفتوح** — الشاشة بتقرأ بنفسها، ومفيش داعي لقراءة تانية.
- *  - **ساكت لو مفيش جديد**، ولما يبقى فيه جديد بيقول إيه اللي حصل: «حجز جديد من الصفحة»
- *    أو «دفعة اتسجلت» — مش «تحديث في العيادة».
- *  - **مفيش اسم مريض ولا مبلغ** في أي نص إشعار، زي مسار FCM بالظبط.
+ *  - **ساكت لو مفيش جديد**، ولما يبقى فيه جديد بيقول إيه اللي حصل بالظبط.
  *
- * التكلفة: كل جولة = استعلام واحد لكل مجموعة (9 استعلامات). المجموعة اللي ملهاش جديد
- * بتتحسب قراءة واحدة. يعني الأرضية حوالي 9 قراءات كل ربع ساعة ≈ 860 قراءة في اليوم،
- * plus مستند لكل جديد. ده أقل من 2% من حصة اليوم المجانية.
+ * والتنبيه على حجز أو دفعة بس (SPEC 12.1): تعديل مريض أو روشتة مش حدث يستاهل شاشة.
+ * الاسم والمبلغ بيتسجلوا في السجل المحلي ورا القفل ([EventDetails])، والإشعار نفسه
+ * مافيهوش غير «حجز جديد — سجّله: [اسم المساعد]» ([NotifyText]).
  */
 class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
@@ -84,7 +73,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         val clinic = Cloud.db().document(Cloud.CLINIC_PATH)
         val runAt = Instant.now().toString()
         var failed: String? = null
-        val found = mutableMapOf<String, Int>()
+        val found = mutableMapOf<String, List<DocumentSnapshot>>()
 
         for (name in COLLECTIONS) {
             val since = lastSync(applicationContext, signedIn.uid, name) ?: continue   // أول جولة: بتثبت العلامة بس
@@ -99,7 +88,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                 failed = "$name: ${e.message}"
                 break
             }
-            if (snap.size() > 0) found[name] = snap.size()
+            if (snap.size() > 0) found[name] = snap.documents
         }
 
         if (failed != null) {
@@ -111,67 +100,75 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         // العلامة بتتقدم **بعد** ما كل الاستعلامات نجحت، مش قبلها.
         for (name in COLLECTIONS) setLastSync(applicationContext, signedIn.uid, name, runAt)
 
-        if (found.isEmpty()) return Result.success()   // مفيش جديد: مفيش إشعار
+        val events = found.filterKeys { it == "bookings" || it == "payments" }
+        if (events.isEmpty()) return Result.success()   // مفيش جديد: مفيش إشعار
 
-        post(found)
+        postEvents(events)
         return Result.success()
     }
 
     /**
-     * نص الإشعار: نوع الحدث بس — مفيش اسم مريض ولا مبلغ.
-     * النص كله بيتولد هنا، والشاشة بتاخده جاهز: الباني مابيدخلش فيه أي حقل بيانات.
+     * حدث لكل حجز ودفعة. الإشعار نصه مسموح، والسجل بياخد التفاصيل:
+     * اسم المريض والمبلغ ومين سجّلها — الدكتور بيشوف التفاصيل، والمساعد اسم ومبلغ بس.
      */
-    private fun textFor(found: Map<String, Int>): Pair<String, String> {
-        val lines = mutableListOf<String>()
-        found["bookings"]?.let { n ->
-            lines.add(if (n == 1) "حجز جديد من الصفحة" else n.toString() + " حجوزات جديدة من الصفحة")
-        }
-        found["payments"]?.let { n ->
-            lines.add(if (n == 1) "دفعة اتسجلت" else n.toString() + " دفعات اتسجلت")
-        }
-        val others = found.filterKeys { it != "bookings" && it != "payments" }.values.sum()
-        if (others > 0) lines.add("تحديثات في ملفات العيادة")
-        if (lines.isEmpty()) return "" to ""
-        return "عيادة" to lines.joinToString(" · ")
-    }
-
-    private fun post(found: Map<String, Int>) {
-        val (title, body) = textFor(found)
-        if (title.isEmpty() || body.isEmpty()) return
-
+    private suspend fun postEvents(found: Map<String, List<DocumentSnapshot>>) {
         val ctx = applicationContext
-        ensureChannel(ctx)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            Diagnostics().record("SYNC", "مفيش إذن إشعارات", "الإشعار ماتعرضش")
-            return
+        val role = DeviceRegistry.role(ctx)
+
+        for (doc in found["bookings"].orEmpty()) {
+            val by = text(doc, "by").ifBlank { text(doc, "recordedBy") }
+            val name = text(doc, "patientName").ifBlank { patientName(text(doc, "patientId")) }
+            val details = EventDetails.booking(
+                name = name,
+                day = day(text(doc, "date")),
+                time = text(doc, "time"),
+                service = text(doc, "serviceName"),
+                by = by
+            )
+            NotificationCenter.event(ctx, NotifyText.KIND_BOOKING, by, details, "bookings")
         }
-        val open = PendingIntent.getActivity(
-            ctx, 0, Intent(ctx, MainActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val n = NotificationCompat.Builder(ctx, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_tooth)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setAutoCancel(true)
-            .setContentIntent(open)
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .build()
-        NotificationManagerCompat.from(ctx).notify(9000, n)
+
+        for (doc in found["payments"].orEmpty()) {
+            val by = text(doc, "by").ifBlank { text(doc, "recordedBy") }
+            val name = patientName(text(doc, "patientId"))
+            val details = EventDetails.payment(
+                role = role,
+                name = name,
+                paid = money(doc.get("amount")),
+                method = text(doc, "method"),
+                by = by
+            )
+            NotificationCenter.event(ctx, NotifyText.KIND_PAYMENT, by, details, "accounts")
+        }
     }
 
-    private fun ensureChannel(ctx: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val mgr = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (mgr.getNotificationChannel(CHANNEL_ID) != null) return
-        mgr.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "أحداث العيادة", NotificationManager.IMPORTANCE_DEFAULT)
-                .apply { description = "حجز أو دفعة جديدة — من غير أي بيانات مريض" }
-        )
+    private fun text(doc: DocumentSnapshot, key: String): String = doc.getString(key).orEmpty()
+
+    /** التاريخ في المستند «YYYY-MM-DD»، والعرض «dd/MM/yyyy» زي كل التطبيق. */
+    private fun day(raw: String): String {
+        if (raw.isBlank()) return ""
+        val parsed = try {
+            LocalDate.parse(raw)
+        } catch (e: Exception) {
+            return raw
+        }
+        return Fmt.date(parsed)
+    }
+
+    private fun money(raw: Any?): String {
+        val value = (raw as? Number)?.toDouble() ?: 0.0
+        return Fmt.money(value)
+    }
+
+    /** الدفعة مابتحملش اسم المريض في المستند — قراية واحدة للمريض، ومش أكتر. */
+    private suspend fun patientName(id: String): String {
+        if (id.isBlank()) return ""
+        return try {
+            Cloud.db().document(Cloud.CLINIC_PATH).collection("patients").document(id)
+                .get().await().getString("name").orEmpty()
+        } catch (e: Exception) {
+            ""
+        }
     }
 }
 
@@ -208,5 +205,3 @@ object SyncSchedule {
         WorkManager.getInstance(ctx).cancelUniqueWork(NAME)
     }
 }
-
-private const val CHANNEL_ID = "clinic-events"
