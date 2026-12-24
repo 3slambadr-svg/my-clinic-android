@@ -1,9 +1,9 @@
 # Build
 
-- commit: 84fb04903dc6b07600e8ec1a9688269052fc655e
-- run: 51660246449
-- at: 2026-12-24T20:21:41Z
-- result: success
+- commit: 73adfb70da691c24983bdd75f2917659543e3bc3
+- run: 51660820153
+- at: 2026-12-24T20:24:23Z
+- result: cancelled
 
 ```
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
@@ -39,15 +39,15 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 
 > Task :app:compileDemoJavaWithJavac
 > Task :app:processDemoJavaRes
-> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:bundleDemoClassesToCompileJar
+> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:compileDemoUnitTestKotlin
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798143569005.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798143790261.json
 
-BUILD SUCCESSFUL in 57s
+BUILD SUCCESSFUL in 54s
 28 actionable tasks: 15 executed, 13 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -113,40 +113,4 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeDemoAssets UP-TO-DATE
 > Task :app:compressDemoAssets FROM-CACHE
 > Task :app:desugarDemoFileDependencies FROM-CACHE
-> Task :app:dexBuilderDemo
-> Task :app:mergeDemoGlobalSynthetics FROM-CACHE
-> Task :app:processDemoJavaRes UP-TO-DATE
-> Task :app:mergeDemoJniLibFolders
-> Task :app:mergeDemoNativeLibs
-> Task :app:checkDemoDuplicateClasses
-
-> Task :app:stripDemoDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
-
-> Task :app:mergeExtDexDemo FROM-CACHE
-> Task :app:mergeLibDexDemo FROM-CACHE
-> Task :app:validateSigningDemo
-> Task :app:writeDemoAppMetadata
-> Task :app:writeDemoSigningConfigVersions
-> Task :app:mergeDemoJavaResource
-> Task :app:mergeProjectDexDemo
-> Task :app:packageDemo
-> Task :app:createDemoApkListingFileRedirect
-> Task :app:compileReadonlyKotlin
-w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/MainActivity.kt:73:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
-
-> Task :app:compileReadonlyJavaWithJavac
-> Task :app:dexBuilderReadonly
-> Task :app:mergeReadonlyGlobalSynthetics FROM-CACHE
-> Task :app:processReadonlyJavaRes
-> Task :app:mergeProjectDexReadonly
-> Task :app:mergeReadonlyJavaResource
-> Task :app:packageReadonly
-> Task :app:createReadonlyApkListingFileRedirect
-> Task :app:assembleReadonly
-> Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798143625906.json
-
-BUILD SUCCESSFUL in 1m 13s
-74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
