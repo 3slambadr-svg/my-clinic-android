@@ -371,6 +371,17 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
             Line("مين داخل", ready.email.ifBlank { ready.uid })
             Line("معرّف الحساب", ready.uid)
         }
+        // الفتح بالبصمة أو الوش: النظام هو اللي بيعرض اللي متسجل على الجهاز،
+        // فالسويتش معناه «من غير ما أسألني كل مرة»، مش «بصمة بس».
+        Line("الفتح بالبصمة أو الوش", if (state.biometricEnabled) "شغال" else "مقفول")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SegBtn("شغال", state.biometricEnabled) { state.biometricEnabled = true }
+            SegBtn("مقفول", !state.biometricEnabled) { state.biometricEnabled = false }
+        }
+        CardHint(
+            if (bioOk) "النظام بيعرض اللي متسجل على الجهاز ده — صباع أو وش أو الاتنين. كل واحد بيفتح بجهازه هو."
+            else "الجهاز ده ما فيهوش بصمة ولا وش متسجل — الدخول بالباسورد لحد ما تسجّل واحد منهم."
+        )
         // القفل التلقائي: بيتقاس من وقت الخلفية، و«مفيش» هو الافتراضي — مفيش قفل
         // بيحصل من غير ما الدكتور يختاره.
         Line("القفل التلقائي",

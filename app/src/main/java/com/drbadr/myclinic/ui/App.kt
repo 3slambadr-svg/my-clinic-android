@@ -221,6 +221,27 @@ class AppState(
                 ?.edit()?.putInt("lock_after_minutes", lockAfterState)?.apply()
         }
 
+    /**
+     * البصمة أو الوش: مفتاح على الجهاز ده، شغال من الأول.
+     *
+     * اللي بيتقفل هو **عرض** الطلب مش التحقق نفسه: النظام هو اللي بيعرض اللي متسجل على
+     * الجهاز (صباع أو وش أو الاتنين)، فالسويتش ده معناه «من غير ما أسألني كل مرة».
+     */
+    private var bioState by mutableStateOf(
+        appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+            ?.getBoolean("biometric_unlock", true) ?: true
+    )
+    var biometricEnabled: Boolean
+        get() = bioState
+        set(value) {
+            bioState = value
+            appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+                ?.edit()?.putBoolean("biometric_unlock", value)?.apply()
+            diag.record(Guards.LOCK,
+                if (value) "الدكتور شغّل الفتح بالبصمة أو الوش" else "الدكتور قفل الفتح بالبصمة أو الوش",
+                if (value) "الطلب هيتعرض عند القفل" else "الباسورد بس")
+        }
+
     private var backgroundedAt = 0L
 
     /** التطبيق راح للخلفية: بنسجّل الوقت بس. القفل نفسه بيحصل عند الرجوع. */
@@ -688,6 +709,7 @@ private fun AutoUnlock(state: AppState) {
     LaunchedEffect(state.locked, state.identity) {
         if (!state.locked || asked) return@LaunchedEffect
         if (activity == null) return@LaunchedEffect
+        if (!state.biometricEnabled) return@LaunchedEffect
         if (!canUseBiometric(activity)) return@LaunchedEffect
         asked = true
         promptBiometric(activity, onOk = { state.locked = false }, onFail = { /* الباسورد زي ما هو */ })

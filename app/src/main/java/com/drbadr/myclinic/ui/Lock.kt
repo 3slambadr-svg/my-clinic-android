@@ -61,14 +61,14 @@ fun LockScreen(state: AppState) {
                 Text("هيفتح على: ${pending.title}", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
             }
-            Button(onClick = {
+            if (state.biometricEnabled) Button(onClick = {
                 if (activity == null) {
-                    message = "مفيش بصمة متسجلة على الموبايل — ادخل بالباسورد"
+                    message = "مفيش بصمة ولا وش متسجل على الموبايل — ادخل بالباسورد"
                     state.diag.record(Guards.LOCK, "القفل مالوش activity", "اتعرضت رسالة مع طريق للباسورد")
                 } else {
                     promptBiometric(activity, onOk = { state.onUnlocked() }, onFail = { why -> message = why })
                 }
-            }) { Text("افتح بالبصمة") }
+            }) { Text("افتح ببصمتك أو وشك") }
 
             message?.let {
                 Spacer(Modifier.height(12.dp))
@@ -120,7 +120,7 @@ fun canUseBiometric(activity: FragmentActivity): Boolean {
 
 fun promptBiometric(activity: FragmentActivity, onOk: () -> Unit, onFail: (String) -> Unit) {
     if (!canUseBiometric(activity)) {
-        onFail("مفيش بصمة متسجلة على الموبايل — سجّلها من إعدادات الجهاز، أو ادخل بالباسورد")
+        onFail("مفيش بصمة ولا وش متسجل على الموبايل — سجّل واحد منهم من إعدادات الجهاز، أو ادخل بالباسورد")
         return
     }
     val executor = ContextCompat.getMainExecutor(activity)
@@ -133,7 +133,7 @@ fun promptBiometric(activity: FragmentActivity, onOk: () -> Unit, onFail: (Strin
             }
 
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                onFail("مقدرتش أتأكد من البصمة: $errString")
+                onFail("مقدرتش أتأكد من البصمة أو الوش: $errString")
             }
         }
     )
