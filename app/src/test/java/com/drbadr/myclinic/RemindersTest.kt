@@ -1,0 +1,227 @@
+package com.drbadr.myclinic
+
+import com.drbadr.myclinic.core.DayNumbers
+import com.drbadr.myclinic.core.EventDetails
+import com.drbadr.myclinic.core.NotifyText
+import com.drbadr.myclinic.core.OverduePatient
+import com.drbadr.myclinic.core.PeriodNumbers
+import com.drbadr.myclinic.core.Reminders
+import com.drbadr.myclinic.core.Role
+import com.drbadr.myclinic.core.Supply
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
+/**
+ * قرار التذكيرات ونصوص الإشعارات — من غير أندرويد ومن غير شبكة.
+ *
+ * اللي بيتفحص هنا هو الحاجات اللي بتتقال على شاشة مقفولة: مين بياخد إشعار، إمتى،
+ * ونصه فيه إيه. أي اسم مريض أو مبلغ بيدخل نص إشعار = فشل هنا، مش بعد ما يوصل موبايله.
+ */
+class RemindersTest {
+
+    private val cairo: ZoneId = ZoneId.of("Africa/Cairo")
+
+    private fun at(y: Int, m: Int, d: Int, h: Int, min: Int = 0): ZonedDateTime =
+        LocalDateTime.of(y, m, d, h, min).atZone(cairo)
+
+    // 24/12/2026 خميس · 23/12 أربع · 26/12 سبت
+    private val wednesday = at(2026, 12, 23, 21)
+    private val thursday = at(2026, 12, 24, 21)
+    private val saturday = at(2026, 12, 26, 21)
+
+    private fun patient(name: String, owed: String, days: Long, last: LocalDate? = null) =
+        OverduePatient(id = "p-" + name, name = name, owed = owed, days = days, lastActivity = last)
+
+    private fun day() = DayNumbers(collected = "1,250 ج.م", bookings = 8, waiting = 2)
+
+    // ---------- علامات التأخير ----------
+
+    @Test
+    fun debtMark_follows_7_15_30_then_every_15() {
+        assertEquals(0L, Reminders.debtMark(0))
+        assertEquals(0L, Reminders.debtMark(6))
+        assertEquals(7L, Reminders.debtMark(7))
+        assertEquals(7L, Reminders.debtMark(14))
+        assertEquals(15L, Reminders.debtMark(15))
+        assertEquals(15L, Reminders.debtMark(29))
+        assertEquals(30L, Reminders.debtMark(30))
+        assertEquals(30L, Reminders.debtMark(44))
+        assertEquals(45L, Reminders.debtMark(45))
+        assertEquals(60L, Reminders.debtMark(60))
+    }
+
+    // ---------- المستلزمات ----------
+
+    @Test
+    fun supply_needed_covers_both_statuses() {
+        assertTrue(Reminders.supplyNeeded(Supply("s1", "مؤقت", 1, 2)))
+        assertFalse(Reminders.supplyNeeded(Supply("s2", "مؤقت", 1, 2, status = "ordered")))
+        assertTrue(Reminders.supplyNeeded(Supply("s3", "كولجن", 10, 2, status = "need")))
+        assertFalse(Reminders.supplyNeeded(Supply("s4", "كولجن", 10, 2)))
+    }
+
+    @Test
+    fun supplies_day_is_wednesday_and_saturday() {
+        assertTrue(Reminders.isSuppliesDay(wednesday.dayOfWeek))
+        assertTrue(Reminders.isSuppliesDay(saturday.dayOfWeek))
+        assertFalse(Reminders.isSuppliesDay(thursday.dayOfWeek))
+    }
+
+    // ---------- الصبح: المتابعات ----------
+
+    @Test
+    fun follow_ups_wait_for_noon() {
+        val list = listOf("منى" to "مستحقة 24/12/2026")
+        assertTrue(Reminders.morning(at(2026, 12, 24, 11, 59), list).isEmpty())
+        val due = Reminders.morning(at(2026, 12, 24, 12), list)
+        assertEquals(1, due.size)
+        assertEquals("متابعات مستحقة النهاردة", due[0].title)
+        assertTrue(due[0].body.contains("1"))
+        assertFalse(due[0].body.contains("منى"))
+        assertEquals("منى", due[0].details[0].first)
+    }
+
+    @Test
+    fun no_follow_ups_no_notification() {
+        assertTrue(Reminders.morning(at(2026, 12, 24, 12), emptyList()).isEmpty())
+    }
+
+    // ---------- 9 بالليل ----------
+
+    @Test
+    fun nothing_before_nine() {
+        assertTrue(
+            Reminders.evening(
+                wednesday.withHour(20).withMinute(59), listOf("مؤقت"), emptyList(), true, day(), null, null
+            ).isEmpty()
+        )
+    }
+
+    @Test
+    fun supplies_evening_names_the_items_and_counts_the_rest() {
+        val items = listOf("مؤقت", "كولجن", "دين فيل", "بيبر بوينت", "جوانتي", "سرنجة")
+        val due = Reminders.evening(wednesday, items, emptyList(), false, null, null, null)
+        assertEquals(1, due.size)
+        val body = due[0].body
+        assertTrue(body.contains("6 صنف ناقص"))
+        assertTrue(body.contains("مؤقت"))
+        assertTrue(body.contains("وكمان 2 تاني"))
+        assertEquals("sup-2026-12-23", due[0].key)
+    }
+
+    @Test
+    fun supplies_evening_on_an_ordinary_day_is_silent() {
+        val due = Reminders.evening(thursday, listOf("مؤقت"), emptyList(), false, null, null, null)
+        assertTrue(due.none { it.route == "supplies" })
+    }
+
+    @Test
+    fun debts_notification_carries_a_count_only() {
+        val overdue = listOf(patient("منى", "400 ج.م", 8), patient("أحمد", "250 ج.م", 40))
+        val due = Reminders.evening(thursday, emptyList(), overdue, true, null, null, null)
+        val debt = due.first { it.title == "تذكير مديونية" }
+        assertEquals("عندك 2 مريض متأخر — افتح الحسابات", debt.body)
+        assertFalse(debt.body.contains("منى"))
+        assertFalse(debt.body.contains("ج.م"))
+        assertEquals(2, debt.details.size)
+        assertTrue(debt.details[0].second.contains("ج.م"))
+    }
+
+    @Test
+    fun debts_below_the_mark_are_not_reminded() {
+        val overdue = listOf(patient("منى", "400 ج.م", 6))
+        val due = Reminders.evening(thursday, emptyList(), overdue, true, null, null, null)
+        assertTrue(due.none { it.title == "تذكير مديونية" })
+    }
+
+    @Test
+    fun debts_are_not_reminded_without_accounts_permission() {
+        val overdue = listOf(patient("منى", "400 ج.م", 8))
+        val due = Reminders.evening(thursday, emptyList(), overdue, false, null, null, null)
+        assertTrue(due.none { it.title == "تذكير مديونية" })
+    }
+
+    @Test
+    fun debt_key_is_stable_inside_one_mark_and_changes_with_it() {
+        val a = Reminders.evening(thursday, emptyList(), listOf(patient("منى", "400 ج.م", 8)), true, null, null, null)
+        val b = Reminders.evening(thursday.plusDays(1), emptyList(), listOf(patient("منى", "400 ج.م", 9)), true, null, null, null)
+        val c = Reminders.evening(thursday, emptyList(), listOf(patient("منى", "400 ج.م", 16)), true, null, null, null)
+        val keyA = a.first { it.title == "تذكير مديونية" }.key
+        assertEquals(keyA, b.first { it.title == "تذكير مديونية" }.key)
+        assertFalse(keyA == c.first { it.title == "تذكير مديونية" }.key)
+    }
+
+    @Test
+    fun daily_report_is_numbers_only() {
+        val due = Reminders.evening(thursday, emptyList(), emptyList(), false, day(), null, null)
+        val report = due.first { it.title == "تقرير اليوم" }
+        assertEquals("محصّل النهاردة 1,250 ج.م · حجوزات 8 · مستنيين الدكتور 2", report.body)
+        assertEquals("day-2026-12-24", report.key)
+        assertTrue(report.details.isEmpty())
+    }
+
+    @Test
+    fun weekly_report_only_on_saturday_and_monthly_only_on_the_first() {
+        val week = PeriodNumbers(
+            LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 26),
+            "9,000 ج.م", "2,000 ج.م", "7,000 ج.م"
+        )
+        assertTrue(Reminders.evening(thursday, emptyList(), emptyList(), false, null, week, null)
+            .none { it.title == "تقرير الأسبوع" })
+        assertTrue(Reminders.evening(saturday, emptyList(), emptyList(), false, null, week, null)
+            .any { it.title == "تقرير الأسبوع" })
+
+        val month = PeriodNumbers(
+            LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
+            "40,000 ج.م", "9,000 ج.م", "31,000 ج.م"
+        )
+        assertTrue(Reminders.evening(thursday, emptyList(), emptyList(), false, null, null, month)
+            .none { it.title == "تقرير الشهر" })
+        assertTrue(Reminders.evening(at(2027, 1, 1, 21), emptyList(), emptyList(), false, null, null, month)
+            .any { it.title == "تقرير الشهر" })
+    }
+
+    // ---------- نصوص الإشعارات ----------
+
+    @Test
+    fun event_text_carries_the_recorder_and_nothing_else() {
+        val booking = NotifyText.forKind(NotifyText.KIND_BOOKING, "منى")
+        assertEquals("حجز جديد", booking.first)
+        assertTrue(booking.second.contains("منى"))
+        assertFalse(booking.second.contains("ج.م"))
+
+        val payment = NotifyText.forKind(NotifyText.KIND_PAYMENT, "أحمد")
+        assertEquals("دفعة جديدة", payment.first)
+        assertTrue(payment.second.startsWith("سجّلها: أحمد"))
+
+        val anonymous = NotifyText.forKind(NotifyText.KIND_PAYMENT, "")
+        assertEquals("افتح التطبيق للتفاصيل", anonymous.second)
+    }
+
+    @Test
+    fun payment_log_gives_the_doctor_details_and_the_assistant_name_and_amount() {
+        val doctor = EventDetails.payment(Role.ADMIN, "منى", "400 ج.م", "كاش", "أحمد")
+        assertTrue(doctor.second.contains("كاش"))
+        assertTrue(doctor.second.contains("سجّلها أحمد"))
+
+        val assistant = EventDetails.payment(Role.ASSISTANT, "منى", "400 ج.م", "كاش", "أحمد")
+        assertEquals("دفعة جديدة — منى", assistant.first)
+        assertEquals("400 ج.م", assistant.second)
+    }
+
+    @Test
+    fun booking_log_names_the_patient_the_day_and_the_recorder() {
+        val line = EventDetails.booking("منى", "24/12/2026", "10:30", "حشو", "أحمد")
+        assertEquals("حجز جديد — منى", line.first)
+        assertTrue(line.second.contains("24/12/2026"))
+        assertTrue(line.second.contains("10:30"))
+        assertTrue(line.second.contains("حشو"))
+        assertTrue(line.second.contains("سجّله أحمد"))
+    }
+}

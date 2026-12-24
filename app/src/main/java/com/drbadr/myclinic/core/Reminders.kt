@@ -1,0 +1,164 @@
+package com.drbadr.myclinic.core
+
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZonedDateTime
+
+/** تذكير جاهز: نص الإشعار المسموح + سطور السجل المحلي (أسماء ومبالغ، ورا القفل). */
+data class Reminder(
+    val key: String,
+    val title: String,
+    val body: String,
+    val route: String,
+    val details: List<Pair<String, String>> = emptyList()
+)
+
+/** مريض عدّى مدة التأخير — الأرقام جاهزة كنص من [Money]، مفيش حساب هنا. */
+data class OverduePatient(
+    val id: String,
+    val name: String,
+    val owed: String,
+    val days: Long,
+    val lastActivity: LocalDate?
+)
+
+/** أرقام النهاردة لتقرير اليوم — نفس اللي الصفحة بتحسبه. */
+data class DayNumbers(val collected: String, val bookings: Int, val waiting: Int)
+
+/** مجاميع فترة (أسبوع/شهر) — من [Money.periodTotals]، مش من الشاشة. */
+data class PeriodNumbers(
+    val from: LocalDate,
+    val to: LocalDate,
+    val collected: String,
+    val spent: String,
+    val net: String
+)
+
+/**
+ * قرار التذكيرات — دوال نقية، من غير أندرويد ومن غير ساعة حقيقية: الوقت بيدخل
+ * كوسيط، فكل الحالات (أربع 9 بالليل، سبت، أول الشهر، آخر الشهر) بتتفحص باختبار وحدة.
+ *
+ * المواعيد، ومن فين جت:
+ *  - **21:00** = الوقت الوحيد اللي الصفحة والتطبيق القديم بيسمّوه («9 بالليل»)،
+ *    وفيه: يوم المستلزمات (أربع وسبت)، تذكير المديونيات، تقرير اليوم/الأسبوع/الشهر.
+ *  - **12:00** = متابعات النهاردة. الصفحة كانت بتبعتهم 00:02 وهو نايم؛ التطبيق
+ *    بيبعته 12:00 لأنه وقت صحيانه المعتاد، فالتنبيه يلاقيه صاحي.
+ *
+ * ونصوص الإشعارات هنا **مافيهاش اسم مريض ولا مبلغ** (SPEC 12.3، ك9): المديونيات
+ * عدد بس، والمستلزمات أصناف (مش مرضى)، والتقارير أرقام مجمّعة. الأسماء والمبالغ
+ * بتروح لسطور [details] اللي بتتسجل في السجل المحلي ورا القفل.
+ */
+object Reminders {
+
+    const val MORNING_HOUR = 12
+    const val EVENING_HOUR = 21
+    private const val NAMES_SHOWN = 4
+
+    /** علامات تذكير الدين: 7 ثم 15 ثم 30، وبعد كده كل 15 يوم (زي التطبيق القديم). */
+    fun debtMark(days: Long): Long {
+        val d = if (days < 0L) 0L else days
+        return when {
+            d < 7L -> 0L
+            d < 15L -> 7L
+            d < 30L -> 15L
+            else -> 30L + 15L * ((d - 30L) / 15L)
+        }
+    }
+
+    /**
+     * صنف محتاج يتطلب: مش متطلب خلاص، وهو يا تحت الحد يا الصفحة كاتبة عليه «need».
+     * الصفحة بتكتب `need`، والتطبيق بيبدأ بـ `pending` — الاتنين معناهم «محتاج».
+     */
+    fun supplyNeeded(s: Supply): Boolean =
+        s.status != "ordered" && s.status != "arrived" && (s.low || s.status == "need")
+
+    fun isSuppliesDay(day: DayOfWeek): Boolean =
+        day == DayOfWeek.WEDNESDAY || day == DayOfWeek.SATURDAY
+
+    /** تذكير الصبح: متابعات النهاردة. مفيش متابعات = مفيش إشعار. */
+    fun morning(now: ZonedDateTime, followUps: List<Pair<String, String>>): List<Reminder> {
+        if (now.hour < MORNING_HOUR || followUps.isEmpty()) return emptyList()
+        return listOf(
+            Reminder(
+                key = "fu-" + now.toLocalDate(),
+                title = "متابعات مستحقة النهاردة",
+                body = followUps.size.toString() + " متابعة مستحقة — افتح الرئيسية",
+                route = "home",
+                details = followUps
+            )
+        )
+    }
+
+    /** تذكيرات 9 بالليل. */
+    fun evening(
+        now: ZonedDateTime,
+        supplies: List<String>,
+        overdue: List<OverduePatient>,
+        accountsAllowed: Boolean,
+        day: DayNumbers?,
+        week: PeriodNumbers?,
+        month: PeriodNumbers?
+    ): List<Reminder> {
+        if (now.hour < EVENING_HOUR) return emptyList()
+        val today = now.toLocalDate()
+        val out = mutableListOf<Reminder>()
+        if (isSuppliesDay(now.dayOfWeek)) out.add(suppliesReminder(today, supplies))
+        if (accountsAllowed) debtsReminder(overdue)?.let { out.add(it) }
+        if (day != null) out.add(dayReminder(today, day))
+        if (week != null && now.dayOfWeek == DayOfWeek.SATURDAY) out.add(weekReminder(week))
+        if (month != null && now.dayOfMonth == 1) out.add(monthReminder(month))
+        return out
+    }
+
+    private fun suppliesReminder(today: LocalDate, supplies: List<String>): Reminder {
+        val body = if (supplies.isEmpty()) {
+            "مفيش نواقص مسجلة — افتح المستلزمات وأضف اللي محتاجه"
+        } else {
+            val shown = supplies.take(NAMES_SHOWN).joinToString("، ")
+            val more = if (supplies.size > NAMES_SHOWN) " وكمان " + (supplies.size - NAMES_SHOWN) + " تاني" else ""
+            supplies.size.toString() + " صنف ناقص: " + shown + more
+        }
+        return Reminder("sup-" + today, "النهاردة يوم المستلزمات", body, "supplies")
+    }
+
+    private fun debtsReminder(overdue: List<OverduePatient>): Reminder? {
+        val due = overdue.filter { debtMark(it.days) > 0L }
+        if (due.isEmpty()) return null
+        // المفتاح بيتغيّر بس لما مجموعة المستحقين أو علامة التأخير تتغيّر — مش كل يوم.
+        val key = "debt-" + due
+            .map { it.id + ":" + debtMark(it.days) + ":" + (it.lastActivity ?: "") }
+            .sorted()
+            .joinToString("|")
+        return Reminder(
+            key = key,
+            title = "تذكير مديونية",
+            body = "عندك " + due.size + " مريض متأخر — افتح الحسابات",
+            route = "accounts",
+            details = due.map { it.name to (it.owed + " · متأخر " + it.days + " يوم") }
+        )
+    }
+
+    private fun dayReminder(today: LocalDate, day: DayNumbers): Reminder = Reminder(
+        key = "day-" + today,
+        title = "تقرير اليوم",
+        body = "محصّل النهاردة " + day.collected + " · حجوزات " + day.bookings +
+            " · مستنيين الدكتور " + day.waiting,
+        route = "reports"
+    )
+
+    private fun weekReminder(week: PeriodNumbers): Reminder = Reminder(
+        key = "week-" + week.to,
+        title = "تقرير الأسبوع",
+        body = "من " + Fmt.date(week.from) + " لـ " + Fmt.date(week.to) + ": محصّل " +
+            week.collected + " · مصروفات " + week.spent + " · الصافي " + week.net,
+        route = "reports"
+    )
+
+    private fun monthReminder(month: PeriodNumbers): Reminder = Reminder(
+        key = "month-" + month.from.year + "-" + month.from.monthValue,
+        title = "تقرير الشهر",
+        body = "من " + Fmt.date(month.from) + " لـ " + Fmt.date(month.to) + ": محصّل " +
+            month.collected + " · مصروفات " + month.spent + " · الصافي " + month.net,
+        route = "reports"
+    )
+}
