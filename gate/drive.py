@@ -1017,6 +1017,368 @@ def run_lock():
         json.dump(rec, f, ensure_ascii=False, indent=1)
 
 
+# ---------------------------------------------------------------- the prescription
+
+def newest_pdf(cfg):
+    best = None
+    for dd in cfg.get("pdfDirs", []):
+        out = sh("sh", "-c", "ls -t %s/*.pdf 2>/dev/null | head -1" % dd).strip()
+        if out:
+            best = out.splitlines()[0].strip()
+            if best:
+                return best
+    return best
+
+
+def run_prescription():
+    """Open a prescription, screenshot the letterhead page, then print it to a PDF through
+    the system print sheet.
+
+    Leaving the app for the print spooler is the correct path for save-as-PDF, so it is
+    never scored as a wrong target. The proof is the file: a PDF on the device, pulled into
+    the evidence folder, with a page count.
+    """
+    cfg = CFG.get("prescription") or {}
+    cid = cfg.get("id", "C19")
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    ensure_home()
+
+    for label in cfg.get("navPath", []):
+        hits, _ = find_scroll(label)
+        if not hits:
+            check(cid, "prescription_screen", "NOT-TESTED",
+                  "could not reach the prescription list: «%s» is not on screen after scrolling" % label, d)
+            check(cid + "b", "prescription_prints_to_pdf", "NOT-TESTED",
+                  "the prescription screen was not reached, so printing could not start", d)
+            return
+        tap(*max(hits, key=lambda h: h["tap"][1])["tap"])
+        time.sleep(2.0)
+
+    shot(os.path.join(d, "shot_list.png"))
+    hits, _ = find_scroll(cfg.get("openRow", "فتح"), max_swipes=3)
+    if not hits:
+        check(cid, "prescription_screen", "NOT-TESTED",
+              "the prescription list has no «%s» action, so there is no record to open"
+              % cfg.get("openRow", "فتح"), d)
+        check(cid + "b", "prescription_prints_to_pdf", "NOT-TESTED",
+              "no prescription record could be opened", d)
+        return
+    tap(*hits[0]["tap"])
+    time.sleep(2.5)
+    shot(os.path.join(d, "shot_before.png"))
+    shot(os.path.join(d, "shot_450ms.png"))
+    shot(os.path.join(d, "shot_after.png"))
+
+    t = texts(ui())
+    with open(os.path.join(d, "ui_after.xml"), "w", encoding="utf-8") as f:
+        f.write(ui())
+    missing = [x for x in cfg.get("screenTexts", []) if not any(x in y for y in t)]
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump({"screen_texts": t[:30], "missing": missing}, f, ensure_ascii=False, indent=1)
+    if missing:
+        check(cid, "prescription_screen", "FAIL",
+              "the prescription screen opened without: %s. texts: %s"
+              % (", ".join(missing), " | ".join(t[:8])), d)
+    else:
+        check(cid, "prescription_screen", "PASS",
+              "the prescription screen shows the letterhead page, «التوقيع» and «%s»"
+              % cfg.get("printLabel", "طباعة"), d)
+
+    # the print sheet
+    before_pdf = newest_pdf(cfg)
+    hits, _ = find_scroll(cfg.get("printLabel", "طباعة"))
+    if not hits:
+        check(cid + "b", "prescription_prints_to_pdf", "NOT-TESTED",
+              "the prescription screen has no «%s» control" % cfg.get("printLabel", "طباعة"), d)
+        return
+    tap(*hits[0]["tap"])
+    sheet, ms, _ = wait_text_any(cfg.get("sheetTexts", []), 20.0)
+    shot(os.path.join(d, "shot_print_sheet.png"))
+    top = top_activity()
+    with open(os.path.join(d, "print_sheet.txt"), "w", encoding="utf-8") as f:
+        f.write("top: %s\nwaited %d ms\n%s" % (top, ms, "\n".join(texts(ui())[:40])))
+    if not sheet and "printspooler" not in top.lower():
+        check(cid + "b", "prescription_prints_to_pdf", "FAIL",
+              "tapping «%s» opened no print sheet within 20 s. top activity: %s"
+              % (cfg.get("printLabel", "طباعة"), top[:90]), d)
+        return
+    # save as PDF, then to Downloads
+    tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2)
+    shot(os.path.join(d, "shot_save_picker.png"))
+    tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2)
+    time.sleep(3.0)
+    shot(os.path.join(d, "shot_after_save.png"))
+
+    pdf = None
+    for _ in range(8):
+        pdf = newest_pdf(cfg)
+        if pdf and pdf != before_pdf:
+            break
+        time.sleep(1.5)
+    if not pdf:
+        check(cid + "b", "prescription_prints_to_pdf", "FAIL",
+              "the print sheet was completed but no PDF landed in %s"
+              % ", ".join(cfg.get("pdfDirs", [])), d)
+        return
+    local = os.path.join(d, os.path.basename(pdf))
+    adb("pull", pdf, local)
+    size = os.path.getsize(local) if os.path.exists(local) else 0
+    head = b""
+    pages = 0
+    if size:
+        with open(local, "rb") as f:
+            head = f.read(8)
+            body = f.read()
+            pages = body.count(b"/Type /Page") - body.count(b"/Type /Pages")
+    ok = head.startswith(b"%PDF") and pages >= 1
+    with open(os.path.join(d, "pdf.json"), "w", encoding="utf-8") as f:
+        json.dump({"path": pdf, "bytes": size, "pages": pages, "header": head.decode("latin-1")},
+                  f, ensure_ascii=False, indent=1)
+    check(cid + "b", "prescription_prints_to_pdf", "PASS" if ok else "FAIL",
+          ("saved %s, %d bytes, %d page(s), pulled to %s" % (pdf, size, pages, os.path.basename(local)))
+          if ok else
+          ("a file was saved at %s but it is not a readable one-page PDF (%d bytes, %d pages, header %r)"
+           % (pdf, size, pages, head)), d)
+
+
+# ---------------------------------------------------------------- money
+
+def open_nav(path, d, tag):
+    for label in path:
+        hits, _ = find_scroll(label)
+        if not hits:
+            shot(os.path.join(d, "shot_%s_missing_%s.png" % (tag, label[:6])))
+            return False
+        tap(*max(hits, key=lambda h: h["tap"][1])["tap"])
+        time.sleep(2.0)
+    return True
+
+
+def field_by_id(tag):
+    """The input the app itself named. Present only once the screen carries a test tag
+    exposed as a resource id, which is the stable way to find a field."""
+    if not tag:
+        return None
+    nodes, _ = parse(ui())
+    for n in nodes:
+        if n["resource-id"] and n["resource-id"].endswith(tag):
+            c = center(n["bounds"])
+            if c:
+                return c
+    return None
+
+
+def field_below(label):
+    """The input a label belongs to: the EditText closest below it."""
+    nodes, _ = parse(ui())
+    lab = [n for n in nodes if label in ((n["text"] or "") + (n["content-desc"] or ""))]
+    edits = [n for n in nodes if "EditText" in n["class"]]
+    if not lab or not edits:
+        return None
+    ly = center(lab[0]["bounds"])
+    if not ly:
+        return None
+    below = [e for e in edits if (center(e["bounds"]) or (0, -10 ** 6))[1] >= ly[1] - 40]
+    pick = min(below, key=lambda e: abs((center(e["bounds"]) or (0, 0))[1] - ly[1])) if below else edits[0]
+    return center(pick["bounds"])
+
+
+def patient_balance(name, d, tag):
+    """Open the patient file and read the balance the screen shows. Returns a float or None."""
+    ensure_home()
+    if not open_nav([CFG["bottomNavSpec"][2]], d, tag):   # المرضى
+        return None
+    hits, _ = find_scroll(name)
+    if not hits:
+        return None
+    tap(*hits[0]["tap"])
+    time.sleep(2.0)
+    shot(os.path.join(d, "shot_balance_%s.png" % tag))
+    for line in texts(ui()):
+        m = re.search(r"الرصيد\s*:?\s*([\d,]+(?:\.\d+)?)", line)
+        if m:
+            return float(m.group(1).replace(",", ""))
+    return None
+
+
+def run_money():
+    """Record a non-cash payment, read it back, delete it, and refuse a zero amount.
+
+    Every number here is read off the screen before and after, so a balance that moves by
+    anything other than the amount recorded is a failure, not a rounding note.
+    """
+    cfg = CFG.get("money") or {}
+    cid = cfg.get("id", "C20")
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    name, method, amount = cfg.get("patient"), cfg.get("method"), float(cfg.get("amount", "0"))
+    ids = {k: cid + k for k in "abcdef"}
+
+    before = patient_balance(name, d, "before")
+    if before is None:
+        for k in "abcdef":
+            check(ids[k], "money_flow", "NOT-TESTED",
+                  "the balance of «%s» could not be read on screen, so nothing about the money path "
+                  "can be measured" % name, d)
+        return
+
+    # 1. record it
+    ensure_home()
+    if not open_nav(cfg["navPayments"], d, "payments"):
+        for k in "abcdef":
+            check(ids[k], "money_flow", "NOT-TESTED", "the payments screen could not be reached", d)
+        return
+    hits, _ = find_scroll(cfg["newPayment"])
+    if not hits:
+        for k in "abcdef":
+            check(ids[k], "money_flow", "NOT-TESTED",
+                  "no «%s» control on the payments screen" % cfg["newPayment"], d)
+        return
+    tap(*hits[0]["tap"])
+    time.sleep(2.0)
+    shot(os.path.join(d, "shot_dialog.png"))
+
+    # patient: type into the search field, then take the suggestion
+    nodes, _ = parse(ui())
+    edits = [n for n in nodes if "EditText" in n["class"]]
+    if edits:
+        tap(*center(edits[0]["bounds"]))
+        time.sleep(0.4)
+        sh("input", "text", name.split()[0])
+        time.sleep(1.5)
+        hits, _ = find_scroll(name, max_swipes=2)
+        if hits:
+            tap(*hits[0]["tap"])
+            time.sleep(1.0)
+    at = field_by_id(cfg.get("amountTag"))
+    how = "by test tag"
+    if not at:
+        at = field_below("المبلغ")
+        how = "by the label nearest it, no test tag in this build"
+    rec_how = how
+    if at:
+        tap(*at)
+        time.sleep(0.3)
+        sh("input", "text", cfg["amount"])
+        time.sleep(0.5)
+    hits, _ = find_scroll(method)
+    if hits:
+        tap(*hits[0]["tap"])
+        time.sleep(0.8)
+    shot(os.path.join(d, "shot_filled.png"))
+    hits, _ = find_scroll(cfg["submit"])
+    if hits:
+        tap(*hits[0]["tap"])
+    time.sleep(4.0)
+    shot(os.path.join(d, "shot_after_record.png"))
+
+    t = texts(ui())
+    row = [x for x in t if method in x]
+    acked = [x for x in t if cfg["ackedWord"] in x]
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump({"before": before, "amount": amount, "amount_field": rec_how, "texts": t[:40],
+                   "row": row[:4], "acked": acked[:4]}, f, ensure_ascii=False, indent=1)
+    if not row:
+        check(ids["a"], "payment_row_method", "FAIL",
+              "no row on the payments screen carries «%s» after recording it. texts: %s"
+              % (method, " | ".join(t[:8])), d)
+    else:
+        check(ids["a"], "payment_row_method", "PASS",
+              "the row reads «%s», the method that was chosen" % method, d)
+    check(ids["e"], "payment_acked_word",
+          "PASS" if acked else "FAIL",
+          ("the row's state reads «%s»" % cfg["ackedWord"]) if acked
+          else "no row reads «%s» after the write; states on screen: %s"
+               % (cfg["ackedWord"], " | ".join([x for x in t if "حفظ" in x or "تبعت" in x][:4]) or "none"), d)
+
+    # 2. the balance moved by exactly the amount
+    mid = patient_balance(name, d, "after")
+    if mid is None:
+        check(ids["b"], "balance_decreased_by_amount", "FAIL",
+              "the balance could not be read after recording the payment", d)
+    else:
+        moved = round(before - mid, 2)
+        check(ids["b"], "balance_decreased_by_amount",
+              "PASS" if abs(moved - amount) < 0.01 else "FAIL",
+              "balance %s -> %s, moved %s, recorded %s" % (before, mid, moved, amount), d)
+
+    # 3. it shows in the accounts screen's today block
+    ensure_home()
+    ok = open_nav(cfg["navAccounts"], d, "accounts")
+    acc = texts(ui()) if ok else []
+    shot(os.path.join(d, "shot_accounts.png"))
+    has_block = any(cfg["todayPayments"] in x for x in acc)
+    has_row = any((name in x and cfg["amount"] in x) or (name in x and method in x) for x in acc)
+    check(ids["c"], "shows_in_accounts_today",
+          "PASS" if has_block and has_row else "FAIL",
+          ("«%s» lists the payment for %s" % (cfg["todayPayments"], name)) if has_block and has_row
+          else "accounts screen: block present=%s, row found=%s. texts: %s"
+               % (has_block, has_row, " | ".join(acc[:10])), d)
+
+    # 4. delete it and the balance comes back
+    ensure_home()
+    open_nav(cfg["navPayments"], d, "payments_delete")
+    hits, _ = find_scroll(cfg["deleteRow"])
+    if hits:
+        tap(*hits[0]["tap"])
+        time.sleep(1.5)
+        hits, _ = find_scroll(cfg["confirmDelete"])
+        if hits:
+            tap(*hits[0]["tap"])
+            time.sleep(3.5)
+    shot(os.path.join(d, "shot_after_delete.png"))
+    after = patient_balance(name, d, "deleted")
+    t = texts(ui())
+    gone = not any(method in x for x in t)
+    check(ids["d"], "delete_restores_balance",
+          "PASS" if (after is not None and abs(after - before) < 0.01 and gone) else "FAIL",
+          ("the row is gone and the balance is back to %s" % before) if (after is not None and abs(after - before) < 0.01 and gone)
+          else "after delete: balance %s (was %s), row still on screen=%s" % (after, before, not gone), d)
+
+    # 5. a zero amount must be refused, not written
+    ensure_home()
+    open_nav(cfg["navPayments"], d, "payments_zero")
+    before_zero = len([x for x in texts(ui()) if method in x])
+    hits, _ = find_scroll(cfg["newPayment"])
+    if hits:
+        tap(*hits[0]["tap"])
+        time.sleep(2.0)
+        nodes, _ = parse(ui())
+        edits = [n for n in nodes if "EditText" in n["class"]]
+        if edits:
+            tap(*center(edits[0]["bounds"]))
+            time.sleep(0.3)
+            sh("input", "text", name.split()[0])
+            time.sleep(1.5)
+            h2, _ = find_scroll(name, max_swipes=2)
+            if h2:
+                tap(*h2[0]["tap"])
+                time.sleep(1.0)
+        at = field_below("المبلغ")
+        if at:
+            tap(*at)
+            time.sleep(0.3)
+            sh("input", "text", "0")
+            time.sleep(0.4)
+        h3, _ = find_scroll(cfg["submit"])
+        if h3:
+            tap(*h3[0]["tap"])
+        time.sleep(3.0)
+        shot(os.path.join(d, "shot_zero.png"))
+        t = texts(ui())
+        said = any(k in " ".join(t) for k in ("أكبر من صفر", "مبلغ", "صفر"))
+        dialog_still = any(cfg["submit"] in x for x in t)
+        rows = len([x for x in t if method in x])
+        check(cid + "e", "zero_amount_refused",
+              "PASS" if (rows == before_zero and (said or dialog_still)) else "FAIL",
+              ("a zero amount wrote nothing and said why") if (rows == before_zero and (said or dialog_still))
+              else "zero amount: rows %d -> %d, message on screen=%s" % (before_zero, rows, said), d)
+    else:
+        check(ids["f"], "zero_amount_refused", "NOT-TESTED",
+              "the «%s» control was not on the payments screen for the second pass" % cfg["newPayment"], d)
+
+
 # ---------------------------------------------------------------- whole-run checks
 
 def check_crash_scan():
@@ -1185,6 +1547,8 @@ def main():
         guarded(lambda c=cfg: run_path(c, "round1", 1), cfg["id"], cfg["name"])
 
     guarded(check_nav, "C17", "bottom_nav_matches_spec")
+    guarded(run_prescription, CFG.get("prescription", {}).get("id", "C19"), "prescription_screen")
+    guarded(run_money, CFG.get("money", {}).get("id", "C20"), "payment_flow")
     guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
 
     # round 2: the same taps after force-stop and reopen, his own sequence
