@@ -111,6 +111,93 @@
       },
       "separateActivity": false,
       "timeoutMs": 20000
+    },
+    {
+      "id": "C22",
+      "name": "expenses_screen",
+      "kind": "tap",
+      "pre": [
+        "tab:المزيد"
+      ],
+      "tap": "المصروفات",
+      "expect": {
+        "all": [
+          "إجمالي الشهر",
+          "آخر المصروفات"
+        ],
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية",
+          "حصل خطأ في الشاشة"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
+    },
+    {
+      "id": "C23",
+      "name": "supplies_screen",
+      "kind": "tap",
+      "pre": [
+        "tab:المزيد"
+      ],
+      "tap": "مستلزمات العيادة",
+      "expect": {
+        "all": [
+          "+ نقص جديد"
+        ],
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية",
+          "حصل خطأ في الشاشة"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
+    },
+    {
+      "id": "C24",
+      "name": "settings_screen",
+      "kind": "tap",
+      "pre": [
+        "tab:المزيد"
+      ],
+      "tap": "الإعدادات",
+      "expect": {
+        "all": [
+          "المستخدمين والصلاحيات",
+          "المظهر"
+        ],
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية",
+          "حصل خطأ في الشاشة"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
+    },
+    {
+      "id": "C25",
+      "name": "booking_row_actions",
+      "kind": "tap",
+      "pre": [
+        "tab:الحجوزات"
+      ],
+      "tap": "أحمد محمود",
+      "pick": "first",
+      "expect": {
+        "all": [
+          "تعديل الحجز"
+        ],
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية",
+          "حصل خطأ في الشاشة"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
     }
   ],
   "lock": {
