@@ -80,7 +80,9 @@ class Money(private val repo: ClinicRepo) {
 
     fun piasters(value: Double): Long {
         if (value.isNaN() || value.isInfinite()) return 0L
-        return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).movePointRight(2).longValue()
+        val scaled: BigDecimal = BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP)
+        val moved: BigDecimal = scaled.movePointRight(2)
+        return moved.toLong()
     }
 
     /** مبلغ بالجنيه، أرقام إنجليزية بفاصل آلاف، من غير كسور لو الكسر صفر (SPEC 5.1). */
@@ -295,10 +297,13 @@ class Money(private val repo: ClinicRepo) {
 
     // ---------- التقارير ----------
 
+    /** التقرير بيجمّع الطرق في 4 خانات، وأي طريقة تانية بتفضل باسمها في سطر لوحدها. */
     fun methodBucket(method: PayMethod): PayBucket = when (method) {
         PayMethod.CASH -> PayBucket.CASH
         PayMethod.INSTAPAY -> PayBucket.INSTAPAY
         PayMethod.WALLET -> PayBucket.WALLETS
+        PayMethod.BANK -> PayBucket.BANK
+        else -> PayBucket.OTHER
     }
 
     /** مجاميع فترة شاملة الطرفين. الزيارة في تاريخها، والدفعة في تاريخها، والمصروف في تاريخه. */
