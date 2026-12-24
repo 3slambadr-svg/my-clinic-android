@@ -92,6 +92,27 @@ fun HomeScreen(state: AppState) {
     val p = LocalPalette.current
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        // ---- الإشعارات: لو مطفية على الجهاز، الكارت بيقولها ويفتح إعدادات التطبيق
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val notifOn = remember {
+            androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+        }
+        if (!notifOn) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
+            Text("فعّل الإشعارات على الجهاز ده", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text))
+            Text("من غيرها مش هيوصلك تنبيه بحجز جديد ولا بمتابعة مستحقة.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
+            Spacer(Modifier.height(6.dp))
+            Button(onClick = {
+                runCatching {
+                    ctx.startActivity(
+                        android.content.Intent(
+                            android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
+                            android.net.Uri.parse("package:" + ctx.packageName)
+                        ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            }) { Text("اسمح بالإشعارات") }
+        }
+
         // ---- الهيرو: كارت بلون البراند، تحية وتاريخ وزرار «حجز جديد»
         Surface(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
