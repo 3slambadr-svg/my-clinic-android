@@ -1,8 +1,8 @@
 # Build
 
-- commit: 5641270f65bb72b2180d56507c3bcef06c652df8
-- run: 51665890072
-- at: 2026-12-24T20:59:39Z
+- commit: 4bd157a4f108195d66e0eb16d830b71ad762ea83
+- run: 51670667285
+- at: 2026-12-24T21:33:22Z
 - result: success
 
 ```
@@ -30,20 +30,20 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
-> Task :app:mergeDemoShaders
-> Task :app:compileDemoShaders NO-SOURCE
-> Task :app:generateDemoAssets UP-TO-DATE
-> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:bundleDemoClassesToCompileJar
-> Task :app:mergeDemoAssets
+> Task :app:mergeDemoShaders
+> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:compileDemoUnitTestKotlin FROM-CACHE
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
+> Task :app:compileDemoShaders NO-SOURCE
+> Task :app:generateDemoAssets UP-TO-DATE
+> Task :app:mergeDemoAssets
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
 > Task :app:processDemoJavaRes
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest FROM-CACHE
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798145951492.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798147972003.json
 
 BUILD SUCCESSFUL in 15s
 28 actionable tasks: 11 executed, 17 from cache
@@ -116,32 +116,32 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:compileDemoShaders NO-SOURCE
 > Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:mergeDemoAssets UP-TO-DATE
+> Task :app:compressDemoAssets FROM-CACHE
+> Task :app:desugarDemoFileDependencies FROM-CACHE
 > Task :app:packageReadonly
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
-> Task :app:compressDemoAssets FROM-CACHE
-> Task :app:desugarDemoFileDependencies FROM-CACHE
 > Task :app:dexBuilderDemo FROM-CACHE
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
 > Task :app:mergeDemoJniLibFolders
-> Task :app:checkDemoDuplicateClasses
 > Task :app:validateSigningDemo
 > Task :app:mergeDemoNativeLibs
-> Task :app:mergeExtDexDemo FROM-CACHE
-> Task :app:mergeLibDexDemo FROM-CACHE
-> Task :app:mergeProjectDexDemo FROM-CACHE
 > Task :app:writeDemoAppMetadata
+> Task :app:writeDemoSigningConfigVersions
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:writeDemoSigningConfigVersions
+> Task :app:checkDemoDuplicateClasses
+> Task :app:mergeExtDexDemo FROM-CACHE
+> Task :app:mergeLibDexDemo FROM-CACHE
+> Task :app:mergeProjectDexDemo FROM-CACHE
 > Task :app:mergeDemoJavaResource
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798145965455.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798147986241.json
 
 BUILD SUCCESSFUL in 14s
 74 actionable tasks: 26 executed, 28 from cache, 20 up-to-date
