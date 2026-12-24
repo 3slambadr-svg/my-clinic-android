@@ -116,6 +116,14 @@ sealed interface Route {
         override val id = "accounts"; override val title = "الحسابات"
         override val pageHead = "الحسابات والمديونيات"
     }
+    /**
+     * الحسابات في وضع «النهاردة» — اللي بيوصلها مربّع «محصّل النهاردة» في الرئيسية.
+     * نفس الشاشة، بس بالبطاقة والفلاتر اللي في الصفحة الأصلية لوضع النهاردة.
+     */
+    data object AccountsToday : Route {
+        override val id = "accounts-today"; override val title = "الحسابات"
+        override val pageHead = "الحسابات والمديونيات"
+    }
     data object Payments : Route {
         override val id = "payments"; override val title = "المدفوعات"
     }
@@ -424,7 +432,7 @@ fun MyClinicApp(state: AppState) {
 @Composable
 fun MoreScreen(state: AppState) {
     val all = listOf(
-        Route.Home, Route.Bookings, Route.Patients, Route.Accounts, Route.Payments,
+        Route.Home, Route.Bookings, Route.Patients, Route.Accounts, Route.AccountsToday, Route.Payments,
         Route.Expenses, Route.Supplies, Route.Prescriptions, Route.Reports,
         Route.Notifications, Route.DiagnosticsScreen, Route.Settings
     )
@@ -457,6 +465,7 @@ fun Box2(state: AppState) {
             Route.Patients -> PatientsScreen(state)
             is Route.PatientFile -> PatientScreen(state, r.patientId)
             Route.Accounts -> AccountsScreen(state)
+            Route.AccountsToday -> AccountsScreen(state, todayMode = true)
             Route.Payments -> PaymentsScreen(state)
             Route.Expenses -> ExpensesTab(state)
             // الشاشة المبنية (استورات، رصيد كل استور، الطلب والوصول، رسالة الواتساب،

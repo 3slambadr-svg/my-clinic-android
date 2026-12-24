@@ -185,7 +185,7 @@ fun HomeScreen(state: AppState) {
             HomeTile(
                 Modifier.weight(1f), "محصّل النهاردة", Fmt.money(income),
                 hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else "${paymentsToday.size} دفعة",
-                tint = p.okWeak, stroke = p.ok, onClick = { state.open(Route.Payments) }
+                tint = p.okWeak, stroke = p.ok, onClick = { state.open(Route.AccountsToday) }
             )
             HomeTile(
                 Modifier.weight(1f), "إجمالي المديونيات", Money(state.repo).text(debts),
