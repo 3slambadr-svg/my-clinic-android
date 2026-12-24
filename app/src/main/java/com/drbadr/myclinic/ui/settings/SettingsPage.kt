@@ -52,7 +52,6 @@ import com.drbadr.myclinic.core.SyncWorker
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
-import com.drbadr.myclinic.ui.DriveBackupCard
 import com.drbadr.myclinic.ui.canUseBiometric
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.Route
@@ -138,46 +137,34 @@ fun SettingsPage(state: AppState) {
             CardHint("الاختيار بيتحفظ على الجهاز وبيسري على طول.")
         }
 
-        // ---------- 5) شكل الحركة ----------
-        val motion = remember(rev) { SettingsStore.motion(ctx) }
-        SettingsCard {
-            SectionTitle("شكل الحركة")
-            CardHint("جرّب التلاتة واختار اللي يعجبك.")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SegBtn("انزلاق من الجانب", motion == "a") { SettingsStore.setMotion(ctx, "a"); state.bumpRevision() }
-                SegBtn("عمق ونعومة", motion == "b") { SettingsStore.setMotion(ctx, "b"); state.bumpRevision() }
-                SegBtn("تتابع الكروت", motion == "c") { SettingsStore.setMotion(ctx, "c"); state.bumpRevision() }
-            }
-        }
-
-        // ---------- 6) كلمة السر ----------
+        // ---------- 5) كلمة السر ----------
         PasswordCard(state, ctx, ready?.email ?: "", say, scope)
 
-        // ---------- 7) الأمان ----------
+        // ---------- 6) الأمان ----------
         SecurityCard(state, ctx, say)
 
-        // ---------- 8) المستخدمين والصلاحيات (مدير) ----------
+        // ---------- 7) المستخدمين والصلاحيات (مدير) ----------
         if (isAdmin) UsersCard(state, ctx, ready?.uid ?: "", say)
         else if (canSettings) CardHint("المستخدمين والصلاحيات للدكتور بس.")
         else AdminSectionReason(state, "المستخدمين والصلاحيات")
 
-        // ---------- 9) الخدمات والأسعار ----------
+        // ---------- 8) الخدمات والأسعار ----------
         if (isAdmin || canPrices) ServicesCard(state, ctx, rev, say)
         else AdminSectionReason(state, "الخدمات والأسعار")
 
-        // ---------- 10) قائمة الأدوية ----------
+        // ---------- 9) قائمة الأدوية ----------
         MedicinesCard(state, say)
 
-        // ---------- 11) النسخ الاحتياطي والاسترجاع ----------
-        DriveBackupCard(state)
+        // ---------- 10) النسخ الاحتياطي والاسترجاع ----------
+        BackupCard(state)
 
-        // ---------- 12) سجل الأخطاء ----------
+        // ---------- 11) سجل الأخطاء ----------
         DiagnosticsCard(state, ctx, say)
 
-        // ---------- 13) منطقة خطر (مدير) ----------
+        // ---------- 12) منطقة خطر (مدير) ----------
         if (isAdmin) DangerCard(state, ctx, say)
 
-        // ---------- 14) تحت خالص: الإصدار ----------
+        // ---------- 13) تحت خالص: الإصدار ----------
         Text(
             (state.repo.clinicName() ?: "My clinic") + " · الإصدار " + BuildConfig.VERSION_NAME,
             style = TextStyle(fontSize = TS.secondary, color = p.muted),
