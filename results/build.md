@@ -1,8 +1,8 @@
 # Build
 
-- commit: b36ea15f524adb949de873e7e9ffc01557a0cd58
-- run: 51571226601
-- at: 2026-12-24T11:04:32Z
+- commit: 8ce9ad73dbacb80fbbbf03aea60741da4bac193a
+- run: 51573405285
+- at: 2026-12-24T11:17:06Z
 - result: success
 
 ```
@@ -46,9 +46,9 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798110183593.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798110965405.json
 
-BUILD SUCCESSFUL in 40s
+BUILD SUCCESSFUL in 25s
 28 actionable tasks: 15 executed, 13 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -60,14 +60,16 @@ Daemon will be stopped at the end of the build
 > Task :app:generateReadonlyResValues FROM-CACHE
 > Task :app:checkReadonlyAarMetadata
 > Task :app:mapReadonlySourceSetPaths
-> Task :app:generateReadonlyResources
-> Task :app:packageReadonlyResources
+> Task :app:generateReadonlyResources FROM-CACHE
+> Task :app:mergeReadonlyResources FROM-CACHE
+> Task :app:packageReadonlyResources FROM-CACHE
+> Task :app:parseReadonlyLocalResources FROM-CACHE
 > Task :app:createReadonlyCompatibleScreenManifests
 > Task :app:extractDeepLinksReadonly FROM-CACHE
-> Task :app:parseReadonlyLocalResources
-> Task :app:mergeReadonlyResources
-> Task :app:processReadonlyMainManifest
-> Task :app:processReadonlyManifest
+> Task :app:processReadonlyMainManifest FROM-CACHE
+> Task :app:processReadonlyManifest FROM-CACHE
+> Task :app:processReadonlyManifestForPackage FROM-CACHE
+> Task :app:processReadonlyResources FROM-CACHE
 > Task :app:javaPreCompileReadonly FROM-CACHE
 > Task :app:mergeReadonlyShaders
 > Task :app:compileReadonlyShaders NO-SOURCE
@@ -76,16 +78,14 @@ Daemon will be stopped at the end of the build
 > Task :app:compressReadonlyAssets FROM-CACHE
 > Task :app:desugarReadonlyFileDependencies FROM-CACHE
 > Task :app:mergeReadonlyJniLibFolders
-> Task :app:processReadonlyManifestForPackage
-> Task :app:mergeReadonlyNativeLibs
 > Task :app:checkReadonlyDuplicateClasses
+> Task :app:mergeReadonlyNativeLibs
 > Task :app:mergeExtDexReadonly FROM-CACHE
 > Task :app:mergeLibDexReadonly FROM-CACHE
 
 > Task :app:stripReadonlyDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:processReadonlyResources
 > Task :app:validateSigningReadonly
 > Task :app:writeReadonlyAppMetadata
 > Task :app:writeReadonlySigningConfigVersions
@@ -118,7 +118,10 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
 > Task :app:mergeDemoJniLibFolders
+> Task :app:checkDemoDuplicateClasses
 > Task :app:mergeDemoNativeLibs
+> Task :app:mergeExtDexDemo FROM-CACHE
+> Task :app:mergeLibDexDemo FROM-CACHE
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
@@ -126,9 +129,6 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
-> Task :app:checkDemoDuplicateClasses
-> Task :app:mergeExtDexDemo FROM-CACHE
-> Task :app:mergeLibDexDemo FROM-CACHE
 > Task :app:mergeProjectDexDemo
 > Task :app:mergeDemoJavaResource
 > Task :app:packageDemo
@@ -147,8 +147,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798110222503.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798110991498.json
 
-BUILD SUCCESSFUL in 48s
-74 actionable tasks: 40 executed, 14 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 33s
+74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
