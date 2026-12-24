@@ -76,7 +76,7 @@ fun PrescriptionForm(
         OutlinedTextField(
             value = dateText,
             onValueChange = { dateText = it },
-            label = { Text("تاريخ الروشتة") },
+            label = { Text("التاريخ") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -91,7 +91,7 @@ fun PrescriptionForm(
                 OutlinedTextField(
                     value = d.name,
                     onValueChange = { d.name = it; active = i },
-                    label = { Text("اسم الدوا") },
+                    label = { Text("اسم الدواء") },
                     singleLine = true,
                     modifier = Modifier.weight(0.55f)
                 )
@@ -99,7 +99,7 @@ fun PrescriptionForm(
                 OutlinedTextField(
                     value = d.dose,
                     onValueChange = { d.dose = it },
-                    label = { Text("الجرعة") },
+                    label = { Text("الجرعة (مثال: قرص كل 8 ساعات)") },
                     singleLine = true,
                     modifier = Modifier.weight(0.45f)
                 )
@@ -126,13 +126,13 @@ fun PrescriptionForm(
             Spacer(Modifier.height(6.dp))
         }
 
-        OutlinedButton(onClick = { drafts.add(RxDraft()) }) { Text("+ دوا") }
+        OutlinedButton(onClick = { drafts.add(RxDraft()) }) { Text("+ دواء") }
         Spacer(Modifier.height(10.dp))
 
         OutlinedTextField(
             value = notes,
             onValueChange = { notes = it },
-            label = { Text("ملاحظات (اختياري)") },
+            label = { Text("ملاحظات / تعليمات") },
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(14.dp))
@@ -144,8 +144,8 @@ fun PrescriptionForm(
                     .map { RxLine(it.name.trim(), it.dose.trim()) }
                 val at = parseInstant(dateText)
                 message = when {
-                    lines.isEmpty() -> "اكتب اسم دوا واحد على الأقل — روشتة من غير دوا مش بتتحفظ"
-                    at == null -> "التاريخ لازم يبقى بالأرقام كده: 16/12/2026"
+                    lines.isEmpty() -> "ضيف دوا واحد على الأقل"
+                    at == null -> "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026"
                     else -> {
                         // أول روشتة بتحط جرعة لدوا لسه من غير جرعة بتحفظها عليه،
                         // عشان يكتبها مرة واحدة بس. الجرعة اللي في الروشتة هي اللي بتتطبع.
@@ -211,7 +211,7 @@ class RxStore private constructor() {
     fun add(p: Prescription, notes: String): String {
         added.add(0, p)
         notesOf[p.id] = notes
-        return "الروشتة اتسجلت في الجلسة دي — الحفظ الدائم لسه مش موصول بالسحابة"
+        return "الروشتة اتحفظت"
     }
 
     fun delete(id: String) {

@@ -47,7 +47,7 @@ fun MedicinePicker(
         Column(Modifier.padding(8.dp)) {
             if (found.isEmpty()) {
                 Text(
-                    if (q.isEmpty()) "قائمة الأدوية فاضية لسه." else "مفيش دوا بالاسم ده في القايمة.",
+                    if (q.isEmpty()) "قائمة الأدوية فاضية لسه." else "مفيش دواء بالاسم ده في القايمة.",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -58,7 +58,7 @@ fun MedicinePicker(
                         Text(m.dose, style = MaterialTheme.typography.bodyMedium)
                     }
                     IconButton(onClick = { askDelete = m }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "مسح من قائمة الأدوية")
+                        Icon(Icons.Filled.Delete, contentDescription = "مسح الدواء")
                     }
                 }
             }
@@ -73,15 +73,15 @@ fun MedicinePicker(
     askDelete?.let { m ->
         AlertDialog(
             onDismissRequest = { askDelete = null },
-            title = { Text("حذف من قائمة الأدوية؟") },
+            title = { Text("تحذف الدواء؟") },
             text = { Text("تحذف «${m.name}» من قائمة الأدوية؟ مش هيرجع تاني.") },
             confirmButton = {
                 TextButton(onClick = {
                     store.medicines.removeAll { it.name == m.name }
                     askDelete = null
-                }) { Text("امسح") }
+                }) { Text("مسح") }
             },
-            dismissButton = { TextButton(onClick = { askDelete = null }) { Text("رجوع") } }
+            dismissButton = { TextButton(onClick = { askDelete = null }) { Text("إلغاء") } }
         )
     }
 }

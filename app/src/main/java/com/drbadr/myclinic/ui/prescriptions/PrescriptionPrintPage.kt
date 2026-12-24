@@ -78,18 +78,30 @@ object RxPrintPage {
         return out
     }
 
-    private class Row(val num: String, val name: List<String>, val dose: List<String>, val h: Float)
+    private class Row(
+        val num: String,
+        val name: List<String>,
+        val dose: List<String>,
+        val h: Float,
+        val namePaint: TextPaint
+    )
 
     fun pages(ctx: Context, rx: Prescription, patient: Patient?, notes: String, info: ClinicInfo?): List<Bitmap> {
-        val nameP = paint(ctx, 26f)
         val doseP = paint(ctx, 26f)
-        val numP = paint(ctx, 26f)
-        numP.textLocale = Locale.US
+        val nameCol = 560f
         val rows = rx.lines.filter { it.drugEn.isNotBlank() }.mapIndexed { i, l ->
-            val name = wrap(l.drugEn.trim(), nameP, 560f)
+            // اسم الدوا بيصغر لو أطول من عموده، ومابيعديش على عمود الجرعة —
+            // نفس قاعدة ورقته (الاسم بيصغر ومابيعديش على حاجة).
+            var size = 26f
+            var nP = paint(ctx, size)
+            while (size > 20f && l.drugEn.trim().split(" ").any { nP.measureText(it) > nameCol }) {
+                size -= 2f
+                nP = paint(ctx, size)
+            }
+            val name = wrap(l.drugEn.trim(), nP, nameCol)
             val dose = wrap(l.doseAr.trim(), doseP, 400f)
             val lines = maxOf(name.size, dose.size, 1)
-            Row("${i + 1}", name, dose, lines * 34f + 20f)
+            Row("${i + 1}", name, dose, lines * 34f + 20f, nP)
         }
         // الهامش السفلي + سطر التوقيع + مكان الملاحظات: الجدول ماينزلش تحتهم
         val capacity = H - 560f
@@ -193,9 +205,8 @@ object RxPrintPage {
             numP.textAlign = Paint.Align.RIGHT
             numP.textLocale = Locale.US
             c.drawText(r.num, colNumRight, y, numP)
-            val nP = paint(ctx, 26f)
-            nP.textAlign = Paint.Align.RIGHT
-            r.name.forEachIndexed { i, ln -> c.drawText(ln, colNameRight, y + i * 34f, nP) }
+            r.namePaint.textAlign = Paint.Align.RIGHT
+            r.name.forEachIndexed { i, ln -> c.drawText(ln, colNameRight, y + i * 34f, r.namePaint) }
             val dP = paint(ctx, 26f)
             dP.textAlign = Paint.Align.RIGHT
             r.dose.forEachIndexed { i, ln -> c.drawText(ln, colDoseRight, y + i * 34f, dP) }

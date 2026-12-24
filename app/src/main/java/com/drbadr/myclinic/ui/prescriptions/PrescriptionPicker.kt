@@ -45,7 +45,7 @@ fun RxPatientPicker(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "مريض الروشتة",
+                "اختار المريض",
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
@@ -56,14 +56,14 @@ fun RxPatientPicker(
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text("ابحث بالاسم أو التليفون") },
+            label = { Text("اكتب اسم المريض أو رقم تليفونه") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(8.dp))
         if (found.isEmpty()) {
             Text(
-                "مفيش مريض بالاسم أو الرقم ده. الروشتة لازم تبدأ بمريض من ملف المرضى.",
+                "مفيش مريض بالاسم أو الرقم ده",
                 style = MaterialTheme.typography.bodyMedium
             )
         } else {
@@ -75,7 +75,7 @@ fun RxPatientPicker(
                     Column(Modifier.padding(14.dp)) {
                         Text(p.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                         Text(
-                            if (p.phone.isBlank()) "ملوش رقم مسجّل" else p.phone,
+                            if (p.phone.isBlank()) "من غير رقم" else p.phone,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }

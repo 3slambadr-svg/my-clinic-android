@@ -143,7 +143,7 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                             needsStorage = true
                             line = "الصورة ماتحفظتش في المعرض: ${saved.exceptionOrNull()?.message}"
                         } else {
-                            line = "الصورة اتحفظت في المعرض — دوس 📎 وارفقها"
+                            line = "الصورة اتحفظت في المعرض — دوس + في واتساب وارفقها"
                             val text = Uri.encode(RxText.forPatient(rx, notes))
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$intl?text=$text"))
                                 .setPackage("com.whatsapp.w4b")
@@ -154,7 +154,7 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                             }
                         }
                     }
-                ) { Text("افتح شات المريض على واتساب", maxLines = 2, textAlign = TextAlign.Center) }
+                ) { Text("واتساب", maxLines = 1, softWrap = false) }
             }
             OutlinedButton(
                 modifier = Modifier.weight(1f),
@@ -162,9 +162,9 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                 onClick = {
                     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                     cm?.setPrimaryClip(ClipData.newPlainText("روشتة", RxText.forPatient(rx, notes)))
-                    line = "اتنسخ"
+                    line = "الروشتة اتنسخت"
                 }
-            ) { Text("نسخ", maxLines = 2, textAlign = TextAlign.Center) }
+            ) { Text("انسخ الروشتة", maxLines = 1, softWrap = false) }
             OutlinedButton(
                 modifier = Modifier.weight(1f),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),

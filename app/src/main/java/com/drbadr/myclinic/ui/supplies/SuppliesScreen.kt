@@ -62,7 +62,7 @@ fun SuppliesTab(state: AppState) {
                 Text("مستلزمات العيادة", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text("النواقص: ${low.size}", style = MaterialTheme.typography.bodyMedium)
             }
-            Button(onClick = { open = !open }) { Text(if (open) "اقفل النواقص" else "افتح النواقص") }
+            Button(onClick = { open = !open }) { Text(if (open) "اقفل النواقص" else "افتح النواقص وابعت الطلب") }
         }
 
         if (!open && low.isNotEmpty()) {
@@ -77,7 +77,7 @@ fun SuppliesTab(state: AppState) {
         }
         if (open) {
             if (low.isEmpty()) {
-                Text("مفيش حاجة ناقصة دلوقتي.", Modifier.padding(horizontal = 16.dp))
+                Text("مفيش نواقص للاستور ده.", Modifier.padding(horizontal = 16.dp))
             } else {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 12.dp),
@@ -107,7 +107,7 @@ fun SuppliesTab(state: AppState) {
                 Spacer(Modifier.height(10.dp))
                 Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
                     Column(Modifier.padding(14.dp)) {
-                        Text("مطلوب من الاستور: ${requested.size}", style = MaterialTheme.typography.titleMedium)
+                        Text("مطلوب طلبه · ${requested.size} استور", style = MaterialTheme.typography.titleMedium)
                         requested.forEach { Text("• ${it.name} (${it.qty})", style = MaterialTheme.typography.bodyMedium) }
                         Spacer(Modifier.height(8.dp))
                         StoreOrderButtons(state = state, local = local, items = requested)
@@ -119,9 +119,9 @@ fun SuppliesTab(state: AppState) {
         Spacer(Modifier.height(10.dp))
         Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
             Column(Modifier.padding(14.dp)) {
-                Text("الاستورات", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("الاستورات (${local.stores.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 if (local.stores.isEmpty()) {
-                    Text("مفيش استور متسجل لسه.", style = MaterialTheme.typography.bodyMedium)
+                    Text("مفيش استورات لسه", style = MaterialTheme.typography.bodyMedium)
                 } else {
                     local.stores.forEach { s ->
                         val bal = local.balance(s.id)
@@ -134,7 +134,7 @@ fun SuppliesTab(state: AppState) {
                             modifier = Modifier.fillMaxWidth().clickable { payStore = s }
                         )
                         Text(
-                            "$pays دفعة · دوس للدفعات",
+                            "الدفعات ($pays)",
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }

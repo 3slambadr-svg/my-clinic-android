@@ -110,8 +110,8 @@ fun PrescriptionsTab(state: AppState) {
     askDelete?.let { rx ->
         AlertDialog(
             onDismissRequest = { askDelete = null },
-            title = { Text("مسح الروشتة؟") },
-            text = { Text("روشتة ${rx.patientName} هتتشال. مش هينفع ترجع تاني.") },
+            title = { Text("تحذف الروشتة دي؟") },
+            text = { Text("تحذف روشتة ${rx.patientName}؟") },
             confirmButton = {
                 TextButton(onClick = {
                     store.delete(rx.id)

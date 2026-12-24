@@ -51,7 +51,7 @@ fun StoreOrderButtons(state: AppState, local: SuppliesLocal, items: List<Supply>
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = {
                 if (store == null) {
-                    line = "مفيش استور متسجل برقم واتساب — سجّل الاستور الأول"
+                    line = "مفيش رقم واتساب للاستور ده"
                 } else {
                     val intl = international(store.whatsapp)
                     if (intl == null) {
@@ -63,17 +63,17 @@ fun StoreOrderButtons(state: AppState, local: SuppliesLocal, items: List<Supply>
                         ).setPackage("com.whatsapp")
                         try {
                             ctx.startActivity(intent)
-                            line = "الرسالة اتفتحت في واتساب — دوس إرسال جوه واتساب"
+                            line = "لو الرسالة اتبعتت، دوس «تم الإرسال»"
                         } catch (e: ActivityNotFoundException) {
-                            line = "واتساب مش متسطب على التليفون — مفيش رسالة اتبعتت"
+                            line = "مفيش واتساب على الجهاز"
                         }
                     }
                 }
-            }) { Text("ابعت الطلب على واتساب") }
+            }) { Text("ابعت الطلب (${items.size})") }
             if (!sent) {
                 OutlinedButton(onClick = {
                     sent = true
-                    line = "الطلب اتعلّم إنه اتبعت"
+                    line = "تم الإرسال"
                 }) { Text("تم الإرسال") }
             }
         }
@@ -104,14 +104,14 @@ fun AddStoreButton(local: SuppliesLocal) {
                 Column {
                     OutlinedTextField(name, { name = it }, label = { Text("اسم الاستور") }, singleLine = true)
                     OutlinedTextField(phone, { phone = it }, label = { Text("رقم واتساب") }, singleLine = true)
-                    OutlinedTextField(opening, { opening = it }, label = { Text("كان عليا (اختياري)") }, singleLine = true)
+                    OutlinedTextField(opening, { opening = it }, label = { Text("كان عليا كام") }, singleLine = true)
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     val amount = opening.trim().toDoubleOrNull() ?: 0.0
                     if (name.isBlank()) {
-                        line = "اسم الاستور مطلوب"
+                        line = "اكتب اسم الاستور"
                     } else {
                         local.addStore(name.trim(), phone.trim(), amount)
                         line = "الاستور اتضاف: ${name.trim()}"
@@ -131,12 +131,12 @@ fun MoveSupplyDialog(local: SuppliesLocal, item: Supply, onClose: () -> Unit) {
     val options = listOf<StoreDoc?>(null) + local.stores
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("نقل ${item.name}") },
+        title = { Text("حوّله للتاني") },
         text = {
             Column {
                 Text("هينقل من: " + (local.storeOf[item.id]?.let { id -> local.stores.firstOrNull { it.id == id }?.name } ?: "من غير استور"))
                 Spacer(Modifier.height(6.dp))
-                if (options.size == 1) Text("مفيش استور تاني متسجل — ضيف استور الأول.")
+                if (options.size == 1) Text("مفيش مخزن تاني")
                 options.forEach { s ->
                     TextButton(onClick = {
                         val from = local.storeOf[item.id]?.let { id -> local.stores.firstOrNull { it.id == id }?.name }

@@ -94,7 +94,7 @@ fun RxListRow(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "$date · $count دوا",
+                    text = "$date · " + if (count == 1) "دواء واحد" else "$count دواء",
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

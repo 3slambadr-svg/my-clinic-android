@@ -45,7 +45,7 @@ fun SupplyRow(
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 TextButton(onClick = onRequest) { Text("اتطلب") }
                 TextButton(onClick = onArrive) { Text("وصل") }
-                TextButton(onClick = onMove) { Text("نقل") }
+                TextButton(onClick = onMove) { Text("حوّله للتاني") }
             }
         }
     }
