@@ -1808,6 +1808,9 @@ def press(labels, max_swipes=1, above=None, exclude=None):
             cy = (h["tap"] or (0, 0))[1]
             if above is not None and cy >= above:
                 continue
+            # a keyboard that the dump cannot see still eats the tap: clear it, then re-read
+            if ime_shown():
+                close_ime()
             tap(*h["tap"])
             return lab, "«%s»<%s> hops=%s at (%d,%d)" % (h["label"], cls, h.get("hops"),
                                                          h["tap"][0], h["tap"][1])
@@ -1834,6 +1837,22 @@ def ime_top():
     return min(tops) if tops else None
 
 
+def ime_shown():
+    """Is a keyboard up? Asked of the input-method service, not of the UI dump.
+
+    uiautomator dumps the app's window, and the keyboard is a separate window, so on Android 11
+    and later the panel is usually not in the tree at all — `ime_top()` returned None while the
+    emoji keyboard covered «احفظ» on the pixel5 screenshot, and the driver then skipped its own
+    dismissal. The input-method service knows: mInputShown is true whenever a panel is up.
+    """
+    out = sh("dumpsys", "input_method")
+    m = re.search(r"mInputShown\s*=\s*(true|false)", out)
+    if m:
+        return m.group(1) == "true"
+    # an older dumpsys prints "mInputShown: true" or a window line; fall back to the tree
+    return ime_top() is not None
+
+
 def close_ime():
     """Put the keyboard away, and say whether it actually went.
 
@@ -1842,11 +1861,16 @@ def close_ime():
     field — «50o» on API 29, «50k» on the small screen — which is a keyboard at that coordinate,
     not the app refusing a number. Returns True when no panel is left.
     """
-    if ime_top() is None:
+    if not ime_shown():
         return True
     sh("input", "keyevent", "KEYCODE_BACK")
     time.sleep(1.2)
-    return ime_top() is None
+    if not ime_shown():
+        return True
+    # one back press can be eaten by the emoji panel's own layer; a second one closes it
+    sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.0)
+    return not ime_shown()
 
 
 def nav_bar_top():
@@ -2286,12 +2310,33 @@ def run_visit_items():
              "f": "statement_row_and_net"}
 
     def stop_at(k, detail):
+        # a failure still owes the three canonical shots: C15 reads the folder, not the verdict,
+        # and a check that fails early must not turn C15 red as well
+        for n in ("shot_before.png", "shot_450ms.png", "shot_after.png"):
+            path = os.path.join(d, n)
+            if not os.path.exists(path) or os.path.getsize(path) < 1024:
+                shot(path)
+        rec({"stage": "stopped at %s" % names[k], "detail": detail})
         check(ids[k], names[k], "FAIL", detail, d)
         for later in "abcdef"[("abcdef".index(k) + 1):]:
             check(ids[later], names[later], "NOT-TESTED",
                   "stopped at %s: %s" % (names[k], detail), d)
 
+    def rec(extra=None):
+        """The verdict file and the three canonical screenshots C15 demands of every check.
+
+        Without these, check_evidence reported C21 as incomplete on every lane — a red that says
+        nothing about the app and cannot be cleared by any behaviour of the app.
+        """
+        payload = {"check": cid, "patient": cfg.get("patient"), "texts": texts(ui())[:40]}
+        if extra:
+            payload.update(extra)
+        with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=1)
+
     ensure_home()
+    shot(os.path.join(d, "shot_before.png"))
+    rec({"stage": "start"})
     if not open_nav([CFG["bottomNavSpec"][2]], d, "patients"):
         for k in "abcdef":
             check(ids[k], names[k], "NOT-TESTED", "the patients screen could not be reached", d)
@@ -2352,6 +2397,7 @@ def run_visit_items():
 
     saved, why = press(cfg["submitLabels"])
     shot(os.path.join(d, "shot_saved.png"))
+    shot(os.path.join(d, "shot_450ms.png"))
     if not saved:
         stop_at("d", "no save control among %s: %s" % (cfg["submitLabels"], why))
         return
@@ -2361,6 +2407,8 @@ def run_visit_items():
         stop_at("d", "«%s» is still on screen after «%s», so the visit form never closed"
                  % (cfg["discountLabel"], saved))
         return
+    shot(os.path.join(d, "shot_after.png"))
+    rec({"stage": "saved", "submit": saved})
     check(ids["d"], names["d"], "PASS", "saved with «%s» and the form closed" % saved, d)
 
     # the visits tab: two service lines with their own prices, the discount line, the gross,
