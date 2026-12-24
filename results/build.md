@@ -1,8 +1,8 @@
 # Build
 
-- commit: 42b59b17a695d8cf1280ee4058d429734ec6b1c2
-- run: 51626841076
-- at: 2026-12-24T16:42:10Z
+- commit: e8402dd45a506a0935d78f9b74e8781edb0f9331
+- run: 51627545432
+- at: 2026-12-24T16:46:48Z
 - result: success
 
 ```
@@ -42,14 +42,14 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:processDemoJavaRes
 > Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:bundleDemoClassesToCompileJar
-> Task :app:compileDemoUnitTestKotlin FROM-CACHE
+> Task :app:compileDemoUnitTestKotlin
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798130448964.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798130716529.json
 
-BUILD SUCCESSFUL in 35s
-28 actionable tasks: 14 executed, 14 from cache
+BUILD SUCCESSFUL in 42s
+28 actionable tasks: 15 executed, 13 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -129,8 +129,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
-> Task :app:mergeDemoJavaResource
 > Task :app:mergeProjectDexDemo
+> Task :app:mergeDemoJavaResource
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:compileReadonlyKotlin
@@ -146,8 +146,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798130484458.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798130758263.json
 
-BUILD SUCCESSFUL in 44s
+BUILD SUCCESSFUL in 50s
 74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
