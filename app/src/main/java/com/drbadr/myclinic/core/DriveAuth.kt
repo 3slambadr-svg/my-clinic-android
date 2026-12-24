@@ -7,8 +7,8 @@ import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
-import com.google.android.gms.tasks.Task
-import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 
 /**
@@ -60,28 +60,25 @@ class DriveAuth(private val ctx: Context) : TokenSource {
          * يطلب الصلاحية. لو جوجل رجّع resolution (شاشة موافقة)، بيرجّعها
          * للواجهة تفتحها، وبعدين finish() بتكمّل. مفيش تخمين ومفيش توكن وهمي.
          */
-        suspend fun request(activity: Activity): Step {
-            val req = AuthorizationRequest.Builder()
-                .setRequestedScopes(listOf(Scope(SCOPE)))
-                .build()
-            return try {
-                // النوع مكتوب صراحةً: لو المكتبة رجّعت نوع تاني، الكومبايلر يقولنا
-                // النوع الحقيقي بدل «مفيش دالة مناسبة».
-                val task: Task<AuthorizationResult> =
-                    Identity.getAuthorizationClient(activity).authorize(req)
-                val r: AuthorizationResult = task.await()
-                step(activity, r)
+        // authorize() بيرجّع AuthorizationResult على طول (مش Task)، وبيرمي
+        // استثناء لو محتاج شاشة موافقة. عشان كده بيتنادى على IO.
+        suspend fun request(activity: Activity): Step = withContext(Dispatchers.IO) {
+            try {
+                val req = AuthorizationRequest.Builder()
+                    .setRequestedScopes(listOf(Scope(SCOPE)))
+                    .build()
+                step(activity, Identity.getAuthorizationClient(activity).authorize(req))
             } catch (e: Exception) {
                 Step.Failed(e.message ?: "مقدرتش أوصل لجوجل")
             }
         }
 
-        suspend fun finish(activity: Activity, data: Intent?): Step {
-            return try {
-                val task: Task<AuthorizationResult> =
+        suspend fun finish(activity: Activity, data: Intent?): Step = withContext(Dispatchers.IO) {
+            try {
+                step(
+                    activity,
                     Identity.getAuthorizationClient(activity).getAuthorizationResultFromIntent(data)
-                val r: AuthorizationResult = task.await()
-                step(activity, r)
+                )
             } catch (e: Exception) {
                 Step.Failed(e.message ?: "مقدرتش أكمّل الربط")
             }
