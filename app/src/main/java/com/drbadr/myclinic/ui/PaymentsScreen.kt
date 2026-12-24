@@ -474,7 +474,8 @@ internal fun recordPayment(
     amount: Double,
     method: PayMethod,
     at: Instant,
-    note: String
+    note: String,
+    visitId: String = ""
 ): PaymentResult {
     val pid = patientId ?: return PaymentResult.Refused("اختار المريض")
     if (state.repo.patient(pid) == null) return PaymentResult.Refused("المريض مش موجود — اختار مريض تاني")
@@ -486,7 +487,8 @@ internal fun recordPayment(
         method = method,
         at = at,
         recordedBy = paymentRecorder(state),
-        note = note.trim()
+        note = note.trim(),
+        visitId = visitId
     )
     val receipt: WriteReceipt = state.repo.addPayment(payment)
     return PaymentResult.Recorded(payment.id, receipt.state)

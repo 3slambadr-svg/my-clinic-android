@@ -318,6 +318,11 @@ fun HomeScreen(state: AppState) {
                                 val bal = state.repo.balance(f.patientId)
                                 if (bal > 0.0) add("عليه " + Money(state.repo).owed(Math.round(bal * 100)))
                                 if (f.everyDays > 0) add(everyLabel(f.everyDays))
+                                if (f.missedCount > 0) add("غاب ${f.missedCount} مرة")
+                                if (f.rollCount > 0) add(
+                                    "متحوّل من " + (f.origDate?.let { Fmt.date(it) } ?: "") +
+                                        (if (f.rollCount > 1) " · اتأجل ${f.rollCount} مرات" else "")
+                                )
                             }
                             if (bits.isNotEmpty()) Text(
                                 bits.joinToString(" · "),
@@ -348,7 +353,11 @@ fun HomeScreen(state: AppState) {
                                     state.bumpRevision()
                                 }) { Text("حضر", style = TextStyle(fontSize = TS.pill)) }
                                 TextButton(onClick = {
-                                    state.repo.addFollowUp(f.copy(due = today.plusDays(1)))
+                                    // «لم يحضر»: الميعاد ينقل لبكره، وعدّاد الغياب بيزيد — نفس
+                                    // fuMissed في الصفحة (app.js:5046-5056).
+                                    state.repo.addFollowUp(
+                                        f.copy(due = today.plusDays(1), missedCount = f.missedCount + 1)
+                                    )
                                     state.bumpRevision()
                                 }) { Text("لم يحضر", style = TextStyle(fontSize = TS.pill)) }
                                 TextButton(onClick = {

@@ -47,7 +47,14 @@ data class Payment(
     val method: PayMethod,
     val at: Instant,
     val recordedBy: String,
-    val note: String = ""
+    val note: String = "",
+    /**
+     * الزيارة اللي الدفعة بتسددها — `visitId` في مستند الدفعة (SPEC 5.10).
+     * الصفحة بتكتبها في مسار الحساب مع الزيارة/الحجز (`app.js:5815`, `5926`)، وبتسيبها
+     * فاضية في «+ دفعة» اليدوية (`5902`)، وبتفضّيها لو الزيارة اتمسحت (`3665`) — عشان
+     * مايفضلش رقم زيارة ممسوحة معلّق في دفعة. فاضية = دفعة على الحساب مش على زيارة.
+     */
+    val visitId: String = ""
 )
 
 enum class PayMethod(val label: String) {
@@ -77,6 +84,11 @@ data class Booking(
     val at: Instant,
     val isFollowUp: Boolean = false,
     val note: String = "",
+    /** اسم الخدمة اللي الحجز عليها — سطر الطابور في الصفحة بيطبعه (`app.js:1972`). */
+    val serviceName: String = "",
+    /** سعر الخدمة وقت الحجز (`price` في المستند)، والخصم لو فيه (`discount`). */
+    val price: Double = 0.0,
+    val discount: Double = 0.0,
     /**
      * حالة الحجز — نفس قيم الصفحة بالحرف (`STATUS` في app.js:1656):
      * `booked` محجوز · `arrived` وصل/مستني · `inchair` في الكرسي · `done` خلص ·
@@ -124,7 +136,13 @@ data class FollowUp(
      * كل كام يوم تتكرر — الصفحة بتحفظها في `everyDays` (كل يوم / يومين / أسبوع / 15 يوم /
      * شهر). صفر يعني متابعة مرة واحدة. من غيرها المتابعة المتكررة بتفقد دورتها.
      */
-    val everyDays: Int = 0
+    val everyDays: Int = 0,
+    /** عدد مرات الغياب — «غاب ٣ مرات» في كارت المتابعة (`app.js:1703`). */
+    val missedCount: Int = 0,
+    /** عدد مرات ما اتحوّل تاريخه — سطر «متحوّل من … · اتأجل …» (`rolledNote`, `app.js:1751`). */
+    val rollCount: Int = 0,
+    /** التاريخ الأصلي قبل التحويل — بيتقرا في نفس السطر. */
+    val origDate: java.time.LocalDate? = null
 )
 
 data class Expense(

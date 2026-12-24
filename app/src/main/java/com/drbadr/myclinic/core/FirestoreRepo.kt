@@ -150,6 +150,9 @@ class FirestoreRepo(
                             at = instant(str(d, "at") ?: str(d, "date")),
                             isFollowUp = bool(d, "followUp"),
                             note = str(d, "notes").ifBlank { str(d, "note") },
+                            serviceName = str(d, "serviceName"),
+                            price = num(d, "price"),
+                            discount = num(d, "discount"),
                             status = str(d, "status").ifBlank { BookingStatus.BOOKED },
                             cancelKind = str(d, "cancelKind")
                         )
@@ -181,7 +184,9 @@ class FirestoreRepo(
                             amount = num(d, "amount"),
                             method = methodOf(str(d, "method")),
                             at = instant(str(d, "date")),
-                            recordedBy = str(d, "by").ifBlank { str(d, "recordedBy") }
+                            recordedBy = str(d, "by").ifBlank { str(d, "recordedBy") },
+                            note = str(d, "note"),
+                            visitId = str(d, "visitId")
                         )
                     )
                 }
@@ -198,7 +203,10 @@ class FirestoreRepo(
                             note = str(d, "notes").ifBlank { str(d, "note") },
                             done = bool(d, "done"),
                             cancelled = bool(d, "cancelled"),
-                            everyDays = num(d, "everyDays").toInt()
+                            everyDays = num(d, "everyDays").toInt(),
+                            missedCount = num(d, "missedCount").toInt(),
+                            rollCount = num(d, "rollCount").toInt(),
+                            origDate = str(d, "origDate").takeIf { it.isNotBlank() }?.let { localDate(it) }
                         )
                     )
                 }
@@ -455,7 +463,8 @@ class FirestoreRepo(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
             "status" to b.status, "phone" to (patient(b.patientId)?.phone ?: ""),
-            "price" to 0.0, "notes" to b.note, "createdAt" to Instant.now().toString(),
+            "price" to b.price, "serviceName" to b.serviceName, "discount" to b.discount,
+            "notes" to b.note, "createdAt" to Instant.now().toString(),
             "followUp" to b.isFollowUp, "fromFollowup" to b.isFollowUp,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
@@ -474,6 +483,7 @@ class FirestoreRepo(
             // `date` يوم بس «YYYY-MM-DD»: الصفحة بتفلتر نصياً `d >= from && d <= to`،
             // فأي وقت جوه النص بيخلي الدفعة مستحيلة الظهور في نفس يومها.
             "date" to dayOf(p.at), "createdAt" to p.at.toString(),
+            "visitId" to p.visitId,
             "by" to p.recordedBy, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
@@ -548,6 +558,8 @@ class FirestoreRepo(
             "patientId" to f.patientId, "patientName" to f.patientName,
             "date" to f.due.toString(), "note" to f.note,
             "everyDays" to f.everyDays, "done" to f.done, "cancelled" to f.cancelled,
+            "missedCount" to f.missedCount, "rollCount" to f.rollCount,
+            "origDate" to (f.origDate?.toString() ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
