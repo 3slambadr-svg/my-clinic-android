@@ -469,7 +469,11 @@ def classify(rec, sl, ok, missing, alias, forb, xml_before, xml_450, xml_after):
     rec["anr_lines"] = [l.strip()[:190] for l in anrs[:4]]
     rec["app_log"] = app_lines(sl["main"], rec.get("pid", ""))[:40]
 
-    if crashes or died:
+    # A process that died is only this path's crash when the path did not land: on API 29 the
+    # driver's own force-stop from an earlier step sits in the window, and C08 was called a CRASH
+    # while its own screenshot showed the home screen. C14 still owns "did anything crash in this
+    # run" across the whole walk, so nothing is lost by letting a landed screen win here.
+    if crashes or (died and not ok):
         return "CRASH"
     if anrs:
         return "ANR"
