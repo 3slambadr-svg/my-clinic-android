@@ -136,7 +136,7 @@ fun PaymentsScreen(state: AppState) {
         }
 
         PaymentBox {
-            Text("كل المدفوعات (${rows.size})", style = MaterialTheme.typography.titleMedium)
+            Text("${rows.size} دفعة مسجلة", style = MaterialTheme.typography.titleMedium)
             if (!ready) {
                 Text("بيتم التحميل…", style = MaterialTheme.typography.bodyLarge)
             } else if (rows.isEmpty()) {
