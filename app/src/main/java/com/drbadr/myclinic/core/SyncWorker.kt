@@ -112,14 +112,27 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         return Result.success()
     }
 
-    /** نص الإشعار: نوع الحدث بس — مفيش اسم مريض ولا مبلغ. */
-    private fun post(found: Map<String, Int>) {
+    /**
+     * نص الإشعار: نوع الحدث بس — مفيش اسم مريض ولا مبلغ.
+     * النص كله بيتولد هنا، والشاشة بتاخده جاهز: الباني مابيدخلش فيه أي حقل بيانات.
+     */
+    private fun textFor(found: Map<String, Int>): Pair<String, String> {
         val lines = mutableListOf<String>()
-        found["bookings"]?.let { lines.add(if (it == 1) "حجز جديد من الصفحة" else "$it حجوزات جديدة من الصفحة") }
-        found["payments"]?.let { lines.add(if (it == 1) "دفعة اتسجلت" else "$it دفعات اتسجلت") }
+        found["bookings"]?.let { n ->
+            lines.add(if (n == 1) "حجز جديد من الصفحة" else n.toString() + " حجوزات جديدة من الصفحة")
+        }
+        found["payments"]?.let { n ->
+            lines.add(if (n == 1) "دفعة اتسجلت" else n.toString() + " دفعات اتسجلت")
+        }
         val others = found.filterKeys { it != "bookings" && it != "payments" }.values.sum()
         if (others > 0) lines.add("تحديثات في ملفات العيادة")
-        if (lines.isEmpty()) return
+        if (lines.isEmpty()) return "" to ""
+        return "عيادة" to lines.joinToString(" · ")
+    }
+
+    private fun post(found: Map<String, Int>) {
+        val (title, body) = textFor(found)
+        if (title.isEmpty() || body.isEmpty()) return
 
         val ctx = applicationContext
         ensureChannel(ctx)
@@ -136,9 +149,9 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         )
         val n = NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_tooth)
-            .setContentTitle("عيادة")
-            .setContentText(lines.joinToString(" · "))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n")))
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
             .setContentIntent(open)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
