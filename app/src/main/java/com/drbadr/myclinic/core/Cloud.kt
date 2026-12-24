@@ -34,6 +34,7 @@ object Cloud {
             if (BuildConfig.FB_APP_ID.isNotBlank()) builder.setApplicationId(BuildConfig.FB_APP_ID)
             FirebaseApp.initializeApp(ctx, builder.build())
         }
+        Outbox.init(ctx)
         ready = true
         return true
     }
