@@ -1,14 +1,5 @@
 GATE C05 emulator_booted PASS  sys.boot_completed=1  evidence 
-GATE C06 install_and_identity PASS  installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=8ce2139c6d1aec910064d5e2f6d029fc  evidence 
-GATE C08 icon_to_first_screen PASS  OPENED in 3295 ms; START lines: 2  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C08
-GATE C09 patient_row_to_file PASS  IN_PROCESS_ROUTE in 2436 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C09
-GATE C10 new_booking PASS  IN_PROCESS_ROUTE in 2073 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C10
-GATE C11 reports_tab PASS  IN_PROCESS_ROUTE in 2088 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C11
-GATE C17 bottom_nav_matches_spec PASS  all 5 spec tabs present and in order; extra labels ignored: ['الإعدادات', 'التنبيهات', 'سجل الأخطاء']  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C17
-GATE C12 lock_holds_without_password PASS  a tab tap under the lock opened nothing and refused nothing  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C12
-GATE C12b biometric_prompt NOT-TESTED  ENV_FAIL: tapping the biometric control produced neither a prompt nor the no-fingerprint message. Last steps: done -> not found | on screen: Looking at the phone can unlock it even when you don’t intend to. Your phone can also be unlocked by someone who looks a lot like you, like an identi || fingerprint service: Dumping for sensorId: 0, provider: FingerprintProvider | Fps state: 0 | {"service":"FingerprintProvider\/default","prints":[{"id":0,"count":0,"accept":0,"rejec. Screens and the full log: results/C12/enroll/  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C12
-GATE C12c wrong_password_stays_locked PASS  a wrong password kept the lock and said: الباسورد غلط — التطبيق لسه مقفول | باسورد الحساب | دخول  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C12
-GATE C12d right_password_opens_tapped_screen PASS  the right password opened «المرضى», the screen tapped under the lock  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C12
-GATE C08r2 icon_to_first_screen (round 2) PASS  OPENED in 2073 ms; START lines: 2  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C08r2
-GATE C09r2 patient_row_to_file (round 2) PASS  IN_PROCESS_ROUTE in 2067 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C09r2
-GATE C10r2 new_booking (round 2) PASS  IN_PROCESS_ROUTE in 2054 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C10r2
+GATE C06 install_and_identity PASS  installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=b696eb98184e812377f25fa578240bff  evidence 
+GATE C08 icon_to_first_screen PASS  OPENED in 3498 ms; START lines: 2  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C08
+GATE C09 patient_row_to_file PASS  IN_PROCESS_ROUTE in 2183 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C09
+GATE C10 new_booking PASS  IN_PROCESS_ROUTE in 1964 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C10
