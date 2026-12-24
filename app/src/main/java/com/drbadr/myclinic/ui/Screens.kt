@@ -861,15 +861,11 @@ fun SettingsScreen(state: AppState) {
 @Composable
 // مهجور: الشاشة الحقيقية في ui/settings/NotificationsPage.kt.
 fun NotificationsScreen(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        CardBox {
-            Text("التنبيهات", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "التنبيه بيوصل والتطبيق مقفول، ونصه مافيهوش اسم مريض ولا مبلغ — التفاصيل بعد فك القفل.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
-    }
+    // الشاشة الحقيقية في ui/settings/NotificationsPage — نسخة شاشة التطبيق القديم:
+    // غير المقروء، والمتأخرات ورا صلاحية الحسابات، «علّم الكل مقروء»، وكارت الحالة
+    // بالإذن و«جرّب إشعار» و«زامن دلوقتي». المسار Route.Notifications بيوصل هنا،
+    // فالمكان ده هو اللي كان بيخلي الشاشة كارت فاضي.
+    com.drbadr.myclinic.ui.settings.NotificationsPage(state)
 }
 
 @Composable

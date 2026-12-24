@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.drbadr.myclinic.R
+import com.drbadr.myclinic.core.AlertLog
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
 
@@ -152,8 +154,18 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 Box(Modifier.size(28.dp).clickable { state.bumpRevision() }, contentAlignment = Alignment.Center) {
                     LineIcon(R.drawable.ic_refresh, 16, p.text, "تحديث")
                 }
-                Box(Modifier.size(28.dp).clickable { state.open(Route.Notifications) }, contentAlignment = Alignment.Center) {
-                    LineIcon(R.drawable.ic_bell, 16, p.text, "التنبيهات")
+                // رقم الجرس = عدد الإشعارات اللي لسه ما اتقريتش، من نفس السجل اللي
+                // الشاشة بتعرضه — مش عدّاد تاني ممكن يختلف عنه (زي التطبيق القديم).
+                val alertCtx = LocalContext.current
+                val unread = remember(state.revision) { AlertLog.unread(alertCtx).size }
+                BadgedBox(badge = {
+                    if (unread > 0) Badge(containerColor = p.danger, contentColor = p.onFill) {
+                        Text(if (unread > 99) "99+" else "$unread", fontSize = 9.sp)
+                    }
+                }) {
+                    Box(Modifier.size(28.dp).clickable { state.open(Route.Notifications) }, contentAlignment = Alignment.Center) {
+                        LineIcon(R.drawable.ic_bell, 16, p.text, "التنبيهات")
+                    }
                 }
                 val debts = state.repo.patients().count { state.repo.balance(it.id) > 0.0 }
                 BadgedBox(badge = {
