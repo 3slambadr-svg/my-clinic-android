@@ -229,6 +229,7 @@ def find(xml, needle, field="any"):
             "tap": c,
             "bounds": target["bounds"],
             "clickable": bool(target["clickable"] == "true"),
+            "class": target["class"],
             "hops": hops,
         })
     return hits
@@ -1300,7 +1301,13 @@ def _prescription_walk():
                  cfg.get("printLabel", "طباعة"), "present" if hits else "gone",
                  " | ".join(texts(ui())[:10]) or "nothing", top_activity()[:80]), d)
         return
-    tap(*hits[0]["tap"])
+    # a press, not a tap at a coordinate: the print control is in the header of the scrolling
+    # column and has been lost to a scroll before now
+    print_hit, print_why = press([cfg.get("printLabel", "طباعة")], max_swipes=1)
+    if not print_hit:
+        check(cid + "b", "prescription_prints_to_pdf", "NOT-TESTED",
+              "the print control could not be pressed: %s" % print_why, d)
+        return
     sheet, ms, _ = wait_text_any(cfg.get("sheetTexts", []), 20.0)
     shot(os.path.join(d, "shot_print_sheet.png"))
     top = top_activity()
@@ -1418,6 +1425,46 @@ def open_nav(path, d, tag):
     return True
 
 
+def field_text(tag):
+    """What a field tagged with this resource id actually contains now."""
+    nodes, _ = parse(ui())
+    for n in nodes:
+        if (n["resource-id"] or "").endswith(tag):
+            return (n["text"] or "").strip()
+    return None
+
+
+def press(labels, max_swipes=1, above=None, exclude=None):
+    """Press a control, or refuse and say what was there.
+
+    A press may never become a text input. The node has to be a pressable control: its own
+    clickable attribute, or a clickable ancestor at most two hops up that is not an input
+    field, and its centre has to be clear of the keyboard panel. Anything else is a refusal
+    with the node's own attributes, because a press that quietly types corrupts the state the
+    next check reads.
+    """
+    seen = []
+    for lab in labels:
+        hits, _ = find_scroll(lab, max_swipes=max_swipes)
+        for h in hits:
+            if exclude and h["label"].strip() == exclude:
+                continue
+            cls = h.get("class") or "?"
+            seen.append("«%s»<%s> hops=%s" % (h["label"], cls, h.get("hops")))
+            if "edittext" in cls.lower() or "textfield" in cls.lower():
+                continue
+            if (h.get("hops") or 0) > 2:
+                continue
+            cy = (h["tap"] or (0, 0))[1]
+            if above is not None and cy >= above:
+                continue
+            tap(*h["tap"])
+            return lab, "«%s»<%s> hops=%s at (%d,%d)" % (h["label"], cls, h.get("hops"),
+                                                         h["tap"][0], h["tap"][1])
+    return None, "no pressable control among %s; what was there: %s" % (
+        labels, " | ".join(seen[:6]) or "nothing")
+
+
 def ime_top():
     """The y where the keyboard panel starts, or None when no panel is up.
 
@@ -1503,48 +1550,64 @@ def method_rows(cfg):
 
 
 def fill_payment_dialog(cfg, name, amount, d, tag):
-    """Open the dialog and fill it. Returns (submit_label_pressed or None, note)."""
+    """Open the dialog and fill it. Returns (submit_label_pressed or None, note).
+
+    Every write is read back before the next step, and the submit is a press that can refuse:
+    the run before this one pressed something that turned out to be the amount field, and every
+    money verdict downstream inherited that.
+    """
     hits, _ = find_scroll(cfg["newPayment"])
     if not hits:
         return None, "no «%s» control on the payments screen" % cfg["newPayment"]
     tap(*hits[0]["tap"])
     time.sleep(2.0)
     shot(os.path.join(d, "shot_%s_dialog.png" % tag))
-    nodes, _ = parse(ui())
-    edits = [n for n in nodes if "EditText" in n["class"]]
+
+    # the patient: focus the field and take the row the app offers. adb cannot type Arabic, so
+    # the name is never typed into a field that would then hold nothing.
+    patient_tag = cfg.get("patientTag", "payment_patient")
     patient_state = "no patient field in the dialog"
-    if edits:
-        tap(*center(edits[0]["bounds"]))
-        time.sleep(0.4)
-        sh("input", "text", name.split()[0])
+    pf = field_by_id(patient_tag)
+    if pf:
+        tap(*pf)
         time.sleep(1.5)
-        h, _ = find_scroll(name, max_swipes=2)
-        if h:
-            tap(*h[0]["tap"])
-            time.sleep(1.0)
-            patient_state = "patient «%s» picked from the list after typing «%s»" % (name, name.split()[0])
+        shot(os.path.join(d, "shot_%s_patient.png" % tag))
+        row, why = press([name], max_swipes=2)
+        if row:
+            patient_state = "patient «%s» picked from the list the field offers (%s)" % (name, why)
         else:
-            # the app refuses a save with no patient («اختار المريض»), and that is correct
-            # behaviour: say the form was never completed instead of calling the dialog stuck.
-            patient_state = ("patient NOT picked: no «%s» appeared in the list after typing «%s»"
-                             % (name, name.split()[0]))
-    at = field_by_id(cfg.get("amountTag"))
-    how = "by test tag"
+            patient_state = ("patient NOT picked: focusing the patient field offered no «%s» "
+                             "(%s); adb cannot type Arabic, so nothing was typed"
+                             % (name, why))
+
+    # the amount: typed into the field the app tagged, then read back
+    amount_tag = cfg.get("amountTag", "payment_amount")
+    at = field_by_id(amount_tag)
     if not at:
-        at = field_below("المبلغ")
-        how = "by the label nearest it, no test tag in this build"
-    if at:
-        tap(*at)
-        time.sleep(0.3)
-        sh("input", "text", amount)
-        time.sleep(0.5)
-    h, _ = find_scroll(cfg["method"])
-    if h:
-        tap(*h[0]["tap"])
-        time.sleep(0.8)
+        return None, "no field tagged %s in the dialog, so the amount could not be entered" % amount_tag
+    tap(*at)
+    time.sleep(0.4)
+    sh("input", "text", str(amount))
+    time.sleep(0.6)
+    got = field_text(amount_tag)
+    digits = "".join(ch for ch in (got or "") if ch.isdigit() or ch == ".")
+    try:
+        same = abs(float(digits or "nan") - float(amount)) < 0.001
+    except ValueError:
+        same = False
+    if not same:
+        return None, ("the amount field reads «%s» after typing «%s», so the form was not filled"
+                      % (got, amount))
+    amount_note = "amount field «%s» read back from %s" % (got, amount_tag)
+
+    # the method chip
+    method_hit, method_why = press([cfg["method"]], max_swipes=2)
+    method_note = ("method «%s» pressed (%s)" % (cfg["method"], method_why) if method_hit
+                   else "method «%s» NOT pressed: %s" % (cfg["method"], method_why))
     shot(os.path.join(d, "shot_%s_filled.png" % tag))
-    # the keyboard panel covers the confirm button while the tree still lists it, so it goes
-    # away first and the button is only pressed if its centre is above whatever is left
+
+    # the keyboard panel covers the save button while the tree still lists it, so it goes away
+    # first and the button is only pressed if its centre is above whatever is left
     sh("input", "keyevent", "KEYCODE_BACK")
     time.sleep(1.0)
     panel = ime_top()
@@ -1555,20 +1618,13 @@ def fill_payment_dialog(cfg, name, amount, d, tag):
     ime_note = ("no keyboard panel up" if panel is None
                 else "a keyboard panel is STILL up from y=%d" % panel)
     shot(os.path.join(d, "shot_%s_nopanel.png" % tag))
-    pressed = None
-    for lab in cfg.get("submitLabels", [cfg["submit"]]):
-        h, _ = find_scroll(lab, max_swipes=1)
-        if not h:
-            continue
-        usable = [x for x in h if panel is None or (center(x["bounds"]) or (0, 10 ** 6))[1] < panel]
-        if not usable:
-            return None, ("«%s» is in the tree but its centre is under the keyboard panel, so it "
-                          "was not pressed; %s" % (lab, ime_note))
-        tap(*usable[0]["tap"])
-        pressed = lab
-        break
+
+    pressed, why = press(cfg.get("submitLabels", [cfg["submit"]]), max_swipes=1, above=panel)
     time.sleep(4.0)
-    return pressed, "amount field %s; %s; %s" % (how, patient_state, ime_note)
+    if not pressed:
+        return None, "the save was not pressed: %s; %s; %s; %s" % (why, amount_note,
+                                                                  patient_state, ime_note)
+    return pressed, "%s; %s; %s; %s; %s" % (why, amount_note, patient_state, method_note, ime_note)
 
 
 def run_money():
