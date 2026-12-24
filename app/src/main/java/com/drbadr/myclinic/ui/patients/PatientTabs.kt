@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -18,9 +19,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Patient
+import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalPalette
@@ -55,13 +59,10 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
         }
 
         when (tab) {
-            "visits" -> visits.forEach { v ->
-                Line(
-                    left = Fmt.date(v.at),
-                    mid = v.services.joinToString(" · ") { it.name }.ifBlank { "زيارة" },
-                    right = Fmt.money(v.priceOverride ?: v.total)
-                )
-            }
+            // الزيارة زي جدول الزيارات في الصفحة (app.js:2251): بنودها بسعر كل واحد
+            // (`recItemsHTML`)، وبعدها سطر الخصم لو فيه، والسعر في الآخر — مش رقم واحد
+            // مكان اللي اتعمل.
+            "visits" -> visits.forEach { v -> VisitRow(v) }
             "payments" -> pays.forEach { p ->
                 Line(left = Fmt.date(p.at), mid = "دفعة · " + p.method.label, right = Fmt.money(p.amount))
             }
@@ -157,5 +158,70 @@ private fun Line(left: String, mid: String, right: String, action: String? = nul
         Text(mid, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
         if (right.isNotBlank()) Text(right, style = MaterialTheme.typography.bodyMedium)
         if (action != null && onAction != null) TextButton(onClick = onAction) { Text(action) }
+    }
+}
+
+/**
+ * سطر زيارة في تاب «الزيارات»: التاريخ، وتحته كل خدمة على سطرها بسعرها، وبعدها
+ * سطر الخصم «خصم − X» لو الزيارة عليها خصم، والسعر الصافي على الشمال — نفس ترتيب
+ * `recItemsHTML` (البنود ثم الخصم) ونفس عمود السعر اللي بيحط «الخدمات X» تحت الصافي.
+ */
+@Composable
+private fun VisitRow(v: Visit) {
+    val pal = LocalPalette.current
+    val items = visitItems(v)
+    val disc = visitDiscount(v)
+    val net = v.priceOverride ?: v.total
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Text(
+                Fmt.date(v.at),
+                Modifier.weight(1f),
+                style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                color = pal.muted
+            )
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    Fmt.money(net),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                // الصفحة بتحط مجموع البنود تحت الصافي لما يكون فيه خصم
+                if (disc > 0.0) {
+                    Text(
+                        "الخدمات " + Fmt.money(visitGross(v)),
+                        style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                        color = pal.muted
+                    )
+                }
+            }
+        }
+        // كل بند على سطره: الاسم من اليمين، وسعره على الشمال
+        items.forEach { (name, price) ->
+            Row(
+                Modifier.fillMaxWidth().padding(top = 3.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                if (price != 0.0) {
+                    Text(
+                        Fmt.money(price),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = pal.muted,
+                        textAlign = TextAlign.End
+                    )
+                }
+            }
+        }
+        // وسطر الخصم آخر حاجة، بلون الأكسنت زي `.svc-disc` في الصفحة
+        if (disc > 0.0) {
+            Text(
+                "خصم − " + Fmt.money(disc),
+                Modifier.padding(top = 3.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = pal.accent
+            )
+        }
     }
 }
