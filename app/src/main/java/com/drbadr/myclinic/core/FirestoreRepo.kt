@@ -401,6 +401,21 @@ class FirestoreRepo(
         return p
     }
 
+    /**
+     * تعديل بيانات مريض موجود. استبدال بالمعرّف وكتابة الحقول اللي الشاشة بتعدّلها بس
+     * (merge)، عشان ما نمسحش حقول الصفحة التانية زي `createdAt`. مريض مش موجود = فشل.
+     */
+    override fun updatePatient(p: Patient): WriteReceipt {
+        refuseWrite("تعديل بيانات مريض")
+        val idx = patientList.indexOfFirst { it.id == p.id }
+        if (idx < 0) return WriteReceipt("patients", p.id, WriteState.FAILED)
+        patientList[idx] = p
+        return write("patients", p.id, mapOf(
+            "name" to p.name, "phone" to p.phone, "address" to p.address, "notes" to p.note,
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
     override fun addBooking(b: Booking) {
         refuseWrite("حجز جديد")
         bookingList.removeAll { it.id == b.id }

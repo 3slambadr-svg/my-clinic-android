@@ -66,6 +66,7 @@ class ReadOnlyTest {
         }
         refuses("setVisitPrice") { repo.setVisitPrice("v1", 100.0, 0.0) }
         // المستلزمات: استور، دفعة استور (بمصروفها)، مسحها، طلب البند، ونقله.
+        refuses("updatePatient") { repo.updatePatient(Patient("p1", "اسم تاني", "01000000000")) }
         refuses("addStore") { repo.addStore(Store("st1", "استور تجريبي", "01000000000", 0.0)) }
         refuses("addStorePay") { repo.addStorePay("st1", 100.0, "2026-12-24", "") }
         refuses("deleteStorePay") { repo.deleteStorePay("sp1") }

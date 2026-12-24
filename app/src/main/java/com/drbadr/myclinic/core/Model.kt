@@ -191,6 +191,13 @@ interface ClinicRepo {
     /** الرصيد = الزيارات − المدفوعات − الخصومات. مفيش سالب. */
     fun balance(patientId: String): Double
 
+    /**
+     * تعديل بيانات مريض موجود — «تعديل البيانات» في رأس ملف المريض: الاسم والتليفون
+     * والعنوان والملاحظة. استبدال بالمعرّف: مريض مش موجود = فشل، مش مريض جديد،
+     * لأن الإضافة كانت هتعمل ملف تاني بنفس الاسم وتقسّم زياراته وفلوسه على الاتنين.
+     */
+    fun updatePatient(p: Patient): WriteReceipt = WriteReceipt("patients", p.id, WriteState.FAILED)
+
     fun addPatient(p: Patient): Patient
     fun addBooking(b: Booking)
     fun addPayment(p: Payment): WriteReceipt
@@ -510,6 +517,14 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
     override fun addPatient(p: Patient): Patient {
         patientList.add(p)
         return p
+    }
+
+    override fun updatePatient(p: Patient): WriteReceipt {
+        val idx = patientList.indexOfFirst { it.id == p.id }
+        if (idx < 0) return WriteReceipt("patients", p.id, WriteState.FAILED)
+        patientList[idx] = p
+        queue("patients", p.id)
+        return WriteReceipt("patients", p.id, WriteState.QUEUED)
     }
 
     override fun addBooking(b: Booking) {
