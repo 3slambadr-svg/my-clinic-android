@@ -1,0 +1,163 @@
+package com.drbadr.myclinic.ui
+
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Prescription
+import com.drbadr.myclinic.core.Patient
+
+/** نص الروشتة — نسخة واحدة بس، «نسخ» والواتساب بياخدوا منها نفس الحاجة (SPEC 8.4). */
+object RxText {
+    fun forPatient(rx: Prescription): String = buildString {
+        appendLine(rx.patientName)
+        appendLine(RxPaper.dateSpaced(rx.at))
+        rx.lines.filter { it.drugEn.isNotBlank() }.forEachIndexed { i, l ->
+            appendLine("${i + 1}. ${l.drugEn.trim()} — ${l.doseAr.trim()}")
+        }
+    }.trim()
+}
+
+/** رقم مصري للصيغة الدولية: نشيل الصفر الأول ونحط 20 (01033590390 → 201033590390). */
+fun international(phone: String): String? {
+    val digits = phone.filter { it.isDigit() }
+    if (digits.length < 9) return null
+    val noZero = if (digits.startsWith("0")) digits.substring(1) else digits
+    return if (noZero.startsWith("20")) noZero else "20$noZero"
+}
+
+/**
+ * شاشة الروشتة (SPEC 4.9): الورقة فوق، وتحتها تلات أزرار بس — واتساب · نسخ · إغلاق.
+ * الطباعة من هنا (SPEC 8.3) في هيدر الشاشة، مش زرار رابع في الصف.
+ */
+@Composable
+fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val notes = RxStore.of(state).notesOf[rx.id] ?: ""
+    val pages = remember(rx.id, notes) { RxPaper.pages(ctx, rx, age = null, notes = notes) }
+    val patient: Patient? = state.repo.patient(rx.patientId)
+    var line by remember { mutableStateOf<String?>(null) }
+    var missingBiz by remember { mutableStateOf(false) }
+    var needsStorage by remember { mutableStateOf(false) }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(rx.patientName, style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = { RxPdf.print(ctx, pages, "روشتة-${rx.patientName}") }) { Text("طباعة") }
+        }
+        Card(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+            Column {
+                pages.forEach { bmp ->
+                    Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = "ورقة الروشتة",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        line?.let { Text(it, Modifier.padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyMedium) }
+        Row(
+            Modifier.fillMaxWidth().padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            val intl = international(patient?.phone ?: "")
+            if (intl == null) {
+                Text("المريض ملوش رقم مسجّل", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                OutlinedButton(onClick = { state.open(Route.PatientFile(rx.patientId)) }) { Text("ضيف رقم") }
+            } else {
+                Button(
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        val saved = runCatching { RxGallery.save(ctx, pages, rx.patientName) }
+                        if (saved.isFailure) {
+                            needsStorage = true
+                            line = "الصورة ماتحفظتش في المعرض: ${saved.exceptionOrNull()?.message}"
+                        } else {
+                            line = "الصورة اتحفظت في المعرض — دوس 📎 وارفقها"
+                            val text = Uri.encode(RxText.forPatient(rx))
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$intl?text=$text"))
+                                .setPackage("com.whatsapp.w4b")
+                            try {
+                                ctx.startActivity(intent)
+                            } catch (e: ActivityNotFoundException) {
+                                missingBiz = true
+                            }
+                        }
+                    }
+                ) { Text("افتح شات المريض على واتساب") }
+            }
+            OutlinedButton(onClick = {
+                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                cm?.setPrimaryClip(ClipData.newPlainText("روشتة", RxText.forPatient(rx)))
+                line = "اتنسخ"
+            }) { Text("نسخ") }
+            OutlinedButton(onClick = onClose) { Text("إغلاق") }
+        }
+        if (missingBiz) {
+            Card(Modifier.fillMaxWidth().padding(14.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text(
+                        "واتساب بيزنس مش متسطب على التليفون — التطبيق بيبعت من رقم العيادة عن طريق " +
+                            "واتساب بزنس بس، ومفيش أي رسالة اتبعتت",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = { missingBiz = false }) { Text("رجوع") }
+                }
+            }
+        }
+        if (needsStorage) {
+            Card(Modifier.fillMaxWidth().padding(14.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text(
+                        "التطبيق محتاج صلاحية التخزين عشان يحفظ الصورة في المعرض",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = {
+                        needsStorage = false
+                        val i = Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + ctx.packageName)
+                        )
+                        ctx.startActivity(i)
+                    }) { Text("افتح إعدادات التطبيق") }
+                }
+            }
+        }
+    }
+}
