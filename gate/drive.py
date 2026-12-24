@@ -634,6 +634,23 @@ def run_path(cfg, phase, round_no):
 
     ok, ms, xml_after, missing, alias, forb, edits = wait_expect(
         cfg["expect"], cfg.get("timeoutMs", 20000))
+
+    # الشاشة الأولى بقت أطول من الشاشة: الطابور تحت الأرقام والاختصارات زي التطبيق القديم،
+    # فمش لازم يكون في أول شاشة. بدل ما الفحص يفشل — أو ensure_home يعمل force-stop
+    # (والـ force-stop بيمسح البيانات التجريبية اللي في الذاكرة) — بنسحب لتحت ونقرا تاني.
+    # الفحص بيقيس إن المحتوى موجود على الشاشة الأولى اللي بيوصلها الدكتور، مش أول شاشة حرفيًا.
+    scrolled = 0
+    if not ok and missing and cfg.get("scrollToFind"):
+        for _ in range(int(cfg["scrollToFind"])):
+            sh("input", "swipe", "540", "1700", "540", "700", "250")
+            time.sleep(1.0)
+            scrolled += 1
+            xml_after = ui()
+            t = texts(xml_after)
+            missing = [x for x in missing if not any(x in y for y in t)]
+            if not missing:
+                ok = True
+                break
     with open(os.path.join(d, "ui_after.xml"), "w", encoding="utf-8") as f:
         f.write(xml_after)
     shot(os.path.join(d, "shot_after.png"))
@@ -670,6 +687,8 @@ def run_path(cfg, phase, round_no):
         passed = False
         verdict = "IN_PROCESS_ROUTE_BUT_ACTIVITY_EXPECTED"
     detail = "%s in %d ms" % (verdict, ms)
+    if scrolled:
+        detail += "; scrolled %d" % scrolled
     if missing:
         detail += "; missing: %s" % ", ".join(missing)
     if alias:

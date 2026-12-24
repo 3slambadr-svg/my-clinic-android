@@ -93,6 +93,27 @@ fun HomeScreen(state: AppState) {
     val p = LocalPalette.current
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        // ---- الإشعارات: لو مطفية على الجهاز، الكارت بيقولها ويفتح إعدادات التطبيق
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val notifOn = remember {
+            androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+        }
+        if (!notifOn) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
+            Text("فعّل الإشعارات على الجهاز ده", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text))
+            Text("من غيرها مش هيوصلك تنبيه بحجز جديد ولا بمتابعة مستحقة.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
+            Spacer(Modifier.height(6.dp))
+            Button(onClick = {
+                runCatching {
+                    ctx.startActivity(
+                        android.content.Intent(
+                            android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
+                            android.net.Uri.parse("package:" + ctx.packageName)
+                        ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            }) { Text("اسمح بالإشعارات") }
+        }
+
         // ---- الهيرو: كارت بلون البراند، تحية وتاريخ وزرار «حجز جديد»
         // الهيرو في التطبيق القديم تدرّج ثابت (0F766E → 0B6B63) في الوضعين، مش لون البراند:
         // في الليل PRIMARY بيبقى تركواز فاتح والنص الأبيض عليه مش مقروء.
@@ -139,94 +160,36 @@ fun HomeScreen(state: AppState) {
             }
         }
 
-        // ---- طابور النهاردة: أول كارت بعد التحية، قبل كارت الإشعارات وأي كارت تاني.
-        // ده اللي الدكتور بيبص له وهو واقف بين مريضين — كارت بيقول «الإشعارات مطفية» مش أولى منه.
-        ClinicCard {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("طابور النهاردة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
-                TextButton(onClick = { state.open(Route.Bookings) }) { Text("كل الحجوزات", style = TextStyle(fontSize = TS.secondary, color = p.primaryDark)) }
-            }
-            if (bookings.isEmpty()) {
-                Text("مفيش حجوزات النهاردة لسه.", style = TextStyle(fontSize = TS.body, color = p.muted))
-                Spacer(Modifier.height(6.dp))
-                Button(onClick = { state.open(Route.Bookings) }) { Text("ضيف حجز") }
-            } else {
-                // اللي خلص خرج من الطابور — زي الصفحة، الحجز بيفضل في سجله بس.
-                bookings.filter { it.status != com.drbadr.myclinic.core.BookingStatus.DONE }
-                    .sortedBy { it.at }.forEach { b ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            Fmt.time(b.at),
-                            style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark),
-                            modifier = Modifier.width(56.dp)
-                        )
-                        Text(b.patientName, style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
-                        Text(
-                            com.drbadr.myclinic.core.BookingStatus.label(b.status),
-                            style = TextStyle(
-                                fontSize = TS.meta,
-                                color = if (com.drbadr.myclinic.core.BookingStatus.waiting(b.status)) p.warn else p.muted
-                            )
-                        )
-                    }
-                }
-            }
-        }
-
-        // ---- الإشعارات: لو مطفية على الجهاز، الكارت بيقولها ويفتح إعدادات التطبيق
-        val ctx = androidx.compose.ui.platform.LocalContext.current
-        val notifOn = remember {
-            androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
-        }
-        if (!notifOn) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
-            Text("فعّل الإشعارات على الجهاز ده", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text))
-            Text("من غيرها مش هيوصلك تنبيه بحجز جديد ولا بمتابعة مستحقة.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
-            Spacer(Modifier.height(6.dp))
-            Button(onClick = {
-                runCatching {
-                    ctx.startActivity(
-                        android.content.Intent(
-                            android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
-                            android.net.Uri.parse("package:" + ctx.packageName)
-                        ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }
-            }) { Text("اسمح بالإشعارات") }
-        }
-
-        // ---- ٢×٢: أرقام النهاردة، كل واحد بيفتح شاشته
+        // ---- ٢×٢: أرقام النهاردة بترتيب الصفحة (app.js:1919): حجوزات، مستنيين، محصّل، مديونيات.
+        // «محصّل النهاردة» تحت «حجوزات النهاردة» زي التطبيق الأول.
+        val waiting = bookings.count { com.drbadr.myclinic.core.BookingStatus.waiting(it.status) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
             HomeTile(
                 Modifier.weight(1f), "حجوزات النهاردة", bookings.size.toString(),
                 hint = if (bookings.isEmpty()) "مفيش حجز لسه" else "${bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.DONE }} خلصوا",
                 tint = null, stroke = p.line, onClick = { state.open(Route.Bookings) }
             )
-            // محصّل النهاردة دايمًا OK_WEAK بإطار OK — حتى لو صفر — زي الصفحة.
-            HomeTile(
-                Modifier.weight(1f), "محصّل النهاردة", Fmt.money(income),
-                hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else "${paymentsToday.size} دفعة",
-                tint = p.okWeak, stroke = p.ok, onClick = { state.open(Route.Payments) }
-            )
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
-            HomeTile(
-                Modifier.weight(1f), "إجمالي المديونيات", Money(state.repo).text(debts),
-                hint = if (debts > 0.0) "${state.repo.patients().count { state.repo.balance(it.id) > 0.0 }} مريض عليهم فلوس" else null,
-                tint = if (debts > 0.0) p.dangerWeak else null,
-                stroke = if (debts > 0.0) p.danger else p.line,
-                onClick = { state.open(Route.Accounts) }
-            )
-            val waiting = bookings.count { com.drbadr.myclinic.core.BookingStatus.waiting(it.status) }
             HomeTile(
                 Modifier.weight(1f), "مستنيين الدكتور", waiting.toString(),
                 hint = if (waiting == 0) "مفيش حد مستني" else "$waiting في الانتظار · ${bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.IN_CHAIR }} في الكرسي",
                 tint = if (waiting > 0) p.warnWeak else null,
                 stroke = if (waiting > 0) p.warn else p.line,
                 onClick = { state.open(Route.Bookings) }
+            )
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+            // محصّل النهاردة دايمًا OK_WEAK بإطار OK — حتى لو صفر — زي الصفحة.
+            HomeTile(
+                Modifier.weight(1f), "محصّل النهاردة", Fmt.money(income),
+                hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else "${paymentsToday.size} دفعة",
+                tint = p.okWeak, stroke = p.ok, onClick = { state.open(Route.Payments) }
+            )
+            HomeTile(
+                Modifier.weight(1f), "إجمالي المديونيات", Money(state.repo).text(debts),
+                hint = if (debts > 0.0) "${state.repo.patients().count { state.repo.balance(it.id) > 0.0 }} مريض عليهم فلوس" else null,
+                tint = if (debts > 0.0) p.dangerWeak else null,
+                stroke = if (debts > 0.0) p.danger else p.line,
+                onClick = { state.open(Route.Accounts) }
             )
         }
 
@@ -240,7 +203,7 @@ fun HomeScreen(state: AppState) {
             )
         }
 
-        // ---- اختصارات
+        // ---- اختصارات: الأيقونات التلاتة، وتحتها سطر الصفحة نفسه (app.js:1937).
         ClinicCard {
             Text("اختصارات", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
             Spacer(Modifier.height(8.dp))
@@ -249,49 +212,152 @@ fun HomeScreen(state: AppState) {
                 ShortcutTile(Modifier.weight(1f), R.drawable.ic_rx, "روشتة") { state.open(Route.Prescriptions) }
                 ShortcutTile(Modifier.weight(1f), R.drawable.ic_receipt, "مصروف") { state.open(Route.Expenses) }
             }
+            Text(
+                "المريض الجديد بيتضاف من «حجز جديد» (اكتب اسمه ورقمه في الخانات) أو من صفحة المرضى.",
+                Modifier.padding(top = 10.dp),
+                style = TextStyle(fontSize = TS.meta, color = p.muted)
+            )
         }
 
-        // ---- متابعات قريبة: مجمّعة النهارده / بكره / بعد كده، وكل واحدة بأفعالها
+        // ---- طابور النهاردة: تحت الأرقام والاختصارات زي التطبيق الأول (app.js:1941).
+        // السطر زي queueItem في الصفحة (app.js:1966-1980): الوقت، الاسم، الحالة، والزرار
+        // اللي بيقدّم الحالة اللي بعدها — وصل ← دخل ← خلص. الحالة اللي خلصت بتخرج من الطابور.
         ClinicCard {
-            Text("متابعات قريبة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                val inQueue = bookings.count { it.status != com.drbadr.myclinic.core.BookingStatus.DONE }
+                Text(
+                    "طابور النهاردة" + if (inQueue > 0) " ($inQueue)" else "",
+                    style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text)
+                )
+                TextButton(onClick = { state.open(Route.Bookings) }) { Text("كل الحجوزات", style = TextStyle(fontSize = TS.secondary, color = p.primaryDark)) }
+            }
+            if (bookings.isEmpty()) {
+                Text("مفيش حجوزات النهاردة لسه.", style = TextStyle(fontSize = TS.body, color = p.muted))
+                Spacer(Modifier.height(6.dp))
+                Button(onClick = { state.open(Route.Bookings) }) { Text("ضيف حجز") }
+            } else {
+                bookings.filter { it.status != com.drbadr.myclinic.core.BookingStatus.DONE }
+                    .sortedBy { it.at }.forEach { b ->
+                        val st = b.status
+                        FlowRow(
+                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                Fmt.time(b.at),
+                                style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark)
+                            )
+                            Column(Modifier.weight(1f)) {
+                                Text(b.patientName, style = TextStyle(fontSize = TS.body, color = p.text))
+                                val sub = buildList {
+                                    if (b.isFollowUp) add("متابعة")
+                                    if (b.note.isNotBlank()) add(b.note)
+                                }.joinToString(" · ")
+                                if (sub.isNotBlank()) Text(sub, style = TextStyle(fontSize = TS.meta, color = p.muted))
+                            }
+                            val warnNow = com.drbadr.myclinic.core.BookingStatus.waiting(st)
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = if (warnNow) p.warnWeak else p.surface2,
+                                border = BorderStroke(1.dp, if (warnNow) p.warn else p.line)
+                            ) {
+                                Text(
+                                    com.drbadr.myclinic.core.BookingStatus.label(st),
+                                    Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                                    style = TextStyle(fontSize = TS.pill, color = p.text)
+                                )
+                            }
+                            val next = when (st) {
+                                com.drbadr.myclinic.core.BookingStatus.BOOKED -> "وصل" to com.drbadr.myclinic.core.BookingStatus.ARRIVED
+                                com.drbadr.myclinic.core.BookingStatus.ARRIVED -> "دخل" to com.drbadr.myclinic.core.BookingStatus.IN_CHAIR
+                                com.drbadr.myclinic.core.BookingStatus.IN_CHAIR -> "خلص" to com.drbadr.myclinic.core.BookingStatus.DONE
+                                else -> null
+                            }
+                            if (next != null) TextButton(onClick = {
+                                state.repo.setBookingStatus(b.id, next.second)
+                                state.bumpRevision()
+                            }) { Text(next.first, style = TextStyle(fontSize = TS.pill, fontWeight = FontWeight.Bold, color = p.primaryDark)) }
+                        }
+                    }
+                val doneToday = bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.DONE }
+                if (doneToday > 0) Text(
+                    "$doneToday خلصوا النهاردة وخرجوا من الطابور — موجودين في «كل الحجوزات» وفي سجل المريض.",
+                    style = TextStyle(fontSize = TS.meta, color = p.muted)
+                )
+            }
+        }
+
+        // ---- متابعات قريبة: مجمّعة بالتاريخ زي fuDayGroups في الصفحة (app.js:1862):
+        // النهارده الأول، وبعده اللي فات (الأحدث الأول) وعليه «· متأخرة»، وبعده الجاي.
+        ClinicCard {
+            Text("متابعات قريبة (${followUps.size})", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
             if (followUps.isEmpty()) {
                 Text("مفيش متابعات مسجلة.", style = TextStyle(fontSize = TS.body, color = p.muted))
             } else {
-                val groups = listOf(
-                    "النهارده" to followUps.filter { it.due == today },
-                    "بكره" to followUps.filter { it.due == today.plusDays(1) },
-                    "بعد كده" to followUps.filter { it.due.isAfter(today.plusDays(1)) },
-                    "متأخرة" to followUps.filter { it.due.isBefore(today) }
-                )
-                groups.forEach { (title, items) ->
-                    if (items.isNotEmpty()) {
-                        Spacer(Modifier.height(6.dp))
-                        Text(title, style = TextStyle(fontSize = TS.meta, fontWeight = FontWeight.Bold, color = p.muted))
-                        items.sortedBy { it.due }.take(5).forEach { f ->
-                            Row(
-                                Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                val byDate = followUps.groupBy { it.due }
+                val dates = buildList {
+                    if (byDate.containsKey(today)) add(today)
+                    addAll(byDate.keys.filter { it.isBefore(today) }.sortedDescending())
+                    addAll(byDate.keys.filter { it.isAfter(today) }.sorted())
+                }
+                dates.forEach { d ->
+                    val items = byDate[d].orEmpty()
+                    val head = when {
+                        d == today -> "النهارده"
+                        d == today.plusDays(1) -> "بكره"
+                        else -> "%02d/%02d".format(d.dayOfMonth, d.monthValue)
+                    } + if (d.isBefore(today)) " · متأخرة" else ""
+                    Spacer(Modifier.height(8.dp))
+                    Text("$head (${items.size})", style = TextStyle(fontSize = TS.meta, fontWeight = FontWeight.Bold, color = p.muted))
+                    items.forEach { f ->
+                        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Text(f.patientName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text))
+                            val bits = buildList {
+                                if (f.note.isNotBlank()) add(f.note)
+                                val bal = state.repo.balance(f.patientId)
+                                if (bal > 0.0) add("عليه " + Money(state.repo).owed(Math.round(bal * 100)))
+                                if (f.everyDays > 0) add(everyLabel(f.everyDays))
+                            }
+                            if (bits.isNotEmpty()) Text(
+                                bits.joinToString(" · "),
+                                style = TextStyle(fontSize = TS.meta, color = p.muted)
+                            )
+                            FlowRow(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(f.patientName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text))
-                                    val bal = state.repo.balance(f.patientId)
-                                    val bits = buildList {
-                                        if (f.note.isNotBlank()) add(f.note)
-                                        if (bal > 0.0) add("عليه " + Money(state.repo).owed(Math.round(bal * 100)))
-                                    }
-                                    if (bits.isNotEmpty()) Text(
-                                        bits.joinToString(" · "),
-                                        style = TextStyle(fontSize = TS.meta, color = p.muted)
-                                    )
-                                }
-                                // حضر = المتابعة خلصت، ولم يحضر = اتلغت. الاتنين كتابة على السجل نفسه.
+                                // «حضر»: الميعاد الجاي بعد المدة المتكررة. «لم يحضر»: الميعاد ينقل
+                                // لبكره. «إلغاء المتابعة»: خلاص. نفس التلات أفعال في الصفحة
+                                // (app.js:1726-1729، 5002-5034).
                                 TextButton(onClick = {
-                                    state.repo.addFollowUp(f.copy(done = true)); state.bumpRevision()
+                                    state.repo.addFollowUp(f.copy(done = true))
+                                    if (f.everyDays > 0) {
+                                        val nextDue = f.due.plusDays(f.everyDays.toLong())
+                                        state.repo.addFollowUp(
+                                            com.drbadr.myclinic.core.FollowUp(
+                                                id = f.id + "-next-" + nextDue,
+                                                patientId = f.patientId,
+                                                patientName = f.patientName,
+                                                due = nextDue,
+                                                note = f.note,
+                                                everyDays = f.everyDays
+                                            )
+                                        )
+                                    }
+                                    state.bumpRevision()
                                 }) { Text("حضر", style = TextStyle(fontSize = TS.pill)) }
                                 TextButton(onClick = {
-                                    state.repo.addFollowUp(f.copy(cancelled = true)); state.bumpRevision()
+                                    state.repo.addFollowUp(f.copy(due = today.plusDays(1)))
+                                    state.bumpRevision()
                                 }) { Text("لم يحضر", style = TextStyle(fontSize = TS.pill)) }
+                                TextButton(onClick = {
+                                    state.repo.addFollowUp(f.copy(cancelled = true))
+                                    state.bumpRevision()
+                                }) { Text("إلغاء المتابعة", style = TextStyle(fontSize = TS.pill)) }
+                                TextButton(onClick = { state.open(Route.PatientFile(f.patientId)) }) {
+                                    Text("فتح", style = TextStyle(fontSize = TS.pill))
+                                }
                             }
                         }
                     }
@@ -323,6 +389,16 @@ fun HomeScreen(state: AppState) {
 
 /** مربع رقم في الصفحة الرئيسية: عنوان صغير، رقم كبير، وشرح اختياري. */
 @Composable
+/** «كل يوم / كل يومين / كل أسبوع / كل 15 يوم / كل شهر» — نفس fuEveryLabel في الصفحة (app.js:1671). */
+private fun everyLabel(n: Int): String = when (n) {
+    1 -> "كل يوم"
+    2 -> "كل يومين"
+    7 -> "كل أسبوع"
+    15 -> "كل 15 يوم"
+    30 -> "كل شهر"
+    else -> "كل $n أيام"
+}
+
 private fun HomeTile(
     modifier: Modifier, label: String, value: String,
     hint: String?, tint: androidx.compose.ui.graphics.Color?,
