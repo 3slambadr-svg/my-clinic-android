@@ -3,27 +3,30 @@ package com.drbadr.myclinic.ui
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,7 +40,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.drbadr.myclinic.core.AccountRow
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Guards
@@ -48,13 +53,13 @@ import com.drbadr.myclinic.core.refuse
 import java.time.LocalDate
 
 /**
- * الحسابات — SPEC 4.5.
+ * الحسابات والمديونيات — SPEC 4.5، وبالشكل اللي في التطبيق القديم (1.2.79).
  *
- * الشاشة دي فلوس كلها، فبصلاحية `accounts` أو للدكتور. اللي مش مسموح له: الشاشة بتفتح
- * وبتقول السبب وجنبه زرار «روح للرئيسية» — ممنوع تختفي وممنوع تقفل نفسها (SPEC 3.2).
+ * الترتيب من فوق لتحت: «+ تسجيل دفعة» · كارت «مدفوعات النهاردة» بـ«عرض الكل» و«إجمالي
+ * النهاردة» · التلات أرقام في صف واحد (مديونيات / متأخرين / محصّل الشهر) · بلوك
+ * «تنبيه المتأخرين» بإطار أحمر وجملة القاعدة · فلاتر · «كل الأرصدة».
  *
- * كل رقم هنا بيتحسب من `Money`، ومفيش جمع مبالغ في الشاشة. والرقم في الكارت هو نفسه
- * الرقم اللي في القايمة اللي بيفتحها.
+ * كل رقم بيتحسب من `Money`، ومفيش جمع مبالغ هنا. والألوان من الثيم، مش مكتوبة في الشاشة.
  */
 private enum class AccountsFilter(val label: String) {
     ALL("الكل"),
@@ -62,8 +67,6 @@ private enum class AccountsFilter(val label: String) {
     FOLLOW_UP("في المتابعة"),
     CREDIT("لهم رصيد")
 }
-
-private val CreditGreen = Color(0xFF1B7F3B)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -80,6 +83,7 @@ fun AccountsScreen(state: AppState) {
     var payingFor by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableStateOf(0) }
+    var allToday by remember { mutableStateOf(false) }
 
     val ready = state.repo.isReady()
     val rows = remember(state.revision, refresh, ready) { if (ready) money.rows(today) else emptyList() }
@@ -96,9 +100,9 @@ fun AccountsScreen(state: AppState) {
             .sortedByDescending { (_, pay) -> pay.at }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
         if (message != null) {
-            AccountsBox {
+            AccountsCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(message ?: "", style = MaterialTheme.typography.bodyLarge)
                     TextButton(onClick = { message = null }) { Text("تمام") }
@@ -106,113 +110,137 @@ fun AccountsScreen(state: AppState) {
             }
         }
 
-        // 3 كروت فوق: إجمالي المديونيات، متأخرين، محصّل الشهر ده.
-        AccountsBox {
-            Text("إجمالي المديونيات", style = MaterialTheme.typography.titleMedium)
-            Text(
-                if (ready) money.text(totalDebt) else "بيتحمّل",
-                style = MaterialTheme.typography.titleLarge,
-                color = if (ready && totalDebt > 0L) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                if (ready) "${debts.size} مريض" else "بيتحمّل",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            if (ready && inFollowUp > 0L) {
-                Text("ومنهم ${money.text(inFollowUp)} في المتابعة", style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-        AccountsBox {
-            Text("متأخرين ${money.overdueThreshold()} يوم+", style = MaterialTheme.typography.titleMedium)
-            Text(
-                if (ready) "${overdue.size}" else "بيتحمّل",
-                style = MaterialTheme.typography.titleLarge
-            )
-            Text("العدّاد من آخر حركة، والمتابعة المفتوحة مش مديونية", style = MaterialTheme.typography.bodyMedium)
-        }
-        AccountsBox {
-            Text("محصّل الشهر ده", style = MaterialTheme.typography.titleMedium)
-            Text(
-                if (ready) money.text(month.collected) else "بيتحمّل",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(if (ready) "${month.payments} دفعة" else "بيتحمّل", style = MaterialTheme.typography.bodyMedium)
+        // «+ تسجيل دفعة» فوق، زي التطبيق القديم.
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
+            Button(onClick = { payingFor = "" }) { Text("+ تسجيل دفعة") }
         }
 
-        // مدفوعات النهاردة: الاسم والطريقة والملاحظة ومين سجّلها، والإجمالي تحت.
-        AccountsBox {
-            Text("مدفوعات النهاردة", style = MaterialTheme.typography.titleMedium)
-            if (!ready) {
-                Text("بيتحمّل", style = MaterialTheme.typography.bodyMedium)
-            } else if (todaysPayments.isEmpty()) {
-                Text("مفيش دفعات النهاردة", style = MaterialTheme.typography.bodyMedium)
-            } else {
-                todaysPayments.forEach { (patient, pay) ->
-                    // السطر كله عقدة واحدة للقارئ الصوتي: الاسم والمبلغ والطريقة بيتقروا
-                    // كسطر واحد، ومش بيتقروا كأجزاء متفرقة.
-                    Column(Modifier.fillMaxWidth().padding(vertical = 3.dp).semantics(mergeDescendants = true) {}) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(patient.name, style = MaterialTheme.typography.bodyLarge)
-                            Text(money.text(money.piasters(pay.amount)), style = MaterialTheme.typography.bodyLarge)
-                        }
-                        Text(
-                            "${pay.method.label} • سجّلها: ${pay.recordedBy.ifBlank { "—" }}" +
-                                if (pay.note.isBlank()) "" else " • ${pay.note}",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        PaymentWriteLine(state, pay.id, onRetry = { state.bumpRevision(); refresh++ })
-                    }
-                    HorizontalDivider()
-                }
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("الإجمالي", style = MaterialTheme.typography.titleMedium)
-                    Text(money.text(todayTotal.collected), style = MaterialTheme.typography.titleMedium)
+        // مدفوعات النهاردة
+        AccountsCard {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("مدفوعات النهاردة", style = MaterialTheme.typography.titleMedium)
+                if (todaysPayments.size > 3) {
+                    TextButton(onClick = { allToday = !allToday }) { Text(if (allToday) "أقل" else "عرض الكل") }
                 }
             }
-        }
-
-        // تنبيه المتأخرين — كارت أحمر، كل واحد وفيه تذكير واتساب وسداد.
-        if (ready && overdue.isNotEmpty()) {
-            Card(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-            ) {
-                Column(Modifier.padding(14.dp)) {
-                    Text("متأخرين", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
-                    overdue.forEach { row ->
-                        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+            when {
+                !ready -> Text("بيتم التحميل…", style = MaterialTheme.typography.bodyMedium)
+                todaysPayments.isEmpty() -> Text("مفيش مدفوعات النهاردة.", style = MaterialTheme.typography.bodyMedium)
+                else -> {
+                    val shown = if (allToday) todaysPayments else todaysPayments.take(3)
+                    shown.forEach { (patient, pay) ->
+                        Column(Modifier.fillMaxWidth().padding(vertical = 3.dp).semantics(mergeDescendants = true) {}) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(row.patient.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                                Text(money.owed(row.balance), style = MaterialTheme.typography.bodyLarge)
+                                Text(patient.name, style = MaterialTheme.typography.bodyLarge)
+                                MoneyText(money, money.piasters(pay.amount), MaterialTheme.colorScheme.onSurface)
                             }
                             Text(
-                                "متأخر ${row.overdueDays} يوم" + sinceText(row.lastMovement?.let { Fmt.date(it) } ?: "—"),
+                                "${pay.method.label} · سجّلها: ${pay.recordedBy.ifBlank { "—" }}" +
+                                    if (pay.note.isBlank()) "" else " · ${pay.note}",
                                 style = MaterialTheme.typography.bodyMedium
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = {
-                                    val text = reminderText(row.patient.name, money.text(row.balance))
-                                    message = if (openClinicWhatsApp(context, row.patient.phone, text)) {
-                                        "فتحنا واتساب بيزنس العيادة على شات ${row.patient.name}"
-                                    } else {
-                                        "واتساب بيزنس مش متسطّب — مفيش رسالة اتبعتت"
-                                    }
-                                }) { Text("تذكير واتساب", style = MaterialTheme.typography.bodyMedium) }
-                                Button(onClick = { payingFor = row.patient.id }) { Text("سداد") }
-                            }
+                            PaymentWriteLine(state, pay.id, onRetry = { state.bumpRevision(); refresh++ })
                         }
-                        HorizontalDivider()
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("إجمالي النهاردة:", style = MaterialTheme.typography.titleMedium)
+                        MoneyText(money, todayTotal.collected, MaterialTheme.colorScheme.primary)
                     }
                 }
             }
         }
 
-        // الفلاتر: الكل / متأخرين / في المتابعة / لهم رصيد — وكل واحد بيغيّر القايمة.
-        // فلاتر بحجم كلامها وبتنزل سطر جديد لما تخلص المساحة: ممنوع تتقسم الكلمة نصين
-        // («لهم رص» + «يد») — الدكتور بيقرا كل واحدة منهم.
+        // التلات أرقام في صف واحد، كل واحد بلونه ومعناه.
+        if (ready) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                StatTile(
+                    label = "إجمالي المديونيات",
+                    value = amountPart(money, totalDebt),
+                    unit = " ج.م",
+                    hint = "${debts.size} مريض عليه فلوس" + (if (inFollowUp > 0L) " · ${money.text(inFollowUp)} في المتابعة" else ""),
+                    tint = MaterialTheme.colorScheme.errorContainer,
+                    ink = MaterialTheme.colorScheme.onErrorContainer,
+                    border = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.weight(1f)
+                )
+                StatTile(
+                    label = "متأخرين ${money.overdueThreshold()} يوم+",
+                    value = overdue.size.toString(),
+                    unit = null,
+                    // الشرح بيتكتب لما يبقى فيه متأخرين فعلًا: رقم صفر وتحته تحذير = إنذار فاضي.
+                    hint = if (overdue.isEmpty()) "" else "${overdue.size} محتاجين تنبيه",
+                    tint = MaterialTheme.colorScheme.tertiaryContainer,
+                    ink = MaterialTheme.colorScheme.onTertiaryContainer,
+                    border = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.weight(1f)
+                )
+                StatTile(
+                    label = "محصّل الشهر ده",
+                    value = amountPart(money, month.collected),
+                    unit = " ج.م",
+                    hint = "${month.payments} دفعة",
+                    tint = MaterialTheme.colorScheme.primaryContainer,
+                    ink = MaterialTheme.colorScheme.onPrimaryContainer,
+                    border = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        } else {
+            AccountsCard { Text("بيتم التحميل…", style = MaterialTheme.typography.bodyLarge) }
+        }
+
+        // تنبيه المتأخرين: إطار أحمر، جملة القاعدة، وسطر لكل مديون.
+        if (ready && overdue.isNotEmpty()) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.errorContainer,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error)
+            ) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("تنبيه المتأخرين", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                    Text(
+                        "دي مديونيات عدّى عليها ${money.overdueThreshold()} يوم من غير سداد. " +
+                            "التنبيه بيتكرر كل ${money.overdueThreshold()} يوم لحد السداد.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    overdue.forEach { row ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) {},
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Avatar(row.patient.name)
+                            Column(Modifier.weight(1f)) {
+                                Text(row.patient.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    "عليه ${money.text(row.balance)} · متأخر ${row.overdueDays} يوم",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                            Button(onClick = { payingFor = row.patient.id }) { Text("سداد") }
+                            WhatsAppButton(onClick = {
+                                val text = reminderText(row.patient.name, money.text(row.balance))
+                                message = if (openClinicWhatsApp(context, row.patient.phone, text)) {
+                                    "فتحنا واتساب بيزنس العيادة على شات ${row.patient.name}"
+                                } else {
+                                    "واتساب بيزنس مش متسطّب — مفيش رسالة اتبعتت"
+                                }
+                            })
+                        }
+                    }
+                }
+            }
+        }
+
+        // الفلاتر — حاجة جديدة في التطبيق، وسايبينها بقراره.
         FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -236,10 +264,10 @@ fun AccountsScreen(state: AppState) {
                 .sortedWith(compareBy<AccountRow> { it.balance })
         }
 
-        AccountsBox {
+        AccountsCard {
             Text("كل الأرصدة", style = MaterialTheme.typography.titleMedium)
             if (!ready) {
-                Text("بيتحمّل", style = MaterialTheme.typography.bodyLarge)
+                Text("بيتم التحميل…", style = MaterialTheme.typography.bodyLarge)
             } else if (shown.isEmpty()) {
                 Text(
                     if (filter == AccountsFilter.ALL) "مفيش أرصدة مفتوحة. كل المرضى مسددين."
@@ -248,7 +276,7 @@ fun AccountsScreen(state: AppState) {
                 )
             } else {
                 shown.forEach { row ->
-                    AccountLine(state, money, row, context, onPay = { payingFor = row.patient.id }, onMessage = { message = it })
+                    BalanceLine(state, money, row, context, onPay = { payingFor = row.patient.id }, onMessage = { message = it })
                 }
             }
         }
@@ -266,7 +294,7 @@ fun AccountsScreen(state: AppState) {
     if (target != null) {
         PaymentDialog(
             state = state,
-            presetPatientId = target,
+            presetPatientId = target.ifBlank { null },
             onDismiss = { payingFor = null },
             onSaved = { msg ->
                 payingFor = null
@@ -277,8 +305,9 @@ fun AccountsScreen(state: AppState) {
     }
 }
 
+/** سطر رصيد: أفاتار، الاسم، شارة الرصيد، آخر حركة، والأزرار التلاتة. */
 @Composable
-private fun AccountLine(
+private fun BalanceLine(
     state: AppState,
     money: Money,
     row: AccountRow,
@@ -286,48 +315,138 @@ private fun AccountLine(
     onPay: () -> Unit,
     onMessage: (String) -> Unit
 ) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Avatar(row.patient.name)
+        Column(Modifier.weight(1f)) {
             Text(row.patient.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             Text(
-                money.owed(row.balance),
-                style = MaterialTheme.typography.bodyLarge,
-                color = when {
-                    row.balance > 0L -> MaterialTheme.colorScheme.error
-                    row.balance < 0L -> CreditGreen
-                    else -> MaterialTheme.colorScheme.onSurface
-                }
+                "آخر حركة " + (row.lastMovement?.let { Fmt.date(it) } ?: "—") +
+                    if (row.openFollowUp) " · بيتابع — مش مديونية" else "",
+                style = MaterialTheme.typography.bodyMedium
             )
         }
         Text(
-            (if (row.patient.phone.isBlank()) "" else row.patient.phone + " • ") +
-                "آخر حركة " + (row.lastMovement?.let { Fmt.date(it) } ?: "—"),
-            style = MaterialTheme.typography.bodyMedium
-        )
-        if (row.openFollowUp) {
-            Text("بيتابع، مش مديونية", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-            // التذكير للمديون بس: اللي له رصيد أو مسدد مابنبعتلوش مطالبة بمبلغ.
-            if (row.balance > 0L) {
-                OutlinedButton(onClick = {
-                    val text = reminderText(row.patient.name, money.text(row.balance))
-                    onMessage(
-                        if (openClinicWhatsApp(context, row.patient.phone, text)) {
-                            "فتحنا واتساب بيزنس العيادة على شات ${row.patient.name}"
-                        } else {
-                            "واتساب بيزنس مش متسطّب — مفيش رسالة اتبعتت"
-                        }
-                    )
-                }) { Text("تذكير واتساب", style = MaterialTheme.typography.bodyMedium) }
+            money.owed(row.balance),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = when {
+                row.balance > 0L -> MaterialTheme.colorScheme.error
+                row.balance < 0L -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.onSurface
             }
-            OutlinedButton(onClick = onPay) { Text("دفعة", style = MaterialTheme.typography.bodyMedium) }
-            OutlinedButton(onClick = { state.open(Route.PatientFile(row.patient.id)) }) {
-                Text("ملف", style = MaterialTheme.typography.bodyMedium)
+        )
+    }
+    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        OutlinedButton(onClick = onPay) { Text("دفعة", style = MaterialTheme.typography.bodyMedium) }
+        OutlinedButton(onClick = { state.open(Route.PatientFile(row.patient.id)) }) {
+            Text("ملف", style = MaterialTheme.typography.bodyMedium)
+        }
+        // التذكير للمديون بس: اللي له رصيد أو مسدد مابنبعتلوش مطالبة بمبلغ.
+        if (row.balance > 0L) {
+            OutlinedButton(onClick = {
+                val text = reminderText(row.patient.name, money.text(row.balance))
+                onMessage(
+                    if (openClinicWhatsApp(context, row.patient.phone, text)) {
+                        "فتحنا واتساب بيزنس العيادة على شات ${row.patient.name}"
+                    } else {
+                        "واتساب بيزنس مش متسطّب — مفيش رسالة اتبعتت"
+                    }
+                )
+            }) { Text("تذكير واتساب", style = MaterialTheme.typography.bodyMedium) }
+        }
+    }
+}
+
+/** رقم إحصائي في صف: عنوان صغير، قيمة كبيرة، وسطر شرح. */
+@Composable
+private fun StatTile(
+    label: String,
+    value: String,
+    unit: String?,
+    hint: String,
+    tint: Color,
+    ink: Color,
+    border: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = tint,
+        border = BorderStroke(1.dp, border)
+    ) {
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 9.dp)) {
+            Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 10.sp), color = ink, maxLines = 2)
+            Spacer(Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(value, style = MaterialTheme.typography.titleMedium, color = ink)
+                if (unit != null) {
+                    Text(unit, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 10.sp), color = ink)
+                }
+            }
+            if (hint.isNotBlank()) {
+                Text(hint, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 10.sp), color = ink, maxLines = 2)
             }
         }
     }
-    HorizontalDivider()
+}
+
+/** المبلغ من غير وحدة «ج.م»، عشان الوحدة تتعرض أصغر جنبه. */
+private fun amountPart(money: Money, piasters: Long): String {
+    val text = money.text(piasters)
+    return if (text.endsWith(" ج.م")) text.dropLast(4) else text
+}
+
+/** المبلغ بالجنيه والوحدة أصغر جنبه، عشان الرقم يبان والوحدة تفضل في مكانها. */
+@Composable
+private fun MoneyText(money: Money, piasters: Long, color: Color?) {
+    val text = money.text(piasters)
+    val unit = " ج.م"
+    val amount = if (text.endsWith(unit)) text.dropLast(unit.length) else text
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(amount, style = MaterialTheme.typography.titleMedium, color = color ?: MaterialTheme.colorScheme.onSurface)
+        Text(" ج.م", style = MaterialTheme.typography.bodyMedium.copy(fontSize = 10.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** أفاتار دايرة بحرف الاسم الأول. */
+@Composable
+private fun Avatar(name: String) {
+    Box(
+        Modifier.size(34.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            name.trim().take(1),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun WhatsAppButton(onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+    ) { Text("واتساب") }
+}
+
+@Composable
+private fun AccountsCard(content: @Composable () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 4.dp
+    ) { Column(Modifier.padding(16.dp)) { content() } }
 }
 
 /** شاشة الرفض: سبب حقيقي + فعل + زرار. الشاشة بتفضل مفتوحة ومابتقفلش نفسها (SPEC 3.2). */
@@ -342,7 +461,7 @@ internal fun MoneyRefusal(state: AppState, screenName: String) {
         )
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        AccountsBox {
+        AccountsCard {
             Text("مش مسموح", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
             Spacer(Modifier.height(8.dp))
             Text(refusal.cause, style = MaterialTheme.typography.bodyLarge)
@@ -354,20 +473,10 @@ internal fun MoneyRefusal(state: AppState, screenName: String) {
     }
 }
 
-@Composable
-private fun AccountsBox(content: @Composable () -> Unit) {
-    Card(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) { Column(Modifier.padding(14.dp)) { content() } }
-}
-
-private fun sinceText(date: String): String = " • من $date"
-
-/** نص تذكير واتساب: الاسم والمبلغ واسم العيادة وطلب الحجز أو السداد (SPEC 5.6). */
+/** نص التذكير بنفس صياغة التطبيق القديم. */
 private fun reminderText(name: String, amount: String): String =
-    "أهلاً $name، عليك $amount في عيادة دكتور محمود سعيد بدر. " +
-        "لو محتاج تحجز أو تسدد، كلّمنا."
+    "أهلاً $name، تذكير من عيادة دكتور محمود سعيد بدر: فيه مبلغ $amount متبقي. " +
+        "لو حابب تحجز أو تسدد كلمنا. شكراً 🙏"
 
 /**
  * واتساب بزنس العيادة بس، على شات المريض مباشرة — ممنوع شيت مشاركة وممنوع

@@ -113,31 +113,32 @@ fun PaymentsScreen(state: AppState) {
 
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { showNew = true }, modifier = Modifier.weight(1f)) { Text("+ دفعة") }
+            OutlinedButton(onClick = { state.open(Route.Reports) }, modifier = Modifier.weight(1f)) { Text("التقرير") }
             OutlinedButton(onClick = { refresh++ }, modifier = Modifier.weight(1f)) { Text("تحديث") }
         }
 
         PaymentBox {
             Text("تحصيل النهاردة", style = MaterialTheme.typography.titleMedium)
             Text(
-                if (ready) money.text(todayTotals.collected) else "بيتحمّل",
+                if (ready) money.text(todayTotals.collected) else "بيتم التحميل…",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary
             )
-            Text(if (ready) "${todayTotals.payments} دفعة" else "بيتحمّل", style = MaterialTheme.typography.bodyMedium)
+            Text(if (ready) "${todayTotals.payments} دفعة" else "بيتم التحميل…", style = MaterialTheme.typography.bodyMedium)
         }
         PaymentBox {
             Text("تحصيل الشهر", style = MaterialTheme.typography.titleMedium)
             Text(
-                if (ready) money.text(monthTotals.collected) else "بيتحمّل",
+                if (ready) money.text(monthTotals.collected) else "بيتم التحميل…",
                 style = MaterialTheme.typography.titleLarge
             )
-            Text(if (ready) "${monthTotals.payments} دفعة" else "بيتحمّل", style = MaterialTheme.typography.bodyMedium)
+            Text(if (ready) "${monthTotals.payments} دفعة" else "بيتم التحميل…", style = MaterialTheme.typography.bodyMedium)
         }
 
         PaymentBox {
             Text("كل المدفوعات", style = MaterialTheme.typography.titleMedium)
             if (!ready) {
-                Text("بيتحمّل", style = MaterialTheme.typography.bodyLarge)
+                Text("بيتم التحميل…", style = MaterialTheme.typography.bodyLarge)
             } else if (rows.isEmpty()) {
                 Text("مفيش دفعات مسجلة لسه", style = MaterialTheme.typography.bodyLarge)
             } else {
@@ -357,7 +358,7 @@ internal fun PaymentDialog(
                         Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
                         Spacer(Modifier.height(8.dp))
                     }
-                    Text("الدفعة بتتسجل على حساب المريض، مش محتاجة زيارة ولا خدمة.", style = MaterialTheme.typography.bodyMedium)
+                    Text("الدفعة بتتسجل على الحساب من غير خدمة.", style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(8.dp))
                     if (patient == null) {
                         OutlinedTextField(
