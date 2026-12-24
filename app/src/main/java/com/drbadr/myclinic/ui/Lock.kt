@@ -61,12 +61,15 @@ fun LockScreen(state: AppState) {
                 Text("هيفتح على: ${pending.title}", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
             }
-            if (state.bioMode != null) Button(onClick = {
+            // القيمة في متغير محلي: `bioMode` ليه getter مخصص، فالكوتلن مش بيعمل smart cast
+            // على خاصية زي دي — والخطأ ده وقف البناء مرة.
+            val bio = state.bioMode
+            if (bio != null) Button(onClick = {
                 if (activity == null) {
                     message = "مفيش بصمة ولا وش متسجل على الموبايل — ادخل بالباسورد"
                     state.diag.record(Guards.LOCK, "القفل مالوش activity", "اتعرضت رسالة مع طريق للباسورد")
                 } else {
-                    promptBiometric(activity, state.bioMode, onOk = { state.onUnlocked() },
+                    promptBiometric(activity, bio, onOk = { state.onUnlocked() },
                         onFail = { why -> message = why })
                 }
             }) { Text("افتح ببصمتك أو وشك") }
