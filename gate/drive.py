@@ -230,8 +230,28 @@ def tap(x, y):
 
 
 def shot(path):
+    """Capture a screenshot. A capture that returns nothing is not a screenshot: retry it,
+    and leave no empty file behind for a later check to count as evidence."""
+    data = b""
+    for _ in range(3):
+        try:
+            data = adb_bytes("exec-out", "screencap", "-p") or b""
+        except Exception:
+            data = b""
+        if len(data) > 1024:
+            break
+        time.sleep(0.6)
+    if len(data) <= 1024:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+        with open(path + ".failed", "w", encoding="utf-8") as f:
+            f.write("screencap returned %d bytes after 3 attempts\n" % len(data))
+        return False
     with open(path, "wb") as f:
-        f.write(adb_bytes("exec-out", "screencap", "-p"))
+        f.write(data)
+    return True
 
 
 def top_activity():
@@ -355,6 +375,7 @@ def classify(rec, sl, ok, missing, alias, forb, xml_before, xml_450, xml_after):
 
 
 CONTRADICTIONS = []
+_LAST_MARK = None  # wall clock of the previous GATE line, for the TIME trace
 
 
 def contradiction(cid, verdict, xml_after, missing, alias, forb):
@@ -375,9 +396,17 @@ def contradiction(cid, verdict, xml_after, missing, alias, forb):
 
 
 def check(cid, name, status, detail, evdir, synthetic=False):
+    """Record one verdict. Also print how long the work since the previous verdict took,
+    so a slow walk names the step that ate the minutes instead of being guessed at."""
+    global _LAST_MARK
+    now = time.monotonic()
+    secs = 0.0 if _LAST_MARK is None else now - _LAST_MARK
+    _LAST_MARK = now
     RESULTS.append({"id": cid, "name": name, "status": status,
-                    "detail": detail, "evidence": evdir, "synthetic": synthetic})
+                    "detail": detail, "evidence": evdir, "synthetic": synthetic,
+                    "secs": round(secs, 1)})
     print("GATE %s %s %s  %s  evidence %s" % (cid, name, status, detail, evdir), flush=True)
+    print("TIME %s %.1fs" % (cid, secs), flush=True)
 
 
 # ---------------------------------------------------------------- pre steps
@@ -730,127 +759,86 @@ def dismiss_keyguard(pin="1234"):
 
 
 def enroll_fingerprint(d):
-    """Enrol a print on the emulator so the biometric prompt can actually be driven.
+    """Enrol a print on the emulator, by the shortest route that can be verified.
 
-    Android 14 has no fingerprint entry until the device has a screen lock, and on this
-    image `locksettings set-pin` did not take. So: set the PIN with the newer
-    `cmd lock_settings`, fall back to the old command, and if the device still has no lock,
-    walk Device unlock -> PIN -> 1234 twice. Only then ask for the enrolment screen.
-    Every step logs the screen's own labels and saves a screenshot.
+    Android 14's «Face & Fingerprint Unlock» entry opens FACE setup first on this image, and
+    the face intro leads to a camera the emulator does not have, so that path was a dead end
+    three runs in a row. The print is asked for by its own intent, then by its own component,
+    the intro is agreed to, and the sensor is touched with the emulator's finger console
+    command. The only proof accepted is the sensor's own count from dumpsys fingerprint.
     """
     ev = os.path.join(d, "enroll")
     os.makedirs(ev, exist_ok=True)
     log = []
     sh("svc", "power", "stayon", "true")
 
-    def set_pin():
-        for cmd in (("cmd", "lock_settings", "set-pin", "1234"),
-                    ("locksettings", "set-pin", "1234")):
-            out = sh(*cmd)
-            log.append("%s -> %s" % (" ".join(cmd), (out or "no output").strip()[:120]))
-        time.sleep(1)
+    def enrolled_count():
+        dump = sh("dumpsys", "fingerprint")
+        m = re.search(r'"count"\s*:\s*(\d+)', dump)
+        return int(m.group(1)) if m else 0
 
-    def step(name, labels, wait=2.5, swipes=3):
-        dismiss_keyguard()
-        got = tap_first(labels, wait=wait, swipes=swipes)
-        log.append("%s -> %s | on screen: %s"
-                   % (name, got or "not found", " | ".join(labels_now(12))))
-        shot(os.path.join(ev, "%02d_%s.png" % (len(log), name.replace(" ", "_"))))
-        return bool(got)
+    def on_sensor():
+        here = " | ".join(labels_now(16))
+        return any(k in here for k in ("Touch the sensor", "Touch the fingerprint",
+                                       "Move your finger", "بصمة", "Fingerprint enrolment"))
 
-    def pin_confirm(tag="pin"):
-        edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
-        if not edits:
-            return False
+    def snap(tag):
+        shot(os.path.join(ev, "%s.png" % tag))
+        log.append("%s -> on screen: %s" % (tag, " | ".join(labels_now(14))[:300]))
+
+    for cmd in (("cmd", "lock_settings", "set-pin", "1234"),
+                ("locksettings", "set-pin", "1234")):
+        out = sh(*cmd)
+        log.append("%s -> %s" % (" ".join(cmd), (out or "no output").strip()[:120]))
+    time.sleep(1)
+    dismiss_keyguard()
+    time.sleep(1)
+
+    # 1. the enrolment screen by its own intent, then by its own component
+    sh("am", "start", "-a", "android.settings.FINGERPRINT_ENROLL")
+    time.sleep(3)
+    snap("00_enroll_intent")
+    if not on_sensor():
+        sh("am", "start", "-n",
+           "com.android.settings/.biometrics.fingerprint.FingerprintEnrollIntroduction")
+        time.sleep(3)
+        snap("01_enroll_component")
+
+    # 2. agree to the intro until the sensor is on screen
+    for i in range(3):
+        if on_sensor():
+            break
+        got = tap_first(["I AGREE", "Agree", "I agree", "Add fingerprint", "Add a fingerprint",
+                         "Set up", "Continue", "Next", "متابعة", "التالي", "موافق"], wait=2.5,
+                        swipes=2)
+        log.append("intro %d -> %s" % (i, got or "not found"))
+        snap("02_intro_%d" % i)
+        if not got:
+            break
+
+    # 3. a PIN can sit in front of the sensor
+    edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
+    if not on_sensor() and edits:
         tap(*center(edits[0]["bounds"]))
         time.sleep(0.4)
         type_text("1234")
-        log.append("%s -> typed into %d field(s)" % (tag, len(edits)))
-        return True
+        tap_first(["Continue", "Next", "Confirm", "OK", "متابعة", "تأكيد"], wait=3.0)
+        snap("03_after_pin")
 
-    def sensor_here():
-        dismiss_keyguard()
-        here = " | ".join(labels_now(16))
-        return any(k in here for k in ("Touch the sensor", "Touch the fingerprint",
-                                       "بصمة", "Fingerprint enrolment", "Move your finger"))
-
-    set_pin()
-    sh("wm", "dismiss-keyguard")
-    time.sleep(1)
-
-    # 1. the enrolment screen's own intent
-    sh("am", "start", "-a", "android.settings.FINGERPRINT_ENROLL")
-    time.sleep(3)
-    shot(os.path.join(ev, "00_direct.png"))
-    log.append("direct intent -> on screen: %s" % " | ".join(labels_now(16)))
-
-    # 2. if that did not land on a sensor screen, set the lock through the UI
-    if not sensor_here():
-        sh("am", "start", "-a", "android.settings.SECURITY_SETTINGS")
-        time.sleep(3)
-        shot(os.path.join(ev, "01_security.png"))
-        log.append("security page -> on screen: %s" % " | ".join(labels_now(16)))
-        if step("device_unlock", ["Device unlock", "Screen lock", "Set a screen lock",
-                                  "Change screen lock", "تعيين قفل الشاشة", "قفل الشاشة"]):
-            step("choose_pin", ["PIN", "PIN code", "رقم سري", "رمز PIN"], wait=2.0)
-            if pin_confirm("pin_first"):
-                step("pin_next", ["Next", "Continue", "OK", "التالي", "متابعة"], wait=2.0)
-                if pin_confirm("pin_second"):
-                    step("pin_confirm", ["Confirm", "Done", "OK", "تأكيد", "تم"], wait=3.0)
-            shot(os.path.join(ev, "02_after_pin.png"))
-            log.append("after pin -> on screen: %s" % " | ".join(labels_now(14)))
-            # 3. now the enrolment screen should exist
-            sh("am", "start", "-a", "android.settings.FINGERPRINT_ENROLL")
-            time.sleep(3)
-            shot(os.path.join(ev, "03_enroll_direct.png"))
-            log.append("enrol after pin -> on screen: %s" % " | ".join(labels_now(16)))
-            if not sensor_here():
-                step("device_unlock_again", ["Device unlock", "Screen lock"], wait=2.0)
-                step("fingerprint_entry", ["Face & Fingerprint Unlock", "Fingerprint",
-                                           "Pixel Imprint", "Fingerprints", "البصمة",
-                                           "بصمة الإصبع"], wait=2.0)
-                # Android 14 opens FACE setup first behind that entry: the intro screen talks
-                # about looking at the phone. The print is a choice on or after it, so ask for
-                # it explicitly instead of waiting for a Done that only comes after a capture.
-                step("intro_continue", ["MORE", "More", "I agree", "Agree", "Accept",
-                                        "Tap to set up", "Set up", "Get started", "Continue",
-                                        "Next", "متابعة", "التالي"], wait=2.5)
-                step("choose_fingerprint", ["Fingerprint", "Add fingerprint",
-                                            "Fingerprint Unlock", "Use your fingerprint",
-                                            "بصمة", "إضافة بصمة", "بصمة الإصبع"], wait=2.5)
-                if not sensor_here():
-                    # the entry can open Face setup, which needs a camera this emulator lacks.
-                    # Back out and ask for the print by name now that a PIN exists.
-                    log.append("face intro: %s" % " | ".join(labels_now(10)))
-                    sh("input", "keyevent", "KEYCODE_BACK")
-                    time.sleep(1.5)
-                    sh("am", "start", "-a", "android.settings.FINGERPRINT_ENROLL")
-                    time.sleep(3)
-                    shot(os.path.join(ev, "04b_enroll_retry.png"))
-                    log.append("enrol retry -> on screen: %s" % " | ".join(labels_now(14)))
-                step("add_fingerprint", ["Add fingerprint", "Set up fingerprint",
-                                         "Add a fingerprint", "إضافة بصمة", "Set up"], wait=2.0)
-
-    # a PIN confirmation can sit in front of the sensor screen
-    if pin_confirm("pin_before_sensor"):
-        step("pin_continue", ["Continue", "Next", "Confirm", "OK", "متابعة", "تأكيد"], wait=3.0)
-    shot(os.path.join(ev, "04_sensor.png"))
-    log.append("sensor screen -> on screen: %s" % " | ".join(labels_now(14)))
-    for _ in range(20):
+    # 4. touch the sensor; the count is the only thing that decides
+    snap("04_sensor")
+    for _ in range(14):
         adb("emu", "finger", "touch", "1")
-        time.sleep(0.9)
-        if any(("Done" in x) or ("تم") in x for x in texts(ui())):
+        time.sleep(0.8)
+        if enrolled_count() > 0:
             break
-    step("done", ["Done", "Finish", "تم"], wait=1.5)
-    shot(os.path.join(ev, "05_after.png"))
-    dump = sh("dumpsys", "fingerprint")
-    log.append("fingerprint service: %s" % " | ".join(dump.splitlines()[:4]).strip()[:300])
-    # the only proof that a print exists is the sensor's own count
-    m = re.search(r'"count"\s*:\s*(\d+)', dump)
-    log.append("enrolled prints: %s" % (m.group(1) if m else "unknown"))
+    tap_first(["Done", "Finish", "تم"], wait=1.5)
+    snap("05_done")
+    count = enrolled_count()
+    log.append("enrolled prints: %d" % count)
     sh("input", "keyevent", "KEYCODE_HOME")
     time.sleep(1.5)
-    return True, log
+    return count > 0, log
 
 
 def password_route(cfg, password, d, tag):
@@ -968,8 +956,11 @@ def run_lock():
                    "log: results/%s/enroll/" % (tail, cfg["id"]))
                   if no_bio else
                   ("ENV_FAIL: tapping the biometric control produced neither a prompt nor the "
-                   "no-fingerprint message. Last steps: %s. Screens and the full log: results/%s/enroll/"
-                   % (tail, cfg["id"])), d)
+                   "no-fingerprint message, and the emulator's fingerprint sensor reports %s enrolled "
+                   "print(s) after enrolment was attempted, so a system prompt cannot be raised here. "
+                   "The biometric prompt has to be verified on his phone. Last steps: %s. Screens and "
+                   "the full log: results/%s/enroll/"
+                   % ("no" if not enrolled else "some", tail, cfg["id"])), d)
     else:
         check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED",
               "no «%s» control on the lock screen" % cfg["openWithBiometric"], d)
@@ -1044,6 +1035,30 @@ def newest_pdf(cfg):
 
 
 def run_prescription():
+    """One walk, two verdicts. If the screen stage raises, C19 says what broke and C19b says
+    NOT-TESTED with that reason: an exception is not a verdict, and a check that never ran
+    must not vanish from the report."""
+    cfg = CFG.get("prescription") or {}
+    cid = cfg.get("id", "C19")
+    d = os.path.join(OUT, cid)
+    try:
+        os.makedirs(d, exist_ok=True)
+        _prescription_walk()
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        with open(os.path.join(d, "exception.txt"), "w", encoding="utf-8") as f:
+            f.write(traceback.format_exc())
+        if not any(r["id"] == cid for r in RESULTS):
+            check(cid, "prescription_screen", "FAIL",
+                  "the prescription walk broke before it could judge the screen: %s: %s"
+                  % (type(e).__name__, e), d)
+        if not any(r["id"] == cid + "b" for r in RESULTS):
+            check(cid + "b", "prescription_prints_to_pdf", "NOT-TESTED",
+                  "the screen stage raised (%s), so printing never started" % type(e).__name__, d)
+
+
+def _prescription_walk():
     """Open a prescription, screenshot the letterhead page, then print it to a PDF through
     the system print sheet.
 
@@ -1096,7 +1111,8 @@ def run_prescription():
             c = center(n["bounds"])
             m = re.findall(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n["bounds"] or "")
             if c and m:
-                (x1, y1), (x2, y2) = [(int(a), int(b)) for a, b in m[:2]]
+                # bounds come back as [left,top][right,bottom]: four numbers in one match
+                x1, y1, x2, y2 = (int(v) for v in m[0])
                 paper = {"w": x2 - x1, "h": y2 - y1, "class": n["class"]}
     missing = [x for x in cfg.get("screenTexts", []) if not any(x in y for y in t)]
     rec = {"screen_texts": t[:30], "missing": missing, "paper": paper}
@@ -1364,6 +1380,18 @@ def run_money():
         return
     before_rows = len(method_rows(cfg))
     shot(os.path.join(d, "shot_before.png"))
+    # the record exists from the first moment the chain has anything to say, so a stop at a
+    # precondition still leaves a verdict.json behind instead of a folder C15 calls incomplete
+    def rec(extra=None):
+        payload = {"patient": name, "method": method, "amount": amount,
+                   "before_balance": before, "rows_before": before_rows,
+                   "texts": texts(ui())[:40]}
+        if extra:
+            payload.update(extra)
+        with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=1)
+
+    rec()
 
     pressed, note = fill_payment_dialog(cfg, name, cfg["amount"], d, "record")
     shot(os.path.join(d, "shot_450ms.png"))
@@ -1514,11 +1542,13 @@ def check_evidence():
     for r in RESULTS:
         if r["status"] == "NOT-TESTED" or not r["evidence"]:
             continue
+        rel = os.path.relpath(r["evidence"], OUT)
         if not os.path.exists(os.path.join(r["evidence"], "verdict.json")):
-            missing.append(r["id"] + "/verdict.json")
+            missing.append(rel + "/verdict.json")
         for n in (["shot_after.png"] if r.get("synthetic") else need):
-            if not os.path.exists(os.path.join(r["evidence"], n)):
-                missing.append(r["id"] + "/" + n)
+            path = os.path.join(r["evidence"], n)
+            if not os.path.exists(path) or os.path.getsize(path) < 1024:
+                missing.append(rel + "/" + n)
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump({"missing": missing}, f, ensure_ascii=False, indent=1)
     if missing:
@@ -1547,14 +1577,34 @@ def data_layer_line():
     return "Data layer present: %s." % ", ".join(have)
 
 
+def gate_fingerprint():
+    """A short hash of the gate's own files. If it does not match the gate files someone is
+    reading, the summary in front of them came from a different gate."""
+    import hashlib
+    h = hashlib.sha256()
+    here = os.path.dirname(os.path.abspath(__file__))
+    for name in ("drive.py", "paths.json", "static_checks.py"):
+        try:
+            with open(os.path.join(here, name), "rb") as f:
+                h.update(f.read())
+        except OSError:
+            h.update(b"missing:" + name.encode())
+    return h.hexdigest()[:10]
+
+
 def write_summary(sha, md5, version):
     d = os.path.join(OUT, "C16")
     os.makedirs(d, exist_ok=True)
     lines = [
+        "RUN %s  commit %s  gate %s" % (os.environ.get("GITHUB_RUN_ID", "?"),
+                                        sha[:12] if sha else "?", gate_fingerprint()),
+        "If those numbers are not the run and the commit you are reading about, this file is stale.",
+        "",
         "Emulator evidence, not a real device.",
         "",
         "commit %s  apk md5 %s  versionName %s  package %s" % (sha[:12] if sha else "?", md5, version, PKG),
         "runner %s  api 34  profile pixel_5  google_apis x86_64" % CFG.get("runnerPinned", "ubuntu-latest"),
+        "gate files sha256 %s (drive.py, paths.json, static_checks.py)" % gate_fingerprint(),
         "",
         data_layer_line(),
         "",
@@ -1563,6 +1613,17 @@ def write_summary(sha, md5, version):
     ]
     for r in RESULTS:
         lines.append("| %s | %s | %s | %s |" % (r["id"], r["name"], r["status"], r["detail"]))
+    lines.append("")
+    lines.append("## Time")
+    lines.append("")
+    lines.append("| check | seconds |")
+    lines.append("|---|---|")
+    total = 0.0
+    for r in RESULTS:
+        secs = r.get("secs") or 0.0
+        total += secs
+        lines.append("| %s | %.1f |" % (r["id"], secs))
+    lines.append("| total in the walk | %.1f |" % total)
     lines.append("")
     lines.append("## Evidence")
     lines.append("")
