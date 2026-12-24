@@ -321,13 +321,41 @@ fun PrescriptionsScreen(state: AppState) {
     }
 }
 
+/** تاريخ مكتوب «يوم/شهر/سنة» — نفس اللي الدكتور بيكتبه، مش ISO. */
+private fun parseDay(text: String): java.time.LocalDate? {
+    val m = Regex("^\\s*(\\d{1,2})/(\\d{1,2})/(\\d{4})\\s*$").find(text) ?: return null
+    return runCatching {
+        java.time.LocalDate.of(m.groupValues[3].toInt(), m.groupValues[2].toInt(), m.groupValues[1].toInt())
+    }.getOrNull()
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReportsScreen(state: AppState) {
     var period by remember { mutableStateOf("النهاردة") }
+    var fromText by remember { mutableStateOf("") }
+    var toText by remember { mutableStateOf("") }
     val periods = listOf("النهاردة", "أسبوع", "شهر", "فترة مخصصة")
-    val income = state.repo.patients().flatMap { state.repo.paymentsOf(it.id) }.sumOf { it.amount }
-    val expenses = state.repo.expenses().sumOf { it.amount }
+    val today = java.time.LocalDate.now()
+    // نفس حقول التاريخ اللي الصفحة بتفلتر عليها: `date` في المدفوعات والمصروفات
+    // والخصومات. قبل كده الأزرار مكنتش بتعمل حاجة والأرقام كانت من أول يوم في العيادة.
+    val range: Pair<java.time.LocalDate, java.time.LocalDate>? = when (period) {
+        "النهاردة" -> today to today
+        "أسبوع" -> today.minusDays(6) to today
+        "شهر" -> today.withDayOfMonth(1) to today
+        else -> {
+            val f = parseDay(fromText); val t = parseDay(toText)
+            if (f != null && t != null && !t.isBefore(f)) f to t else null
+        }
+    }
+    fun inRange(at: java.time.Instant): Boolean {
+        val r = range ?: return false
+        val d = java.time.LocalDate.ofInstant(at, java.time.ZoneId.systemDefault())
+        return !d.isBefore(r.first) && !d.isAfter(r.second)
+    }
+    val payments = state.repo.patients().flatMap { state.repo.paymentsOf(it.id) }.filter { inRange(it.at) }
+    val income = payments.sumOf { it.amount }
+    val expenses = state.repo.expenses().filter { inRange(it.at) }.sumOf { it.amount }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         // الأزرار بحجم كلامها وبتنزل سطر جديد لما تخلص المساحة — «فترة مخصصة» ماينفعش
@@ -346,6 +374,21 @@ fun ReportsScreen(state: AppState) {
                 }
             }
         }
+        if (period == "فترة مخصصة") CardBox {
+            Text("الفترة المخصصة", style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = fromText, onValueChange = { fromText = it },
+                    label = { Text("من (يوم/شهر/سنة)") }, singleLine = true,
+                    modifier = Modifier.weight(1f))
+                OutlinedTextField(value = toText, onValueChange = { toText = it },
+                    label = { Text("إلى (يوم/شهر/سنة)") }, singleLine = true,
+                    modifier = Modifier.weight(1f))
+            }
+            if (range == null) Text(
+                "اكتب التاريخين بصيغة يوم/شهر/سنة — لحد ما تكتبهم الأرقام تحت مش محسوبة على فترة.",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
         CardBox {
             Text("الفترة: $period", style = MaterialTheme.typography.titleMedium)
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -357,13 +400,15 @@ fun ReportsScreen(state: AppState) {
             HorizontalDivider()
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("الصافي", style = MaterialTheme.typography.titleMedium)
-                Text(Fmt.money(maxOf(0.0, income - expenses)), style = MaterialTheme.typography.titleMedium)
+                // الصافي مابيتقصّش عند صفر: شهر مصروفه أكتر من دخله لازم يبان بسالب،
+                // وإلا الشاشة بتقول «صفر» والحقيقة إنه خسر.
+                Text(Fmt.money(income - expenses), style = MaterialTheme.typography.titleMedium)
             }
         }
         CardBox {
             Text("الدخل بطريقة الدفع", style = MaterialTheme.typography.titleMedium)
             PayMethod.entries.forEach { m ->
-                val total = state.repo.patients().flatMap { state.repo.paymentsOf(it.id) }.filter { it.method == m }.sumOf { it.amount }
+                val total = payments.filter { it.method == m }.sumOf { it.amount }
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(m.label, style = MaterialTheme.typography.bodyLarge); Text(Fmt.money(total), style = MaterialTheme.typography.bodyLarge)
                 }
