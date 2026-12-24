@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.AccountRow
@@ -145,7 +146,9 @@ fun AccountsScreen(state: AppState) {
                 Text("مفيش دفعات النهاردة", style = MaterialTheme.typography.bodyMedium)
             } else {
                 todaysPayments.forEach { (patient, pay) ->
-                    Column(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                    // السطر كله عقدة واحدة للقارئ الصوتي: الاسم والمبلغ والطريقة بيتقروا
+                    // كسطر واحد، ومش بيتقروا كأجزاء متفرقة.
+                    Column(Modifier.fillMaxWidth().padding(vertical = 3.dp).semantics(mergeDescendants = true) {}) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(patient.name, style = MaterialTheme.typography.bodyLarge)
                             Text(money.text(money.piasters(pay.amount)), style = MaterialTheme.typography.bodyLarge)

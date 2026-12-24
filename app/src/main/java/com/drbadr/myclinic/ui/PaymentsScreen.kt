@@ -142,7 +142,7 @@ fun PaymentsScreen(state: AppState) {
                 Text("مفيش دفعات مسجلة لسه", style = MaterialTheme.typography.bodyLarge)
             } else {
                 rows.forEach { (patient, pay) ->
-                    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).semantics(mergeDescendants = true) {}) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(patient.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                             Text(money.text(money.piasters(pay.amount)), style = MaterialTheme.typography.bodyLarge)
@@ -189,8 +189,16 @@ fun PaymentsScreen(state: AppState) {
                     deleting = null
                     state.bumpRevision()
                     refresh++
-                    message = if (receipt.state == WriteState.ACKED) "الدفعة اتمسحت"
-                    else "اتمسحت من الجهاز — والمسح مستني يتبعت"
+                    // ممنوع نقول «اتمسحت» قبل ما السطر يختفي فعلًا من المرآة:
+                    // مستودع مابيمسحش بيرجع إيصال، والسطر بيفضل مكانه.
+                    val stillThere = state.repo.patients().any { p ->
+                        state.repo.paymentsOf(p.id).any { it.id == pendingDelete.first }
+                    }
+                    message = when {
+                        stillThere -> "الدفعة ماتمسحتش — المستودع مارجعش تأكيد المسح"
+                        receipt.state == WriteState.ACKED -> "الدفعة اتمسحت"
+                        else -> "اتمسحت من الجهاز — والمسح مستني يتبعت"
+                    }
                 }) { Text("أيوه، امسح") }
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("إلغاء") } }
