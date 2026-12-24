@@ -1,7 +1,7 @@
 package com.drbadr.myclinic.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -95,7 +96,11 @@ fun SupplyItemDialog(
                             color = if (selected) MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.surfaceVariant,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            modifier = Modifier.clickable { storeId = s.id }
+                            modifier = Modifier.selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = { storeId = s.id }
+                            )
                         ) {
                             Text(
                                 s.name,
@@ -112,7 +117,11 @@ fun SupplyItemDialog(
                         color = if (noneSelected) MaterialTheme.colorScheme.primaryContainer
                         else MaterialTheme.colorScheme.surfaceVariant,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.clickable { storeId = "" }
+                        modifier = Modifier.selectable(
+                            selected = noneSelected,
+                            role = Role.RadioButton,
+                            onClick = { storeId = "" }
+                        )
                     ) {
                         Text(
                             "من غير استور",
