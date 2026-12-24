@@ -1,8 +1,8 @@
 # Build
 
-- commit: c4a7af81d573bdea88d5562fe7f2a41158683338
-- run: 51663918192
-- at: 2026-12-24T20:47:27Z
+- commit: 8edbfe6828735eb761f12b13492805ac340b7a6b
+- run: 51664400296
+- at: 2026-12-24T20:50:40Z
 - result: success
 
 ```
@@ -21,10 +21,8 @@ Daemon will be stopped at the end of the build
 > Task :app:parseDemoLocalResources FROM-CACHE
 > Task :app:createDemoCompatibleScreenManifests
 > Task :app:extractDeepLinksDemo FROM-CACHE
-> Task :app:processDemoMainManifest FROM-CACHE
-> Task :app:processDemoManifest FROM-CACHE
-> Task :app:processDemoManifestForPackage FROM-CACHE
-> Task :app:processDemoResources FROM-CACHE
+> Task :app:processDemoMainManifest
+> Task :app:processDemoManifest
 > Task :app:javaPreCompileDemo FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
@@ -32,10 +30,12 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDemoShaders NO-SOURCE
 > Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:mergeDemoAssets
+> Task :app:processDemoManifestForPackage
+> Task :app:processDemoResources
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
 > Task :app:compileDemoKotlin
-w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/MainActivity.kt:73:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/MainActivity.kt:125:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
 
 > Task :app:compileDemoJavaWithJavac
 > Task :app:processDemoJavaRes
@@ -45,10 +45,10 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798145118289.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798145297200.json
 
-BUILD SUCCESSFUL in 57s
-28 actionable tasks: 15 executed, 13 from cache
+BUILD SUCCESSFUL in 1m 3s
+28 actionable tasks: 19 executed, 9 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 > Task :app:preBuild UP-TO-DATE
@@ -65,12 +65,11 @@ Daemon will be stopped at the end of the build
 > Task :app:parseReadonlyLocalResources FROM-CACHE
 > Task :app:createReadonlyCompatibleScreenManifests
 > Task :app:extractDeepLinksReadonly FROM-CACHE
-> Task :app:processReadonlyMainManifest FROM-CACHE
-> Task :app:processReadonlyManifest FROM-CACHE
-> Task :app:processReadonlyManifestForPackage FROM-CACHE
-> Task :app:processReadonlyResources FROM-CACHE
+> Task :app:processReadonlyMainManifest
+> Task :app:processReadonlyManifest
 > Task :app:javaPreCompileReadonly FROM-CACHE
 > Task :app:mergeReadonlyShaders
+> Task :app:processReadonlyManifestForPackage
 > Task :app:compileReadonlyShaders NO-SOURCE
 > Task :app:generateReadonlyAssets UP-TO-DATE
 > Task :app:mergeReadonlyAssets
@@ -80,6 +79,7 @@ Daemon will be stopped at the end of the build
 > Task :app:checkReadonlyDuplicateClasses
 > Task :app:mergeReadonlyNativeLibs
 > Task :app:mergeExtDexReadonly FROM-CACHE
+> Task :app:processReadonlyResources
 > Task :app:mergeLibDexReadonly FROM-CACHE
 
 > Task :app:stripReadonlyDebugSymbols
@@ -117,10 +117,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
 > Task :app:mergeDemoJniLibFolders
-> Task :app:checkDemoDuplicateClasses
 > Task :app:mergeDemoNativeLibs
-> Task :app:mergeExtDexDemo FROM-CACHE
-> Task :app:mergeLibDexDemo FROM-CACHE
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
@@ -128,12 +125,17 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
+> Task :app:checkDemoDuplicateClasses
+> Task :app:mergeExtDexDemo FROM-CACHE
+> Task :app:mergeLibDexDemo FROM-CACHE
+> Task :app:compileReadonlyKotlin
 > Task :app:mergeDemoJavaResource
 > Task :app:mergeProjectDexDemo
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
+
 > Task :app:compileReadonlyKotlin
-w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/MainActivity.kt:73:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/MainActivity.kt:125:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
 
 > Task :app:compileReadonlyJavaWithJavac
 > Task :app:dexBuilderReadonly
@@ -145,8 +147,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798145174968.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798145359934.json
 
-BUILD SUCCESSFUL in 1m 11s
-74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 1m 20s
+74 actionable tasks: 36 executed, 18 from cache, 20 up-to-date
 ```
