@@ -1,72 +1,72 @@
 GATE C05 emulator_booted PASS  sys.boot_completed=1  evidence 
 TIME C05 0.0s
-GATE C06 install_and_identity PASS  installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=aae5151c734f872b28e4fdfd84c2a5ee  evidence 
-TIME C06 5.5s
-GATE C08 icon_to_first_screen PASS  OPENED in 6200 ms; START lines: 2  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C08
-TIME C08 31.9s
-GATE C09 patient_row_to_file PASS  IN_PROCESS_ROUTE in 2864 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C09
-TIME C09 20.6s
-GATE C10 new_booking PASS  IN_PROCESS_ROUTE in 2303 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C10
-TIME C10 26.1s
-GATE C11 reports_tab PASS  IN_PROCESS_ROUTE in 2133 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C11
-TIME C11 22.1s
+GATE C06 install_and_identity PASS  installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=f0630f8af8950c57a7262ca60dbc24f6  evidence 
+TIME C06 3.2s
+GATE C08 icon_to_first_screen PASS  OPENED in 3753 ms; START lines: 2  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C08
+TIME C08 27.2s
+GATE C09 patient_row_to_file PASS  IN_PROCESS_ROUTE in 3301 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C09
+TIME C09 19.8s
+GATE C10 new_booking PASS  IN_PROCESS_ROUTE in 2081 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C10
+TIME C10 22.9s
+GATE C11 reports_tab PASS  IN_PROCESS_ROUTE in 2057 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C11
+TIME C11 20.8s
 GATE C17 bottom_nav_matches_spec PASS  all 5 spec tabs present and in order; extra labels ignored: ['سجل الأخطاء']  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C17
-TIME C17 10.7s
+TIME C17 10.3s
 EVIDENCE C19 buttons=  controls=نسخ: at y=1893, nav bar starts y=2274, above it | إغلاق: at y=1893, nav bar starts y=2274, above it | طباعة: not in the tree  missing=  paper=1024x1488 px  scrolled=yes  texts=أحمد محمود | طباعة | ورقة الروشتة | الروشتات | د. محمود | التنبيهات | الإعدادات | قفل | الرئيسية | الحجوزات | المرضى | التقارير | المزيد | افتح شات المريض على واتساب | نسخ | إغلاق
 GATE C19 prescription_screen PASS  the paper renders 1024x1488 px with طباعة, نسخ, إغلاق around it  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C19
-TIME C19 30.0s
-EVIDENCE C19b buttons=Expand handle | Summary, copies 1, paper size Letter | Page 1 of 1  sheet_texts=Expand handle | Select a printer | Summary, copies 1, paper size Letter | Copies: | 1 | Paper size: | Letter | Page 1 of 1 | 1/1  stage=print sheet  top=topResumedActivity=ActivityRecord{95e787b u0 com.android.printspooler/.ui.PrintA  waited_ms=20567
+TIME C19 28.3s
+EVIDENCE C19b buttons=Expand handle | Summary, copies 1, paper size ISO A4 | Page 1 of 1  sheet_texts=Expand handle | Select a printer | Summary, copies 1, paper size ISO A4 | Copies: | 1 | Paper size: | ISO A4 | Page 1 of 1 | 1/1  stage=print sheet  top=topResumedActivity=ActivityRecord{305242f u0 com.android.printspooler/.ui.PrintA  waited_ms=21723
 EVIDENCE C19b app_log=no RxPrint line in the last 600 log lines
-EVIDENCE C19b buttons=Expand handle | Summary, copies 1, paper size Letter | Page 1 of 1 | Save to PDF  stage=after destination
+EVIDENCE C19b buttons=Expand handle | Summary, copies 1, paper size ISO A4 | Page 1 of 1 | Save to PDF  stage=after destination
 EVIDENCE C19b detail=«Select a printer»<android.widget.Spinner> hops=1 at (374,213)  selected=Save as PDF  stage=destination
-EVIDENCE C19b buttons=List view | Show roots | New folder | More options | روشتة.pdf | SAVE  got=Save to PDF  stage=first tap  top=topResumedActivity=ActivityRecord{5794d1b u0 com.google.android.docume
-EVIDENCE C19b buttons=  got=SAVE  stage=second tap  top=topResumedActivity=ActivityRecord{5f171a1 u0 com.drbadr.myclinic.demo/
-GATE C19b prescription_prints_to_pdf FAIL  0 page(s), 157531 bytes: no pages; page aspect 0.773 does not match the sheet's 0.688  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C19
-TIME C19b 83.7s
+EVIDENCE C19b buttons=List view | Show roots | New folder | More options | روشتة.pdf | SAVE  got=Save to PDF  stage=first tap  top=topResumedActivity=ActivityRecord{f0ef5e6 u0 com.google.android.docume
+EVIDENCE C19b buttons=  got=SAVE  stage=second tap  top=topResumedActivity=ActivityRecord{f28a1d7 u0 com.drbadr.myclinic.demo/
+GATE C19b prescription_prints_to_pdf FAIL  0 page(s), 157523 bytes: no pages; page aspect 0.707 does not match the sheet's 0.688  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C19
+TIME C19b 84.4s
 GATE C20a save_tap_pressed PASS  pressed «احفظ»; «احفظ»<android.view.View> hops=1 at (364,2174); amount field «50» read back from payment_amount; patient «أحمد محمود» picked from the list the field offers («أحمد محمود · 01000000001 · عليه 200 ج.م»<android.view.View> hops=1 at (540,670)); method «فودافون كاش» pressed («فودافون كاش»<android.view.View> hops=1 at (524,1430)); no keyboard panel up  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C20
-TIME C20a 81.3s
+TIME C20a 81.0s
 GATE C20b dialog_closed PASS  the dialog closed after «احفظ»  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C20
 TIME C20b 2.1s
 GATE C20c row_added_once PASS  rows carrying «فودافون كاش» went 0 -> 1  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C20
 TIME C20c 4.4s
 GATE C20d balance_moved_by_amount PASS  balance 200.0 -> 150.0, moved 50.0, recorded 50.0  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C20
-TIME C20d 18.0s
+TIME C20d 18.3s
 GATE C20e row_reads_acked PASS  the row reads «اتحفظ»  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C20
-TIME C20e 17.8s
+TIME C20e 17.6s
 GATE C20f shows_in_accounts_today PASS  «مدفوعات النهاردة» on الحسابات lists أحمد محمود with 50  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C20
-TIME C20f 18.0s
+TIME C20f 17.8s
 GATE C20g delete_restores_balance PASS  the row is gone and the balance is back to 200.0  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C20
-TIME C20g 51.3s
+TIME C20g 51.2s
 GATE C20h zero_amount_refused PASS  a zero amount wrote no row and said why  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C20
-TIME C20h 68.0s
+TIME C20h 67.8s
 GATE C12 lock_holds_without_password PASS  a tab tap under the lock opened nothing and refused nothing  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C12
-TIME C12 147.3s
+TIME C12 144.8s
 GATE C12b biometric_prompt NOT-TESTED  ENV_FAIL: tapping the biometric control produced neither a prompt nor the no-fingerprint message, and the emulator's fingerprint sensor reports no enrolled print(s) after enrolment was attempted, so a system prompt cannot be raised here. The biometric prompt has to be verified on his phone. Last steps: pin submit -> no button matched; screen changed: yes || 03_after_pin -> on screen: Set up Pixel Imprint | Use your fingerprint to unlock your device or verify it’s you, like when you sign in to apps or approve a purchase | How it works  || enrolment stopped at its ceiling before the sensor stage. Screens and the full log: results/C12/enroll/  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C12
-TIME C12b 11.9s
+TIME C12b 11.8s
 GATE C12c wrong_password_stays_locked PASS  a wrong password kept the lock and said: الباسورد غلط — التطبيق لسه مقفول | باسورد الحساب | دخول  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C12
-TIME C12c 21.4s
+TIME C12c 20.8s
 GATE C12d right_password_opens_tapped_screen PASS  the right password opened «المرضى», the screen tapped under the lock  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C12
-TIME C12d 16.3s
-GATE C08r2 icon_to_first_screen (round 2) PASS  OPENED in 2116 ms; START lines: 2  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C08r2
-TIME C08r2 19.1s
-GATE C09r2 patient_row_to_file (round 2) PASS  IN_PROCESS_ROUTE in 2097 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C09r2
-TIME C09r2 16.3s
-GATE C10r2 new_booking (round 2) PASS  IN_PROCESS_ROUTE in 2062 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C10r2
-TIME C10r2 22.3s
-GATE C11r2 reports_tab (round 2) PASS  IN_PROCESS_ROUTE in 2091 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C11r2
-TIME C11r2 20.5s
+TIME C12d 16.7s
+GATE C08r2 icon_to_first_screen (round 2) PASS  OPENED in 2069 ms; START lines: 2  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C08r2
+TIME C08r2 18.2s
+GATE C09r2 patient_row_to_file (round 2) PASS  IN_PROCESS_ROUTE in 2075 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C09r2
+TIME C09r2 15.9s
+GATE C10r2 new_booking (round 2) PASS  IN_PROCESS_ROUTE in 2032 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C10r2
+TIME C10r2 21.8s
+GATE C11r2 reports_tab (round 2) PASS  IN_PROCESS_ROUTE in 2061 ms  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C11r2
+TIME C11r2 20.1s
 GATE C14 no_crash_in_run PASS  no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C14
-TIME C14 0.3s
+TIME C14 0.2s
 GATE C18 verdict_matches_evidence PASS  every verdict agrees with the tree it recorded  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C18
-TIME C18 0.3s
+TIME C18 0.2s
 GATE C15 evidence_complete PASS  every check has its screenshots and verdict.json  evidence /home/runner/work/my-clinic-android/my-clinic-android/results/C15
 TIME C15 0.0s
-RUN 51547101045  commit e08b9cd1f218  gate 5b74c1944e
+RUN 51550348521  commit 6195ce668d07  gate 5b74c1944e
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit e08b9cd1f218  apk md5 aae5151c734f872b28e4fdfd84c2a5ee  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
+commit 6195ce668d07  apk md5 f0630f8af8950c57a7262ca60dbc24f6  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 34  profile pixel_5  google_apis x86_64
 gate files sha256 5b74c1944e (drive.py, paths.json, static_checks.py)
 
@@ -75,14 +75,14 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=aae5151c734f872b28e4fdfd84c2a5ee |
-| C08 | icon_to_first_screen | PASS | OPENED in 6200 ms; START lines: 2 |
-| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 2864 ms |
-| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 2303 ms |
-| C11 | reports_tab | PASS | IN_PROCESS_ROUTE in 2133 ms |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=f0630f8af8950c57a7262ca60dbc24f6 |
+| C08 | icon_to_first_screen | PASS | OPENED in 3753 ms; START lines: 2 |
+| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 3301 ms |
+| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 2081 ms |
+| C11 | reports_tab | PASS | IN_PROCESS_ROUTE in 2057 ms |
 | C17 | bottom_nav_matches_spec | PASS | all 5 spec tabs present and in order; extra labels ignored: ['سجل الأخطاء'] |
 | C19 | prescription_screen | PASS | the paper renders 1024x1488 px with طباعة, نسخ, إغلاق around it |
-| C19b | prescription_prints_to_pdf | FAIL | 0 page(s), 157531 bytes: no pages; page aspect 0.773 does not match the sheet's 0.688 |
+| C19b | prescription_prints_to_pdf | FAIL | 0 page(s), 157523 bytes: no pages; page aspect 0.707 does not match the sheet's 0.688 |
 | C20a | save_tap_pressed | PASS | pressed «احفظ»; «احفظ»<android.view.View> hops=1 at (364,2174); amount field «50» read back from payment_amount; patient «أحمد محمود» picked from the list the field offers («أحمد محمود · 01000000001 · عليه 200 ج.م»<android.view.View> hops=1 at (540,670)); method «فودافون كاش» pressed («فودافون كاش»<android.view.View> hops=1 at (524,1430)); no keyboard panel up |
 | C20b | dialog_closed | PASS | the dialog closed after «احفظ» |
 | C20c | row_added_once | PASS | rows carrying «فودافون كاش» went 0 -> 1 |
@@ -95,10 +95,10 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | C12b | biometric_prompt | NOT-TESTED | ENV_FAIL: tapping the biometric control produced neither a prompt nor the no-fingerprint message, and the emulator's fingerprint sensor reports no enrolled print(s) after enrolment was attempted, so a system prompt cannot be raised here. The biometric prompt has to be verified on his phone. Last steps: pin submit -> no button matched; screen changed: yes || 03_after_pin -> on screen: Set up Pixel Imprint | Use your fingerprint to unlock your device or verify it’s you, like when you sign in to apps or approve a purchase | How it works  || enrolment stopped at its ceiling before the sensor stage. Screens and the full log: results/C12/enroll/ |
 | C12c | wrong_password_stays_locked | PASS | a wrong password kept the lock and said: الباسورد غلط — التطبيق لسه مقفول | باسورد الحساب | دخول |
 | C12d | right_password_opens_tapped_screen | PASS | the right password opened «المرضى», the screen tapped under the lock |
-| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 2116 ms; START lines: 2 |
-| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 2097 ms |
-| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 2062 ms |
-| C11r2 | reports_tab (round 2) | PASS | IN_PROCESS_ROUTE in 2091 ms |
+| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 2069 ms; START lines: 2 |
+| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 2075 ms |
+| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 2032 ms |
+| C11r2 | reports_tab (round 2) | PASS | IN_PROCESS_ROUTE in 2061 ms |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
 | C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
 | C15 | evidence_complete | PASS | every check has its screenshots and verdict.json |
@@ -108,34 +108,34 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 5.5 |
-| C08 | 31.9 |
-| C09 | 20.6 |
-| C10 | 26.1 |
-| C11 | 22.1 |
-| C17 | 10.7 |
-| C19 | 30.0 |
-| C19b | 83.7 |
-| C20a | 81.3 |
+| C06 | 3.2 |
+| C08 | 27.2 |
+| C09 | 19.8 |
+| C10 | 22.9 |
+| C11 | 20.8 |
+| C17 | 10.3 |
+| C19 | 28.3 |
+| C19b | 84.4 |
+| C20a | 81.0 |
 | C20b | 2.1 |
 | C20c | 4.4 |
-| C20d | 18.0 |
-| C20e | 17.8 |
-| C20f | 18.0 |
-| C20g | 51.3 |
-| C20h | 68.0 |
-| C12 | 147.3 |
-| C12b | 11.9 |
-| C12c | 21.4 |
-| C12d | 16.3 |
-| C08r2 | 19.1 |
-| C09r2 | 16.3 |
-| C10r2 | 22.3 |
-| C11r2 | 20.5 |
-| C14 | 0.3 |
-| C18 | 0.3 |
+| C20d | 18.3 |
+| C20e | 17.6 |
+| C20f | 17.8 |
+| C20g | 51.2 |
+| C20h | 67.8 |
+| C12 | 144.8 |
+| C12b | 11.8 |
+| C12c | 20.8 |
+| C12d | 16.7 |
+| C08r2 | 18.2 |
+| C09r2 | 15.9 |
+| C10r2 | 21.8 |
+| C11r2 | 20.1 |
+| C14 | 0.2 |
+| C18 | 0.2 |
 | C15 | 0.0 |
-| total in the walk | 767.2 |
+| total in the walk | 747.6 |
 
 ## Evidence
 
