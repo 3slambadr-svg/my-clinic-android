@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,6 +49,7 @@ fun SuppliesTab(state: AppState) {
     val requested = local.requestedItems(items)
     var open by remember { mutableStateOf(false) }
     var moveItem by remember { mutableStateOf<String?>(null) }
+    var payStore by remember { mutableStateOf<StoreDoc?>(null) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Row(
@@ -112,11 +114,17 @@ fun SuppliesTab(state: AppState) {
                 } else {
                     local.stores.forEach { s ->
                         val bal = local.balance(s.id)
+                        val pays = local.pays.count { it.storeId == s.id }
                         Text(
                             text = s.name + if (money) {
                                 if (bal < 0) " · دفعت زيادة ${Fmt.money(-bal)}" else " · عليا ${Fmt.money(bal)}"
                             } else "",
-                            style = MaterialTheme.typography.bodyLarge
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.fillMaxWidth().clickable { payStore = s }
+                        )
+                        Text(
+                            "$pays دفعة · دوس للدفعات",
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     }
                 }
@@ -126,6 +134,8 @@ fun SuppliesTab(state: AppState) {
         }
         Spacer(Modifier.height(14.dp))
     }
+
+    payStore?.let { s -> StorePayDialog(local, s, money, onClose = { payStore = null }) }
 
     moveItem?.let { id ->
         val item = items.firstOrNull { it.id == id }

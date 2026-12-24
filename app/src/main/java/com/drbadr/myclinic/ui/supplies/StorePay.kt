@@ -1,0 +1,97 @@
+package com.drbadr.myclinic.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Fmt
+
+/**
+ * دفعات الاستور (SPEC ح8): «كان عليا / دفعت / يتبقى» وسجل الدفعات، وحذف دفعة بيرجّع الرصيد.
+ * الرصيد مابيطبعش سالب: لو دفعت زيادة بيتكتب «دفعت زيادة X» مش «−X».
+ * الأرقام بتظهر للي عنده صلاحية الحسابات بس (SPEC 3.2).
+ */
+@Composable
+fun StorePayDialog(local: SuppliesLocal, store: StoreDoc, money: Boolean, onClose: () -> Unit) {
+    var amount by remember { mutableStateOf("") }
+    var line by remember { mutableStateOf<String?>(null) }
+    val pays = local.pays.filter { it.storeId == store.id }.sortedByDescending { it.at }
+    val paid = pays.sumOf { it.amount }
+    val left = store.opening - paid
+
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(store.name) },
+        text = {
+            Column {
+                if (money) {
+                    Text("كان عليا: ${Fmt.money(store.opening)}", style = MaterialTheme.typography.bodyLarge)
+                    Text("دفعت: ${Fmt.money(paid)}", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        if (left < 0) "دفعت زيادة ${Fmt.money(-left)}" else "يتبقى: ${Fmt.money(left)}",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                } else {
+                    Text("أرقام الفلوس محتاجة صلاحية الحسابات.", style = MaterialTheme.typography.bodyMedium)
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = amount,
+                    onValueChange = { amount = it },
+                    label = { Text("مبلغ الدفعة") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                TextButton(onClick = {
+                    val v = amount.trim().toDoubleOrNull()
+                    when {
+                        v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
+                        else -> {
+                            local.addPay(store.id, v, java.time.Instant.now())
+                            line = "الدفعة اتسجلت في الجلسة دي — الحفظ الدائم لسه مش موصول"
+                            amount = ""
+                        }
+                    }
+                }) { Text("سجّل دفعة") }
+                line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                Spacer(Modifier.height(8.dp))
+                if (pays.isEmpty()) {
+                    Text("مفيش دفعات للاستور ده.", style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Text("سجل الدفعات", style = MaterialTheme.typography.titleMedium)
+                    pays.forEach { p ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                Fmt.date(p.at) + " · " + (if (money) Fmt.money(p.amount) else "دفعة"),
+                                Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            IconButton(onClick = { local.deletePay(p.id) }) {
+                                Icon(Icons.Filled.Delete, contentDescription = "مسح الدفعة")
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("إغلاق") } }
+    )
+}
