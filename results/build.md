@@ -1,8 +1,8 @@
 # Build
 
-- commit: f2b0a7c0365fb07ca89363b3839040243f86bdea
-- run: 51534124406
-- at: 2026-12-24T07:16:38Z
+- commit: ba1d731da5be2f232935a82b806fa474ae00cb23
+- run: 51537311902
+- at: 2026-12-24T07:36:45Z
 - result: success
 
 ```
@@ -30,8 +30,8 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
-> Task :app:bundleDemoClassesToCompileJar
 > Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:bundleDemoClassesToCompileJar
 > Task :app:mergeDemoShaders
 > Task :app:compileDemoUnitTestKotlin FROM-CACHE
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
@@ -43,9 +43,9 @@ Daemon will be stopped at the end of the build
 > Task :app:processDemoJavaRes
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest FROM-CACHE
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798096572115.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798097778396.json
 
-BUILD SUCCESSFUL in 15s
+BUILD SUCCESSFUL in 17s
 28 actionable tasks: 11 executed, 17 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -79,25 +79,25 @@ Daemon will be stopped at the end of the build
 > Task :app:dexBuilderDemo FROM-CACHE
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
-> Task :app:mergeDemoJniLibFolders
 > Task :app:checkDemoDuplicateClasses
-> Task :app:mergeDemoNativeLibs
+> Task :app:mergeDemoJniLibFolders
 > Task :app:mergeExtDexDemo FROM-CACHE
 > Task :app:mergeLibDexDemo FROM-CACHE
 > Task :app:mergeProjectDexDemo FROM-CACHE
+> Task :app:mergeDemoNativeLibs
+> Task :app:mergeDemoJavaResource
+> Task :app:validateSigningDemo
+> Task :app:writeDemoAppMetadata
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:mergeDemoJavaResource
-> Task :app:validateSigningDemo
-> Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798096586738.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798097794154.json
 
-BUILD SUCCESSFUL in 13s
+BUILD SUCCESSFUL in 12s
 37 actionable tasks: 10 executed, 7 from cache, 20 up-to-date
 ```
