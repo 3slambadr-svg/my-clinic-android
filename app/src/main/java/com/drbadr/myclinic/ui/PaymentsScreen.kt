@@ -48,6 +48,7 @@ import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.WriteReceipt
+import com.drbadr.myclinic.core.VisitState
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.isReady
@@ -64,7 +65,8 @@ import kotlinx.coroutines.delay
  * فوق: تحصيل النهاردة وتحصيل الشهر (مبلغ وعدد). تحت: قايمة المدفوعات: التاريخ، المريض،
  * المبلغ، الطريقة، الملاحظة، ومين سجّلها، وحالة الكتابة.
  *
- * الدفعة بتتسجل على حساب المريض من غير خدمة، والمبلغ لازم أكبر من صفر، وممنوع دفعة صفر.
+ * الدفعة تتربط بخدمة (زيارة لسه عليها باقي) أو تتسجل على الحساب / متابعة من غير خدمة
+ * جديدة — زي `PaymentsTab.payment`. المبلغ لازم أكبر من صفر، وممنوع دفعة صفر.
  * كل الأرقام من `Money` — الشاشة مابتجمعش مبالغ بنفسها.
  */
 @Composable
@@ -310,6 +312,20 @@ internal fun PaymentDialog(
 
     val patient = patientId?.let { state.repo.patient(it) }
 
+    // «خدمة / متابعة» زي القديم (`PaymentsTab.java:441`): الدفعة تتربط بزيارة لسه عليها باقي،
+    // أو تتسجل على الحساب. الافتراضي خدمة لو فيه زيارة عليها باقي، ومتابعة لو المريض في
+    // متابعة أصلًا. كل الأرقام من `Money` — الشاشة مابتجمعش مبالغ بنفسها.
+    val visitList = patientId?.let { state.repo.visitsOf(it) } ?: emptyList()
+    val unpaidVisits = visitList
+        .filter { money.visitState(it) == VisitState.REMAINING }
+        .sortedByDescending { it.at }
+    val inFollowup = patientId != null && state.repo.followUps()
+        .any { it.patientId == patientId && !it.done && !it.cancelled }
+    var serviceMode by remember(patientId) {
+        mutableStateOf(patientId != null && !inFollowup && unpaidVisits.isNotEmpty())
+    }
+    var visitId by remember(patientId) { mutableStateOf(unpaidVisits.firstOrNull()?.id ?: "") }
+
     if (!state.identity.can("accounts")) {
         AlertDialog(
             onDismissRequest = onDismiss,
@@ -348,7 +364,17 @@ internal fun PaymentDialog(
         }
         val at: Instant = if (date == LocalDate.now()) Instant.now()
         else date.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant()
-        when (val result = recordPayment(state, patientId, amount, method, at, note)) {
+        // الزيارة المختارة بتتربط بالدفعة، والملاحظة بتتكتب لوحدها لو المستخدم سايبها فاضية —
+        // نفس القديم: «مع الزيارة» / «متابعة» (`PaymentsTab.java:500`).
+        val chosenVisit = if (serviceMode) {
+            unpaidVisits.firstOrNull { it.id == visitId } ?: unpaidVisits.firstOrNull()
+        } else null
+        val finalNote = when {
+            chosenVisit != null -> note.trim().ifEmpty { "مع الزيارة" }
+            note.trim().isEmpty() && inFollowup -> "متابعة"
+            else -> note.trim()
+        }
+        when (val result = recordPayment(state, patientId, amount, method, at, finalNote, chosenVisit?.id ?: "")) {
             is PaymentResult.Refused -> error = result.cause
             is PaymentResult.Recorded -> {
                 focus.clearFocus()
@@ -386,9 +412,9 @@ internal fun PaymentDialog(
                         Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
                         Spacer(Modifier.height(8.dp))
                     }
-                    Text("الدفعة بتتسجل على الحساب من غير خدمة.", style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(8.dp))
                     if (patient == null) {
+                        Text("الدفعة بتتسجل على الحساب من غير خدمة.", style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(8.dp))
                         OutlinedTextField(
                             value = query,
                             onValueChange = { query = it },
@@ -414,6 +440,50 @@ internal fun PaymentDialog(
                             patientId = null
                             amountText = ""
                         }) { Text("تغيير المريض") }
+                        Spacer(Modifier.height(6.dp))
+                        // النوع الأول وبعده الزيارة — نفس ترتيب `dialog_payment.xml`.
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (serviceMode) Button(onClick = { serviceMode = true; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
+                                Text("خدمة", style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+                            } else OutlinedButton(onClick = { serviceMode = true; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
+                                Text("خدمة", style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+                            }
+                            if (!serviceMode) Button(onClick = { serviceMode = false; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
+                                Text("متابعة", style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+                            } else OutlinedButton(onClick = { serviceMode = false; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
+                                Text("متابعة", style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+                            }
+                        }
+                        Text(
+                            when {
+                                serviceMode -> "الدفعة بتتربط بالزيارة اللي لسه عليها فلوس."
+                                inFollowup -> "المريض في متابعة — الدفعة بتتسجل على الحساب من غير خدمة جديدة."
+                                else -> "الدفعة بتتسجل على الحساب من غير خدمة."
+                            },
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        if (serviceMode) {
+                            Spacer(Modifier.height(4.dp))
+                            if (unpaidVisits.isEmpty()) {
+                                Text("مفيش زيارة عليها باقي", style = MaterialTheme.typography.bodyMedium)
+                            } else {
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    unpaidVisits.forEach { v ->
+                                        val label = v.services.joinToString(" + ") { it.name }.ifBlank { "خدمة" } +
+                                            " — " + Fmt.date(v.at)
+                                        val onClick = { visitId = v.id; focus.clearFocus() }
+                                        if (v.id == visitId) Button(onClick = onClick) {
+                                            Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+                                        } else OutlinedButton(onClick = onClick) {
+                                            Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                     Spacer(Modifier.height(6.dp))
                     // الخانة بتبدأ فاضية والباقي عليه جنبها: الكتابة في خانة مليانة بتلزق في
@@ -431,13 +501,8 @@ internal fun PaymentDialog(
                             TextButton(onClick = { amountText = money.plainText(remaining) }) { Text("دفع السعر كله") }
                         }
                     }
-                    OutlinedTextField(
-                        value = dateText,
-                        onValueChange = { dateText = it },
-                        label = { Text("التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026") },
-                        modifier = Modifier.fillMaxWidth().testTag("payment_date")
-                    )
-                    Spacer(Modifier.height(6.dp))
+                    // الطريقة قبل التاريخ — نفس ترتيب القديم (`dialog_payment.xml`: المبلغ،
+                    // الطريقة، التاريخ، الملاحظات).
                     Text("طريقة الدفع", style = MaterialTheme.typography.titleMedium)
                     // الأزرار بحجم كلامها وبتنزل سطر جديد لما تخلص المساحة — ممنوع تتقسم
                     // الكلمة نصين («محفظ» + «ة») في سطر الدكتور بيبص له كل دفعة.
@@ -454,6 +519,13 @@ internal fun PaymentDialog(
                             }
                         }
                     }
+                    Spacer(Modifier.height(6.dp))
+                    OutlinedTextField(
+                        value = dateText,
+                        onValueChange = { dateText = it },
+                        label = { Text("التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026") },
+                        modifier = Modifier.fillMaxWidth().testTag("payment_date")
+                    )
                     Spacer(Modifier.height(6.dp))
                     OutlinedTextField(
                         value = note,
