@@ -1,0 +1,130 @@
+package com.drbadr.myclinic.ui.prescriptions
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.os.CancellationSignal
+import android.os.ParcelFileDescriptor
+import android.print.PageRange
+import android.print.PrintAttributes
+import android.print.PrintDocumentAdapter
+import android.print.PrintDocumentInfo
+import android.print.PrintManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import java.io.ByteArrayOutputStream
+import java.io.FileOutputStream
+import java.util.Locale
+
+/**
+ * الطباعة (SPEC 8.3): PDF التطبيق بيعمله بنفسه، وصفحة لكل ورقة، ومقاس الصفحة
+ * نسبة الورقة نفسها — من غير قص ومن غير تمديد ومن غير هوامش زيادة، ومفيش صفحة فاضية.
+ */
+object RxPdf {
+
+    /** PDF فيه صورة الورقة زي ما هي (JPEG/DCTDecode) — مفيش أي إعادة رسم جوه الـ PDF. */
+    fun build(jpegs: List<ByteArray>, pxW: Int, pxH: Int, dpi: Float = 300f): ByteArray {
+        val w = pxW * 72f / dpi
+        val h = pxH * 72f / dpi
+        val out = ByteArrayOutputStream()
+        val offsets = HashMap<Int, Int>()
+        fun put(s: String) = out.write(s.toByteArray(Charsets.ISO_8859_1))
+        put("%PDF-1.4\n%\u00E2\u00E3\u00CF\u00D3\n")
+        val n = jpegs.size
+        val pageIds = jpegs.indices.map { 3 + it * 3 }
+        offsets[1] = out.size()
+        put("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n")
+        offsets[2] = out.size()
+        put("2 0 obj\n<< /Type /Pages /Kids [${pageIds.joinToString(" ") { "$it 0 R" }}] /Count $n >>\nendobj\n")
+        jpegs.forEachIndexed { i, jpeg ->
+            val pid = 3 + i * 3
+            val cid = pid + 1
+            val iid = pid + 2
+            offsets[pid] = out.size()
+            put(
+                "$pid 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${num(w)} ${num(h)}] " +
+                    "/Resources << /XObject << /Im0 $iid 0 R >> >> /Contents $cid 0 R >>\nendobj\n"
+            )
+            val content = "q\n${num(w)} 0 0 ${num(h)} 0 0 cm\n/Im0 Do\nQ\n"
+            offsets[cid] = out.size()
+            put("$cid 0 obj\n<< /Length ${content.length} >>\nstream\n$content endstream\nendobj\n")
+            offsets[iid] = out.size()
+            put(
+                "$iid 0 obj\n<< /Type /XObject /Subtype /Image /Width $pxW /Height $pxH " +
+                    "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.size} >>\nstream\n"
+            )
+            out.write(jpeg)
+            put("\nendstream\nendobj\n")
+        }
+        val xref = out.size()
+        val total = 3 + n * 3
+        put("xref\n0 $total\n0000000000 65535 f \n")
+        for (k in 1 until total) put(String.format(Locale.US, "%010d 00000 n \n", offsets[k] ?: 0))
+        put("trailer\n<< /Size $total /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n")
+        return out.toByteArray()
+    }
+
+    private fun num(v: Float): String = String.format(Locale.US, "%.2f", v)
+
+    /** بيطبع نفس الورق اللي على الشاشة. الجهاز اللي مفيهوش طابعة أندرويد بيوري «حفظ كـ PDF». */
+    fun print(ctx: Context, pages: List<Bitmap>, jobName: String): Boolean {
+        if (pages.isEmpty()) return false
+        val jpegs = pages.mapNotNull { bmp ->
+            val bytes = ByteArrayOutputStream()
+            if (bmp.compress(Bitmap.CompressFormat.JPEG, 93, bytes)) bytes.toByteArray() else null
+        }
+        if (jpegs.isEmpty()) return false
+        val manager = ctx.getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return false
+        val milW = (RxPaper.W / 300f * 1000f).toInt()
+        val milH = (RxPaper.H / 300f * 1000f).toInt()
+        val attrs = PrintAttributes.Builder()
+            .setMediaSize(PrintAttributes.MediaSize("rx", "روشتة", milW, milH))
+            .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+            .build()
+        manager.print(jobName, RxPrintAdapter(jpegs), attrs)
+        return true
+    }
+}
+
+/** بيكتب الـ PDF على الخيط الخلفي اللي أندرويد بيديه للطباعة. */
+private class RxPrintAdapter(private val jpegs: List<ByteArray>) : PrintDocumentAdapter() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onLayout(
+        old: PrintAttributes?,
+        new: PrintAttributes?,
+        signal: CancellationSignal?,
+        callback: LayoutResultCallback,
+        extras: android.os.Bundle?
+    ) {
+        val info = PrintDocumentInfo.Builder("روشتة.pdf")
+            .setContentType(PrintDocumentInfo.CONTENT_TYPE_PHOTO)
+            .setPageCount(jpegs.size)
+            .build()
+        callback.onLayoutFinished(info, true)
+    }
+
+    override fun onWrite(
+        pages: Array<out PageRange>?,
+        destination: ParcelFileDescriptor,
+        signal: CancellationSignal?,
+        callback: WriteResultCallback
+    ) {
+        scope.launch {
+            try {
+                signal?.throwIfCanceled()
+                val pdf = RxPdf.build(jpegs, RxPaper.W, RxPaper.H)
+                FileOutputStream(destination.fileDescriptor).use { it.write(pdf) }
+                callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+            } catch (e: Exception) {
+                callback.onWriteFailed(e.message ?: "الكتابة وقفت قبل ما تخلص")
+            }
+        }
+    }
+
+    override fun onFinish() {
+        scope.cancel()
+    }
+}
