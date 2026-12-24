@@ -184,7 +184,7 @@ fun PrescriptionForm(
 
 /** يوم/شهر/سنة بالأرقام. أي صيغة تانية بترجع null والسبب بيتقال للدكتور. */
 internal fun parseInstant(text: String): Instant? {
-    val parts = text.trim().split("/")
+    val parts = com.drbadr.myclinic.core.Fmt.latinDigits(text.trim()).split("/")
     if (parts.size != 3) return null
     val d = parts[0].trim().toIntOrNull() ?: return null
     val m = parts[1].trim().toIntOrNull() ?: return null

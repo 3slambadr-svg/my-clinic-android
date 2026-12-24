@@ -317,7 +317,7 @@ class FirestoreRepo(
     private fun instantOrTime(iso: String, time: String, date: String): Instant {
         if (iso.isNotBlank()) return instant(iso)
         val d = localDate(date)
-        val m = Regex("^(\\d{1,2}):(\\d{2})").find(time.trim())
+        val m = Regex("^(\\d{1,2}):(\\d{2})").find(com.drbadr.myclinic.core.Fmt.latinDigits(time.trim()))
         if (m != null) {
             val h = m.groupValues[1].toIntOrNull() ?: 0
             val mi = m.groupValues[2].toIntOrNull() ?: 0

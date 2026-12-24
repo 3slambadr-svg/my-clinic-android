@@ -315,6 +315,26 @@ def main():
           if not bad else
           "these throw NoSuchMethodError below API 34: %s" % "; ".join(bad[:6]))
 
+    # S15 no digit or locale trap left in a parse or a format
+    #
+    # java.util.Formatter, NumberFormat, SimpleDateFormat and toLowerCase() all follow the
+    # device language, and his device is ar-EG. That wrote «٠٢:٣٠» into the `time` field of every
+    # booking — a field the web page shares and reads back with \d — and it made typed amounts
+    # like «٥٠» parse to null. This runs the audit that found those, and it fails on any new one.
+    try:
+        sys.path.insert(0, os.path.join(root, "gate"))
+        import locale_audit
+        findings = locale_audit.scan(root)
+    except Exception as e:
+        findings = None
+        check("S15", "no_locale_or_digit_traps", "NOT-TESTED",
+              "the locale audit could not run: %s" % e)
+    if findings is not None:
+        detail = "; ".join("%s:%d %s" % (f[0], f[1], f[4]) for f in findings[:6])
+        check("S15", "no_locale_or_digit_traps", "PASS" if not findings else "FAIL",
+              ("no digit or locale trap in %d files" % scanned) if not findings
+              else "%d trap(s) that break on an ar-EG phone: %s" % (len(findings), detail))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red

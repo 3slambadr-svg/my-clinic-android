@@ -48,7 +48,7 @@ internal fun plainAmount(v: Double): String =
  * والسنة 2000..2100، والشهر واليوم لازم يكونوا تاريخ حقيقي.
  */
 internal fun parseDayText(text: String): LocalDate? {
-    val m = Regex("^(\\d{1,2})\\s*[/\\-.]\\s*(\\d{1,2})\\s*[/\\-.]\\s*(\\d{4})$").find(text.trim()) ?: return null
+    val m = Regex("^(\\d{1,2})\\s*[/\\-.]\\s*(\\d{1,2})\\s*[/\\-.]\\s*(\\d{4})$").find(com.drbadr.myclinic.core.Fmt.latinDigits(text.trim())) ?: return null
     val d = m.groupValues[1].toIntOrNull() ?: return null
     val mo = m.groupValues[2].toIntOrNull() ?: return null
     val y = m.groupValues[3].toIntOrNull() ?: return null
@@ -174,7 +174,7 @@ internal fun ExpenseDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                val v = amount.trim().toDoubleOrNull()
+                val v = com.drbadr.myclinic.core.Fmt.amount(amount)
                 val day = parseDayText(dateText)
                 when {
                     v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"

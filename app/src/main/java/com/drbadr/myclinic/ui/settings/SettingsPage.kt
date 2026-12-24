@@ -580,7 +580,7 @@ private fun ServicesCard(state: AppState, ctx: Context, rev: Int, say: (String) 
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val value = price.replace("٫", ".").replace(",", ".").trim().toDoubleOrNull()
+                    val value = com.drbadr.myclinic.core.Fmt.amount(price)
                     if (name.isBlank()) { note = "اكتب اسم الخدمة"; return@TextButton }
                     if (value == null) { note = "السعر مش رقم"; return@TextButton }
                     val id = target?.id ?: ""
