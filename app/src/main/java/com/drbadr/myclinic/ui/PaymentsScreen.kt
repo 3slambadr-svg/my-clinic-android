@@ -72,11 +72,12 @@ fun PaymentsScreen(state: AppState) {
     var message by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableStateOf(0) }
     var checks by remember { mutableStateOf(0) }
+    var deleting by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     val ready = state.repo.isReady()
-    val todayTotals = remember(refresh) { money.collectedOn(today) }
-    val monthTotals = remember(refresh) { money.collectedThisMonth(today) }
-    val rows = remember(refresh) {
+    val todayTotals = remember(state.revision, refresh) { money.collectedOn(today) }
+    val monthTotals = remember(state.revision, refresh) { money.collectedThisMonth(today) }
+    val rows = remember(state.revision, refresh) {
         state.repo.patients()
             .flatMap { p -> state.repo.paymentsOf(p.id).map { p to it } }
             .sortedByDescending { (_, pay) -> pay.at }
@@ -147,12 +148,46 @@ fun PaymentsScreen(state: AppState) {
                         if (pay.note.isNotBlank()) {
                             Text(pay.note, style = MaterialTheme.typography.bodyMedium)
                         }
-                        PaymentWriteLine(state, pay.id, onRetry = { refresh++ })
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            PaymentWriteLine(state, pay.id, onRetry = { state.bumpRevision(); refresh++ })
+                            // المسح بصلاحية `delete`، وبيسأل الأول، وبيرجع المبلغ للحساب في نفس اللحظة.
+                            if (state.identity.can("delete")) {
+                                TextButton(onClick = { deleting = pay.id to patient.name }) {
+                                    Text("مسح", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                                }
+                            }
+                        }
                     }
                     HorizontalDivider()
                 }
             }
         }
+    }
+
+    val pendingDelete = deleting
+    if (pendingDelete != null) {
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text("مسح الدفعة") },
+            text = {
+                Text(
+                    "هيتشال المبلغ من حساب " + pendingDelete.second +
+                        " ويرجع للرصيد زي ما كان قبل الدفعة. ده مش بيترجع.",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val receipt = state.repo.deletePayment(pendingDelete.first)
+                    deleting = null
+                    state.bumpRevision()
+                    refresh++
+                    message = if (receipt.state == WriteState.ACKED) "الدفعة اتمسحت"
+                    else "اتمسحت من الجهاز — والمسح مستني يتبعت"
+                }) { Text("أيوه، امسح") }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("إلغاء") } }
+        )
     }
 
     if (showNew) {
@@ -343,10 +378,13 @@ internal fun PaymentDialog(
                 else date.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant()
                 when (val result = recordPayment(state, patientId, payAmountOf(amountText), method, at, note)) {
                     is PaymentResult.Refused -> error = result.cause
-                    is PaymentResult.Recorded -> onSaved(
-                        if (result.state == WriteState.ACKED) "الدفعة اتسجلت"
-                        else "الدفعة اتسجلت على الجهاز — هتتبعت لما النت يرجع"
-                    )
+                    is PaymentResult.Recorded -> {
+                        state.bumpRevision()
+                        onSaved(
+                            if (result.state == WriteState.ACKED) "الدفعة اتسجلت"
+                            else "الدفعة اتسجلت على الجهاز — هتتبعت لما النت يرجع"
+                        )
+                    }
                 }
             }) { Text("احفظ") }
         },

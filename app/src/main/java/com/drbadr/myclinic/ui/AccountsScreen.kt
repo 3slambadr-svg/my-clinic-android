@@ -78,14 +78,14 @@ fun AccountsScreen(state: AppState) {
     var refresh by remember { mutableStateOf(0) }
 
     val ready = state.repo.isReady()
-    val rows = remember(refresh, ready) { if (ready) money.rows(today) else emptyList() }
+    val rows = remember(state.revision, refresh, ready) { if (ready) money.rows(today) else emptyList() }
     val debts = remember(rows) { rows.filter { it.debt > 0L } }
     val overdue = remember(rows) { rows.filter { it.debt > 0L && it.overdueDays >= money.overdueThreshold() } }
     val totalDebt = remember(rows) { money.totalDebt(today) }
     val inFollowUp = remember(rows) { money.debtInFollowUp(today) }
     val month = remember(rows) { money.collectedThisMonth(today) }
     val todayTotal = remember(rows) { money.collectedOn(today) }
-    val todaysPayments = remember(refresh) {
+    val todaysPayments = remember(state.revision, refresh) {
         state.repo.patients()
             .flatMap { p -> state.repo.paymentsOf(p.id).map { p to it } }
             .filter { (_, pay) -> Fmt.date(pay.at) == Fmt.date(today) }
@@ -155,7 +155,7 @@ fun AccountsScreen(state: AppState) {
                                 if (pay.note.isBlank()) "" else " • ${pay.note}",
                             style = MaterialTheme.typography.bodyMedium
                         )
-                        PaymentWriteLine(state, pay.id, onRetry = { refresh++ })
+                        PaymentWriteLine(state, pay.id, onRetry = { state.bumpRevision(); refresh++ })
                     }
                     HorizontalDivider()
                 }
