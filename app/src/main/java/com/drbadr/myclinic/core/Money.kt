@@ -235,7 +235,7 @@ class Money(private val repo: ClinicRepo) {
     }
 
     fun openFollowUp(patientId: String, today: LocalDate = LocalDate.now()): Boolean =
-        repo.followUps().any { it.patientId == patientId && !it.due.isBefore(today) }
+        repo.followUps().any { it.patientId == patientId && !it.done && !it.cancelled && !it.due.isBefore(today) }
 
     fun lastMovement(patientId: String): Instant? {
         var last: Instant? = null
@@ -253,7 +253,7 @@ class Money(private val repo: ClinicRepo) {
     }
 
     /** `overdueDays` في مستند العيادة، والافتراضي 7 (SPEC 4.5). */
-    fun overdueThreshold(): Long = DEFAULT_OVERDUE_DAYS
+    fun overdueThreshold(): Long = repo.clinicOverdueDays()
 
     // ---------- الشاشات ----------
 
@@ -303,7 +303,10 @@ class Money(private val repo: ClinicRepo) {
         PayMethod.INSTAPAY -> PayBucket.INSTAPAY
         PayMethod.WALLET -> PayBucket.WALLETS
         PayMethod.BANK -> PayBucket.BANK
-        else -> PayBucket.OTHER
+        // المحافظ الأربعة بتتجمع في خانة «محافظ» زي ما SPEC 4.6 بيقسم التقارير.
+        PayMethod.VODAFONE_CASH, PayMethod.ETISALAT_CASH, PayMethod.ORANGE_CASH, PayMethod.WE_PAY -> PayBucket.WALLETS
+        // الفيزا بتتحصّل على الحساب البنكي، فخانتها «تحويل بنكي» مش «أخرى».
+        PayMethod.CARD -> PayBucket.BANK
     }
 
     /** مجاميع فترة شاملة الطرفين. الزيارة في تاريخها، والدفعة في تاريخها، والمصروف في تاريخه. */
