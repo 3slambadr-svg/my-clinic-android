@@ -61,6 +61,11 @@ android {
         // النسخة التجريبية (demo) مالهاش أي علاقة بالبناء ده ومابتتغيرش.
         create("readonly") {
             initWith(getByName("debug"))
+            // معرّف تطبيق مختلف: النسخة دي بتتركب **جنب** التطبيق اللي على تليفونه، مش فوقه.
+            // نفس المعرّف كان معناه إن أندرويد يرفض التركيب (توقيع مختلف) أو يطلب مسح
+            // التطبيق القديم — والمسح بيمسح اللقطات المحلية والطابور اللي لسه ما وصلش للسحابة.
+            // معرّف مختلف = بيانات وطابور وعالمين منفصلين.
+            applicationIdSuffix = ".readonly"
             versionNameSuffix = "-readonly"
             buildConfigField("boolean", "READ_ONLY", "true")
             buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
