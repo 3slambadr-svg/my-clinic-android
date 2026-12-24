@@ -82,6 +82,7 @@ import com.drbadr.myclinic.core.CloudAuth
 import com.drbadr.myclinic.core.IdentityReader
 import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.FirestoreRepo
+import com.drbadr.myclinic.ui.expenses.ExpensesTab
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.FirebaseNetworkException
@@ -457,7 +458,7 @@ fun Box2(state: AppState) {
             is Route.PatientFile -> PatientScreen(state, r.patientId)
             Route.Accounts -> AccountsScreen(state)
             Route.Payments -> PaymentsScreen(state)
-            Route.Expenses -> ExpensesScreen(state)
+            Route.Expenses -> ExpensesTab(state)
             // الشاشة المبنية (استورات، رصيد كل استور، الطلب والوصول، رسالة الواتساب،
             // دفعات الاستور بمصروفها) هي اللي بتفتح — كانت ميتة والقايمة القديمة هي اللي بتظهر.
             Route.Supplies -> SuppliesTab(state)
