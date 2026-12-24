@@ -812,11 +812,22 @@ def enroll_fingerprint(d):
                 # Android 14 opens FACE setup first behind that entry: the intro screen talks
                 # about looking at the phone. The print is a choice on or after it, so ask for
                 # it explicitly instead of waiting for a Done that only comes after a capture.
-                step("intro_continue", ["Tap to set up", "Set up", "Get started", "Continue",
-                                        "Next", "متابعة", "التالي"], wait=2.0)
+                step("intro_continue", ["MORE", "More", "I agree", "Agree", "Accept",
+                                        "Tap to set up", "Set up", "Get started", "Continue",
+                                        "Next", "متابعة", "التالي"], wait=2.5)
                 step("choose_fingerprint", ["Fingerprint", "Add fingerprint",
                                             "Fingerprint Unlock", "Use your fingerprint",
                                             "بصمة", "إضافة بصمة", "بصمة الإصبع"], wait=2.5)
+                if not sensor_here():
+                    # the entry can open Face setup, which needs a camera this emulator lacks.
+                    # Back out and ask for the print by name now that a PIN exists.
+                    log.append("face intro: %s" % " | ".join(labels_now(10)))
+                    sh("input", "keyevent", "KEYCODE_BACK")
+                    time.sleep(1.5)
+                    sh("am", "start", "-a", "android.settings.FINGERPRINT_ENROLL")
+                    time.sleep(3)
+                    shot(os.path.join(ev, "04b_enroll_retry.png"))
+                    log.append("enrol retry -> on screen: %s" % " | ".join(labels_now(14)))
                 step("add_fingerprint", ["Add fingerprint", "Set up fingerprint",
                                          "Add a fingerprint", "إضافة بصمة", "Set up"], wait=2.0)
 
