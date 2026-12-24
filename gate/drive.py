@@ -1395,8 +1395,8 @@ def _prescription_walk():
         time.sleep(1.5)
     if not pdf:
         check(cid + "b", "prescription_prints_to_pdf", "FAIL",
-              "the print sheet was completed but no PDF file landed in %s"
-              % ", ".join(cfg.get("pdfDirs", [])), d)
+              "the print sheet was completed but no PDF file appeared anywhere under /sdcard "
+              "in the 12 s after the save", d)
         return
     # a fixed local name: the device's own name once produced a path that was a directory
     local = os.path.join(d, "prescription.pdf")
