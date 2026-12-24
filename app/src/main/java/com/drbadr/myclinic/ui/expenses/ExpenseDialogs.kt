@@ -1,0 +1,259 @@
+package com.drbadr.myclinic.ui.expenses
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Expense
+import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.ReadOnlyWriteRefused
+import com.drbadr.myclinic.ui.AppState
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** رقم المبلغ زي ما بيتكتب في الخانة: 350 مش «350 ج.م» و350.5 مش «350.50». */
+internal fun plainAmount(v: Double): String =
+    if (v == Math.floor(v)) Math.round(v).toString() else String.format(java.util.Locale.US, "%.2f", v)
+
+/**
+ * تحويل التاريخ المكتوب — نفس `parseDMY` في الصفحة: يوم/شهر/سنة بأي فاصل،
+ * والسنة 2000..2100، والشهر واليوم لازم يكونوا تاريخ حقيقي.
+ */
+internal fun parseDayText(text: String): LocalDate? {
+    val m = Regex("^(\\d{1,2})\\s*[/\\-.]\\s*(\\d{1,2})\\s*[/\\-.]\\s*(\\d{4})$").find(text.trim()) ?: return null
+    val d = m.groupValues[1].toIntOrNull() ?: return null
+    val mo = m.groupValues[2].toIntOrNull() ?: return null
+    val y = m.groupValues[3].toIntOrNull() ?: return null
+    if (y < 2000 || y > 2100) return null
+    return try {
+        LocalDate.of(y, mo, d)
+    } catch (e: java.time.DateTimeException) {
+        null
+    }
+}
+
+/**
+ * حوار «مصروف جديد» / «تعديل المصروف» — نفس حقول الصفحة (`expenseModal`، app.js:4018):
+ * النوع (وجنبه «+» تضيف نوع من نفس النافذة)، المبلغ، التاريخ، ملاحظات.
+ * المبلغ لازم أكبر من صفر، والتاريخ بيتكتب بالأرقام زي كل التطبيق.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ExpenseDialog(
+    state: AppState,
+    cats: List<String>,
+    editing: Expense?,
+    onClose: () -> Unit,
+    onAddCat: () -> Unit,
+    onSaved: (String) -> Unit
+) {
+    var cat by remember {
+        mutableStateOf(editing?.type?.takeIf { it.isNotBlank() } ?: cats.firstOrNull() ?: "أخرى")
+    }
+    var amount by remember { mutableStateOf(editing?.let { plainAmount(it.amount) } ?: "") }
+    var dateText by remember {
+        mutableStateOf(Fmt.date(editing?.at ?: Instant.now()))
+    }
+    var note by remember { mutableStateOf(editing?.note ?: "") }
+    var line by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(if (editing == null) "مصروف جديد" else "تعديل المصروف") },
+        text = {
+            Column {
+                Text("النوع", style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(4.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    cats.forEach { c ->
+                        val selected = c == cat
+                        Surface(
+                            shape = RoundedCornerShape(99.dp),
+                            color = if (selected) MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            onClick = { cat = c }
+                        ) {
+                            Text(
+                                c,
+                                Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(99.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                        onClick = onAddCat
+                    ) {
+                        Text(
+                            "+ نوع",
+                            Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = amount,
+                    onValueChange = { amount = it },
+                    label = { Text("المبلغ") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides LayoutDirection.Ltr
+                ) {
+                    OutlinedTextField(
+                        value = dateText,
+                        onValueChange = { dateText = it },
+                        label = { Text("التاريخ") },
+                        singleLine = true,
+                        placeholder = { Text("16/12/2026") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text("ملاحظات") },
+                    singleLine = true,
+                    placeholder = { Text("اختياري") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    "علامة + جنب النوع بتضيف نوع من عندك، ويفضل محفوظ بعد كده.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                line?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val v = amount.trim().toDoubleOrNull()
+                val day = parseDayText(dateText)
+                when {
+                    v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
+                    day == null -> line = "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026"
+                    else -> {
+                        val at = day.atStartOfDay(ZoneId.systemDefault()).toInstant()
+                        val rec = Expense(
+                            id = editing?.id ?: ("ex-" + System.currentTimeMillis()),
+                            type = cat,
+                            amount = v,
+                            at = at,
+                            note = note.trim()
+                        )
+                        val ok = try {
+                            state.repo.addExpense(rec)
+                            state.bumpRevision()
+                            true
+                        } catch (e: ReadOnlyWriteRefused) {
+                            line = "البناء ده قراءة فقط — مفيش حفظ"
+                            false
+                        }
+                        if (ok) onSaved(if (editing == null) "المصروف اتسجل" else "المصروف اتعدّل")
+                    }
+                }
+            }) { Text(if (editing == null) "حفظ" else "حفظ التعديل") }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+    )
+}
+
+/**
+ * «نوع مصروف جديد» — نفس نافذة الصفحة (`expenseCatModal`، app.js:4051). النوع بيتحفظ
+ * على مستند العيادة (`expenseCats`) فبيوصل لكل الأجهزة، ومابيتكررش.
+ */
+@Composable
+internal fun ExpenseCatDialog(
+    state: AppState,
+    existing: List<String>,
+    onClose: () -> Unit,
+    onSaved: (String) -> Unit
+) {
+    var name by remember { mutableStateOf("") }
+    var line by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("نوع مصروف جديد") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("اسم النوع") },
+                    singleLine = true,
+                    placeholder = { Text("مثال: أدوات تعقيم") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    "النوع بيتحفظ مع بيانات العيادة، وبيفضل موجود في القايمة بعد كده.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                line?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val clean = name.trim()
+                when {
+                    clean.isBlank() -> line = "اكتب اسم النوع"
+                    existing.any { it.trim() == clean } -> line = "النوع ده موجود بالفعل"
+                    else -> {
+                        val ok = try {
+                            state.repo.addExpenseCat(clean)
+                            state.bumpRevision()
+                            true
+                        } catch (e: ReadOnlyWriteRefused) {
+                            line = "البناء ده قراءة فقط — مفيش حفظ"
+                            false
+                        }
+                        if (ok) onSaved("النوع اتضاف: $clean")
+                    }
+                }
+            }) { Text("إضافة النوع") }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("رجوع") } }
+    )
+}

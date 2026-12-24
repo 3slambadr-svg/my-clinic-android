@@ -77,6 +77,8 @@ class FirestoreRepo(
     /** حالة كل سجل على حدة — الشاشة بتعرض حالة السطر بتاعها، مش حالة عامة. */
     private val writeStates = mutableMapOf<String, WriteState>()
     private var overdueDaysCache: Long = 7L
+    /** أنواع المصروفات اللي الدكتور ضافها — `expenseCats` على مستند العيادة. */
+    private var expenseCatsCache: List<String> = emptyList()
     private var clinicNameCache: String = ""
     private var clinicSubtitleCache: String = ""
     private var clinicHoursCache: String = ""
@@ -104,6 +106,9 @@ class FirestoreRepo(
                 val v = (settings?.get("overdueDays") as? Number)?.toLong()
                     ?: (d.get("overdueDays") as? Number)?.toLong()
                 if (v != null && v > 0L) overdueDaysCache = v
+                val cats = d.get("expenseCats") as? List<*>
+                expenseCatsCache = cats?.mapNotNull { it as? String }?.filter { it.isNotBlank() }
+                    ?: emptyList()
             }
         var remaining = collections.size
         var failed: String? = null
@@ -460,6 +465,54 @@ class FirestoreRepo(
         if (status == BookingStatus.ARRIVED) fields["arrivedAt"] = Instant.now().toString()
         if (status == BookingStatus.DONE) fields["doneAt"] = Instant.now().toString()
         return write("bookings", id, fields)
+    }
+
+    override fun deleteExpense(id: String): WriteReceipt {
+        refuseWrite("مسح مصروف")
+        val existed = expenseList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("expenses", id, WriteState.FAILED)
+        val key = "expenses/$id"
+        writeStates[key] = WriteState.QUEUED
+        clinic.collection("expenses").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("expenses", id) }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "حذف مصروف $id فشل: ${e.message}"
+            }
+        return WriteReceipt("expenses", id, writeStates[key] ?: WriteState.QUEUED)
+    }
+
+    override fun expenseCats(): List<String> = expenseCatsCache
+
+    /**
+     * كتابة أنواع المصروفات على مستند العيادة — نفس `patchClinic({expenseCats})` في
+     * الصفحة: حقل واحد على `clinics/main2`، فبيوصل لكل الأجهزة زي باقي الإعدادات.
+     */
+    private fun writeExpenseCats(list: List<String>, action: String): WriteReceipt {
+        refuseWrite(action)
+        expenseCatsCache = list
+        val key = "clinic/expenseCats"
+        writeStates[key] = WriteState.QUEUED
+        clinic.set(mapOf("expenseCats" to list), com.google.firebase.firestore.SetOptions.merge())
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "$action فشل: ${e.message}"
+            }
+        return WriteReceipt("clinic", "expenseCats", writeStates[key] ?: WriteState.QUEUED)
+    }
+
+    override fun addExpenseCat(name: String): WriteReceipt {
+        val clean = name.trim()
+        if (clean.isBlank()) return WriteReceipt("clinic", "expenseCats", WriteState.FAILED)
+        if (expenseCatsCache.any { it == clean }) return WriteReceipt("clinic", "expenseCats", WriteState.ACKED)
+        return writeExpenseCats(expenseCatsCache + clean, "إضافة نوع مصروف")
+    }
+
+    override fun removeExpenseCat(name: String): WriteReceipt {
+        val clean = name.trim()
+        if (expenseCatsCache.none { it == clean }) return WriteReceipt("clinic", "expenseCats", WriteState.ACKED)
+        return writeExpenseCats(expenseCatsCache.filter { it != clean }, "شيل نوع مصروف")
     }
 
     override fun addExpense(e: Expense): WriteReceipt {

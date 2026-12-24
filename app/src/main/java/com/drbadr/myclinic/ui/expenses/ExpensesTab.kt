@@ -1,0 +1,457 @@
+package com.drbadr.myclinic.ui.expenses
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Expense
+import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Guards
+import com.drbadr.myclinic.core.WriteState
+import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.core.refuse
+import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.Route
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+
+/**
+ * أنواع المصروفات الثمانية الثابتة — نفس الترتيب اللي في الصفحة (`EXPENSE_CATS`،
+ * app.js:2377) وSPEC 4.7. الثابتة دي مابتتشالش؛ اللي بيتشال هو اللي الدكتور ضافه.
+ */
+internal val FIXED_EXPENSE_CATS = listOf(
+    "خامات ومستلزمات", "رواتب", "إيجار", "كهربا ومياه",
+    "صيانة أجهزة", "إنترنت وتليفون", "مواصلات", "أخرى"
+)
+
+/** «12/2026» زي `myOf` في الصفحة (app.js:93): شهر/سنة، مش سنة/شهر. */
+internal fun monthTextOf(m: YearMonth): String {
+    val mm = if (m.monthValue < 10) "0" + m.monthValue else m.monthValue.toString()
+    return "$mm/${m.year}"
+}
+
+/**
+ * تحويل اللي مكتوب في خانة الشهر — نفس `parseMY` (app.js:94): شهر/سنة بأي فاصل،
+ * شهر 1..12 وسنة 2000..2100، وأي حاجة تانية بترجع null.
+ */
+internal fun parseMonthText(text: String): YearMonth? {
+    val m = Regex("^(\\d{1,2})\\s*[/\\-.]\\s*(\\d{4})$").find(text.trim()) ?: return null
+    val mo = m.groupValues[1].toIntOrNull() ?: return null
+    val y = m.groupValues[2].toIntOrNull() ?: return null
+    if (mo < 1 || mo > 12 || y < 2000 || y > 2100) return null
+    return YearMonth.of(y, mo)
+}
+
+/**
+ * «المصروفات» — SPEC 4.7 وبالشكل اللي في التطبيق القديم (1.2.84، `viewExpenses`
+ * app.js:2384).
+ *
+ * الترتيب من فوق لتحت زي الصفحة: «+ مصروف جديد» · كارت الشهر (شهر/سنة + إجمالي الشهر)
+ * · كارت «أنواع المصروفات» بالقوايم والـ«+ نوع» · «حسب النوع» (كل نوع وإجماليه ونسبته)
+ * · «آخر المصروفات» (النوع، التاريخ، الملاحظة، المبلغ، تعديل، مسح).
+ *
+ * كل الأرقام من `Expense.amount` ومجموع الشهر منها — مفيش جمع في الشاشة غير ده،
+ * والمصروف بيفضل في التقارير تحت المصروفات (ممنوع يتخصم من قيمة الخدمات).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ExpensesTab(state: AppState) {
+    if (!state.identity.can("expenses")) {
+        ExpensesRefusal(state)
+        return
+    }
+    val canDelete = state.identity.can("delete")
+    val today = LocalDate.now()
+    var month by remember { mutableStateOf(YearMonth.of(today.year, today.monthValue)) }
+    var monthText by remember { mutableStateOf(monthTextOf(month)) }
+    var monthBad by remember { mutableStateOf(false) }
+    var addOpen by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Expense?>(null) }
+    var catOpen by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf<Expense?>(null) }
+    var confirmDeleteCat by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    // الأنواع: الثمانية الثابتة + اللي الدكتور ضافه على مستند العيادة (`expenseCats`).
+    val custom = remember(state.revision) {
+        state.repo.expenseCats().filter { it.isNotBlank() && it !in FIXED_EXPENSE_CATS }
+    }
+    val cats = FIXED_EXPENSE_CATS + custom
+
+    val all = remember(state.revision) { state.repo.expenses() }
+    val inMonth = remember(all, month) {
+        all.filter { YearMonth.from(it.at.atZone(ZoneId.systemDefault())) == month }
+            .sortedByDescending { it.at }
+    }
+    val total = inMonth.sumOf { it.amount }
+    val byCat = remember(inMonth) {
+        inMonth.groupBy { it.type.ifBlank { "أخرى" } }
+            .map { (k, v) -> k to v.sumOf { it.amount } }
+            .sortedByDescending { it.second }
+    }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+        message?.let { line ->
+            ExpenseCard {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(line, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { message = null }) { Text("تمام") }
+                }
+            }
+        }
+
+        // «+ مصروف جديد» فوق، زي الصفحة.
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.End
+        ) {
+            Button(onClick = { addOpen = true }) { Text("+ مصروف جديد") }
+        }
+
+        // كارت الشهر: خانة شهر/سنة + إجمالي الشهر.
+        ExpenseCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("الشهر", style = MaterialTheme.typography.bodyMedium)
+                    CompositionLocalProvider(
+                        LocalLayoutDirection provides LayoutDirection.Ltr
+                    ) {
+                        OutlinedTextField(
+                            value = monthText,
+                            onValueChange = { text ->
+                                monthText = text
+                                val parsed = parseMonthText(text)
+                                if (parsed != null) {
+                                    month = parsed
+                                    monthBad = false
+                                } else {
+                                    monthBad = text.isNotBlank()
+                                }
+                            },
+                            singleLine = true,
+                            placeholder = { Text("12/2026") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    if (monthBad) {
+                        Text(
+                            "الشهر بالشكل ده: شهر/سنة مثال 12/2026",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("إجمالي الشهر", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        Fmt.money(total),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
+        // أنواع المصروفات + «+ نوع».
+        ExpenseCard {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("أنواع المصروفات", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                OutlinedButton(onClick = { catOpen = true }) { Text("+ نوع") }
+            }
+            Spacer(Modifier.height(8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                cats.forEach { c ->
+                    val isCustom = c !in FIXED_EXPENSE_CATS
+                    CategoryPill(
+                        label = c,
+                        custom = isCustom,
+                        onRemove = if (isCustom) ({ confirmDeleteCat = c }) else null
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "دوس «+ نوع» تضيف نوع من عندك، ويفضل محفوظ. الأنواع اللي ضفتها بس هي اللي بتنشال.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        // حسب النوع.
+        ExpenseCard {
+            Text("حسب النوع", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            if (byCat.isEmpty()) {
+                Text("مفيش مصروفات الشهر ده.", style = MaterialTheme.typography.bodyMedium)
+            } else {
+                byCat.forEach { (cat, value) ->
+                    val pct = if (total > 0.0) Math.round(value / total * 100).toInt() else 0
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(cat, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text(Fmt.money(value), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Box(
+                        Modifier.fillMaxWidth().padding(top = 4.dp).height(6.dp)
+                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(99.dp))
+                    ) {
+                        Box(
+                            Modifier.fillMaxWidth(pct / 100f).height(6.dp)
+                                .background(MaterialTheme.colorScheme.secondary, RoundedCornerShape(99.dp))
+                        )
+                    }
+                }
+            }
+        }
+
+        // آخر المصروفات.
+        ExpenseCard {
+            Text("آخر المصروفات", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            if (inMonth.isEmpty()) {
+                Spacer(Modifier.height(6.dp))
+                Text("مفيش مصروفات مسجلة.", style = MaterialTheme.typography.bodyMedium)
+            } else {
+                inMonth.take(12).forEach { e ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                e.type.ifBlank { "أخرى" },
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                Fmt.date(e.at) + if (e.note.isBlank()) "" else " · " + e.note,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            ExpenseWriteLine(state = state, expenseId = e.id)
+                        }
+                        Text(Fmt.money(e.amount), style = MaterialTheme.typography.bodyLarge)
+                        IconButton(onClick = { editing = e }) {
+                            Icon(Icons.Filled.Edit, contentDescription = "تعديل المصروف")
+                        }
+                        if (canDelete) {
+                            IconButton(onClick = { confirmDelete = e }) {
+                                Icon(Icons.Filled.Delete, contentDescription = "مسح المصروف")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (addOpen) {
+        ExpenseDialog(
+            state = state,
+            cats = cats,
+            editing = null,
+            onClose = { addOpen = false },
+            onAddCat = { catOpen = true },
+            onSaved = { line -> message = line; addOpen = false }
+        )
+    }
+    editing?.let { rec ->
+        ExpenseDialog(
+            state = state,
+            cats = cats,
+            editing = rec,
+            onClose = { editing = null },
+            onAddCat = { catOpen = true },
+            onSaved = { line -> message = line; editing = null }
+        )
+    }
+    if (catOpen) {
+        ExpenseCatDialog(
+            state = state,
+            existing = cats,
+            onClose = { catOpen = false },
+            onSaved = { line -> message = line; catOpen = false }
+        )
+    }
+
+    confirmDelete?.let { rec ->
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = { Text("حذف المصروف") },
+            text = { Text("تحذف المصروف ده؟") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val r = runCatching { state.repo.deleteExpense(rec.id) }.getOrNull()
+                    state.bumpRevision()
+                    message = when {
+                        r == null -> "البناء ده قراءة فقط — مفيش مسح"
+                        r.state == WriteState.FAILED -> "المصروف ماتمسحش — جرّب تاني"
+                        else -> "المصروف اتمسح"
+                    }
+                    confirmDelete = null
+                }) { Text("امسح") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("إلغاء") } }
+        )
+    }
+
+    confirmDeleteCat?.let { name ->
+        AlertDialog(
+            onDismissRequest = { confirmDeleteCat = null },
+            title = { Text("شيل النوع") },
+            text = { Text("تشيل نوع «$name» من القايمة؟ المصروفات المسجلة بيه مش هتتأثر.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val r = runCatching { state.repo.removeExpenseCat(name) }.getOrNull()
+                    state.bumpRevision()
+                    message = if (r == null) "البناء ده قراءة فقط — مفيش حفظ" else "النوع اتشال من القايمة"
+                    confirmDeleteCat = null
+                }) { Text("شيله") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDeleteCat = null }) { Text("إلغاء") } }
+        )
+    }
+}
+
+/**
+ * حالة كتابة المصروف على السطره — نفس قاعدة الدفعات: ممنوع السطر يقول «اتحفظ» قبل
+ * تأكيد السحابة، وممنوع يختفي وهو لسه في الطابور (SPEC 4.7).
+ */
+@Composable
+private fun ExpenseWriteLine(state: AppState, expenseId: String) {
+    val write = state.repo.writeState("expenses", expenseId)
+    if (write == WriteState.ACKED) return
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            if (write == WriteState.FAILED) "متحفظش، جرّب تاني" else "هيتبعت لما النت يرجع",
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (write == WriteState.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+        )
+        if (write == WriteState.FAILED) {
+            TextButton(onClick = {
+                state.repo.retryWrite("expenses", expenseId)
+                state.bumpRevision()
+            }) { Text("جرّب تاني", style = MaterialTheme.typography.bodyMedium) }
+        }
+    }
+}
+
+/** نوع مصروف كـ«pill» زي الصفحة؛ اللي الدكتور ضافه جنبه «×» بيسأل قبل ما يشيله. */
+@Composable
+private fun CategoryPill(label: String, custom: Boolean, onRemove: (() -> Unit)?) {
+    Surface(
+        shape = RoundedCornerShape(99.dp),
+        color = if (custom) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            Modifier.padding(start = 10.dp, end = if (onRemove == null) 10.dp else 2.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (custom) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+            )
+            if (onRemove != null) {
+                Box(
+                    Modifier.clickable { onRemove() }.padding(horizontal = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "×",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** كارت الشاشة — نفس شكل كروت الحسابات (حواف 16، إطار، ظل خفيف). */
+@Composable
+internal fun ExpenseCard(content: @Composable () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 4.dp
+    ) { Column(Modifier.padding(16.dp)) { content() } }
+}
+
+/**
+ * الشاشة لغير المسموح له: سبب حقيقي + فعل + زرار، والشاشة بتفضل مفتوحة (SPEC 3.2).
+ * صلاحية «المصروفات» هي نفسها اللي بتفتح «مستلزمات العيادة» (SPEC 3.2 / القسم 4.7).
+ */
+@Composable
+private fun ExpensesRefusal(state: AppState) {
+    val refusal = remember {
+        refuse(
+            Guards.PERMISSION,
+            "الحساب ده مش مسموح له بشاشة المصروفات. الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
+            "روح للرئيسية",
+            state.diag
+        )
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        ExpenseCard {
+            Text("مش مسموح", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
+            Spacer(Modifier.height(8.dp))
+            Text(refusal.cause, style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = { state.open(Route.Home) }) { Text(refusal.fixLabel) }
+        }
+    }
+}

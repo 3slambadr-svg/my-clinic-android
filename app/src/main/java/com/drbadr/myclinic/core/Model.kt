@@ -268,6 +268,26 @@ interface ClinicRepo {
      */
     fun addExpense(e: Expense): WriteReceipt = WriteReceipt("expenses", e.id, WriteState.FAILED)
 
+    /**
+     * مسح مصروف — نفس مسار `delExpense` في الصفحة (app.js:5122): بيسأل الأول
+     * «تحذف المصروف ده؟» وبعدها بيتشال من السحابة. الافتراضي **بيفشل** مش بينجح:
+     * مستودع مابيمسحش لازم يقول «ماتمسحش»، مش يقول «اتمسح».
+     */
+    fun deleteExpense(id: String): WriteReceipt = WriteReceipt("expenses", id, WriteState.FAILED)
+
+    /**
+     * أنواع المصروفات اللي الدكتور ضافها بنفسه — `expenseCats` على مستند العيادة
+     * (`clinics/main2`)، مش مجموعة. الأنواع الثمانية الثابتة مش هنا: دي في الكود
+     * ومابتتشالش (SPEC 4.7).
+     */
+    fun expenseCats(): List<String> = emptyList()
+
+    fun addExpenseCat(name: String): WriteReceipt =
+        WriteReceipt("clinic", "expenseCats", WriteState.FAILED)
+
+    fun removeExpenseCat(name: String): WriteReceipt =
+        WriteReceipt("clinic", "expenseCats", WriteState.FAILED)
+
     fun addPatient(p: Patient): Patient
     /**
      * تغيير حالة حجز — وصل / دخل الكرسي / خلص / إلغاء (و«لم يحضر» بـ cancelKind).
@@ -625,6 +645,32 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         expenseList.add(e)
         queue("expenses", e.id)
         return WriteReceipt("expenses", e.id, WriteState.QUEUED)
+    }
+
+    /** الحذف في النسخة التجريبية بيحذف بجد، مش بيقول إنه حذف. */
+    override fun deleteExpense(id: String): WriteReceipt {
+        val existed = expenseList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("expenses", id, WriteState.FAILED)
+        queue("expenses", id)
+        return WriteReceipt("expenses", id, WriteState.QUEUED)
+    }
+
+    /** الأنواع المضافة — في النسخة التجريبية على الجهاز بس، زي باقي بياناتها. */
+    private val catList = mutableListOf("أدوات تعقيم")
+
+    override fun expenseCats(): List<String> = catList.toList()
+
+    override fun addExpenseCat(name: String): WriteReceipt {
+        val clean = name.trim()
+        if (clean.isBlank()) return WriteReceipt("clinic", "expenseCats", WriteState.FAILED)
+        if (catList.any { it == clean }) return WriteReceipt("clinic", "expenseCats", WriteState.ACKED)
+        catList.add(clean)
+        return WriteReceipt("clinic", "expenseCats", WriteState.ACKED)
+    }
+
+    override fun removeExpenseCat(name: String): WriteReceipt {
+        catList.removeAll { it == name.trim() }
+        return WriteReceipt("clinic", "expenseCats", WriteState.ACKED)
     }
 
     override fun addBooking(b: Booking) {
