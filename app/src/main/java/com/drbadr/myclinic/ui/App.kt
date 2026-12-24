@@ -162,18 +162,21 @@ class AppState(
     var locked by mutableStateOf(false)
     var pendingAfterUnlock by mutableStateOf<Route?>(null)
     // الوضع الليلي بيتحفظ على الجهاز (SharedPreferences "clinic"/"theme_dark")، زي
-    // التطبيق القديم: من غير كده التطبيق بيرجع فاتح مع كل فتحة.
-    var dark by mutableStateOf(
+    // التطبيق القديم: من غير كده التطبيق بيرجع فاتح مع كل فتحة. والحفظ في الـ setter نفسه،
+    // لأن شاشة الإعدادات بتكتب state.dark مباشرة — أي كتابة لازم تتحفظ.
+    private var darkState by mutableStateOf(
         appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
             ?.getBoolean("theme_dark", false) ?: false
     )
-        private set
+    var dark: Boolean
+        get() = darkState
+        set(value) {
+            darkState = value
+            appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+                ?.edit()?.putBoolean("theme_dark", value)?.apply()
+        }
 
-    fun toggleDark() {
-        dark = !dark
-        appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
-            ?.edit()?.putBoolean("theme_dark", dark)?.apply()
-    }
+    fun toggleDark() { dark = !dark }
     var refusal by mutableStateOf<Refusal?>(null)
     var lastGood by mutableStateOf(LastGoodState(null, Route.Home.id))
     var moreOpen by mutableStateOf(false)
