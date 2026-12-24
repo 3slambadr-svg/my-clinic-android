@@ -311,14 +311,16 @@ def find(xml, needle, field="any"):
 def swipe_up():
     """Scroll the content up, the way a thumb does to reach what is below the fold."""
     h = screen_height()
-    sh("input", "swipe", "540", str(int(h * 0.72)), "540", str(int(h * 0.32)), "300")
+    x = screen_width() // 2   # 540 is the centre of one screen, not of every screen
+    sh("input", "swipe", str(x), str(int(h * 0.72)), str(x), str(int(h * 0.32)), "300")
     time.sleep(0.8)
 
 
 def swipe_down():
     """Scroll the content back down, the way a thumb does to return to the top."""
     h = screen_height()
-    sh("input", "swipe", "540", str(int(h * 0.32)), "540", str(int(h * 0.72)), "300")
+    x = screen_width() // 2
+    sh("input", "swipe", str(x), str(int(h * 0.32)), str(x), str(int(h * 0.72)), "300")
     time.sleep(0.8)
 
 
