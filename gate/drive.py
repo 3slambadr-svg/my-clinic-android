@@ -1360,6 +1360,9 @@ def _prescription_walk():
         shot(os.path.join(d, "shot_printer_list.png"))
         dest, dest_why = press(cfg.get("pdfDestinationLabels", ["Save as PDF", "حفظ كـ PDF"]),
                                max_swipes=2)
+        if dest:
+            time.sleep(2.5)
+            digest(cid + "b", stage="after destination", buttons=button_labels(20))
         digest(cid + "b", stage="destination", selected=dest or "none",
                detail=(dest_why if not dest else sel_why))
         time.sleep(2.0)
@@ -1494,8 +1497,19 @@ def press(labels, max_swipes=1, above=None, exclude=None):
             seen.append("«%s»<%s> hops=%s" % (h["label"], cls, h.get("hops")))
             if "edittext" in cls.lower() or "textfield" in cls.lower():
                 continue
-            if (h.get("hops") or 0) > 2:
-                continue
+            hops = h.get("hops") or 0
+            if hops > 2:
+                # a list row's label sits several levels under the container that handles the
+                # touch. That is still a press if the container is a row rather than the page:
+                # its area is what separates "this row" from "everything".
+                m = re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", h["bounds"] or "")
+                if not m:
+                    continue
+                bw = int(m.group(3)) - int(m.group(1))
+                bh = int(m.group(4)) - int(m.group(2))
+                full = 1080 * screen_height()
+                if bw * bh > 0.35 * full:
+                    continue
             cy = (h["tap"] or (0, 0))[1]
             if above is not None and cy >= above:
                 continue
