@@ -54,11 +54,14 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         private const val PREFS = "sync"
         private const val KEY = "last:"
 
-        fun lastSync(ctx: Context, collection: String): String? =
-            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY + collection, null)
+        // العلامة مختومة بـ uid: علامات حساب ممنوع تحكم على حساب تاني.
+        private fun key(uid: String, collection: String) = KEY + uid + ":" + collection
 
-        fun setLastSync(ctx: Context, collection: String, at: String) {
-            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY + collection, at).apply()
+        fun lastSync(ctx: Context, uid: String, collection: String): String? =
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(key(uid, collection), null)
+
+        fun setLastSync(ctx: Context, uid: String, collection: String, at: String) {
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(key(uid, collection), at).apply()
         }
 
         /** كل العلامات بتتصفّر لما الحساب يتغيّر — حساب تاني مالوش علامات حساب قبله. */
@@ -82,7 +85,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         val found = mutableMapOf<String, Int>()
 
         for (name in COLLECTIONS) {
-            val since = lastSync(applicationContext, name) ?: continue   // أول جولة: بتثبت العلامة بس
+            val since = lastSync(applicationContext, signedIn.uid, name) ?: continue   // أول جولة: بتثبت العلامة بس
             val snap = try {
                 clinic.collection(name)
                     .whereGreaterThan("updatedAt", since)
@@ -104,7 +107,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         }
 
         // العلامة بتتقدم **بعد** ما كل الاستعلامات نجحت، مش قبلها.
-        for (name in COLLECTIONS) setLastSync(applicationContext, name, runAt)
+        for (name in COLLECTIONS) setLastSync(applicationContext, signedIn.uid, name, runAt)
 
         if (found.isEmpty()) return Result.success()   // مفيش جديد: مفيش إشعار
 
