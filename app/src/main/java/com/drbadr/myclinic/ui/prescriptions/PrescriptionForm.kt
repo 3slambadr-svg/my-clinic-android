@@ -1,0 +1,193 @@
+package com.drbadr.myclinic.ui.prescriptions
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Patient
+import com.drbadr.myclinic.core.Prescription
+import com.drbadr.myclinic.core.RxLine
+import com.drbadr.myclinic.ui.AppState
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** سطر تحرير: الاسم والجرعة، وهو نفسه اللي بيتحول لسطر في الروشتة. */
+class RxDraft(name: String = "", dose: String = "") {
+    var name by mutableStateOf(name)
+    var dose by mutableStateOf(dose)
+}
+
+/**
+ * فورم الروشتة (SPEC 4.9): المريض، التاريخ، الأدوية، الملاحظات، الحفظ.
+ * المريض بييجي من اختيار المريض قبل الشاشة دي — مفيش مريض مختار = مفيش روشتة.
+ */
+@Composable
+fun PrescriptionForm(
+    state: AppState,
+    patient: Patient,
+    onClose: () -> Unit
+) {
+    val drafts = remember { mutableStateListOf(RxDraft("", "")) }
+    var dateText by remember { mutableStateOf(Fmt.date(LocalDate.now())) }
+    var notes by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp)) {
+        Text(patient.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(
+            if (patient.phone.isBlank()) "المريض ملوش رقم مسجّل" else patient.phone,
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Spacer(Modifier.height(10.dp))
+
+        OutlinedTextField(
+            value = dateText,
+            onValueChange = { dateText = it },
+            label = { Text("تاريخ الروشتة") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(10.dp))
+
+        drafts.forEachIndexed { i, d ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("${i + 1}.", Modifier.width(26.dp), style = MaterialTheme.typography.bodyLarge)
+                OutlinedTextField(
+                    value = d.name,
+                    onValueChange = { d.name = it },
+                    label = { Text("اسم الدوا") },
+                    singleLine = true,
+                    modifier = Modifier.weight(0.55f)
+                )
+                Spacer(Modifier.width(6.dp))
+                OutlinedTextField(
+                    value = d.dose,
+                    onValueChange = { d.dose = it },
+                    label = { Text("الجرعة") },
+                    singleLine = true,
+                    modifier = Modifier.weight(0.45f)
+                )
+                IconButton(onClick = {
+                    if (drafts.size == 1) { d.name = ""; d.dose = "" } else drafts.removeAt(i)
+                }) { Icon(Icons.Filled.Delete, contentDescription = "مسح") }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        OutlinedButton(onClick = { drafts.add(RxDraft()) }) { Text("+ دوا") }
+        Spacer(Modifier.height(10.dp))
+
+        OutlinedTextField(
+            value = notes,
+            onValueChange = { notes = it },
+            label = { Text("ملاحظات (اختياري)") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(14.dp))
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = {
+                val lines = drafts
+                    .filter { it.name.isNotBlank() }
+                    .map { RxLine(it.name.trim(), it.dose.trim()) }
+                val at = parseDate(dateText)
+                message = when {
+                    lines.isEmpty() -> "اكتب اسم دوا واحد على الأقل — روشتة من غير دوا مش بتتحفظ"
+                    at == null -> "التاريخ لازم يبقى بالأرقام كده: 16/12/2026"
+                    else -> {
+                        val saved = RxStore.of(state).add(
+                            Prescription(
+                                id = "rx-" + System.currentTimeMillis(),
+                                patientId = patient.id,
+                                patientName = patient.name,
+                                at = at,
+                                lines = lines
+                            ),
+                            notes
+                        )
+                        onClose()
+                        saved
+                    }
+                }
+            }) { Text("حفظ الروشتة") }
+            OutlinedButton(onClick = onClose) { Text("إغلاق") }
+        }
+        message?.let {
+            Spacer(Modifier.height(10.dp))
+            Text(it, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+/** يوم/شهر/سنة بالأرقام. أي صيغة تانية بترجع null والسبب بيتقال للدكتور. */
+internal fun parseDate(text: String): Instant? {
+    val parts = text.trim().split("/")
+    if (parts.size != 3) return null
+    val d = parts[0].trim().toIntOrNull() ?: return null
+    val m = parts[1].trim().toIntOrNull() ?: return null
+    val y = parts[2].trim().toIntOrNull() ?: return null
+    return runCatching {
+        LocalDate.of(y, m, d).atStartOfDay(ZoneId.systemDefault()).toInstant()
+    }.getOrNull()
+}
+
+/**
+ * مكان الروشتات اللي اتكتبت من الشاشة.
+ *
+ * المستودع (ClinicRepo) لسه مالوش دالة كتابة للروشتة، فالسطر اللي بيتكتب هنا بيعيش في
+ * الجلسة (مختوم بـ uid، وبيتمسح مع الخروج) — والحفظ الدائم محتاج دالة على المستودع.
+ * الرسالة اللي الدكتور بيقراها بعد الحفظ بتقول الحقيقة دي بالنص، ممنوع نقول «اتحفظت» وهي لسه.
+ */
+class RxStore private constructor() {
+    val added = mutableListOf<Prescription>()
+    val removed = mutableSetOf<String>()
+    val notesOf = mutableMapOf<String, String>()
+
+    fun add(p: Prescription, notes: String): String {
+        added.add(0, p)
+        notesOf[p.id] = notes
+        return "الروشتة اتسجلت في الجلسة دي — الحفظ الدائم لسه مش موصول بالسحابة"
+    }
+
+    fun delete(id: String) {
+        added.removeAll { it.id == id }
+        removed.add(id)
+    }
+
+    companion object {
+        fun of(state: AppState): RxStore {
+            state.session.get<RxStore>("rx.store")?.let { return it }
+            val store = RxStore()
+            state.session.put("rx.store", store)
+            return store
+        }
+    }
+}
