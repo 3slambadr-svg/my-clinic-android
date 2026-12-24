@@ -214,10 +214,14 @@ internal fun PaymentDialog(
 
     val patient = patientId?.let { state.repo.patient(it) }
 
-    // المبلغ بيبدأ بالباقي عليه، ولو مسدد بيفضل فاضي.
-    if (patient != null && !amountTouched && amountText.isBlank()) {
-        val rest = money.balance(patient.id)
-        if (rest > 0L) amountText = money.plainText(rest)
+    // المبلغ بيبدأ بالباقي عليه، ولو مسدد بيفضل فاضي. الكتابة في الحالة بتحصل في
+    // LaunchedEffect مش وقت البناء، عشان تغيير حالة أثناء الـ composition ممنوع.
+    LaunchedEffect(patientId) {
+        val chosen = patientId?.let { state.repo.patient(it) }
+        if (chosen != null && !amountTouched) {
+            val rest = money.balance(chosen.id)
+            amountText = if (rest > 0L) money.plainText(rest) else ""
+        }
     }
 
     if (!state.identity.can("accounts")) {

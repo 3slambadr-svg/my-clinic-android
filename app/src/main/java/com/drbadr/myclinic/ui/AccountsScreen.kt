@@ -155,6 +155,15 @@ fun AccountsScreen(state: AppState) {
                                 if (pay.note.isBlank()) "" else " • ${pay.note}",
                             style = MaterialTheme.typography.bodyMedium
                         )
+                        Text(
+                            writeLabel(writeStateOf(state.repo, "payments", pay.id)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = when (writeStateOf(state.repo, "payments", pay.id)) {
+                                WriteState.ACKED -> MaterialTheme.colorScheme.onSurface
+                                WriteState.QUEUED -> MaterialTheme.colorScheme.primary
+                                WriteState.FAILED -> MaterialTheme.colorScheme.error
+                            }
+                        )
                     }
                     HorizontalDivider()
                 }
@@ -362,12 +371,18 @@ private fun openClinicWhatsApp(context: Context, phone: String, text: String): B
         digits.startsWith("0") -> "20" + digits.substring(1)
         else -> "20" + digits
     }
-    val uri = Uri.parse("https://wa.me/" + normalized + "?text=" + Uri.encode(text))
-    val intent = Intent(Intent.ACTION_VIEW, uri).setPackage("com.whatsapp.w4b")
-    return try {
-        context.startActivity(intent)
-        true
-    } catch (e: android.content.ActivityNotFoundException) {
-        false
+    val encoded = Uri.encode(text)
+    val links = listOf(
+        "whatsapp://send?phone=" + normalized + "&text=" + encoded,
+        "https://wa.me/" + normalized + "?text=" + encoded
+    )
+    for (link in links) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage("com.whatsapp.w4b"))
+            return true
+        } catch (e: android.content.ActivityNotFoundException) {
+            // نجرب الشكل التاني، وبعدهم نقول للمستخدم إن بيزنس مش متسطّب
+        }
     }
+    return false
 }
