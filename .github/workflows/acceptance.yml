@@ -11,9 +11,15 @@
 
 name: acceptance
 
+# أي فرع بياخد كومبايل وتستات وفحص ساكن في دقيقتين، عشان محدش يكتشف غلطة كومبايل
+# بعد عشرين دقيقة على main. الجهاز (والتقرير) على main بس: ستة إيميوليتور لكل دفعة
+# على كل فرع مكسبش حاجة، والـ main هو اللي بيتقاس.
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
+      - 'feat/**'
+      - 'fix/**'
   workflow_dispatch:
 
 permissions:
@@ -146,7 +152,7 @@ jobs:
     # أندرويد 13 شغالة بصلاحية تانية خالص، وده بالظبط اللي عايزين نمسكه بدري.
     name: Emulator ${{ matrix.shard.name }} · API ${{ matrix.api }}
     needs: build
-    if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
+    if: ${{ github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, 'ci:') }}
     # كل شريحة على جهازها ليها مجموعة لوحدها، فمفيش شريحة بتستنى التانية. ولحد ما
     # cancel-in-progress يفضل false: تشغيل إيميوليتور بيتقتل في الدقيقة الاتناشر مابيقيسش حاجة.
     concurrency:
@@ -261,7 +267,7 @@ jobs:
     # على نفس الملف في main.
     name: Publish the run report
     needs: device
-    if: always() && !contains(github.event.head_commit.message, 'ci:')
+    if: always() && github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, 'ci:')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
