@@ -50,7 +50,10 @@ def want(group):
     return not ONLY or group in ONLY
 
 CFG = json.load(open(os.path.join(HERE, "paths.json"), encoding="utf-8"))
-PKG = CFG["applicationId"]
+# The demo build is what the lanes drive; the real build has its own package id, and the one
+# lane that installs it says so through GATE_PKG. Hard-coding the demo id made that lane
+# impossible to write.
+PKG = os.environ.get("GATE_PKG") or CFG["applicationId"]
 
 RESULTS = []
 STEP = 0
@@ -2509,6 +2512,48 @@ def run_visit_items():
           % (exp["statementServices"], exp["statementMath"], exp["statementNet"]), d)
 
 
+# ---------------------------------------------------------------- the real build
+REAL_SIGNIN = ["إدارة العيادة", "استرجاع كلمة السر", "اعمل حساب", "مساعد جديد؟ اعمل حساب"]
+
+
+def run_real():
+    """Install the build he would actually install, and see it reach its first screen.
+
+    Every other lane drives the demo flavour: DemoRepo, no Firestore, no auth, no Drive. A green
+    demo proves the screens; it does not prove the code path that talks to his database. This
+    check is deliberately small — the app opens and gets to sign-in without dying — because it is
+    the first time that code is executed anywhere, and a crash here is the finding.
+    """
+    cid = "C30"
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    shot(os.path.join(d, "shot_before.png"))
+    ok, why, _ = open_app_from_launcher(CFG.get("launcherLabel") or "My clinic")
+    shot(os.path.join(d, "shot_450ms.png"))
+    if not ok:
+        check(cid + "a", "real_build_opens", "FAIL", "the real build did not open: %s" % why, d)
+        check(cid + "b", "real_build_reaches_signin", "NOT-TESTED", "stopped at opening", d)
+        return
+    hit, ms, xml = wait_text_any(REAL_SIGNIN, 25.0)
+    shot(os.path.join(d, "shot_after.png"))
+    with open(os.path.join(d, "ui_after.xml"), "w", encoding="utf-8") as f:
+        f.write(xml)
+    # what the app says about its own cloud config, from the line c4a7af8 added — this is the
+    # one place that can answer "is the app id the web one" without printing a secret
+    cloud = [l.strip() for l in sh("logcat", "-d", "-t", "800").splitlines() if "ClinicCloud" in l]
+    digest(cid + "b", cloud_lines=cloud[-3:] or ["no ClinicCloud line"])
+    if not hit:
+        says = " | ".join(texts(xml)[:14])[:400]
+        check(cid + "a", "real_build_opens", "PASS", "opened: %s" % why, d)
+        check(cid + "b", "real_build_reaches_signin", "FAIL",
+              "no sign-in control on screen within 25 s. On screen: %s. Cloud says: %s"
+              % (says or "nothing", " | ".join(cloud[-2:]) or "no ClinicCloud line"), d)
+        return
+    check(cid + "a", "real_build_opens", "PASS", "opened: %s" % why, d)
+    check(cid + "b", "real_build_reaches_signin", "PASS",
+          "reached sign-in in %d ms; cloud: %s" % (ms, " | ".join(cloud[-2:]) or "no ClinicCloud line"), d)
+
+
 # ---------------------------------------------------------------- whole-run checks
 
 def check_crash_scan():
@@ -2745,6 +2790,8 @@ def main():
         guarded(run_visit_items, CFG.get("visits", {}).get("id", "C21"), "visit_items")
     if want("lock"):
         guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
+    if want("real"):
+        guarded(run_real, "C30", "real_build_reaches_signin")
 
     # round 2: the same taps after force-stop and reopen, his own sequence
     if want("round2"):
