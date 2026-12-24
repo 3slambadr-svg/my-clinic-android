@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -252,6 +253,11 @@ internal fun PaymentDialog(
     onSaved: (String) -> Unit
 ) {
     val money = Money(state.repo)
+    val focus = LocalFocusManager.current
+    // الحوار بيقفل نفسه لما الحفظ ينجح، مش بس لما الشاشة اللي فوقه تقرر:
+    // الحفظ اللي رجع «اتسجلت» أو «في الطابور» معناه إن شغل الحوار خلص، والقاعدة
+    // إنه مايفضلش مفتوح فيخليه يدوس «احفظ» تاني.
+    var closedAfterSave by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var patientId by remember { mutableStateOf(presetPatientId) }
     var amountText by remember { mutableStateOf("") }
@@ -276,6 +282,8 @@ internal fun PaymentDialog(
     val matches = if (query.isBlank()) emptyList() else state.repo.patients()
         .filter { p -> p.name.contains(query.trim()) || payDigitsOf(p.phone).contains(payDigitsOf(query)) }
         .take(5)
+
+    if (closedAfterSave) return
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -344,10 +352,10 @@ internal fun PaymentDialog(
                 PayMethod.entries.chunked(3).forEach { rowMethods ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         rowMethods.forEach { m ->
-                            if (m == method) Button(onClick = { method = m }, modifier = Modifier.weight(1f)) {
+                            if (m == method) Button(onClick = { method = m; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
                                 Text(m.label, style = MaterialTheme.typography.bodyMedium)
                             }
-                            else OutlinedButton(onClick = { method = m }, modifier = Modifier.weight(1f)) {
+                            else OutlinedButton(onClick = { method = m; focus.clearFocus() }, modifier = Modifier.weight(1f)) {
                                 Text(m.label, style = MaterialTheme.typography.bodyMedium)
                             }
                         }
@@ -379,7 +387,9 @@ internal fun PaymentDialog(
                 when (val result = recordPayment(state, patientId, payAmountOf(amountText), method, at, note)) {
                     is PaymentResult.Refused -> error = result.cause
                     is PaymentResult.Recorded -> {
+                        focus.clearFocus()
                         state.bumpRevision()
+                        closedAfterSave = true
                         onSaved(
                             if (result.state == WriteState.ACKED) "الدفعة اتسجلت"
                             else "الدفعة اتسجلت على الجهاز — هتتبعت لما النت يرجع"
