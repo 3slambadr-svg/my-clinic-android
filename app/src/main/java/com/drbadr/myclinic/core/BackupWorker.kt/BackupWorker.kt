@@ -49,9 +49,12 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             }
         }
 
-        val tokens = AccountTokenSource(applicationContext)
+        val tokens = DriveAuth(applicationContext)
         if (tokens.accessToken() == null) {
-            diag.record("BACKUP", "مفيش توكن درايف على الجهاز", "مفيش نسخة احتياطية — محتاج حساب جوجل على الموبايل")
+            // مش متوصل، أو الصلاحية انتهت. مفيش رفع ومفيش ادعاء.
+            val why = if (DriveAuth.expired(applicationContext))
+                "صلاحية Drive انتهت" else "درايف مش متوصل"
+            diag.record("BACKUP", why, "مفيش نسخة احتياطية — الباكب بيحاول تاني بعد الربط")
             return Result.retry()
         }
 
