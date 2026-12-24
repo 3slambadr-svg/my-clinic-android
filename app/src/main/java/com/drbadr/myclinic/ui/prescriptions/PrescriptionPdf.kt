@@ -92,10 +92,22 @@ object RxPdf {
         // أول حاجة تتجرب دقة 200 للشغل ده — مش إعادة تصميم الورقة.
         val milW = (pxW / dpi.toFloat() * 1000f).toInt()
         val milH = (pxH / dpi.toFloat() * 1000f).toInt()
+        // مقاس مخصّص مش مضمون: خدمة «حفظ كـ PDF» بتاخد مقاساتها من قايمة ورقها، ولو
+        // المقاس مش فيها بترجع Letter — وده اللي حصل: الصفحة طلعت 612×792 pt (Letter)
+        // والورقة A4، فالطباعة كانت هتطلع متوسطة على ورق A4. الورقة اللي بتتطبع A4
+        // (2480×3508 عند 300 دقة = نسبة A4 بالظبط)، فبنعلن ISO_A4 صريح.
+        val a4 = PrintAttributes.MediaSize.ISO_A4
+        val sameAsA4 = kotlin.math.abs(milW - a4.widthMils) < 30 && kotlin.math.abs(milH - a4.heightMils) < 30
+        val media = if (sameAsA4) a4 else PrintAttributes.MediaSize("rx", "روشتة", milW, milH)
         val attrs = PrintAttributes.Builder()
-            .setMediaSize(PrintAttributes.MediaSize("rx", "روشتة", milW, milH))
+            .setMediaSize(media)
             .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+            .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
             .build()
+        android.util.Log.i(
+            "RxPrint",
+            "print media=${if (sameAsA4) "ISO_A4" else media.id} ${media.widthMils}x${media.heightMils} mils, image=${pxW}x$pxH at $dpi dpi"
+        )
         manager.print(jobName, RxPrintAdapter(jpegs, pxW, pxH, dpi), attrs)
         return true
     }
