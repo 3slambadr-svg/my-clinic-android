@@ -461,16 +461,20 @@ def contradiction(cid, verdict, xml_after, missing, alias, forb):
     return CONTRADICTIONS[-1]
 
 
-def check(cid, name, status, detail, evdir, synthetic=False):
+def check(cid, name, status, detail, evdir, synthetic=False, env=False):
     """Record one verdict. Also print how long the work since the previous verdict took,
-    so a slow walk names the step that ate the minutes instead of being guessed at."""
+    so a slow walk names the step that ate the minutes instead of being guessed at.
+
+    env=True means the instrument could not raise the condition at all (the emulator has no
+    fingerprint that can enrol). It stays NOT-TESTED and it is named in the summary, but it does
+    not redden the run — see the tally in main()."""
     global _LAST_MARK
     now = time.monotonic()
     secs = 0.0 if _LAST_MARK is None else now - _LAST_MARK
     _LAST_MARK = now
     RESULTS.append({"id": cid, "name": name, "status": status,
                     "detail": detail, "evidence": evdir, "synthetic": synthetic,
-                    "secs": round(secs, 1)})
+                    "env": bool(env), "secs": round(secs, 1)})
     print("GATE %s %s %s  %s  evidence %s" % (cid, name, status, detail, evdir), flush=True)
     print("TIME %s %.1fs" % (cid, secs), flush=True)
 
@@ -1085,7 +1089,7 @@ def run_lock():
                    "print(s) after enrolment was attempted, so a system prompt cannot be raised here. "
                    "The biometric prompt has to be verified on his phone. Last steps: %s. Screens and "
                    "the full log: results/%s/enroll/"
-                   % ("no" if not enrolled else "some", tail, cfg["id"])), d)
+                   % ("no" if not enrolled else "some", tail, cfg["id"])), d, env=True)
     else:
         check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED",
               "no «%s» control on the lock screen" % cfg["openWithBiometric"], d)
@@ -2087,6 +2091,11 @@ def write_summary(sha, md5, version):
     ]
     for r in RESULTS:
         lines.append("| %s | %s | %s | %s |" % (r["id"], r["name"], r["status"], r["detail"]))
+    env_limited = [r for r in RESULTS if r["status"] == "NOT-TESTED" and r.get("env")]
+    if env_limited:
+        lines.append("")
+        lines.append("Unmeasurable on the emulator, not a pass and not a failure — verify on his phone: %s"
+                     % ", ".join("%s %s" % (r["id"], r["name"]) for r in env_limited))
     lines.append("")
     lines.append("## Time")
     lines.append("")
@@ -2190,8 +2199,16 @@ def main():
 
     red = [r for r in RESULTS if r["status"].startswith("FAIL")]
     untested = [r for r in RESULTS if r["status"] == "NOT-TESTED"]
-    note("gate: %d checks, %d failed, %d not tested" % (len(RESULTS), len(red), len(untested)))
-    return 0 if not red and not untested else 1
+    # A check the emulator cannot raise is not the app failing: it is an instrument that cannot
+    # disagree with anything. Those stay NOT-TESTED, they are named here and in the summary, and
+    # they do not redden the run — a red job whose own tally says "0 failed" teaches everyone to
+    # ignore red. Every other NOT-TESTED is a gap in the build and still fails the run.
+    env_limited = [r for r in untested if r.get("env")]
+    gaps = [r for r in untested if not r.get("env")]
+    note("gate: %d checks, %d failed, %d not tested (%d of them unmeasurable here: %s), %d gaps"
+         % (len(RESULTS), len(red), len(untested), len(env_limited),
+            ", ".join(r["id"] for r in env_limited) or "none", len(gaps)))
+    return 0 if not red and not gaps else 1
 
 
 if __name__ == "__main__":
