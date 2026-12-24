@@ -102,7 +102,7 @@ fun PrescriptionsTab(state: AppState) {
                                 val sheet = RxPrintPage.pages(
                                     ctx, rx, patient, notes, state.repo as? ClinicInfo
                                 )
-                                RxPdf.print(ctx, sheet, "روشتة-${rx.patientName}", RxPrintPage.W, RxPrintPage.H)
+                                RxPdf.print(ctx, sheet, "روشتة-${rx.patientName}", RxPrintPage.PX_W, RxPrintPage.PX_H)
                             },
                             onDelete = { askDelete = rx }
                         )

@@ -74,22 +74,28 @@ object RxPdf {
         pages: List<Bitmap>,
         jobName: String,
         pxW: Int = RxPaper.W,
-        pxH: Int = RxPaper.H
+        pxH: Int = RxPaper.H,
+        dpi: Int = 300
     ): Boolean {
         if (pages.isEmpty()) return false
+        // بنحوّل كل ورقة لـ JPEG على طول وبنسيب الصورة تتحرر: خمس ورقات بمقاس A4
+        // عند 300 دقة بتاكل ذاكرة كبيرة لو فضلت كلها في الرام
         val jpegs = pages.mapNotNull { bmp ->
             val bytes = ByteArrayOutputStream()
-            if (bmp.compress(Bitmap.CompressFormat.JPEG, 93, bytes)) bytes.toByteArray() else null
+            val ok = bmp.compress(Bitmap.CompressFormat.JPEG, 93, bytes)
+            bmp.recycle()
+            if (ok) bytes.toByteArray() else null
         }
         if (jpegs.isEmpty()) return false
         val manager = ctx.getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return false
-        val milW = (pxW / 300f * 1000f).toInt()
-        val milH = (pxH / 300f * 1000f).toInt()
+        // مقاس الصفحة من البكسل ÷ الدقة: 2480×3508 عند 300 = A4 بالظبط (8.27×11.69 بوصة)
+        val milW = (pxW / dpi.toFloat() * 1000f).toInt()
+        val milH = (pxH / dpi.toFloat() * 1000f).toInt()
         val attrs = PrintAttributes.Builder()
             .setMediaSize(PrintAttributes.MediaSize("rx", "روشتة", milW, milH))
             .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
             .build()
-        manager.print(jobName, RxPrintAdapter(jpegs, pxW, pxH), attrs)
+        manager.print(jobName, RxPrintAdapter(jpegs, pxW, pxH, dpi), attrs)
         return true
     }
 }
@@ -98,7 +104,8 @@ object RxPdf {
 private class RxPrintAdapter(
     private val jpegs: List<ByteArray>,
     private val pxW: Int,
-    private val pxH: Int
+    private val pxH: Int,
+    private val dpi: Int
 ) : PrintDocumentAdapter() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -125,7 +132,7 @@ private class RxPrintAdapter(
         scope.launch {
             try {
                 signal?.throwIfCanceled()
-                val pdf = RxPdf.build(jpegs, pxW, pxH)
+                val pdf = RxPdf.build(jpegs, pxW, pxH, dpi.toFloat())
                 FileOutputStream(destination.fileDescriptor).use { it.write(pdf) }
                 callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
             } catch (e: Exception) {

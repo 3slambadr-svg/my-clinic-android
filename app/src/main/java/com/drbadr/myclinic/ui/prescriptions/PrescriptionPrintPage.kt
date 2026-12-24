@@ -33,8 +33,16 @@ interface ClinicInfo {
  * اللي فيها الهيدر مطبوع، والطباعة ورقة عادية بجدول. الاتنين مقصودين.
  */
 object RxPrintPage {
+    /** مقاس التصميم بوحدات A4 عند 150 (1240×1754). */
     const val W = 1240
     const val H = 1754
+    /**
+     * الرسم بيطلع بمقاس 2× = 2480×3508 = A4 عند 300 نقطة/بوصة، عشان الطباعة تطلع نضيفة
+     * مش ناعمة. الصفحة في الـ PDF بتتحسب من البكسل ÷ 300، فبتطلع A4 بالظبط.
+     */
+    const val SCALE = 2
+    const val PX_W = W * SCALE
+    const val PX_H = H * SCALE
     private const val M = 56f
     private const val INK = 0xFF0F1B24.toInt()
     private const val MUTED = 0xFF5C6B77.toInt()
@@ -101,9 +109,12 @@ object RxPrintPage {
         page: Int,
         total: Int
     ): Bitmap {
-        val bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
+        // ورقة بيضا من غير شفافية: RGB_565 بياخد نص الذاكرة (17 ميجا للصفحة بدل 34)
+        val bmp = Bitmap.createBitmap(PX_W, PX_H, Bitmap.Config.RGB_565)
         bmp.eraseColor(Color.WHITE)
         val c = Canvas(bmp)
+        // كل الأرقام تحت بوحدات التصميم، والتكبير بيحصل هنا مرة واحدة
+        c.scale(SCALE.toFloat(), SCALE.toFloat())
         val rule = Paint().apply { color = LINE; strokeWidth = 1.5f }
 
         // هيدر العيادة: الاسم والشعار يمين، والعنوان والتليفون والمواعيد شمال
