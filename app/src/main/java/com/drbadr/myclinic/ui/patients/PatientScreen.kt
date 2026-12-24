@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +43,7 @@ import com.drbadr.myclinic.ui.international
  * كارت الأزرار الستة، كشف الحساب، والتابات الخمسة. الملف ده مش بيملك الشل: التوب بار
  * والتاب بار من الشل، والفلوس كلها ورا صلاحية `accounts` زي الصفحة.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PatientFileScreen(state: AppState, patientId: String) {
     val p = state.repo.patient(patientId)
@@ -90,18 +93,20 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         }
 
         ClinicCard {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton({ dialog = "visit" }, Modifier.weight(1f)) { Text("+ زيارة / خدمة") }
-                OutlinedButton({ dialog = "pay" }, Modifier.weight(1f)) { Text("+ دفعة") }
-                OutlinedButton({ dialog = "disc" }, Modifier.weight(1f)) { Text("+ خصم") }
-            }
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton({ dialog = "money" }, Modifier.weight(1f)) { Text("تعديل الفلوس") }
-                OutlinedButton({ dialog = "fu" }, Modifier.weight(1f)) { Text("+ متابعة") }
-                OutlinedButton(
-                    { state.open(Route.PrescriptionsFor(p.id)) },
-                    Modifier.weight(1f)
-                ) { Text("+ روشتة") }
+            // كل زرار بحجم كلامه وبيلف لسطر جديد لما مفيش مكان: مفيش وزن ثابت يقص كلمة
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                OutlinedButton({ dialog = "visit" }) { Text("+ زيارة / خدمة", maxLines = 1, softWrap = false) }
+                OutlinedButton({ dialog = "pay" }) { Text("+ دفعة", maxLines = 1, softWrap = false) }
+                OutlinedButton({ dialog = "disc" }) { Text("+ خصم", maxLines = 1, softWrap = false) }
+                OutlinedButton({ dialog = "money" }) { Text("تعديل الفلوس", maxLines = 1, softWrap = false) }
+                OutlinedButton({ dialog = "fu" }) { Text("+ متابعة", maxLines = 1, softWrap = false) }
+                OutlinedButton({ state.open(Route.PrescriptionsFor(p.id)) }) {
+                    Text("+ روشتة", maxLines = 1, softWrap = false)
+                }
             }
             if (p.address.isNotBlank()) {
                 Text("📍 " + p.address, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
