@@ -39,6 +39,10 @@ jobs:
           gradle :app:testDemoUnitTest --no-daemon --stacktrace 2>&1 | tee -a build.log
 
       - name: Assemble demo APK
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
         run: |
           set -o pipefail
           gradle :app:assembleDemo --no-daemon --stacktrace 2>&1 | tee -a build.log
@@ -49,6 +53,14 @@ jobs:
         with:
           name: apk-demo
           path: app/build/outputs/apk/demo/*.apk
+          if-no-files-found: warn
+
+      - name: Upload the readonly APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-readonly
+          path: app/build/outputs/apk/readonly/*.apk
           if-no-files-found: warn
 
       - name: Save build log into the repo
