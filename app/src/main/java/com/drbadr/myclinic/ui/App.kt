@@ -121,6 +121,16 @@ class AppState(val demo: Boolean, val repo: ClinicRepo = DemoRepo()) {
     var moreOpen by mutableStateOf(false)
 
     /**
+     * عدّاد الكتابات. المرآة المحلية قائمة عادية مش observable، فأي كتابة بتنجح
+     * مابتخليش Compose يعيد الرسم — والشاشة بتفضل بأرقام قديمة (رصيد مالوش، ودفعة
+     * اتسجلت ومش ظاهرة). كل كتابة بتزوّد الرقم ده، والشاشات بتقراه في الذاكرة.
+     */
+    var revision by mutableStateOf(0)
+        private set
+
+    fun bumpRevision() { revision++ }
+
+    /**
      * البداية: الهوية من مستندين بس، ومفيش بوابة تقدر توقفها.
      * لو القراءة فشلت، بنعيد المحاولة في الخلفية والشاشة بتفضل قابلة للاستخدام.
      */
