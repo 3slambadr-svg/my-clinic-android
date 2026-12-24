@@ -1,8 +1,8 @@
 # Build
 
-- commit: 5367877b8a28380c3fcc93c46c6b55ba32acc0e4
-- run: 51557477306
-- at: 2026-12-24T09:40:51Z
+- commit: c1f0140b2b08782ea315341c6d6eabcbb8e13a40
+- run: 51560366454
+- at: 2026-12-24T09:57:33Z
 - result: success
 
 ```
@@ -30,8 +30,8 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
-> Task :app:bundleDemoClassesToCompileJar
 > Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:bundleDemoClassesToCompileJar
 > Task :app:mergeDemoShaders
 > Task :app:compileDemoUnitTestKotlin FROM-CACHE
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
@@ -43,9 +43,9 @@ Daemon will be stopped at the end of the build
 > Task :app:processDemoJavaRes
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest FROM-CACHE
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798105184582.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798106228288.json
 
-BUILD SUCCESSFUL in 23s
+BUILD SUCCESSFUL in 12s
 28 actionable tasks: 11 executed, 17 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -53,42 +53,49 @@ Daemon will be stopped at the end of the build
 > Task :app:preReadonlyBuild UP-TO-DATE
 > Task :app:mergeReadonlyNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :app:generateReadonlyBuildConfig
+> Task :app:generateReadonlyBuildConfig FROM-CACHE
 > Task :app:generateReadonlyResValues FROM-CACHE
 > Task :app:checkReadonlyAarMetadata
 > Task :app:mapReadonlySourceSetPaths
-> Task :app:generateReadonlyResources
-> Task :app:packageReadonlyResources
+> Task :app:generateReadonlyResources FROM-CACHE
+> Task :app:mergeReadonlyResources FROM-CACHE
+> Task :app:packageReadonlyResources FROM-CACHE
+> Task :app:parseReadonlyLocalResources FROM-CACHE
 > Task :app:createReadonlyCompatibleScreenManifests
 > Task :app:extractDeepLinksReadonly FROM-CACHE
-> Task :app:parseReadonlyLocalResources
-> Task :app:mergeReadonlyResources
-> Task :app:processReadonlyMainManifest
-> Task :app:processReadonlyManifest
+> Task :app:processReadonlyMainManifest FROM-CACHE
+> Task :app:processReadonlyManifest FROM-CACHE
+> Task :app:processReadonlyManifestForPackage FROM-CACHE
+> Task :app:processReadonlyResources FROM-CACHE
+> Task :app:compileReadonlyKotlin FROM-CACHE
 > Task :app:javaPreCompileReadonly FROM-CACHE
+> Task :app:compileReadonlyJavaWithJavac FROM-CACHE
 > Task :app:mergeReadonlyShaders
 > Task :app:compileReadonlyShaders NO-SOURCE
 > Task :app:generateReadonlyAssets UP-TO-DATE
 > Task :app:mergeReadonlyAssets
-> Task :app:processReadonlyManifestForPackage
 > Task :app:compressReadonlyAssets FROM-CACHE
 > Task :app:desugarReadonlyFileDependencies FROM-CACHE
-> Task :app:mergeReadonlyJniLibFolders
 > Task :app:checkReadonlyDuplicateClasses
-> Task :app:mergeReadonlyNativeLibs
-> Task :app:processReadonlyResources
+> Task :app:dexBuilderReadonly FROM-CACHE
 > Task :app:mergeExtDexReadonly FROM-CACHE
 > Task :app:mergeLibDexReadonly FROM-CACHE
-
-> Task :app:stripReadonlyDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
-
+> Task :app:mergeProjectDexReadonly FROM-CACHE
+> Task :app:mergeReadonlyGlobalSynthetics FROM-CACHE
+> Task :app:processReadonlyJavaRes
+> Task :app:mergeReadonlyJniLibFolders
+> Task :app:mergeReadonlyNativeLibs
+> Task :app:mergeReadonlyJavaResource
 > Task :app:validateSigningReadonly
 > Task :app:writeReadonlyAppMetadata
 > Task :app:writeReadonlySigningConfigVersions
 > Task :app:preDemoBuild UP-TO-DATE
 > Task :app:mergeDemoNativeDebugMetadata NO-SOURCE
 > Task :app:generateDemoBuildConfig UP-TO-DATE
+
+> Task :app:stripReadonlyDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
 > Task :app:checkDemoAarMetadata UP-TO-DATE
 > Task :app:generateDemoResValues UP-TO-DATE
 > Task :app:mapDemoSourceSetPaths UP-TO-DATE
@@ -114,41 +121,28 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:dexBuilderDemo FROM-CACHE
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
-> Task :app:mergeDemoJniLibFolders
+> Task :app:packageReadonly
+> Task :app:createReadonlyApkListingFileRedirect
+> Task :app:assembleReadonly
 > Task :app:checkDemoDuplicateClasses
-> Task :app:mergeDemoNativeLibs
+> Task :app:mergeDemoJniLibFolders
 > Task :app:mergeExtDexDemo FROM-CACHE
 > Task :app:mergeLibDexDemo FROM-CACHE
 > Task :app:mergeProjectDexDemo FROM-CACHE
+> Task :app:mergeDemoNativeLibs
+> Task :app:validateSigningDemo
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
 > Task :app:mergeDemoJavaResource
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
-
-> Task :app:compileReadonlyKotlin
-e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
-    1. Kotlin compile daemon is ready
-w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:345:47 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
-w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/ui/App.kt:363:72 'val Icons.Filled.List: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.List.
-
-> Task :app:compileReadonlyJavaWithJavac
-> Task :app:dexBuilderReadonly
-> Task :app:mergeReadonlyGlobalSynthetics FROM-CACHE
-> Task :app:processReadonlyJavaRes
-> Task :app:mergeProjectDexReadonly
-> Task :app:mergeReadonlyJavaResource
-> Task :app:packageReadonly
-> Task :app:createReadonlyApkListingFileRedirect
-> Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798105205983.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798106240583.json
 
-BUILD SUCCESSFUL in 44s
-74 actionable tasks: 39 executed, 15 from cache, 20 up-to-date
+BUILD SUCCESSFUL in 12s
+74 actionable tasks: 26 executed, 28 from cache, 20 up-to-date
 ```
