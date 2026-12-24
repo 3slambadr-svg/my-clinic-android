@@ -5,7 +5,9 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.LaunchedEffect
 import androidx.fragment.app.FragmentActivity
 import com.drbadr.myclinic.core.AuthGate
+import com.drbadr.myclinic.core.BackupSchedule
 import com.drbadr.myclinic.core.Cloud
+import com.drbadr.myclinic.core.BackupSchedule
 import com.drbadr.myclinic.core.CloudAuth
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.DemoRepo
@@ -32,6 +34,9 @@ class MainActivity : FragmentActivity() {
 
         // أول تحميل: بيملا المرآة المحلية في الخلفية، والشاشات بتقرا منها.
         (repo as? FirestoreRepo)?.loadAll { _, _ -> }
+
+        // النسخة الاحتياطية كل 12 ساعة — بتتظبط مرة واحدة، والجدولة بتفضل موجودة.
+        BackupSchedule.ensure(applicationContext)
 
         val state = AppState(demo = BuildConfig.DEMO_MODE, repo = repo)
 
