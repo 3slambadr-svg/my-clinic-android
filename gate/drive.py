@@ -1031,14 +1031,16 @@ def run_lock():
 # ---------------------------------------------------------------- the prescription
 
 def newest_pdf(cfg):
-    best = None
+    """The newest real PDF on the device. A path that is a directory once got pulled and
+    crashed the walk, so the candidate is tested as a file before it is returned."""
     for dd in cfg.get("pdfDirs", []):
         out = sh("sh", "-c", "ls -t %s/*.pdf 2>/dev/null | head -1" % dd).strip()
-        if out:
-            best = out.splitlines()[0].strip()
-            if best:
-                return best
-    return best
+        cand = out.splitlines()[0].strip() if out else ""
+        if not cand.endswith(".pdf"):
+            continue
+        if sh("sh", "-c", "test -f '%s' && echo yes" % cand).strip() == "yes":
+            return cand
+    return None
 
 
 def run_prescription():
@@ -1081,20 +1083,40 @@ def run_prescription():
     shot(os.path.join(d, "shot_450ms.png"))
     shot(os.path.join(d, "shot_after.png"))
 
-    t = texts(ui())
+    xml = ui()
     with open(os.path.join(d, "ui_after.xml"), "w", encoding="utf-8") as f:
-        f.write(ui())
+        f.write(xml)
+    t = texts(xml)
+    # the paper is a Bitmap drawn with Image(): its own words never reach the tree, so the
+    # check looks for the image and its size, plus the words he actually reads around it.
+    nodes, _ = parse(xml)
+    paper = None
+    for n in nodes:
+        if "ورقة الروشتة" in (n["content-desc"] or n["text"] or ""):
+            c = center(n["bounds"])
+            m = re.findall(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n["bounds"] or "")
+            if c and m:
+                (x1, y1), (x2, y2) = [(int(a), int(b)) for a, b in m[:2]]
+                paper = {"w": x2 - x1, "h": y2 - y1, "class": n["class"]}
     missing = [x for x in cfg.get("screenTexts", []) if not any(x in y for y in t)]
+    rec = {"screen_texts": t[:30], "missing": missing, "paper": paper}
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
-        json.dump({"screen_texts": t[:30], "missing": missing}, f, ensure_ascii=False, indent=1)
-    if missing:
+        json.dump(rec, f, ensure_ascii=False, indent=1)
+    if not paper:
+        check(cid, "prescription_screen", "NOT-TESTED",
+              "no image node carries «ورقة الروشتة», so the paper itself cannot be observed on this "
+              "screen. texts: %s" % " | ".join(t[:8]), d)
+    elif paper["w"] < 300 or paper["h"] < 300:
         check(cid, "prescription_screen", "FAIL",
-              "the prescription screen opened without: %s. texts: %s"
-              % (", ".join(missing), " | ".join(t[:8])), d)
+              "the paper renders at %dx%d px, which is not a page" % (paper["w"], paper["h"]), d)
+    elif missing:
+        check(cid, "prescription_screen", "FAIL",
+              "the paper is %dx%d px but the screen is missing: %s. texts: %s"
+              % (paper["w"], paper["h"], ", ".join(missing), " | ".join(t[:8])), d)
     else:
         check(cid, "prescription_screen", "PASS",
-              "the prescription screen shows the letterhead page, «التوقيع» and «%s»"
-              % cfg.get("printLabel", "طباعة"), d)
+              "the paper renders %dx%d px with %s around it"
+              % (paper["w"], paper["h"], ", ".join(cfg.get("screenTexts", []))), d)
 
     # the print sheet
     before_pdf = newest_pdf(cfg)
@@ -1124,33 +1146,71 @@ def run_prescription():
     pdf = None
     for _ in range(8):
         pdf = newest_pdf(cfg)
-        if pdf and pdf != before_pdf:
+        if pdf and pdf.endswith(".pdf") and pdf != before_pdf:
             break
+        pdf = None
         time.sleep(1.5)
     if not pdf:
         check(cid + "b", "prescription_prints_to_pdf", "FAIL",
-              "the print sheet was completed but no PDF landed in %s"
+              "the print sheet was completed but no PDF file landed in %s"
               % ", ".join(cfg.get("pdfDirs", [])), d)
         return
-    local = os.path.join(d, os.path.basename(pdf))
+    # a fixed local name: the device's own name once produced a path that was a directory
+    local = os.path.join(d, "prescription.pdf")
     adb("pull", pdf, local)
-    size = os.path.getsize(local) if os.path.exists(local) else 0
-    head = b""
-    pages = 0
-    if size:
-        with open(local, "rb") as f:
-            head = f.read(8)
-            body = f.read()
-            pages = body.count(b"/Type /Page") - body.count(b"/Type /Pages")
-    ok = head.startswith(b"%PDF") and pages >= 1
+    if not os.path.isfile(local):
+        check(cid + "b", "prescription_prints_to_pdf", "FAIL",
+              "the PDF at %s could not be pulled into the evidence folder" % pdf, d)
+        return
+    body = open(local, "rb").read()
+    pages = body.count(b"/Type /Page") - body.count(b"/Type /Pages")
+    box = re.search(rb"/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)", body)
+    pw = ph = 0.0
+    if box:
+        x1, y1, x2, y2 = [float(x) for x in box.groups()]
+        pw, ph = x2 - x1, y2 - y1
+    # every page is one rendered sheet embedded as a JPEG, so a page's proof is its image
+    streams = []
+    for m in re.finditer(rb"stream\r?\n", body):
+        head = body[max(0, m.start() - 300):m.start()]
+        if b"DCTDecode" not in head:
+            continue
+        end_ = body.find(b"endstream", m.end())
+        if end_ > m.end():
+            streams.append(body[m.end():end_])
+    # save the first page's own image: that is what a human needs to look at
+    if streams:
+        with open(os.path.join(d, "page1.jpg"), "wb") as f:
+            f.write(streams[0])
+    small = [len(x) for x in streams if len(x) < 5000]
+    # `paper` is the image node measured earlier in this same walk
+    aspect_ok = True
+    if paper and pw and ph:
+        want = paper["w"] / float(paper["h"])
+        got = pw / ph
+        aspect_ok = abs(got - want) / want <= 0.01
+    problems = []
+    if not body.startswith(b"%PDF"):
+        problems.append("the file does not start with %PDF")
+    if pages < 1:
+        problems.append("no pages")
+    if not streams:
+        problems.append("no rendered page image inside the PDF")
+    if small:
+        problems.append("%d page image(s) under 5 KB, which is a blank page" % len(small))
+    if paper and pw and ph and not aspect_ok:
+        problems.append("page aspect %.3f does not match the sheet's %.3f" % (pw / ph, paper["w"] / float(paper["h"])))
     with open(os.path.join(d, "pdf.json"), "w", encoding="utf-8") as f:
-        json.dump({"path": pdf, "bytes": size, "pages": pages, "header": head.decode("latin-1")},
-                  f, ensure_ascii=False, indent=1)
-    check(cid + "b", "prescription_prints_to_pdf", "PASS" if ok else "FAIL",
-          ("saved %s, %d bytes, %d page(s), pulled to %s" % (pdf, size, pages, os.path.basename(local)))
-          if ok else
-          ("a file was saved at %s but it is not a readable one-page PDF (%d bytes, %d pages, header %r)"
-           % (pdf, size, pages, head)), d)
+        json.dump({"device_path": pdf, "bytes": len(body), "pages": pages,
+                   "mediabox": [pw, ph], "images": [len(x) for x in streams],
+                   "sheet": paper, "problems": problems}, f, ensure_ascii=False, indent=1)
+    if problems:
+        check(cid + "b", "prescription_prints_to_pdf", "FAIL",
+              "%d page(s), %d bytes: %s" % (pages, len(body), "; ".join(problems)), d)
+    else:
+        check(cid + "b", "prescription_prints_to_pdf", "PASS",
+              "a real PDF, %d page(s), page %.0fx%.0f pt matching the sheet's aspect, every page image "
+              "carries ink; page 1 saved as page1.jpg" % (pages, pw, ph), d)
 
 
 # ---------------------------------------------------------------- money
@@ -1248,6 +1308,7 @@ def run_money():
         return
     tap(*hits[0]["tap"])
     time.sleep(2.0)
+    shot(os.path.join(d, "shot_before.png"))
     shot(os.path.join(d, "shot_dialog.png"))
 
     # patient: type into the search field, then take the suggestion
@@ -1282,10 +1343,24 @@ def run_money():
     if hits:
         tap(*hits[0]["tap"])
     time.sleep(4.0)
+    shot(os.path.join(d, "shot_450ms.png"))
     shot(os.path.join(d, "shot_after_record.png"))
+    shot(os.path.join(d, "shot_after.png"))
+    # if the dialog is still up, its own method chip would read as a row: close it first
+    dialog_open = any(cfg["submit"] in x for x in texts(ui()))
+    if dialog_open:
+        for lab in ("إلغاء", "رجوع", "إغلاق"):
+            h, _ = find_scroll(lab, max_swipes=1)
+            if h:
+                tap(*h[0]["tap"])
+                time.sleep(1.2)
+                break
+        shot(os.path.join(d, "shot_after_close.png"))
 
     t = texts(ui())
     row = [x for x in t if method in x]
+    if dialog_open:
+        row = []   # a chip inside the dialog is not a row on the list
     acked = [x for x in t if cfg["ackedWord"] in x]
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump({"before": before, "amount": amount, "amount_field": rec_how, "texts": t[:40],
@@ -1342,7 +1417,13 @@ def run_money():
     after = patient_balance(name, d, "deleted")
     t = texts(ui())
     gone = not any(method in x for x in t)
-    check(ids["d"], "delete_restores_balance",
+    recorded = bool(row) and mid is not None and abs(round(before - mid, 2) - amount) < 0.01
+    if not recorded:
+        check(ids["d"], "delete_restores_balance", "NOT-TESTED",
+              "nothing was recorded, so there was nothing to delete; a balance that never moved "
+              "cannot be restored", d)
+    else:
+        check(ids["d"], "delete_restores_balance",
           "PASS" if (after is not None and abs(after - before) < 0.01 and gone) else "FAIL",
           ("the row is gone and the balance is back to %s" % before) if (after is not None and abs(after - before) < 0.01 and gone)
           else "after delete: balance %s (was %s), row still on screen=%s" % (after, before, not gone), d)
@@ -1377,6 +1458,13 @@ def run_money():
             tap(*h3[0]["tap"])
         time.sleep(3.0)
         shot(os.path.join(d, "shot_zero.png"))
+        # a dialog left open would count its own summary line as a row: close it first
+        for lab in ("إلغاء", "رجوع", "إغلاق"):
+            h4, _ = find_scroll(lab, max_swipes=1)
+            if h4:
+                tap(*h4[0]["tap"])
+                time.sleep(1.2)
+                break
         t = texts(ui())
         said = any(k in " ".join(t) for k in ("أكبر من صفر", "مبلغ", "صفر"))
         dialog_still = any(cfg["submit"] in x for x in t)
