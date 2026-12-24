@@ -95,7 +95,7 @@ fun PrescriptionsTab(state: AppState) {
                                 val notes = store.notesOf[rx.id] ?: ""
                                 val patient = state.repo.patient(rx.patientId)
                                 val sheet = RxPrintPage.pages(
-                                    ctx, rx, patient, notes, state.repo as? ClinicInfo
+                                    ctx, rx, patient, notes, clinicInfoOf(state.repo)
                                 )
                                 RxPdf.print(ctx, sheet, "روشتة-${rx.patientName}", RxPrintPage.PX_W, RxPrintPage.PX_H)
                             },

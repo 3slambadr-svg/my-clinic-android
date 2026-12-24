@@ -108,7 +108,7 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
             TextButton(onClick = {
                 // «طباعة» = ورقة الطباعة بجدولها وهيدر العيادة (زي زرار الطباعة في الصفحة)،
                 // مش صورة الورقة — دي مسار الواتساب.
-                val sheet = RxPrintPage.pages(ctx, rx, patient, notes, state.repo as? ClinicInfo)
+                val sheet = RxPrintPage.pages(ctx, rx, patient, notes, clinicInfoOf(state.repo))
                 RxPdf.print(ctx, sheet, "روشتة-${rx.patientName}", RxPrintPage.PX_W, RxPrintPage.PX_H)
             }) { Text("طباعة") }
         }

@@ -16,6 +16,18 @@ import java.util.Locale
  * بيانات العيادة اللي بتتطبع في هيدر الطباعة. المستودع بيوفرها لما تبقى موجودة؛
  * الحقل اللي مش موجود بيتشال من الورقة، ممنوع نكتب اسم أو رقم من دماغنا.
  */
+/**
+ * بيانات العيادة من المستودع. المستودع بقى فيه الحقول دي بنفسه (clinicName …)،
+ * فالورقة بتقراها منه مباشرة بدل ما تحتاج المستودع ينفّذ واجهة تانية.
+ */
+fun clinicInfoOf(repo: com.drbadr.myclinic.core.ClinicRepo): ClinicInfo = object : ClinicInfo {
+    override fun clinicName(): String? = repo.clinicName()
+    override fun clinicSubtitle(): String? = repo.clinicSubtitle()
+    override fun clinicAddress(): String? = repo.clinicAddress()
+    override fun clinicPhone(): String? = repo.clinicPhone()
+    override fun clinicHours(): String? = repo.clinicHours()
+}
+
 interface ClinicInfo {
     fun clinicName(): String?
     fun clinicSubtitle(): String?
