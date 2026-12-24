@@ -373,7 +373,9 @@ fun MyClinicApp(state: AppState) {
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
-                ClinicHeader(state, onMenu = { scope.launch { drawerState.open() } })
+                // مفيش هيدر والقفل شغال: خانة البحث كانت بتفضل شغالة فوق شاشة القفل،
+                // وأي كتابة فيها بتفضل ظاهرة على الشاشة — الباسورد اتكتب فيها مرة.
+                if (!state.locked) ClinicHeader(state, onMenu = { scope.launch { drawerState.open() } })
                 Column(Modifier.weight(1f)) {
                     // عنوان الصفحة لو الشاشة ليها واحد مختلف عن اسمها في القايمة.
                     state.route.pageHead?.let { head ->
@@ -390,9 +392,13 @@ fun MyClinicApp(state: AppState) {
                     }
                     // القفل بيتعرض مكان المحتوى، مش فوق التطبيق: الشريط السفلي بيفضل شغال،
                     // والضغطة تحت القفل بتبقى «الشاشة المطلوبة» وبعد البصمة التطبيق بيفتح عليها.
-                    if (state.locked) LockScreen(state) else Box2(state)
+                    if (state.locked) LockScreen(state)
+                    else if (state.moreOpen) MoreScreen(state)
+                    else Box2(state)
                 }
-                ClinicBottomBar(state, state.route, onMore = { scope.launch { drawerState.open() } })
+                // «المزيد» بتفتح ليستة الشاشات زي التطبيق القديم، مش الدرج: الدرج على زرار
+                // القائمة. الاتنين بيعملوا نفس الحاجة بس الليسته هي اللي الدكتور متعوّد عليها.
+                ClinicBottomBar(state, state.route, onMore = { state.moreOpen = true })
             }
         }
     }
