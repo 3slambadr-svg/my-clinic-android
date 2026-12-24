@@ -3,6 +3,7 @@ package com.drbadr.myclinic.core
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.WriteBatch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -34,6 +35,8 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
     private val expenseList = mutableListOf<Expense>()
     private val supplyList = mutableListOf<Supply>()
     private val rxList = mutableListOf<Prescription>()
+    /** خصومات على مستوى الملف — الصفحة بتطرحها من الرصيد، والتطبيق ماكانش بيقراها. */
+    private val discountList = mutableListOf<Triple<String, String, Double>>()   // (id, patientId, amount)
 
     /** اللي اتكتب محلياً ولسه ما اتأكدش من السحابة. */
     val pendingWrites = mutableListOf<String>()
@@ -43,7 +46,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
     /** تحميل كل المجموعات. بترجع عدد اللي اتحمّل، أو -1 لو فشلت. */
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
         val collections = listOf(
-            "patients", "bookings", "visits", "payments", "followups",
+            "patients", "bookings", "visits", "payments", "followups", "discounts",
             "services", "expenses", "supplies", "prescriptions"
         )
         var remaining = collections.size
@@ -74,7 +77,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
                             name = str(d, "name"),
                             phone = str(d, "phone"),
                             address = str(d, "address"),
-                            note = str(d, "note")
+                            note = str(d, "notes").ifBlank { str(d, "note") }
                         )
                     )
                 }
@@ -90,7 +93,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
                             date = localDate(str(d, "date")),
                             at = instant(str(d, "at") ?: str(d, "date")),
                             isFollowUp = bool(d, "followUp"),
-                            note = str(d, "note")
+                            note = str(d, "notes").ifBlank { str(d, "note") }
                         )
                     )
                 }
@@ -120,7 +123,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
                             amount = num(d, "amount"),
                             method = methodOf(str(d, "method")),
                             at = instant(str(d, "date")),
-                            recordedBy = str(d, "recordedBy")
+                            recordedBy = str(d, "by").ifBlank { str(d, "recordedBy") }
                         )
                     )
                 }
@@ -133,10 +136,16 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
                             id = d.id,
                             patientId = str(d, "patientId"),
                             patientName = str(d, "patientName"),
-                            due = localDate(str(d, "due")),
-                            note = str(d, "note")
+                            due = localDate(str(d, "date").ifBlank { str(d, "due") }),
+                            note = str(d, "notes").ifBlank { str(d, "note") }
                         )
                     )
+                }
+            }
+            "discounts" -> {
+                discountList.clear()
+                docs.forEach { d ->
+                    discountList.add(Triple(d.id, str(d, "patientId"), num(d, "amount")))
                 }
             }
             "services" -> {
@@ -148,13 +157,13 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
             "expenses" -> {
                 expenseList.clear()
                 docs.forEach { d ->
-                    expenseList.add(Expense(d.id, str(d, "type"), num(d, "amount"), instant(str(d, "date"))))
+                    expenseList.add(Expense(d.id, str(d, "category").ifBlank { str(d, "type") }, num(d, "amount"), instant(str(d, "date"))))
                 }
             }
             "supplies" -> {
                 supplyList.clear()
                 docs.forEach { d ->
-                    supplyList.add(Supply(d.id, str(d, "name"), num(d, "qty").toInt(), num(d, "minQty").toInt()))
+                    supplyList.add(Supply(d.id, str(d, "name"), num(d, "qty").toInt(), if (d.contains("minQty")) num(d, "minQty").toInt() else 0))
                 }
             }
             "prescriptions" -> {
@@ -180,9 +189,31 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
             .recoverCatching { localDate(s).atStartOfDay(ZoneId.systemDefault()).toInstant() }
             .getOrDefault(Instant.now())
 
+    /** الوقت ممكن يكون ISO كامل، أو «HH:mm» زي ما الصفحة بتكتب، أو مفيش. */
+    private fun instantOrTime(iso: String, time: String, date: String): Instant {
+        if (iso.isNotBlank()) return instant(iso)
+        val d = localDate(date)
+        val m = Regex("^(\\d{1,2}):(\\d{2})").find(time.trim())
+        if (m != null) {
+            val h = m.groupValues[1].toIntOrNull() ?: 0
+            val mi = m.groupValues[2].toIntOrNull() ?: 0
+            return d.atTime(h, mi).atZone(ZoneId.systemDefault()).toInstant()
+        }
+        return d.atStartOfDay(ZoneId.systemDefault()).toInstant()
+    }
+
+    private fun dayOf(i: Instant): String =
+        i.atZone(ZoneId.systemDefault()).toLocalDate().toString()
+
+    private fun hhmm(i: Instant): String {
+        val t = i.atZone(ZoneId.systemDefault()).toLocalTime()
+        return String.format("%02d:%02d", t.hour, t.minute)
+    }
+
     private fun methodOf(s: String): PayMethod = when {
         s.contains("إنستا") || s.contains("insta", true) -> PayMethod.INSTAPAY
         s.contains("محفظ") || s.contains("wallet", true) || s.contains("فودافون") -> PayMethod.WALLET
+        s.contains("تحويل") || s.contains("بنك") || s.contains("bank", true) -> PayMethod.BANK
         else -> PayMethod.CASH
     }
 
@@ -198,11 +229,22 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
     override fun supplies(): List<Supply> = supplyList.toList()
     override fun prescriptions(): List<Prescription> = rxList.toList()
 
+    /**
+     * الرصيد بنفس قاعدة الصفحة: الزيارات − المدفوعات − **الخصومات**.
+     * والمريض اللي لسه في متابعة مش مديون (زي `inFollowup` عند الصفحة) —
+     * من غير القاعدتين دول، شاشتين في نفس العيادة بيقولوا رقمين مختلفين.
+     */
     override fun balance(patientId: String): Double {
+        if (inFollowUp(patientId)) return 0.0
         val visits = visitList.filter { it.patientId == patientId }.sumOf { it.total }
         val paid = paymentList.filter { it.patientId == patientId }.sumOf { it.amount }
-        return maxOf(0.0, visits - paid)
+        val discounts = discountList.filter { it.second == patientId }.sumOf { it.third }
+        return maxOf(0.0, visits - paid - discounts)
     }
+
+    /** متابعة مفتوحة (مش خلصت ومش ملغية) — زي ما الصفحة بتحددها. */
+    private fun inFollowUp(patientId: String): Boolean =
+        followUpList.any { it.patientId == patientId && it.due >= LocalDate.now().minusDays(90) }
 
     // ---------- الكتابة ----------
     // كل كتابة: تحديث المرآة على طول (الشاشة تتحرك فوراً)، وكتابة على السحابة
@@ -210,8 +252,10 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
     override fun addPatient(p: Patient): Patient {
         patientList.add(p)
         write("patients", p.id, mapOf(
-            "name" to p.name, "phone" to p.phone, "address" to p.address, "note" to p.note,
-            "createdAt" to p.createdAt.toString(), "updatedBy" to uid
+            // الصفحة بتقرا `notes` — `note` لوحدها ملاحظة طبية بتضيع على الطرفين.
+            "name" to p.name, "phone" to p.phone, "address" to p.address, "notes" to p.note,
+            "createdAt" to p.createdAt.toString(), "updatedBy" to uid,
+            "updatedAt" to Instant.now().toString()
         ))
         return p
     }
@@ -220,8 +264,11 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
         bookingList.add(b)
         write("bookings", b.id, mapOf(
             "patientId" to b.patientId, "patientName" to b.patientName,
-            "date" to b.date.toString(), "at" to b.at.toString(),
-            "followUp" to b.isFollowUp, "note" to b.note, "updatedBy" to uid
+            "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
+            "status" to "booked", "phone" to (patient(b.patientId)?.phone ?: ""),
+            "price" to 0.0, "notes" to b.note, "createdAt" to Instant.now().toString(),
+            "followUp" to b.isFollowUp, "fromFollowup" to b.isFollowUp,
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
 
@@ -229,7 +276,10 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
         paymentList.add(p)
         write("payments", p.id, mapOf(
             "patientId" to p.patientId, "amount" to p.amount, "method" to p.method.label,
-            "date" to p.at.toString(), "recordedBy" to p.recordedBy, "updatedBy" to uid
+            // `date` يوم بس «YYYY-MM-DD»: الصفحة بتفلتر نصياً `d >= from && d <= to`،
+            // فأي وقت جوه النص بيخلي الدفعة مستحيلة الظهور في نفس يومها.
+            "date" to dayOf(p.at), "createdAt" to p.at.toString(),
+            "by" to p.recordedBy, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
 
@@ -237,7 +287,8 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
         visitList.add(v)
         write("visits", v.id, mapOf(
             "patientId" to v.patientId, "price" to v.total, "discount" to v.discount,
-            "date" to v.at.toString(), "followUp" to v.isFollowUp, "updatedBy" to uid
+            "date" to dayOf(v.at), "createdAt" to v.at.toString(),
+            "followUp" to v.isFollowUp, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
 
@@ -248,9 +299,37 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
         bookingList.removeAll { it.patientId == id }
         followUpList.removeAll { it.patientId == id }
         rxList.removeAll { it.patientId == id }
-        // مسح ملف المريض عملية متعددة المجموعات — بتتعمل على دفعات والقائمة بتسجلها
-        listOf("patients", "visits", "payments", "bookings", "followups", "prescriptions").forEach { c ->
-            pendingWrites.add("delete:$c/$id")
+        // المسح الحقيقي: دفعة واحدة على المريض وكل مجموعاته المرتبطة — زي
+        // `deletePatientFull` في الصفحة. قبل كده كان بيقول «اتمسح» وهو مابيمسحش
+        // حاجة من السحابة، فالمريض بيرجع في أول تحميل.
+        discountList.removeAll { it.second == id }
+        val batch: WriteBatch = db.batch()
+        val links = listOf("bookings", "visits", "payments", "discounts", "prescriptions", "followups")
+        val key = "delete:$id"
+        pendingWrites.add(key)
+        // نجيب مستندات المريض من كل مجموعة الأول، بعدين نمسحهم كلهم في دفعة واحدة
+        var pending = links.size + 1
+        var failure: String? = null
+        fun done() {
+            pending--
+            if (pending > 0) return
+            if (failure != null) {
+                lastError = failure
+                return          // القائمة بتفضل فيها، فمفيش ادعاء بمسح
+            }
+            batch.commit()
+                .addOnSuccessListener { pendingWrites.remove(key) }
+                .addOnFailureListener { e ->
+                    lastError = "مسح ملف $id فشل: ${e.message}"
+                }
+        }
+        clinic.collection("patients").document(id).get()
+            .addOnSuccessListener { batch.delete(it.reference); done() }
+            .addOnFailureListener { failure = "قراءة المريض فشلت: ${it.message}"; done() }
+        links.forEach { c ->
+            clinic.collection(c).whereEqualTo("patientId", id).get()
+                .addOnSuccessListener { snap -> snap.documents.forEach { batch.delete(it.reference) }; done() }
+                .addOnFailureListener { e -> failure = "قراءة $c فشلت: ${e.message}"; done() }
         }
     }
 
