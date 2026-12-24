@@ -36,6 +36,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.foundation.background
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.text.TextStyle
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -86,6 +94,10 @@ sealed interface Route {
     val id: String
     val title: String
 
+    /** عنوان الصفحة اللي بيتطبع فوق المحتوى — التطبيق القديم بيطبع عنوان أطول من
+     *  اسم الزرار في القايمة (الحسابات في القايمة، «الحسابات والمديونيات» فوق الصفحة). */
+    val pageHead: String? get() = null
+
     data object Home : Route {
         override val id = "home"; override val title = "الرئيسية"
     }
@@ -101,6 +113,7 @@ sealed interface Route {
     }
     data object Accounts : Route {
         override val id = "accounts"; override val title = "الحسابات"
+        override val pageHead = "الحسابات والمديونيات"
     }
     data object Payments : Route {
         override val id = "payments"; override val title = "المدفوعات"
@@ -148,7 +161,19 @@ class AppState(
     var route by mutableStateOf<Route>(Route.Home)
     var locked by mutableStateOf(false)
     var pendingAfterUnlock by mutableStateOf<Route?>(null)
-    var dark by mutableStateOf(false)
+    // الوضع الليلي بيتحفظ على الجهاز (SharedPreferences "clinic"/"theme_dark")، زي
+    // التطبيق القديم: من غير كده التطبيق بيرجع فاتح مع كل فتحة.
+    var dark by mutableStateOf(
+        appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+            ?.getBoolean("theme_dark", false) ?: false
+    )
+        private set
+
+    fun toggleDark() {
+        dark = !dark
+        appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+            ?.edit()?.putBoolean("theme_dark", dark)?.apply()
+    }
     var refusal by mutableStateOf<Refusal?>(null)
     var lastGood by mutableStateOf(LastGoodState(null, Route.Home.id))
     var moreOpen by mutableStateOf(false)
@@ -318,83 +343,53 @@ fun MyClinicApp(state: AppState) {
             return@MyClinicTheme
         }
 
-        Scaffold(
-            topBar = {
-                Column {
+        // البصمة الأول، زي التطبيق القديم: لو الجهاز بيقدر والقفل شغال، المحفّز بيتفتح
+        // لوحده قبل أي حاجة تبان. لو مفيش بصمة متسجلة أو المحفّز وقع، الدكتور بيرجع
+        // لشاشة الباسورد — مفيش قفل على عيادته.
+        AutoUnlock(state)
+
+        val drawerState = rememberDrawerState(DrawerValue.Closed)
+        val scope = rememberCoroutineScope()
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            drawerContent = {
+                ModalDrawerSheet(
+                    modifier = Modifier.width(270.dp),
+                    drawerContainerColor = LocalPalette.current.surface
+                ) { DrawerBody(state) { scope.launch { drawerState.close() } } }
+            }
+        ) {
+            Column(
+                Modifier.fillMaxSize().background(LocalPalette.current.bg).navigationBarsPadding()
+            ) {
                 // نسخة القراءة فقط: الشريط ده فوق كل شاشة، مش مخبّى في الإعدادات.
-                if (BuildConfig.READ_ONLY) Surface(color = MaterialTheme.colorScheme.errorContainer) {
+                if (BuildConfig.READ_ONLY) Surface(color = LocalPalette.current.primaryWeak) {
                     Text(
                         "نسخة قراءة فقط — بتشوف بياناتك ومابتكتبش عليها",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = TextStyle(fontSize = TS.secondary, color = LocalPalette.current.primaryDark),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
-                TopAppBar(
-                    title = {
-                        Column {
-                            Text(if (state.moreOpen) "المزيد" else state.route.title, fontWeight = FontWeight.Bold)
-                            val who = when (val i = state.identity) {
-                                is IdentityState.Ready -> if (i.role == Role.ADMIN) "د. محمود" else i.email.ifBlank { "مساعد" }
-                                else -> ""
-                            }
-                            Text(who, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = { state.open(Route.Notifications) }) {
-                            Icon(Icons.Filled.List, contentDescription = "التنبيهات")
-                        }
-                        IconButton(onClick = { state.open(Route.Settings) }) {
-                            Icon(Icons.Filled.Settings, contentDescription = "الإعدادات")
-                        }
-                        IconButton(onClick = { state.lockNow() }) {
-                            Icon(Icons.Filled.Lock, contentDescription = "قفل")
-                        }
-                    }
-                )
-                }
-            },
-            bottomBar = {
-                NavigationBar {
-                    val items = listOf(
-                        Triple(Route.Home, "الرئيسية", Icons.Filled.Home),
-                        Triple(Route.Bookings, "الحجوزات", Icons.Filled.DateRange),
-                        Triple(Route.Patients, "المرضى", Icons.Filled.Person),
-                        Triple(Route.Reports, "التقارير", Icons.Filled.List)
-                    )
-                    items.forEach { (r, label, icon) ->
-                        NavigationBarItem(
-                            selected = !state.moreOpen && state.route.id == r.id,
-                            onClick = { state.moreOpen = false; state.open(r) },
-                            icon = { Icon(icon, contentDescription = label) },
-                            label = { Text(label) }
+                ClinicHeader(state, onMenu = { scope.launch { drawerState.open() } })
+                Column(Modifier.weight(1f)) {
+                    // عنوان الصفحة لو الشاشة ليها واحد مختلف عن اسمها في القايمة.
+                    state.route.pageHead?.let { head ->
+                        Text(
+                            head,
+                            style = TextStyle(
+                                fontSize = TS.pageTitle,
+                                fontWeight = FontWeight.Bold,
+                                color = LocalPalette.current.text
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                                .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp)
                         )
                     }
-                    NavigationBarItem(
-                        selected = state.moreOpen,
-                        onClick = { state.moreOpen = true },
-                        icon = { Icon(Icons.Filled.MoreVert, contentDescription = "المزيد") },
-                        label = { Text("المزيد") }
-                    )
+                    // القفل بيتعرض مكان المحتوى، مش فوق التطبيق: الشريط السفلي بيفضل شغال،
+                    // والضغطة تحت القفل بتبقى «الشاشة المطلوبة» وبعد البصمة التطبيق بيفتح عليها.
+                    if (state.locked) LockScreen(state) else Box2(state)
                 }
-            }
-        ) { padding ->
-            // مساحة شريط النظام السفلي: من غيرها أي محتوى في آخر الشاشة بيقعد تحت
-            // شريط الإيماءات ويبقى مش بيتشاف ومش بيتدوس (زرار «نسخ/إغلاق» في الروشتة).
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .navigationBarsPadding()
-            ) {
-                // القفل بيتعرض مكان المحتوى، مش فوق التطبيق:
-                // كده الشريط السفلي بيفضل شغال، والضغطة تحت القفل بتبقى "الشاشة المطلوبة"
-                // وبعد البصمة التطبيق بيفتح عليها — بدل ما الضغطة تتوه على طبقة فوق الكل.
-                when {
-                    state.locked -> LockScreen(state)
-                    state.moreOpen -> MoreScreen(state)
-                    else -> Box2(state)
-                }
+                ClinicBottomBar(state, state.route, onMore = { scope.launch { drawerState.open() } })
             }
         }
     }
@@ -542,3 +537,17 @@ fun LoginScreen(state: AppState) {
     }
 }
 
+
+/** بيفتح محفّز البصمة لوحده أول ما الشاشة تتقفل. */
+@Composable
+private fun AutoUnlock(state: AppState) {
+    val activity = androidx.compose.ui.platform.LocalContext.current as? androidx.fragment.app.FragmentActivity
+    var asked by remember { mutableStateOf(false) }
+    LaunchedEffect(state.locked, state.identity) {
+        if (!state.locked || asked) return@LaunchedEffect
+        if (activity == null) return@LaunchedEffect
+        if (!canUseBiometric(activity)) return@LaunchedEffect
+        asked = true
+        promptBiometric(activity, onOk = { state.locked = false }, onFail = { /* الباسورد زي ما هو */ })
+    }
+}

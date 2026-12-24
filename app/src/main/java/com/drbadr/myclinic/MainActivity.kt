@@ -69,6 +69,11 @@ class MainActivity : FragmentActivity() {
 
         val state = AppState(demo = BuildConfig.DEMO_MODE, initialRepo = repo, appContext = applicationContext)
 
+        // شريط الحالة أسود في الوضعين مع أيقونات فاتحة، زي التطبيق القديم (Skin.statusBar).
+        window.statusBarColor = android.graphics.Color.BLACK
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+            .isAppearanceLightStatusBars = false
+
         setContent {
             LaunchedEffect(Unit) { state.start() }
             MyClinicApp(state)

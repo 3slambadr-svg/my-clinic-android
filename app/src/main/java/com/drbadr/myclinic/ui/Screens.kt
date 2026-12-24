@@ -60,12 +60,10 @@ import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
+/** الكارت بقى كارت التطبيق القديم: نصف قطر 16، حد 1dp، حشو 16، ارتفاع 4. */
 @Composable
 private fun CardBox(content: @Composable () -> Unit) {
-    Card(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) { Column(Modifier.padding(14.dp)) { content() } }
+    ClinicCard { content() }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -74,7 +72,8 @@ fun HomeScreen(state: AppState) {
     val today = LocalDate.now()
     val bookings = state.repo.bookingsOn(today)
     val followUps = state.repo.followUps()
-    val debts = state.repo.patients().sumOf { state.repo.balance(it.id) }
+    // نفس رقم «إجمالي المديونيات» في الحسابات، من نفس الدالة.
+    val debts = Money(state.repo).totalDebt()
     val income = state.repo.patients()
         .flatMap { state.repo.paymentsOf(it.id) }
         .filter { Fmt.date(it.at) == Fmt.date(today) }
@@ -91,7 +90,7 @@ fun HomeScreen(state: AppState) {
         }
         CardBox {
             Text("المديونيات", style = MaterialTheme.typography.titleMedium)
-            Text(Fmt.money(debts), style = MaterialTheme.typography.titleLarge)
+            Text(Money(state.repo).text(debts), style = MaterialTheme.typography.titleLarge)
         }
         CardBox {
             Text("المتابعات القادمة", style = MaterialTheme.typography.titleMedium)
@@ -243,7 +242,12 @@ fun PatientsScreen(state: AppState) {
                             Text(p.name, style = MaterialTheme.typography.titleMedium)
                             Text(p.phone, style = MaterialTheme.typography.bodyMedium)
                         }
-                        Text(Fmt.money(state.repo.balance(p.id)), style = MaterialTheme.typography.bodyLarge)
+                        // نفس الحساب اللي شاشة الحسابات بتعرضه: Money.balance، ومريض
+                        // مسدد بيقرا «مسدد» مش «٠ ج.م».
+                        Text(
+                            remember(state.revision) { val m = Money(state.repo); m.owed(m.balance(p.id)) },
+                            style = MaterialTheme.typography.bodyLarge
+                        )
                     }
                 }
             }
@@ -278,9 +282,12 @@ fun PatientScreen(state: AppState, patientId: String) {
             Text(p.address, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(6.dp))
             // نفس `Money.balance` اللي شاشة الحسابات بتعرضه — خصم الحساب داخل في الحساب.
+            // `owed` مش `text`: `text` بيشيل الإشارة، فمريض عليه 100 كان بيقرا
+            // «الرصيد: 100 ج.م» — دين متقريش كأنه فلوس في الإيد.
             Text(
                 "الرصيد: " + remember(state.revision, patientId) {
-                    Money(state.repo).text(Money(state.repo).balance(patientId))
+                    val m = Money(state.repo)
+                    m.owed(m.balance(patientId))
                 },
                 style = MaterialTheme.typography.titleMedium
             )

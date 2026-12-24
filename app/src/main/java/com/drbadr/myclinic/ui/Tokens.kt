@@ -1,0 +1,118 @@
+package com.drbadr.myclinic.ui
+
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+
+/**
+ * لوحة التطبيق القديم (Skin.java) بالهيكس، نهار وليل.
+ *
+ * كل دور في الشاشة بياخد لونه من هنا، ومافيش دور سايب على بالِت Material الافتراضي:
+ * البنفسجي اللي كان بيسرّب في الكروت والشيبس كان من الأدوار اللي محدّدناهاش.
+ */
+data class Palette(
+    val bg: Color,
+    val surface: Color,
+    val surface2: Color,
+    val text: Color,
+    val muted: Color,
+    val line: Color,
+    val primary: Color,
+    val primaryDark: Color,
+    val primaryWeak: Color,
+    val accent: Color,
+    val accentWeak: Color,
+    val accentLine: Color,
+    val danger: Color,
+    val dangerWeak: Color,
+    val warn: Color,
+    val warnWeak: Color,
+    val ok: Color,
+    val okWeak: Color,
+    val info: Color,
+    val infoWeak: Color,
+    /** الحبر فوق تعبئة تركوازي أو أحمر: أبيض نهارًا، #131C24 ليلًا. */
+    val onFill: Color
+)
+
+val LightPalette = Palette(
+    bg = Color(0xFFF4F6F8),
+    surface = Color(0xFFFFFFFF),
+    surface2 = Color(0xFFEEF2F5),
+    text = Color(0xFF0F1B24),
+    muted = Color(0xFF5C6B77),
+    line = Color(0xFFDDE5EA),
+    primary = Color(0xFF0D9488),
+    primaryDark = Color(0xFF0F766E),
+    primaryWeak = Color(0xFFE2F5F2),
+    accent = Color(0xFFC19A3E),
+    accentWeak = Color(0xFFFBF4E3),
+    accentLine = Color(0xFFE7D7AC),
+    danger = Color(0xFFD92D20),
+    dangerWeak = Color(0xFFFDECEA),
+    warn = Color(0xFFB45309),
+    warnWeak = Color(0xFFFEF3C7),
+    ok = Color(0xFF15803D),
+    okWeak = Color(0xFFE8F6EE),
+    info = Color(0xFF2563A8),
+    infoWeak = Color(0xFFE9F1FB),
+    onFill = Color(0xFFFFFFFF)
+)
+
+val DarkPalette = Palette(
+    bg = Color(0xFF0B1117),
+    surface = Color(0xFF131C24),
+    surface2 = Color(0xFF1A2530),
+    text = Color(0xFFE9EFF3),
+    muted = Color(0xFF9AABB8),
+    line = Color(0xFF25333F),
+    primary = Color(0xFF2DD4BF),
+    primaryDark = Color(0xFF14B8A6),
+    primaryWeak = Color(0xFF10312E),
+    accent = Color(0xFFD9B25C),
+    accentWeak = Color(0xFF2A2413),
+    accentLine = Color(0xFF4D3F1D),
+    danger = Color(0xFFF97066),
+    dangerWeak = Color(0xFF331A18),
+    warn = Color(0xFFF5B54A),
+    warnWeak = Color(0xFF2F2513),
+    ok = Color(0xFF4ADE80),
+    okWeak = Color(0xFF12281A),
+    info = Color(0xFF8AB6E8),
+    infoWeak = Color(0xFF13202E),
+    onFill = Color(0xFF131C24)
+)
+
+val LocalPalette = staticCompositionLocalOf { LightPalette }
+
+/**
+ * مقاسات الخط من التطبيق القديم بالحرف: العنوان 17.6، المتن 14، الثانوي 12،
+ * الميتا 11. SPEC §2.3 كان بيقول «مفيش حاجة تحت 16» — ده اتغيّر بقراره: الشكل
+ * القديم هو المرجع.
+ */
+object TS {
+    val pageTitle = 17.6.sp
+    val h2 = 16.sp
+    val cardHeading = 16.sp
+    val hero = 19.sp
+    val heroDate = 12.5.sp
+    val statValue = 16.sp
+    val bigMoney = 20.sp
+    val statLabel = 10.5.sp
+    val body = 14.sp
+    val secondary = 12.sp
+    val meta = 11.sp
+    val fieldLabel = 12.5.sp
+    val input = 15.sp
+    val button = 14.5.sp
+    val pill = 12.sp
+    val navLabel = 10.2.sp
+    val brand = 15.6.sp
+    val brandFloor = 11.5.sp
+    val drawerItem = 16.5.sp
+}
+
+val WeightBold = FontWeight.Bold
+val WeightSemi = FontWeight.SemiBold
+val WeightExtra = FontWeight.ExtraBold

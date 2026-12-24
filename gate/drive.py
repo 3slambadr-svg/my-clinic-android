@@ -489,20 +489,34 @@ def go_tab(label, timeout=12.0):
     return True, "tab %s tapped in %d ms" % (label, ms)
 
 
-def open_app_from_launcher(label):
-    """Real tap on the app icon: home, then the app drawer, then the icon."""
-    sh("input", "keyevent", "KEYCODE_HOME")
-    time.sleep(2)
-    for attempt, opener in enumerate(("drawer", "workspace")):
-        if opener == "drawer":
-            sh("input", "swipe", "540", "1900", "540", "500", "250")
-            time.sleep(2)
-        xml = ui()
-        hits = find(xml, label)
-        if hits:
-            tap(*hits[0]["tap"])
-            return True, "icon tapped (%s, attempt %d)" % (opener, attempt + 1), xml
-    return False, "the icon labelled %s was not on the home screen or in the drawer" % label, xml
+def open_app_from_launcher(label, tries=3):
+    """Real tap on the app icon: home, then the app drawer, then the icon.
+
+    Right after a fresh install the launcher has not always picked the new package up yet, and
+    a drawer that has not been redrawn does not list it. Looking once, in two places, and then
+    calling the icon missing is a claim the driver has not earned, so it asks three times and
+    says how many tries it took.
+    """
+    xml = ""
+    for t in range(tries):
+        sh("input", "keyevent", "KEYCODE_HOME")
+        time.sleep(2)
+        for attempt, opener in enumerate(("drawer", "workspace", "drawer_scrolled")):
+            if opener == "drawer":
+                sh("input", "swipe", "540", "1900", "540", "500", "250")
+                time.sleep(2)
+            elif opener == "drawer_scrolled":
+                sh("input", "swipe", "540", "1600", "540", "700", "250")
+                time.sleep(1.5)
+            xml = ui()
+            hits = find(xml, label)
+            if hits:
+                tap(*hits[0]["tap"])
+                return (True, "icon tapped (%s, try %d attempt %d)" % (opener, t + 1, attempt + 1),
+                        xml)
+        time.sleep(3)
+    return (False, "the icon labelled %s was not on the home screen or in the drawer after %d tries"
+            % (label, tries), xml)
 
 
 # ---------------------------------------------------------------- one path

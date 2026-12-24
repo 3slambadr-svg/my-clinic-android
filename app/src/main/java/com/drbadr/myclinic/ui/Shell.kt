@@ -1,0 +1,311 @@
+package com.drbadr.myclinic.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.drbadr.myclinic.R
+import com.drbadr.myclinic.core.IdentityState
+import com.drbadr.myclinic.core.Role
+
+/**
+ * الهيكل: الهيدر، الشريط السفلي، الدرج، والكارت — كلهم من التطبيق القديم بالحرف.
+ * المقاسات والألوان من Skin.java وTopBar.java وactivity_main.xml.
+ */
+
+/** الكارت: نصف قطر 16، حد 1dp، حشو 16، ارتفاع 4dp. */
+@Composable
+fun ClinicCard(
+    modifier: Modifier = Modifier,
+    color: androidx.compose.ui.graphics.Color? = null,
+    borderColor: androidx.compose.ui.graphics.Color? = null,
+    content: @Composable () -> Unit
+) {
+    val p = LocalPalette.current
+    Surface(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = color ?: p.surface,
+        border = BorderStroke(1.dp, borderColor ?: p.line),
+        shadowElevation = 4.dp
+    ) {
+        Column(Modifier.padding(16.dp)) { content() }
+    }
+}
+
+/** أيقونة من طقم الخط القديم، بسمك 1.7 ولون من اللوحة. */
+@Composable
+fun LineIcon(id: Int, size: Int, tint: androidx.compose.ui.graphics.Color, desc: String? = null) {
+    Icon(
+        painter = painterResource(id = id),
+        contentDescription = desc,
+        tint = tint,
+        modifier = Modifier.size(size.dp)
+    )
+}
+
+/** اسم اللي داخل: المدير باسمه، والمساعد بإيمهيله. مفيش اسم ثابت لحساب حد تاني. */
+fun displayName(state: AppState): String = when (val i = state.identity) {
+    is IdentityState.Ready -> if (i.role == Role.ADMIN) "د. محمود" else i.email
+    else -> ""
+}
+
+/**
+ * الهيدر: 60dp، خلفية surface، خط سفلي 1dp، من اليمين: همبرجر · الاسم · بحث · أربع أيقونات.
+ */
+@Composable
+fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
+    val p = LocalPalette.current
+    var q by remember { mutableStateOf("") }
+    val results = if (q.isBlank()) emptyList()
+    else state.repo.patients()
+        .filter { it.name.contains(q, true) || it.phone.contains(q) }
+        .take(6)
+    Column {
+        Surface(color = p.surface, shadowElevation = 0.dp) {
+            Row(
+                Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Box(Modifier.size(28.dp).clickable { onMenu() }, contentAlignment = Alignment.Center) {
+                    LineIcon(R.drawable.ic_menu, 16, p.text, "القائمة")
+                }
+                Text(
+                    displayName(state),
+                    style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip
+                )
+                // حقل البحث: خلفية surface2، حد line، نصف قطر 12، ارتفاع 42.
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    color = p.surface2,
+                    border = BorderStroke(1.dp, p.line)
+                ) {
+                    Row(
+                        Modifier.height(42.dp).padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        LineIcon(R.drawable.ic_search, 18, p.muted)
+                        Box(Modifier.weight(1f)) {
+                            if (q.isEmpty()) {
+                                Text(
+                                    "ابحث عن مريض، رقم، حجز، دين، دواء…",
+                                    style = TextStyle(fontSize = 17.sp, color = p.muted),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            BasicTextField(
+                                value = q,
+                                onValueChange = { q = it },
+                                singleLine = true,
+                                textStyle = TextStyle(fontSize = 17.sp, color = p.text),
+                                cursorBrush = SolidColor(p.primaryDark),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
+                // أربع أيقونات: المظهر · تحديث · التنبيهات · المديونيات.
+                // القمر/الشمس: التطبيق القديم بيرسمهم مسار جوه TopBar، ومالهمش drawable،
+                // فبنستخدم نفس الرمز اللي بيدوّر عليه بدل ما نخترع أيقونة من عندنا.
+                Box(Modifier.size(28.dp).clickable { state.toggleDark() }, contentAlignment = Alignment.Center) {
+                    Text(if (state.dark) "☀️" else "🌙", style = TextStyle(fontSize = 15.sp, color = p.text))
+                }
+                Box(Modifier.size(28.dp).clickable { state.bumpRevision() }, contentAlignment = Alignment.Center) {
+                    LineIcon(R.drawable.ic_refresh, 16, p.text, "تحديث")
+                }
+                Box(Modifier.size(28.dp).clickable { state.open(Route.Notifications) }, contentAlignment = Alignment.Center) {
+                    LineIcon(R.drawable.ic_bell, 16, p.text, "التنبيهات")
+                }
+                val debts = state.repo.patients().count { state.repo.balance(it.id) > 0.0 }
+                BadgedBox(badge = {
+                    if (debts > 0) Badge(containerColor = p.danger, contentColor = p.onFill) {
+                        Text(if (debts > 99) "99+" else "$debts", fontSize = 9.sp)
+                    }
+                }) {
+                    Box(Modifier.size(28.dp).clickable { state.open(Route.Accounts) }, contentAlignment = Alignment.Center) {
+                        LineIcon(R.drawable.ic_debts, 16, p.text, "المديونيات")
+                    }
+                }
+            }
+        }
+        // نتايج البحث تحت الهيدر، كارت عريض.
+        if (results.isNotEmpty()) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = p.surface,
+                border = BorderStroke(1.dp, p.line),
+                shadowElevation = 6.dp
+            ) {
+                Column(Modifier.padding(vertical = 6.dp)) {
+                    results.forEach { pt ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                q = ""
+                                state.open(Route.PatientFile(pt.id))
+                            }.padding(horizontal = 14.dp, vertical = 9.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(pt.name, style = TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = p.text))
+                            Text(pt.phone, style = TextStyle(fontSize = 12.sp, color = p.muted))
+                        }
+                    }
+                }
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
+    }
+}
+
+/** الشريط السفلي: 50dp، خمسة عناصر، الأيقونة 19 والتسمية 10.2، النشط غامق وملوّن. */
+@Composable
+fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
+    val p = LocalPalette.current
+    data class Item(val route: Route?, val label: String, val icon: Int)
+    val items = listOf(
+        Item(Route.Home, "الرئيسية", R.drawable.ic_home),
+        Item(Route.Bookings, "الحجوزات", R.drawable.ic_bookings),
+        Item(Route.Patients, "المرضى", R.drawable.ic_patients),
+        Item(Route.Reports, "التقارير", R.drawable.ic_chart),
+        Item(null, "المزيد", R.drawable.ic_menu)
+    )
+    Column {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
+        Row(
+            Modifier.fillMaxWidth().height(50.dp).background(p.surface),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items.forEach { item ->
+                val route = item.route
+                val label = item.label
+                val icon = item.icon
+                val active = route != null && route.id == current.id
+                Column(
+                    Modifier.weight(1f).clickable {
+                        if (route == null) onMore() else state.open(route)
+                    },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    LineIcon(icon, 19, if (active) p.primaryDark else p.muted, label)
+                    Text(
+                        label,
+                        style = TextStyle(
+                            fontSize = TS.navLabel,
+                            color = if (active) p.primaryDark else p.muted,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
+                        )
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** صف في الدرج: أيقونة 23 + تسمية 16.5، والنشط خلفية primary_weak ونص غامق. */
+@Composable
+fun DrawerRow(state: AppState, route: Route, icon: Int, label: String, onPick: () -> Unit) {
+    val p = LocalPalette.current
+    val active = state.route.id == route.id
+    Row(
+        Modifier.fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .background(if (active) p.primaryWeak else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(12.dp))
+            .clickable { onPick() }
+            .padding(horizontal = 14.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        LineIcon(icon, 23, if (active) p.primaryDark else p.muted)
+        Text(
+            label,
+            style = TextStyle(
+                fontSize = TS.drawerItem,
+                color = if (active) p.primaryDark else p.text,
+                fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
+            )
+        )
+    }
+}
+
+/** جسم الدرج: 270dp، ترتيب التطبيق القديم، وفي الآخر اسم اللي داخل وزرار خروج. */
+@Composable
+fun DrawerBody(state: AppState, onPick: () -> Unit) {
+    val p = LocalPalette.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 14.dp)) {
+        Text(
+            displayName(state),
+            style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+        )
+        DrawerRow(state, Route.Home, R.drawable.ic_home, "الرئيسية", onPick)
+        DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick)
+        DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick)
+        DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick)
+        DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick)
+        DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick)
+        DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick)
+        DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick)
+        DrawerRow(state, Route.Notifications, R.drawable.ic_bell, "الإشعارات", onPick)
+        DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick)
+        DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick)
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
+        Spacer(Modifier.height(8.dp))
+        Row(
+            Modifier.fillMaxWidth().clickable { state.lockNow(); onPick() }.padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            LineIcon(R.drawable.ic_logout, 23, p.muted)
+            Text("اقفل الآن", style = TextStyle(fontSize = TS.drawerItem, color = p.text))
+        }
+        Row(
+            Modifier.fillMaxWidth().clickable { state.signOut(); onPick() }.padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            LineIcon(R.drawable.ic_logout, 23, p.danger)
+            Text("خروج", style = TextStyle(fontSize = TS.drawerItem, color = p.danger))
+        }
+    }
+}

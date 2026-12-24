@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.MainActivity
 import com.drbadr.myclinic.R
 import com.google.firebase.messaging.FirebaseMessagingService
@@ -58,6 +59,9 @@ class Notify : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        // نسخة القراءة فقط مابتنبّهش: التطبيق اللي على تليفونه هو اللي بيبعت التنبيهات،
+        // ولو النسختين نبّهوا هو هيشوف نفس التنبيه مرتين على نفس الحجز.
+        if (BuildConfig.READ_ONLY) return
         // data-only. لو وصل notification payload، مش بنقراه — بنبني نصنا بنفسنا.
         val kind = message.data["kind"].orEmpty()
         val by = message.data["by"].orEmpty()
@@ -79,7 +83,7 @@ class Notify : FirebaseMessagingService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val n = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_tooth)
+            .setSmallIcon(R.drawable.ic_stat_tooth)
             .setContentTitle(title)
             .setContentText(body)
             .setAutoCancel(true)
