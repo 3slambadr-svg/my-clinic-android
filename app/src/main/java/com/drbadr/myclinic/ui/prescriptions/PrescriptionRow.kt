@@ -4,6 +4,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +61,48 @@ fun RxDrugRow(number: Int, name: String, dose: String, modifier: Modifier = Modi
                 )
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+    }
+}
+
+/**
+ * صف الروشتة في القايمة (SPEC 4.9): الاسم في سطر (بيتقصّر بنقط، ممنوع ينزل سطر)،
+ * وتحته سطر واحد: التاريخ بالأرقام + عدد الأدوية + أول دوا. وجنبه فتح · طباعة · مسح
+ * ماسكين في نفس السطر.
+ */
+@Composable
+fun RxListRow(
+    name: String,
+    date: String,
+    count: Int,
+    firstDrug: String,
+    onOpen: () -> Unit,
+    onPrint: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "$date · $count دوا · $firstDrug",
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            TextButton(onClick = onOpen) { Text("فتح") }
+            TextButton(onClick = onPrint) { Text("طباعة") }
+            IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = "مسح الروشتة") }
         }
     }
 }
