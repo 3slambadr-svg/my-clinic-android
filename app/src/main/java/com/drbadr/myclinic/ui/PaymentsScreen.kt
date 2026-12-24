@@ -136,11 +136,11 @@ fun PaymentsScreen(state: AppState) {
         }
 
         PaymentBox {
-            Text("كل المدفوعات", style = MaterialTheme.typography.titleMedium)
+            Text("كل المدفوعات (${rows.size})", style = MaterialTheme.typography.titleMedium)
             if (!ready) {
                 Text("بيتم التحميل…", style = MaterialTheme.typography.bodyLarge)
             } else if (rows.isEmpty()) {
-                Text("مفيش دفعات مسجلة لسه", style = MaterialTheme.typography.bodyLarge)
+                Text("مفيش دفعات مسجلة", style = MaterialTheme.typography.bodyLarge)
             } else {
                 rows.forEach { (patient, pay) ->
                     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).semantics(mergeDescendants = true) {}) {
@@ -179,8 +179,7 @@ fun PaymentsScreen(state: AppState) {
             title = { Text("مسح الدفعة") },
             text = {
                 Text(
-                    "هيتشال المبلغ من حساب " + pendingDelete.second +
-                        " ويرجع للرصيد زي ما كان قبل الدفعة. ده مش بيترجع.",
+                    "الدفعة هتتشال من حساب " + pendingDelete.second + ". متأكد؟",
                     style = MaterialTheme.typography.bodyLarge
                 )
             },
@@ -200,7 +199,7 @@ fun PaymentsScreen(state: AppState) {
                         receipt.state == WriteState.ACKED -> "الدفعة اتمسحت"
                         else -> "اتمسحت من الجهاز — والمسح مستني يتبعت"
                     }
-                }) { Text("أيوه، امسح") }
+                }) { Text("احذف") }
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("إلغاء") } }
         )
@@ -285,7 +284,7 @@ internal fun PaymentDialog(
     if (!state.identity.can("accounts")) {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("تسجيل الدفعة") },
+            title = { Text("دفعة جديدة") },
             text = { Text("الحساب ده مش مسموح له بتسجيل دفعة. الدكتور يقدر يفعّل «الحسابات» من الإعدادات ← المستخدمين والصلاحيات.") },
             confirmButton = { Button(onClick = onDismiss) { Text("تمام") } }
         )
@@ -302,7 +301,7 @@ internal fun PaymentDialog(
         }
         val date = paymentDateOf(dateText)
         if (date == null) {
-            error = "التاريخ غلط — اكتبه زي 16/12/2026"
+            error = "التاريخ مش مفهوم — اكتبه زي 16/12/2026"
             return
         }
         // كل حالة ليها جملتها: «مفيش مبلغ» ≠ «مبلغ صفر» ≠ «مبلغ بالسالب».
@@ -328,7 +327,7 @@ internal fun PaymentDialog(
                 closedAfterSave = true
                 onSaved(
                     if (result.state == WriteState.ACKED) "الدفعة اتسجلت"
-                    else "الدفعة اتسجلت على الجهاز — هتتبعت لما النت يرجع"
+                    else "اتحفظ على الجهاز — مستني يتبعت للسحابة"
                 )
             }
         }
@@ -364,7 +363,7 @@ internal fun PaymentDialog(
                         OutlinedTextField(
                             value = query,
                             onValueChange = { query = it },
-                            label = { Text("ابحث باسم المريض أو رقمه") },
+                            label = { Text("ابحث بالاسم أو الموبايل") },
                             modifier = Modifier.fillMaxWidth().testTag("payment_patient")
                         )
                         matches.forEach { p ->
@@ -399,18 +398,18 @@ internal fun PaymentDialog(
                     )
                     if (remaining > 0L) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("الباقي عليه ${money.text(remaining)}", style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClick = { amountText = money.plainText(remaining) }) { Text("دفع الباقي") }
+                            Text("المتبقي عليه ${money.text(remaining)}", style = MaterialTheme.typography.bodyMedium)
+                            TextButton(onClick = { amountText = money.plainText(remaining) }) { Text("دفع السعر كله") }
                         }
                     }
                     OutlinedTextField(
                         value = dateText,
                         onValueChange = { dateText = it },
-                        label = { Text("التاريخ (يوم/شهر/سنة)") },
+                        label = { Text("التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026") },
                         modifier = Modifier.fillMaxWidth().testTag("payment_date")
                     )
                     Spacer(Modifier.height(6.dp))
-                    Text("الطريقة", style = MaterialTheme.typography.titleMedium)
+                    Text("طريقة الدفع", style = MaterialTheme.typography.titleMedium)
                     // الأزرار بحجم كلامها وبتنزل سطر جديد لما تخلص المساحة — ممنوع تتقسم
                     // الكلمة نصين («محفظ» + «ة») في سطر الدكتور بيبص له كل دفعة.
                     FlowRow(
@@ -430,7 +429,7 @@ internal fun PaymentDialog(
                     OutlinedTextField(
                         value = note,
                         onValueChange = { note = it },
-                        label = { Text("ملاحظة") },
+                        label = { Text("ملاحظات") },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

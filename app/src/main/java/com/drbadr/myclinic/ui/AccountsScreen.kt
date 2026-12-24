@@ -72,7 +72,7 @@ private enum class AccountsFilter(val label: String) {
 @Composable
 fun AccountsScreen(state: AppState) {
     if (!state.identity.can("accounts")) {
-        MoneyRefusal(state, "الحسابات")
+        MoneyRefusal(state, "الحسابات والمديونيات")
         return
     }
 
@@ -120,7 +120,7 @@ fun AccountsScreen(state: AppState) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("مدفوعات النهاردة", style = MaterialTheme.typography.titleMedium)
                 if (todaysPayments.size > 3) {
-                    TextButton(onClick = { allToday = !allToday }) { Text(if (allToday) "أقل" else "عرض الكل") }
+                    TextButton(onClick = { allToday = !allToday }) { Text(if (allToday) "اعرض أقل" else "عرض الكل") }
                 }
             }
             when {
@@ -283,7 +283,7 @@ fun AccountsScreen(state: AppState) {
 
         if (!ready) {
             Text(
-                "الأرقام هتظهر لما الزيارات والدفعات تنزل. مش بنكتب صفر مكان بيانات لسه ماجتش.",
+                "بيتم التحميل…",
                 Modifier.padding(horizontal = 16.dp),
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -435,7 +435,7 @@ private fun WhatsAppButton(onClick: () -> Unit) {
     Button(
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-    ) { Text("واتساب") }
+    ) { Text("تذكير واتساب") }
 }
 
 @Composable
@@ -455,7 +455,7 @@ internal fun MoneyRefusal(state: AppState, screenName: String) {
     val refusal = remember(screenName) {
         refuse(
             Guards.PERMISSION,
-            "الحساب ده مش مسموح له بشاشة $screenName. الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
+            "الحساب ده مش مسموح له بـ $screenName. الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
             "روح للرئيسية",
             state.diag
         )
