@@ -68,6 +68,7 @@ private fun CardBox(content: @Composable () -> Unit) {
     ) { Column(Modifier.padding(14.dp)) { content() } }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(state: AppState) {
     val today = LocalDate.now()
@@ -108,12 +109,15 @@ fun HomeScreen(state: AppState) {
                 Route.Prescriptions, Route.Reports, Route.Settings,
                 Route.Notifications, Route.DiagnosticsScreen
             )
-            links.chunked(3).forEach { row ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { r ->
-                        OutlinedButton(onClick = { state.open(r) }, modifier = Modifier.weight(1f)) {
-                            Text(r.title, style = MaterialTheme.typography.bodyMedium)
-                        }
+            // الأزرار بحجم كلامها، والكسر بين الأزرار مش جوه الكلمة: «المصروفات» كانت
+            // بتطلع «المصروفا» + «ت» في أول شاشة بيفتحها كل يوم.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                links.forEach { r ->
+                    OutlinedButton(onClick = { state.open(r) }) {
+                        Text(r.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
                     }
                 }
             }
