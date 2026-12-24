@@ -17,7 +17,7 @@ import java.time.ZoneId
  *
  * **المرآة مختومة بـ uid**: أي بيانات اتحمّلت لحساب ممنوع ترد على حساب تاني.
  */
-class FirestoreRepo(private val uid: String) : ClinicRepo {
+class FirestoreRepo(private val uid: String) : ClinicRepo, com.drbadr.myclinic.ui.prescriptions.ClinicInfo {
 
     private val db: FirebaseFirestore get() = Cloud.db()
     private val clinic = db.document(Cloud.CLINIC_PATH)
@@ -44,6 +44,11 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
     /** حالة كل سجل على حدة — الشاشة بتعرض حالة السطر بتاعها، مش حالة عامة. */
     private val writeStates = mutableMapOf<String, WriteState>()
     private var overdueDaysCache: Long = 7L
+    private var clinicNameCache: String = ""
+    private var clinicSubtitleCache: String = ""
+    private var clinicHoursCache: String = ""
+    private var clinicPhoneCache: String = ""
+    private var clinicAddressCache: String = ""
 
     fun isLoaded(): Boolean = loaded
 
@@ -56,7 +61,15 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
         // مستند العيادة: إعداد واحد بنحتاجه (overdueDays). قراءة مستند واحد، مرة عند الفتح.
         clinic.get()
             .addOnSuccessListener { d ->
-                val v = (d.get("overdueDays") as? Number)?.toLong()
+                clinicNameCache = str(d, "name")
+                clinicSubtitleCache = str(d, "subtitle")
+                clinicPhoneCache = str(d, "phone")
+                clinicAddressCache = str(d, "address")
+                clinicHoursCache = str(d, "hours")
+                // `overdueDays` جوه `settings` في مستند العيادة، مش على المستوى الأول.
+                val settings = d.get("settings") as? Map<*, *>
+                val v = (settings?.get("overdueDays") as? Number)?.toLong()
+                    ?: (d.get("overdueDays") as? Number)?.toLong()
                 if (v != null && v > 0L) overdueDaysCache = v
             }
         var remaining = collections.size
@@ -237,9 +250,27 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
         return String.format("%02d:%02d", t.hour, t.minute)
     }
 
-    private fun methodOf(s: String): PayMethod = when {
+    /**
+     * قراءة طريقة الدفع: **مطابقة الاسم بالحرف الأول**، وبعدها بس المطابقة التقريبية
+     * للمستندات القديمة اللي اتكتبت قبل التسع طرق. من غير كده «فودافون كاش» بترجع
+     * «محفظة»، و«اتصالات/أورنج/WE Pay/بطاقة» بترجع «كاش» — رقم غلط في التقارير.
+     */
+    private fun methodOf(s: String): PayMethod {
+        val exact = PayMethod.entries.firstOrNull { it.label == s.trim() }
+        if (exact != null) return exact
+        return fuzzyMethodOf(s)
+    }
+
+    private fun fuzzyMethodOf(s: String): PayMethod = when {
         s.contains("إنستا") || s.contains("insta", true) -> PayMethod.INSTAPAY
-        s.contains("محفظ") || s.contains("wallet", true) || s.contains("فودافون") -> PayMethod.WALLET
+        // المحافظ والكارت لازم يتقروا بالاسم اللي اتكتبوا بيه، مش يتحولوا كاش —
+        // دفعة فودافون كاش بتظهر كاش في التقارير معناها رقم غلط.
+        s.contains("فودافون") || s.contains("vodafone", true) -> PayMethod.VODAFONE_CASH
+        s.contains("اتصالات") || s.contains("etisalat", true) -> PayMethod.ETISALAT_CASH
+        s.contains("أورنج") || s.contains("اورنج") || s.contains("orange", true) -> PayMethod.ORANGE_CASH
+        s.contains("we pay", true) || s.contains("we_pay", true) -> PayMethod.WE_PAY
+        s.contains("بطاق") || s.contains("فيزا") || s.contains("card", true) || s.contains("visa", true) -> PayMethod.CARD
+        s.contains("محفظ") || s.contains("wallet", true) -> PayMethod.WALLET
         s.contains("تحويل") || s.contains("بنك") || s.contains("bank", true) -> PayMethod.BANK
         else -> PayMethod.CASH
     }
@@ -277,6 +308,13 @@ class FirestoreRepo(private val uid: String) : ClinicRepo {
         discountList.filter { it.second == patientId }.map { Discount(it.first, it.second, it.third) }
 
     override fun clinicOverdueDays(): Long = overdueDaysCache
+
+    // الحقل الفاضي بيرجع null، مش نص فاضي: الورقة بتشيله بدل ما تطبع سطر فاضي.
+    override fun clinicName(): String? = clinicNameCache.ifBlank { null }
+    override fun clinicSubtitle(): String? = clinicSubtitleCache.ifBlank { null }
+    override fun clinicPhone(): String? = clinicPhoneCache.ifBlank { null }
+    override fun clinicAddress(): String? = clinicAddressCache.ifBlank { null }
+    override fun clinicHours(): String? = clinicHoursCache.ifBlank { null }
 
     override fun writeState(collection: String, id: String): WriteState =
         writeStates["$collection/$id"] ?: if (pendingWrites.contains("$collection/$id")) WriteState.QUEUED else WriteState.ACKED
