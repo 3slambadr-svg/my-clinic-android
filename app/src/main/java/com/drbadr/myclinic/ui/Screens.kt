@@ -811,6 +811,8 @@ fun ReportsScreen(state: AppState) {
 }
 
 @Composable
+// مهجور: الشاشة الحقيقية في ui/settings/SettingsPage.kt — المسار بيوصلها هي.
+// السطر ده بيتشال بعد ما الشاشة تبقى خضرا على الأجهزة، مش قبل كده.
 fun SettingsScreen(state: AppState) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         if (BuildConfig.READ_ONLY) CardBox {
@@ -854,6 +856,7 @@ fun SettingsScreen(state: AppState) {
 }
 
 @Composable
+// مهجور: الشاشة الحقيقية في ui/settings/NotificationsPage.kt.
 fun NotificationsScreen(state: AppState) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         CardBox {
@@ -867,6 +870,7 @@ fun NotificationsScreen(state: AppState) {
 }
 
 @Composable
+// مهجور: الشاشة الحقيقية في ui/settings/DiagnosticsPage.kt.
 fun DiagnosticsScreen(state: AppState) {
     val entries = state.diag.all()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {

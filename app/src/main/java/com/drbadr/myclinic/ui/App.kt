@@ -83,6 +83,10 @@ import com.drbadr.myclinic.core.IdentityReader
 import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.ui.expenses.ExpensesTab
+import com.drbadr.myclinic.ui.auth.SignInScreen
+import com.drbadr.myclinic.ui.settings.DiagnosticsPage
+import com.drbadr.myclinic.ui.settings.NotificationsPage
+import com.drbadr.myclinic.ui.settings.SettingsPage
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.FirebaseNetworkException
@@ -366,7 +370,7 @@ fun MyClinicApp(state: AppState) {
         }
         val signedIn = state.identity is IdentityState.Ready
         if (!signedIn) {
-            LoginScreen(state)
+            SignInScreen(state)
             return@MyClinicTheme
         }
 
@@ -474,14 +478,16 @@ fun Box2(state: AppState) {
             Route.Prescriptions -> PrescriptionsTab(state)
             is Route.PrescriptionsFor -> PrescriptionsTab(state)
             Route.Reports -> ReportsScreen(state)
-            Route.Settings -> SettingsScreen(state)
-            Route.Notifications -> NotificationsScreen(state)
-            Route.DiagnosticsScreen -> DiagnosticsScreen(state)
+            Route.Settings -> SettingsPage(state)
+            Route.Notifications -> NotificationsPage(state)
+            Route.DiagnosticsScreen -> DiagnosticsPage(state)
         }
     }
 }
 
 @Composable
+// مهجور: شاشة الدخول الحقيقية في ui/auth/SignInScreen.kt — MyClinicApp بيستخدمها.
+// السطر ده بيتشال بعد ما الشاشة تبقى خضرا على الأجهزة.
 fun LoginScreen(state: AppState) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
