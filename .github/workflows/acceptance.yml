@@ -119,6 +119,12 @@ jobs:
     name: Emulator, real taps, screenshots
     needs: build
     if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
+    # A newer push cancels the build job, which is cheap, but never the device job: an
+    # emulator run that dies at minute twelve measures nothing and costs the whole run.
+    # Job-level concurrency overrides the workflow-level group for this job only.
+    concurrency:
+      group: acceptance-device-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -188,12 +194,6 @@ jobs:
             fi
             echo "" >> results/summary.md
             echo "driver exit $rc" >> results/summary.md
-            # كل حكم لازم ييجي معاه دليله: الـ logcat كامل، وحالة الـ activity، والشجرة الأخيرة.
-            adb logcat -d -v threadtime > results/logcat-full.txt 2>&1 || echo "logcat unavailable" > results/logcat-full.txt
-            adb shell dumpsys activity activities > results/activities.txt 2>&1 || echo "dumpsys unavailable" > results/activities.txt
-            adb shell uiautomator dump /sdcard/ui-final.xml > /dev/null 2>&1
-            adb shell cat /sdcard/ui-final.xml > results/ui-final.xml 2>/dev/null || echo "ui dump unavailable" > results/ui-final.xml
-            if adb shell pidof com.drbadr.myclinic.demo > results/pid.txt 2>&1; then :; else echo "not running" > results/pid.txt; fi
             exit $rc
 
       - name: Publish the summary
@@ -214,7 +214,7 @@ jobs:
           fi
           git config user.name "ci"
           git config user.email "ci@users.noreply.github.com"
-          git add -f results
+          git add -f results/summary.md results/driver.log
           git commit -m "ci: gate summary $(date -u +%FT%TZ)" || echo "nothing to commit"
           git pull --rebase --autostash || echo "rebase skipped"
           git push || echo "push skipped"
