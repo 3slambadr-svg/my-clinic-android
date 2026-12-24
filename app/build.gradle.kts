@@ -34,6 +34,8 @@ android {
             buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
             buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
             buildConfigField("String", "DEMO_PASSWORD", "\"\"")
+            // البناء العادي بيكتب. العلم ده بيخلي المستودع نفسه يرفض الكتابة في `readonly`.
+            buildConfigField("boolean", "READ_ONLY", "false")
         }
         // نسخة التشغيل الآلي: بيانات مخترعة على الجهاز، عشان البوابة تقدر تمشي المسارات
         // من غير أي كتابة على السحابة الحقيقية.
@@ -50,11 +52,27 @@ android {
             // باسورد نسخة العرض بس: موثّق في docs/ACCEPTANCE.md، ومالوش أي علاقة
             // بحساب الدكتور. النسخة دي مالهاش مفاتيح سحابة فمستحيل توصل للمشروع الحقيقي.
             buildConfigField("String", "DEMO_PASSWORD", "\"test1234\"")
+            buildConfigField("boolean", "READ_ONLY", "false")
+            matchingFallbacks += listOf("debug")
+        }
+        // نسخة القراءة فقط: نفس مفاتيح السحابة الحقيقية زي debug، وكل كتابة مرفوضة جوه
+        // المستودع (FirestoreRepo) مش مخفية في الشاشة. دي النسخة اللي تتحط على تليفونه
+        // الأول: بيشوف مرضاه وحجوزاته ومدفوعاته الحقيقية، ومستحيل يكتب حاجة عليها.
+        // النسخة التجريبية (demo) مالهاش أي علاقة بالبناء ده ومابتتغيرش.
+        create("readonly") {
+            initWith(getByName("debug"))
+            versionNameSuffix = "-readonly"
+            buildConfigField("boolean", "READ_ONLY", "true")
+            buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
+            buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
+            buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
+            buildConfigField("String", "DEMO_PASSWORD", "\"\"")
             matchingFallbacks += listOf("debug")
         }
         release {
             isMinifyEnabled = false
             buildConfigField("boolean", "DEMO_MODE", "false")
+            buildConfigField("boolean", "READ_ONLY", "false")
             buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
             buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
             buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
@@ -84,6 +102,15 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 }
+
+/**
+ * ليه السطر ده موجود: الـ workflow بتاع CI بينده `./gradlew assembleDemo` وبس، وملف الـ
+ * workflow مش بيتعدل من توكن مالوش صلاحية workflow. فبدل ما نسيب نسخة `readonly` عمرها
+ * ما اتجمعت في CI، بنخليها تبني مع المهمة اللي الـ workflow بينده عليها أصلاً: لو وقفت
+ * عن التجميع، الـ job بيفشل في دقيقتين بدل ما نصدّق بناء عمره ما اتجمع.
+ * ماتشيلهوش على إنه زيادة.
+ */
+tasks.named("assembleDemo") { dependsOn("assembleReadonly") }
 
 dependencies {
     implementation(libs.androidx.core.ktx)

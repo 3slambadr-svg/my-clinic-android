@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.core
 
+import com.drbadr.myclinic.ui.ClinicInfo
 import java.time.Instant
 import java.time.LocalDate
 
@@ -189,7 +190,7 @@ interface ClinicRepo {
  * القديمة كانت بترجع `ACKED` فوراً، فحالة «هيتبعت لما النت يرجع» ماكانتش بتتجرّب
  * أبداً على المحاكي، وأي ترتيب غلط في الشاشة كان بيستخبى ورا تأكيد وهمي.
  */
-class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo {
+class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, ClinicInfo {
 
     private val states = java.util.concurrent.ConcurrentHashMap<String, WriteState>()
     private val acker = java.util.concurrent.Executors.newSingleThreadScheduledExecutor()
@@ -281,8 +282,10 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo {
     override fun prescriptions(): List<Prescription> = rxList.toList()
 
     override fun clinicName(): String = "عيادة تجريبية"
+    override fun clinicSubtitle(): String = "أسنان"
     override fun clinicPhone(): String = "01000000000"
     override fun clinicAddress(): String = "عنوان تجريبي"
+    override fun clinicHours(): String = "من 4 لـ 10 مساءً"
 
     override fun balance(patientId: String): Double {
         val visits = visitList.filter { it.patientId == patientId }.sumOf { it.total }

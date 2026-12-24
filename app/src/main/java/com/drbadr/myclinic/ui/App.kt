@@ -32,6 +32,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -46,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.core.ClinicDoc
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.DemoRepo
@@ -58,6 +60,7 @@ import com.drbadr.myclinic.core.Membership
 import com.drbadr.myclinic.core.Refusal
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Session
+import com.drbadr.myclinic.core.SyncSchedule
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -126,7 +129,12 @@ sealed interface Route {
 }
 
 /** حالة التطبيق. كل حاجة بتتقرأ من هنا، ومفيش حالة مخبّية في شاشة. */
-class AppState(val demo: Boolean, initialRepo: ClinicRepo = DemoRepo()) {
+class AppState(
+    val demo: Boolean,
+    initialRepo: ClinicRepo = DemoRepo(),
+    // للجدولة بس: مزامنة الخلفية بتتحط لما يبقى فيه حساب، وبتتشال لما يخرج.
+    private val appContext: android.content.Context? = null
+) {
 
     /**
      * المستودع بيتغيّر بعد الدخول: قبل الدخول مفيش مستودع سحابي أصلاً، فمستحيل
@@ -200,6 +208,8 @@ class AppState(val demo: Boolean, initialRepo: ClinicRepo = DemoRepo()) {
         val r = FirestoreRepo(ready.uid)
         repo = r
         r.loadAll { _, _ -> }
+        // بقى فيه حساب: دلوقتي بس يبقى فيه حاجة تتزامن.
+        appContext?.let { SyncSchedule.ensure(it) }
         locked = true
         route = Route.Home
         bumpRevision()
@@ -244,6 +254,8 @@ class AppState(val demo: Boolean, initialRepo: ClinicRepo = DemoRepo()) {
     }
 
     fun signOut() {
+        // مفيش حساب: مفيش مزامنة ومفيش فحص دوري على الفاضي.
+        appContext?.let { SyncSchedule.cancel(it) }
         session.reset()
         diag.clear()
         // المرآة والطابور بيتفضّوا: حساب خارج مابيسيبش كتاباته ولا بياناته لحساب تاني.
@@ -308,6 +320,15 @@ fun MyClinicApp(state: AppState) {
 
         Scaffold(
             topBar = {
+                Column {
+                // نسخة القراءة فقط: الشريط ده فوق كل شاشة، مش مخبّى في الإعدادات.
+                if (BuildConfig.READ_ONLY) Surface(color = MaterialTheme.colorScheme.errorContainer) {
+                    Text(
+                        "نسخة قراءة فقط — بتشوف بياناتك ومابتكتبش عليها",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
                 TopAppBar(
                     title = {
                         Column {
@@ -331,6 +352,7 @@ fun MyClinicApp(state: AppState) {
                         }
                     }
                 )
+                }
             },
             bottomBar = {
                 NavigationBar {

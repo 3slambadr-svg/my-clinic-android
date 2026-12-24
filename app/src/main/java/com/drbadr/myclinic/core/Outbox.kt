@@ -9,6 +9,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.drbadr.myclinic.BuildConfig
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.json.JSONArray
@@ -44,6 +45,8 @@ object Outbox {
     /** بيضيف كتابة، وبيشيل أي نسخة قديمة لنفس السجل — سجل واحد في الطابور لكل مستند. */
     @Synchronized
     fun enqueue(collection: String, id: String, fields: Map<String, Any?>, uid: String) {
+        // نسخة القراءة فقط: مفيش طابور ومفيش إرسال، حتى لو حد نادى هنا.
+        if (BuildConfig.READ_ONLY) return
         val p = prefs() ?: return
         val old = JSONArray(p.getString(KEY, "[]"))
         val out = JSONArray()
@@ -92,6 +95,7 @@ object Outbox {
 
     /** بيطلب من النظام محاولة إرسال الطابور لما يبقى فيه نت. */
     fun schedule() {
+        if (BuildConfig.READ_ONLY) return
         val c = ctx ?: return
         val req = OneTimeWorkRequestBuilder<OutboxWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -105,6 +109,8 @@ object Outbox {
 class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
     override suspend fun doWork(): Result {
+        // في نسخة القراءة فقط الشغل ده مالوش وجود: مفيش كتابة تتبعت.
+        if (BuildConfig.READ_ONLY) return Result.success()
         if (!Cloud.configured) return Result.success()
         val uid = try {
             com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid

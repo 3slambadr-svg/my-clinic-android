@@ -71,7 +71,9 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
     }
 
     override suspend fun doWork(): Result {
-        if (BuildConfig.DEMO_MODE) return Result.success()
+        // نسخة القراءة فقط مالهاش مزامنة: الفحص الدوري ده قراءات على حسابه، ومالوش لازمة
+        // في بناء بيقرا بس.
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return Result.success()
         if (!Cloud.configured) return Result.success()
         Cloud.init(applicationContext)
         // مفيش جلسة = مفيش قراءة. العملية بتترجع تاني لما يفتح التطبيق ويسجل دخول.
@@ -179,13 +181,20 @@ object Foreground {
     var active: Boolean = false
 }
 
-/** جدولة المزامنة: كل 15 دقيقة، وده أقل فاصل بيسمح بيه أندرويد. */
+/**
+ * جدولة المزامنة: كل 15 دقيقة، وده أقل فاصل بيسمح بيه أندرويد.
+ *
+ * المقايضة مكتوبة هنا بالكلام الصريح: «التطبيق حي وهو مقفول» معناها فحص دوري، وأندرويد
+ * مابيسمحش بيه أسرع من كل ربع ساعة. كل جولة = 10 استعلامات (استعلام فاضي بيتحسب قراءة
+ * واحدة)، يعني أقل حاجة حوالي 960 قراءة في اليوم لو الشغل شغال على طول. الجدولة بتتحط
+ * بس لما يبقى فيه حساب مسجّل (MainActivity)، وبتتشال عند الخروج.
+ */
 object SyncSchedule {
 
     const val NAME = "clinic-sync-15m"
 
     fun ensure(ctx: Context) {
-        if (BuildConfig.DEMO_MODE) return
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
         val req = PeriodicWorkRequestBuilder<SyncWorker>(15, TimeUnit.MINUTES)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
             .setConstraints(

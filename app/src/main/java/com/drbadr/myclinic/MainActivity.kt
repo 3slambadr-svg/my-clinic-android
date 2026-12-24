@@ -46,14 +46,28 @@ class MainActivity : FragmentActivity() {
         // أول تحميل: بيملا المرآة المحلية في الخلفية، والشاشات بتقرا منها.
         (repo as? FirestoreRepo)?.loadAll { _, _ -> }
 
+        // نسخة القراءة فقط: الكتابة بترمي من المستودع، والرمية دي متوقعة. بدل ما التطبيق
+        // يقفل في إيده، بنقول له السبب ونكمّل. أي استثناء تاني بيمشي زي ما هو.
+        if (BuildConfig.READ_ONLY) {
+            val previous = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler { t, e ->
+                if (e is com.drbadr.myclinic.core.ReadOnlyWriteRefused) {
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        android.widget.Toast.makeText(applicationContext, e.message ?: "نسخة قراءة فقط", android.widget.Toast.LENGTH_LONG).show()
+                    }
+                } else previous?.uncaughtException(t, e)
+            }
+        }
+
         // النسخة الاحتياطية كل 12 ساعة — بتتظبط مرة واحدة، والجدولة بتفضل موجودة.
         BackupSchedule.ensure(applicationContext)
 
-        // المزامنة في الخلفية كل 15 دقيقة: «التطبيق حي حتى وهو مقفول».
-        // بتتظبط مرة واحدة؛ النظام بيعيدها لوحده بعد إعادة التشغيل.
-        SyncSchedule.ensure(applicationContext)
+        // المزامنة في الخلفية: «التطبيق حي حتى وهو مقفول» معناها فحص دوري كل 15 دقيقة،
+        // وده أقل فاصل بيسمح بيه أندرويد. بتتجدول بس لما يبقى فيه حساب مسجّل — مفيش حساب
+        // يعني مفيش حاجة تتزامن، ومفيش قراءات على الفاضي. الخروج بيلغيها (AppState.signOut).
+        if (cloudOn && signedIn != null) SyncSchedule.ensure(applicationContext)
 
-        val state = AppState(demo = BuildConfig.DEMO_MODE, initialRepo = repo)
+        val state = AppState(demo = BuildConfig.DEMO_MODE, initialRepo = repo, appContext = applicationContext)
 
         setContent {
             LaunchedEffect(Unit) { state.start() }

@@ -66,6 +66,17 @@ def sh(*a, **kw):
     return adb("shell", *a, **kw)
 
 
+def dev_sh(cmd, timeout=180):
+    """Run one command string on the device.
+
+    adb joins its arguments with spaces, so sh("sh", "-c", "find /sdcard -name '*.pdf'")
+    reached the device as `sh -c find /sdcard -name *.pdf`: the quoting was gone, find ran
+    against the working directory, its errors went to /dev/null, and the walk reported a PDF
+    that was sitting in Downloads as missing for two hours. A single string keeps its quoting.
+    """
+    return adb("shell", cmd, timeout=timeout)
+
+
 def note(msg):
     print("::notice::%s" % msg, flush=True)
 
@@ -958,7 +969,7 @@ def password_route(cfg, password, d, tag):
     tap(*center(edits[0]["bounds"]))
     time.sleep(0.4)
     sh("input", "keyevent", "KEYCODE_MOVE_END")
-    sh("shell", "sh", "-c", "for i in $(seq 1 24); do input keyevent 67; done")
+    dev_sh("for i in $(seq 1 24); do input keyevent 67; done")
     time.sleep(0.4)
     sh("input", "text", password)
     time.sleep(0.5)
@@ -1124,19 +1135,20 @@ def newest_pdf(cfg):
     """
     cands = []
     for dd in cfg.get("pdfDirs", []):
-        out = sh("sh", "-c", "ls -t " + dd + "/*.pdf 2>/dev/null").strip()
+        out = dev_sh("ls -t " + dd + "/*.pdf 2>/dev/null").strip()
         cands += [x.strip() for x in out.splitlines() if x.strip().endswith(".pdf")]
-    out = sh("sh", "-c", "find /sdcard -type f -name '*.pdf' 2>/dev/null | head -40").strip()
+    out = dev_sh("find /sdcard /storage/emulated/0 -type f -name '*.pdf' 2>/dev/null "
+                 "| head -40").strip()
     for cand in out.splitlines():
         cand = cand.strip()
         if not cand.endswith(".pdf"):
             continue
-        mt = sh("sh", "-c", "stat -c %Y '" + cand + "' 2>/dev/null").strip()
+        mt = dev_sh("stat -c %Y '" + cand + "' 2>/dev/null").strip()
         cands.append((mt or "0", cand))
     ordered = [(c if isinstance(c, tuple) else ("0", c)) for c in cands]
     ordered.sort(key=lambda x: x[0], reverse=True)
     for _, cand in ordered:
-        if sh("sh", "-c", "test -f '" + cand + "' && echo yes").strip() == "yes":
+        if dev_sh("test -f '" + cand + "' && echo yes").strip() == "yes":
             return cand
     return None
 
@@ -1370,8 +1382,12 @@ def _prescription_walk():
     # save as PDF, then to Downloads. The spooler's confirm control is not labelled «Save» on
     # Android 14, so a miss now prints every button the sheet actually had.
     first = tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2)
+    digest(cid + "b", stage="first tap", got=first or "none", top=top_activity()[:70],
+           buttons=button_labels(12))
     shot(os.path.join(d, "shot_save_picker.png"))
     second = tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2)
+    digest(cid + "b", stage="second tap", got=second or "none", top=top_activity()[:70],
+           buttons=button_labels(12))
     time.sleep(3.0)
     shot(os.path.join(d, "shot_after_save.png"))
     if not first or not second:
@@ -1452,8 +1468,8 @@ def _prescription_walk():
               "%d page(s), %d bytes: %s" % (pages, len(body), "; ".join(problems)), d)
     else:
         check(cid + "b", "prescription_prints_to_pdf", "PASS",
-              "a real PDF, %d page(s), page %.0fx%.0f pt matching the sheet's aspect, every page image "
-              "carries ink; page 1 saved as page1.jpg" % (pages, pw, ph), d)
+              "found: %s, %d page(s), %.2fx%.2f pt matching the sheet's aspect, every page image "
+              "carries ink; page 1 saved as page1.jpg" % (pdf, pages, pw, ph), d)
 
 
 # ---------------------------------------------------------------- money

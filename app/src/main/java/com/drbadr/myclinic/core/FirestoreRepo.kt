@@ -4,10 +4,20 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.WriteBatch
+import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.ui.ClinicInfo
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+
+/**
+ * الكتابة في نسخة القراءة فقط (البناء `readonly`). الاستثناء ده هو الرسالة اللي الشاشة
+ * بتوريها، فبيسمّي البناء بالاسم. الرفض هنا في المستودع مش في زرار: أي شاشة تحاول تكتب
+ * بترمي، حتى لو الزرار سايب مفتوح.
+ */
+class ReadOnlyWriteRefused(action: String) : IllegalStateException(
+    "نسخة قراءة فقط (readonly): «$action» ممنوعة — البناء ده بيقرا بيانات العيادة ومابيكتبش عليها"
+)
 
 /**
  * مستودع البيانات على Firestore — نفس مجموعات الصفحة، ونفس أسماء الحقول وأنواعها:
@@ -18,10 +28,19 @@ import java.time.ZoneId
  *
  * **المرآة مختومة بـ uid**: أي بيانات اتحمّلت لحساب ممنوع ترد على حساب تاني.
  */
-class FirestoreRepo(private val uid: String) : ClinicRepo, ClinicInfo {
+class FirestoreRepo(
+    private val uid: String,
+    private val readOnly: Boolean = BuildConfig.READ_ONLY
+) : ClinicRepo, ClinicInfo {
 
     private val db: FirebaseFirestore get() = Cloud.db()
-    private val clinic = db.document(Cloud.CLINIC_PATH)
+    // lazy عشان نسخة القراءة فقط تقدر تتبني من غير Firebase أصلاً (اختبار الوحدة بيثبت الرفض).
+    private val clinic by lazy { db.document(Cloud.CLINIC_PATH) }
+
+    /** نسخة القراءة فقط: كل كتابة بترمي قبل ما تلمس المرآة أو السحابة أو الطابور. */
+    private fun refuseWrite(action: String) {
+        if (readOnly) throw ReadOnlyWriteRefused(action)
+    }
 
     private var loaded = false
     var lastError: String? = null
@@ -321,6 +340,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo, ClinicInfo {
         writeStates["$collection/$id"] ?: if (pendingWrites.contains("$collection/$id")) WriteState.QUEUED else WriteState.ACKED
 
     override fun retryWrite(collection: String, id: String) {
+        refuseWrite("إعادة إرسال $collection/$id")
         val key = "$collection/$id"
         writeStates[key] = WriteState.QUEUED
         Outbox.schedule()
@@ -339,6 +359,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo, ClinicInfo {
     // كل كتابة: تحديث المرآة على طول (الشاشة تتحرك فوراً)، وكتابة على السحابة
     // بحقول محددة بس (merge) — مش المستند كله، عشان ما نمسحش حقول الصفحة.
     override fun addPatient(p: Patient): Patient {
+        refuseWrite("إضافة مريض")
         patientList.removeAll { it.id == p.id }
         patientList.add(p)
         write("patients", p.id, mapOf(
@@ -351,6 +372,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo, ClinicInfo {
     }
 
     override fun addBooking(b: Booking) {
+        refuseWrite("حجز جديد")
         bookingList.removeAll { it.id == b.id }
         bookingList.add(b)
         write("bookings", b.id, mapOf(
@@ -368,6 +390,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo, ClinicInfo {
      * المعرّف، فالإضافة العمياء كانت بتخلي الدفعة تظهر مرتين على الشاشة ومستند واحد في السحابة.
      */
     override fun addPayment(p: Payment): WriteReceipt {
+        refuseWrite("تسجيل دفعة")
         paymentList.removeAll { it.id == p.id }
         paymentList.add(p)
         return write("payments", p.id, mapOf(
@@ -380,6 +403,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo, ClinicInfo {
     }
 
     override fun deletePayment(id: String): WriteReceipt {
+        refuseWrite("مسح دفعة")
         paymentList.removeAll { it.id == id }
         val key = "payments/$id"
         writeStates[key] = WriteState.QUEUED
@@ -393,6 +417,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo, ClinicInfo {
     }
 
     override fun addVisit(v: Visit) {
+        refuseWrite("تسجيل زيارة")
         visitList.removeAll { it.id == v.id }
         visitList.add(v)
         write("visits", v.id, mapOf(
@@ -403,6 +428,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo, ClinicInfo {
     }
 
     override fun deletePatient(id: String) {
+        refuseWrite("مسح ملف مريض")
         patientList.removeAll { it.id == id }
         visitList.removeAll { it.patientId == id }
         paymentList.removeAll { it.patientId == id }
@@ -456,6 +482,7 @@ class FirestoreRepo(private val uid: String) : ClinicRepo, ClinicInfo {
      * نجحت = ACKED. فشلت = السجل بيتخزن في الطابور الدائم ويتبعت لما النت يرجع.
      */
     private fun write(collection: String, id: String, fields: Map<String, Any?>): WriteReceipt {
+        refuseWrite("كتابة $collection/$id")
         val key = "$collection/$id"
         val clean = fields.filterValues { it != null }
         pendingWrites.add(key)

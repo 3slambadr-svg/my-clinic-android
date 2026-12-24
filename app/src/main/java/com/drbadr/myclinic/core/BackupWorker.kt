@@ -28,6 +28,8 @@ import kotlin.coroutines.resume
 class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
     override suspend fun doWork(): Result {
+        // نسخة القراءة فقط: الباكب بيرفع على درايف، وده كتابة برضه.
+        if (BuildConfig.READ_ONLY) return Result.success()
         val diag = Diagnostics()
         val repo: ClinicRepo = when {
             BuildConfig.DEMO_MODE -> DemoRepo()
@@ -80,7 +82,8 @@ object BackupSchedule {
     const val NAME = "clinic-backup-12h"
 
     fun ensure(ctx: Context) {
-        if (BuildConfig.DEMO_MODE) return   // النسخة التجريبية مالهاش درايف حقيقي
+        // النسخة التجريبية مالهاش درايف حقيقي، ونسخة القراءة فقط مابترفعش حاجة.
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
         val req = PeriodicWorkRequestBuilder<BackupWorker>(12, TimeUnit.HOURS)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.MINUTES)
             .setConstraints(

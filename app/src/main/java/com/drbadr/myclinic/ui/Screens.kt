@@ -8,6 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
+import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.core.Booking
 import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.core.Fmt
@@ -371,6 +374,7 @@ fun PrescriptionsScreen(state: AppState) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReportsScreen(state: AppState) {
     var period by remember { mutableStateOf("النهاردة") }
@@ -379,10 +383,20 @@ fun ReportsScreen(state: AppState) {
     val expenses = state.repo.expenses().sumOf { it.amount }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // الأزرار بحجم كلامها وبتنزل سطر جديد لما تخلص المساحة — «فترة مخصصة» ماينفعش
+        // تتقسم نصين («فترة مخص» + «صة») في الشاشة اللي الدكتور بيفتحها كل يوم.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             periods.forEach { p ->
-                if (p == period) Button(onClick = { period = p }) { Text(p, style = MaterialTheme.typography.bodyMedium) }
-                else OutlinedButton(onClick = { period = p }) { Text(p, style = MaterialTheme.typography.bodyMedium) }
+                if (p == period) Button(onClick = { period = p }) {
+                    Text(p, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+                }
+                else OutlinedButton(onClick = { period = p }) {
+                    Text(p, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+                }
             }
         }
         CardBox {
@@ -414,6 +428,14 @@ fun ReportsScreen(state: AppState) {
 @Composable
 fun SettingsScreen(state: AppState) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        if (BuildConfig.READ_ONLY) CardBox {
+            Text("نسخة قراءة فقط", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "التطبيق ده بيقرا بيانات عيادتك ومابيكتبش عليها. أي حفظ أو دفع أو مسح مرفوض، " +
+                    "ومفيش أي حاجة بتتبعت للسحابة.",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
         CardBox {
             Text("المظهر", style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
