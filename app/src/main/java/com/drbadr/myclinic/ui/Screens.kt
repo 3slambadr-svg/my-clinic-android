@@ -121,7 +121,8 @@ fun HomeScreen(state: AppState) {
 @Composable
 fun BookingsScreen(state: AppState) {
     val today = LocalDate.now()
-    var list by remember { mutableStateOf(state.repo.bookingsOn(today)) }
+    // المرآة مش observable: أي كتابة بتزوّد `state.revision`، والشاشة بتتقرا بيها.
+    var list by remember(state.revision) { mutableStateOf(state.repo.bookingsOn(today)) }
     var showNew by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
@@ -249,7 +250,7 @@ fun PatientScreen(state: AppState, patientId: String) {
         Text("المريض مش موجود", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge)
         return
     }
-    var visits by remember { mutableStateOf(state.repo.visitsOf(patientId)) }
+    var visits by remember(state.revision, patientId) { mutableStateOf(state.repo.visitsOf(patientId)) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         PatientStatement(state, patientId)
@@ -259,7 +260,7 @@ fun PatientScreen(state: AppState, patientId: String) {
             Text(p.phone, style = MaterialTheme.typography.bodyLarge)
             Text(p.address, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(6.dp))
-            Text("الرصيد: ${Fmt.money(state.repo.balance(patientId))}", style = MaterialTheme.typography.titleMedium)
+            Text("الرصيد: ${Fmt.money(remember(state.revision, patientId) { state.repo.balance(patientId) })}", style = MaterialTheme.typography.titleMedium)
         }
         CardBox {
             Text("الزيارات", style = MaterialTheme.typography.titleMedium)
