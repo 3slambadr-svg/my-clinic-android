@@ -1,9 +1,9 @@
 # Build
 
-- commit: 26aa9e61e9847dae52cfd7fa57074506f821767e
-- run: 51661693512
-- at: 2026-12-24T20:29:54Z
-- result: cancelled
+- commit: f8952097b17722505783f293aec0d57c953b0b27
+- run: 51661814564
+- at: 2026-12-24T20:31:01Z
+- result: success
 
 ```
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
@@ -30,22 +30,22 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDemoJavaWithJavac FROM-CACHE
 > Task :app:preDemoUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDemoUnitTest FROM-CACHE
-> Task :app:mergeDemoShaders
-> Task :app:compileDemoShaders NO-SOURCE
-> Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:bundleDemoClassesToCompileJar
+> Task :app:mergeDemoShaders
 > Task :app:bundleDemoClassesToRuntimeJar
-> Task :app:mergeDemoAssets
 > Task :app:compileDemoUnitTestKotlin FROM-CACHE
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
+> Task :app:compileDemoShaders NO-SOURCE
+> Task :app:generateDemoAssets UP-TO-DATE
+> Task :app:mergeDemoAssets
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
 > Task :app:processDemoJavaRes
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest FROM-CACHE
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798144159754.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798144230864.json
 
-BUILD SUCCESSFUL in 18s
+BUILD SUCCESSFUL in 16s
 28 actionable tasks: 11 executed, 17 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -121,8 +121,6 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:dexBuilderDemo FROM-CACHE
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
-> Task :app:mergeDemoJniLibFolders
-> Task :app:mergeDemoNativeLibs
 > Task :app:checkDemoDuplicateClasses
 > Task :app:packageReadonly
 > Task :app:createReadonlyApkListingFileRedirect
@@ -130,6 +128,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeExtDexDemo FROM-CACHE
 > Task :app:mergeLibDexDemo FROM-CACHE
 > Task :app:mergeProjectDexDemo FROM-CACHE
+> Task :app:mergeDemoJniLibFolders
+> Task :app:mergeDemoNativeLibs
 > Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 
@@ -141,8 +141,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798144177767.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798144245917.json
 
-BUILD SUCCESSFUL in 19s
+BUILD SUCCESSFUL in 14s
 74 actionable tasks: 26 executed, 28 from cache, 20 up-to-date
 ```
