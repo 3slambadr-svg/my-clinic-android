@@ -54,8 +54,19 @@ enum class PayMethod(val label: String) {
     INSTAPAY("إنستاباي"),
     WALLET("محفظة"),
     /** تحويل بنكي — الصفحة بتقبله، والتطبيق كان بيحوّله كاش. */
-    BANK("تحويل بنكي")
+    BANK("تحويل بنكي"),
+    VODAFONE_CASH("فودافون كاش"),
+    ETISALAT_CASH("اتصالات كاش"),
+    ORANGE_CASH("أورنج كاش"),
+    WE_PAY("WE Pay"),
+    CARD("بطاقة")
 }
+
+/** حالة كتابة واحدة. `QUEUED` يعني محفوظة على الجهاز وهتتبعت لما النت يرجع. */
+enum class WriteState { ACKED, QUEUED, FAILED }
+
+/** إيصال كتابة: الشاشة بتعرض حالة السجل ده وحده، مش حالة عامة للتطبيق. */
+data class WriteReceipt(val collection: String, val id: String, val state: WriteState)
 
 data class Booking(
     val id: String,
@@ -72,7 +83,10 @@ data class FollowUp(
     val patientId: String,
     val patientName: String,
     val due: LocalDate,
-    val note: String = ""
+    val note: String = "",
+    /** المتابعة خلصت ولا اتلغت — من غيرهم المتابعة القديمة بتفضل «مفتوحة» للأبد. */
+    val done: Boolean = false,
+    val cancelled: Boolean = false
 )
 
 data class Expense(
@@ -97,8 +111,13 @@ data class Prescription(
     val patientId: String,
     val patientName: String,
     val at: Instant,
-    val lines: List<RxLine>
+    val lines: List<RxLine>,
+    /** ملاحظات الروشتة — الصفحة بتحفظها في `notes`، وكانت بتضيع عند القراءة. */
+    val notes: String = ""
 )
+
+/** خصم على حساب المريض — مجموعة `discounts` في الصفحة، والرصيد بيطرحها. */
+data class Discount(val id: String, val patientId: String, val amount: Double)
 
 /** سطر الروشتة: الاسم إنجليزي + رقمه، والجرعة عربي. */
 data class RxLine(val drugEn: String, val doseAr: String, val qty: Int = 1)
@@ -124,9 +143,24 @@ interface ClinicRepo {
 
     fun addPatient(p: Patient): Patient
     fun addBooking(b: Booking)
-    fun addPayment(p: Payment)
+    fun addPayment(p: Payment): WriteReceipt
     fun addVisit(v: Visit)
     fun deletePatient(id: String)
+
+    /** حذف دفعة — بيرجع إيصال، والمرآة بتتشال بنفس اللحظة. */
+    fun deletePayment(id: String): WriteReceipt = WriteReceipt("payments", id, WriteState.ACKED)
+
+    /** خصومات الحساب — الرصيد بيطرحها زي الصفحة. */
+    fun discountsOf(patientId: String): List<Discount> = emptyList()
+
+    /** حالة كتابة سجل واحد. الافتراضي: اتأكدت، والنسخة الحقيقية بتحسبها بنفسها. */
+    fun writeState(collection: String, id: String): WriteState = WriteState.ACKED
+
+    /** إعادة إرسال سجل من الطابور. */
+    fun retryWrite(collection: String, id: String) {}
+
+    /** `overdueDays` من مستند العيادة، والافتراضي 7 (SPEC 4.5). */
+    fun clinicOverdueDays(): Long = 7L
 }
 
 /** بيانات مخترعة بالكامل. أي اسم أو رقم هنا مش حقيقي. */
@@ -212,8 +246,10 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo {
         bookingList.add(b)
     }
 
-    override fun addPayment(p: Payment) {
+    override fun addPayment(p: Payment): WriteReceipt {
+        paymentList.removeAll { it.id == p.id }
         paymentList.add(p)
+        return WriteReceipt("payments", p.id, WriteState.ACKED)
     }
 
     override fun addVisit(v: Visit) {
