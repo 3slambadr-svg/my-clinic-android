@@ -54,6 +54,7 @@ import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.core.Booking
 import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.R
+import com.drbadr.myclinic.core.BookingStatus
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.Patient
