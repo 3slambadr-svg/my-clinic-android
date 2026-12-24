@@ -79,6 +79,60 @@ object Identity {
     }
 }
 
+/**
+ * قراءة الهوية من السحابة: **قراءتين بس** عند الفتح.
+ *   1. مستند العيادة `clinics/main2` — عشان `ownerUid` (واسم العيادة للطباعة).
+ *   2. مستند العضوية `clinics/main2/users/{uid}` — الدور والصلاحيات.
+ * مفيش مستند عضوية = رفض صريح، ممنوع الرجوع لصلاحية مدير.
+ * والدور بيتطابق بالاسم بالحرف: دور مش معروف = رفض، مش افتراض.
+ */
+object IdentityReader {
+
+    suspend fun load(uid: String, email: String): IdentityState {
+        val clinicRef = Cloud.db().document(Cloud.CLINIC_PATH)
+        val clinicSnap = try {
+            clinicRef.get().await()
+        } catch (e: Exception) {
+            return IdentityState.Failed("مش عارفين نقرا بيانات العيادة: ${e.message ?: "سبب غير معروف"}")
+        }
+        val clinic = ClinicDoc(
+            ownerUid = clinicSnap.getString("ownerUid"),
+            name = clinicSnap.getString("name").orEmpty(),
+            subtitle = clinicSnap.getString("subtitle").orEmpty(),
+            phone = clinicSnap.getString("phone").orEmpty(),
+            address = clinicSnap.getString("address").orEmpty(),
+            hours = clinicSnap.getString("hours").orEmpty()
+        )
+        val memberSnap = try {
+            clinicRef.collection("users").document(uid).get().await()
+        } catch (e: Exception) {
+            return IdentityState.Failed("مش عارفين نقرا صلاحيات الحساب: ${e.message ?: "سبب غير معروف"}")
+        }
+        if (!memberSnap.exists()) {
+            return IdentityState.Failed("الحساب ده مش متفعّل في العيادة")
+        }
+        val roleText = memberSnap.getString("role").orEmpty().trim()
+        val role = when (roleText) {
+            "admin" -> Role.ADMIN
+            "assistant" -> Role.ASSISTANT
+            else -> null            // مش معروف = رفض في Identity.resolve، مش مدير
+        }
+        val rawPerms = memberSnap.get("perms") as? Map<*, *>
+        val perms = rawPerms
+            ?.mapNotNull { (k, v) -> (k as? String)?.let { key -> key to (v == true) } }
+            ?.toMap()
+            ?: emptyMap()
+        val member = Membership(
+            uid = uid,
+            email = memberSnap.getString("email") ?: email,
+            role = role,
+            active = memberSnap.getBoolean("active") ?: false,
+            perms = perms
+        )
+        return Identity.resolve(clinic, member)
+    }
+}
+
 /** الصلاحية: الدكتور دايماً كامل. المساعد باللي اتحدد له بس. */
 fun IdentityState.can(perm: String): Boolean = when (this) {
     is IdentityState.Ready -> role == Role.ADMIN || perms[perm] == true
