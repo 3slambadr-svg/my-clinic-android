@@ -278,8 +278,11 @@ fun PatientScreen(state: AppState, patientId: String) {
                     state.diag.record("money-edit", "فتح تعديل الفلوس", "اتفتح الحوار")
                 }) { Text("تعديل الفلوس") }
                 OutlinedButton(onClick = {
-                    state.repo.addPayment(
-                        Payment("pay" + System.currentTimeMillis(), patientId, 0.0, PayMethod.CASH, Instant.now(), "د. محمود")
+                    // ممنوع نكتب دفعة بصفر: الصفحة بتعتبر أي صف في payments فلوس
+                    // حقيقية، فالصفر ده كان بيبان في دفاتره كدفعة سجّلها الدكتور.
+                    state.diag.record(
+                        "settle", "«خلص الحساب» محتاج مسار تسوية حقيقي",
+                        "مفيش دفعة اتكتبت — المسار لسه مش موجود"
                     )
                 }) { Text("خلص الحساب") }
             }
@@ -381,9 +384,19 @@ fun PrescriptionsScreen(state: AppState) {
             CardBox {
                 Text(rx.patientName, style = MaterialTheme.typography.titleMedium)
                 Text(Fmt.date(rx.at), style = MaterialTheme.typography.bodyMedium)
-                rx.lines.forEach { line ->
+                // في صف RTL أول عنصر بيقعد على اليمين. ورقته: الرقم، اسم الدوا،
+                // الجرعة — يعني الاسم على اليمين والجرعة على الشمال. الاسم إنجليزي
+                // فاتجاهه LTR جوّه نفسه، وإلا الحروف بتتقلب.
+                rx.lines.forEachIndexed { i, line ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(line.drugEn, style = MaterialTheme.typography.bodyLarge)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("${i + 1}.", style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                line.drugEn,
+                                style = MaterialTheme.typography.bodyLarge,
+                                textDirection = androidx.compose.ui.text.style.TextDirection.Ltr
+                            )
+                        }
                         Text(line.doseAr, style = MaterialTheme.typography.bodyMedium)
                     }
                     HorizontalDivider()
