@@ -242,10 +242,13 @@ fun HomeScreen(state: AppState) {
                 bookings.filter { it.status != com.drbadr.myclinic.core.BookingStatus.DONE }
                     .sortedBy { it.at }.forEach { b ->
                         val st = b.status
-                        FlowRow(
+                        // سطر واحد زي الصفحة: الوقت، الاسم، الحالة، الزرار اللي بيقدّم الحالة،
+                        // وبعده أيقونتين. عمود الاسم هو اللي بياخد الفاضي — مفيش عرض ثابت،
+                        // والسطر ما بيطلعش بره الشاشة.
+                        Row(
                             Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
                                 Fmt.time(b.at),
@@ -267,7 +270,7 @@ fun HomeScreen(state: AppState) {
                             ) {
                                 Text(
                                     com.drbadr.myclinic.core.BookingStatus.label(st),
-                                    Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                                    Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                     style = TextStyle(fontSize = TS.pill, color = p.text)
                                 )
                             }
@@ -277,23 +280,32 @@ fun HomeScreen(state: AppState) {
                                 com.drbadr.myclinic.core.BookingStatus.IN_CHAIR -> "خلص" to com.drbadr.myclinic.core.BookingStatus.DONE
                                 else -> null
                             }
-                            if (next != null) TextButton(onClick = {
-                                state.repo.setBookingStatus(b.id, next.second)
-                                state.bumpRevision()
-                            }) { Text(next.first, style = TextStyle(fontSize = TS.pill, fontWeight = FontWeight.Bold, color = p.primaryDark)) }
+                            if (next != null) TextButton(
+                                onClick = {
+                                    state.repo.setBookingStatus(b.id, next.second)
+                                    state.bumpRevision()
+                                },
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                            ) { Text(next.first, style = TextStyle(fontSize = TS.pill, fontWeight = FontWeight.Bold, color = p.primaryDark)) }
                             // واتساب على رقم المريض، برسالة الصفحة نفسها (queueItem، app.js:1978)،
                             // على واتساب بزنس زي كل رسايل المرضى.
                             val phone = state.repo.patient(b.patientId)?.phone ?: ""
-                            if (com.drbadr.myclinic.core.Wa.number(phone).isNotEmpty()) TextButton(onClick = {
+                            if (com.drbadr.myclinic.core.Wa.number(phone).isNotEmpty()) TextButton(
+                                onClick = {
                                 com.drbadr.myclinic.core.Wa.intent(
                                     phone,
                                     "أهلاً " + b.patientName + "، عيادة " + (state.repo.clinicName() ?: "") + " 👋"
                                 )?.let { i ->
                                     runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
                                 }
-                            }) { Text("واتساب", style = TextStyle(fontSize = TS.pill, color = p.primaryDark)) }
+                                },
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                            ) { Text("واتساب", style = TextStyle(fontSize = TS.pill, color = p.primaryDark)) }
                             // المسح بصلاحية `delete` بس، وبيسأل الأول (queueItem 1979)
-                            if (state.identity.can("delete")) TextButton(onClick = { bookingToDelete = b }) {
+                            if (state.identity.can("delete")) TextButton(
+                                onClick = { bookingToDelete = b },
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                            ) {
                                 Text("مسح", style = TextStyle(fontSize = TS.pill, color = p.danger))
                             }
                         }
