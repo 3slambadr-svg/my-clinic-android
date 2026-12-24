@@ -43,7 +43,11 @@ object RxPrintPage {
     const val SCALE = 2
     const val PX_W = W * SCALE
     const val PX_H = H * SCALE
-    private const val M = 56f
+    /**
+     * الهامش: 12 مم من كل ناحية (71 وحدة تصميم عند 150 دقة). الطابعات الرخيصة
+     * مابتطبعش جوّه ~5 مم من حد الورقة، فالاسم والعنوان كانوا هيتقصّوا على طابعته.
+     */
+    private const val M = 71f
     private const val INK = 0xFF0F1B24.toInt()
     private const val MUTED = 0xFF5C6B77.toInt()
     private const val LINE = 0xFFDDE5EA.toInt()
@@ -87,7 +91,8 @@ object RxPrintPage {
             val lines = maxOf(name.size, dose.size, 1)
             Row("${i + 1}", name, dose, lines * 34f + 20f)
         }
-        val capacity = H - 520f
+        // الهامش السفلي + سطر التوقيع + مكان الملاحظات: الجدول ماينزلش تحتهم
+        val capacity = H - 560f
         val split = mutableListOf<MutableList<Row>>()
         var cur = mutableListOf<Row>()
         var used = 0f
@@ -119,44 +124,54 @@ object RxPrintPage {
         c.scale(SCALE.toFloat(), SCALE.toFloat())
         val rule = Paint().apply { color = LINE; strokeWidth = 1.5f }
 
-        // هيدر العيادة: الاسم والشعار يمين، والعنوان والتليفون والمواعيد شمال
+        // هيدر العيادة: عمودين ثابتين — الاسم يمين، والعنوان والتليفون والمواعيد شمال.
+        // كل واحد بيتلف جوّه نصه، فالعنوان الطويل مايدفعش في الاسم.
+        val half = (W - 2 * M) / 2f - 16f
         val name = info?.clinicName()?.takeIf { it.isNotBlank() }
+        var ny = M + 34f
         if (name != null) {
             val h = paint(ctx, 34f, bold = true)
             h.textAlign = Paint.Align.RIGHT
-            c.drawText(name, W - M, 92f, h)
+            wrap(name, h, half).forEach { ln ->
+                c.drawText(ln, W - M, ny, h)
+                ny += 40f
+            }
         }
         info?.clinicSubtitle()?.takeIf { it.isNotBlank() }?.let {
             val p = paint(ctx, 20f, muted = true)
             p.textAlign = Paint.Align.RIGHT
-            c.drawText(it, W - M, 122f, p)
+            wrap(it, p, half).forEach { ln ->
+                c.drawText(ln, W - M, ny, p)
+                ny += 26f
+            }
         }
-        // العنوان بيتلف على عرض محدود ومابيتلزقش في الاسم: بلوك العيادة شمال بعرض 520
         val contactP = paint(ctx, 20f, muted = true)
         contactP.textAlign = Paint.Align.LEFT
-        var cy = 96f
+        var cy = M + 24f
         val contactLines = mutableListOf<String>()
-        info?.clinicAddress()?.takeIf { it.isNotBlank() }?.let { contactLines.addAll(wrap(it, contactP, 520f)) }
+        info?.clinicAddress()?.takeIf { it.isNotBlank() }?.let { contactLines.addAll(wrap(it, contactP, half)) }
         info?.clinicPhone()?.takeIf { it.isNotBlank() }?.let { contactLines.add("ت: $it") }
         info?.clinicHours()?.takeIf { it.isNotBlank() }?.let { contactLines.add(it) }
         contactLines.forEach { line ->
             c.drawText(line, M, cy, contactP)
             cy += 28f
         }
-        c.drawLine(M, maxOf(174f, cy + 10f), W - M, maxOf(174f, cy + 10f), rule)
+        val headerBottom = maxOf(ny + 6f, cy + 10f)
+        c.drawLine(M, headerBottom, W - M, headerBottom, rule)
 
         // المريض والتاريخ
         val meta = paint(ctx, 28f, bold = true)
         meta.textAlign = Paint.Align.RIGHT
-        c.drawText("المريض: ${rx.patientName}", W - M, 214f, meta)
+        val metaY = headerBottom + 52f
+        c.drawText("المريض: ${rx.patientName}", W - M, metaY, meta)
         val dateP = paint(ctx, 28f, bold = true)
         dateP.textAlign = Paint.Align.LEFT
         dateP.textLocale = Locale.US
-        c.drawText("التاريخ: " + Fmt.date(rx.at), M, 214f, dateP)
+        c.drawText("التاريخ: " + Fmt.date(rx.at), M, metaY, dateP)
         if (patient != null && patient.phone.isNotBlank()) {
             val p = paint(ctx, 20f, muted = true)
             p.textAlign = Paint.Align.LEFT
-            c.drawText(patient.phone, M, 244f, p)
+            c.drawText(patient.phone, M, metaY + 30f, p)
         }
 
         // جدول # / الدوا / الجرعة — في RTL عمود الرقم على اليمين
@@ -165,7 +180,7 @@ object RxPrintPage {
         val colNumRight = right
         val colNameRight = right - 110f
         val colDoseRight = right - 700f
-        val tableTop = 290f
+        val tableTop = metaY + 76f
         val head = paint(ctx, 24f, bold = true)
         head.textAlign = Paint.Align.RIGHT
         c.drawText("رقم", colNumRight, tableTop, head)
@@ -195,19 +210,20 @@ object RxPrintPage {
             lines.forEachIndexed { i, ln -> c.drawText(ln, right, y + 40f + i * 32f, p) }
         }
 
-        // التوقيع واسم العيادة تحت خالص
+        // التوقيع واسم العيادة فوق الهامش السفلي، ورقم الصفحة في النص على نفس السطر
+        val footY = H - M
         val sign = paint(ctx, 24f, muted = true)
         sign.textAlign = Paint.Align.LEFT
-        c.drawText("التوقيع", M, H - 70f, sign)
+        c.drawText("التوقيع", M, footY, sign)
         if (name != null) {
             val p = paint(ctx, 24f, bold = true)
             p.textAlign = Paint.Align.RIGHT
-            c.drawText(name, right, H - 70f, p)
+            c.drawText(name, right, footY, p)
         }
         if (total > 1) {
             val p = paint(ctx, 20f, muted = true)
             p.textAlign = Paint.Align.CENTER
-            c.drawText("صفحة ${page + 1} من $total", W / 2f, H - 24f, p)
+            c.drawText("صفحة ${page + 1} من $total", W / 2f, footY, p)
         }
         return bmp
     }
