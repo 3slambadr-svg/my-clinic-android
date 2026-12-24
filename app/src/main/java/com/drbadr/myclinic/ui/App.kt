@@ -87,7 +87,7 @@ sealed interface Route {
         override val id = "expenses"; override val title = "المصروفات"
     }
     data object Supplies : Route {
-        override val id = "supplies"; override val title = "النواقص"
+        override val id = "supplies"; override val title = "مستلزمات العيادة"
     }
     data object Prescriptions : Route {
         override val id = "prescriptions"; override val title = "الروشتات"
@@ -230,7 +230,7 @@ fun MyClinicApp(state: AppState) {
                         Column {
                             Text(if (state.moreOpen) "المزيد" else state.route.title, fontWeight = FontWeight.Bold)
                             val who = when (val i = state.identity) {
-                                is IdentityState.Ready -> if (i.role == Role.ADMIN) "د. محمود" else i.email
+                                is IdentityState.Ready -> if (i.role == Role.ADMIN) "د. محمود" else i.email.ifBlank { "مساعد" }
                                 else -> ""
                             }
                             Text(who, style = MaterialTheme.typography.bodyMedium)
