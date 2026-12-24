@@ -1,8 +1,8 @@
 # Build
 
-- commit: 8ce9ad73dbacb80fbbbf03aea60741da4bac193a
-- run: 51573405285
-- at: 2026-12-24T11:17:06Z
+- commit: 45a6e5abc767090f063ee55b681a1eb8e37e7d6f
+- run: 51574223029
+- at: 2026-12-24T11:22:30Z
 - result: success
 
 ```
@@ -40,15 +40,15 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 
 > Task :app:compileDemoJavaWithJavac
 > Task :app:processDemoJavaRes
-> Task :app:bundleDemoClassesToCompileJar
 > Task :app:bundleDemoClassesToRuntimeJar
+> Task :app:bundleDemoClassesToCompileJar
 > Task :app:compileDemoUnitTestKotlin
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798110965405.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798111270474.json
 
-BUILD SUCCESSFUL in 25s
+BUILD SUCCESSFUL in 35s
 28 actionable tasks: 15 executed, 13 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -129,8 +129,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
 > Task :app:writeDemoSigningConfigVersions
-> Task :app:mergeProjectDexDemo
 > Task :app:mergeDemoJavaResource
+> Task :app:mergeProjectDexDemo
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 
@@ -147,8 +147,8 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798110991498.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798111305821.json
 
-BUILD SUCCESSFUL in 33s
+BUILD SUCCESSFUL in 42s
 74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
