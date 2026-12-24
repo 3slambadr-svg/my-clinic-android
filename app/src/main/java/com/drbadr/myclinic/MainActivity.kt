@@ -10,6 +10,8 @@ import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.CloudAuth
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.DemoRepo
+import com.drbadr.myclinic.core.Foreground
+import com.drbadr.myclinic.core.SyncSchedule
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.MyClinicApp
@@ -21,6 +23,16 @@ import com.drbadr.myclinic.ui.MyClinicApp
  * المرجع الحقيقي هو SPEC.md، ولو حصل تعارض فالمواصفات هي الصح.
  */
 class MainActivity : FragmentActivity() {
+
+    override fun onResume() {
+        super.onResume()
+        Foreground.active = true
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Foreground.active = false
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +48,10 @@ class MainActivity : FragmentActivity() {
 
         // النسخة الاحتياطية كل 12 ساعة — بتتظبط مرة واحدة، والجدولة بتفضل موجودة.
         BackupSchedule.ensure(applicationContext)
+
+        // المزامنة في الخلفية كل 15 دقيقة: «التطبيق حي حتى وهو مقفول».
+        // بتتظبط مرة واحدة؛ النظام بيعيدها لوحده بعد إعادة التشغيل.
+        SyncSchedule.ensure(applicationContext)
 
         val state = AppState(demo = BuildConfig.DEMO_MODE, repo = repo)
 
