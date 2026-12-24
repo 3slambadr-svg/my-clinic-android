@@ -46,6 +46,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -74,6 +75,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -191,6 +195,50 @@ class AppState(
         appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
             ?.getBoolean("theme_dark", false) ?: false
     )
+    /**
+     * القفل التلقائي بعد كام دقيقة في الخلفية. صفر = مفيش قفل تلقائي.
+     *
+     * بيتحفظ على الجهاز زي الوضع الليلي: لو ضاع مع كل فتحة، الدكتور اللي ظبّطه الصبح
+     * هيلاقيه رجع تاني بعد الغدا. والقيمة بالدقايق عشان الفحص يقدر يجرّبها في دقيقة.
+     */
+    private var lockAfterState by mutableStateOf(
+        appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+            ?.getInt("lock_after_minutes", 0) ?: 0
+    )
+    var lockAfterMinutes: Int
+        get() = lockAfterState
+        set(value) {
+            lockAfterState = value.coerceIn(0, 120)
+            appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+                ?.edit()?.putInt("lock_after_minutes", lockAfterState)?.apply()
+        }
+
+    private var backgroundedAt = 0L
+
+    /** التطبيق راح للخلفية: بنسجّل الوقت بس. القفل نفسه بيحصل عند الرجوع. */
+    fun onBackground() {
+        backgroundedAt = System.currentTimeMillis()
+    }
+
+    /**
+     * رجع من الخلفية: لو عدّى الوقت المظبوط، بيتقفل.
+     *
+     * القفل مش بيتنفّذ وهو في الخلفية عن قصد — تطبيق في الخلفية مش قدام حد، واللي بيفرق
+     * إنه يلاقيه مقفول لما يرجع. ولو مفيش حساب داخل، مفيش حاجة تتقفل.
+     */
+    fun onForeground() {
+        val after = lockAfterMinutes
+        val since = backgroundedAt
+        backgroundedAt = 0L
+        if (after <= 0 || since <= 0L) return
+        val minutes = (System.currentTimeMillis() - since) / 60000.0
+        if (minutes >= after && identity is IdentityState.Ready && !locked) {
+            locked = true
+            diag.record(Guards.LOCK, "قفل تلقائي بعد %.1f دقيقة في الخلفية (الحد %d)"
+                .format(minutes, after), "اتقفل")
+        }
+    }
+
     var dark: Boolean
         get() = darkState
         set(value) {
@@ -369,6 +417,21 @@ fun MyClinicApp(state: AppState) {
         LaunchedEffect(Unit) {
             if (!state.demo) state.restoreSession()
         }
+        // القفل التلقائي بيتقاس من دورة حياة الشاشة، مش من مؤقّت شغال في الخلفية:
+        // التطبيق مابيصرفش بطارية وهو مقفول، ولسه بيعرف عدّى قد إيه.
+        val lifecycleOwner = LocalLifecycleOwner.current
+        DisposableEffect(lifecycleOwner) {
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_STOP -> state.onBackground()
+                    Lifecycle.Event.ON_START -> state.onForeground()
+                    else -> Unit
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        }
+
         val signedIn = state.identity is IdentityState.Ready
         if (!signedIn) {
             SignInScreen(state)

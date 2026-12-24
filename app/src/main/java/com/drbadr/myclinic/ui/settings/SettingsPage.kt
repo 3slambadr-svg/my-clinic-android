@@ -371,6 +371,18 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
             Line("مين داخل", ready.email.ifBlank { ready.uid })
             Line("معرّف الحساب", ready.uid)
         }
+        // القفل التلقائي: بيتقاس من وقت الخلفية، و«مفيش» هو الافتراضي — مفيش قفل
+        // بيحصل من غير ما الدكتور يختاره.
+        Line("القفل التلقائي",
+            if (state.lockAfterMinutes <= 0) "مفيش"
+            else "بعد ${state.lockAfterMinutes} دقيقة في الخلفية")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SegBtn("مفيش", state.lockAfterMinutes <= 0) { state.lockAfterMinutes = 0 }
+            SegBtn("١", state.lockAfterMinutes == 1) { state.lockAfterMinutes = 1 }
+            SegBtn("٥", state.lockAfterMinutes == 5) { state.lockAfterMinutes = 5 }
+            SegBtn("١٥", state.lockAfterMinutes == 15) { state.lockAfterMinutes = 15 }
+        }
+        CardHint("لو التطبيق قعد في الخلفية المدة دي، بيفتح مقفول وبيطلب الباسورد أو البصمة.")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GhostBtn("اقفل الآن") { state.lockNow() }
             GhostBtn("تسجيل الخروج") {
