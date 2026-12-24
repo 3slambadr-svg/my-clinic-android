@@ -46,7 +46,11 @@ fun PrescriptionsTab(state: AppState) {
     }
     val ctx = LocalContext.current
     val store = RxStore.of(state)
+    // Route.PrescriptionsFor بيسيب معرّف المريض في state.rxPatient — التاب بيحترمه
+    // ويفلتر عليه، و«اعرض الكل» بيرجّعه للقايمة كلها.
+    val forPatient = state.rxPatient
     val all = (store.added + state.repo.prescriptions().filter { it.id !in store.removed })
+        .filter { forPatient == null || it.patientId == forPatient }
         .sortedByDescending { it.at }
 
     var picking by remember { mutableStateOf(false) }
@@ -71,18 +75,42 @@ fun PrescriptionsTab(state: AppState) {
             onClose = { picking = false }
         )
         else -> Column(Modifier.fillMaxSize()) {
-            // العنوان في التوب بار مرة واحدة. العنوان اللي كان هنا كان بيطبع الشاشة مرتين.
+            // نفس RxTab: عدّاد في الأول («مفيش روشتات» / «روشتة واحدة» / «N روشتة»)
+            // وزرار «+ روشتة». العنوان في التوب بار، مش هنا.
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.End
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Button(onClick = { picking = true }) { Text("+ روشتة جديدة") }
+                Text(
+                    when {
+                        all.isEmpty() -> "مفيش روشتات"
+                        all.size == 1 -> "روشتة واحدة"
+                        else -> "${all.size} روشتة"
+                    },
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Button(onClick = { picking = true }) { Text("+ روشتة") }
+            }
+            if (forPatient != null) {
+                val who = state.repo.patient(forPatient)?.name ?: ""
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "روشتات " + who,
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    TextButton(onClick = { state.rxPatient = null }) { Text("اعرض الكل") }
+                }
             }
             notice?.let {
                 Text(it, Modifier.padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyMedium)
             }
             if (all.isEmpty()) {
-                RxEmpty("مفيش روشتات لسه.")
+                RxEmpty("مفيش روشتات لسه.\nدوس «+ روشتة» واكتب أول روشتة.")
             } else {
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(all, key = { it.id }) { rx ->
@@ -90,6 +118,8 @@ fun PrescriptionsTab(state: AppState) {
                             name = rx.patientName,
                             date = Fmt.date(rx.at),
                             count = rx.lines.count { it.drugEn.isNotBlank() },
+                            firstDrug = rx.lines.firstOrNull { it.drugEn.isNotBlank() }?.drugEn ?: "",
+                            canDelete = ready.can("delete"),
                             onOpen = { viewing = rx },
                             onPrint = {
                                 val notes = store.notesOf[rx.id] ?: ""
@@ -138,7 +168,7 @@ fun RxRefused(state: AppState, ready: IdentityState.Ready?) {
             Text("الروشتات", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
             Text(
-                "الحساب ده مش مسموح له بالروشتات. الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات.",
+                "كتابة الروشتات مش من صلاحيات الحساب ده.",
                 style = MaterialTheme.typography.bodyLarge
             )
             Spacer(Modifier.height(12.dp))

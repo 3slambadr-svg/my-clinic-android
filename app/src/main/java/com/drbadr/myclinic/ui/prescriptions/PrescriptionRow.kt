@@ -1,5 +1,15 @@
 package com.drbadr.myclinic.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import com.drbadr.myclinic.ui.LocalPalette
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,30 +72,40 @@ fun RxDrugRow(number: Int, name: String, dose: String, modifier: Modifier = Modi
 }
 
 /**
- * صف الروشتة في القايمة — شكل التطبيق القديم: اسم المريض، تحته التاريخ وعدد الأدوية،
- * وجنبه «فتح · طباعة · مسح».
- *
- * اسم الدوا مش في الصف: القديم مابيعرضوش، ولما عرضناه اتقصّ لـ «Aug…» — اسم دوا
- * مقصوص في قايمة طبية أسوأ من إنه مايبانش. الأدوية بتبان جوه الروشتة.
- *
- * الأزرار بتتقسم بالتساوي: في RTL أول عنصر بياخد اللي هو عايزه والباقي بيتزق بره الشاشة،
- * وده اللي خلّى «نسخ» و«إغلاق» يختفوا في شاشة الروشتة.
+ * صف الروشتة في القايمة — نسخة RxTab في التطبيق القديم بالحرف: أفاتار بحرف الاسم،
+ * الاسم، وتحته «التاريخ · دواء واحد/N أدوية · أول دوا»، وجنبه «طباعة» وسلة (لصاحب
+ * صلاحية الحذف بس)، والدوس على الصف بيفتح الروشتة.
  */
 @Composable
 fun RxListRow(
     name: String,
     date: String,
     count: Int,
+    firstDrug: String,
+    canDelete: Boolean,
     onOpen: () -> Unit,
     onPrint: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val pal = LocalPalette.current
     Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp)) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 6.dp),
+            Modifier.fillMaxWidth().clickable { onOpen() }
+                .padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(Modifier.weight(1.4f)) {
+            Box(
+                Modifier.size(34.dp).background(pal.primaryWeak, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    name.trim().take(1),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = pal.primaryDark
+                )
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                 Text(
                     text = name,
                     style = MaterialTheme.typography.bodyLarge,
@@ -94,15 +114,19 @@ fun RxListRow(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "$date · " + if (count == 1) "دواء واحد" else "$count دواء",
+                    text = date + " · " + (if (count == 1) "دواء واحد" else "$count أدوية") +
+                        if (firstDrug.isBlank()) "" else " · " + firstDrug,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            TextButton(onClick = onOpen, modifier = Modifier.weight(1f)) { Text("فتح") }
-            TextButton(onClick = onPrint, modifier = Modifier.weight(1f)) { Text("طباعة") }
-            TextButton(onClick = onDelete, modifier = Modifier.weight(1f)) { Text("مسح") }
+            TextButton(onClick = onPrint) { Text("طباعة", maxLines = 1, softWrap = false) }
+            if (canDelete) {
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Filled.Delete, contentDescription = "مسح الروشتة")
+                }
+            }
         }
     }
 }
