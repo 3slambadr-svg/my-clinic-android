@@ -115,19 +115,28 @@ fun HomeScreen(state: AppState) {
         }
 
         // ---- الهيرو: كارت بلون البراند، تحية وتاريخ وزرار «حجز جديد»
+        // الهيرو في التطبيق القديم تدرّج ثابت (0F766E → 0B6B63) في الوضعين، مش لون البراند:
+        // في الليل PRIMARY بيبقى تركواز فاتح والنص الأبيض عليه مش مقروء.
         Surface(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
-            shape = RoundedCornerShape(16.dp),
-            color = p.primary
+            shape = RoundedCornerShape(20.dp),
+            color = androidx.compose.ui.graphics.Color.Transparent
         ) {
-            Column(Modifier.padding(14.dp)) {
+            Box(
+                Modifier.background(
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(androidx.compose.ui.graphics.Color(0xFF0F766E), androidx.compose.ui.graphics.Color(0xFF0B6B63))
+                    )
+                )
+            ) {
+            Column(Modifier.padding(18.dp)) {
                 Text(
                     "أهلاً " + displayName(state),
                     style = TextStyle(fontSize = TS.hero, fontWeight = FontWeight.ExtraBold, color = p.onFill)
                 )
                 Text(
                     Fmt.date(today.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()),
-                    style = TextStyle(fontSize = TS.heroDate, color = p.primaryWeak)
+                    style = TextStyle(fontSize = TS.heroDate, color = androidx.compose.ui.graphics.Color(0xFFD7F4F0))
                 )
                 Spacer(Modifier.height(10.dp))
                 Surface(
@@ -148,32 +157,37 @@ fun HomeScreen(state: AppState) {
                     }
                 }
             }
+            }
         }
 
         // ---- ٢×٢: أرقام النهاردة، كل واحد بيفتح شاشته
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
             HomeTile(
                 Modifier.weight(1f), "حجوزات النهاردة", bookings.size.toString(),
-                hint = if (bookings.isEmpty()) "مفيش حجز لسه" else null,
-                tint = null, onClick = { state.open(Route.Bookings) }
+                hint = if (bookings.isEmpty()) "مفيش حجز لسه" else "${bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.DONE }} خلصوا",
+                tint = null, stroke = p.line, onClick = { state.open(Route.Bookings) }
             )
+            // محصّل النهاردة دايمًا OK_WEAK بإطار OK — حتى لو صفر — زي الصفحة.
             HomeTile(
                 Modifier.weight(1f), "محصّل النهاردة", Fmt.money(income),
-                hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else null,
-                tint = p.okWeak, onClick = { state.open(Route.Payments) }
+                hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else "${paymentsToday.size} دفعة",
+                tint = p.okWeak, stroke = p.ok, onClick = { state.open(Route.Payments) }
             )
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
             HomeTile(
                 Modifier.weight(1f), "إجمالي المديونيات", Money(state.repo).text(debts),
-                hint = null, tint = if (debts > 0) p.dangerWeak else null,
+                hint = if (debts > 0.0) "${state.repo.patients().count { state.repo.balance(it.id) > 0.0 }} مريض عليهم فلوس" else null,
+                tint = if (debts > 0.0) p.dangerWeak else null,
+                stroke = if (debts > 0.0) p.danger else p.line,
                 onClick = { state.open(Route.Accounts) }
             )
             val waiting = bookings.count { com.drbadr.myclinic.core.BookingStatus.waiting(it.status) }
             HomeTile(
                 Modifier.weight(1f), "مستنيين الدكتور", waiting.toString(),
-                hint = if (waiting == 0) "مفيش حد مستني" else "في الانتظار",
+                hint = if (waiting == 0) "مفيش حد مستني" else "$waiting في الانتظار · ${bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.IN_CHAIR }} في الكرسي",
                 tint = if (waiting > 0) p.warnWeak else null,
+                stroke = if (waiting > 0) p.warn else p.line,
                 onClick = { state.open(Route.Bookings) }
             )
         }
@@ -310,14 +324,15 @@ fun HomeScreen(state: AppState) {
 @Composable
 private fun HomeTile(
     modifier: Modifier, label: String, value: String,
-    hint: String?, tint: androidx.compose.ui.graphics.Color?, onClick: () -> Unit
+    hint: String?, tint: androidx.compose.ui.graphics.Color?,
+    stroke: androidx.compose.ui.graphics.Color, onClick: () -> Unit
 ) {
     val p = LocalPalette.current
     Surface(
         modifier = modifier.padding(4.dp).clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         color = tint ?: p.surface,
-        border = BorderStroke(1.dp, p.line)
+        border = BorderStroke(1.dp, stroke)
     ) {
         Column(Modifier.padding(12.dp)) {
             Text(label, style = TextStyle(fontSize = TS.statLabel, color = p.muted))
@@ -334,7 +349,7 @@ private fun ShortcutTile(modifier: Modifier, icon: Int, label: String, onClick: 
     Surface(
         modifier = modifier.clickable { onClick() },
         shape = RoundedCornerShape(14.dp),
-        color = p.surface2,
+        color = p.surface,
         border = BorderStroke(1.dp, p.line)
     ) {
         Column(
