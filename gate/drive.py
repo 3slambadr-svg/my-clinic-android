@@ -2172,8 +2172,23 @@ def main():
         dump = sh("dumpsys", "package", PKG)
         m = re.search(r"versionName=(\S+)", dump)
         ver = m.group(1) if m else ""
-    check("C06", "install_and_identity", "PASS" if ok else "FAIL",
-          ("installed %s versionName=%s md5=%s" % (PKG, ver, md5)) if ok else inst.strip()[:200], "")
+    # بصمة الملف اللي كنا ناويين نثبته مش دليل على اللي اتحط على الجهاز فعلاً.
+    # بنقرا مسار الحزمة المثبتة ونعمل هاش لملفها هي.
+    inst_md5 = ""
+    if ok:
+        path = sh("pm", "path", PKG).strip()
+        m2 = re.search(r"package:(\S+\.apk)", path)
+        if m2:
+            out = sh("md5sum", m2.group(1)).strip()
+            if out:
+                inst_md5 = out.split()[0]
+    same = (not inst_md5) or inst_md5 == md5
+    check("C06", "install_and_identity", "PASS" if ok and same else "FAIL",
+          ("installed %s versionName=%s md5=%s installed_md5=%s"
+           % (PKG, ver, md5, inst_md5 or "unreadable"))
+          if ok and same else
+          (("the installed package does not match the APK: file md5 %s, installed md5 %s"
+            % (md5, inst_md5)) if ok else inst.strip()[:200]), "")
     if not ok:
         write_summary(os.environ.get("GITHUB_SHA", ""), md5, "unknown")
         return 1
