@@ -294,6 +294,12 @@ internal fun PaymentDialog(
                     .verticalScroll(rememberScrollState())
                     .semantics { testTagsAsResourceId = true }
             ) {
+                // الرفض فوق خالص: العمود ده أطول من الشاشة، والرسالة اللي تحت آخر خانة
+                // مش بتتشاف غير بالسحب — والرسالة اللي مش بتتشاف مالهاش لازمة.
+                error?.let {
+                    Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
+                    Spacer(Modifier.height(8.dp))
+                }
                 Text("الدفعة بتتسجل على حساب المريض، مش محتاجة زيارة ولا خدمة.", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
                 if (patient == null) {
@@ -369,22 +375,37 @@ internal fun PaymentDialog(
                     label = { Text("ملاحظة") },
                     modifier = Modifier.fillMaxWidth()
                 )
-                error?.let {
-                    Spacer(Modifier.height(8.dp))
-                    Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
-                }
             }
         },
         confirmButton = {
             Button(onClick = {
+                // الترتيب زي ترتيب الخانات: المريض الأول، وبعدين التاريخ، وبعدين المبلغ.
+                if (patientId == null) {
+                    error = "اختار المريض"
+                    return@Button
+                }
                 val date = paymentDateOf(dateText)
                 if (date == null) {
                     error = "التاريخ غلط — اكتبه زي 16/12/2026"
                     return@Button
                 }
+                // كل حالة ليها جملتها: «مفيش مبلغ» ≠ «مبلغ صفر» ≠ «مبلغ بالسالب»،
+                // لأن الجملة هي اللي بتقول له يصلّح إيه.
+                val raw = amountText.trim()
+                val amount = payAmountOf(raw)
+                val amountProblem = when {
+                    raw.isEmpty() -> "اكتب المبلغ"
+                    amount == 0.0 -> "المبلغ لازم أكبر من صفر"
+                    amount < 0.0 -> "المبلغ بالسالب مش دفعة — اكتب مبلغ موجب"
+                    else -> null
+                }
+                if (amountProblem != null) {
+                    error = amountProblem
+                    return@Button
+                }
                 val at: Instant = if (date == LocalDate.now()) Instant.now()
                 else date.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant()
-                when (val result = recordPayment(state, patientId, payAmountOf(amountText), method, at, note)) {
+                when (val result = recordPayment(state, patientId, amount, method, at, note)) {
                     is PaymentResult.Refused -> error = result.cause
                     is PaymentResult.Recorded -> {
                         focus.clearFocus()
