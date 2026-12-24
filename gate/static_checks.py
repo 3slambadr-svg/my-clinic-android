@@ -281,6 +281,40 @@ def main():
                   "%d notification file(s): the payload contributes only %s, and the visible text "
                   "comes only from the builder" % (len(notif), " and ".join(sorted(allowed_keys))))
 
+    # S14 no java.time call that only exists on API 34 and above
+    #
+    # This is not a style rule, it is the crash that got through every green run: the reports
+    # tab called LocalDate.ofInstant, which arrived in API 34. On Android 10 the method does not
+    # exist, so the tab died with NoSuchMethodError the moment it filtered a range — and every
+    # lane on API 34 passed. An assistant's phone is exactly the old one, so a call like this
+    # has to be caught by the build, not by a device nobody runs.
+    api34_only = [
+        (r"\bLocalDate\s*\.\s*ofInstant\s*\(", "LocalDate.ofInstant (API 34) — use at.atZone(zone).toLocalDate()"),
+        (r"\bLocalTime\s*\.\s*ofInstant\s*\(", "LocalTime.ofInstant (API 34) — use at.atZone(zone).toLocalTime()"),
+        (r"\bLocalDate\s*\.\s*datesUntil\s*\(", "LocalDate.datesUntil (API 34)"),
+        (r"\b(?:Duration|Period)\s*\.\s*of\s*\([^)]*\)\s*\.\s*to(?:Days|Hours|Minutes|Seconds|Millis|Nanos)Part\s*\(",
+         "Duration.to…Part (API 34)"),
+    ]
+    bad = []
+    floor = "unknown"
+    for p in src:
+        text = strip_comments(read(p))
+        for rx, why in api34_only:
+            for m in re.finditer(rx, text):
+                line = text[:m.start()].count("\n") + 1
+                bad.append("%s:%d %s" % (os.path.relpath(p, root), line, why))
+    for cand in ("app/build.gradle.kts", "app/build.gradle"):
+        f = os.path.join(root, cand)
+        if os.path.exists(f):
+            m = re.search(r"minSdk\s*=?\s*(\d+)", read(f))
+            if m:
+                floor = m.group(1)
+                break
+    check("S14", "no_api34_only_time_calls", "PASS" if not bad else "FAIL",
+          ("no java.time call that needs API 34; the app's floor is minSdk %s" % floor)
+          if not bad else
+          "these throw NoSuchMethodError below API 34: %s" % "; ".join(bad[:6]))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
