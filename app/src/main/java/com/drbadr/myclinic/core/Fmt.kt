@@ -44,6 +44,26 @@ object Fmt {
         }
     }
 
+    /**
+     * نص الروشتة للواتساب — نفس `rxText` في الصفحة بالحرف:
+     * «روشتة <اسم العيادة>» / المريض / التاريخ dd/MM/yyyy / خط فاصل / البنود / ملاحظات / «ت: <رقم>».
+     * ممنوع نغيّر الترتيب أو الشرطة، لأن ده اللي بيوصل للمريض.
+     */
+    fun rxWhatsApp(rx: Prescription, clinicName: String, clinicPhone: String): String {
+        val sb = StringBuilder()
+        sb.append("روشتة ").append(clinicName).append('\n')
+        sb.append("المريض: ").append(rx.patientName).append('\n')
+        sb.append("التاريخ: ").append(date(rx.at)).append('\n')
+        sb.append("— — — — —\n")
+        sb.append(rx.lines.mapIndexed { i, l ->
+            (i + 1).toString() + ". " + l.drugEn + if (l.doseAr.isNotBlank()) " — " + l.doseAr else ""
+        }.joinToString("\n"))
+        if (rx.notes.isNotBlank()) sb.append("\n\nملاحظات: ").append(rx.notes)
+        sb.append("\n\n")
+        if (clinicPhone.isNotBlank()) sb.append("ت: ").append(clinicPhone)
+        return sb.toString()
+    }
+
     fun daysBetween(from: LocalDate, to: LocalDate): Long =
         java.time.temporal.ChronoUnit.DAYS.between(from, to)
 
