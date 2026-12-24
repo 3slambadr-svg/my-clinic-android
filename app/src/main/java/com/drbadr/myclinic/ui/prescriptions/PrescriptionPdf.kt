@@ -89,6 +89,8 @@ object RxPdf {
         if (jpegs.isEmpty()) return false
         val manager = ctx.getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return false
         // مقاس الصفحة من البكسل ÷ الدقة: 2480×3508 عند 300 = A4 بالظبط (8.27×11.69 بوصة)
+        // لو الطابعة علّقت وهي بتستقبل الشغل (واي فاي أو بلوتوث، والورقة 17 ميجا)،
+        // أول حاجة تتجرب دقة 200 للشغل ده — مش إعادة تصميم الورقة.
         val milW = (pxW / dpi.toFloat() * 1000f).toInt()
         val milH = (pxH / dpi.toFloat() * 1000f).toInt()
         val attrs = PrintAttributes.Builder()

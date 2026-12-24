@@ -109,7 +109,9 @@ object RxPrintPage {
         page: Int,
         total: Int
     ): Bitmap {
-        // ورقة بيضا من غير شفافية: RGB_565 بياخد نص الذاكرة (17 ميجا للصفحة بدل 34)
+        // ورقة بيضا من غير شفافية: RGB_565 بياخد نص الذاكرة (17 ميجا للصفحة بدل 34).
+        // دي 16 بت لون: النص الأسود على الأبيض مابيعملش تدرّج، لكن لو اتضاف أي عنصر دهبي
+        // على ورقة الطباعة، لازم يتشاف تاني على الورق مش يتفترض إنه تمام.
         val bmp = Bitmap.createBitmap(PX_W, PX_H, Bitmap.Config.RGB_565)
         bmp.eraseColor(Color.WHITE)
         val c = Canvas(bmp)
