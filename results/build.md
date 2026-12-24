@@ -1,8 +1,8 @@
 # Build
 
-- commit: 10f0225d573347646db96b01a3564b78da07fe06
-- run: 51489241812
-- at: 2026-12-24T02:12:46Z
+- commit: 3ece8908294fd92d759b9fb3102884dfae58535d
+- run: 51489699416
+- at: 2026-12-24T02:16:04Z
 - result: failure
 
 ```
@@ -36,9 +36,8 @@ Daemon will be stopped at the end of the build
 > Task :app:generateDemoUnitTestConfig
 
 > Task :app:compileDemoKotlin FAILED
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/DriveAuth.kt:82:21 Initializer type mismatch: expected 'com.google.android.gms.tasks.Task<com.google.android.gms.auth.api.identity.AuthorizationResult>', actual 'com.google.android.gms.auth.api.identity.AuthorizationResult'.
-e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/DriveAuth.kt:82:21 Type mismatch: inferred type is 'com.google.android.gms.auth.api.identity.AuthorizationResult', but 'com.google.android.gms.tasks.Task<com.google.android.gms.auth.api.identity.AuthorizationResult>' was expected.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798078350591.json
+e: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/core/DriveAuth.kt:70:32 Argument type mismatch: actual type is 'com.google.android.gms.tasks.Task<com.google.android.gms.auth.api.identity.AuthorizationResult!>', but 'com.google.android.gms.auth.api.identity.AuthorizationResult' was expected.
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798078542589.json
 
 FAILURE: Build failed with an exception.
 
@@ -247,6 +246,6 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 18s
+BUILD FAILED in 25s
 21 actionable tasks: 8 executed, 13 from cache
 ```
