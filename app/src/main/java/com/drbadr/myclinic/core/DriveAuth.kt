@@ -7,6 +7,7 @@ import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
+import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.tasks.await
 import kotlin.coroutines.resume
 
@@ -64,7 +65,12 @@ class DriveAuth(private val ctx: Context) : TokenSource {
                 .setRequestedScopes(listOf(Scope(SCOPE)))
                 .build()
             return try {
-                step(activity, Identity.getAuthorizationClient(activity).authorize(req).await())
+                // النوع مكتوب صراحةً: لو المكتبة رجّعت نوع تاني، الكومبايلر يقولنا
+                // النوع الحقيقي بدل «مفيش دالة مناسبة».
+                val task: Task<AuthorizationResult> =
+                    Identity.getAuthorizationClient(activity).authorize(req)
+                val r: AuthorizationResult = task.await()
+                step(activity, r)
             } catch (e: Exception) {
                 Step.Failed(e.message ?: "مقدرتش أوصل لجوجل")
             }
@@ -72,9 +78,9 @@ class DriveAuth(private val ctx: Context) : TokenSource {
 
         suspend fun finish(activity: Activity, data: Intent?): Step {
             return try {
-                val r = Identity.getAuthorizationClient(activity)
-                    .getAuthorizationResultFromIntent(data)
-                    .await()
+                val task: Task<AuthorizationResult> =
+                    Identity.getAuthorizationClient(activity).getAuthorizationResultFromIntent(data)
+                val r: AuthorizationResult = task.await()
                 step(activity, r)
             } catch (e: Exception) {
                 Step.Failed(e.message ?: "مقدرتش أكمّل الربط")
