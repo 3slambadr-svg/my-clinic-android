@@ -120,16 +120,18 @@ object AlertLog {
             ctx, 0, Intent(ctx, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        // النص من نفس باني الإشعارات (Notify.textFor) — مفيش نص إشعار بيتكتب هنا.
+        val (title, body) = Notify.textFor("test", "")
         val n = NotificationCompat.Builder(ctx, Notify.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tooth)
-            .setContentTitle("إشعار تجريبي")
-            .setContentText("لو شفت ده على شاشة الموبايل يبقى الإشعارات شغالة تمام")
+            .setContentTitle(title)
+            .setContentText(body)
             .setAutoCancel(true)
             .setContentIntent(open)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
         NotificationManagerCompat.from(ctx).notify((System.currentTimeMillis() % 100000).toInt(), n)
-        record(ctx, "إشعار تجريبي", "لو شفت ده على شاشة الموبايل يبقى الإشعارات شغالة تمام")
+        record(ctx, title, body)
         return true
     }
 
