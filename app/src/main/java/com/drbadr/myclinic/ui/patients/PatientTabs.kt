@@ -1,0 +1,157 @@
+package com.drbadr.myclinic.ui.patients
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Patient
+import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.ClinicCard
+import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.TS
+
+/**
+ * تابات ملف المريض الخمسة بترتيب القديم: الزيارات · المدفوعات · الخصومات · المتابعات ·
+ * الروشتات، وكل تاب عليه عدده. الجداول بسيطة: سطر لكل حركة.
+ */
+@Composable
+fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) -> Unit) {
+    val repo = state.repo
+    val visits = remember(state.revision, patient.id) { repo.visitsOf(patient.id).sortedByDescending { it.at } }
+    val pays = remember(state.revision, patient.id) { repo.paymentsOf(patient.id).sortedByDescending { it.at } }
+    val discs = remember(state.revision, patient.id) { repo.discountsOf(patient.id) }
+    val fus = remember(state.revision, patient.id) { repo.followUps().filter { it.patientId == patient.id } }
+    val rxs = remember(state.revision, patient.id) { repo.prescriptions().filter { it.patientId == patient.id } }
+    val pal = LocalPalette.current
+
+    ClinicCard {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            TabChip("visits", "الزيارات", visits.size, tab, onTab, Modifier.weight(1f))
+            TabChip("payments", "المدفوعات", pays.size, tab, onTab, Modifier.weight(1f))
+            TabChip("discounts", "الخصومات", discs.size, tab, onTab, Modifier.weight(1f))
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            TabChip("followups", "المتابعات", fus.size, tab, onTab, Modifier.weight(1f))
+            TabChip("rx", "الروشتات", rxs.size, tab, onTab, Modifier.weight(1f))
+        }
+
+        when (tab) {
+            "visits" -> visits.forEach { v ->
+                Line(
+                    left = Fmt.date(v.at),
+                    mid = v.services.joinToString(" · ") { it.name }.ifBlank { "زيارة" },
+                    right = Fmt.money(v.priceOverride ?: v.total)
+                )
+            }
+            "payments" -> pays.forEach { p ->
+                Line(left = Fmt.date(p.at), mid = "دفعة · " + p.method.label, right = Fmt.money(p.amount))
+            }
+            "discounts" -> {
+                var askDelete by remember { mutableStateOf<String?>(null) }
+                discs.forEach { d ->
+                    Line(
+                        left = d.date,
+                        mid = if (d.note.isBlank()) "خصم" else "خصم · " + d.note,
+                        right = Fmt.money(d.amount),
+                        action = "مسح",
+                        onAction = { askDelete = d.id }
+                    )
+                }
+                askDelete?.let { id ->
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { askDelete = null },
+                        title = { Text("تحذف الخصم؟") },
+                        text = { Text("الخصم هيتشال من كشف الحساب والرصيد هيرجع زي ما كان.") },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                repo.deleteDiscount(id)
+                                askDelete = null
+                            }) { Text("مسح") }
+                        },
+                        dismissButton = { TextButton(onClick = { askDelete = null }) { Text("إلغاء") } }
+                    )
+                }
+            }
+            "followups" -> fus.forEach { f ->
+                Line(
+                    left = Fmt.date(f.due),
+                    mid = when {
+                        f.cancelled -> "ملغية"
+                        f.done -> "خلصت"
+                        f.everyDays > 0 -> "كل ${f.everyDays} يوم"
+                        else -> "متابعة"
+                    },
+                    right = f.note
+                )
+            }
+            "rx" -> rxs.forEach { r ->
+                Line(left = Fmt.date(r.at), mid = "${r.lines.size} دواء", right = "")
+            }
+        }
+        if (empty(tab, visits.size, pays.size, discs.size, fus.size, rxs.size)) {
+            Text(
+                "مفيش حاجة في التاب ده لسه",
+                Modifier.padding(top = 8.dp),
+                style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                color = pal.muted
+            )
+        }
+    }
+}
+
+private fun empty(tab: String, v: Int, p: Int, d: Int, f: Int, r: Int): Boolean = when (tab) {
+    "visits" -> v == 0
+    "payments" -> p == 0
+    "discounts" -> d == 0
+    "followups" -> f == 0
+    else -> r == 0
+}
+
+@Composable
+private fun TabChip(
+    id: String,
+    label: String,
+    count: Int,
+    current: String,
+    onTab: (String) -> Unit,
+    modifier: Modifier
+) {
+    if (current == id) {
+        androidx.compose.material3.Button(onClick = { onTab(id) }, modifier = modifier) {
+            Text("$label ($count)", maxLines = 1, softWrap = false)
+        }
+    } else {
+        OutlinedButton(onClick = { onTab(id) }, modifier = modifier) {
+            Text("$label ($count)", maxLines = 1, softWrap = false)
+        }
+    }
+}
+
+@Composable
+private fun Line(left: String, mid: String, right: String, action: String? = null, onAction: (() -> Unit)? = null) {
+    val pal = LocalPalette.current
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(left, style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta), color = pal.muted)
+        Text(mid, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+        if (right.isNotBlank()) Text(right, style = MaterialTheme.typography.bodyMedium)
+        if (action != null && onAction != null) TextButton(onClick = onAction) { Text(action) }
+    }
+}

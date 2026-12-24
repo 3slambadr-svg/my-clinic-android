@@ -257,72 +257,8 @@ fun PatientsScreen(state: AppState) {
 
 @Composable
 fun PatientScreen(state: AppState, patientId: String) {
-    val p = state.repo.patient(patientId)
-    if (p == null) {
-        Text("المريض مش موجود", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge)
-        return
-    }
-    var visits by remember(state.revision, patientId) { mutableStateOf(state.repo.visitsOf(patientId)) }
-    var payOpen by remember { mutableStateOf(false) }
-    if (payOpen) {
-        PaymentDialog(
-            state = state,
-            presetPatientId = patientId,
-            onDismiss = { payOpen = false },
-            onSaved = { payOpen = false; state.bumpRevision() }
-        )
-    }
-
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        PatientStatement(state, patientId)
-        CardBox {
-            Text("ملف المريض", style = MaterialTheme.typography.titleMedium)
-            Text(p.name, style = MaterialTheme.typography.titleLarge)
-            Text(p.phone, style = MaterialTheme.typography.bodyLarge)
-            Text(p.address, style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(6.dp))
-            // نفس `Money.balance` اللي شاشة الحسابات بتعرضه — خصم الحساب داخل في الحساب.
-            // `owed` مش `text`: `text` بيشيل الإشارة، فمريض عليه 100 كان بيقرا
-            // «الرصيد: 100 ج.م» — دين متقريش كأنه فلوس في الإيد.
-            Text(
-                "الرصيد: " + remember(state.revision, patientId) {
-                    val m = Money(state.repo)
-                    m.owed(m.balance(patientId))
-                },
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-        CardBox {
-            Text("الزيارات", style = MaterialTheme.typography.titleMedium)
-            if (visits.isEmpty()) Text("مفيش زيارات", style = MaterialTheme.typography.bodyMedium)
-            visits.forEach { v: Visit ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(Fmt.date(v.at), style = MaterialTheme.typography.bodyLarge)
-                    Text(Fmt.money(v.total), style = MaterialTheme.typography.bodyLarge)
-                }
-                HorizontalDivider()
-            }
-        }
-        CardBox {
-            Text("الأفعال", style = MaterialTheme.typography.titleMedium)
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = {
-                    state.diag.record("money-edit", "فتح تعديل الفلوس", "اتفتح الحوار")
-                }) { Text("تعديل الفلوس") }
-                // زرار الفلوس مابيكتبش فلوس بنفسه. بيفتح نفس حوار الدفعة اللي بيرفض
-                // أي مبلغ مش أكبر من صفر — قبل كده كان بيكتب دفعة صفر في دفاتر حقيقية.
-                OutlinedButton(onClick = { payOpen = true }) { Text("خلص الحساب") }
-            }
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { state.open(Route.Patients) }) { Text("واتساب") }
-                TextButton(onClick = {
-                    state.repo.deletePatient(patientId)
-                    state.open(Route.Patients)
-                }) { Text("مسح ملف المريض") }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-    }
+    // الشاشة نفسها في ui/patients/PatientScreen.kt — السطر ده بس عشان المسار القديم يفضل شغال.
+    com.drbadr.myclinic.ui.patients.PatientFileScreen(state, patientId)
 }
 
 

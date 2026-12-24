@@ -1,0 +1,175 @@
+package com.drbadr.myclinic.ui.patients
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.IdentityState
+import com.drbadr.myclinic.core.Patient
+import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.ClinicCard
+import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.Route
+import com.drbadr.myclinic.ui.international
+
+/**
+ * ملف المريض — ترتيب التطبيق القديم (PatientActivity): صف الهيد، مربعات الفلوس التلاتة،
+ * كارت الأزرار الستة، كشف الحساب، والتابات الخمسة. الملف ده مش بيملك الشل: التوب بار
+ * والتاب بار من الشل، والفلوس كلها ورا صلاحية `accounts` زي الصفحة.
+ */
+@Composable
+fun PatientFileScreen(state: AppState, patientId: String) {
+    val p = state.repo.patient(patientId)
+    if (p == null) {
+        Text("المريض مش موجود", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge)
+        return
+    }
+    val ready = state.identity as? IdentityState.Ready
+    val canMoney = ready != null && ready.can("accounts")
+    val canDelete = ready != null && ready.can("delete")
+    val ctx = LocalContext.current
+    val money = remember(state.revision, patientId) { patientMoney(state.repo, patientId) }
+    val rows = remember(state.revision, patientId) { statementRows(state.repo, patientId) }
+    var dialog by remember { mutableStateOf<String?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    var tab by remember { mutableStateOf("visits") }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        HeadRow(
+            p = p,
+            canMoney = canMoney,
+            onBack = { state.open(Route.Patients) },
+            onWhatsapp = {
+                val intl = international(p.phone)
+                if (intl == null) {
+                    notice = "المريض ملوش رقم مسجّل"
+                } else {
+                    val i = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$intl"))
+                        .setPackage("com.whatsapp.w4b")
+                    try {
+                        ctx.startActivity(i)
+                    } catch (e: ActivityNotFoundException) {
+                        notice = "واتساب بيزنس مش متسطب على التليفون"
+                    }
+                }
+            },
+            onEditMoney = { dialog = "money" },
+            onDelete = { if (canDelete) dialog = "delete" else notice = "مسح الملف محتاج صلاحية الحذف" }
+        )
+
+        if (canMoney) {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
+                PatientMoneyTiles(money)
+            }
+        }
+
+        ClinicCard {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton({ dialog = "visit" }, Modifier.weight(1f)) { Text("+ زيارة / خدمة") }
+                OutlinedButton({ dialog = "pay" }, Modifier.weight(1f)) { Text("+ دفعة") }
+                OutlinedButton({ dialog = "disc" }, Modifier.weight(1f)) { Text("+ خصم") }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton({ dialog = "money" }, Modifier.weight(1f)) { Text("تعديل الفلوس") }
+                OutlinedButton({ dialog = "fu" }, Modifier.weight(1f)) { Text("+ متابعة") }
+                OutlinedButton(
+                    { state.open(Route.PrescriptionsFor(p.id)) },
+                    Modifier.weight(1f)
+                ) { Text("+ روشتة") }
+            }
+            if (p.address.isNotBlank()) {
+                Text("📍 " + p.address, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
+            }
+            if (p.note.isNotBlank()) {
+                Text("📝 " + p.note, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        if (canMoney) {
+            PatientStatementCard(rows = rows, balance = money.balance)
+        }
+
+        PatientTabs(state = state, patient = p, tab = tab, onTab = { tab = it })
+        notice?.let {
+            Text(it, Modifier.padding(horizontal = 18.dp, vertical = 6.dp), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+
+    when (dialog) {
+        "visit" -> AddVisitDialog(state.repo, p, onDone = { notice = it }, onClose = { dialog = null })
+        "pay" -> AddPaymentDialog(
+            state.repo, p, (ready?.email ?: "").ifBlank { "—" },
+            onDone = { notice = it }, onClose = { dialog = null }
+        )
+        "disc" -> AddDiscountDialog(state.repo, p, onDone = { notice = it }, onClose = { dialog = null })
+        "fu" -> AddFollowUpDialog(state.repo, p, onDone = { notice = it }, onClose = { dialog = null })
+        "money" -> EditMoneyDialog(state.repo, p, onDone = { notice = it }, onClose = { dialog = null })
+        "delete" -> AlertDialog(
+            onDismissRequest = { dialog = null },
+            title = { Text("مسح الملف بالكامل؟") },
+            text = { Text("ملف ${p.name} وكل زياراته ومدفوعاته هيتشالوا. مش هينفع يرجعوا.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.repo.deletePatient(p.id)
+                    dialog = null
+                    state.open(Route.Patients)
+                }) { Text("امسح") }
+            },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text("إلغاء") } }
+        )
+    }
+}
+
+@Composable
+private fun HeadRow(
+    p: Patient,
+    canMoney: Boolean,
+    onBack: () -> Unit,
+    onWhatsapp: () -> Unit,
+    onEditMoney: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val pal = LocalPalette.current
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TextButton(onClick = onBack) { Text("‹ المرضى") }
+        Text(
+            p.name,
+            Modifier.weight(1f).padding(horizontal = 6.dp),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1
+        )
+        TextButton(onClick = onWhatsapp) { Text("واتساب") }
+        if (canMoney) TextButton(onClick = onEditMoney) { Text("تعديل الفلوس") }
+        TextButton(onClick = onDelete) {
+            Text("مسح الملف بالكامل", color = pal.danger, maxLines = 1, softWrap = false)
+        }
+    }
+}
