@@ -494,10 +494,12 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         Expense("e1", "مستلزمات", 350.0, Instant.now().minusSeconds(86400), "قفازات"),
         Expense("e2", "كهربا", 600.0, Instant.now().minusSeconds(86400 * 5), "")
     )
+    // الأصناف موزّعة على الاستورات زي الواقع: من غير كده الشاشة التجريبية بتفتح
+    // كلها تحت «أصناف من غير استور» ومحدش يشوف كارت استور.
     private val supplyList = mutableListOf(
-        Supply("sup1", "قفازات", 2, 10),
-        Supply("sup2", "مخدر", 15, 5),
-        Supply("sup3", "حشو ضوء", 1, 4)
+        Supply("sup1", "قفازات", 2, 10, "st1"),
+        Supply("sup2", "مخدر", 15, 5, "st1", "ordered", Instant.now().minusSeconds(3600).toString()),
+        Supply("sup3", "حشو ضوء", 1, 4, "st2")
     )
     private val rxList = mutableListOf(
         Prescription(
