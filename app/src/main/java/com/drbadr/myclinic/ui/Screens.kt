@@ -739,7 +739,11 @@ fun ReportsScreen(state: AppState) {
     }
     fun inRange(at: java.time.Instant): Boolean {
         val r = range ?: return false
-        val d = java.time.LocalDate.ofInstant(at, java.time.ZoneId.systemDefault())
+        // `LocalDate.ofInstant` is API 34. On Android 10 it does not exist and the call throws
+        // NoSuchMethodError: the reports tab crashed on API 29 and passed on API 34 for exactly
+        // that reason (logcat: "No static method ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)"
+        // at ReportsScreen$inRange). atZone/toLocalDate exist on every level java.time ships on.
+        val d = at.atZone(java.time.ZoneId.systemDefault()).toLocalDate()
         return !d.isBefore(r.first) && !d.isAfter(r.second)
     }
     val payments = state.repo.patients().flatMap { state.repo.paymentsOf(it.id) }.filter { inRange(it.at) }

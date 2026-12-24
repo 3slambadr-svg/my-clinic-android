@@ -1060,6 +1060,14 @@ def enroll_fingerprint(d):
     return count > 0, log
 
 
+def _edit_text():
+    """What the first input field on the screen holds, masked characters included."""
+    for n in parse(ui())[0]:
+        if "EditText" in n["class"]:
+            return (n["text"] or "").strip()
+    return None
+
+
 def password_route(cfg, password, d, tag):
     """Type a password and submit it. Returns (still_locked, new_texts, note).
 
@@ -1085,8 +1093,17 @@ def password_route(cfg, password, d, tag):
     sh("input", "keyevent", "KEYCODE_MOVE_END")
     dev_sh("for i in $(seq 1 24); do input keyevent 67; done")
     time.sleep(0.4)
+    left = _edit_text()
+    if left:
+        return None, [], ("the password field still holds %d characters after clearing it, so "
+                          "typing would append to a stale attempt" % len(left))
     sh("input", "text", password)
     time.sleep(0.5)
+    typed = _edit_text()
+    # advisory, not a gate: a password field may report its content masked or empty, and the
+    # verdict here belongs to whether the app unlocked, not to what the tree says the field holds
+    typed_note = ("the field read %d characters after typing %d"
+                  % (len(typed or ""), len(password)))
     shot(os.path.join(d, "shot_%s_filled.png" % tag))
     if not tap_first(cfg["submitLabels"], wait=2.5, swipes=1, exclude=cfg["passwordRoute"]):
         sh("input", "keyevent", "KEYCODE_ENTER")
@@ -1094,7 +1111,8 @@ def password_route(cfg, password, d, tag):
     after = texts(ui())
     new = [x for x in after if x not in before]
     shot(os.path.join(d, "shot_%s_after.png" % tag))
-    return any(cfg["lockedText"] in x for x in after), new, "typed and submitted"
+    return (any(cfg["lockedText"] in x for x in after), new,
+            "typed and submitted; %s" % typed_note)
 
 
 def run_lock():
@@ -1702,6 +1720,21 @@ def ime_top():
     return min(tops) if tops else None
 
 
+def close_ime():
+    """Put the keyboard away, and say whether it actually went.
+
+    uiautomator still lists controls that sit underneath the keyboard, so a press aimed at one
+    of them types a letter instead. Two devices typed two different letters into the same amount
+    field — «50o» on API 29, «50k» on the small screen — which is a keyboard at that coordinate,
+    not the app refusing a number. Returns True when no panel is left.
+    """
+    if ime_top() is None:
+        return True
+    sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.2)
+    return ime_top() is None
+
+
 def nav_bar_top():
     """The y where the system navigation bar starts, so a control can be called visible or
     hidden behind it instead of guessed at."""
@@ -1847,16 +1880,28 @@ def fill_payment_dialog(cfg, name, amount, d, tag):
                       % (got, amount))
     amount_note = "amount field «%s» read back from %s" % (got, amount_tag)
 
+    # The keyboard goes away before the next press. A tap meant for a chip that sits under the
+    # keyboard types a letter into whatever field still has focus, and the app then refuses a
+    # payment of zero for a reason that looks like the app's.
+    close_ime()
+
     # the method chip
     method_hit, method_why = press([cfg["method"]], max_swipes=2)
     method_note = ("method «%s» pressed (%s)" % (cfg["method"], method_why) if method_hit
                    else "method «%s» NOT pressed: %s" % (cfg["method"], method_why))
     shot(os.path.join(d, "shot_%s_filled.png" % tag))
 
+    # the amount is read once more after that press: a keystroke that reached it is named here,
+    # instead of surfacing later as a save that never closed the dialog
+    again = field_text(amount_tag)
+    digits_of = lambda v: "".join(ch for ch in (v or "") if ch.isdigit() or ch == ".")
+    if again is not None and digits_of(again) != digits_of(got):
+        return None, ("the amount field read «%s» after typing and «%s» after the method press, "
+                      "so a keystroke landed in it and the form was not filled" % (got, again))
+
     # the keyboard panel covers the save button while the tree still lists it, so it goes away
     # first and the button is only pressed if its centre is above whatever is left
-    sh("input", "keyevent", "KEYCODE_BACK")
-    time.sleep(1.0)
+    close_ime()
     panel = ime_top()
     if panel is not None:
         sh("input", "keyevent", "KEYCODE_BACK")
