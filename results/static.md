@@ -10,7 +10,7 @@ GATE S09 no_secrets_in_repo PASS  no key, no keystore, no production config
 GATE S10 no_swallowed_failures PASS  no `|| true` on a build or a driver
 GATE S11 test_apk_isolated PASS  clinic-app-8a117 is not in any entry of the APK
 GATE S13 rtl_not_from_device_locale PASS  LocalLayoutDirection is provided with LayoutDirection.Rtl, so an English device still lays out Arabic right to left
-GATE S12 notification_text_has_no_patient_data FAIL  app/src/main/java/com/drbadr/myclinic/core/SyncWorker.kt puts '"عيادة"' into the notification text instead of the builder's output; app/src/main/java/com/drbadr/myclinic/core/SyncWorker.kt puts 'lines.joinToString(" · "' into the notification text instead of the builder's output
-::notice::static checks: 13, failed: 1, not applicable yet: 0
+GATE S12 notification_text_has_no_patient_data PASS  2 notification file(s): the payload contributes only by and kind, and the visible text comes only from the builder
+::notice::static checks: 13, failed: 0, not applicable yet: 0
 
-static checks exit 1
+static checks exit 0
