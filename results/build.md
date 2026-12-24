@@ -1,9 +1,9 @@
 # Build
 
-- commit: 73adfb70da691c24983bdd75f2917659543e3bc3
-- run: 51660820153
-- at: 2026-12-24T20:24:23Z
-- result: cancelled
+- commit: 52499c779305738d2b2e49d4c4f511e4fd9c4af8
+- run: 51661037847
+- at: 2026-12-24T20:26:44Z
+- result: success
 
 ```
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
@@ -34,6 +34,7 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDemoAssets
 > Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
+
 > Task :app:compileDemoKotlin
 w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/MainActivity.kt:73:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
 
@@ -45,9 +46,9 @@ w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/jav
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798143790261.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798143899217.json
 
-BUILD SUCCESSFUL in 54s
+BUILD SUCCESSFUL in 46s
 28 actionable tasks: 15 executed, 13 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -113,4 +114,40 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeDemoAssets UP-TO-DATE
 > Task :app:compressDemoAssets FROM-CACHE
 > Task :app:desugarDemoFileDependencies FROM-CACHE
+> Task :app:dexBuilderDemo
+> Task :app:mergeDemoGlobalSynthetics FROM-CACHE
+> Task :app:processDemoJavaRes UP-TO-DATE
+> Task :app:mergeDemoJniLibFolders
+> Task :app:mergeDemoNativeLibs
+
+> Task :app:stripDemoDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
+
+> Task :app:validateSigningDemo
+> Task :app:writeDemoAppMetadata
+> Task :app:writeDemoSigningConfigVersions
+> Task :app:checkDemoDuplicateClasses
+> Task :app:mergeExtDexDemo FROM-CACHE
+> Task :app:mergeLibDexDemo FROM-CACHE
+> Task :app:mergeProjectDexDemo
+> Task :app:mergeDemoJavaResource
+> Task :app:packageDemo
+> Task :app:createDemoApkListingFileRedirect
+> Task :app:compileReadonlyKotlin
+w: file:///home/runner/work/my-clinic-android/my-clinic-android/app/src/main/java/com/drbadr/myclinic/MainActivity.kt:73:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+
+> Task :app:compileReadonlyJavaWithJavac
+> Task :app:dexBuilderReadonly
+> Task :app:mergeReadonlyGlobalSynthetics FROM-CACHE
+> Task :app:processReadonlyJavaRes
+> Task :app:mergeProjectDexReadonly
+> Task :app:mergeReadonlyJavaResource
+> Task :app:packageReadonly
+> Task :app:createReadonlyApkListingFileRedirect
+> Task :app:assembleReadonly
+> Task :app:assembleDemo
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798143944911.json
+
+BUILD SUCCESSFUL in 58s
+74 actionable tasks: 32 executed, 22 from cache, 20 up-to-date
 ```
