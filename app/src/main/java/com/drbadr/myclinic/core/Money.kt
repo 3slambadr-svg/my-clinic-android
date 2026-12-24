@@ -211,6 +211,14 @@ class Money(private val repo: ClinicRepo) {
      * من الخدمات (SPEC 5.3). خصم الزيارة نفسه داخل في صافي الزيارة، فمابيتخصمش تاني.
      */
     fun discountTotal(patientId: String): Long {
+        // خصومات الحساب الحقيقية من مجموعتها. لو المجموعة فيها سطور بنقراها هي بس،
+        // عشان الجزء اللي فوق سعر الزيارة مايتحسبش مرتين.
+        val rows = repo.discountsOf(patientId)
+        if (rows.isNotEmpty()) {
+            var fromCollection = 0L
+            for (d in rows) fromCollection += piasters(d.amount)
+            return fromCollection
+        }
         var sum = 0L
         for (v in repo.visitsOf(patientId)) {
             if (v.services.isEmpty() || v.priceOverride != null) continue

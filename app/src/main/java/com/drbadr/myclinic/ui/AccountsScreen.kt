@@ -155,15 +155,7 @@ fun AccountsScreen(state: AppState) {
                                 if (pay.note.isBlank()) "" else " • ${pay.note}",
                             style = MaterialTheme.typography.bodyMedium
                         )
-                        Text(
-                            writeLabel(writeStateOf(state.repo, "payments", pay.id)),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = when (writeStateOf(state.repo, "payments", pay.id)) {
-                                WriteState.ACKED -> MaterialTheme.colorScheme.onSurface
-                                WriteState.QUEUED -> MaterialTheme.colorScheme.primary
-                                WriteState.FAILED -> MaterialTheme.colorScheme.error
-                            }
-                        )
+                        PaymentWriteLine(state, pay.id, onRetry = { refresh++ })
                     }
                     HorizontalDivider()
                 }

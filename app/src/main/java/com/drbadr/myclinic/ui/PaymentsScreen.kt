@@ -31,13 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.ClinicRepo
-import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.Role
+import com.drbadr.myclinic.core.WriteReceipt
+import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.isReady
 import java.time.Instant
@@ -143,7 +144,7 @@ fun PaymentsScreen(state: AppState) {
                         if (pay.note.isNotBlank()) {
                             Text(pay.note, style = MaterialTheme.typography.bodyMedium)
                         }
-                        PaymentWriteLine(state, pay.id)
+                        PaymentWriteLine(state, pay.id, onRetry = { refresh++ })
                     }
                     HorizontalDivider()
                 }
@@ -178,17 +179,26 @@ private fun PaymentBox(content: @Composable () -> Unit) {
  * ممنوع السطر يقول محفوظ قبل ما السحابة تأكد، وممنوع يختفي وهو لسه في الطابور.
  */
 @Composable
-private fun PaymentWriteLine(state: AppState, paymentId: String) {
+internal fun PaymentWriteLine(state: AppState, paymentId: String, onRetry: () -> Unit = {}) {
     val write = writeStateOf(state.repo, "payments", paymentId)
-    Text(
-        writeLabel(write),
-        style = MaterialTheme.typography.bodyMedium,
-        color = when (write) {
-            WriteState.ACKED -> MaterialTheme.colorScheme.onSurface
-            WriteState.QUEUED -> MaterialTheme.colorScheme.primary
-            WriteState.FAILED -> MaterialTheme.colorScheme.error
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            writeLabel(write),
+            style = MaterialTheme.typography.bodyMedium,
+            color = when (write) {
+                WriteState.ACKED -> MaterialTheme.colorScheme.onSurface
+                WriteState.QUEUED -> MaterialTheme.colorScheme.primary
+                WriteState.FAILED -> MaterialTheme.colorScheme.error
+            }
+        )
+        // «جرّب تاني» بيبعت نفس المعرّف، والمرآة بتستبدل بالسطر مش بتضيف سطر تاني.
+        if (write == WriteState.FAILED) {
+            TextButton(onClick = {
+                state.repo.retryWrite("payments", paymentId)
+                onRetry()
+            }) { Text("جرّب تاني", style = MaterialTheme.typography.bodyMedium) }
         }
-    )
+    }
 }
 
 /**
@@ -289,11 +299,20 @@ internal fun PaymentDialog(
                 )
                 Spacer(Modifier.height(6.dp))
                 Text("الطريقة", style = MaterialTheme.typography.titleMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PayMethod.entries.forEach { m ->
-                        if (m == method) Button(onClick = { method = m }) { Text(m.label, style = MaterialTheme.typography.bodyMedium) }
-                        else OutlinedButton(onClick = { method = m }) { Text(m.label, style = MaterialTheme.typography.bodyMedium) }
+                // تسع طرق: تلاتة في كل سطر عشان كلهم يبقوا على الشاشة واللي بيتختار
+                // هو نفسه اللي بيتخزن باسمه، مش خانة تجميع.
+                PayMethod.entries.chunked(3).forEach { rowMethods ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        rowMethods.forEach { m ->
+                            if (m == method) Button(onClick = { method = m }, modifier = Modifier.weight(1f)) {
+                                Text(m.label, style = MaterialTheme.typography.bodyMedium)
+                            }
+                            else OutlinedButton(onClick = { method = m }, modifier = Modifier.weight(1f)) {
+                                Text(m.label, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
                     }
+                    Spacer(Modifier.height(4.dp))
                 }
                 Spacer(Modifier.height(6.dp))
                 OutlinedTextField(
@@ -330,9 +349,6 @@ internal fun PaymentDialog(
     )
 }
 
-/** حالة كتابة سجل مالي على الشاشة (SPEC 5.9). */
-internal enum class WriteState { ACKED, QUEUED, FAILED }
-
 /** نتيجة تسجيل دفعة: اتسجلت بحالتها، أو مرفوضة بسبب حقيقي. */
 internal sealed interface PaymentResult {
     data class Recorded(val id: String, val state: WriteState) : PaymentResult
@@ -347,19 +363,10 @@ internal fun writeLabel(write: WriteState): String = when (write) {
 
 /**
  * حالة الكتابة من المستودع: السجل لسه في الطابور، أو فشل، أو اتأكد من السحابة.
- *
- * ملاحظة للمرحلة الجاية: لما `ClinicRepo` ياخد `writeState(collection, id)`، الدالة دي
- * بتتحول لسطر واحد عليه. دلوقتي بتقرا من `FirestoreRepo` نفسه: `pendingWrites` بتزيد
- * مع الكتابة وبتتشال لما السحابة تأكد، و`lastError` بتحمل السجل اللي فشل.
+ * المصدر هو `ClinicRepo.writeState(collection, id)` — لكل سجل حالته، مش نص واحد عام.
  */
-internal fun writeStateOf(repo: ClinicRepo, collection: String, id: String): WriteState {
-    val fs = repo as? FirestoreRepo ?: return WriteState.ACKED
-    val key = "$collection/$id"
-    val failure = fs.lastError
-    if (failure != null && failure.contains(key)) return WriteState.FAILED
-    if (key in fs.pendingWrites) return WriteState.QUEUED
-    return WriteState.ACKED
-}
+internal fun writeStateOf(repo: ClinicRepo, collection: String, id: String): WriteState =
+    repo.writeState(collection, id)
 
 /**
  * المسار الوحيد لتسجيل دفعة من الشاشات. ممنوع دفعة صفر، وممنوع دفعة من غير مريض،
@@ -386,8 +393,8 @@ internal fun recordPayment(
         recordedBy = paymentRecorder(state),
         note = note.trim()
     )
-    state.repo.addPayment(payment)
-    return PaymentResult.Recorded(payment.id, writeStateOf(state.repo, "payments", payment.id))
+    val receipt: WriteReceipt = state.repo.addPayment(payment)
+    return PaymentResult.Recorded(payment.id, receipt.state)
 }
 
 private fun payDigitsOf(value: String): String = value.filter { it.isDigit() }
