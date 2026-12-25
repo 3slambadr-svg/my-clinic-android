@@ -466,10 +466,17 @@ class AppState(
 
     fun signOut() {
         // مفيش حساب: مفيش مزامنة ولا باكب ولا تذكيرات على الفاضي.
-        appContext?.let {
-            SyncSchedule.cancel(it)
-            ReminderSchedule.cancel(it)
-            BackupSchedule.cancel(it)
+        appContext?.let { c ->
+            // الخروج مابيوقفش على WorkManager: لو الجدولة مش متظبطة (أو
+            // الاختبار شغال من غيرها) الاستثناء ده كان بيوقف signOut كله
+            // — SettingsLogicTest.signOutClearsSessionAndIdentity كانت بتقع
+            // بـIllegalStateException عند السطر ده بالظبط.
+            runCatching { SyncSchedule.cancel(c) }
+                .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء المزامنة فشل", it.message.orEmpty()) }
+            runCatching { ReminderSchedule.cancel(c) }
+                .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء التذكيرات فشل", it.message.orEmpty()) }
+            runCatching { BackupSchedule.cancel(c) }
+                .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء النسخ الاحتياطي فشل", it.message.orEmpty()) }
         }
         session.reset()
         diag.clear()
