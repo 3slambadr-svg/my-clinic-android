@@ -106,6 +106,18 @@ jobs:
             set +e
             gradle :app:connectedDemoAndroidTest --no-daemon
             rc=$?
+            # ---- probe: the drawer and the shortcuts card, after the instrumentation tests.
+            # Inside this `script:` block, not its own step: the emulator dies when the
+            # android-emulator-runner step ends, so a following step has no device.
+            # TRACE_OUT is the variable drive.py reads (drive.OUT), not PROBE_OUT - the probe
+            # writes $TRACE_OUT/probe/*.png and its own summary.md there.
+            if [ "${{ matrix.lane.name }}" = "api34-pixel5" ]; then
+              set +e
+              TRACE_OUT="$GITHUB_WORKSPACE/results" python3 gate/probe_se.py
+              probe_rc=$?
+              set -e
+              printf 'probe exit %s\n' "$probe_rc" >> results/probe/probe-exit.txt 2>/dev/null || true
+            fi
             set -e
             adb pull /sdcard/Android/data/com.drbadr.myclinic.demo/files/layout-shots results/layout/shots || true
             adb pull /sdcard/Android/data/com.drbadr.myclinic.demo/files/layout-report.log results/layout/ || true
@@ -120,28 +132,45 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: layout-${{ matrix.lane.name }}-${{ github.run_id }}
-          path: results/layout/
+          path: |
+            results/layout/
+            results/probe/
           if-no-files-found: warn
 
       # النسخة اللي على الفرع: الوكلاء اللي معندهمش توكن مابيقدروش ينزّلوا artifact.
       # آخر تشغيل بس — مش ألبوم صور بينمو مع كل دفعة.
       - name: Put the newest set on the branch
-        if: always()
+        if: always() && matrix.lane.name == 'api34-pixel5'
         run: |
           set -euo pipefail
-          mkdir -p results/layout
+          rm -rf /tmp/evidence
+          mkdir -p /tmp/evidence
+          if [ -d results/layout ]; then
+            cp -a results/layout /tmp/evidence/layout
+          else
+            mkdir -p /tmp/evidence/layout
+          fi
+          if [ -d results/probe ]; then
+            cp -a results/probe /tmp/evidence/probe
+          fi
           git config user.name  "device-tests"
           git config user.email "device-tests@users.noreply.github.com"
           git fetch origin "${GITHUB_REF_NAME}" --depth=1 || true
           git branch -D evidence-layout 2>/dev/null || true
           git checkout --orphan evidence-layout
           git rm -rf --cached .
-          rm -rf results/layout
-          mkdir -p results/layout
-          cp -r "${GITHUB_WORKSPACE}/results/layout/." results/layout/ 2>/dev/null || true
+          rm -rf results/layout results/probe
+          mkdir -p results
+          cp -a /tmp/evidence/layout results/layout
+          if [ -d /tmp/evidence/probe ]; then cp -a /tmp/evidence/probe results/probe; fi
           echo "run ${GITHUB_RUN_ID} lane ${{ matrix.lane.name }}" > results/layout/RUN.txt
+          printf 'lane=%s\nrun_id=%s\ncommit=%s\n' "${{ matrix.lane.name }}" "$GITHUB_RUN_ID" "$GITHUB_SHA" > results/layout/LANE.txt
+          printf "%s\n" "The other two lanes' evidence is in their per-lane workflow artifacts, not this branch." >> results/layout/LANE.txt
           git add -f results/layout
-          git commit -m "ci: layout evidence ${GITHUB_RUN_ID} ${{ matrix.lane.name }}" || echo "nothing to commit"
+          if [ -d results/probe ] && find results/probe -type f -print -quit | grep -q .; then
+            git add -f results/probe
+          fi
+          git commit -m "ci: layout evidence api34-pixel5 ${GITHUB_RUN_ID} ${GITHUB_SHA}" || echo "nothing to commit"
           case "$GITHUB_EVENT_NAME" in
             pull_request*) echo "Refusing evidence push from pull-request event" >&2; exit 1 ;;
           esac
