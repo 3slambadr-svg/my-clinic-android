@@ -338,9 +338,33 @@ def expenses_add_and_delete():
         "«المصروف اتسجل»" if saved else "no confirmation after «حفظ»: %s" % " | ".join(labels()[:12])[:240])
     if not saved:
         return False
-    # الحذف: أيقونة السلة على أول سطر، وبعدها تأكيد
-    if not tap_label("مسح المصروف"):
-        return rec("P05", "expense_delete", False, "the row's delete icon was not on the screen")
+    # الحذف: السلة على السطر اللي إحنا لسه كاتبينه، مش «أول سطر» وخلاص.
+    # «أول سطر» آمن على بيانات مصنوعة وبس: على أي بيانات حقيقية هو بيمسح مصروف
+    # الدكتور. فبنلاقي السلة اللي فوق، وبنطلب إن سطرها هو اللي فيه المبلغ اللي
+    # كتبناه (250)، وإلا مانمسحش حاجة ونقول إننا مامسحناش.
+    row = None
+    try:
+        nodes, _ = drive.parse(drive.ui())
+        bins = [n for n in nodes
+                if "مسح المصروف" in ((n.get("content-desc") or "") + (n.get("text") or ""))]
+        if bins:
+            top = min(bins, key=lambda n: (drive.center(n["bounds"]) or (0, 0))[1])
+            ty = (drive.center(top["bounds"]) or (0, 0))[1]
+            ours = [n for n in nodes
+                    if "250" in ((n.get("text") or "") + (n.get("content-desc") or ""))
+                    and abs(((drive.center(n["bounds"]) or (0, 0))[1]) - ty) < 260]
+            if ours:
+                row = drive.center(top["bounds"])
+            else:
+                print("probe: top row is not the one we created - not deleting", flush=True)
+    except Exception as e:
+        print("probe: could not check the row before deleting: %s" % e, flush=True)
+    if not row:
+        shot("05_expense_confirm.png")
+        return rec("P05", "expense_delete", False,
+                   "the row we created (250) was not the one under the delete icon, so nothing was deleted")
+    drive.tap(row[0], row[1])
+    time.sleep(1.2)
     shot("05_expense_confirm.png")
     tap_label("امسح", exact=True)
     deleted = wait_any(["المصروف اتمسح"], 8.0)
