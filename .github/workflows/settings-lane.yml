@@ -242,6 +242,11 @@ jobs:
                   if not pressed:
                       adb("shell", "input", "keyevent", "KEYCODE_BACK")
                   time.sleep(2)
+              # آخر حل: الشاشة الرئيسية نفسها هي اللي واقعة، فبنوقفها — التطبيق بيتفتح
+              # بـ`am start` ومش محتاجها.
+              adb("shell", "am", "force-stop", "com.google.android.apps.nexuslauncher")
+              note("the launcher was stopped after three dialogs; the app is started directly")
+              time.sleep(2)
               return hit
 
 
@@ -454,6 +459,9 @@ jobs:
                                    "the APK would not install: %s" % inst.strip()[:300]))
                   else:
                       adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+                      # حوار «الشاشة الرئيسية مش بترد» بيتقفل وييجي تاني، والتطبيق يفضل مستخبي تحته.
+                      # الحل إن الإيميوليتور مايرسمش حوارات الخطأ أصلاً، مش إننا نضغط «انتظر» كل شوية.
+                      adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
                       adb("shell", "wm", "dismiss-keyguard")
                       adb("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
                       rows.append(one_role("doctor", "C31"))
