@@ -1,8 +1,8 @@
 # Build
 
-- commit: 443ff01def6a735a4be98fb42fdf5fd7d13ddbfa
-- run: 51697252797
-- at: 2026-12-25T00:53:48Z
+- commit: 9cba85672bed7e260eb063895646a5bf90b28651
+- run: 51697427504
+- at: 2026-12-25T00:55:10Z
 - result: success
 
 ```
@@ -33,8 +33,8 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDemoShaders
 > Task :app:compileDemoShaders NO-SOURCE
 > Task :app:generateDemoAssets UP-TO-DATE
-> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:bundleDemoClassesToCompileJar
+> Task :app:bundleDemoClassesToRuntimeJar
 > Task :app:mergeDemoAssets
 > Task :app:compileDemoUnitTestKotlin FROM-CACHE
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
@@ -43,9 +43,9 @@ Daemon will be stopped at the end of the build
 > Task :app:processDemoJavaRes
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest FROM-CACHE
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798159991615.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798160081047.json
 
-BUILD SUCCESSFUL in 19s
+BUILD SUCCESSFUL in 14s
 28 actionable tasks: 11 executed, 17 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -91,11 +91,11 @@ Daemon will be stopped at the end of the build
 > Task :app:writeReadonlySigningConfigVersions
 > Task :app:preDemoBuild UP-TO-DATE
 > Task :app:mergeDemoNativeDebugMetadata NO-SOURCE
+> Task :app:generateDemoBuildConfig UP-TO-DATE
 
 > Task :app:stripReadonlyDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:generateDemoBuildConfig UP-TO-DATE
 > Task :app:checkDemoAarMetadata UP-TO-DATE
 > Task :app:generateDemoResValues UP-TO-DATE
 > Task :app:mapDemoSourceSetPaths UP-TO-DATE
@@ -110,6 +110,9 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:processDemoManifestForPackage UP-TO-DATE
 > Task :app:processDemoResources UP-TO-DATE
 > Task :app:compileDemoKotlin UP-TO-DATE
+> Task :app:packageReadonly
+> Task :app:createReadonlyApkListingFileRedirect
+> Task :app:assembleReadonly
 > Task :app:javaPreCompileDemo UP-TO-DATE
 > Task :app:compileDemoJavaWithJavac UP-TO-DATE
 > Task :app:mergeDemoShaders UP-TO-DATE
@@ -118,31 +121,28 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeDemoAssets UP-TO-DATE
 > Task :app:compressDemoAssets FROM-CACHE
 > Task :app:desugarDemoFileDependencies FROM-CACHE
-> Task :app:packageReadonly
-> Task :app:createReadonlyApkListingFileRedirect
-> Task :app:assembleReadonly
 > Task :app:dexBuilderDemo FROM-CACHE
 > Task :app:mergeDemoGlobalSynthetics FROM-CACHE
 > Task :app:processDemoJavaRes UP-TO-DATE
 > Task :app:mergeDemoJniLibFolders
-> Task :app:validateSigningDemo
 > Task :app:mergeDemoNativeLibs
+> Task :app:validateSigningDemo
+> Task :app:checkDemoDuplicateClasses
 > Task :app:writeDemoAppMetadata
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:writeDemoSigningConfigVersions
-> Task :app:checkDemoDuplicateClasses
 > Task :app:mergeExtDexDemo FROM-CACHE
 > Task :app:mergeLibDexDemo FROM-CACHE
 > Task :app:mergeProjectDexDemo FROM-CACHE
+> Task :app:writeDemoSigningConfigVersions
 > Task :app:mergeDemoJavaResource
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798160010287.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798160094402.json
 
-BUILD SUCCESSFUL in 18s
+BUILD SUCCESSFUL in 12s
 74 actionable tasks: 26 executed, 28 from cache, 20 up-to-date
 ```
