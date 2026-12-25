@@ -355,14 +355,18 @@ fun ClinicBottomBar(
                     RoundedCornerShape(26.dp)
                 )
         ) {
-            // ظل داخلي في القاع = سُمك الزجاج
+            // حجاب تحت التسميات: الزجاج شفاف (وهو المطلوب)، فالكلام اللي بيعدي وراه
+            // بيقعد في نفس مكان التسميات ومحدش بيقرا. الحجاب ده بيغمّق نطاق التسميات
+            // بس — فوقه فاضي تماماً، فالكروت لسه بتتبان من ورا الحباية.
+            // ده مش زيادة تعتيم على المادة: المادة زي ما هي، والطبقة اللي تحت الكلام
+            // هي اللي اتغيرت. وعلى 29/30 هو نفسه بالظبط، عشان مايبقاش عندنا تصميمين.
             Box(
                 Modifier.matchParentSize().background(
                     Brush.verticalGradient(
-                        listOf(
-                            androidx.compose.ui.graphics.Color.Transparent,
-                            androidx.compose.ui.graphics.Color(0xFF2A2A2A).copy(alpha = 0.10f)
-                        )
+                        0.00f to androidx.compose.ui.graphics.Color.Transparent,
+                        0.44f to androidx.compose.ui.graphics.Color.Transparent,
+                        0.72f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.46f),
+                        1.00f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.70f)
                     ), RoundedCornerShape(26.dp)
                 )
             )
