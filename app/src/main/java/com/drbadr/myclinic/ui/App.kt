@@ -820,6 +820,10 @@ private fun AutoUnlock(state: AppState) {
         val mode = state.bioMode ?: return@LaunchedEffect
         if (!canUseBiometric(activity, mode)) return@LaunchedEffect
         asked = true
-        promptBiometric(activity, mode, onOk = { state.locked = false }, onFail = { /* الباسورد زي ما هو */ })
+        // الفتح من هنا لازم يمر بنفس مسار فتح الباسورد: `onUnlocked` هو اللي بيطبّق
+        // `pendingAfterUnlock`. السطر القديم كان بيحط `locked = false` على طول، فاللي
+        // دوس على شاشة تحت القفل وفتح بالبصمة كان بيوصل للرئيسية بدل الشاشة اللي طلبها —
+        // عكس SPEC §3.3 و REQUIREMENTS #6. المسارين بقوا واحد.
+        promptBiometric(activity, mode, onOk = { state.onUnlocked() }, onFail = { /* الباسورد زي ما هو */ })
     }
 }
