@@ -25,6 +25,10 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // اختبارات الجهاز بتتبني على demo، مش على debug. debug بيحمل مفاتيح
+        // السحابة الحقيقية، واختبار بيكتب على مشروع الدكتور مش اختبار — ده حادث.
+        // من غير السطر ده مفيش مهام connectedDemo* أصلاً (الافتراضي debug).
+        testBuildType = "demo"
     }
 
     buildTypes {
