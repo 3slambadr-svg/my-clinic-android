@@ -112,16 +112,13 @@ jobs:
             adb shell am force-stop com.drbadr.myclinic.demo || true;
             set +e;
             gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; rc=$?;
+            echo TWO-PASS-MARKER;
             printf '\n=== offline restart: pass 1 (seed) ===\n';
-            adb shell am instrument -w -e phase seed -e class com.drbadr.myclinic.QueuedPaymentRestartTest \
-              com.drbadr.myclinic.demo.test/androidx.test.runner.AndroidJUnitRunner \
-              > results/offline-restart-seed.txt 2>&1 || rc=1;
+            adb shell am instrument -w -e phase seed -e class com.drbadr.myclinic.QueuedPaymentRestartTest com.drbadr.myclinic.demo.test/androidx.test.runner.AndroidJUnitRunner > results/offline-restart-seed.txt 2>&1 || rc=1;
             cat results/offline-restart-seed.txt;
             adb shell am force-stop com.drbadr.myclinic.demo;
             printf '\n=== offline restart: pass 2 (read, after a real process death) ===\n';
-            adb shell am instrument -w -e phase read -e class com.drbadr.myclinic.QueuedPaymentRestartTest \
-              com.drbadr.myclinic.demo.test/androidx.test.runner.AndroidJUnitRunner \
-              > results/offline-restart-read.txt 2>&1 || rc=1;
+            adb shell am instrument -w -e phase read -e class com.drbadr.myclinic.QueuedPaymentRestartTest com.drbadr.myclinic.demo.test/androidx.test.runner.AndroidJUnitRunner > results/offline-restart-read.txt 2>&1 || rc=1;
             cat results/offline-restart-read.txt;
             if [ "${{ matrix.lane.name }}" = "api34-pixel5" ]; then TRACE_OUT="$GITHUB_WORKSPACE/results" python3 gate/probe_se.py || true; fi;
             adb exec-out run-as com.drbadr.myclinic.demo sh -c 'cd files && tar -cf - layout-evidence' > /tmp/le.tar;
