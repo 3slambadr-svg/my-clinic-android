@@ -137,7 +137,11 @@ open class ClinicStressBase {
 
     protected fun openPayments() {
         openMoreRow("المدفوعات")
-        rule.waitUntil(timeoutMillis = 20_000) { texts().any { it.contains("دفعة مسجلة") } }
+        // «دفعة مسجلة» مش على الشاشة غير لما العدد يوصل 11 (`Ar.paymentsRecorded`)،
+        // والبذرة فيها دفعتين («دفعتين مسجلتين») — فالانتظار ده كان بيخلص تايم أوت قبل
+        // ما الاختبار يفتح الحوار أصلاً، وده كان بيوقف اختبارين الفلوس الاتنين من أول سطر.
+        // زرار «+ دفعة» موجود على الشاشة في كل الأحوال، وهو اللي الخطوة اللي بعده بتدوس عليه.
+        rule.waitUntil(timeoutMillis = 20_000) { exists(hasText("+ دفعة") and hasClickAction()) }
     }
 
     /**
