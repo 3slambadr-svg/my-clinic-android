@@ -717,31 +717,38 @@ def supplies_note_and_gear():
         return rec("P19", "supply_note_on_the_row", False, "«+ نقص جديد» not on the screen")
     type_into("اسم الصنف", "ProbeNote")
     type_into("الكمية", "2")
-    typed_note = type_into("ملاحظات", "M size", scroll=True)
+    # بلا مسافة: `adb shell input text` بيقسم على المسافة، فـ«M size» بتوصل «M» بس.
+    typed_note = type_into("ملاحظات", "Msize", scroll=True)
     shot("19a_note_typed.png")
     if not save_dialog():
         return rec("P19", "supply_note_on_the_row", False,
                    "«حفظ» was not on the dialog (note field typed: %s)" % typed_note)
     scroll_to_top()
     wait_any(["اتضاف للنواقص"], 8.0)
+    # الصف بيتلاقى باسمه، والملاحظة بتتقرا من سطر تحت الاسم — الصورة لازم يبان فيها
+    # الاتنين، مش الملاحظة لوحدها من غير صف.
+    row_seen = False
     hit = None
-    for _ in range(7):
+    for _ in range(9):
         try:
             nodes, _ = drive.parse(drive.ui())
         except Exception:
             nodes = []
-        for n in nodes:
-            if "M size" in (n["text"] or ""):
-                hit = n
+        if any((n["text"] or "").strip() == "ProbeNote" for n in nodes):
+            row_seen = True
+            for n in nodes:
+                if "Msize" in (n["text"] or ""):
+                    hit = n
+                    break
+            if hit:
                 break
-        if hit:
-            break
         drive.swipe_up()
         time.sleep(0.8)
     shot("19_note_on_row.png")
     rec("P19", "supply_note_on_the_row", hit is not None,
         "the row reads the note back: %s" % (hit["text"] if hit else "") if hit else
-        "the note «M size» is on no row after saving it (typed: %s)" % typed_note)
+        ("the row «ProbeNote» is on screen but its line does not carry «Msize»" if row_seen
+         else "no «ProbeNote» row on screen at all after saving it (note typed: %s)" % typed_note))
 
     scroll_to_top()
     gear, ls = has_any("إعدادات القسم")
@@ -781,7 +788,10 @@ def supplies_order_day():
     except Exception as e:
         root = "date failed: %s" % e
     shot("21a_clock_set.png")
-    # الرئيسية ثم المستلزمات: الكارت بيتقرا وقت الرسم
+    # الشاشة كانت مفتوحة قبل ما الساعة تتغيّر، فشرط الكارت اتقرا بساعة قديمة. الخروج
+    # للرئيسية والعودة بيعيدوا التركيب، وبعدها الشرط بيتقرا بالساعة الجديدة.
+    tap_label("الرئيسية", exact=True)
+    time.sleep(1.2)
     goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies_due")
     card, ls = has_any("النهاردة يوم طلب المستلزمات")
     shot("21b_order_day_card.png")
@@ -790,8 +800,9 @@ def supplies_order_day():
         "no order-day card on screen (clock moved: %s; %s): %s"
         % (moved, root[:60], " | ".join(ls[:10])[:200]))
     # الشارة على صف المستلزمات في الدرج
+    scroll_to_top()
     tap_label("القائمة")
-    time.sleep(1.5)
+    time.sleep(1.8)
     shot("21c_drawer_badge.png")
     nodes = []
     try:
