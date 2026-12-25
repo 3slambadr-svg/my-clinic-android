@@ -3034,6 +3034,11 @@ def run_bookings():
          % B["noShow"])
 
     # h) delete it
+    # the counters are read before the sheet opens: a dialog covers the queue, and a baseline
+    # read through a dialog is 0 every time — that reported «0 -> 1, expected one fewer» on
+    # a delete that had worked perfectly
+    t = on_queue("queue_before_delete")
+    before_delete = counter_sum()
     s = open_row(second, "sheet_delete")
     if s is None:
         stop_at("h", "the cancelled row for «%s» is gone before the delete" % second)
@@ -3046,7 +3051,6 @@ def run_bookings():
     if B["confirmDelete"] not in j:
         stop_at("h", "the delete dialog has no «%s». It says: %s" % (B["confirmDelete"], j[:400]))
         return
-    before_delete = counter_sum()
     pressed, why = press_and_settle(B["confirmDelete"], "after_delete")
     dismissed = dismiss_banner()
     t = texts(ui())
@@ -3064,6 +3068,7 @@ def run_bookings():
 
     # i) a new booking with no service at all
     t = on_queue("queue_before_new")
+    before_new = counter_sum()
     tag = field_by_id(B["newTag"])
     if tag is None:
         stop_at("i", "no control tagged %s on the bookings screen" % B["newTag"])
@@ -3092,7 +3097,6 @@ def run_bookings():
         sh("input", "keyevent", "KEYCODE_BACK")
         time.sleep(1.0)
         panel = ime_top()
-    before_new = counter_sum()
     pressed, why = press([B["saveBooking"]], max_swipes=2, above=panel)
     time.sleep(3.0)
     shot(os.path.join(d, "shot_after_new_booking.png"))
