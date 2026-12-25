@@ -577,6 +577,11 @@ internal fun recordPayment(
     visitId: String = ""
 ): PaymentResult {
     val pid = patientId ?: return PaymentResult.Refused("اختار المريض")
+    // الحاجز الأخير قبل الكتابة: مفيش دفعة من حساب مش عنده «الحسابات»، حتى لو
+    // شاشة نسيت تسأل. نفس قاعدة `payments` في قواعد Firestore.
+    if (!state.identity.can("accounts")) {
+        return PaymentResult.Refused("الفلوس دي صلاحية المدير — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات")
+    }
     if (state.repo.patient(pid) == null) return PaymentResult.Refused("المريض مش موجود — اختار مريض تاني")
     if (!(amount > 0.0)) return PaymentResult.Refused("المبلغ لازم أكبر من صفر — اكتب المبلغ")
     val payment = Payment(

@@ -58,6 +58,7 @@ import com.drbadr.myclinic.core.BookingStatus
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
@@ -92,6 +93,11 @@ fun HomeScreen(state: AppState) {
     val followUpIds = followUps.map { it.patientId }.toSet()
     val followUpDebt = followUpIds.sumOf { id -> maxOf(0.0, state.repo.balance(id)) }
     val p = LocalPalette.current
+    // فلوس الرئيسية: «محصّل النهاردة» دخل، فبيفضل على «الحسابات» بس. الأرصدة
+    // والمديونيات بتتعرض للي عنده «الحسابات» أو «شوف الأسعار والأرصدة».
+    // اللي معندوش ولا واحدة مابيشوفش رقم فلوس هنا خالص (SPEC 3.2).
+    val canMoney = state.identity.can("accounts")
+    val canSeeMoney = state.identity.canSeeMoney()
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // الحجز المفتوح على نافذة المسح — null يعني مفيش نافذة
     var bookingToDelete by remember { mutableStateOf<com.drbadr.myclinic.core.Booking?>(null) }
@@ -180,14 +186,14 @@ fun HomeScreen(state: AppState) {
                 onClick = { state.open(Route.Bookings) }
             )
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+        if (canMoney || canSeeMoney) Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
             // محصّل النهاردة دايمًا OK_WEAK بإطار OK — حتى لو صفر — زي الصفحة.
-            HomeTile(
+            if (canMoney) HomeTile(
                 Modifier.weight(1f), "محصّل النهاردة", Fmt.money(income),
                 hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else "${paymentsToday.size} دفعة",
                 tint = p.okWeak, stroke = p.ok, onClick = { state.open(Route.AccountsToday) }
             )
-            HomeTile(
+            if (canSeeMoney) HomeTile(
                 Modifier.weight(1f), "إجمالي المديونيات", Money(state.repo).text(debts),
                 hint = if (debts > 0.0) "${state.repo.patients().count { state.repo.balance(it.id) > 0.0 }} مريض عليهم فلوس" else null,
                 tint = if (debts > 0.0) p.dangerWeak else null,
@@ -197,7 +203,7 @@ fun HomeScreen(state: AppState) {
         }
 
         // ---- كارت الدهبي: مديونيات المتابعات
-        if (followUpDebt > 0.0) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
+        if (canSeeMoney && followUpDebt > 0.0) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
             Text("إجمالي مديونيات المتابعات", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = p.text))
             Text(Fmt.money(followUpDebt), style = TextStyle(fontSize = TS.bigMoney, fontWeight = FontWeight.ExtraBold, color = p.text))
             // السطر اللي تحت («٢ مرضى في المتابعة · بتتحسب…») اتشال بطلب الدكتور:
@@ -342,7 +348,7 @@ fun HomeScreen(state: AppState) {
                             val bits = buildList {
                                 if (f.note.isNotBlank()) add(f.note)
                                 val bal = state.repo.balance(f.patientId)
-                                if (bal > 0.0) add("عليه " + Money(state.repo).owed(Math.round(bal * 100)))
+                                if (canSeeMoney && bal > 0.0) add("عليه " + Money(state.repo).owed(Math.round(bal * 100)))
                                 if (f.everyDays > 0) add(everyLabel(f.everyDays))
                                 if (f.missedCount > 0) add("غاب ${f.missedCount} مرة")
                                 if (f.rollCount > 0) add(
@@ -403,7 +409,7 @@ fun HomeScreen(state: AppState) {
         // ---- مديونيات متأخرة
         val debtors = state.repo.patients().map { it to state.repo.balance(it.id) }.filter { it.second > 0.0 }
             .sortedByDescending { it.second }
-        if (debtors.isNotEmpty()) ClinicCard {
+        if (canSeeMoney && debtors.isNotEmpty()) ClinicCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("مديونيات متأخرة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
                 TextButton(onClick = { state.open(Route.Accounts) }) { Text("عرض الكل", style = TextStyle(fontSize = TS.secondary, color = p.primaryDark)) }
@@ -726,6 +732,25 @@ private fun parseDay(text: String): java.time.LocalDate? {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReportsScreen(state: AppState) {
+    // التقارير: «reports» بتفتح الشاشة، و«الحسابات» بتفتح أرقامها (SPEC 3.2 و5.8).
+    // من غير «reports» الشاشة بتقول السبب ومابتتقفلش، ومن غير «الحسابات» بتفتح
+    // بسطر واحد — مش أرقام مخفية ورا صفر.
+    if (!state.identity.can("reports")) {
+        MoneyRefusal(state, "التقارير")
+        return
+    }
+    if (!state.identity.can("accounts")) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            CardBox {
+                Text("أرقام التقارير محتاجة صلاحية الحسابات", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+        return
+    }
     var period by remember { mutableStateOf("النهاردة") }
     var fromText by remember { mutableStateOf("") }
     var toText by remember { mutableStateOf("") }

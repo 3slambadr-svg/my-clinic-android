@@ -23,6 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.ui.AppState
@@ -43,6 +45,11 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
     val fus = remember(state.revision, patient.id) { repo.followUps().filter { it.patientId == patient.id } }
     val rxs = remember(state.revision, patient.id) { repo.prescriptions().filter { it.patientId == patient.id } }
     val pal = LocalPalette.current
+    // فلوس التابات: المدفوعات والخصومات دفاتر فلوس («الحسابات»)، وأسعار الزيارات
+    // قراية (الحسابات أو «شوف الأسعار والأرصدة»). غير كده مفيش رقم فلوس في التاب.
+    val canMoney = state.identity.can("accounts")
+    val canSeeMoney = state.identity.canSeeMoney()
+    val canDelete = state.identity.can("delete")
 
     ClinicCard {
         // شرايط التابات بعرض كلامها وبتتزحلق أفقيًا: الوزن الثابت كان بيقص
@@ -62,18 +69,32 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
             // الزيارة زي جدول الزيارات في الصفحة (app.js:2251): بنودها بسعر كل واحد
             // (`recItemsHTML`)، وبعدها سطر الخصم لو فيه، والسعر في الآخر — مش رقم واحد
             // مكان اللي اتعمل.
-            "visits" -> visits.forEach { v -> VisitRow(v) }
-            "payments" -> pays.forEach { p ->
+            "visits" -> visits.forEach { v -> VisitRow(v, canSeeMoney) }
+            "payments" -> if (!canMoney) {
+                Text(
+                    "المدفوعات محتاجة صلاحية الحسابات — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
+                    Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = pal.muted
+                )
+            } else pays.forEach { p ->
                 Line(left = Fmt.date(p.at), mid = "دفعة · " + p.method.label, right = Fmt.money(p.amount))
             }
-            "discounts" -> {
+            "discounts" -> if (!canMoney) {
+                Text(
+                    "الخصومات محتاجة صلاحية الحسابات — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
+                    Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = pal.muted
+                )
+            } else {
                 var askDelete by remember { mutableStateOf<String?>(null) }
                 discs.forEach { d ->
                     Line(
                         left = d.date,
                         mid = if (d.note.isBlank()) "خصم" else "خصم · " + d.note,
                         right = Fmt.money(d.amount),
-                        action = "مسح",
+                        action = if (canDelete) "مسح" else null,
                         onAction = { askDelete = d.id }
                     )
                 }
@@ -167,7 +188,7 @@ private fun Line(left: String, mid: String, right: String, action: String? = nul
  * `recItemsHTML` (البنود ثم الخصم) ونفس عمود السعر اللي بيحط «الخدمات X» تحت الصافي.
  */
 @Composable
-private fun VisitRow(v: Visit) {
+private fun VisitRow(v: Visit, showPrices: Boolean = true) {
     val pal = LocalPalette.current
     val items = visitItems(v)
     val disc = visitDiscount(v)
@@ -180,7 +201,7 @@ private fun VisitRow(v: Visit) {
                 style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
                 color = pal.muted
             )
-            Column(horizontalAlignment = Alignment.End) {
+            if (showPrices) Column(horizontalAlignment = Alignment.End) {
                 Text(
                     Fmt.money(net),
                     style = MaterialTheme.typography.bodyMedium,
@@ -203,7 +224,7 @@ private fun VisitRow(v: Visit) {
                 verticalAlignment = Alignment.Top
             ) {
                 Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                if (price != 0.0) {
+                if (showPrices && price != 0.0) {
                     Text(
                         Fmt.money(price),
                         style = MaterialTheme.typography.bodyMedium,
@@ -214,7 +235,7 @@ private fun VisitRow(v: Visit) {
             }
         }
         // وسطر الخصم آخر حاجة، بلون الأكسنت زي `.svc-disc` في الصفحة
-        if (disc > 0.0) {
+        if (showPrices && disc > 0.0) {
             Text(
                 "خصم − " + Fmt.money(disc),
                 Modifier.padding(top = 3.dp),

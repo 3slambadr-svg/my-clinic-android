@@ -34,6 +34,20 @@ import java.time.LocalDate
 
 private fun newId(prefix: String): String = prefix + "-" + System.currentTimeMillis()
 
+/**
+ * بوابة الفلوس جوه الحوار نفسه، مش في الشاشة بس (SPEC 3.2: «كل فعل بيتحقق
+ * في مكانه، مش في الشاشة»). اللي عنده «الحسابات» بيكمّل، وغيره بيشوف السبب.
+ */
+@Composable
+private fun MoneyRefusal(onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("محتاج حاجة كمان") },
+        text = { Text("الفلوس دي صلاحية المدير — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات") },
+        confirmButton = { TextButton(onClick = onClose) { Text("تمام") } }
+    )
+}
+
 /** نص نتيجة الكتابة — بيتقال للدكتور زي ما هو، مش «تم». */
 internal fun receiptLine(receipt: com.drbadr.myclinic.core.WriteReceipt): String = when (receipt.state) {
     WriteState.ACKED -> "اتحفظ"
@@ -52,8 +66,13 @@ fun AddVisitDialog(
     repo: ClinicRepo,
     patient: Patient,
     onDone: (String) -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    allowed: Boolean = true
 ) {
+    if (!allowed) {
+        MoneyRefusal(onClose)
+        return
+    }
     val services = repo.services().filter { it.active }
     val picked = remember { mutableStateOf(setOf<String>()) }
     var discText by remember { mutableStateOf("") }
@@ -132,8 +151,13 @@ fun AddPaymentDialog(
     patient: Patient,
     recordedBy: String,
     onDone: (String) -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    allowed: Boolean = true
 ) {
+    if (!allowed) {
+        MoneyRefusal(onClose)
+        return
+    }
     var amount by remember { mutableStateOf("") }
     var method by remember { mutableStateOf(PayMethod.CASH) }
     AlertDialog(
@@ -189,8 +213,13 @@ fun AddDiscountDialog(
     repo: ClinicRepo,
     patient: Patient,
     onDone: (String) -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    allowed: Boolean = true
 ) {
+    if (!allowed) {
+        MoneyRefusal(onClose)
+        return
+    }
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     AlertDialog(
@@ -288,8 +317,13 @@ fun EditMoneyDialog(
     repo: ClinicRepo,
     patient: Patient,
     onDone: (String) -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    allowed: Boolean = true
 ) {
+    if (!allowed) {
+        MoneyRefusal(onClose)
+        return
+    }
     val visit = repo.visitsOf(patient.id).maxByOrNull { it.at }
     var price by remember { mutableStateOf(visit?.let { Fmt.money(it.priceOverride ?: it.total) } ?: "") }
     var discount by remember { mutableStateOf(visit?.discount?.takeIf { it > 0.0 }?.toString() ?: "") }

@@ -26,7 +26,9 @@ import java.time.Instant
  */
 object SettingsStore {
 
-    /** المفاتيح العشرة بترتيبها ونصوصها من `SettingsPage.PERMS` (app.js:232-245). */
+    /** المفاتيح العشرة بترتيبها ونصوصها من `SettingsPage.PERMS` (app.js:232-245)،
+     *  وعليهم الحادي عشر اللي الدكتور قرره 25/12: شوف الأسعار والأرصدة من غير
+     *  تسجيل فلوس. المفتاح ده مش في الصفحة لسه، وبيبدأ مقفول لكل مساعد. */
     val PERMS: List<Pair<String, String>> = listOf(
         "book" to "الحجز وتعديل المواعيد",
         "checkin" to "تسجيل الحضور والانتظار",
@@ -37,7 +39,8 @@ object SettingsStore {
         "expenses" to "المصروفات",
         "prescribe" to "كتابة الروشتات",
         "delete" to "حذف البيانات",
-        "settings" to "الإعدادات والمستخدمين"
+        "settings" to "الإعدادات والمستخدمين",
+        Perms.MONEY_VIEW to "شوف الأسعار والأرصدة (من غير تسجيل فلوس)"
     )
 
     /** المفاتيح اللي بتتحط true لما المدير يوافق على طلب انضمام (`ASSISTANT_TRUE`). */
