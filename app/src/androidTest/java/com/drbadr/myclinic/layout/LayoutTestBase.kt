@@ -150,9 +150,32 @@ abstract class LayoutTestBase {
 
     @Before
     fun waitForHome() {
-        if (!waitForText("طابور النهاردة", 25_000)) {
+        if (waitForText("طابور النهاردة", 25_000)) return
+        // لان شغّل اختبارات القفل الأول بيسيب التطبيق على شاشة القفل، وساعتها كل
+        // اختبار تخطيط بيتخطى — والتخطي بيتقارا أخضر. الباسورد بتاع نسخة العرض
+        // موثّق (docs/ACCEPTANCE.md، test1234) ومالوش علاقة بحساب الدكتور.
+        unlockIfNeeded()
+        if (!waitForText("طابور النهاردة", 10_000)) {
             log("HOME never appeared; the screen reads: " + allTexts().take(20))
         }
+    }
+
+    private fun unlockIfNeeded() {
+        if (allTexts().none { it.contains("مقفول") }) return
+        log("LOCK the app is locked; going through the password route")
+        clickText("دخول بالباسورد")
+        runCatching {
+            val fields = rule.onAllNodes(hasSetTextAction())
+            if (fields.fetchSemanticsNodes().isNotEmpty()) {
+                fields[0].performClick()
+                fields[0].performTextInput("test1234")
+                rule.waitForIdle()
+            }
+        }
+        for (label in listOf("دخول", "تأكيد", "فتح", "متابعة")) {
+            if (clickText(label)) break
+        }
+        rule.waitForIdle()
     }
 
     @After
