@@ -53,13 +53,13 @@ def has(*needles):
     return all(any(n in l for l in ls) for n in needles), ls
 
 
-def tap_label(label, exact=False):
-    """Tap a label. Exact match first, then substring; smallest node wins, because a
-    card's text sits inside a big clickable row and the row is not what we mean."""
+def label_point(label, exact=False):
+    """Where a label is, from the tree: the smallest node carrying it, because a card's
+    text sits inside a big clickable row and the row is not what we mean."""
     try:
         nodes, _ = drive.parse(drive.ui())
     except Exception:
-        return False
+        return None
     cands = []
     for n in nodes:
         for v in (n["text"], n["content-desc"]):
@@ -72,11 +72,26 @@ def tap_label(label, exact=False):
                     cands.append((c, n["bounds"]))
                 break
     if not cands:
+        return None
+    return min(cands, key=lambda t: _area(t[1]))[0]
+
+
+def tap_label(label, exact=False):
+    p = label_point(label, exact)
+    if not p:
         return False
-    c, _ = min(cands, key=lambda t: _area(t[1]))
-    drive.tap(c[0], c[1])
+    drive.tap(p[0], p[1])
     time.sleep(1.4)
     return True
+
+
+def dump_tree(name):
+    """The tree as it was, so a tap that misses can be explained instead of guessed."""
+    try:
+        with open(os.path.join(D, name), "w", encoding="utf-8") as f:
+            f.write(drive.ui() or "")
+    except Exception as e:
+        print("probe: could not write %s: %s" % (name, e), flush=True)
 
 
 def _area(b):
@@ -215,19 +230,31 @@ def goto(target, expect, tag, tries=3):
         time.sleep(2.2)
         shot("nav_%s_drawer_%d.png" % (tag, attempt))
         print("probe: drawer labels: %s" % " | ".join(labels()[:20])[:400], flush=True)
-        hit = False
+        dump_tree("drawer_%s_%d.xml" % (tag, attempt))
+        point = None
         for _ in range(4):
-            if tap_label(target, exact=True):
-                hit = True
+            point = label_point(target, exact=True)
+            if point:
                 break
             drive.swipe_up()
             time.sleep(1.0)
-        if not hit:
+        if not point:
             shot("nav_%s_no_row_%d.png" % (tag, attempt))
             drive.sh("input", "keyevent", "KEYCODE_BACK")
             time.sleep(1.2)
             continue
-        time.sleep(2.2)
+        # الصف بيتحرك مع أنيميشن الدرج، والشجرة ممكن تكون من لحظة قبله: بنضرب النقطة
+        # وبعدها نقط صغيرة فوقها وتحتها، وبنقبل أول ضربة توصل للشاشة المطلوبة.
+        h = drive.screen_height()
+        for dy in (0, -int(h * 0.02), int(h * 0.02), -int(h * 0.05), int(h * 0.05)):
+            drive.tap(point[0], point[1] + dy)
+            time.sleep(2.0)
+            ls = labels()
+            if any(e in l for l in ls for e in expect):
+                break
+            still_drawer = any(x in " ".join(ls) for x in ("سجل الأخطاء", "الوضع الليلي"))
+            if not still_drawer:
+                break
         shot("nav_%s_after_%d.png" % (tag, attempt))
         ls = labels()
         if any(e in l for l in ls for e in expect):
