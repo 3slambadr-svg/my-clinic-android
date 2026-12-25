@@ -60,7 +60,11 @@ is answered from the tree plus a screenshot, not by eye.
 
 ## Findings it produced on 2026-12-25
 
-| where | what |
-|---|---|
-| all six lanes | the drawer's rows close the drawer and do not navigate (`DrawerRow`, `onPick` with no route) — `30_drawer_open.png` / `31_after_drawer_expenses.png` |
-| api34-pixel5 and friends | see `results/lanes/run-<id>.md` on the branch for the full table of the run |
+| where | what | evidence |
+|---|---|---|
+| all six lanes | the drawer's rows closed the drawer and did not navigate (`DrawerRow`, `onPick` with no route). Fixed at `a2e7c4b`; the check now passes | `30_drawer_open.png`, `31_after_drawer_expenses.png` |
+| all six lanes | the store card on «مستلزمات العيادة» composes no item rows: the blank band under the buttons, no row in the tree, while «الكل وصل» — which only renders when the item list is not empty — is on screen | `10_supplies.png`, `supplies.xml` |
+| all six lanes | nothing of «المصروفات» or «مستلزمات العيادة» sits inside the floating bar's band at the end of the scroll (Home too, so the bar is a mid-scroll quirk, not a trap) | `occlusion_*.png` |
+
+Runs: 51719698761 (first, no install), 51721454428 (install), 51722935931 (drawer proven dead),
+51724751423 (reached the screens through «المزيد»), 51728586773 (store card proven empty).
