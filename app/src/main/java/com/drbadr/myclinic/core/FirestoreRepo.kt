@@ -468,7 +468,9 @@ class FirestoreRepo(
             "date" to dayOf(rec.at),
             "createdAt" to rec.at.toString(),
             "notes" to notes,
-            "items" to rec.lines.map { mapOf("name" to it.name, "dose" to it.dose) },
+            // نفس أسماء الحقول اللي القارئ بيدوّر عليها (name / dose) —
+            // لو اختلفت، الروشتة بتتحفظ وترجع فاضية.
+            "items" to rec.lines.map { mapOf("name" to it.drugEn, "dose" to it.doseAr) },
             "updatedBy" to uid,
             "updatedAt" to Instant.now().toString()
         ))
