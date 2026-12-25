@@ -102,8 +102,11 @@ class SettingsLogicTest {
         val uid = "uid-test"
         assertTrue("المزامنة شغالة افتراضيًا", SettingsStore.syncEnabled(c, uid))
 
+        // ده كان بيرمي IllegalStateException: setSyncEnabled بينادي SyncSchedule.cancel،
+        // و cancel بينادي WorkManager.getInstance من غير الحارس اللي في ensure، فتحت
+        // Robolectric الـ WorkManager مش متظبط. القرار بقى بيتحفظ قبل الجدولة.
         SettingsStore.setSyncEnabled(c, uid, false)
-        assertFalse("الإيقاف بيتحفظ", SettingsStore.syncEnabled(c, uid))
+        assertFalse("الإيقاف بيتحفظ حتى لو الجدولة مش متاحة", SettingsStore.syncEnabled(c, uid))
         assertFalse("وقراءة تانية بتشوف نفس القيمة", SettingsStore.syncEnabled(c, uid))
 
         val state = AppState(demo = true, appContext = c)
@@ -163,7 +166,10 @@ class SettingsLogicTest {
     @Test
     fun signOutClearsSessionAndIdentity() {
         val state = AppState(demo = true, appContext = ctx())
-        assertNotNull("النسخة التجريبية بتبدأ بهوية جاهزة", state.identity as? IdentityState.Ready)
+        // الهوية مابتتبنيش في الـ constructor — بتيجي من مسار الاستعادة: start() في
+        // النسخة التجريبية، و restoreSession() في الحقيقية.
+        state.start()
+        assertNotNull("بعد start الهوية جاهزة", state.identity as? IdentityState.Ready)
         assertNotNull(state.session.uid)
 
         state.signOut()

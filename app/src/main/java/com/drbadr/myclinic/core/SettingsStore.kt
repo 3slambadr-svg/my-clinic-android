@@ -70,10 +70,26 @@ object SettingsStore {
     fun syncEnabled(ctx: Context, uid: String?): Boolean =
         prefs(ctx).getBoolean(K_SYNC + "_" + (uid ?: "—"), true)
 
-    fun setSyncEnabled(ctx: Context, uid: String?, on: Boolean) {
+    fun setSyncEnabled(ctx: Context, uid: String?, on: Boolean, diag: Diagnostics? = null) {
+        // القرار بيتحفظ الأول — الجدولة بعده محاولة، مش شرط.
         prefs(ctx).edit().putBoolean(K_SYNC + "_" + (uid ?: "—"), on).apply()
-        // الإيقاف بيوقف المزامنة الدورية فعلاً (WorkManager)، والتشغيل بيرجّعها.
-        if (on) SyncSchedule.ensure(ctx) else SyncSchedule.cancel(ctx)
+        // `SyncSchedule.ensure` بيحرس نفسه في النسخة التجريبية والقراءة فقط، لكن
+        // `cancel` بينادي `WorkManager.getInstance` من غير حارس، فأي عملية الـ WorkManager
+        // لسه ما اتظبطش فيها (اختبار وحدة، أو عملية اتقتلت قبل التهيئة) كانت بتوقع الدكتور
+        // بدل ما توقف المزامنة.
+        //
+        // والفشل هنا **مش بيتسكت عنه**: القرار اتحفظ فوق فالمزامنة مش هتضيع، لكن سطر في
+        // سجل الأخطاء بالسبب هو الفرق بين عطل بيتصلح ومزامنة واقفة أسبوع من غير ما حد يعرف.
+        val failure = runCatching {
+            if (on) SyncSchedule.ensure(ctx) else SyncSchedule.cancel(ctx)
+        }.exceptionOrNull()
+        if (failure != null) {
+            diag?.record(
+                Guards.SYNC,
+                "جدولة المزامنة فشلت: " + (failure.message ?: failure.javaClass.simpleName),
+                if (on) "المزامنة اتسجلت شغالة، والجدولة ماحصلتش" else "المزامنة اتسجلت موقوفة"
+            )
+        }
     }
 
     fun lastSyncAt(ctx: Context, uid: String?): Long =

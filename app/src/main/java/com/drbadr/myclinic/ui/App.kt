@@ -185,7 +185,8 @@ class AppState(
      * شاشة تقرا بيانات عيادة من غير جلسة.
      */
     var repo by mutableStateOf<ClinicRepo>(initialRepo)
-    val diag = Diagnostics()
+    // نفس السجل اللي الخدمات بتكتب فيه، مش نسخة الواجهة لوحدها.
+    val diag = com.drbadr.myclinic.core.Diag.instance
     val session = Session()
 
     var identity by mutableStateOf<IdentityState>(IdentityState.Unknown)

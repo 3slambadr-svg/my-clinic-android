@@ -255,8 +255,8 @@ private fun SyncCard(
         }
         if (isAdmin) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SegBtn("شغالة", enabled) { if (!enabled) { SettingsStore.setSyncEnabled(ctx, uid, true); state.bumpRevision() } }
-                SegBtn("موقوفة", !enabled) { if (enabled) { SettingsStore.setSyncEnabled(ctx, uid, false); state.bumpRevision() } }
+                SegBtn("شغالة", enabled) { if (!enabled) { SettingsStore.setSyncEnabled(ctx, uid, true, state.diag); state.bumpRevision() } }
+                SegBtn("موقوفة", !enabled) { if (enabled) { SettingsStore.setSyncEnabled(ctx, uid, false, state.diag); state.bumpRevision() } }
             }
             CardHint("الإيقاف بيوقف المزامنة الدورية على الجهاز ده. الدكتور بس اللي بيغيّرها.")
         } else {
