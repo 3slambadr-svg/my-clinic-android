@@ -2756,7 +2756,7 @@ def run_bookings():
     a verdict about the wrong screen travel down the chain.
     """
     B = CFG.get("bookings", {})
-    cid = B.get("id", "C21")
+    cid = B.get("id", "C26")
     d = os.path.join(OUT, cid)
     os.makedirs(d, exist_ok=True)
     ids = {k: cid + k for k in "abcdefghi"}
@@ -2798,6 +2798,27 @@ def run_bookings():
         shot(os.path.join(d, "shot_%s.png" % tag))
         return pressed, why
 
+    def press_exact(label, tag):
+        """Press the node whose whole text is the label.
+
+        «لم يحضر» is also inside the cancel dialog's hint sentence (««لم يحضر» = كان متوقع
+        ومجاش…»), and a contains-match tapped the sentence: the dialog stayed open and the
+        next step judged a screen that had never changed. Only an exact node counts here.
+        """
+        nodes, _ = parse(ui())
+        for n in nodes:
+            if (n["text"] or "").strip() == label:
+                c = center(n["bounds"])
+                if c is None:
+                    continue
+                tap(*c)
+                time.sleep(2.5)
+                shot(os.path.join(d, "shot_%s.png" % tag))
+                return True, "exact node «%s» at (%d,%d)" % (label, c[0], c[1])
+        shot(os.path.join(d, "shot_%s.png" % tag))
+        return False, ("no node whose whole text is «%s»; on screen: %s"
+                       % (label, " | ".join(texts(ui())[:14]) or "nothing"))
+
     def joined(t):
         return " | ".join(t)
 
@@ -2836,6 +2857,14 @@ def run_bookings():
     if not pressed:
         stop_at("c", "«%s» was not pressed: %s" % (B["arrive"], why))
         return
+    if B["arrived"] not in j:
+        # a 768x1280 screen shows the banner and the cards and pushes the rows below the
+        # fold: one swipe is what the doctor does, and the row's state is still judgeable
+        swipe_up()
+        time.sleep(1.2)
+        shot(os.path.join(d, "shot_after_arrive_scrolled.png"))
+        t = texts(ui())
+        j = joined(t)
     if B["arrived"] not in j:
         stop_at("c", "after «%s» no row reads «%s». The screen says: %s"
                 % (B["arrive"], B["arrived"], j[:400]))
@@ -2950,7 +2979,7 @@ def run_bookings():
         stop_at("g", "the cancel dialog does not offer «%s» and «%s». It says: %s"
                 % (B["noShow"], B["cancelKind"], j[:400]))
         return
-    pressed, why = press_and_settle(B["noShow"], "after_noshow")
+    pressed, why = press_exact(B["noShow"], "after_noshow")
     t = texts(ui())
     j = joined(t)
     if not pressed:
@@ -3264,7 +3293,7 @@ def main():
     if want("money"):
         guarded(run_money, CFG.get("money", {}).get("id", "C20"), "payment_flow")
     if want("bookings"):
-        guarded(run_bookings, CFG.get("bookings", {}).get("id", "C21"), "bookings_flows")
+        guarded(run_bookings, CFG.get("bookings", {}).get("id", "C26"), "bookings_flows")
         guarded(run_visit_items, CFG.get("visits", {}).get("id", "C21"), "visit_items")
     if want("lock"):
         guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
