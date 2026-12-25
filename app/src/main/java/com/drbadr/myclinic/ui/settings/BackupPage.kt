@@ -29,6 +29,8 @@ import androidx.fragment.app.FragmentActivity
 import com.drbadr.myclinic.core.BackupFile
 import com.drbadr.myclinic.core.BackupPayload
 import com.drbadr.myclinic.core.BackupRestore
+import com.drbadr.myclinic.core.IdentityState
+import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.core.DriveBackup
 import com.drbadr.myclinic.core.Fmt
@@ -65,6 +67,9 @@ fun BackupCard(state: AppState) {
     val p = LocalPalette.current
     val activity = ctx as? FragmentActivity
     val scope = rememberCoroutineScope()
+    // دفاع تاني جوه الكارت: الاسترجاع والاستيراد بيكتبوا بيانات، والتصدير بيطلّع نسخة كاملة
+    // من العيادة على الجهاز — التلاتة للمدير بس، حتى لو الكارت اتعرض لحد تاني في يوم.
+    val isAdmin = (state.identity as? IdentityState.Ready)?.role == Role.ADMIN
 
     var busy by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
@@ -73,6 +78,7 @@ fun BackupCard(state: AppState) {
     var pending by remember { mutableStateOf<Restorable?>(null) }
     var pendingImport by remember { mutableStateOf<String?>(null) }
     var preRestore by remember { mutableStateOf<String?>(null) }
+    var restoreRun by remember { mutableStateOf<String?>(null) }
     var rev by remember { mutableStateOf(0) }
 
     val connected = DriveAuth.connected(ctx)
@@ -188,7 +194,7 @@ fun BackupCard(state: AppState) {
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (isAdmin) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GhostBtn(if (showList) "إخفاء النسخ" else "استرجاع نسخة", enabled = !busy && connected && !expired) {
                 showList = !showList
                 if (showList && files == null) {
@@ -258,12 +264,15 @@ fun BackupCard(state: AppState) {
             }
         }
 
-        if (preRestore != null) {
-            GhostBtn("رجوع للوضع قبل الاستعادة") {
-                val json = preRestore
-                if (json != null) {
-                    val report = BackupRestore.apply(state.repo, json)
+        if (restoreRun != null) {
+            // الرجوع بيمسح اللي الاستعادة دي ضافته بالبصمة بتاعتها — مش بيعيد تطبيق نسخة،
+            // لأن التطبيق بيضيف بس ومابيستبدلش، فإعادة التطبيق مكانت بتمسح حاجة.
+            GhostBtn("امسح اللي الاستعادة دي ضافته") {
+                val run = restoreRun
+                if (run != null) {
+                    val report = BackupRestore.undo(state.repo, run)
                     note = report.summary()
+                    restoreRun = null
                     preRestore = null
                     state.bumpRevision()
                 }
@@ -281,7 +290,9 @@ fun BackupCard(state: AppState) {
             title = { Text("استرجاع " + target.name) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("هيتم استرجاع: " + recordLine(counts))
+                    Text("هيضيف من النسخة دي: " + recordLine(counts))
+                    Text("اللي موجود على الجهاز مش هيتلمس — الاسترجاع بيضيف بس، ومابيستبدلش.")
+                    Text("أي دفعة تدخل من هنا بتتسجل باسم «استرجاع» عشان تبان إنها مش دفعة اتاخدت في العيادة.")
                     Text(
                         "الزيارات مش هترجع من النسخة دي، الخدمات مش متسجلة فيها",
                         style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.danger)
@@ -303,7 +314,9 @@ fun BackupCard(state: AppState) {
                         state.repo,
                         ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
                     )
-                    val report = BackupRestore.apply(state.repo, json)
+                    val run = BackupRestore.newRunId()
+                    restoreRun = run
+                    val report = BackupRestore.apply(state.repo, json, run)
                     var msg = report.summary()
                     if (!SettingsStore.syncEnabled(ctx, state.session.uid)) {
                         msg += "\nالاسترجاع حصل على الجهاز ده، والمزامنة موقوفة، فالصفحة مش هتشوفه لحد ما تشغّلها"
@@ -324,7 +337,9 @@ fun BackupCard(state: AppState) {
             title = { Text("استيراد نسخة") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("هيتم استرجاع: " + recordLine(counts))
+                    Text("هيضيف من النسخة دي: " + recordLine(counts))
+                    Text("اللي موجود على الجهاز مش هيتلمس — الاسترجاع بيضيف بس، ومابيستبدلش.")
+                    Text("أي دفعة تدخل من هنا بتتسجل باسم «استرجاع» عشان تبان إنها مش دفعة اتاخدت في العيادة.")
                     Text(
                         "الزيارات مش هترجع من النسخة دي، الخدمات مش متسجلة فيها",
                         style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.danger)
@@ -338,7 +353,9 @@ fun BackupCard(state: AppState) {
                         state.repo,
                         ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
                     )
-                    val report = BackupRestore.apply(state.repo, imported)
+                    val run = BackupRestore.newRunId()
+                    restoreRun = run
+                    val report = BackupRestore.apply(state.repo, imported, run)
                     note = report.summary()
                     state.bumpRevision()
                 }) { Text("استرجع") }
