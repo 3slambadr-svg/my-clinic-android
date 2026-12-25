@@ -393,11 +393,14 @@ class AppState(
 
     fun resolveIdentity(): IdentityState {
         // في النسخة التجريبية: الدكتور الحقيقي بمعرّفه الحقيقي، وبيانات مخترعة.
-        val ownerUid = "{ownerUid}"
+        // قيم نسخة العرض بس (resolveIdentity مابتتنادى غير جوه if (demo)).
+        // كانت أقواس مكانها فاضي، وبتظهر حرفياً في الإعدادات ← «مين داخل» في كل
+        // صورة بنبعتها. القيمة دي مقروءة وواضح إنها تجريبية.
+        val ownerUid = "demo-owner"
         val clinic = ClinicDoc(ownerUid)
         val member = Membership(
             uid = ownerUid,
-            email = "{owner email}",
+            email = "doctor@clinic.demo",
             role = Role.ADMIN,
             active = true,
             perms = emptyMap()
@@ -615,7 +618,10 @@ fun MyClinicApp(state: AppState) {
                         style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.text)
                     )
                 }
-                Column(Modifier.weight(1f)) {
+                // المحتوى بيقف فوق الشريط بدل ما يعدي تحته: الشريط شفاف (وهو المطلوب)،
+                // ولو كارت بكلامه عدّى وراه، التسميات والكلام بيتخانقوا ومحدش بيقرا.
+                // الشفافية باينة من الخلفية الناعمة، والكروت مابتعديش وراه غير وهي بتتحرك.
+                Column(Modifier.weight(1f).padding(bottom = BarHeight)) {
                     // عنوان الصفحة لو الشاشة ليها واحد مختلف عن اسمها في القايمة.
                     state.route.pageHead?.let { head ->
                         Text(

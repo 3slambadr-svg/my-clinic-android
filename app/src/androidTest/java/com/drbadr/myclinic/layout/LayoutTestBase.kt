@@ -150,9 +150,32 @@ abstract class LayoutTestBase {
 
     @Before
     fun waitForHome() {
-        if (!waitForText("طابور النهاردة", 25_000)) {
+        if (waitForText("طابور النهاردة", 25_000)) return
+        // لان شغّل اختبارات القفل الأول بيسيب التطبيق على شاشة القفل، وساعتها كل
+        // اختبار تخطيط بيتخطى — والتخطي بيتقارا أخضر. الباسورد بتاع نسخة العرض
+        // موثّق (docs/ACCEPTANCE.md، test1234) ومالوش علاقة بحساب الدكتور.
+        unlockIfNeeded()
+        if (!waitForText("طابور النهاردة", 10_000)) {
             log("HOME never appeared; the screen reads: " + allTexts().take(20))
         }
+    }
+
+    private fun unlockIfNeeded() {
+        if (allTexts().none { it.contains("مقفول") }) return
+        log("LOCK the app is locked; going through the password route")
+        clickText("دخول بالباسورد")
+        runCatching {
+            val fields = rule.onAllNodes(hasSetTextAction())
+            if (fields.fetchSemanticsNodes().isNotEmpty()) {
+                fields[0].performClick()
+                fields[0].performTextInput("test1234")
+                rule.waitForIdle()
+            }
+        }
+        for (label in listOf("دخول", "تأكيد", "فتح", "متابعة")) {
+            if (clickText(label)) break
+        }
+        rule.waitForIdle()
     }
 
     @After
@@ -333,7 +356,7 @@ abstract class LayoutTestBase {
             skippedStep("tap the row containing «$part»", "not on the screen")
             return false
         }
-        val i = candidates.minByOrNull { nodes[it].boundsInRoot.height() }!!
+        val i = candidates.minByOrNull { nodes[it].boundsInRoot.height }!!
         all[i].performClick()
         rule.waitForIdle()
         return true
@@ -389,10 +412,29 @@ abstract class LayoutTestBase {
             return
         }
         hits.forEach { n ->
-            clipped(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $it") }
-            offscreen(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $it") }
+            // الإحداثيات في الرسالة: «الرئيسية» اللي في البار و«الرئيسية» اللي عنوان
+            // صفحة بيطبعوا نفس السطر، والرقم اللي ورا «أطول من صندوقها» مالوش معنى
+            // غير للتسمية اللي الدكتور بيقراها.
+            val b = n.boundsInRoot
+            val where = "at ${b.left.toInt()},${b.top.toInt()}..${b.right.toInt()},${b.bottom.toInt()}px"
+            clipped(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $where $it") }
+            offscreen(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $where $it") }
         }
         log("LABEL ok-checked $screen «$label» at font ${config().fontScale}")
+    }
+
+    /**
+     * Like [checkLabel], but a label that is nowhere on the screen is a failure.
+     * On the patient's own file the name and the phone have to be somewhere: a
+     * label the lookup missed is a gap in the test, not a clean screen, and the
+     * first run showed how quietly that reads as a pass.
+     */
+    protected fun checkLabelStrict(screen: String, label: String) {
+        if (flatten().none { textOf(it) == label }) {
+            problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» is nowhere on the screen")
+            return
+        }
+        checkLabel(screen, label)
     }
 
     /** Every text on this screen, judged; the cut ones are logged for the report. */
@@ -420,7 +462,7 @@ abstract class LayoutTestBase {
             textOf(it).isNotBlank() && it.children.none { c -> textOf(c).isNotBlank() }
         }.filter {
             val b = it.boundsInRoot
-            b.width() > 1f && b.height() > 1f && b.bottom < bottomBand && b.top > topBand
+            b.width > 1f && b.height > 1f && b.bottom < bottomBand && b.top > topBand
         }
         var overlaps = 0
         for (i in leaves.indices) {
@@ -592,7 +634,7 @@ abstract class LayoutTestBase {
         }
         val (w, h) = windowPx()
         val b = nodes[0].boundsInRoot
-        val visibleBefore = b.top >= 0f && b.bottom <= h && b.height() > 1f
+        val visibleBefore = b.top >= 0f && b.bottom <= h && b.height > 1f
         log("DRAWERROW «$label» before scroll bounds=${b} window=${w}x$h visible=$visibleBefore")
         if (visibleBefore) return true
         val scrolled = runCatching { all[0].performScrollTo(); true }.getOrElse {
@@ -605,7 +647,7 @@ abstract class LayoutTestBase {
             return false
         }
         val after = all[0].fetchSemanticsNode().boundsInRoot
-        val ok = after.top >= 0f && after.bottom <= h && after.height() > 1f
+        val ok = after.top >= 0f && after.bottom <= h && after.height > 1f
         log("DRAWERROW «$label» after scroll bounds=$after visible=$ok")
         if (!ok) problem("«$label» is still outside the window after scrolling: $after in ${w}x$h")
         return ok

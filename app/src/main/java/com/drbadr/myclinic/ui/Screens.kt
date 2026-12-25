@@ -603,31 +603,7 @@ fun PatientScreen(state: AppState, patientId: String) {
 
 
 
-@Composable
-fun ExpensesScreen(state: AppState) {
-    val expenses = state.repo.expenses().sortedByDescending { it.at }
-    var adding by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
-        CardBox {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("إجمالي المصروفات: ${Fmt.money(expenses.sumOf { it.amount })}", style = MaterialTheme.typography.titleMedium)
-                Button(onClick = { adding = true }) { Text("+ مصروف") }
-            }
-        }
-        if (adding) AddExpenseDialog(state) { adding = false }
-        expenses.forEach { e ->
-            CardBox {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column {
-                        Text(e.type, style = MaterialTheme.typography.bodyLarge)
-                        Text(Fmt.date(e.at), style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Text(Fmt.money(e.amount), style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-        }
-    }
-}
+
 
 /**
  * تسجيل مصروف: التصنيف والمبلغ والملاحظة. التاريخ هو النهاردة، زي زرار «+ مصروف»

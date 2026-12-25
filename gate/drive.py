@@ -379,6 +379,17 @@ def find_scroll(needle, field="any", max_swipes=4):
 
 TAP_ERRORS = []
 
+# كل ضغطة السواق بيبعتها بتتسجل هنا بالرقم اللي اتبعت فعلاً.
+# السبب: SILENT_CLICK كان بيسجل «اللي لقيته» مش «اللي ضغطته»، فالسؤال الوحيد المهم
+# (ضغطت فين؟) كان محتاج إعادة تشغيل وصورة وتحليل. أي حكم دلوقتي بيطلع مع
+# tap_trace.json جانب verdict.json، وفيه حالة الشاشة والقفل في أول التشغيل.
+TAP_TRACE = []
+RUN_STATE = {}
+
+
+def note_tap(x, y, why=""):
+    TAP_TRACE.append({"x": int(x), "y": int(y), "why": why, "at": round(time.monotonic(), 2)})
+
 
 def tap(x, y):
     """ضغطة، وفشلها مش صامت.
@@ -387,6 +398,7 @@ def tap(x, y):
     الكود ده كان بيرمي الخرج ويعدّي، فالسواق يفتكر إنه ضغط والشاشة ما اتغيرتش — ويقول
     "التاب مش شغال" وهو أصلاً مش واصل. الضغطة الفاشلة بتتعاد مرة، وبتتسجل.
     """
+    note_tap(x, y)
     out = sh("input", "tap", str(x), str(y)) or ""
     if "Error" in out or "Exception" in out:
         time.sleep(0.6)
@@ -584,6 +596,13 @@ def check(cid, name, status, detail, evdir, synthetic=False, env=False):
     # Evidence convention, closed in one place. Every new check broke C15 on every lane because
     # it wrote verdicts but not the three canonical shots — that is the fourth time. A verdict
     # that is not NOT-TESTED now leaves what C15 reads, whether or not its author remembered.
+    if evdir and os.path.isdir(evdir):
+        try:
+            with open(os.path.join(evdir, "tap_trace.json"), "w", encoding="utf-8") as f:
+                json.dump({"run_state": RUN_STATE, "taps": TAP_TRACE[-40:]}, f,
+                          ensure_ascii=False, indent=1)
+        except Exception:
+            pass
     if evdir and status in ("PASS", "FAIL") and os.path.isdir(evdir):
         try:
             vj = os.path.join(evdir, "verdict.json")
@@ -2909,6 +2928,15 @@ def main():
     sha = os.environ.get("GITHUB_SHA", "")
     import hashlib
     md5 = hashlib.md5(open(APK, "rb").read()).hexdigest()
+
+    # حالة الشاشة والقفل في أول التشغيل، في كل حكم. الضغطة الصامتة والشاشة نايمة
+    # أو الكيجارد فوقها بيدّوا نفس البصمة بالحرف: صفر تغيير وصور متطابقة. السطرين
+    # دول بيخلوا الشك ينحل من الملف بدل ما يحتاج إعادة تشغيل.
+    RUN_STATE["wakefulness"] = (sh("dumpsys", "power") or "").split("mWakefulness=")[-1][:40].strip()
+    RUN_STATE["keyguard"] = next(
+        (l.strip() for l in (sh("dumpsys", "window") or "").splitlines()
+         if "mDreamingLockscreen" in l or "KeyguardShowing" in l or "showing=" in l), "")
+    RUN_STATE["screen_size"] = "%sx%s" % _screen_size()
 
     boot = sh("getprop", "sys.boot_completed").strip()
     check("C05", "emulator_booted", "PASS" if boot == "1" else "FAIL",

@@ -113,8 +113,14 @@ object AlertSignal {
     var version by androidx.compose.runtime.mutableStateOf(0)
 }
 
-/** مسافة تحت المحتوى القابل للتمرير، جوّه السكرول مش برّاه — عشان الكروت تفضل تعدي تحت الشريط. */
-fun Modifier.screenBottomInset(): Modifier = padding(bottom = BarHeight)
+/**
+ * مسافة صغيرة تحت المحتوى القابل للتمرير.
+ *
+ * كانت BarHeight (١٠٤dp) لما كان المحتوى بيعدي تحت الشريط. بعد ما المحتوى نفسه
+ * بقى يقف فوق الشريط، الـ١٠٤dp دول بقوا فراغ ميت في آخر كل ليستة — فالرقم الكبير
+ * اتنقل للمكان الصح: على صندوق المحتوى في App.kt، واللي فضل هنا تنفّس بسيط.
+ */
+fun Modifier.screenBottomInset(): Modifier = padding(bottom = 8.dp)
 
 /** أيقونة من طقم الخط القديم، بسمك 1.7 ولون من اللوحة. */
 @Composable
@@ -367,12 +373,15 @@ fun ClinicBottomBar(
                     // مش قبل التسميات — الأيقونات كانت في النص الشفاف ومستفادتش حاجة.
                     // الشريط العلوي والحواف المدورة لسه شفافة تماماً: ده اللي بيخليه
                     // زجاج مش لوح غامق.
+                    // الرامب بيخلص عند ٢٨٪: الأيقونات بتبدأ عند ١٢٪ والتسميات لحد ٥٠٪،
+                    // فالرامب اللي كان بيخلص عند ٥٠٪ كان متأخر — نص التسمية كان لسه
+                    // على مادة شفافة. النطاق العلوي البسيط فضل شفاف فالزجاج لسه زجاج.
                     Brush.verticalGradient(
                         0.00f to androidx.compose.ui.graphics.Color.Transparent,
-                        0.34f to androidx.compose.ui.graphics.Color.Transparent,
-                        0.50f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.66f),
-                        0.86f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.66f),
-                        1.00f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.74f)
+                        0.15f to androidx.compose.ui.graphics.Color.Transparent,
+                        0.28f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.68f),
+                        0.86f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.68f),
+                        1.00f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.76f)
                     ), RoundedCornerShape(26.dp)
                 )
             )

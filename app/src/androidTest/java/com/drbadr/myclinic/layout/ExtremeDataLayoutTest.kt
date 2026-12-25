@@ -92,9 +92,15 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
             finish("$screen at font 2.0")
             return
         }
-        waitForText("ملف المريض", 8_000)
-        checkLabel(screen, Extreme.LONG_AR)
-        checkLabel(screen, Extreme.PHONE15)
+        if (!waitForText("ملف المريض", 8_000)) {
+            problem("$screen: the patient file never opened, so nothing about it was measured")
+            shot("patient-file-did-not-open")
+            finish("$screen at font 2.0")
+            return
+        }
+        // على ملف المريض الاسم والرقم لازم يكونوا موجودين: غيابهم نتيجة، مش "متقاسش".
+        checkLabelStrict(screen, Extreme.LONG_AR)
+        checkLabelStrict(screen, Extreme.PHONE15)
         sweepScreen("patient file at font 2.0")
         finish("$screen at font 2.0")
     }
