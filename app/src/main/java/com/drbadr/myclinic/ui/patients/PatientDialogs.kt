@@ -1,5 +1,7 @@
 package com.drbadr.myclinic.ui.patients
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -86,7 +88,9 @@ fun AddVisitDialog(
         onDismissRequest = onClose,
         title = { Text("زيارة / خدمة") },
         text = {
-            Column {
+            // الحوار بيتزحلق: من غير السحب، خانة الملاحظات (اللي تحت السعر) كانت بتتقص
+            // وتبقى مش موجودة خالص — الشاشة كانت بتعرض آخر حاجة قبلها وتقف
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (services.isEmpty()) Text("مفيش خدمات في قايمة الأسعار لسه.")
                 services.forEach { s ->
                     val on = s.id in picked.value
