@@ -3727,7 +3727,16 @@ def run_visit_money():
     one = cfg["services"][0]
     # ملاحظة على الزيارة: عمود «ملاحظات» في جدول الصفحة
     note = cfg.get("noteText", "مراجعة حشو")
-    note_field = field_by_id(cfg.get("noteTag", "visit_notes"))
+    # الحوار أطول من الشاشة: الملاحظات تحت السعر، فبتتكوّن بعد ما الحوار يتزحلق.
+    # القراية مرة واحدة من غير سحب قال «مفيش خانة» على حوار فيه الخانة.
+    note_tag = cfg.get("noteTag", "visit_notes")
+    note_field = field_by_id(note_tag)
+    for _ in range(3):
+        if note_field is not None:
+            break
+        swipe_up()
+        time.sleep(0.9)
+        note_field = field_by_id(note_tag)
     note_typed = False
     if note_field is not None:
         tap(*note_field)
