@@ -56,7 +56,7 @@ fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
                 Modifier.fillMaxWidth(0.95f).height(300.dp).offset(y = 40.dp)
                     .background(
                         Brush.radialGradient(
-                            listOf(p.primary.copy(alpha = if (dark) 0.30f else 0.42f), Color.Transparent)
+                            listOf(p.primary.copy(alpha = if (dark) 0.20f else 0.42f), Color.Transparent)
                         ), RoundedCornerShape(50)
                     )
             )
@@ -65,7 +65,7 @@ fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
                     .offset(y = (-60).dp)
                     .background(
                         Brush.radialGradient(
-                            listOf(p.accent.copy(alpha = if (dark) 0.45f else 0.55f), Color.Transparent)
+                            listOf(p.accent.copy(alpha = if (dark) 0.30f else 0.55f), Color.Transparent)
                         ), RoundedCornerShape(50)
                     )
             )
@@ -76,7 +76,7 @@ fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
                         Brush.radialGradient(
                             listOf(
                                 (if (darkNow) Color(0xFF000000) else Color(0xFF6B5B47))
-                                    .copy(alpha = if (darkNow) 0.55f else 0.28f),
+                                    .copy(alpha = if (darkNow) 0.38f else 0.28f),
                                 Color.Transparent
                             )
                         ), RoundedCornerShape(50)

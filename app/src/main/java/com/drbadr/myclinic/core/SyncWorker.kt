@@ -69,6 +69,10 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         // التطبيق مفتوح: الشاشة بتقرأ بنفسها، ومفيش قراءة تانية من غير داعي.
         if (Foreground.active) return Result.success()
 
+        // العضوية المفعّلة شرط: جلسة Firebase على الجهاز مش دليل إن الحساب لسه في العيادة.
+        // حساب اتوقف أو اتمسح مابيسحبش مرضى ولا دفعات، ومفيش إشعارات باسمه.
+        if (!MembershipGate.active(signedIn.uid)) return Result.success()
+
         val clinic = Cloud.db().document(Cloud.CLINIC_PATH)
         val runAt = Instant.now().toString()
         var failed: String? = null

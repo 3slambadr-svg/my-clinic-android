@@ -556,7 +556,7 @@ class FirestoreRepo(
         rxList.clear(); discountList.clear(); storeList.clear(); storePayList.clear()
         pendingWrites.clear(); writeStates.clear()
         loaded = false; lastError = null
-        Outbox.clear()
+        Outbox.parkForSignOut()
     }
 
     // ---------- الكتابة ----------
@@ -616,8 +616,11 @@ class FirestoreRepo(
         if (!existed) return WriteReceipt("expenses", id, WriteState.FAILED)
         val key = "expenses/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("expenses", id)
         clinic.collection("expenses").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("expenses", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("expenses", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
                 // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
@@ -743,8 +746,11 @@ class FirestoreRepo(
         paymentList.removeAll { it.id == id }
         val key = "payments/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("payments", id)
         clinic.collection("payments").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("payments", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("payments", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
                 // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
@@ -796,8 +802,9 @@ class FirestoreRepo(
                 followUpList.removeAll { it.id == f.id }
                 val fk = "followups/${f.id}"
                 writeStates[fk] = WriteState.QUEUED
+                val queuedRevF = Outbox.revOf("followups", f.id)
                 clinic.collection("followups").document(f.id).delete()
-                    .addOnSuccessListener { writeStates[fk] = WriteState.ACKED; Outbox.remove("followups", f.id) }
+                    .addOnSuccessListener { writeStates[fk] = WriteState.ACKED; Outbox.removeIfUnchanged("followups", f.id, queuedRevF) }
                     .addOnFailureListener { e ->
                         writeStates[fk] = WriteState.QUEUED
                         lastError = "حذف متابعة ${f.id} فشل: ${e.message}"
@@ -813,8 +820,11 @@ class FirestoreRepo(
         bookingList.removeAll { it.id == id }
         val key = "bookings/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("bookings", id)
         clinic.collection("bookings").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("bookings", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("bookings", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
                 // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
@@ -849,8 +859,11 @@ class FirestoreRepo(
         discountList.removeAll { it.id == id }
         val key = "discounts/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("discounts", id)
         clinic.collection("discounts").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("discounts", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("discounts", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
                 // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
@@ -1012,8 +1025,11 @@ class FirestoreRepo(
         }
         val key = "storePays/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("storePays", id)
         clinic.collection("storePays").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("storePays", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("storePays", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
                 // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
@@ -1055,8 +1071,11 @@ class FirestoreRepo(
         if (!existed) return WriteReceipt("supplies", id, WriteState.FAILED)
         val key = "supplies/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("supplies", id)
         clinic.collection("supplies").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("supplies", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("supplies", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
                 // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
@@ -1074,8 +1093,11 @@ class FirestoreRepo(
         if (!existed) return WriteReceipt("stores", id, WriteState.FAILED)
         val key = "stores/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("stores", id)
         clinic.collection("stores").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("stores", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("stores", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
                 // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
@@ -1200,11 +1222,16 @@ class FirestoreRepo(
         val clean = fields.entries.filter { it.value != null }.associate { it.key to it.value!! }
         pendingWrites.add(key)
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقها. لو كتابة أحدث دخلت الطابور قبل ما النجاح ده
+        // يرجع، البند الجديد بيسب مكانه — مش بيتشال مع نسخة قديمة.
+        val queuedRev = Outbox.revOf(collection, id)
         clinic.collection(collection).document(id).update(clean)
             .addOnSuccessListener {
                 pendingWrites.remove(key)
                 writeStates[key] = WriteState.ACKED
-                Outbox.remove(collection, id)
+                // مفيش بند وقت الكتابة (queuedRev = -1)؟ أي بند يظهر بعد كده أحدث مننا،
+                // فمابنمسحهوش. قبل كده الفرع ده كان بيمسح بلا شرط.
+                if (queuedRev >= 0) Outbox.removeIfUnchanged(collection, id, queuedRev)
             }
             .addOnFailureListener { e ->
                 pendingWrites.remove(key)
@@ -1241,12 +1268,13 @@ class FirestoreRepo(
         val clean = fields.filterValues { it != null }
         pendingWrites.add(key)
         writeStates[key] = WriteState.QUEUED
+        val queuedRevW = Outbox.revOf(collection, id)
         clinic.collection(collection).document(id)
             .set(clean, com.google.firebase.firestore.SetOptions.merge())
             .addOnSuccessListener {
                 pendingWrites.remove(key)
                 writeStates[key] = WriteState.ACKED
-                Outbox.remove(collection, id)
+                if (queuedRevW >= 0) Outbox.removeIfUnchanged(collection, id, queuedRevW)
             }
             .addOnFailureListener { e ->
                 pendingWrites.remove(key)

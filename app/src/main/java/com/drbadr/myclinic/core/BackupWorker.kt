@@ -39,6 +39,11 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     diag.record("BACKUP", "مفيش حساب مسجّل", "مفيش نسخة احتياطية — الباكب مستني دخول")
                     return Result.retry()
                 }
+                // عضوية مفعّلة شرط للنسخة: حساب اتوقف مابيرفعش بيانات العيادة على درايف.
+                if (!MembershipGate.active(uid)) {
+                    diag.record("BACKUP", "الحساب مش عضو مفعّل", "مفيش نسخة احتياطية — الحساب مش مفعّل")
+                    return Result.success()
+                }
                 val fs = FirestoreRepo(uid)
                 val loaded = suspendCancellableCoroutine { cont ->
                     fs.loadAll { ok, _ -> if (cont.isActive) cont.resume(ok) }
@@ -92,5 +97,10 @@ object BackupSchedule {
             .build()
         WorkManager.getInstance(ctx)
             .enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    /** الخروج بيلغي الباكب: مفيش حساب مفيش رفع لبيانات عيادة. */
+    fun cancel(ctx: Context) {
+        WorkManager.getInstance(ctx).cancelUniqueWork(NAME)
     }
 }

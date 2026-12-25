@@ -61,6 +61,10 @@ object SettingsStore {
     // ------------------------------------------------------------------ إعدادات الجهاز
 
     private const val PREFS = "clinic_settings"
+    /** مستند العيادة نفسه: «clinics/main2» — بند الطابور بمعرّف حقيقي، مش فاضي. */
+    private const val CLINIC_DOC_COLLECTION = "clinics"
+    private const val CLINIC_DOC_ID = "main2"
+
     private const val K_SYNC = "sync_enabled"      // لكل حساب: sync_enabled_<uid>
     private const val K_LAST_SYNC = "last_sync_at" // لكل حساب
 
@@ -104,7 +108,7 @@ object SettingsStore {
      * السحابة. النص ده مكتوب في الشاشة قبل الزرار: «البيانات على السحابة مش هتتمسح».
      */
     fun clearLocal(ctx: Context, state: com.drbadr.myclinic.ui.AppState) {
-        Outbox.clear()
+        Outbox.parkForSignOut()
         state.diag.clear()
         // الزر بيقول «امسح البيانات من الجهاز ده»، وسجل التنبيهات على الجهاز ده.
         // من غير السطر ده شارة الدرج بتفضل بعد المسح، والوعد يبقى ناقص.
@@ -181,9 +185,12 @@ object SettingsStore {
         hours: String,
         onDone: (WriteReceipt, String?) -> Unit
     ) {
+        // معرّف حقيقي بدل "" — البند اللي في الطابور بمعرّف فاضي كان العامل بيرفضه
+        // ويمسحه قبل الإرسال، فتغيير إعدادات العيادة من غير نت كان بيضيع في صمت.
+        // «clinics/main2» هو نفس مستند العيادة اللي باقي الكود بيقراه.
         write(
-            Cloud.CLINIC_PATH,
-            "",
+            CLINIC_DOC_COLLECTION,
+            CLINIC_DOC_ID,
             linkedMapOf(
                 "name" to name.trim(),
                 "phone" to phone.trim(),
@@ -336,8 +343,9 @@ object SettingsStore {
         val now = Instant.now().toString()
         val body = LinkedHashMap<String, Any?>(clean)
         body["updatedAt"] = now
-        val doc = if (id.isBlank()) Cloud.db().document(Cloud.CLINIC_PATH)
-        else Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
+        val doc = if (id.isBlank() || (collection == CLINIC_DOC_COLLECTION && id == CLINIC_DOC_ID)) {
+            Cloud.db().document(Cloud.CLINIC_PATH)
+        } else Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
         doc.set(body, SetOptions.merge())
             .addOnSuccessListener {
                 Outbox.remove(collection, id)

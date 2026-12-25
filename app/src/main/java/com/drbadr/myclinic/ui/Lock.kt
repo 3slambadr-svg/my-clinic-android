@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.drbadr.myclinic.core.IdentityState
@@ -117,7 +118,13 @@ fun LockScreen(state: AppState) {
                     label = { Text("باسورد الحساب") },
                     singleLine = true,
                     visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Done),
+                    // `keyboardType = Password` مش تفصيلة: من غيره الكيبورد بيعامل الخانة
+                    // كخانة نص عادية — بيعرض اقتراحات (GT | by | from في تشغيل البوابة)
+                    // وبيصحّح تلقائيًا، يعني ممكن يغيّر الباسورد اللي الدكتور كتبه.
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
                     keyboardActions = KeyboardActions(onDone = { submit() })
                 )
                 Spacer(Modifier.height(8.dp))
