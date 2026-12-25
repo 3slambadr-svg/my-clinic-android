@@ -59,13 +59,19 @@ object Identity {
      * (عدّاد قراءات، انتظار تحميل، مزامنة مقفولة) توقفها.
      */
     fun resolve(clinic: ClinicDoc?, member: Membership?): IdentityState {
+        // المالك مرساته مستند العيادة نفسه: `ownerUid` كفاية عشان ياخد عيادته،
+        // فمستند عضويته لو اتمسح مايقفلوش بره عيادته (SPEC 3.1: الرفض ده لغير المالك).
+        val ownerUid = clinic?.ownerUid
         if (member == null) {
+            if (!ownerUid.isNullOrBlank()) {
+                return IdentityState.Ready(ownerUid, "", Role.ADMIN, emptyMap())
+            }
             return IdentityState.Failed("مفيش مستند عضوية للحساب ده في العيادة")
         }
         // صاحب العيادة بيتعرّف عليه من مستند العيادة، وده مرساة موجودة.
         // عضوياته هو شخصياً لو فيها active=false مش بتقفله بره عيادته —
         // والقرار ده بيتسجل في السجل، مش بيتنفذ بصمت.
-        val isOwner = !clinic?.ownerUid.isNullOrBlank() && clinic.ownerUid == member.uid
+        val isOwner = !ownerUid.isNullOrBlank() && ownerUid == member.uid
         if (!member.active && !isOwner) {
             return IdentityState.Inactive(member.email)
         }
@@ -109,7 +115,12 @@ object IdentityReader {
             return IdentityState.Failed("مش عارفين نقرا صلاحيات الحساب: ${e.message ?: "سبب غير معروف"}")
         }
         if (!memberSnap.exists()) {
-            return IdentityState.Failed("الحساب ده مش متفعّل في العيادة")
+            // المالك: مستند العيادة بيديله السلطة، فمستند عضويته مش شرط وجوده.
+            val owner = clinic.ownerUid
+            if (!owner.isNullOrBlank() && owner == uid) {
+                return IdentityState.Ready(uid, email, Role.ADMIN, emptyMap())
+            }
+            return IdentityState.Failed("الحساب ده متفعّلش في العيادة — كلّم الدكتور يضيفه")
         }
         val roleText = memberSnap.getString("role").orEmpty().trim()
         val role = when (roleText) {
@@ -183,6 +194,34 @@ object IdentityCache {
 
     /** فشل القراءة سببه الشبكة، مش رفض من العيادة. */
     fun looksLikeNetwork(cause: String): Boolean = cause.startsWith("مش عارفين نقرا")
+}
+
+/**
+ * البوابة اللي قبل أي قراية للعيادة.
+ *
+ * القراية الكاملة (المرضى والحجوزات والدفعات) ممنوعة قبل ما الهوية تبقى `Ready`:
+ * حساب اتوقف أو اتمسح، أو لسه مش معروف، مابيسحبش بيانات عيادة على جهازه —
+ * ولو الجلسة لسه شغالة من قبل ما يتوقف. `Resolving` مش سبب للقراية، و`Failed`
+ * و`Inactive` مش سببين ليها برضه.
+ */
+fun IdentityState.mayLoadClinic(): Boolean = this is IdentityState.Ready
+
+/**
+ * عضوية مفعّلة — للشغل اللي بيشتغل والتطبيق مقفول (المزامنة والباكب).
+ *
+ * قراية واحدة بس لمستند العضوية، ومفيش قراية لبيانات مرضى. `admin` بيفتح
+ * (المالك اللي مستند عضويته `admin`)، وأي فشل قراية معناه «مش مفعّل» — الشغل
+ * بيتأجل دورة، ومابيتحوّلش لقراية بيانات.
+ */
+object MembershipGate {
+
+    suspend fun active(uid: String): Boolean = try {
+        val snap = Cloud.db().document(Cloud.CLINIC_PATH)
+            .collection("users").document(uid).get().await()
+        snap.exists() && ((snap.getBoolean("active") ?: false) || snap.getString("role") == "admin")
+    } catch (e: Exception) {
+        false
+    }
 }
 
 /** الصلاحية: الدكتور دايماً كامل. المساعد باللي اتحدد له بس. */

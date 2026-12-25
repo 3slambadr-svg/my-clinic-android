@@ -90,6 +90,8 @@ import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.CloudAuth
 import com.drbadr.myclinic.core.IdentityReader
 import com.drbadr.myclinic.core.Outbox
+import com.drbadr.myclinic.core.BackupSchedule
+import com.drbadr.myclinic.core.ReminderSchedule
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.ui.expenses.ExpensesTab
 import com.drbadr.myclinic.ui.auth.SignInScreen
@@ -371,6 +373,7 @@ class AppState(
                 repo = r
                 r.loadAll { _, _ -> }
             }
+            scheduleBackgroundWork()
             locked = true
             bumpRevision()
         }
@@ -384,11 +387,22 @@ class AppState(
         val r = FirestoreRepo(ready.uid)
         repo = r
         r.loadAll { _, _ -> }
-        // بقى فيه حساب: دلوقتي بس يبقى فيه حاجة تتزامن.
-        appContext?.let { SyncSchedule.ensure(it) }
+        // بقى فيه حساب مفعّل: دلوقتي بس يبقى فيه حاجة تتزامن وتتنسخ وتتفكّر.
+        scheduleBackgroundWork()
         locked = true
         route = Route.Home
         bumpRevision()
+    }
+
+    /**
+     * الشغل اللي بيشتغل والتطبيق مقفول — بيتجدول بعد ما الهوية تطلع `Ready` بس،
+     * مش بعد ما الجلسة تبقى موجودة: عضوية موقوفة معناها مفيش قراية ولا رفع.
+     */
+    private fun scheduleBackgroundWork() {
+        val ctx = appContext ?: return
+        SyncSchedule.ensure(ctx)
+        ReminderSchedule.ensure(ctx)
+        BackupSchedule.ensure(ctx)
     }
 
     fun resolveIdentity(): IdentityState {
@@ -436,8 +450,12 @@ class AppState(
     }
 
     fun signOut() {
-        // مفيش حساب: مفيش مزامنة ومفيش فحص دوري على الفاضي.
-        appContext?.let { SyncSchedule.cancel(it) }
+        // مفيش حساب: مفيش مزامنة ولا باكب ولا تذكيرات على الفاضي.
+        appContext?.let {
+            SyncSchedule.cancel(it)
+            ReminderSchedule.cancel(it)
+            BackupSchedule.cancel(it)
+        }
         session.reset()
         diag.clear()
         // المرآة والطابور بيتفضّوا: حساب خارج مابيسيبش كتاباته ولا بياناته لحساب تاني.

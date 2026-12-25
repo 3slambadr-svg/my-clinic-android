@@ -5,18 +5,15 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.LaunchedEffect
 import androidx.fragment.app.FragmentActivity
-import com.drbadr.myclinic.core.AuthGate
-import com.drbadr.myclinic.core.BackupSchedule
 import com.drbadr.myclinic.core.Cloud
-import com.drbadr.myclinic.core.CloudAuth
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.DemoRepo
 import com.drbadr.myclinic.core.DeviceRegistry
+import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.EventFeed
 import com.drbadr.myclinic.core.Foreground
 import com.drbadr.myclinic.core.NotificationCenter
 import com.drbadr.myclinic.core.ReminderSchedule
-import com.drbadr.myclinic.core.SyncSchedule
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.MyClinicApp
@@ -79,13 +76,12 @@ class MainActivity : FragmentActivity() {
         NotificationCenter.ensureChannels(applicationContext)
 
         // السحابة ب تتظبط بس لو فيه إعدادات (مش في الريبو) وده مش بناء تجريبي.
-        val cloudOn = !BuildConfig.DEMO_MODE && Cloud.init(applicationContext)
-        val signedIn = AuthGate.current() as? CloudAuth.SignedIn
-        val repo: ClinicRepo =
-            if (cloudOn && signedIn != null) FirestoreRepo(signedIn.uid) else DemoRepo()
+        if (!BuildConfig.DEMO_MODE) Cloud.init(applicationContext)
 
-        // أول تحميل: بيملا المرآة المحلية في الخلفية، والشاشات بتقرا منها.
-        (repo as? FirestoreRepo)?.loadAll { _, _ -> }
+        // مفيش مستودع سحابي قبل الهوية: جلسة Firebase مش دليل عضوية، وحساب اتوقف
+        // لسه جلسة جهازه شغالة. المستودع الحقيقي بيتعمل في `restoreSession`/`onSignedIn`
+        // لما الهوية تطلع `Ready` بس — يعني بعد ما مستند العضوية يتقرا ويلاقيه مفعّل.
+        val repo: ClinicRepo = DemoRepo()
 
         // تسجيل الجهاز للتنبيهات + التنضيف عند الخروج. المراقب بيلقط الحالتين،
         // فالخروج من أي شاشة بينضّف التوكن والسجل.
@@ -104,16 +100,8 @@ class MainActivity : FragmentActivity() {
             }
         }
 
-        // النسخة الاحتياطية كل 12 ساعة — بتتظبط مرة واحدة، والجدولة بتفضل موجودة.
-        BackupSchedule.ensure(applicationContext)
-
-        // المزامنة في الخلفية: «التطبيق حي حتى وهو مقفول» معناها فحص دوري كل 15 دقيقة،
-        // وده أقل فاصل بيسمح بيه أندرويد. بتتجدول بس لما يبقى فيه حساب مسجّل — مفيش حساب
-        // يعني مفيش حاجة تتزامن، ومفيش قراءات على الفاضي. الخروج بيلغيها (AppState.signOut).
-        if (cloudOn && signedIn != null) SyncSchedule.ensure(applicationContext)
-
-        // التذكيرات اليومية (متابعات 12:00، ومستلزمات/مديونيات/تقرير 21:00).
-        if (cloudOn && signedIn != null) ReminderSchedule.ensure(applicationContext)
+        // الباكب والمزامنة والتذكيرات مابيتجدولوش هنا: جلسة مسجّلة مش عضوية مفعّلة.
+        // الجدولة بتحصل في `AppState` بعد ما الهوية تطلع `Ready` (وبتتشال عند الخروج).
 
         val state = AppState(demo = BuildConfig.DEMO_MODE, initialRepo = repo, appContext = applicationContext)
         appState = state
@@ -139,8 +127,9 @@ class MainActivity : FragmentActivity() {
      */
     private fun startEventFeed() {
         if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
-        val signedIn = AuthGate.current() as? CloudAuth.SignedIn ?: return
-        EventFeed.start(applicationContext, signedIn.uid)
+        // الهوية لازم تكون اتقرت وطلعت `Ready`: حساب موقوف أو مش عضو مابيسمعش على السحابة.
+        val ready = appState?.identity as? IdentityState.Ready ?: return
+        EventFeed.start(applicationContext, ready.uid)
     }
 
     /**

@@ -335,6 +335,24 @@ def main():
               ("no digit or locale trap in %d files" % scanned) if not findings
               else "%d trap(s) that break on an ar-EG phone: %s" % (len(findings), detail))
 
+    # S16 the first clinic read waits for identity
+    #
+    # This is the hole that survived the whole matrix: the Activity built a FirestoreRepo
+    # and called loadAll() as soon as Firebase Auth had a user, so a deactivated assistant's
+    # phone kept pulling patients and payments. A session is not a membership. The first
+    # read, the sync, the backup and the reminders all start where identity becomes Ready
+    # (AppState), never in the Activity from "is there a session".
+    activity = os.path.join(root, "app/src/main/java/com/drbadr/myclinic/MainActivity.kt")
+    bad = []
+    if os.path.exists(activity):
+        for n, line in enumerate(strip_comments(read(activity)).splitlines(), 1):
+            if re.search(r"FirestoreRepo\(|\.loadAll\b|SyncSchedule\.ensure|ReminderSchedule\.ensure|BackupSchedule\.ensure", line):
+                bad.append("MainActivity.kt:%d" % n)
+    check("S16", "first_read_waits_for_identity", "PASS" if not bad else "FAIL",
+          "no clinic read or background schedule starts from a session alone"
+          if not bad else
+          "a session is treated as a membership: %s" % ", ".join(bad[:6]))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
