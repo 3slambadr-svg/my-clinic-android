@@ -70,7 +70,15 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
             // الزيارة زي جدول الزيارات في الصفحة (app.js:2251): بنودها بسعر كل واحد
             // (`recItemsHTML`)، وبعدها سطر الخصم لو فيه، والسعر في الآخر — مش رقم واحد
             // مكان اللي اتعمل.
-            "visits" -> visits.forEach { v -> VisitRow(v, canSeeMoney) }
+            // «اتدفع» و«الباقي» زي عمودين الصفحة (`app.js:2250-2252`): الدفعة اللي مربوطة
+            // بالزيارة دي بس (`visitPaid`)، والباقي = الصافي ناقصها. الدفعة اللي على الحساب
+            // من غير زيارة مش بتتحسب هنا — ده اللي بتعمله الصفحة بالحرف.
+            "visits" -> visits.forEach { v ->
+                val paid = if (canSeeMoney) {
+                    pays.filter { it.visitId == v.id }.sumOf { it.amount }
+                } else 0.0
+                VisitRow(v, canSeeMoney, paid)
+            }
             "payments" -> if (!canMoney) {
                 Text(
                     "المدفوعات محتاجة صلاحية الحسابات — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
@@ -189,7 +197,7 @@ private fun Line(left: String, mid: String, right: String, action: String? = nul
  * `recItemsHTML` (البنود ثم الخصم) ونفس عمود السعر اللي بيحط «الخدمات X» تحت الصافي.
  */
 @Composable
-private fun VisitRow(v: Visit, showPrices: Boolean = true) {
+private fun VisitRow(v: Visit, showPrices: Boolean = true, paid: Double = 0.0) {
     val pal = LocalPalette.current
     val items = visitItems(v)
     val disc = visitDiscount(v)
@@ -244,6 +252,33 @@ private fun VisitRow(v: Visit, showPrices: Boolean = true) {
                 fontWeight = FontWeight.Bold,
                 color = pal.accent
             )
+        }
+        // وأخيرًا السطر اللي الصفحة بتقوله في عمودين («اتدفع» و«الباقي»): الرقم اللي
+        // اتدفع على الزيارة دي، واللي لسه عليها. من غيرهم الطبيب يشوف الزيارة كلفت كام
+        // ومايشوفش فاضل عليها كام — وده نص شغله.
+        if (showPrices) {
+            val rest = net - paid
+            Row(
+                Modifier.fillMaxWidth().padding(top = 4.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Text(
+                    "اتدفع " + (if (paid > 0.0) Fmt.money(paid) else "—"),
+                    Modifier.weight(1f),
+                    style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                    color = pal.muted
+                )
+                Text(
+                    when {
+                        rest > 0.004 -> "الباقي " + Fmt.money(rest)
+                        net > 0.004 -> "مسدد"
+                        disc > 0.0 -> "بالخصم"
+                        else -> "مدفعش"
+                    },
+                    style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                    color = if (rest > 0.004) pal.warn else pal.muted
+                )
+            }
         }
     }
 }

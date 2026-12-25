@@ -3663,6 +3663,115 @@ def run_booking_discount():
     good("c", "the checkout of «%s» carries the discounted net «%s»"
          % (name, total_line.strip()))
 
+
+def run_visit_money():
+    """Does the visits tab say what was paid and what is still owed on a visit?
+
+    The old page prints, per visit, the price, «اتدفع» and «الباقي» (app.js:2250-2252). Without
+    them the doctor sees what a visit cost and not what is left on it, which is the half of the
+    row a man who runs the clinic's cash himself actually uses. This check fails on a build that
+    prints the price and stops there, which is what the app did until now.
+    """
+    cfg = CFG.get("visits") or {}
+    cid = "C31"
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    ids = {k: cid + k for k in "abc"}
+    names = {"a": "visits_tab_reached", "b": "paid_amount_shown", "c": "remaining_amount_shown"}
+    order = "abc"
+
+    def stop_at(k, detail):
+        check(ids[k], names[k], "FAIL", detail, d)
+        for later in order[order.index(k) + 1:]:
+            check(ids[later], names[later], "NOT-TESTED",
+                  "stopped at %s: %s" % (names[k], detail), d)
+
+    def good(k, detail):
+        check(ids[k], names[k], "PASS", detail, d)
+
+    def scroll_for(prefix, swipes=3):
+        """The first node whose text starts with prefix, scrolling to look for it.
+
+        The tab strip and its content sit at the bottom of a long patient file: on 768x1280
+        they are not composed until something scrolls, and a check that reads once and says
+        "not there" is measuring its own patience.
+        """
+        for i in range(swipes + 1):
+            for x in texts(ui()):
+                if (x or "").strip().startswith(prefix):
+                    return x, i
+            swipe_up()
+            time.sleep(1.2)
+        return None, swipes
+
+    # a visit with one known service and no payment against it: net 400, paid nothing
+    ensure_home()
+    shot(os.path.join(d, "shot_before.png"))
+    if not open_nav([CFG["bottomNavSpec"][2]], d, "patients"):
+        for k in "abc":
+            check(ids[k], names[k], "NOT-TESTED", "the patients screen could not be reached", d)
+        return
+    hits, _ = find_scroll(cfg["patient"])
+    if not hits:
+        stop_at("a", "no row for «%s» on the patients screen" % cfg["patient"])
+        return
+    tap(*hits[0]["tap"])
+    time.sleep(2.0)
+    pressed, why = press([cfg["newVisit"]])
+    if not pressed:
+        stop_at("a", "no «%s» control on the patient file: %s" % (cfg["newVisit"], why))
+        return
+    time.sleep(1.5)
+    one = cfg["services"][0]
+    pressed, why = press([one])
+    if not pressed:
+        stop_at("a", "could not pick «%s» in the visit form: %s" % (one, why))
+        return
+    time.sleep(0.6)
+    saved = None
+    for lab in cfg.get("submitLabels", ["حفظ"]):
+        pressed, why = press([lab], max_swipes=2)
+        if pressed:
+            saved = lab
+            break
+    if not saved:
+        stop_at("a", "the visit form was not saved: %s" % why)
+        return
+    time.sleep(2.5)
+    shot(os.path.join(d, "shot_visit_saved.png"))
+
+    # the tab: it lives under the statement card, so it needs a scroll before it exists
+    tab = cfg["visitsTab"]
+    got, why = press([tab], max_swipes=3)
+    if not got:
+        stop_at("a", "no «%s» tab on the patient file after scrolling: %s" % (tab, why))
+        return
+    time.sleep(1.5)
+    shot(os.path.join(d, "shot_visits.png"))
+    good("a", "«%s» was pressed after scrolling the file to it; %s" % (tab, why))
+
+    paid_line, swipes = scroll_for("اتدفع")
+    shot(os.path.join(d, "shot_visits_paid.png"))
+    if paid_line is None:
+        stop_at("b", "the الزيارات tab carries no «اتدفع» line for any visit, even after %d "
+                     "swipes. The tab says: %s" % (swipes, " | ".join(texts(ui())[:24])[:400]))
+        return
+    good("b", "the visits tab carries «%s»" % paid_line.strip())
+
+    rest_line, swipes = scroll_for("الباقي")
+    if rest_line is None:
+        stop_at("c", "the visits tab shows what was paid but no «الباقي» line, so the doctor "
+                     "cannot see what is still owed on the visit. The tab says: %s"
+                % " | ".join(texts(ui())[:24])[:400])
+        return
+    digits = "".join(ch for ch in rest_line if ch.isdigit())
+    if "400" not in digits:
+        stop_at("c", "the «الباقي» line reads «%s» for a visit of 400 with nothing paid against "
+                     "it. The tab says: %s" % (rest_line.strip(), " | ".join(texts(ui())[:24])[:400]))
+        return
+    good("c", "the visits tab says «%s» and «%s» for a visit of 400 with nothing paid"
+         % (paid_line.strip(), rest_line.strip()))
+
 # ---------------------------------------------------------------- whole-run checks
 
 def check_crash_scan():
@@ -3911,6 +4020,8 @@ def main():
         guarded(run_patient_file_delete, "C28", "patient_file_delete")
         guarded(run_booking_discount, "C29", "booking_discount_in_form")
         guarded(run_visit_items, CFG.get("visits", {}).get("id", "C21"), "visit_items")
+    if want("visits"):
+        guarded(run_visit_money, "C31", "visits_tab_shows_paid_and_due")
     if want("lock"):
         guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
     # C30 asks whether the build he would install reaches its first screen. On the demo package
