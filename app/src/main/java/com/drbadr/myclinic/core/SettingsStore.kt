@@ -117,7 +117,10 @@ object SettingsStore {
         // المسح كان بيطير قرار كل الحسابات، والمزامنة ترجع شغالة لوحدها عند أول
         // دخول. ده مش قرار الدكتور: المزامنة بتاكل من حصة Firebase بتاعته، والرجوع
         // الصامت بتاعها بعد مسح هو بالظبط اللي ممنوع يحصل من غير ما يطلبه.
-        val keepSync = p.all.filterKeys { it.startsWith(K_SYNC) }
+        // Map<String, Any> بصراحة: `p.all` بترجع Map<String, ?>، وputAll بتاعة
+        // الـ Editor مش عارفة تستنتج النوع منها — النسخة الأولى من السطر ده مابنتش.
+        val keepSync = HashMap<String, Any>()
+        p.all.forEach { (key, value) -> if (key.startsWith(K_SYNC)) keepSync[key] = value as Any }
         p.edit().clear().apply()
         if (keepSync.isNotEmpty()) p.edit().putAll(keepSync).apply()
         state.bumpRevision()
