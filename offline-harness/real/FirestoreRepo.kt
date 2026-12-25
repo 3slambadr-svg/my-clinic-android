@@ -4,6 +4,8 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.WriteBatch
+import org.json.JSONArray
+import org.json.JSONObject
 import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.ui.ClinicInfo
 import java.time.Instant
@@ -37,7 +39,10 @@ class ReadOnlyWriteRefused(action: String) : IllegalStateException(
  */
 class FirestoreRepo(
     private val uid: String,
-    private val readOnly: Boolean = BuildConfig.READ_ONLY
+    private val readOnly: Boolean = BuildConfig.READ_ONLY,
+    // «عرض المرضى»: الليستة والبحث. من غيرها `patients()` بترجع فاضية، وشاشة
+    // المرضى بتقول السبب. الاختيار (حجز/روشتة) بيفضل شغّال من `patientsForLookup`.
+    private val canBrowsePatients: Boolean = true
 ) : ClinicRepo, ClinicInfo {
 
     private val db: FirebaseFirestore get() = Cloud.db()
@@ -69,17 +74,17 @@ class FirestoreRepo(
     private val storeList = mutableListOf<Store>()
     private val storePayList = mutableListOf<StorePay>()
     private val rxList = mutableListOf<Prescription>()
-    /** خصم كما هو في مجموعة `discounts` — بالتاريخ والملاحظة، مش المبلغ بس. */
-    private data class DiscountRec(
-        val id: String, val patientId: String, val amount: Double,
-        val date: String, val note: String, val createdAt: String
-    )
-
     /** خصومات على مستوى الملف — الصفحة بتطرحها من الرصيد، والتطبيق ماكانش بيقراها. */
     private val discountList = mutableListOf<DiscountRec>()
 
     /** اللي اتكتب محلياً ولسه ما اتأكدش من السحابة. */
     val pendingWrites = mutableListOf<String>()
+
+    /**
+     * آخر مستند جاي من السحابة لكل سجل ليه شغل في الطابور — أساس الدمج: بند الطابور
+     * بيتحط فوقه. مقصور على اللي في الطابور، مش كل المستندات.
+     */
+    private val cloudDocs = mutableMapOf<String, Map<String, DocumentSnapshot>>()
 
     /** حالة كل سجل على حدة — الشاشة بتعرض حالة السطر بتاعها، مش حالة عامة. */
     private val writeStates = mutableMapOf<String, WriteState>()
@@ -98,10 +103,7 @@ class FirestoreRepo(
 
     /** تحميل كل المجموعات. بترجع عدد اللي اتحمّل، أو -1 لو فشلت. */
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
-        val collections = listOf(
-            "patients", "bookings", "visits", "payments", "followups", "discounts",
-            "services", "expenses", "supplies", "prescriptions"
-        )
+        val collections = PENDING_COLLECTIONS
         // مستند العيادة: إعداد واحد بنحتاجه (overdueDays). قراءة مستند واحد، مرة عند الفتح.
         clinic.get()
             .addOnSuccessListener { d ->
@@ -133,178 +135,116 @@ class FirestoreRepo(
                     if (remaining == 0) {
                         loaded = failed == null
                         lastError = failed
+                        // مفيش نت ومفيش كاش: قبل كده كل الشاشات كانت تفضل فاضية والدفعة
+                        // اللي في الطابور مش باينة — الدكتور يشوف عيادة فاضية ويسجل تاني.
+                        // اللي في الطابور هو العيادة دلوقتي، فبيتحط على الشاشة.
+                        if (failed != null) PENDING_COLLECTIONS.forEach { overlayPending(it) }
                         onDone(failed == null, failed)
                     }
                 }
         }
     }
 
+    /**
+     * تعبئة قايمة من السحابة، وبعدها اللي في الطابور فوقها.
+     *
+     * ده كان سبب أخطر حاجة في التطبيق: دفعة اتسجلت والنت واقع، فهي في الطابور وظهرة على
+     * الشاشة. أول ما النت يرجع، `loadAll` بيستبدل المرايا المحلية بالسحابة — والدفعة
+     * تختفي من الشاشة وهي لسه في الطابور. الدكتور يسجلها تاني، والمرضى يتخصم منهم مرتين.
+     *
+     * القاعدة دلوقتي: السحابة الأول، وبعدها الطابور فوقها — واللي ليه مسح في الطابور
+     * بيتشال منها. مهما قال السحابة.
+     */
     private fun fill(name: String, docs: List<DocumentSnapshot>) {
+        fillFromCloud(name, docs)
+        overlayPending(name)
+    }
+
+    /**
+     * اللي في الطابور بيتحط على الشاشة — من بند الطابور نفسه، مش من المرآة.
+     *
+     * بعد إعادة التشغيل (أو من غير كاش) المرآة فاضية، فالبص على المرآة ماكانش بيلاقي
+     * حاجة تتشال ولا تتضاف: الدفعة تختفي من الشاشة والطابور لسه شايلها. التحويل من
+     * بند الطابور لصف هو اللي بيخلي الشغل المعلّق باين بعد أي فتحة.
+     *
+     * بيشتغل في مسارين: بعد كل تحميل ناجح (`fill`)، ولما التحميل يفشل خالص (`loadAll`) —
+     * عشان عيادة من غير نت تبان فيها شغله، مش عيادة فاضية.
+     */
+    private fun overlayPending(name: String) {
+        // المسح اللي في الطابور بيتشال من المرآة: السجل الممسوح ممنوع يرجع من السحابة
+        // قبل ما الطابور يمشي.
+        removeRows(name, Outbox.pendingDeletes(name))
+        // بند محفوظ لحساب تاني (الخروج بيسيب الطابور) مش شغل الدكتور اللي فاتح دلوقتي.
+        val mine = Outbox.all().filter { it.optString("uid") == uid }
+        outboxRows(name, mine, cloudDocs[name].orEmpty()).forEach { mergeRow(name, it) }
+    }
+
+    /**
+     * صفوف السحابة في المرآة.
+     *
+     * التحويل هو نفسه اللي بيقرا بند الطابور (`rowOf`) — أسماء الحقول مش مكتوبة في
+     * مكانين. والمستندات اللي ليها شغل في الطابور بتتحفظ كأساس للدمج: بند الطابور
+     * بيتحط **فوق** المستند مش بدله، عشان تعديل حالة اتسجل والشبكة واقعة مايبقاش
+     * حجز من غير اسم ولا سعر.
+     */
+    private fun fillFromCloud(name: String, docs: List<DocumentSnapshot>) {
+        val queued = Outbox.pendingIds(name)
+        cloudDocs[name] = if (queued.isEmpty()) emptyMap()
+            else docs.filter { it.id in queued }.associateBy { it.id }
+        clearRows(name)
+        docs.forEach { d -> rowOf(name, d.id, DocFields(d))?.let { mergeRow(name, it) } }
+    }
+
+    /** المرآة بتتصفّر للمجموعة اللي جاية من السحابة، قبل ما تتعبى. */
+    private fun clearRows(name: String) {
         when (name) {
-            "patients" -> {
-                patientList.clear()
-                docs.forEach { d ->
-                    patientList.add(
-                        Patient(
-                            id = d.id,
-                            name = str(d, "name"),
-                            phone = str(d, "phone"),
-                            address = str(d, "address"),
-                            note = str(d, "notes").ifBlank { str(d, "note") }
-                        )
-                    )
-                }
-            }
-            "bookings" -> {
-                bookingList.clear()
-                docs.forEach { d ->
-                    bookingList.add(
-                        Booking(
-                            id = d.id,
-                            patientId = str(d, "patientId"),
-                            patientName = str(d, "patientName"),
-                            date = localDate(str(d, "date")),
-                            at = instant(str(d, "at") ?: str(d, "date")),
-                            isFollowUp = bool(d, "followUp"),
-                            note = str(d, "notes").ifBlank { str(d, "note") },
-                            serviceName = str(d, "serviceName"),
-                            price = num(d, "price"),
-                            discount = num(d, "discount"),
-                            status = str(d, "status").ifBlank { BookingStatus.BOOKED },
-                            cancelKind = str(d, "cancelKind")
-                        )
-                    )
-                }
-            }
-            "visits" -> {
-                visitList.clear()
-                docs.forEach { d ->
-                    // بنود الزيارة (`items` في SPEC 5.10) — من غيرها كشف الحساب بيفقد
-                    // سطور الخدمات وأسعارها، والزيارة بتبان رقم واحد بدل ورقة.
-                    val lines = mutableListOf<VisitLine>()
-                    (d.get("items") as? List<*>)?.forEach { row ->
-                        val m = row as? Map<*, *> ?: return@forEach
-                        val nm = (m["name"] as? String) ?: ""
-                        if (nm.isNotBlank()) lines.add(
-                            VisitLine(
-                                serviceId = (m["serviceId"] as? String) ?: "",
-                                name = nm,
-                                price = (m["price"] as? Number)?.toDouble() ?: 0.0,
-                                qty = (m["qty"] as? Number)?.toInt() ?: 1
-                            )
-                        )
-                    }
-                    visitList.add(
-                        Visit(
-                            id = d.id,
-                            patientId = str(d, "patientId"),
-                            at = instant(str(d, "date")),
-                            services = lines,
-                            discount = num(d, "discount"),
-                            priceOverride = if (d.contains("price")) num(d, "price") else null,
-                            isFollowUp = bool(d, "followUp"),
-                            bookingId = str(d, "bookingId")
-                        )
-                    )
-                }
-            }
-            "payments" -> {
-                paymentList.clear()
-                docs.forEach { d ->
-                    paymentList.add(
-                        Payment(
-                            id = d.id,
-                            patientId = str(d, "patientId"),
-                            amount = num(d, "amount"),
-                            method = methodOf(str(d, "method")),
-                            at = instant(str(d, "date")),
-                            recordedBy = str(d, "by").ifBlank { str(d, "recordedBy") },
-                            note = str(d, "note"),
-                            visitId = str(d, "visitId")
-                        )
-                    )
-                }
-            }
-            "followups" -> {
-                followUpList.clear()
-                docs.forEach { d ->
-                    followUpList.add(
-                        FollowUp(
-                            id = d.id,
-                            patientId = str(d, "patientId"),
-                            patientName = str(d, "patientName"),
-                            due = localDate(str(d, "date").ifBlank { str(d, "due") }),
-                            note = str(d, "notes").ifBlank { str(d, "note") },
-                            done = bool(d, "done"),
-                            cancelled = bool(d, "cancelled"),
-                            everyDays = num(d, "everyDays").toInt(),
-                            missedCount = num(d, "missedCount").toInt(),
-                            rollCount = num(d, "rollCount").toInt(),
-                            origDate = str(d, "origDate").takeIf { it.isNotBlank() }?.let { localDate(it) },
-                            bookingId = str(d, "bookingId")
-                        )
-                    )
-                }
-            }
-            "discounts" -> {
-                discountList.clear()
-                docs.forEach { d ->
-                    discountList.add(
-                        DiscountRec(
-                            d.id, str(d, "patientId"), num(d, "amount"),
-                            str(d, "date"), str(d, "note"), str(d, "createdAt")
-                        )
-                    )
-                }
-            }
-            "services" -> {
-                serviceList.clear()
-                docs.forEach { d ->
-                    serviceList.add(Service(d.id, str(d, "name"), num(d, "price"), bool(d, "active", true)))
-                }
-            }
-            "expenses" -> {
-                expenseList.clear()
-                docs.forEach { d ->
-                    expenseList.add(Expense(d.id, str(d, "category").ifBlank { str(d, "type") }, num(d, "amount"), instant(str(d, "date"))))
-                }
-            }
-            "supplies" -> {
-                supplyList.clear()
-                docs.forEach { d ->
-                    supplyList.add(
-                        Supply(
-                            d.id, str(d, "name"), num(d, "qty").toInt(),
-                            if (d.contains("minQty")) num(d, "minQty").toInt() else 0,
-                            str(d, "storeId"), str(d, "status").ifBlank { "pending" },
-                            str(d, "orderedAt")
-                        )
-                    )
-                }
-            }
-            "prescriptions" -> {
-                rxList.clear()
-                docs.forEach { d ->
-                    // البنود والملاحظات بتيجي مع الروشتة — روشتة فاضية بتطبع ورقة بيضة
-                    // وبتبان روشتة سليمة، وده أسوأ من الرفض.
-                    val items = mutableListOf<RxLine>()
-                    val arr = d.get("items") as? List<*>
-                    arr?.forEach { row ->
-                        val m = row as? Map<*, *> ?: return@forEach
-                        val nm = (m["name"] as? String) ?: (m["drug"] as? String) ?: ""
-                        val dose = (m["dose"] as? String) ?: (m["doseAr"] as? String) ?: ""
-                        if (nm.isNotBlank() || dose.isNotBlank()) items.add(RxLine(nm, dose))
-                    }
-                    rxList.add(
-                        Prescription(
-                            d.id, str(d, "patientId"), str(d, "patientName"),
-                            instant(str(d, "date").ifBlank { str(d, "createdAt") }),
-                            items,
-                            str(d, "notes").ifBlank { str(d, "note") }
-                        )
-                    )
-                }
-            }
+            "patients" -> patientList.clear()
+            "bookings" -> bookingList.clear()
+            "visits" -> visitList.clear()
+            "payments" -> paymentList.clear()
+            "followups" -> followUpList.clear()
+            "discounts" -> discountList.clear()
+            "services" -> serviceList.clear()
+            "expenses" -> expenseList.clear()
+            "supplies" -> supplyList.clear()
+            "prescriptions" -> rxList.clear()
+        }
+    }
+
+    /** اللي ليه مسح في الطابور بيتشال من المرآة — مهما كانت السحابة لسه شايلاه. */
+    private fun removeRows(name: String, ids: Set<String>) {
+        if (ids.isEmpty()) return
+        when (name) {
+            "patients" -> patientList.removeAll { it.id in ids }
+            "bookings" -> bookingList.removeAll { it.id in ids }
+            "visits" -> visitList.removeAll { it.id in ids }
+            "payments" -> paymentList.removeAll { it.id in ids }
+            "followups" -> followUpList.removeAll { it.id in ids }
+            "discounts" -> discountList.removeAll { it.id in ids }
+            "services" -> serviceList.removeAll { it.id in ids }
+            "expenses" -> expenseList.removeAll { it.id in ids }
+            "supplies" -> supplyList.removeAll { it.id in ids }
+            "prescriptions" -> rxList.removeAll { it.id in ids }
+        }
+    }
+
+    /**
+     * صف واحد في المرآة: بيستبدل اللي بنفس المعرّف (بند الطابور أحدث من السحابة)،
+     * وبيتضاف لو مش موجود. استبدال مش إضافة: نفس الدفعة مرتين على الشاشة كانت
+     * هتتحسب مرتين في الرصيد.
+     */
+    private fun mergeRow(name: String, row: Any) {
+        when (name) {
+            "patients" -> { val r = row as Patient; patientList.removeAll { it.id == r.id }; patientList.add(r) }
+            "bookings" -> { val r = row as Booking; bookingList.removeAll { it.id == r.id }; bookingList.add(r) }
+            "visits" -> { val r = row as Visit; visitList.removeAll { it.id == r.id }; visitList.add(r) }
+            "payments" -> { val r = row as Payment; paymentList.removeAll { it.id == r.id }; paymentList.add(r) }
+            "followups" -> { val r = row as FollowUp; followUpList.removeAll { it.id == r.id }; followUpList.add(r) }
+            "discounts" -> { val r = row as DiscountRec; discountList.removeAll { it.id == r.id }; discountList.add(r) }
+            "services" -> { val r = row as Service; serviceList.removeAll { it.id == r.id }; serviceList.add(r) }
+            "expenses" -> { val r = row as Expense; expenseList.removeAll { it.id == r.id }; expenseList.add(r) }
+            "supplies" -> { val r = row as Supply; supplyList.removeAll { it.id == r.id }; supplyList.add(r) }
+            "prescriptions" -> { val r = row as Prescription; rxList.removeAll { it.id == r.id }; rxList.add(r) }
         }
     }
 
@@ -312,13 +252,12 @@ class FirestoreRepo(
     private fun num(d: DocumentSnapshot, k: String): Double = (d.get(k) as? Number)?.toDouble() ?: 0.0
     private fun bool(d: DocumentSnapshot, k: String, def: Boolean = false): Boolean = (d.get(k) as? Boolean) ?: def
 
-    private fun localDate(s: String): LocalDate =
-        runCatching { LocalDate.parse(s.take(10)) }.getOrDefault(LocalDate.now())
-
-    private fun instant(s: String): Instant =
-        runCatching { Instant.parse(s) }
-            .recoverCatching { localDate(s).atStartOfDay(ZoneId.systemDefault()).toInstant() }
-            .getOrDefault(Instant.now())
+    /**
+     * وقت الحجز من المستند. `date` + `time` هو العقد المشترك: الصفحة بتكتبهم وبس،
+     * والتطبيق بيكتبهم مع `at` كمان. فلو `time` موجود هو اللي بيحكم — `at` ممكن يبقى
+     * قديم لما الصفحة تعدّل الوقت وماتلمسوش، و`date` لوحده بيرجّع 12 بالليل لحجز
+     * الصفحة كتبته من غير `at`. الاتنين كانوا بيخلّوا حجز 5:30 يبان 12:00 في التطبيق.
+     */
 
     /** الوقت ممكن يكون ISO كامل، أو «HH:mm» زي ما الصفحة بتكتب، أو مفيش. */
     private fun instantOrTime(iso: String, time: String, date: String): Instant {
@@ -350,32 +289,23 @@ class FirestoreRepo(
      * للمستندات القديمة اللي اتكتبت قبل التسع طرق. من غير كده «فودافون كاش» بترجع
      * «محفظة»، و«اتصالات/أورنج/WE Pay/بطاقة» بترجع «كاش» — رقم غلط في التقارير.
      */
-    private fun methodOf(s: String): PayMethod {
-        val exact = PayMethod.entries.firstOrNull { it.label == s.trim() }
-        if (exact != null) return exact
-        return fuzzyMethodOf(s)
-    }
-
-    private fun fuzzyMethodOf(s: String): PayMethod = when {
-        s.contains("إنستا") || s.contains("insta", true) -> PayMethod.INSTAPAY
-        // المحافظ والكارت لازم يتقروا بالاسم اللي اتكتبوا بيه، مش يتحولوا كاش —
-        // دفعة فودافون كاش بتظهر كاش في التقارير معناها رقم غلط.
-        s.contains("فودافون") || s.contains("vodafone", true) -> PayMethod.VODAFONE_CASH
-        s.contains("اتصالات") || s.contains("etisalat", true) -> PayMethod.ETISALAT_CASH
-        s.contains("أورنج") || s.contains("اورنج") || s.contains("orange", true) -> PayMethod.ORANGE_CASH
-        s.contains("we pay", true) || s.contains("we_pay", true) -> PayMethod.WE_PAY
-        s.contains("بطاق") || s.contains("فيزا") || s.contains("card", true) || s.contains("visa", true) -> PayMethod.CARD
-        s.contains("محفظ") || s.contains("wallet", true) -> PayMethod.WALLET
-        s.contains("تحويل") || s.contains("بنك") || s.contains("bank", true) -> PayMethod.BANK
-        else -> PayMethod.CASH
-    }
 
     // ---------- القراءة ----------
-    override fun patients(): List<Patient> = patientList.toList()
+    override fun patients(): List<Patient> =
+        if (canBrowsePatients) patientList.toList() else emptyList()
+
+    override fun patientsForLookup(): List<Patient> = patientList.toList()
     override fun patient(id: String): Patient? = patientList.firstOrNull { it.id == id }
     override fun bookingsOn(date: LocalDate): List<Booking> = bookingList.filter { it.date == date }
     override fun bookings(): List<Booking> = bookingList.toList()
-    override fun followUps(): List<FollowUp> = followUpList.sortedBy { it.due }
+    override fun followUps(): List<FollowUp> =
+        followUpList
+            // الصفحة مابتكتبش `patientName` على المتابعة — بتحل الاسم من ملف المريض.
+            // فالمتابعة اللي جاية منها بتيجي من غير اسم، وكانت بتظهر فاضية في التطبيق.
+            .map { f ->
+                if (f.patientName.isBlank()) f.copy(patientName = patient(f.patientId)?.name ?: "") else f
+            }
+            .sortedBy { it.due }
     override fun visitsOf(patientId: String): List<Visit> = visitList.filter { it.patientId == patientId }
     override fun paymentsOf(patientId: String): List<Payment> = paymentList.filter { it.patientId == patientId }
     override fun services(): List<Service> = serviceList.toList()
@@ -383,22 +313,43 @@ class FirestoreRepo(
     override fun supplies(): List<Supply> = supplyList.toList()
     override fun prescriptions(): List<Prescription> = rxList.toList()
 
+    override fun addPrescription(p: Prescription, notes: String): WriteReceipt {
+        refuseWrite("حفظ روشتة")
+        val rec = if (p.notes == notes) p else p.copy(notes = notes)
+        rxList.removeAll { it.id == rec.id }
+        rxList.add(rec)
+        return write("prescriptions", rec.id, mapOf(
+            "patientId" to rec.patientId,
+            "patientName" to rec.patientName,
+            "date" to dayOf(rec.at),
+            "createdAt" to rec.at.toString(),
+            "notes" to notes,
+            // نفس أسماء الحقول اللي القارئ بيدوّر عليها (name / dose) —
+            // لو اختلفت، الروشتة بتتحفظ وترجع فاضية.
+            "items" to rec.lines.map { mapOf("name" to it.drugEn, "dose" to it.doseAr) },
+            "updatedBy" to uid,
+            "updatedAt" to Instant.now().toString()
+        ))
+    }
+
     /**
      * الرصيد بنفس قاعدة الصفحة: الزيارات − المدفوعات − **الخصومات**.
      * والمريض اللي لسه في متابعة مش مديون (زي `inFollowup` عند الصفحة) —
      * من غير القاعدتين دول، شاشتين في نفس العيادة بيقولوا رقمين مختلفين.
      */
+    /**
+     * الرصيد = الزيارات − المدفوعات − الخصومات (SPEC 5.2)، وممكن يبقى سالب «له».
+     *
+     * كان بيرجّع صفر لأي مريض في متابعة، وقص عند صفر. النتيجة: الرئيسية بتحسب
+     * «مديونيات المتابعات» من الدالة دي فبتطلع صفر دايمًا، والكارت اللي الدكتور طلبه
+     * مابيظهرش أبدًا. «مش مديون» معناها `Money.debt` = 0، مش الرصيد = 0.
+     */
     override fun balance(patientId: String): Double {
-        if (inFollowUp(patientId)) return 0.0
         val visits = visitList.filter { it.patientId == patientId }.sumOf { it.total }
         val paid = paymentList.filter { it.patientId == patientId }.sumOf { it.amount }
         val discounts = discountList.filter { it.patientId == patientId }.sumOf { it.amount }
-        return maxOf(0.0, visits - paid - discounts)
+        return visits - paid - discounts
     }
-
-    /** متابعة مفتوحة (مش خلصت ومش ملغية) — زي ما الصفحة بتحددها. */
-    private fun inFollowUp(patientId: String): Boolean =
-        followUpList.any { it.patientId == patientId && !it.done && !it.cancelled }
 
     /** خصومات المريض بترتيب الصفحة: التاريخ، وبعده وقت الإنشاء. */
     override fun discountsOf(patientId: String): List<Discount> =
@@ -415,8 +366,20 @@ class FirestoreRepo(
     override fun clinicAddress(): String? = clinicAddressCache.ifBlank { null }
     override fun clinicHours(): String? = clinicHoursCache.ifBlank { null }
 
-    override fun writeState(collection: String, id: String): WriteState =
-        writeStates["$collection/$id"] ?: if (pendingWrites.contains("$collection/$id")) WriteState.QUEUED else WriteState.ACKED
+    /**
+     * حالة السطر: **الطابور الأول**.
+     *
+     * `writeStates` عايش في الذاكرة وبيموت مع التطبيق، والطابور بيفضل على الجهاز. بعد
+     * إعادة التشغيل السطر اللي لسه مابعتش كان بيقرا ACKED (مفيش حالة محفوظة) — يعني
+     * «اتسجل» وهو لسه في الطابور. دلوقتي اللي في الطابور = QUEUED، واللي ليه مسح في
+     * الطابور = QUEUED برضه، والباقي من الذاكرة.
+     */
+    override fun writeState(collection: String, id: String): WriteState {
+        if (Outbox.pendingIds(collection).contains(id)) return WriteState.QUEUED
+        if (Outbox.pendingDeletes(collection).contains(id)) return WriteState.QUEUED
+        if (pendingWrites.contains("$collection/$id")) return WriteState.QUEUED
+        return writeStates["$collection/$id"] ?: WriteState.ACKED
+    }
 
     override fun retryWrite(collection: String, id: String) {
         refuseWrite("إعادة إرسال $collection/$id")
@@ -432,7 +395,7 @@ class FirestoreRepo(
         rxList.clear(); discountList.clear(); storeList.clear(); storePayList.clear()
         pendingWrites.clear(); writeStates.clear()
         loaded = false; lastError = null
-        Outbox.clear()
+        Outbox.parkForSignOut()
     }
 
     // ---------- الكتابة ----------
@@ -460,10 +423,11 @@ class FirestoreRepo(
         val idx = patientList.indexOfFirst { it.id == p.id }
         if (idx < 0) return WriteReceipt("patients", p.id, WriteState.FAILED)
         patientList[idx] = p
-        return write("patients", p.id, mapOf(
+        // `update()` زي الحجز: مريض اتمسح من الصفحة مايرجعش ملف فاضي باسم ورقم تليفون بس.
+        return patchExisting("patients", p.id, mapOf(
             "name" to p.name, "phone" to p.phone, "address" to p.address, "notes" to p.note,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )) { patientList.removeAll { it.id == p.id } }
     }
 
     /** مصروف — نفس حقول الصفحة: `category` (مش `type`)، `amount`، `date` يوم، `note`. */
@@ -480,7 +444,9 @@ class FirestoreRepo(
         if (cancelKind.isNotBlank()) fields["cancelKind"] = cancelKind
         if (status == BookingStatus.ARRIVED) fields["arrivedAt"] = Instant.now().toString()
         if (status == BookingStatus.DONE) fields["doneAt"] = Instant.now().toString()
-        return write("bookings", id, fields)
+        // `update()` مش `set(merge)`: الحجز اللي اتمسح من الصفحة كان بيتكتب تاني كسجل
+        // فاضي فيه الحالة بس — مريض «وصل» وهو مجاش، ومن غير اسم ولا ميعاد ولا سعر.
+        return patchExisting("bookings", id, fields) { bookingList.removeAll { it.id == id } }
     }
 
     override fun deleteExpense(id: String): WriteReceipt {
@@ -489,13 +455,20 @@ class FirestoreRepo(
         if (!existed) return WriteReceipt("expenses", id, WriteState.FAILED)
         val key = "expenses/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("expenses", id)
         clinic.collection("expenses").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("expenses", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("expenses", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("expenses", id, uid)
+                Outbox.schedule()
                 lastError = "حذف مصروف $id فشل: ${e.message}"
             }
-        return WriteReceipt("expenses", id, writeStates[key] ?: WriteState.QUEUED)
+        return WriteReceipt("expenses", id, writeState("expenses", id))
     }
 
     override fun expenseCats(): List<String> = expenseCatsCache
@@ -515,7 +488,7 @@ class FirestoreRepo(
                 writeStates[key] = WriteState.QUEUED
                 lastError = "$action فشل: ${e.message}"
             }
-        return WriteReceipt("clinic", "expenseCats", writeStates[key] ?: WriteState.QUEUED)
+        return WriteReceipt("clinic", "expenseCats", writeState("clinic", "expenseCats"))
     }
 
     override fun addExpenseCat(name: String): WriteReceipt {
@@ -551,6 +524,7 @@ class FirestoreRepo(
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
             "status" to b.status, "phone" to (patient(b.patientId)?.phone ?: ""),
             "price" to b.price, "serviceName" to b.serviceName, "discount" to b.discount,
+            "serviceGross" to b.serviceGross,
             "notes" to b.note, "createdAt" to Instant.now().toString(),
             "followUp" to b.isFollowUp, "fromFollowup" to b.isFollowUp,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
@@ -567,13 +541,20 @@ class FirestoreRepo(
         val idx = bookingList.indexOfFirst { it.id == b.id }
         if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
         bookingList[idx] = b
-        return write("bookings", b.id, mapOf(
+        // البنود بتتكتب مع السعر: الصفحة بتحسب إجمالي الحجز من `items` (recGross)، فسعر
+        // اتغيّر هنا و`items` فضلت زي ما هي = الحجز بيتحسب عليها بمبلغ تاني خالص.
+        val gross = if (b.serviceGross > 0.0) b.serviceGross else b.price + b.discount
+        return patchExisting("bookings", b.id, mapOf(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
             "price" to b.price, "serviceName" to b.serviceName, "discount" to b.discount,
+            "serviceGross" to gross,
+            "items" to listOf(
+                mapOf("serviceId" to "", "name" to b.serviceName, "price" to gross, "qty" to 1)
+            ),
             "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )) { bookingList.removeAll { it.id == b.id } }
     }
 
     /**
@@ -582,6 +563,11 @@ class FirestoreRepo(
      */
     override fun addPayment(p: Payment): WriteReceipt {
         refuseWrite("تسجيل دفعة")
+        // نفس البوابة اللي في النسخة التجريبية: مبلغ مش صالح أو دفعة مكررة مابتتكتبش.
+        paymentRefusal(p)?.let { cause ->
+            lastError = "دفعة مرفوضة: $cause"
+            return WriteReceipt("payments", p.id, WriteState.FAILED)
+        }
         paymentList.removeAll { it.id == p.id }
         paymentList.add(p)
         return write("payments", p.id, mapOf(
@@ -599,13 +585,20 @@ class FirestoreRepo(
         paymentList.removeAll { it.id == id }
         val key = "payments/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("payments", id)
         clinic.collection("payments").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("payments", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("payments", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("payments", id, uid)
+                Outbox.schedule()
                 lastError = "حذف دفعة $id فشل: ${e.message}"
             }
-        return WriteReceipt("payments", id, writeStates[key] ?: WriteState.QUEUED)
+        return WriteReceipt("payments", id, writeState("payments", id))
     }
 
     override fun addVisit(v: Visit) {
@@ -639,17 +632,18 @@ class FirestoreRepo(
         if (fromFollowUp != null) {
             val back = fromFollowUp.copy(due = b.date, done = false, cancelled = false, bookingId = "")
             followUpList[followUpList.indexOf(fromFollowUp)] = back
-            write("followups", back.id, mapOf(
+            patchExisting("followups", back.id, mapOf(
                 "date" to back.due.toString(), "done" to false, "cancelled" to false,
                 "bookingId" to "", "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-            ))
+            )) { followUpList.removeAll { it.id == back.id } }
         } else {
             followUpList.filter { it.bookingId == id }.forEach { f ->
                 followUpList.removeAll { it.id == f.id }
                 val fk = "followups/${f.id}"
                 writeStates[fk] = WriteState.QUEUED
+                val queuedRevF = Outbox.revOf("followups", f.id)
                 clinic.collection("followups").document(f.id).delete()
-                    .addOnSuccessListener { writeStates[fk] = WriteState.ACKED; Outbox.remove("followups", f.id) }
+                    .addOnSuccessListener { writeStates[fk] = WriteState.ACKED; Outbox.removeIfUnchanged("followups", f.id, queuedRevF) }
                     .addOnFailureListener { e ->
                         writeStates[fk] = WriteState.QUEUED
                         lastError = "حذف متابعة ${f.id} فشل: ${e.message}"
@@ -658,20 +652,27 @@ class FirestoreRepo(
         }
         visitList.filter { it.bookingId == id }.forEach { v ->
             visitList[visitList.indexOf(v)] = v.copy(bookingId = "")
-            write("visits", v.id, mapOf(
+            patchExisting("visits", v.id, mapOf(
                 "bookingId" to "", "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-            ))
+            )) { visitList.removeAll { it.id == v.id } }
         }
         bookingList.removeAll { it.id == id }
         val key = "bookings/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("bookings", id)
         clinic.collection("bookings").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("bookings", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("bookings", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("bookings", id, uid)
+                Outbox.schedule()
                 lastError = "حذف حجز $id فشل: ${e.message}"
             }
-        return WriteReceipt("bookings", id, writeStates[key] ?: WriteState.QUEUED)
+        return WriteReceipt("bookings", id, writeState("bookings", id))
     }
 
     /**
@@ -697,13 +698,20 @@ class FirestoreRepo(
         discountList.removeAll { it.id == id }
         val key = "discounts/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("discounts", id)
         clinic.collection("discounts").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("discounts", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("discounts", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("discounts", id, uid)
+                Outbox.schedule()
                 lastError = "حذف خصم $id فشل: ${e.message}"
             }
-        return WriteReceipt("discounts", id, writeStates[key] ?: WriteState.QUEUED)
+        return WriteReceipt("discounts", id, writeState("discounts", id))
     }
 
     /**
@@ -713,17 +721,29 @@ class FirestoreRepo(
      */
     override fun addFollowUp(f: FollowUp): WriteReceipt {
         refuseWrite("تسجيل متابعة")
-        followUpList.removeAll { it.id == f.id }
-        followUpList.add(f)
-        return write("followups", f.id, mapOf(
+        // الصفحة بتقرا التكرار بـ `Number(f.everyDays) || 2`، فالصفر عندها = «كل يومين».
+        // التطبيق مابيعملش متابعة «مرة واحدة» من أي شاشة، فبنكتب نفس الافتراضي بدل ما
+        // نكتب صفر يبقى له معنى تاني على الطرف التاني.
+        val repeated = if (f.everyDays > 0) f else f.copy(everyDays = 2)
+        // وقت القفل بيتكتب مع القفل: من غيره عدّاد التأخير مابيعرفش يبدأ من يوم القفل (SPEC 5.6).
+        val stamped = if ((repeated.done || repeated.cancelled) && repeated.closedAt.isBlank()) repeated.copy(closedAt = Instant.now().toString()) else repeated
+        // موجود قبل كده = تعديل على مستند قايم (تمرير متابعة، قفل) → `update()`.
+        // جديد = إنشاء. الفرق مهم: التعديل على مستند اتمسح من الصفحة مايعملوش سجل جديد.
+        val existed = followUpList.any { it.id == stamped.id }
+        followUpList.removeAll { it.id == stamped.id }
+        followUpList.add(stamped)
+        val f = stamped
+        val fuFields = mapOf(
             "patientId" to f.patientId, "patientName" to f.patientName,
             "date" to f.due.toString(), "note" to f.note,
             "everyDays" to f.everyDays, "done" to f.done, "cancelled" to f.cancelled,
             "missedCount" to f.missedCount, "rollCount" to f.rollCount,
             "origDate" to (f.origDate?.toString() ?: ""),
-            "bookingId" to f.bookingId,
+            "bookingId" to f.bookingId, "closedAt" to f.closedAt,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )
+        return if (existed) patchExisting("followups", f.id, fuFields) { followUpList.removeAll { it.id == f.id } }
+        else write("followups", f.id, fuFields)
     }
 
     /**
@@ -734,12 +754,17 @@ class FirestoreRepo(
         refuseWrite("تعديل فلوس زيارة")
         val idx = visitList.indexOfFirst { it.id == visitId }
         if (idx < 0) return WriteReceipt("visits", visitId, WriteState.FAILED)
-        val updated = visitList[idx].copy(priceOverride = price, discount = discount)
+        val updated = reprice(visitList[idx], price, discount)
         visitList[idx] = updated
-        return write("visits", visitId, mapOf(
+        return patchExisting("visits", visitId, mapOf(
             "price" to updated.total, "discount" to discount,
+            // البنود بتتكتب كمان: المبلغ الجديد ممكن يزوّد على أول بند، و`items` هو
+            // اللي بيخلي مجموع العمود = الكارت.
+            "items" to updated.services.map {
+                mapOf("serviceId" to it.serviceId, "name" to it.name, "price" to it.price, "qty" to it.qty)
+            },
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )) { visitList.removeAll { it.id == visitId } }
     }
 
     // ---------- المستلزمات والاستورات ----------
@@ -824,7 +849,7 @@ class FirestoreRepo(
             "note" to expNote, "supplyPayId" to payId, "createdAt" to now.toString(),
             "updatedBy" to uid, "updatedAt" to now.toString()
         ))
-        return WriteReceipt("storePays", payId, WriteState.QUEUED)
+        return WriteReceipt("storePays", payId, writeState("storePays", payId))
     }
 
     override fun deleteStorePay(id: String): WriteReceipt {
@@ -839,13 +864,20 @@ class FirestoreRepo(
         }
         val key = "storePays/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("storePays", id)
         clinic.collection("storePays").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("storePays", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("storePays", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("storePays", id, uid)
+                Outbox.schedule()
                 lastError = "حذف دفعة استور $id فشل: ${e.message}"
             }
-        return WriteReceipt("storePays", id, writeStates[key] ?: WriteState.QUEUED)
+        return WriteReceipt("storePays", id, writeState("storePays", id))
     }
 
     override fun markSupplyOrdered(itemId: String, at: Instant): WriteReceipt {
@@ -853,21 +885,23 @@ class FirestoreRepo(
         val idx = supplyList.indexOfFirst { it.id == itemId }
         if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
         supplyList[idx] = supplyList[idx].copy(status = "ordered", orderedAt = at.toString())
-        return write("supplies", itemId, mapOf(
+        return patchExisting("supplies", itemId, mapOf(
             "status" to "ordered", "orderedAt" to at.toString(),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )) { supplyList.removeAll { it.id == itemId } }
     }
 
     override fun saveSupply(s: Supply): WriteReceipt {
         refuseWrite("حفظ صنف مستلزمات")
         val idx = supplyList.indexOfFirst { it.id == s.id }
         if (idx >= 0) supplyList[idx] = s else supplyList.add(s)
-        return write("supplies", s.id, mapOf(
+        val supplyFields = mapOf(
             "name" to s.name, "qty" to s.qty, "minQty" to s.minQty, "storeId" to s.storeId,
             "status" to s.status, "orderedAt" to s.orderedAt,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )
+        return if (idx >= 0) patchExisting("supplies", s.id, supplyFields) { supplyList.removeAll { it.id == s.id } }
+        else write("supplies", s.id, supplyFields)
     }
 
     override fun deleteSupply(id: String): WriteReceipt {
@@ -876,13 +910,20 @@ class FirestoreRepo(
         if (!existed) return WriteReceipt("supplies", id, WriteState.FAILED)
         val key = "supplies/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("supplies", id)
         clinic.collection("supplies").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("supplies", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("supplies", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("supplies", id, uid)
+                Outbox.schedule()
                 lastError = "حذف صنف $id فشل: ${e.message}"
             }
-        return WriteReceipt("supplies", id, writeStates[key] ?: WriteState.QUEUED)
+        return WriteReceipt("supplies", id, writeState("supplies", id))
     }
 
     override fun deleteStore(id: String): WriteReceipt {
@@ -891,13 +932,20 @@ class FirestoreRepo(
         if (!existed) return WriteReceipt("stores", id, WriteState.FAILED)
         val key = "stores/$id"
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقه: لو كتابة أحدث دخلت الطابور في نفس
+        // اللحظة، بتفضل مكانها بدل ما تتشال مع نجاح الكتابة القديمة.
+        val queuedRev = Outbox.revOf("stores", id)
         clinic.collection("stores").document(id).delete()
-            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("stores", id) }
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("stores", id, queuedRev) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("stores", id, uid)
+                Outbox.schedule()
                 lastError = "حذف استور $id فشل: ${e.message}"
             }
-        return WriteReceipt("stores", id, writeStates[key] ?: WriteState.QUEUED)
+        return WriteReceipt("stores", id, writeState("stores", id))
     }
 
     override fun supplyTemplate(): String = supplyTemplateCache
@@ -907,10 +955,10 @@ class FirestoreRepo(
         val idx = supplyList.indexOfFirst { it.id == itemId }
         if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
         supplyList[idx] = supplyList[idx].copy(storeId = storeId)
-        return write("supplies", itemId, mapOf(
+        return patchExisting("supplies", itemId, mapOf(
             "storeId" to storeId,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )) { supplyList.removeAll { it.id == itemId } }
     }
 
     override fun setSupplyStatus(itemId: String, status: String): WriteReceipt {
@@ -918,14 +966,26 @@ class FirestoreRepo(
         val idx = supplyList.indexOfFirst { it.id == itemId }
         if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
         supplyList[idx] = supplyList[idx].copy(status = status)
-        return write("supplies", itemId, mapOf(
+        return patchExisting("supplies", itemId, mapOf(
             "status" to status,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )) { supplyList.removeAll { it.id == itemId } }
     }
 
     override fun deletePatient(id: String) {
         refuseWrite("مسح ملف مريض")
+        // الـ ids من المرآة **قبل** ما تتشال: لو القراءة من السحابة فشلت (ومن غير نت
+        // بتفشل دايمًا)، دي الوسيلة الوحيدة اللي نعرف بيها دفعاته وحجوزاته عشان
+        // تتسجل في الطابور. قبل كده المسح كان بيقول FAILED ومايدخلش الطابور خالص:
+        // المريض يختفي من الشاشة، ويفضل في السحابة بفلوسه، ويرجع في أول تحميل.
+        val linkedIds: Map<String, List<String>> = mapOf(
+            "bookings" to bookingList.filter { it.patientId == id }.map { it.id },
+            "visits" to visitList.filter { it.patientId == id }.map { it.id },
+            "payments" to paymentList.filter { it.patientId == id }.map { it.id },
+            "discounts" to discountList.filter { it.patientId == id }.map { it.id },
+            "prescriptions" to rxList.filter { it.patientId == id }.map { it.id },
+            "followups" to followUpList.filter { it.patientId == id }.map { it.id }
+        )
         patientList.removeAll { it.id == id }
         visitList.removeAll { it.patientId == id }
         paymentList.removeAll { it.patientId == id }
@@ -948,10 +1008,12 @@ class FirestoreRepo(
             pending--
             if (pending > 0) return
             if (failure != null) {
+                // القراءة نفسها فشلت (أغلب الوقت: مفيش نت). المسح بيتسجل في الطابور
+                // وينفّذ لما الشبكة ترجع — نفس اللي بيعمله مسح الدفعة والحجز.
                 lastError = failure
                 pendingWrites.remove(key)
-                writeStates["patients/$id"] = WriteState.FAILED
-                return          // القائمة بتفضل فيها، فمفيش ادعاء بمسح
+                queuePatientDeletes(id, linkedIds)
+                return
             }
             batch.commit()
                 .addOnSuccessListener {
@@ -961,7 +1023,7 @@ class FirestoreRepo(
                 .addOnFailureListener { e ->
                     lastError = "مسح ملف $id فشل: ${e.message}"
                     pendingWrites.remove(key)
-                    writeStates["patients/$id"] = WriteState.QUEUED
+                    queuePatientDeletes(id, linkedIds)
                 }
         }
         clinic.collection("patients").document(id).get()
@@ -975,6 +1037,67 @@ class FirestoreRepo(
     }
 
     /**
+     * مسح مريض كامل بيتسجل في الطابور: المريض نفسه + كل سجل مرتبط بيه من المرآة.
+     * الحالة QUEUED مش FAILED — «هيتنفّذ لما الشبكة ترجع» هي الحقيقة.
+     */
+    private fun queuePatientDeletes(id: String, linked: Map<String, List<String>>) {
+        writeStates["patients/$id"] = WriteState.QUEUED
+        Outbox.enqueueDelete("patients", id, uid)
+        linked.forEach { (collection, ids) ->
+            ids.forEach { childId -> Outbox.enqueueDelete(collection, childId, uid) }
+        }
+        Outbox.schedule()
+    }
+
+    /**
+     * تعديل سجل **موجود**. `update()` بقصد مش `set(merge)`: `set` بيعمل المستند لو مش
+     * موجود، فسجل اتمسح على الصفحة كان بيرجع من التطبيق كسجل ناقص (حالة بس، من غير
+     * صاحبه ولا ميعاده ولا سعره). لو المستند مش موجود: السجل بيتشال من المرآة،
+     * والنتيجة FAILED، ومابيتحطش في الطابور عشان مايتخلقش بعد شوية.
+     */
+    private fun patchExisting(collection: String, id: String, fields: Map<String, Any?>, onMissing: () -> Unit): WriteReceipt {
+        refuseWrite("تعديل $collection/$id")
+        val key = "$collection/$id"
+        val clean = fields.entries.filter { it.value != null }.associate { it.key to it.value!! }
+        pendingWrites.add(key)
+        writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقها. لو كتابة أحدث دخلت الطابور قبل ما النجاح ده
+        // يرجع، البند الجديد بيسب مكانه — مش بيتشال مع نسخة قديمة.
+        val queuedRev = Outbox.revOf(collection, id)
+        clinic.collection(collection).document(id).update(clean)
+            .addOnSuccessListener {
+                pendingWrites.remove(key)
+                writeStates[key] = WriteState.ACKED
+                // مفيش بند وقت الكتابة (queuedRev = -1)؟ أي بند يظهر بعد كده أحدث مننا،
+                // فمابنمسحهوش. قبل كده الفرع ده كان بيمسح بلا شرط.
+                if (queuedRev >= 0) Outbox.removeIfUnchanged(collection, id, queuedRev)
+            }
+            .addOnFailureListener { e ->
+                pendingWrites.remove(key)
+                val missing = e is com.google.firebase.firestore.FirebaseFirestoreException &&
+                    e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.NOT_FOUND
+                if (missing && Outbox.pendingIds(collection).contains(id)) {
+                    // مفيش مستند في السحابة لسه لأن إنشاءه نفسه في الطابور (اتعمل والتطبيق
+                    // أوفلاين). التعديل بيتضم لبند الإنشاء — `Outbox.enqueue` بيدمج — فلما
+                    // الطابور يمشي السجل بيتكتب كامل بحالته الجديدة، مش حالة على الفاضي.
+                    writeStates[key] = WriteState.QUEUED
+                    Outbox.enqueue(collection, id, clean, uid, patch = true)
+                    Outbox.schedule()
+                } else if (missing) {
+                    writeStates[key] = WriteState.FAILED
+                    lastError = "$collection/$id مش موجود في السحابة — اتشال من الشاشة"
+                    onMissing()
+                } else {
+                    writeStates[key] = WriteState.QUEUED
+                    Outbox.enqueue(collection, id, clean, uid, patch = true)
+                    Outbox.schedule()
+                    lastError = "تعديل $collection/$id فشل — اتحفظ في الطابور: ${e.message}"
+                }
+            }
+        return WriteReceipt(collection, id, writeState(collection, id))
+    }
+
+    /**
      * الكتابة: المرآة على طول، وبعدين السحابة.
      * نجحت = ACKED. فشلت = السجل بيتخزن في الطابور الدائم ويتبعت لما النت يرجع.
      */
@@ -984,12 +1107,13 @@ class FirestoreRepo(
         val clean = fields.filterValues { it != null }
         pendingWrites.add(key)
         writeStates[key] = WriteState.QUEUED
+        val queuedRevW = Outbox.revOf(collection, id)
         clinic.collection(collection).document(id)
             .set(clean, com.google.firebase.firestore.SetOptions.merge())
             .addOnSuccessListener {
                 pendingWrites.remove(key)
                 writeStates[key] = WriteState.ACKED
-                Outbox.remove(collection, id)
+                if (queuedRevW >= 0) Outbox.removeIfUnchanged(collection, id, queuedRevW)
             }
             .addOnFailureListener { e ->
                 pendingWrites.remove(key)
@@ -998,7 +1122,234 @@ class FirestoreRepo(
                 Outbox.schedule()
                 lastError = "كتابة $collection/$id فشلت — اتحفظت في الطابور: ${e.message}"
             }
-        return WriteReceipt(collection, id, WriteState.QUEUED)
+        return WriteReceipt(collection, id, writeState(collection, id))
     }
 
+}
+
+/**
+ * المجموعات اللي المرآة بتعرضها من السحابة — وهي نفسها اللي ممكن يكون فيها شغل لسه في
+ * الطابور. مصدر واحد للاتنين: قايمة `loadAll` وقايمة الشغل المعلّق.
+ */
+internal val PENDING_COLLECTIONS = listOf(
+    "patients", "bookings", "visits", "payments", "followups", "discounts",
+    "services", "expenses", "supplies", "prescriptions"
+)
+
+/** خصم كما هو في مجموعة `discounts` — بالتاريخ والملاحظة، مش المبلغ بس. */
+internal data class DiscountRec(
+    val id: String, val patientId: String, val amount: Double,
+    val date: String, val note: String, val createdAt: String
+)
+
+/**
+ * حقل من مصدره: مستند في السحابة، أو بند في الطابور، أو الاتنين مع بعض.
+ *
+ * التحويل لصف واحد لكل الحالات — عشان أسماء الحقول ماتتكتبش في نسختين تختلفوا مع الوقت
+ * (وده اللي بيخلي دفعة في الطابور تظهر بمبلغ صفر أو بمريض تاني).
+ */
+internal interface RowFields {
+    fun any(k: String): Any?
+    fun has(k: String): Boolean
+    fun str(k: String): String = (any(k) as? String) ?: ""
+    fun num(k: String): Double = (any(k) as? Number)?.toDouble() ?: 0.0
+    fun bool(k: String, def: Boolean = false): Boolean = (any(k) as? Boolean) ?: def
+}
+
+private class DocFields(private val d: DocumentSnapshot) : RowFields {
+    override fun any(k: String): Any? = d.get(k)
+    override fun has(k: String): Boolean = d.contains(k)
+}
+
+/** بند الطابور فوق مستند السحابة: اللي في الطابور هو الأحدث، والباقي من المستند. */
+private class QueuedOverDoc(private val doc: DocumentSnapshot?, private val fields: JSONObject) : RowFields {
+    override fun any(k: String): Any? = if (fields.has(k)) fields.opt(k) else doc?.get(k)
+    override fun has(k: String): Boolean = fields.has(k) || doc?.contains(k) == true
+}
+
+/** عنصر جوه `items` (بنود زيارة أو روشتة) — Map من السحابة أو JSONObject من الطابور. */
+private class ItemFields(raw: Any?) : RowFields {
+    private val obj: JSONObject? = raw as? JSONObject
+    private val map: Map<*, *>? = raw as? Map<*, *>
+    override fun any(k: String): Any? = if (obj != null) (if (obj.has(k)) obj.opt(k) else null) else map?.get(k)
+    override fun has(k: String): Boolean = if (obj != null) obj.has(k) else map?.containsKey(k) == true
+}
+
+private fun itemRows(v: Any?): List<*> = when (v) {
+    is List<*> -> v
+    is JSONArray -> (0 until v.length()).map { v.opt(it) }
+    else -> emptyList<Any>()
+}
+
+internal fun localDate(s: String): LocalDate =
+    runCatching { LocalDate.parse(s.take(10)) }.getOrDefault(LocalDate.now())
+
+internal fun instant(s: String): Instant =
+    runCatching { Instant.parse(s) }
+        .recoverCatching { localDate(s).atStartOfDay(ZoneId.systemDefault()).toInstant() }
+        .getOrDefault(Instant.now())
+
+internal fun bookingInstant(time: String, iso: String, date: String): Instant {
+    val d = localDate(date)
+    val m = Regex("^(\\d{1,2}):(\\d{2})").find(Fmt.latinDigits(time.trim()))
+    if (m != null) {
+        val h = m.groupValues[1].toIntOrNull() ?: -1
+        val mi = m.groupValues[2].toIntOrNull() ?: -1
+        if (h in 0..23 && mi in 0..59) {
+            return d.atTime(h, mi).atZone(ZoneId.systemDefault()).toInstant()
+        }
+    }
+    if (iso.isNotBlank()) return instant(iso)
+    return d.atStartOfDay(ZoneId.systemDefault()).toInstant()
+}
+
+internal fun methodOf(s: String): PayMethod {
+    val exact = PayMethod.entries.firstOrNull { it.label == s.trim() }
+    if (exact != null) return exact
+    return fuzzyMethodOf(s)
+}
+
+
+private fun fuzzyMethodOf(s: String): PayMethod = when {
+    s.contains("إنستا") || s.contains("insta", true) -> PayMethod.INSTAPAY
+    // المحافظ والكارت لازم يتقروا بالاسم اللي اتكتبوا بيه، مش يتحولوا كاش —
+    // دفعة فودافون كاش بتظهر كاش في التقارير معناها رقم غلط.
+    s.contains("فودافون") || s.contains("vodafone", true) -> PayMethod.VODAFONE_CASH
+    s.contains("اتصالات") || s.contains("etisalat", true) -> PayMethod.ETISALAT_CASH
+    s.contains("أورنج") || s.contains("اورنج") || s.contains("orange", true) -> PayMethod.ORANGE_CASH
+    s.contains("we pay", true) || s.contains("we_pay", true) -> PayMethod.WE_PAY
+    s.contains("بطاق") || s.contains("فيزا") || s.contains("card", true) || s.contains("visa", true) -> PayMethod.CARD
+    s.contains("محفظ") || s.contains("wallet", true) -> PayMethod.WALLET
+    s.contains("تحويل") || s.contains("بنك") || s.contains("bank", true) -> PayMethod.BANK
+    else -> PayMethod.CASH
+}
+
+/**
+ * مستند أو بند طابور → صف المرآة. نفس أسماء الحقول اللي الصفحة والتطبيق بيكتبوها،
+ * ومكان واحد بس لكل مجموعة.
+ */
+internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (collection) {
+    "patients" -> Patient(
+        id = id,
+        name = f.str("name"),
+        phone = f.str("phone"),
+        address = f.str("address"),
+        note = f.str("notes").ifBlank { f.str("note") }
+    )
+    "bookings" -> Booking(
+        id = id,
+        patientId = f.str("patientId"),
+        patientName = f.str("patientName"),
+        date = localDate(f.str("date")),
+        at = bookingInstant(f.str("time"), f.str("at"), f.str("date")),
+        isFollowUp = f.bool("followUp"),
+        note = f.str("notes").ifBlank { f.str("note") },
+        serviceName = f.str("serviceName"),
+        price = f.num("price"),
+        discount = f.num("discount"),
+        serviceGross = f.num("serviceGross"),
+        status = f.str("status").ifBlank { BookingStatus.BOOKED },
+        cancelKind = f.str("cancelKind")
+    )
+    "visits" -> {
+        // بنود الزيارة (`items` في SPEC 5.10) — من غيرها كشف الحساب بيفقد سطور الخدمات.
+        val lines = mutableListOf<VisitLine>()
+        itemRows(f.any("items")).forEach { raw ->
+            val m = ItemFields(raw)
+            val nm = m.str("name")
+            if (nm.isNotBlank()) lines.add(
+                VisitLine(
+                    serviceId = m.str("serviceId"),
+                    name = nm,
+                    price = m.num("price"),
+                    qty = if (m.has("qty")) m.num("qty").toInt() else 1
+                )
+            )
+        }
+        Visit(
+            id = id,
+            patientId = f.str("patientId"),
+            at = instant(f.str("date")),
+            services = lines,
+            discount = f.num("discount"),
+            priceOverride = if (f.has("price")) f.num("price") else null,
+            isFollowUp = f.bool("followUp"),
+            bookingId = f.str("bookingId")
+        )
+    }
+    "payments" -> Payment(
+        id = id,
+        patientId = f.str("patientId"),
+        amount = f.num("amount"),
+        method = methodOf(f.str("method")),
+        at = instant(f.str("date")),
+        recordedBy = f.str("by").ifBlank { f.str("recordedBy") },
+        note = f.str("note"),
+        visitId = f.str("visitId")
+    )
+    "followups" -> FollowUp(
+        id = id,
+        patientId = f.str("patientId"),
+        patientName = f.str("patientName"),
+        due = localDate(f.str("date").ifBlank { f.str("due") }),
+        note = f.str("notes").ifBlank { f.str("note") },
+        done = f.bool("done"),
+        cancelled = f.bool("cancelled"),
+        everyDays = f.num("everyDays").toInt(),
+        missedCount = f.num("missedCount").toInt(),
+        rollCount = f.num("rollCount").toInt(),
+        origDate = f.str("origDate").takeIf { it.isNotBlank() }?.let { localDate(it) },
+        bookingId = f.str("bookingId"),
+        closedAt = f.str("closedAt")
+    )
+    "discounts" -> DiscountRec(
+        id, f.str("patientId"), f.num("amount"), f.str("date"), f.str("note"), f.str("createdAt")
+    )
+    "services" -> Service(id, f.str("name"), f.num("price"), f.bool("active", true))
+    "expenses" -> Expense(
+        id, f.str("category").ifBlank { f.str("type") }, f.num("amount"), instant(f.str("date"))
+    )
+    "supplies" -> Supply(
+        id, f.str("name"), f.num("qty").toInt(),
+        if (f.has("minQty")) f.num("minQty").toInt() else 0,
+        f.str("storeId"), f.str("status").ifBlank { "pending" }, f.str("orderedAt")
+    )
+    "prescriptions" -> {
+        // البنود والملاحظات بتيجي مع الروشتة — روشتة فاضية بتطبع ورقة بيضة.
+        val items = mutableListOf<RxLine>()
+        itemRows(f.any("items")).forEach { raw ->
+            val m = ItemFields(raw)
+            val nm = m.str("name").ifBlank { m.str("drug") }
+            val dose = m.str("dose").ifBlank { m.str("doseAr") }
+            if (nm.isNotBlank() || dose.isNotBlank()) items.add(RxLine(nm, dose))
+        }
+        Prescription(
+            id, f.str("patientId"), f.str("patientName"),
+            instant(f.str("date").ifBlank { f.str("createdAt") }),
+            items,
+            f.str("notes").ifBlank { f.str("note") }
+        )
+    }
+    else -> null
+}
+
+/**
+ * بند من الطابور → صف في المرآة. دالة نقية: مابتقراش الطابور ولا بتلمس المرآة،
+ * فمسار التحميل الفاشل (`overlayPending`) والاختبار بيقروا نفس التحويل بالظبط.
+ *
+ * `cloud` هو آخر مستند لكل معرّف من السحابة: بند الطابور بيتحط فوقه، عشان تعديل حالة
+ * اتسجل والشبكة واقعة مايبقاش حجز من غير اسم ولا سعر.
+ */
+internal fun outboxRows(
+    collection: String,
+    items: List<JSONObject>,
+    cloud: Map<String, DocumentSnapshot> = emptyMap()
+): List<Any> = items.mapNotNull { item ->
+    if (item.optString("collection") != collection) return@mapNotNull null
+    val fields = item.optJSONObject("fields") ?: JSONObject()
+    // التومبستون مش صف: العَلم على البند نفسه، والبنود القديمة شايلاه جوّه fields.
+    if (item.optBoolean(Outbox.DELETE) || fields.optBoolean(Outbox.DELETE)) return@mapNotNull null
+    val id = item.optString("id")
+    if (id.isBlank()) return@mapNotNull null
+    rowOf(collection, id, QueuedOverDoc(cloud[id], fields))
 }
