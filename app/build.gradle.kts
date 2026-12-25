@@ -158,4 +158,10 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+
+    // اختبارات على جهاز حقيقي/إيميوليتور. من غير السطرين دول الـ lane بيمشي
+    // ومالوش أي اختبار يشغّله — إيميوليتور بيصوّر بس.
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
 }

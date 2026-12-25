@@ -480,7 +480,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: () -> Unit) {
     val p = LocalPalette.current
     // الدرج لازم يتسحب: على شاشة قصيرة أو خط كبير «اقفل الآن» و«خروج» كانوا بيقعوا بره
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 104.dp)
             .padding(horizontal = 10.dp, vertical = 14.dp)
     ) {
         if (labelsAlpha > 0.02f) {

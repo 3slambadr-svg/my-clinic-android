@@ -651,7 +651,7 @@ fun MoreScreen(state: AppState) {
         Route.Expenses, Route.Supplies, Route.Prescriptions, Route.Reports,
         Route.Notifications, Route.DiagnosticsScreen, Route.Settings
     )
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 104.dp).padding(12.dp)) {
         // القفل وخروج فوق خالص، مش آخر القايمة: تحت 12 زرار كانوا بره الشاشة،
         // والقفل اللي مش على الشاشة مش موجود بالنسبة للي بيدوّر عليه.
         // نفس الاسم «اقفل الآن» هنا وجوه الإعدادات ← الأمان.
@@ -715,7 +715,7 @@ fun LoginScreen(state: AppState) {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 104.dp).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {

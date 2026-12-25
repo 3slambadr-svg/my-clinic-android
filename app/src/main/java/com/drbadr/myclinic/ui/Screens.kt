@@ -96,7 +96,7 @@ fun HomeScreen(state: AppState) {
     // الحجز المفتوح على نافذة المسح — null يعني مفيش نافذة
     var bookingToDelete by remember { mutableStateOf<com.drbadr.myclinic.core.Booking?>(null) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 104.dp)) {
         // ---- الإشعارات: لو مطفية على الجهاز، الكارت بيقولها ويفتح إعدادات التطبيق
         val notifOn = remember {
             androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
@@ -558,7 +558,11 @@ fun PatientsScreen(state: AppState) {
             label = { Text("ابحث عن مريض بالاسم") },
             modifier = Modifier.fillMaxWidth().padding(12.dp)
         )
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            // آخر مريض في الليستة لازم يعرف يطلع فوق الشريط العايم
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 104.dp)
+        ) {
             items(patients) { p ->
                 CardBox {
                     Row(
@@ -595,7 +599,7 @@ fun PatientScreen(state: AppState, patientId: String) {
 fun ExpensesScreen(state: AppState) {
     val expenses = state.repo.expenses().sortedByDescending { it.at }
     var adding by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 104.dp)) {
         CardBox {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("إجمالي المصروفات: ${Fmt.money(expenses.sumOf { it.amount })}", style = MaterialTheme.typography.titleMedium)
@@ -674,7 +678,7 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
 
 @Composable
 fun SuppliesScreen(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 104.dp)) {
         state.repo.supplies().forEach { s ->
             CardBox {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -692,7 +696,7 @@ fun SuppliesScreen(state: AppState) {
 
 @Composable
 fun PrescriptionsScreen(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 104.dp)) {
         state.repo.prescriptions().forEach { rx ->
             CardBox {
                 Text(rx.patientName, style = MaterialTheme.typography.titleMedium)
@@ -751,7 +755,7 @@ fun ReportsScreen(state: AppState) {
     val income = payments.sumOf { it.amount }
     val expenses = state.repo.expenses().filter { inRange(it.at) }.sumOf { it.amount }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 104.dp)) {
         // الأزرار بحجم كلامها وبتنزل سطر جديد لما تخلص المساحة — «فترة مخصصة» ماينفعش
         // تتقسم نصين («فترة مخص» + «صة») في الشاشة اللي الدكتور بيفتحها كل يوم.
         FlowRow(
@@ -815,7 +819,7 @@ fun ReportsScreen(state: AppState) {
 // مهجور: الشاشة الحقيقية في ui/settings/SettingsPage.kt — المسار بيوصلها هي.
 // السطر ده بيتشال بعد ما الشاشة تبقى خضرا على الأجهزة، مش قبل كده.
 fun SettingsScreen(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 104.dp)) {
         if (BuildConfig.READ_ONLY) CardBox {
             Text("نسخة قراءة فقط", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -870,7 +874,7 @@ fun NotificationsScreen(state: AppState) {
 // مهجور: الشاشة الحقيقية في ui/settings/DiagnosticsPage.kt.
 fun DiagnosticsScreen(state: AppState) {
     val entries = state.diag.all()
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 104.dp)) {
         CardBox {
             Text("سجل الأخطاء", style = MaterialTheme.typography.titleMedium)
             Text("مفيش أي بيانات مريض في السجل — الأسماء والمبالغ بتتشال قبل التسجيل.", style = MaterialTheme.typography.bodyMedium)
