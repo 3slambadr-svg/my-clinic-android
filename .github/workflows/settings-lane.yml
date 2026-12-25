@@ -571,7 +571,10 @@ jobs:
           cd "$tmp"
           git config user.name "settings lane"
           git config user.email "gate@users.noreply.github.com"
-          git add results/settings
+          # `results/` متجاهَل في .gitignore (مخرجات تشغيل)، فـ`git add` بيرفضه بصمت
+          # والخطوة تفشل بعد ما الصورة تتصور. الصورة دي بالذات المفروض تبقى مقروءة،
+          # فبتتضاف بالقوة — وهي الملف الوحيد تحت results/ اللي بيتكتب في الفرع.
+          git add -f results/settings
           if git diff --cached --quiet; then
             echo "the picture was already published for this commit"
             exit 0
