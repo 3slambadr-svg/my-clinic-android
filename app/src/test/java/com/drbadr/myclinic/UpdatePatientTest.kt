@@ -14,7 +14,7 @@ import java.time.LocalDate
  */
 class UpdatePatientTest {
 
-    private fun demo() = DemoRepo(LocalDate.of(2026, 12, 24))
+    private fun demo() = DemoRepo(LocalDate.of(2026, 12, 24), canBrowsePatients = true)
 
     @Test
     fun editingAPatientReplacesTheSameRecord() {

@@ -179,7 +179,7 @@ sealed interface Route {
 /** حالة التطبيق. كل حاجة بتتقرأ من هنا، ومفيش حالة مخبّية في شاشة. */
 class AppState(
     val demo: Boolean,
-    initialRepo: ClinicRepo = DemoRepo(),
+    initialRepo: ClinicRepo = DemoRepo(canBrowsePatients = true),
     // للجدولة بس: مزامنة الخلفية بتتحط لما يبقى فيه حساب، وبتتشال لما يخرج.
     private val appContext: android.content.Context? = null
 ) {
@@ -483,7 +483,7 @@ class AppState(
         // المرآة والطابور بيتفضّوا: حساب خارج مابيسيبش كتاباته ولا بياناته لحساب تاني.
         (repo as? FirestoreRepo)?.reset()
         Outbox.parkForSignOut()
-        repo = DemoRepo()
+        repo = DemoRepo(canBrowsePatients = true)
         identity = IdentityState.SignedOut
         route = Route.Home
         locked = false

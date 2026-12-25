@@ -33,7 +33,7 @@ class FirestoreRepo(
     private val readOnly: Boolean = BuildConfig.READ_ONLY,
     // «عرض المرضى»: الليستة والبحث. من غيرها `patients()` بترجع فاضية، وشاشة
     // المرضى بتقول السبب. الاختيار (حجز/روشتة) بيفضل شغّال من `patientsForLookup`.
-    private val canBrowsePatients: Boolean = true
+    override val canBrowsePatients: Boolean = false
 ) : ClinicRepo, ClinicInfo {
 
     private val db: FirebaseFirestore get() = Cloud.db()

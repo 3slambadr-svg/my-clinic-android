@@ -80,7 +80,7 @@ class MainActivity : FragmentActivity() {
         // مفيش مستودع سحابي قبل الهوية: جلسة Firebase مش دليل عضوية، وحساب اتوقف
         // لسه جلسة جهازه شغالة. المستودع الحقيقي بيتعمل في `restoreSession`/`onSignedIn`
         // لما الهوية تطلع `Ready` بس — يعني بعد ما مستند العضوية يتقرا ويلاقيه مفعّل.
-        val repo: ClinicRepo = DemoRepo()
+        val repo: ClinicRepo = DemoRepo(canBrowsePatients = true)
 
         // تسجيل الجهاز للتنبيهات + التنضيف عند الخروج. المراقب بيلقط الحالتين،
         // فالخروج من أي شاشة بينضّف التوكن والسجل.

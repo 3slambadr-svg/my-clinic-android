@@ -43,7 +43,7 @@ class ReadOnlyTest {
 
     @Test
     fun everyWritePathRefuses() {
-        val repo = FirestoreRepo("test-uid", readOnly = true)
+        val repo = FirestoreRepo("test-uid", readOnly = true, canBrowsePatients = true)
         val at = Instant.now()
         val today = LocalDate.now()
 
@@ -79,14 +79,14 @@ class ReadOnlyTest {
 
     @Test
     fun theRefusalLeavesTheMirrorAlone() {
-        val repo = FirestoreRepo("test-uid", readOnly = true)
+        val repo = FirestoreRepo("test-uid", readOnly = true, canBrowsePatients = true)
         runCatching { repo.addPatient(Patient("p1", "اسم تجريبي", "01000000000")) }
         assertTrue("a refused write must not appear in the mirror", repo.patients().isEmpty())
     }
 
     @Test
     fun readsStillWorkInTheReadOnlyBuild() {
-        val repo = FirestoreRepo("test-uid", readOnly = true)
+        val repo = FirestoreRepo("test-uid", readOnly = true, canBrowsePatients = true)
         assertTrue(repo.patients().isEmpty())
         assertTrue(repo.paymentsOf("p1").isEmpty())
         assertTrue(repo.balance("p1") == 0.0)

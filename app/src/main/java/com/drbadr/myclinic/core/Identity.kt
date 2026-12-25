@@ -227,6 +227,29 @@ object MembershipGate {
     } catch (e: Exception) {
         false
     }
+
+    /** الدكتور بس هو اللي بيعمل نسخة احتياطية: النسخة بتخرج من الجهاز. */
+    suspend fun isAdmin(uid: String): Boolean = try {
+        val snap = Cloud.db().document(Cloud.CLINIC_PATH)
+            .collection("users").document(uid).get().await()
+        snap.exists() && snap.getString("role") == "admin"
+    } catch (e: Exception) {
+        false
+    }
+
+    /**
+     * مفتاح «عرض المرضى» من مستند العضوية — للعمال اللي بيبنوا مستودعهم بنفسهم
+     * (النسخ الاحتياطي والتذكيرات) ومالهمش هوية في الذاكرة.
+     * أي فشل في القراية = منع.
+     */
+    suspend fun canBrowsePatients(uid: String): Boolean = try {
+        val snap = Cloud.db().document(Cloud.CLINIC_PATH)
+            .collection("users").document(uid).get().await()
+        val perms = snap.get("perms") as? Map<*, *>
+        snap.exists() && (snap.getString("role") == "admin" || perms?.get("patients") == true)
+    } catch (e: Exception) {
+        false
+    }
 }
 
 /** الصلاحية: الدكتور دايماً كامل. المساعد باللي اتحدد له بس. */

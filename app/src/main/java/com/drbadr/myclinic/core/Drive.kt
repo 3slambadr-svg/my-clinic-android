@@ -176,6 +176,12 @@ class DriveBackup(private val tokens: TokenSource) {
 object BackupPayload {
 
     fun build(repo: ClinicRepo, nowIso: String): String {
+        // نسخة العيادة الكاملة بتبني من `patients()`. حساب مش مسموح له بالمرضى
+        // مايبنيش نسخة خالص — نسخة فاضية بتبعت وتنجح وتمسح اللي قبلها على درايف.
+        // الرفض على العلم مش على ليستة فاضية: عيادة جديدة مافيهاش مرضى ولسه ليها نسخة.
+        require(repo.canBrowsePatients) {
+            "الحساب ده مش مسموح له بقراية المرضى — مفيش نسخة احتياطية"
+        }
         val root = JSONObject()
         root.put("version", 1)
         root.put("createdAt", nowIso)
