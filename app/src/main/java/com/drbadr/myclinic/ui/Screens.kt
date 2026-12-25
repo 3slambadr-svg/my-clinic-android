@@ -200,10 +200,8 @@ fun HomeScreen(state: AppState) {
         if (followUpDebt > 0.0) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
             Text("إجمالي مديونيات المتابعات", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = p.text))
             Text(Fmt.money(followUpDebt), style = TextStyle(fontSize = TS.bigMoney, fontWeight = FontWeight.ExtraBold, color = p.text))
-            Text(
-                "${followUpIds.size} مرضى في المتابعة · بتتحسب في المديونيات أول ما تتشال متابعتهم",
-                style = TextStyle(fontSize = TS.meta, color = p.muted)
-            )
+            // السطر اللي تحت («٢ مرضى في المتابعة · بتتحسب…») اتشال بطلب الدكتور:
+            // «شيلها ملهاش لزمة». الإجمالي نفسه فضل زي ما هو.
         }
 
         // ---- اختصارات: الأيقونات التلاتة، وتحتها سطر الصفحة نفسه (app.js:1937).

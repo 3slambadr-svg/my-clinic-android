@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +45,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -143,38 +145,73 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         )
                     }
                 }
-                GlassPanel(
-                    modifier = Modifier.weight(1f).height(42.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    tint = p.surface2,
-                    topAlpha = 0.72f,
-                    bottomAlpha = 0.50f
-                ) {
-                    Row(
-                        Modifier.fillMaxSize().padding(horizontal = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                // البحث: مقفول = أيقونة صغيرة لوحدها. تتلمس → بتتفتح وتكبر خانة،
+                // تسيبها (أو تتقفل بـ ✕) → ترجع أيقونة. الحركة هي اللي بتقول إنها بتتفتح.
+                val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+                LaunchedEffect(expanded) {
+                    if (expanded) {
+                        kotlinx.coroutines.delay(120)
+                        focus.requestFocus()
+                    }
+                }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    AnimatedVisibility(
+                        visible = !expanded,
+                        enter = fadeIn(tween(160)),
+                        exit = fadeOut(tween(120))
                     ) {
-                        LineIcon(R.drawable.ic_search, 18, p.muted)
-                        Box(Modifier.weight(1f)) {
-                            if (q.isEmpty()) {
-                                Text(
-                                    "ابحث عن مريض، رقم، حجز، دين، دواء…",
-                                    style = TextStyle(fontSize = 17.sp, color = p.muted),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            BasicTextField(
-                                value = q,
-                                onValueChange = { q = it },
-                                singleLine = true,
-                                textStyle = TextStyle(fontSize = 17.sp, color = p.text),
-                                cursorBrush = SolidColor(p.primaryDark),
-                                modifier = Modifier.fillMaxWidth().onFocusChanged {
-                                    if (it.isFocused) expanded = true
+                        Box(
+                            Modifier.size(42.dp).clip(RoundedCornerShape(50))
+                                .background(p.surface2.copy(alpha = 0.72f))
+                                .border(0.9.dp, Color.White.copy(alpha = 0.55f), RoundedCornerShape(50))
+                                .clickable { expanded = true },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            LineIcon(R.drawable.ic_search, 18, p.muted, "بحث")
+                        }
+                    }
+                    AnimatedVisibility(
+                        visible = expanded,
+                        enter = expandHorizontally(tween(280, easing = FastOutSlowInEasing)) +
+                            fadeIn(tween(200)),
+                        exit = shrinkHorizontally(tween(200)) + fadeOut(tween(120))
+                    ) {
+                        GlassPanel(
+                            modifier = Modifier.fillMaxWidth().height(42.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            tint = p.surface2,
+                            topAlpha = 0.72f,
+                            bottomAlpha = 0.50f
+                        ) {
+                            Row(
+                                Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                LineIcon(R.drawable.ic_search, 18, p.muted)
+                                Box(Modifier.weight(1f)) {
+                                    if (q.isEmpty()) {
+                                        Text(
+                                            "ابحث عن مريض، رقم، حجز، دين، دواء…",
+                                            style = TextStyle(fontSize = 17.sp, color = p.muted),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    BasicTextField(
+                                        value = q,
+                                        onValueChange = { q = it },
+                                        singleLine = true,
+                                        textStyle = TextStyle(fontSize = 17.sp, color = p.text),
+                                        cursorBrush = SolidColor(p.primaryDark),
+                                        modifier = Modifier.fillMaxWidth()
+                                            .focusRequester(focus)
+                                            .onFocusChanged {
+                                                if (!it.isFocused && q.isBlank()) expanded = false
+                                            }
+                                    )
                                 }
-                            )
+                            }
                         }
                     }
                 }
