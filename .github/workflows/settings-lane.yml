@@ -549,6 +549,10 @@ jobs:
       # الصورة لازم تبقى قابلة للفتح بحد، مش محبوسة في أرتيفاكت محتاج تسجيل دخول.
       - name: Publish the picture on this branch
         if: always() && github.ref != 'refs/heads/main'
+        # التوكن مش بيتحط في البيئة لوحده: من غيره `${GITHUB_TOKEN}` تحت `set -u`
+        # بيموت فورًا («unbound variable») والخطوة تفشل قبل ما تعمل أي حاجة.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           src=results/C31/shot_backup_card.png
