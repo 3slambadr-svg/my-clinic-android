@@ -57,23 +57,25 @@ fun PatientStatement(state: AppState, patientId: String, modifier: Modifier = Mo
                 Text("مفيش حركات على الحساب لسه", style = MaterialTheme.typography.bodyLarge)
             } else {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("التاريخ", Modifier.width(88.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                    Text("البيان", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                    Text("المبلغ", Modifier.width(96.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                    Text("الرصيد", Modifier.width(96.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    // 88+96+96 كانت بتسيب ~72dp للبيان على شاشة 384dp، فالسطر ينكسر حرفين
+                    // حرفين. الأعمدة الرقمية بتاخد وزن أصغر والبيان بياخد الباقي.
+                    Text("التاريخ", Modifier.weight(1.1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text("البيان", Modifier.weight(2.4f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text("المبلغ", Modifier.weight(1.2f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text("الرصيد", Modifier.weight(1.2f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 }
                 HorizontalDivider()
                 lines.forEach { line ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(Fmt.date(line.at), Modifier.width(88.dp), style = MaterialTheme.typography.bodyMedium)
-                        Text(line.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        Text(Fmt.date(line.at), Modifier.weight(1.1f), style = MaterialTheme.typography.bodyMedium)
+                        Text(line.text, Modifier.weight(2.4f), style = MaterialTheme.typography.bodyMedium)
                         Text(
                             (if (line.charge) "+" else "−") + money.text(line.amount),
-                            Modifier.width(96.dp),
+                            Modifier.weight(1.2f),
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (line.charge) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary
                         )
-                        Text(money.owed(line.after), Modifier.width(96.dp), style = MaterialTheme.typography.bodyMedium)
+                        Text(money.owed(line.after), Modifier.weight(1.2f), style = MaterialTheme.typography.bodyMedium)
                     }
                     HorizontalDivider()
                 }

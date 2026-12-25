@@ -1,19 +1,31 @@
 package com.drbadr.myclinic.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -23,13 +35,24 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.drbadr.myclinic.R
+import com.drbadr.myclinic.core.AlertLog
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
 
@@ -57,8 +81,10 @@ fun ClinicCard(
     Surface(
         modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
         shape = RoundedCornerShape(16.dp),
-        color = color ?: p.surface,
-        border = BorderStroke(1.dp, borderColor ?: p.line),
+        // الزجاج: نفس الكارت ونفس الحشو ونفس نصف القطر — الشفافية والحد الشعري بس هما
+        // اللي اتغيروا، فالخلفية الناعمة بتبان من ورا الكارت.
+        color = (color ?: p.surface).copy(alpha = 0.62f),
+        border = BorderStroke(0.9.dp, (borderColor ?: Color.White).copy(alpha = 0.55f)),
         shadowElevation = 4.dp
     ) {
         Column(Modifier.padding(16.dp)) { content() }
@@ -89,80 +115,112 @@ fun displayName(state: AppState): String = when (val i = state.identity) {
 fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     val p = LocalPalette.current
     var q by remember { mutableStateOf("") }
+    var expanded by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
     val results = if (q.isBlank()) emptyList()
     else state.repo.patients()
         .filter { it.name.contains(q, true) || it.phone.contains(q) }
         .take(6)
     Column {
-        Surface(color = p.surface, shadowElevation = 0.dp) {
+        Surface(color = p.surface.copy(alpha = 0.58f), shadowElevation = 0.dp) {
             Row(
                 Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
-                Box(Modifier.size(28.dp).clickable { onMenu() }, contentAlignment = Alignment.Center) {
-                    LineIcon(R.drawable.ic_menu, 16, p.text, "القائمة")
-                }
-                Text(
-                    displayName(state),
-                    style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Clip
-                )
-                // حقل البحث: خلفية surface2، حد line، نصف قطر 12، ارتفاع 42.
-                Surface(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
-                    color = p.surface2,
-                    border = BorderStroke(1.dp, p.line)
+                AnimatedVisibility(
+                    visible = !expanded,
+                    enter = fadeIn(tween(180)) + expandHorizontally(tween(220)),
+                    exit = fadeOut(tween(140)) + shrinkHorizontally(tween(220))
                 ) {
-                    Row(
-                        Modifier.height(42.dp).padding(horizontal = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        LineIcon(R.drawable.ic_search, 18, p.muted)
-                        Box(Modifier.weight(1f)) {
-                            if (q.isEmpty()) {
-                                Text(
-                                    "ابحث عن مريض، رقم، حجز، دين، دواء…",
-                                    style = TextStyle(fontSize = 17.sp, color = p.muted),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(28.dp).clickable { onMenu() }, contentAlignment = Alignment.Center) {
+                            LineIcon(R.drawable.ic_menu, 16, p.text, "القائمة")
+                        }
+                        Text(
+                            displayName(state),
+                            style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Clip
+                        )
+                    }
+                }
+                // البحث: مقفول = أيقونة صغيرة لوحدها. تتلمس → بتتفتح وتكبر خانة،
+                // تسيبها (أو تتقفل بـ ✕) → ترجع أيقونة. الحركة هي اللي بتقول إنها بتتفتح.
+                val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+                LaunchedEffect(expanded) {
+                    if (expanded) {
+                        kotlinx.coroutines.delay(120)
+                        focus.requestFocus()
+                    }
+                }
+                Box(
+                    Modifier.weight(1f).animateContentSize(
+                        animationSpec = tween(280, easing = FastOutSlowInEasing)
+                    ),
+                    contentAlignment = Alignment.CenterEnd
+                ) {
+                    if (!expanded) {
+                        Box(
+                            Modifier.size(42.dp).clip(RoundedCornerShape(50))
+                                .background(p.surface2.copy(alpha = 0.72f))
+                                .border(0.9.dp, Color.White.copy(alpha = 0.55f), RoundedCornerShape(50))
+                                .clickable { expanded = true },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            LineIcon(R.drawable.ic_search, 18, p.muted, "بحث")
+                        }
+                    } else {
+                        GlassPanel(
+                            modifier = Modifier.fillMaxWidth().height(42.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            tint = p.surface2,
+                            topAlpha = 0.72f,
+                            bottomAlpha = 0.50f
+                        ) {
+                            Row(
+                                Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                LineIcon(R.drawable.ic_search, 18, p.muted)
+                                Box(Modifier.weight(1f)) {
+                                    if (q.isEmpty()) {
+                                        Text(
+                                            "ابحث عن مريض، رقم، حجز، دين، دواء…",
+                                            style = TextStyle(fontSize = 17.sp, color = p.muted),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    BasicTextField(
+                                        value = q,
+                                        onValueChange = { q = it },
+                                        singleLine = true,
+                                        textStyle = TextStyle(fontSize = 17.sp, color = p.text),
+                                        cursorBrush = SolidColor(p.primaryDark),
+                                        modifier = Modifier.fillMaxWidth()
+                                            .focusRequester(focus)
+                                            .onFocusChanged {
+                                                if (!it.isFocused && q.isBlank()) expanded = false
+                                            }
+                                    )
+                                }
                             }
-                            BasicTextField(
-                                value = q,
-                                onValueChange = { q = it },
-                                singleLine = true,
-                                textStyle = TextStyle(fontSize = 17.sp, color = p.text),
-                                cursorBrush = SolidColor(p.primaryDark),
-                                modifier = Modifier.fillMaxWidth()
-                            )
                         }
                     }
                 }
-                // أربع أيقونات: المظهر · تحديث · التنبيهات · المديونيات.
-                // القمر/الشمس: التطبيق القديم بيرسمهم مسار جوه TopBar، ومالهمش drawable،
-                // فبنستخدم نفس الرمز اللي بيدوّر عليه بدل ما نخترع أيقونة من عندنا.
-                Box(Modifier.size(28.dp).clickable { state.toggleDark() }, contentAlignment = Alignment.Center) {
-                    Text(if (state.dark) "☀️" else "🌙", style = TextStyle(fontSize = 15.sp, color = p.text))
-                }
-                Box(Modifier.size(28.dp).clickable { state.bumpRevision() }, contentAlignment = Alignment.Center) {
-                    LineIcon(R.drawable.ic_refresh, 16, p.text, "تحديث")
-                }
-                Box(Modifier.size(28.dp).clickable { state.open(Route.Notifications) }, contentAlignment = Alignment.Center) {
-                    LineIcon(R.drawable.ic_bell, 16, p.text, "التنبيهات")
-                }
-                val debts = state.repo.patients().count { state.repo.balance(it.id) > 0.0 }
-                BadgedBox(badge = {
-                    if (debts > 0) Badge(containerColor = p.danger, contentColor = p.onFill) {
-                        Text(if (debts > 99) "99+" else "$debts", fontSize = 9.sp)
-                    }
-                }) {
-                    Box(Modifier.size(28.dp).clickable { state.open(Route.Accounts) }, contentAlignment = Alignment.Center) {
-                        LineIcon(R.drawable.ic_debts, 16, p.text, "المديونيات")
+                if (expanded) {
+                    Box(
+                        Modifier.size(32.dp).clickable {
+                            q = ""
+                            expanded = false
+                            keyboard?.hide()
+                        },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("✕", style = TextStyle(fontSize = 16.sp, color = p.muted))
                     }
                 }
             }
@@ -192,7 +250,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
+        Box(Modifier.fillMaxWidth().height(0.8.dp).background(p.line.copy(alpha = 0.45f)))
     }
 }
 
@@ -208,89 +266,273 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
         Item(Route.Reports, "التقارير", R.drawable.ic_chart),
         Item(null, "المزيد", R.drawable.ic_menu)
     )
-    Column {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
-        Row(
-            Modifier.fillMaxWidth().height(50.dp).background(p.surface),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            items.forEach { item ->
-                val route = item.route
-                val label = item.label
-                val icon = item.icon
-                val active = route != null && route.id == current.id
-                Column(
-                    Modifier.weight(1f).clickable {
-                        if (route == null) onMore() else state.open(route)
-                    },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    LineIcon(icon, 19, if (active) p.primaryDark else p.muted, label)
-                    Text(
-                        label,
-                        style = TextStyle(
-                            fontSize = TS.navLabel,
-                            color = if (active) p.primaryDark else p.muted,
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
+    // الشريط الزجاجي: نفس الارتفاع ونفس الخمسة عناصر ونفس الترتيب. اللي بيتحرك هو
+    // مستطيل خفيف تحت التاب النشط، بينزلق بينهم في ٢٦٠ مللي ثانية بدل ما يقفز —
+    // نفس إحساس الفيديو من غير ما الشريط نفسه يتحرك من مكانه.
+    val activeIdx = items.indexOfFirst { it.route != null && it.route.id == current.id }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val slide by animateFloatAsState(
+        targetValue = if (activeIdx < 0) -1f else activeIdx.toFloat(),
+        // نابض بكتلة: بيوصل وبيستقر، مش بيرتد ورا الهدف
+        animationSpec = androidx.compose.animation.core.spring(
+            dampingRatio = 0.82f,
+            stiffness = androidx.compose.animation.core.Spring.StiffnessMedium
+        ),
+        label = "nav-pill"
+    )
+    // شريط عايم: حباية بحواف مدورة، مسافة من اليمين والشمال وتحت، والخمس أيقونات
+    // قريبة من بعض جوه الحباية مش موزّعة على الشاشة. المؤشر الزجاجي بينزلق بينهم
+    // زي شريط الآيفون، والتسميات تحت الأيقونات زي ما هي.
+    val w = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
+    val pillW = minOf(w - 28.dp, 340.dp)
+    Box(Modifier.fillMaxWidth()) {
+    // حجاب متلاشي تحت الحباية: المحتوى بيتقطع ورا شفافية مش عند حافة حادة،
+    // والحباية بتقعد في مسافة فاضية — بدل ما الكارت يبان مقصوص تحت الطبة.
+    Box(
+        Modifier.fillMaxWidth().height(104.dp).align(Alignment.BottomCenter).background(
+            Brush.verticalGradient(
+                listOf(
+                    p.bg.copy(alpha = 0f),
+                    p.bg.copy(alpha = 0.55f),
+                    p.bg.copy(alpha = 0.85f)
+                )
+            )
+        )
+    )
+    Column(
+        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // الحباية: زجاج سائل — تلوين خفيف من ألوان التطبيق، حد لامع (سبيكولار) بيلمع
+        // من فوق وأطرافه، وظل داخلي تحت. الأيقونات بيضاء عشان تبان على أي لون وراها.
+        Box(
+            modifier = Modifier.width(pillW).height(60.dp)
+                .clip(RoundedCornerShape(26.dp))
+                // الزجاج غامق ملوّن مش أبيض: الأيقونات البيضاء لازم تلاقي حاجة تغمق وراها،
+                // وده اللي في الفيديو — الحباية بتاخد لون المحتوى اللي تحتها وبتغمقه.
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            p.primaryDark.copy(alpha = 0.90f),
+                            androidx.compose.ui.graphics.Color(0xFF0A2320).copy(alpha = 0.94f)
                         )
                     )
+                )
+                .border(
+                    1.5.dp,
+                    Brush.verticalGradient(
+                        listOf(
+                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.95f),
+                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.30f),
+                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.60f)
+                        )
+                    ),
+                    RoundedCornerShape(26.dp)
+                )
+        ) {
+            // ظل داخلي في القاع = سُمك الزجاج
+            Box(
+                Modifier.matchParentSize().background(
+                    Brush.verticalGradient(
+                        listOf(
+                            androidx.compose.ui.graphics.Color.Transparent,
+                            androidx.compose.ui.graphics.Color(0xFF2A2A2A).copy(alpha = 0.10f)
+                        )
+                    ), RoundedCornerShape(26.dp)
+                )
+            )
+            BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
+                val cell = maxWidth / items.size
+                if (activeIdx >= 0 && slide >= 0f) {
+                    val indW = cell * 0.86f
+                    val x0 = cell * slide + (cell - indW) / 2f
+                    Box(
+                        Modifier
+                            .offset(x = if (rtl) maxWidth - x0 - indW else x0)
+                            .width(indW).height(50.dp).align(Alignment.Center)
+                            // المؤشر طبقة زجاج تانية أقوى درجة من الحباية نفسها
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        p.primary.copy(alpha = 0.95f),
+                                        p.primaryDark.copy(alpha = 0.90f)
+                                    )
+                                )
+                            )
+                            .border(
+                                1.dp,
+                                Brush.verticalGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f),
+                                        p.primary.copy(alpha = 0.30f)
+                                    )
+                                ),
+                                RoundedCornerShape(20.dp)
+                            )
+                    )
+                }
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    items.forEach { item ->
+                        val route = item.route
+                        val label = item.label
+                        val icon = item.icon
+                        val active = route != null && route.id == current.id
+                        Column(
+                            Modifier.weight(1f).clickable {
+                                if (route == null) onMore() else state.open(route)
+                            },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            LineIcon(
+                                icon, 19,
+                                if (active) p.accent else androidx.compose.ui.graphics.Color.White,
+                                label
+                            )
+                            Text(
+                                label,
+                                style = TextStyle(
+                                    fontSize = TS.navLabel,
+                                    color = if (active) p.accent
+                                    else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
+                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
+                                ),
+                                maxLines = 1
+                            )
+                        }
+                    }
                 }
             }
         }
+    }
     }
 }
 
 /** صف في الدرج: أيقونة 23 + تسمية 16.5، والنشط خلفية primary_weak ونص غامق. */
 @Composable
-fun DrawerRow(state: AppState, route: Route, icon: Int, label: String, onPick: () -> Unit) {
+fun DrawerRow(
+    state: AppState,
+    route: Route,
+    icon: Int,
+    label: String,
+    onPick: () -> Unit,
+    badge: Int = 0,
+    labelsAlpha: Float = 1f
+) {
     val p = LocalPalette.current
     val active = state.route.id == route.id
     Row(
         Modifier.fillMaxWidth()
             .padding(vertical = 4.dp)
-            .background(if (active) p.primaryWeak else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(12.dp))
+            // الصف النشط: نفس لون التطبيق، بس شفاف بحد شعري زي الفيديو بدل تعبئة مسطحة
+            .background(
+                if (active) p.primaryWeak.copy(alpha = 0.85f)
+                else androidx.compose.ui.graphics.Color.Transparent,
+                RoundedCornerShape(12.dp)
+            )
+            .then(
+                if (active) Modifier.border(
+                    0.8.dp, p.primary.copy(alpha = 0.35f), RoundedCornerShape(12.dp)
+                ) else Modifier
+            )
             .clickable { onPick() }
             .padding(horizontal = 14.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         LineIcon(icon, 23, if (active) p.primaryDark else p.muted)
-        Text(
-            label,
-            style = TextStyle(
-                fontSize = TS.drawerItem,
-                color = if (active) p.primaryDark else p.text,
-                fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
+        if (labelsAlpha > 0.02f) {
+            Text(
+                label,
+                style = TextStyle(
+                    fontSize = TS.drawerItem,
+                    color = if (active) p.primaryDark else p.text,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
+                ),
+                modifier = Modifier.alpha(labelsAlpha)
             )
-        )
+        }
+        // العدد اللي كان على الجرس فوق بقى هنا: نفس الرقم، نفس المصدر (AlertLog)،
+        // ومش عدّاد تاني ممكن يختلف عنه.
+        if (badge > 0 && labelsAlpha > 0.5f) {
+            Spacer(Modifier.weight(1f))
+            Badge(containerColor = p.danger, contentColor = p.onFill) {
+                Text(if (badge > 99) "99+" else "$badge", fontSize = 9.sp)
+            }
+        }
     }
 }
 
 /** جسم الدرج: 270dp، ترتيب التطبيق القديم، وفي الآخر اسم اللي داخل وزرار خروج. */
 @Composable
-fun DrawerBody(state: AppState, onPick: () -> Unit) {
+fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: () -> Unit) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 14.dp)) {
-        Text(
-            displayName(state),
-            style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-        )
-        DrawerRow(state, Route.Home, R.drawable.ic_home, "الرئيسية", onPick)
-        DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick)
-        DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick)
-        DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick)
-        DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick)
-        DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick)
-        DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick)
-        DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick)
-        DrawerRow(state, Route.Notifications, R.drawable.ic_bell, "الإشعارات", onPick)
-        DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick)
-        DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick)
+        if (labelsAlpha > 0.02f) {
+            Text(
+                displayName(state),
+                style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    .alpha(labelsAlpha)
+            )
+        } else {
+            Spacer(Modifier.height(14.dp))
+        }
+        DrawerRow(state, Route.Home, R.drawable.ic_home, "الرئيسية", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
+        // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره
+        val ctx = LocalContext.current
+        val unread = remember(state.revision) { AlertLog.unread(ctx).size }
+        DrawerRow(state, Route.Notifications, R.drawable.ic_bell, "الإشعارات", onPick, badge = unread, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick, labelsAlpha = labelsAlpha)
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
         Spacer(Modifier.height(8.dp))
+        // الوضع الليلي: كان قمر صغير فوق في البار، وبقى صف هنا زي صف «Night mode» في
+        // الفيديو — نفس التبديل، بس في مكان بيبان ومش مزحوم.
+        Row(
+            Modifier.fillMaxWidth().clickable { state.toggleDark() }
+                .padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                if (state.dark) "☀️" else "🌙",
+                style = TextStyle(fontSize = 17.sp, color = p.text)
+            )
+            Text(
+                if (state.dark) "الوضع النهاري" else "الوضع الليلي",
+                style = TextStyle(fontSize = TS.drawerItem, color = p.text),
+                modifier = Modifier.weight(1f)
+            )
+            // مفتاح صغير: مقبضه بيتحرك بالنعومة بدل ما يقفز
+            val on by animateFloatAsState(
+                if (state.dark) 1f else 0f,
+                tween(220, easing = FastOutSlowInEasing),
+                label = "night-switch"
+            )
+            Box(
+                Modifier.width(40.dp).height(22.dp).clip(RoundedCornerShape(50))
+                    .background(
+                        if (state.dark) p.primary.copy(alpha = 0.75f)
+                        else p.line.copy(alpha = 0.55f)
+                    )
+                    .border(0.8.dp, p.line.copy(alpha = 0.7f), RoundedCornerShape(50))
+            ) {
+                Box(
+                    Modifier.offset(x = (2 + 18 * on).dp).align(Alignment.CenterStart)
+                        .size(18.dp).clip(RoundedCornerShape(50)).background(p.surface)
+                )
+            }
+        }
         Row(
             Modifier.fillMaxWidth().clickable { state.lockNow(); onPick() }.padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,

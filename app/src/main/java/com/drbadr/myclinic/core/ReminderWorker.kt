@@ -1,0 +1,157 @@
+package com.drbadr.myclinic.core
+
+import android.content.Context
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import com.drbadr.myclinic.BuildConfig
+import kotlinx.coroutines.suspendCancellableCoroutine
+import java.time.DayOfWeek
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+
+/**
+ * تذكيرات اليوم: متابعات الصبح، ومستلزمات/مديونيات/تقرير 9 بالليل.
+ *
+ * ليه الشغل هنا مش في السحابة: التذكيرات دي **حسابات على بيانات العيادة**، ومفيش
+ * سيرفر بيحسبها. التطبيق القديم كان بيعملها بمنبّه يومي 9 بالليل (`AlarmManager`)
+ * وبيلقط اللي فات أول ما يتفتح؛ هنا نفس الفكرة بـ WorkManager.
+ *
+ * والقراءة: التذكير بيقرا البيانات كلها مرة واحدة في كل جولة (مرتين في اليوم)،
+ * ومابيقراش حاجة وهو مش محتاج. الفشل بيرجع retry، مش بينجح وهو مابعتش.
+ */
+class ReminderWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+
+    override suspend fun doWork(): Result {
+        if (BuildConfig.READ_ONLY) return Result.success()
+        val ok = ReminderSchedule.tick(applicationContext)
+        return if (ok) Result.success() else Result.retry()
+    }
+}
+
+object ReminderSchedule {
+
+    const val MORNING = "clinic-reminders-morning"
+    const val EVENING = "clinic-reminders-evening"
+
+    /**
+     * جدولتين يوميتين ثابتتين، كل واحدة بأول تأخير لحد ميعادها. مفيش سلسلة
+     * بتعيد جدولة نفسها: جدولة داخل الشغل بتلغي نفسها في WorkManager.
+     */
+    fun ensure(ctx: Context) {
+        if (BuildConfig.READ_ONLY) return
+        if (!Cloud.configured) return
+        daily(ctx, MORNING, Reminders.MORNING_HOUR)
+        daily(ctx, EVENING, Reminders.EVENING_HOUR)
+    }
+
+    fun cancel(ctx: Context) {
+        WorkManager.getInstance(ctx).cancelUniqueWork(MORNING)
+        WorkManager.getInstance(ctx).cancelUniqueWork(EVENING)
+    }
+
+    private fun daily(ctx: Context, name: String, hour: Int) {
+        val now = ZonedDateTime.now()
+        var next = now.withHour(hour).withMinute(0).withSecond(0).withNano(0)
+        if (!next.isAfter(now)) next = next.plusDays(1)
+        val delay = Duration.between(now, next).toMinutes().coerceAtLeast(1L)
+        val req = PeriodicWorkRequestBuilder<ReminderWorker>(24, TimeUnit.HOURS)
+            .setInitialDelay(delay, TimeUnit.MINUTES)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.MINUTES)
+            .setConstraints(
+                Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+            )
+            .build()
+        WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.UPDATE, req)
+    }
+
+    /** جولة كاملة: بتحمّل البيانات بنفسها. للشغل في الخلفية. */
+    suspend fun tick(ctx: Context): Boolean {
+        val repo = loadRepo(ctx) ?: return false
+        return tickWith(ctx, repo, ZonedDateTime.now())
+    }
+
+    /** جولة على مستودع جاهز — التطبيق بيستخدمها وهو مفتوح، من غير قراية زيادة. */
+    suspend fun tickWith(ctx: Context, repo: ClinicRepo, now: ZonedDateTime): Boolean = try {
+        for (r in dueReminders(ctx, repo, now)) {
+            if (ReminderLog.wasSent(ctx, r.key)) continue
+            NotificationCenter.reminder(ctx, r.key, r.title, r.body, r.route, r.details)
+            ReminderLog.markSent(ctx, r.key, now)
+        }
+        true
+    } catch (e: Exception) {
+        false
+    }
+
+    private fun dueReminders(ctx: Context, repo: ClinicRepo, now: ZonedDateTime): List<Reminder> {
+        val money = Money(repo)
+        val today = now.toLocalDate()
+        val accounts = DeviceRegistry.canSeeAccounts(ctx)
+
+        val supplies = repo.supplies().filter { Reminders.supplyNeeded(it) }.map { it.name }
+
+        val overdue = if (accounts) {
+            money.overdueRows(today).map { row ->
+                OverduePatient(
+                    id = row.patient.id,
+                    name = row.patient.name,
+                    owed = Fmt.money(row.debt / 100.0),
+                    days = row.overdueDays,
+                    lastActivity = row.lastMovement?.atZone(ZoneId.systemDefault())?.toLocalDate()
+                )
+            }
+        } else emptyList()
+
+        val todayBookings = repo.bookingsOn(today)
+        val day = DayNumbers(
+            collected = Fmt.money(money.collectedOn(today).collected / 100.0),
+            bookings = todayBookings.size,
+            waiting = todayBookings.count { BookingStatus.waiting(it.status) }
+        )
+
+        val week = if (now.dayOfWeek == DayOfWeek.SATURDAY) period(money, today.minusDays(6), today) else null
+        val month = if (now.dayOfMonth == 1) {
+            val last = today.minusDays(1)
+            period(money, money.monthStart(last), last)
+        } else null
+
+        val followUps = repo.followUps()
+            .filter { !it.done && !it.cancelled && it.due == today }
+            .map { it.patientName to ("مستحقة " + Fmt.date(it.due) + if (it.note.isBlank()) "" else " · " + it.note) }
+
+        return Reminders.morning(now, followUps) +
+            Reminders.evening(now, supplies, overdue, accounts, day, week, month)
+    }
+
+    private fun period(money: Money, from: LocalDate, to: LocalDate): PeriodNumbers {
+        val t = money.periodTotals(from, to)
+        return PeriodNumbers(
+            from = from,
+            to = to,
+            collected = Fmt.money(t.collected / 100.0),
+            spent = Fmt.money(t.expenses / 100.0),
+            net = Fmt.money(t.netCash / 100.0)
+        )
+    }
+
+    private suspend fun loadRepo(ctx: Context): ClinicRepo? {
+        if (BuildConfig.DEMO_MODE) return DemoRepo()
+        if (!Cloud.configured) return null
+        Cloud.init(ctx)
+        val signedIn = AuthGate.current() as? CloudAuth.SignedIn ?: return null
+        val fs = FirestoreRepo(signedIn.uid)
+        val loaded = suspendCancellableCoroutine { cont ->
+            fs.loadAll { ok, _ -> if (cont.isActive) cont.resume(ok) }
+        }
+        return if (loaded) fs else null
+    }
+}

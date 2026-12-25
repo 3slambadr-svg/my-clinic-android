@@ -1,0 +1,210 @@
+package com.drbadr.myclinic.core
+
+import android.content.Context
+import com.drbadr.myclinic.BuildConfig
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.SetOptions
+import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import java.security.MessageDigest
+import java.time.Instant
+
+/**
+ * تسجيل الجهاز عشان التنبيه يوصله — ده اللي كان ناقص خالص (SPEC 12.6).
+ *
+ * من غيره: المُرسل ماعندهوش عنوان يبعت عليه، فأي شغل على نص الإشعار وقنواته
+ * بيبقى شغل على ورق. التسجيل بيحصل بعد الدخول، وبيتشال عند الخروج.
+ *
+ * اللي بيتكتب: `clinics/main2/devices/{uid}_{بصمة التوكن}` وفيه
+ * `uid, token, role, active, platform, appVersion, lastSeen`.
+ * التوكن نفسه مايتكتبش في اسم المستند — البصمة بتكفي عشان نلاقي المستند ونمسحه.
+ *
+ * ودور الحساب بيتحفظ على الجهاز كمان: التذكيرات بتستخدمه عشان تعرف تعرض تفاصيل
+ * الدفعة (دكتور) ولا اسم ومبلغ بس (مساعد). دور مش معروف = مساعد، يعني أضيق نسخة.
+ */
+object DeviceRegistry {
+
+    private const val PREFS = "clinic_device"
+    private const val K_TOKEN = "token"
+    private const val K_UID = "uid"
+    private const val K_ROLE = "role"
+    private const val K_ACCOUNTS = "accounts"
+    private const val K_SEEN = "seen"
+    private const val RESEND_AFTER_MS = 24L * 60L * 60L * 1000L
+    private const val K_WARNED = "warned_app_id"
+
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    fun docId(uid: String, token: String): String = uid + "_" + fingerprint(token)
+
+    /** بصمة قصيرة من التوكن — 16 حرف، مفيش توكن خام في اسم مستند. */
+    fun fingerprint(token: String): String {
+        val bytes = MessageDigest.getInstance("SHA-256").digest(token.toByteArray())
+        val hex = StringBuilder()
+        for (b in bytes) hex.append(String.format(java.util.Locale.US, "%02x", b))
+        return hex.substring(0, 16)
+    }
+
+    fun role(ctx: Context): Role = if (prefs(ctx).getString(K_ROLE, "") == "admin") Role.ADMIN else Role.ASSISTANT
+
+    fun canSeeAccounts(ctx: Context): Boolean = prefs(ctx).getBoolean(K_ACCOUNTS, false)
+
+    fun cachedToken(ctx: Context): String = prefs(ctx).getString(K_TOKEN, "") ?: ""
+
+    /**
+     * مراقبة الجلسة: دخول = تسجيل، خروج = تنضيف كامل.
+     * اللي بيتنادى من `MainActivity` — والمراقب بيلقط الخروج من أي مكان في التطبيق،
+     * فمفيش مسار خروج بينسى التنضيف.
+     */
+    fun install(ctx: Context) {
+        if (BuildConfig.READ_ONLY || !Cloud.configured) return
+        if (!Cloud.init(ctx)) return
+        val auth = try {
+            FirebaseAuth.getInstance()
+        } catch (e: Exception) {
+            return
+        }
+        auth.addAuthStateListener { a ->
+            val app = ctx.applicationContext ?: ctx
+            val user = a.currentUser
+            CoroutineScope(Dispatchers.IO).launch {
+                if (user == null) {
+                    unregister(app)
+                } else {
+                    register(app, user.uid)
+                    EventFeed.start(app, user.uid)
+                    // الجدولة بتتظبط من هنا كمان، عشان الدخول من شاشة الدخول جوه الجلسة
+                    // ما يخليش التذكيرات مستنية إعادة تشغيل التطبيق.
+                    ReminderSchedule.ensure(app)
+                }
+            }
+        }
+    }
+
+    /** قراءة التوكن وكتابة مستند الجهاز. آمنة للنداء المتكرر: بتتخطى لو مسجّل من أقل من يوم. */
+    suspend fun register(ctx: Context, uid: String) {
+        if (!Cloud.isReady()) return
+        // `Cloud.configured` بيتأكد من المفتاح ومعرّف المشروع بس. معرّف التطبيق لو ناقص
+        // أو بتاع الويب، كل حاجة بتبان مضبوطة وبعدين FCM مايديش توكن — فشل ساكت.
+        if (!fcmReady()) {
+            warnOnce(ctx)
+            return
+        }
+        val p = prefs(ctx)
+        val known = p.getString(K_TOKEN, "") ?: ""
+        val sameAccount = p.getString(K_UID, "") == uid
+        val fresh = System.currentTimeMillis() - p.getLong(K_SEEN, 0L) < RESEND_AFTER_MS
+        if (known.isNotBlank() && sameAccount && fresh) return
+
+        val token = try {
+            FirebaseMessaging.getInstance().token.await()
+        } catch (e: Exception) {
+            // مفيش توكن = مفيش تسجيل. والسبب بيتكتب، مش بيتخبى.
+            AlertLog.record(
+                ctx,
+                "الإشعارات الفورية مش متظبطة",
+                "التطبيق ماقدرش ياخد توكن من فايربيز (" + (e.message ?: e.javaClass.simpleName) +
+                    ") — التنبيهات بتوصلك من المزامنة لحد ما يتظبط"
+            )
+            return
+        }
+        if (token.isBlank()) return
+
+        var roleText = "assistant"
+        var active = false
+        try {
+            val snap = Cloud.db().document(Cloud.CLINIC_PATH).collection("users").document(uid).get().await()
+            roleText = snap.getString("role").orEmpty().ifBlank { "assistant" }
+            active = snap.getBoolean("active") ?: false
+            val perms = snap.get("perms") as? Map<*, *>
+            val accounts = roleText == "admin" || perms?.get("accounts") == true
+            p.edit().putBoolean(K_ACCOUNTS, accounts).apply()
+        } catch (e: Exception) {
+            // مش قادرين نقرا العضوية دلوقتي: بنسجل بدور مساعد (أضيق) وبنسيبه يتحدث بعدين.
+            p.edit().putBoolean(K_ACCOUNTS, false).apply()
+        }
+        if (roleText == "admin") active = true
+
+        p.edit()
+            .putString(K_TOKEN, token)
+            .putString(K_UID, uid)
+            .putString(K_ROLE, roleText)
+            .putLong(K_SEEN, System.currentTimeMillis())
+            .apply()
+
+        try {
+            Cloud.db().document(Cloud.CLINIC_PATH).collection("devices")
+                .document(docId(uid, token))
+                .set(
+                    mapOf(
+                        "uid" to uid,
+                        "token" to token,
+                        "role" to roleText,
+                        "active" to active,
+                        "platform" to "android",
+                        "appVersion" to BuildConfig.VERSION_NAME,
+                        "lastSeen" to Instant.now().toString()
+                    ),
+                    SetOptions.merge()
+                )
+                .await()
+        } catch (e: Exception) {
+            // القواعد رفضت أو الشبكة وقعت: المستند مش مكتوب، وده بيبان في شاشة التنبيهات
+            // (آخر إشعار وصل / الحالة) مش بيتخبى.
+        }
+    }
+
+    /**
+     * الخروج: توكن ممسوح + إشعارات ملغية + سجل ممسوح + مؤشر ممسوح.
+     * جهاز مسجّل خروج مابيوصلوش تنبيه — وإلا اللي ماسك الموبايل بعده بيشوف «حجز جديد».
+     *
+     * مستند الجهاز في السحابة بيتشال من ناحية المُرسل لما FCM يرجّع UNREGISTERED،
+     * لأن القواعد مابتسمحش بحذف مستند بعد خروج الحساب.
+     */
+    suspend fun unregister(ctx: Context) {
+        val had = prefs(ctx).getString(K_TOKEN, "").orEmpty().isNotBlank()
+        if (had) {
+            try {
+                FirebaseMessaging.getInstance().deleteToken().await()
+            } catch (e: Exception) {
+                // الشبكة وقعت: التوكن هيفضل حي لحد ما الجولة الجاية تحاول تاني.
+            }
+        }
+        prefs(ctx).edit().clear().apply()
+        EventFeed.stop()
+        EventLog.clear(ctx)
+        ReminderSchedule.cancel(ctx)
+        NotificationCenter.cancelAll(ctx)
+        AlertLog.clear(ctx)
+        ReminderLog.clear(ctx)
+        SyncWorker.clear(ctx)
+    }
+
+    /** معرّف تطبيق أندرويد لازم يكون بصيغة `1:…:android:…`، مش معرّف الويب. */
+    fun fcmReady(): Boolean = Cloud.configured && BuildConfig.FB_APP_ID.contains(":android:")
+
+    private fun warnOnce(ctx: Context) {
+        val p = prefs(ctx)
+        if (p.getBoolean(K_WARNED, false)) return
+        p.edit().putBoolean(K_WARNED, true).apply()
+        AlertLog.record(
+            ctx,
+            "الإشعارات الفورية مش متظبطة",
+            "معرّف تطبيق أندرويد في إعدادات البناء ناقص أو بتاع الويب — التنبيهات بتوصلك من المزامنة كل ربع ساعة لحد ما يتظبط"
+        )
+    }
+
+    /** توكن جديد من FCM — بيتنادى من [Notify.onNewToken]. */
+    fun onToken(ctx: Context, token: String) {
+        if (token.isBlank() || !Cloud.isReady()) return
+        val uid = prefs(ctx).getString(K_UID, "") ?: return
+        if (uid.isBlank()) return
+        // التوكن القديم بيتساب في الكاش عمدًا: [register] بتقارنه بالجديد، ولو مسحناه
+        // هنا كانت هتفتكره «طازة» وتتخطى الكتابة.
+        prefs(ctx).edit().putLong(K_SEEN, 0L).apply()
+        CoroutineScope(Dispatchers.IO).launch { register(ctx, uid) }
+    }
+}

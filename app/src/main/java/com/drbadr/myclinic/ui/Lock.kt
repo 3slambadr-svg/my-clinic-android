@@ -7,7 +7,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.drbadr.myclinic.core.IdentityState
@@ -46,9 +51,28 @@ fun LockScreen(state: AppState) {
     val scope = rememberCoroutineScope()
     val email = (state.identity as? IdentityState.Ready)?.email ?: ""
 
+    // فتح واحد، بيتنادى من الزرار ومن مفتاح الدخول في الكيبورد.
+    // على شاشة صغيرة الكيبورد بيغطي الزرار: كان الدكتور بيكتب الباسورد ومفيش حاجة يتدوس
+    // عليها، فالتطبيق يفضل مقفول وهو معاه الباسورد الصح. الفحص لقط ده على شاشة ٧٦٨×١٢٨٠.
+    val submit: () -> Unit = {
+        if (!checking && password.isNotEmpty()) {
+            checking = true
+            scope.launch {
+                val v = PasswordGate.verify(email, password)
+                checking = false
+                if (v.ok) {
+                    state.onUnlocked()
+                } else {
+                    message = v.message
+                    password = ""
+                }
+            }
+        }
+    }
+
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
-            Modifier.fillMaxSize().padding(24.dp),
+            Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -61,14 +85,18 @@ fun LockScreen(state: AppState) {
                 Text("هيفتح على: ${pending.title}", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(8.dp))
             }
-            Button(onClick = {
+            // القيمة في متغير محلي: `bioMode` ليه getter مخصص، فالكوتلن مش بيعمل smart cast
+            // على خاصية زي دي — والخطأ ده وقف البناء مرة.
+            val bio = state.bioMode
+            if (bio != null) Button(onClick = {
                 if (activity == null) {
-                    message = "مفيش بصمة متسجلة على الموبايل — ادخل بالباسورد"
+                    message = "مفيش بصمة ولا وش متسجل على الموبايل — ادخل بالباسورد"
                     state.diag.record(Guards.LOCK, "القفل مالوش activity", "اتعرضت رسالة مع طريق للباسورد")
                 } else {
-                    promptBiometric(activity, onOk = { state.onUnlocked() }, onFail = { why -> message = why })
+                    promptBiometric(activity, bio, onOk = { state.onUnlocked() },
+                        onFail = { why -> message = why })
                 }
-            }) { Text("افتح بالبصمة") }
+            }) { Text("افتح ببصمتك أو وشك") }
 
             message?.let {
                 Spacer(Modifier.height(12.dp))
@@ -86,31 +114,31 @@ fun LockScreen(state: AppState) {
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    singleLine = true,
                     label = { Text("باسورد الحساب") },
-                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                    singleLine = true,
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { submit() })
                 )
                 Spacer(Modifier.height(8.dp))
-                Button(
-                    enabled = !checking,
-                    onClick = {
-                        checking = true
-                        scope.launch {
-                            val v = PasswordGate.verify(email, password)
-                            checking = false
-                            if (v.ok) {
-                                state.onUnlocked()
-                            } else {
-                                message = v.message
-                                password = ""
-                            }
-                        }
-                    }
-                ) { Text(if (checking) "بيتأكد…" else "دخول") }
+                Button(enabled = !checking, onClick = submit) {
+                    Text(if (checking) "بيتأكد…" else "دخول")
+                }
             }
         }
     }
 }
+
+/**
+ * اللي هنطلبه من النظام. الفرق بينهم مش شكلي:
+ *
+ * - [FINGER_ONLY] بيطلب `BIOMETRIC_STRONG`. الصباع بيتسجل strong على كل الأجهزة، والوش
+ *   على معظمها weak — فالطلب ده **بيستبعد الوش فعلاً**.
+ * - [FACE_ONLY] و[BOTH] بيطلبوا `BIOMETRIC_WEAK`، والفرق بينهم في الكلام اللي بنقوله بس.
+ *   **مش قادرين نمنع الصباع في وضع الوش**: الاتنين بيتسجلوا في نفس الدرجة على معظم
+ *   الأجهزة، فالنظام هيعرض الصباع برضه. الواجهة بتقول ده صراحةً بدل ما توعد بحاجة مش مضمونة.
+ */
+enum class BioMode { FINGER_ONLY, FACE_ONLY, BOTH }
 
 fun canUseBiometric(activity: FragmentActivity): Boolean {
     val mgr = BiometricManager.from(activity)
@@ -118,9 +146,31 @@ fun canUseBiometric(activity: FragmentActivity): Boolean {
         BiometricManager.BIOMETRIC_SUCCESS
 }
 
-fun promptBiometric(activity: FragmentActivity, onOk: () -> Unit, onFail: (String) -> Unit) {
-    if (!canUseBiometric(activity)) {
-        onFail("مفيش بصمة متسجلة على الموبايل — سجّلها من إعدادات الجهاز، أو ادخل بالباسورد")
+/** هل الجهاز بيدعم الوضع المطلوب تحديداً (الصباع لوحده محتاج strong). */
+fun canUseBiometric(activity: FragmentActivity, mode: BioMode): Boolean {
+    val mgr = BiometricManager.from(activity)
+    val kind = if (mode == BioMode.FINGER_ONLY) BiometricManager.Authenticators.BIOMETRIC_STRONG
+    else BiometricManager.Authenticators.BIOMETRIC_WEAK
+    return mgr.canAuthenticate(kind) == BiometricManager.BIOMETRIC_SUCCESS
+}
+
+fun promptBiometric(activity: FragmentActivity, onOk: () -> Unit, onFail: (String) -> Unit) =
+    promptBiometric(activity, BioMode.BOTH, onOk, onFail)
+
+fun promptBiometric(
+    activity: FragmentActivity,
+    mode: BioMode,
+    onOk: () -> Unit,
+    onFail: (String) -> Unit
+) {
+    if (!canUseBiometric(activity, mode)) {
+        onFail(
+            when (mode) {
+                BioMode.FINGER_ONLY -> "مفيش بصمة صباع متسجلة على الموبايل — سجّلها من إعدادات الجهاز، أو ادخل بالباسورد"
+                BioMode.FACE_ONLY -> "مفيش وش متسجل على الموبايل — سجّله من إعدادات الجهاز، أو ادخل بالباسورد"
+                BioMode.BOTH -> "مفيش بصمة ولا وش متسجل على الموبايل — سجّل واحد منهم، أو ادخل بالباسورد"
+            }
+        )
         return
     }
     val executor = ContextCompat.getMainExecutor(activity)
@@ -133,7 +183,7 @@ fun promptBiometric(activity: FragmentActivity, onOk: () -> Unit, onFail: (Strin
             }
 
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                onFail("مقدرتش أتأكد من البصمة: $errString")
+                onFail("مقدرتش أتأكد من البصمة أو الوش: $errString")
             }
         }
     )
@@ -141,7 +191,10 @@ fun promptBiometric(activity: FragmentActivity, onOk: () -> Unit, onFail: (Strin
         .setTitle("افتح My clinic")
         .setSubtitle("بصمة أو وش")
         .setNegativeButtonText("بالباسورد")
-        .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+        .setAllowedAuthenticators(
+            if (mode == BioMode.FINGER_ONLY) BiometricManager.Authenticators.BIOMETRIC_STRONG
+            else BiometricManager.Authenticators.BIOMETRIC_WEAK
+        )
         .build()
     prompt.authenticate(info)
 }

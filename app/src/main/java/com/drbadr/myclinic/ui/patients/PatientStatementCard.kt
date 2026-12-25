@@ -19,13 +19,20 @@ import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.TS
 
-/** حركة في كشف الحساب: التاريخ، البيان، المبلغ، والرصيد بعدها. */
+/**
+ * حركة في كشف الحساب: التاريخ، البيان، المبلغ، والرصيد بعدها.
+ *
+ * [gross] و[discount] للزيارة بس: الصفحة بتحط تحت البيان سطر «الخدمات X − خصم Y»
+ * (`led-sub` في app.js:2234) لما الزيارة عليها خصم، عشان تعرف الصافي ده جاي من إيه.
+ */
 class StatementRow(
     val at: java.time.Instant,
     val label: String,
     val amount: Double,
     val charge: Boolean,
-    val after: Double
+    val after: Double,
+    val gross: Double = 0.0,
+    val discount: Double = 0.0
 )
 
 /**
@@ -35,9 +42,13 @@ class StatementRow(
  */
 fun statementRows(repo: ClinicRepo, patientId: String): List<StatementRow> {
     val moves = mutableListOf<Triple<java.time.Instant, Pair<String, Boolean>, Double>>()
+    val visitExtra = HashMap<java.time.Instant, Pair<Double, Double>>()
     repo.visitsOf(patientId).forEach { v ->
-        val label = v.services.joinToString(" · ") { it.name }.ifBlank { "زيارة" }
+        // بيان الزيارة في كشف الحساب = `recNames`: الأسماء بـ « + » (مش « · »)،
+        // والتفصيل بالسعر تحتيه في سطر الخصم.
+        val label = v.services.joinToString(" + ") { it.name }.ifBlank { "زيارة" }
         moves.add(Triple(v.at, label to true, v.priceOverride ?: v.total))
+        visitExtra[v.at] = visitGross(v) to visitDiscount(v)
     }
     repo.paymentsOf(patientId).forEach { p ->
         val label = "دفعة · " + p.method.label
@@ -53,7 +64,12 @@ fun statementRows(repo: ClinicRepo, patientId: String): List<StatementRow> {
     var running = 0.0
     return moves.sortedWith(compareBy({ it.first })).map { (at, pair, amount) ->
         running = Math.round((running + if (pair.second) amount else -amount) * 100.0) / 100.0
-        StatementRow(at, pair.first, amount, pair.second, running)
+        val extra = if (pair.second) visitExtra[at] else null
+        StatementRow(
+            at, pair.first, amount, pair.second, running,
+            gross = extra?.first ?: 0.0,
+            discount = extra?.second ?: 0.0
+        )
     }
 }
 
@@ -131,7 +147,17 @@ fun PatientStatementCard(rows: List<StatementRow>, balance: Double) {
                     Modifier.weight(0.9f),
                     style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta)
                 )
-                Text(r.label, Modifier.weight(1.8f), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                Column(Modifier.weight(1.8f)) {
+                    Text(r.label, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                    // سطر الخصم تحت البيان زي الصفحة: البنود إجماليها كام، والخصم كام
+                    if (r.discount > 0.0) {
+                        Text(
+                            "الخدمات " + Fmt.money(r.gross) + " − خصم " + Fmt.money(r.discount),
+                            style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                            color = p.muted
+                        )
+                    }
+                }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                     AmountText(r.amount, r.charge)
                 }

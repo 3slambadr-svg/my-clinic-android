@@ -1,0 +1,87 @@
+# معاينة الزجاج: صور وفيديو من إيميوليتور حقيقي، على فرع المعاينة بس.
+#
+# ده مش فحص ومش بوابة: مابيمنعش دمج ومابيقيسش صح. الفحص هو acceptance.yml.
+# الغرض إن الدكتور يشوف الشكل بعينه (نهار/ليل، الدرج مقفول ومفتوح) قبل أي دمج.
+name: glass-preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/glass-skin
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the demo APK
+    if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Assemble the demo APK
+        run: gradle assembleDemo --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glass-demo-apk
+          path: app/build/outputs/apk/demo/app-demo.apk
+          if-no-files-found: error
+
+  capture:
+    name: Screens and video
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /usr/local/lib/android/sdk/ndk-bundle \
+            /usr/local/lib/android/sdk/sources /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo apt-get clean
+      - name: Enable KVM
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/download-artifact@v4
+        with:
+          name: glass-demo-apk
+          path: apk
+      - name: Boot the emulator and capture
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GLASS_OUT: ${{ github.workspace }}/glass
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          force-avd-creation: true
+          cores: 4
+          ram-size: 2048M
+          disable-animations: false
+          script: |
+            adb wait-for-device
+            adb install -r apk/app-demo.apk
+            python3 gate/glass_shots.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: glass-preview
+          path: glass/
+          if-no-files-found: warn

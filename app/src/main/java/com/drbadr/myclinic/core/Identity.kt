@@ -133,6 +133,58 @@ object IdentityReader {
     }
 }
 
+/**
+ * آخر هوية سليمة، محفوظة على الجهاز.
+ *
+ * القراءة الحقيقية بتحتاج نت: `IdentityReader.load` بتقرا مستند العيادة ومستند العضوية.
+ * من غير نت بترجع Failed، والتطبيق كان بيقف بره العيادة — والدكتور اللي في العيادة من
+ * غير نت مابيقدرش يشوف مرضاه، وده أسوأ من إنه يفتح بآخر صلاحيات معروفة.
+ *
+ * **مش بديل عن القراءة**: بتُستخدم بس لما القراءة تفشل بسبب الشبكة، ومش لما تفشل لأن
+ * الحساب مش متفعّل — الحساب المشال لازم يتقفل، مش يفتح بالنسخة القديمة.
+ */
+object IdentityCache {
+
+    private const val PREFS = "identity_cache"
+
+    private fun prefs(ctx: android.content.Context) =
+        ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+
+    fun save(ctx: android.content.Context, id: IdentityState.Ready) {
+        val perms = org.json.JSONObject()
+        id.perms.forEach { (k, v) -> perms.put(k, v) }
+        val obj = org.json.JSONObject()
+            .put("uid", id.uid)
+            .put("email", id.email)
+            .put("role", if (id.role == Role.ADMIN) "admin" else "assistant")
+            .put("perms", perms)
+            .put("at", System.currentTimeMillis())
+        prefs(ctx).edit().putString(id.uid, obj.toString()).apply()
+    }
+
+    fun load(ctx: android.content.Context, uid: String): IdentityState.Ready? {
+        val raw = prefs(ctx).getString(uid, null) ?: return null
+        return try {
+            val obj = org.json.JSONObject(raw)
+            val perms = mutableMapOf<String, Boolean>()
+            obj.optJSONObject("perms")?.let { p ->
+                p.keys().forEach { k -> perms[k] = p.optBoolean(k, false) }
+            }
+            IdentityState.Ready(
+                uid = obj.optString("uid", uid),
+                email = obj.optString("email", ""),
+                role = if (obj.optString("role") == "admin") Role.ADMIN else Role.ASSISTANT,
+                perms = perms
+            )
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** فشل القراءة سببه الشبكة، مش رفض من العيادة. */
+    fun looksLikeNetwork(cause: String): Boolean = cause.startsWith("مش عارفين نقرا")
+}
+
 /** الصلاحية: الدكتور دايماً كامل. المساعد باللي اتحدد له بس. */
 fun IdentityState.can(perm: String): Boolean = when (this) {
     is IdentityState.Ready -> role == Role.ADMIN || perms[perm] == true

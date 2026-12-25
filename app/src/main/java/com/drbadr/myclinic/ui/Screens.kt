@@ -185,7 +185,7 @@ fun HomeScreen(state: AppState) {
             HomeTile(
                 Modifier.weight(1f), "محصّل النهاردة", Fmt.money(income),
                 hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else "${paymentsToday.size} دفعة",
-                tint = p.okWeak, stroke = p.ok, onClick = { state.open(Route.Payments) }
+                tint = p.okWeak, stroke = p.ok, onClick = { state.open(Route.AccountsToday) }
             )
             HomeTile(
                 Modifier.weight(1f), "إجمالي المديونيات", Money(state.repo).text(debts),
@@ -200,10 +200,8 @@ fun HomeScreen(state: AppState) {
         if (followUpDebt > 0.0) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
             Text("إجمالي مديونيات المتابعات", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = p.text))
             Text(Fmt.money(followUpDebt), style = TextStyle(fontSize = TS.bigMoney, fontWeight = FontWeight.ExtraBold, color = p.text))
-            Text(
-                "${followUpIds.size} مرضى في المتابعة · بتتحسب في المديونيات أول ما تتشال متابعتهم",
-                style = TextStyle(fontSize = TS.meta, color = p.muted)
-            )
+            // السطر اللي تحت («٢ مرضى في المتابعة · بتتحسب…») اتشال بطلب الدكتور:
+            // «شيلها ملهاش لزمة». الإجمالي نفسه فضل زي ما هو.
         }
 
         // ---- اختصارات: الأيقونات التلاتة، وتحتها سطر الصفحة نفسه (app.js:1937).
@@ -333,7 +331,8 @@ fun HomeScreen(state: AppState) {
                     val head = when {
                         d == today -> "النهارده"
                         d == today.plusDays(1) -> "بكره"
-                        else -> "%02d/%02d".format(d.dayOfMonth, d.monthValue)
+                        // Fmt.two مش "%02d": على جهاز لغته عربي الـ format بيرجع ٠٢/٠١
+                        else -> Fmt.two(d.dayOfMonth) + "/" + Fmt.two(d.monthValue)
                     } + if (d.isBefore(today)) " · متأخرة" else ""
                     Spacer(Modifier.height(8.dp))
                     Text("$head (${items.size})", style = TextStyle(fontSize = TS.meta, fontWeight = FontWeight.Bold, color = p.muted))
@@ -540,162 +539,11 @@ private fun ShortcutTile(modifier: Modifier, icon: Int, label: String, onClick: 
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BookingsScreen(state: AppState) {
-    val today = LocalDate.now()
-    var day by remember { mutableStateOf(today) }
-    var statusFilter by remember { mutableStateOf<String?>(null) }
-    var q by remember { mutableStateOf("") }
-    var showNew by remember { mutableStateOf(false) }
-    // المرآة مش observable: أي كتابة بتزوّد `state.revision`، والشاشة بتتقرا بيها.
-    var list by remember(state.revision, day) { mutableStateOf(state.repo.bookingsOn(day)) }
-    val p = LocalPalette.current
-
-    // البحث بيدوّر في كل الأيام زي الصفحة، مش في اليوم المعروض بس.
-    val searched = if (q.isBlank()) emptyList() else state.repo.bookings().filter { b ->
-        b.patientName.contains(q.trim(), true) ||
-            (state.repo.patient(b.patientId)?.phone ?: "").contains(q.trim())
-    }.sortedByDescending { it.at }
-
-    val counts = mapOf(
-        BookingStatus.BOOKED to list.count { it.status == BookingStatus.BOOKED },
-        "waiting" to list.count { BookingStatus.waiting(it.status) },
-        BookingStatus.DONE to list.count { it.status == BookingStatus.DONE },
-        BookingStatus.NO_SHOW to list.count { it.status == BookingStatus.CANCELLED && it.cancelKind == BookingStatus.NO_SHOW },
-        BookingStatus.CANCELLED to list.count { it.status == BookingStatus.CANCELLED && it.cancelKind != BookingStatus.NO_SHOW }
-    )
-    val shown = when (statusFilter) {
-        null -> list
-        "waiting" -> list.filter { BookingStatus.waiting(it.status) }
-        BookingStatus.NO_SHOW -> list.filter { it.status == BookingStatus.CANCELLED && it.cancelKind == BookingStatus.NO_SHOW }
-        BookingStatus.CANCELLED -> list.filter { it.status == BookingStatus.CANCELLED && it.cancelKind != BookingStatus.NO_SHOW }
-        else -> list.filter { it.status == statusFilter }
-    }.sortedBy { it.at }
-
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { showNew = true }) { Text("+ حجز جديد") }
-            OutlinedButton(onClick = { list = state.repo.bookingsOn(day) }) { Text("تحديث") }
-        }
-        // شريط اليوم: مفيش عرض ثابت لحاجة — كل زرار بحجم كلامه.
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            TextButton(onClick = { day = day.minusDays(1) }) { Text("‹ اليوم السابق", maxLines = 1, softWrap = false, style = TextStyle(fontSize = TS.secondary)) }
-            Text(
-                Fmt.date(day.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()),
-                style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text),
-                modifier = Modifier.weight(1f)
-            )
-            TextButton(onClick = { day = day.plusDays(1) }) { Text("اليوم التالي ›", maxLines = 1, softWrap = false, style = TextStyle(fontSize = TS.secondary)) }
-        }
-        if (day != today) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-            OutlinedButton(onClick = { day = today }) { Text("النهاردة") }
-        }
-        OutlinedTextField(
-            value = q, onValueChange = { q = it },
-            label = { Text("بحث بالاسم أو رقم الموبايل") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
-        )
-        // العدّادات الخمسة — كل واحد بحجم كلامه وبيلف سطر لو المساحة ضاقت.
-        FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            val chips = listOf(
-                null to "الكل (${list.size})",
-                BookingStatus.BOOKED to "محجوز (${counts[BookingStatus.BOOKED]})",
-                "waiting" to "في الانتظار (${counts["waiting"]})",
-                BookingStatus.DONE to "خلص (${counts[BookingStatus.DONE]})",
-                BookingStatus.NO_SHOW to "لم يحضر (${counts[BookingStatus.NO_SHOW]})",
-                BookingStatus.CANCELLED to "ملغي (${counts[BookingStatus.CANCELLED]})"
-            )
-            chips.forEach { (key, label) ->
-                val on = statusFilter == key
-                if (on) Button(onClick = { statusFilter = key }) {
-                    Text(label, maxLines = 1, softWrap = false, style = TextStyle(fontSize = TS.pill))
-                } else OutlinedButton(onClick = { statusFilter = key }) {
-                    Text(label, maxLines = 1, softWrap = false, style = TextStyle(fontSize = TS.pill))
-                }
-            }
-        }
-
-        if (q.isNotBlank()) {
-            Text("نتايج البحث في كل الأيام (${searched.size})", Modifier.padding(horizontal = 14.dp, vertical = 6.dp), style = TextStyle(fontSize = TS.meta, color = p.muted))
-            searched.take(20).forEach { b -> BookingRow(state, b, onChanged = { list = state.repo.bookingsOn(day) }) }
-        } else if (shown.isEmpty()) {
-            Text("مفيش حجوزات في اليوم ده.", Modifier.padding(16.dp), style = TextStyle(fontSize = TS.body, color = p.muted))
-        } else {
-            shown.forEach { b -> BookingRow(state, b, onChanged = { list = state.repo.bookingsOn(day) }) }
-        }
-        Spacer(Modifier.height(12.dp))
-    }
-
-    if (showNew) {
-        var name by remember { mutableStateOf("") }
-        var phone by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showNew = false },
-            title = { Text("حجز جديد") },
-            text = {
-                Column {
-                    Text("الحجز = كشف. الخدمات بتتضاف وقت الدفع بعد العلاج.", style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(8.dp))
-                    // القاعدة: الحجز بيبدأ من مريض موجود، و«مريض جديد» هو البديل —
-                    // عشان الحجز مايقعش على مريض غلط بسبب اسم متشابه.
-                    Text("اختار مريض موجود", style = MaterialTheme.typography.titleMedium)
-                    val matches = state.repo.patients().filter { name.isBlank() || it.name.contains(name) }
-                    matches.take(4).forEach { p ->
-                        OutlinedButton(
-                            onClick = { name = p.name; phone = p.phone },
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
-                        ) { Text(p.name + " · " + p.phone, style = MaterialTheme.typography.bodyMedium) }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text("أو مريض جديد", style = MaterialTheme.typography.bodyMedium)
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("اسم المريض") })
-                    OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("التليفون") })
-                }
-            },
-            confirmButton = {
-                Button(onClick = {
-                    if (name.isBlank()) {
-                        state.refusal = refuse(Guards.DATA, "لازم تكتب اسم المريض", "اكتب الاسم", state.diag)
-                    } else {
-                        val existing = state.repo.patients().firstOrNull { it.name == name.trim() }
-                        val p = existing ?: state.repo.addPatient(
-                            Patient(id = "p" + System.currentTimeMillis(), name = name.trim(), phone = phone.trim())
-                        )
-                        val b = Booking(
-                            id = "b" + System.currentTimeMillis(),
-                            patientId = p.id,
-                            patientName = p.name,
-                            date = today,
-                            at = Instant.now()
-                        )
-                        state.repo.addBooking(b)
-                        list = state.repo.bookingsOn(today)
-                        showNew = false
-                    }
-                }) { Text("احفظ") }
-            },
-            dismissButton = { TextButton(onClick = { showNew = false }) { Text("إلغاء") } }
-        )
-    }
-
-    state.refusal?.let { r ->
-        AlertDialog(
-            onDismissRequest = { state.refusal = null },
-            title = { Text("محتاج حاجة كمان") },
-            text = { Text(r.cause) },
-            confirmButton = { Button(onClick = { state.refusal = null }) { Text(r.fixLabel) } }
-        )
-    }
+    // الشاشة نفسها في ui/bookings/BookingsScreen.kt — السطر ده بس عشان المسار في App.kt
+    // يفضل شغال زي ما هو، وApp.kt مش من حقنا نلمسه.
+    com.drbadr.myclinic.ui.bookings.BookingsPage(state)
 }
 
 @Composable
@@ -799,7 +647,7 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
         },
         confirmButton = {
             TextButton(onClick = {
-                val v = amount.trim().toDoubleOrNull()
+                val v = Fmt.amount(amount)
                 when {
                     category.isBlank() -> line = "اكتب التصنيف — المصروف من غير تصنيف مابينفعش"
                     v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
@@ -863,7 +711,9 @@ fun PrescriptionsScreen(state: AppState) {
 
 /** تاريخ مكتوب «يوم/شهر/سنة» — نفس اللي الدكتور بيكتبه، مش ISO. */
 private fun parseDay(text: String): java.time.LocalDate? {
-    val m = Regex("^\\s*(\\d{1,2})/(\\d{1,2})/(\\d{4})\\s*$").find(text) ?: return null
+    // الأرقام العربيـة بتتحوّل قبل الـ regex: `\d` في Java مابيطابقش ٠-٩،
+    // فتاريخ مكتوب من لوحة مفاتيح عربية كان بيترفض على إنه «مش مفهوم».
+    val m = Regex("^\\s*(\\d{1,2})/(\\d{1,2})/(\\d{4})\\s*$").find(Fmt.latinDigits(text)) ?: return null
     return runCatching {
         java.time.LocalDate.of(m.groupValues[3].toInt(), m.groupValues[2].toInt(), m.groupValues[1].toInt())
     }.getOrNull()
@@ -890,7 +740,11 @@ fun ReportsScreen(state: AppState) {
     }
     fun inRange(at: java.time.Instant): Boolean {
         val r = range ?: return false
-        val d = java.time.LocalDate.ofInstant(at, java.time.ZoneId.systemDefault())
+        // `LocalDate.ofInstant` is API 34. On Android 10 it does not exist and the call throws
+        // NoSuchMethodError: the reports tab crashed on API 29 and passed on API 34 for exactly
+        // that reason (logcat: "No static method ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)"
+        // at ReportsScreen$inRange). atZone/toLocalDate exist on every level java.time ships on.
+        val d = at.atZone(java.time.ZoneId.systemDefault()).toLocalDate()
         return !d.isBefore(r.first) && !d.isAfter(r.second)
     }
     val payments = state.repo.patients().flatMap { state.repo.paymentsOf(it.id) }.filter { inRange(it.at) }
@@ -958,6 +812,8 @@ fun ReportsScreen(state: AppState) {
 }
 
 @Composable
+// مهجور: الشاشة الحقيقية في ui/settings/SettingsPage.kt — المسار بيوصلها هي.
+// السطر ده بيتشال بعد ما الشاشة تبقى خضرا على الأجهزة، مش قبل كده.
 fun SettingsScreen(state: AppState) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         if (BuildConfig.READ_ONLY) CardBox {
@@ -1001,19 +857,17 @@ fun SettingsScreen(state: AppState) {
 }
 
 @Composable
+// مهجور: الشاشة الحقيقية في ui/settings/NotificationsPage.kt.
 fun NotificationsScreen(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        CardBox {
-            Text("التنبيهات", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "التنبيه بيوصل والتطبيق مقفول، ونصه مافيهوش اسم مريض ولا مبلغ — التفاصيل بعد فك القفل.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
-    }
+    // الشاشة الحقيقية في ui/settings/NotificationsPage — نسخة شاشة التطبيق القديم:
+    // غير المقروء، والمتأخرات ورا صلاحية الحسابات، «علّم الكل مقروء»، وكارت الحالة
+    // بالإذن و«جرّب إشعار» و«زامن دلوقتي». المسار Route.Notifications بيوصل هنا،
+    // فالمكان ده هو اللي كان بيخلي الشاشة كارت فاضي.
+    com.drbadr.myclinic.ui.settings.NotificationsPage(state)
 }
 
 @Composable
+// مهجور: الشاشة الحقيقية في ui/settings/DiagnosticsPage.kt.
 fun DiagnosticsScreen(state: AppState) {
     val entries = state.diag.all()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -1089,72 +943,4 @@ private fun driveStatusLine(ctx: android.content.Context): String = when {
     DriveAuth.expired(ctx) -> "صلاحية Drive انتهت — اضغط لإعادة الربط"
     DriveAuth.connected(ctx) -> "درايف متوصل"
     else -> "درايف مش متوصل"
-}
-
-/**
- * صف حجز: الوقت وحالته، الاسم، اللي عليه، والأفعال اللي حالته بتسمح بيها.
- * كل حاجة بحجم كلامها — مفيش عرض ثابت، لأن آخر تلات مشاكل على شاشاته كانت
- * عنصر بعرض ثابت اتزق بره الشاشة.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun BookingRow(state: AppState, b: com.drbadr.myclinic.core.Booking, onChanged: () -> Unit) {
-    val p = LocalPalette.current
-    val bal = state.repo.balance(b.patientId)
-    fun move(status: String, kind: String = "") {
-        state.repo.setBookingStatus(b.id, status, kind)
-        state.bumpRevision()
-        onChanged()
-    }
-    ClinicCard {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Column {
-                Text(Fmt.time(b.at), style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark))
-                Text(
-                    com.drbadr.myclinic.core.BookingStatus.label(b.status),
-                    style = TextStyle(
-                        fontSize = TS.meta,
-                        color = when {
-                            com.drbadr.myclinic.core.BookingStatus.waiting(b.status) -> p.warn
-                            b.status == com.drbadr.myclinic.core.BookingStatus.DONE -> p.ok
-                            b.status == com.drbadr.myclinic.core.BookingStatus.CANCELLED -> p.danger
-                            else -> p.muted
-                        }
-                    )
-                )
-            }
-            Text(b.patientName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text), modifier = Modifier.weight(1f))
-            if (bal > 0.0) Text(
-                Money(state.repo).owed(Math.round(bal * 100)),
-                style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.danger)
-            )
-        }
-        Spacer(Modifier.height(8.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            when (b.status) {
-                com.drbadr.myclinic.core.BookingStatus.BOOKED -> {
-                    Button(onClick = { move(com.drbadr.myclinic.core.BookingStatus.ARRIVED) }) { Text("وصل") }
-                    OutlinedButton(onClick = { move(com.drbadr.myclinic.core.BookingStatus.CANCELLED, com.drbadr.myclinic.core.BookingStatus.NO_SHOW) }) { Text("لم يحضر") }
-                    TextButton(onClick = { move(com.drbadr.myclinic.core.BookingStatus.CANCELLED) }) { Text("إلغاء") }
-                }
-                com.drbadr.myclinic.core.BookingStatus.ARRIVED -> {
-                    Button(onClick = { move(com.drbadr.myclinic.core.BookingStatus.IN_CHAIR) }) { Text("دخل الكرسي") }
-                    OutlinedButton(onClick = { move(com.drbadr.myclinic.core.BookingStatus.CANCELLED, com.drbadr.myclinic.core.BookingStatus.NO_SHOW) }) { Text("لم يحضر") }
-                    TextButton(onClick = { move(com.drbadr.myclinic.core.BookingStatus.CANCELLED) }) { Text("إلغاء") }
-                }
-                com.drbadr.myclinic.core.BookingStatus.IN_CHAIR -> {
-                    Button(onClick = { move(com.drbadr.myclinic.core.BookingStatus.DONE) }) { Text("خلص وحساب") }
-                }
-                com.drbadr.myclinic.core.BookingStatus.DONE -> Text(
-                    "خلص", style = TextStyle(fontSize = TS.meta, color = p.ok)
-                )
-                else -> Text("ملغي", style = TextStyle(fontSize = TS.meta, color = p.danger))
-            }
-            TextButton(onClick = { state.open(Route.PatientFile(b.patientId)) }) { Text("فتح ملف") }
-        }
-    }
 }

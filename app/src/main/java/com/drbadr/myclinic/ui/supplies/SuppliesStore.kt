@@ -1,9 +1,12 @@
 package com.drbadr.myclinic.ui
 
 import com.drbadr.myclinic.core.ClinicRepo
+import com.drbadr.myclinic.core.Store
 import com.drbadr.myclinic.core.Supply
 import com.drbadr.myclinic.core.WriteReceipt
 import java.time.Instant
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 /** استور كما بتعرضه الشاشة: اسم + رقم واتساب + رصيد افتتاحي «كان عليا». */
 class StoreDoc(
@@ -17,40 +20,89 @@ class StoreDoc(
 class StorePay(val id: String, val storeId: String, val amount: Double, val at: Instant)
 
 /**
+ * حالات الصنف — نفس `SUPPLY_STATUS` في الصفحة (app.js:4347): مطلوب / اتطلب / وصل.
+ * الحالة هي اللي بتحدد مكان الصنف في الشاشة، مش الكمية.
+ */
+enum class SupplyState(val key: String, val label: String) {
+    NEED("need", "مطلوب"),
+    ORDERED("ordered", "اتطلب"),
+    ARRIVED("arrived", "وصل");
+
+    companion object {
+        fun of(status: String): SupplyState = when (status) {
+            "ordered" -> ORDERED
+            "arrived" -> ARRIVED
+            else -> NEED
+        }
+    }
+}
+
+/** نص رسالة الطلب الافتراضي — نفس `SUPPLY_TEMPLATE_DEFAULT` (app.js:4352). */
+const val DEFAULT_SUPPLY_TEMPLATE = "مساء الخير، عايز أطلب:\n{items}\nشكرًا"
+
+/**
  * كل اللي شاشة المستلزمات بتقراه وبتكتبه — من المستودع، مش من الجلسة.
  *
- * قبل كده كانت الاستورات والدفعات وحالة «اتطلب/وصل» بتعيش في الذاكرة وبتتمسح مع الخروج،
- * وكان مكتوب في الشاشة نفسها «الحفظ الدائم لسه مش موصول». دلوقتي كل رقم هنا بيتكتب في
  * فايربيز: الاستور في `stores`، الدفعة في `storePays` ومعاها مصروفها في `expenses`،
- * وحالة البند على مستند المستلزم في `supplies` — نفس اللي الصفحة بتحفظه.
+ * والصنف في `supplies` بحالته (`status`) — نفس اللي الصفحة بتحفظه.
  */
 class SuppliesLocal(private val repo: ClinicRepo) {
 
     val stores: List<StoreDoc>
         get() = repo.stores().map { StoreDoc(it.id, it.name, it.phone, it.opening) }
 
-    /** كل الدفعات — للعرض بس؛ الحساب بيتعمل لكل استور لوحده في [balance]. */
+    /** كل الدفعات — للعرض بس؛ الحساب بيتعمل لكل استور لوحده. */
     val pays: List<StorePay>
         get() = repo.stores().flatMap { repo.storePaysOf(it.id) }
             .map { StorePay(it.id, it.storeId, it.amount, it.at) }
 
-    fun balance(storeId: String): Double {
-        val store = repo.stores().firstOrNull { it.id == storeId } ?: return 0.0
-        return store.opening - repo.storePaysOf(storeId).sumOf { it.amount }
-    }
+    fun paysOf(storeId: String): List<StorePay> =
+        pays.filter { it.storeId == storeId }.sortedByDescending { it.at }
+
+    /** «دفعت» — مجموع دفعات الاستور. */
+    fun paid(storeId: String): Double = repo.storePaysOf(storeId).sumOf { it.amount }
+
+    /**
+     * «يتبقى» = كان عليا − دفعت، نفس `storeLeft` في الصفحة (app.js:4370).
+     * سالب يعني دفع زيادة، والشاشة بتكتبها كده مش بعلامة سالب.
+     */
+    fun left(storeId: String): Double =
+        (repo.stores().firstOrNull { it.id == storeId }?.opening ?: 0.0) - paid(storeId)
+
+    fun storeName(id: String): String = stores.firstOrNull { it.id == id }?.name ?: ""
+
+    /** أصناف استور واحد. */
+    fun itemsOf(all: List<Supply>, storeId: String): List<Supply> = all.filter { it.storeId == storeId }
+
+    /** «أصناف من غير استور»: استورهم اتشال، أو ملهمش استور من الأصل. */
+    fun orphans(all: List<Supply>): List<Supply> =
+        all.filter { it.storeId.isBlank() || stores.none { s -> s.id == it.storeId } }
+
+    fun pending(items: List<Supply>): List<Supply> =
+        items.filter { SupplyState.of(it.status) == SupplyState.NEED }
+
+    fun ordered(items: List<Supply>): List<Supply> =
+        items.filter { SupplyState.of(it.status) == SupplyState.ORDERED }
+
+    fun arrived(items: List<Supply>): List<Supply> =
+        items.filter { SupplyState.of(it.status) == SupplyState.ARRIVED }
 
     /** البند محتاج طلب: تحت الحد الأدنى ولسه ما وصلش. */
-    fun needsOrder(item: Supply): Boolean = item.low && item.status != "arrived"
+    fun needsOrder(item: Supply): Boolean =
+        item.low && SupplyState.of(item.status) != SupplyState.ARRIVED
 
-    /** «اتطلب» = حالته `ordered` عند الصفحة. */
-    fun requestedItems(items: List<Supply>): List<Supply> = items.filter { it.status == "ordered" }
+    fun saveItem(s: Supply): WriteReceipt = repo.saveSupply(s)
 
-    /** «وصل» = حالته `arrived`. */
-    fun arrivedItems(items: List<Supply>): List<Supply> = items.filter { it.status == "arrived" }
+    fun deleteItem(id: String): WriteReceipt = repo.deleteSupply(id)
 
-    fun storeOf(item: Supply): String? = item.storeId.ifBlank { null }
+    /** إضافة أو تعديل استور — نفس `store` عند الصفحة: استبدال بالمعرّف. */
+    fun saveStore(id: String?, name: String, phone: String, opening: Double): WriteReceipt =
+        repo.addStore(Store(id ?: ("store-" + System.currentTimeMillis()), name, phone, opening))
 
-    fun request(item: Supply): WriteReceipt = repo.setSupplyStatus(item.id, "ordered")
+    fun deleteStore(id: String): WriteReceipt = repo.deleteStore(id)
+
+    /** «اتطلب» — الصفحة بتسجّل معاه وقت الإرسال (`orderedAt`). */
+    fun request(item: Supply): WriteReceipt = repo.markSupplyOrdered(item.id, Instant.now())
 
     fun requestAll(items: List<Supply>) { items.forEach { request(it) } }
 
@@ -58,23 +110,54 @@ class SuppliesLocal(private val repo: ClinicRepo) {
 
     fun arriveAll(items: List<Supply>) { items.forEach { arrive(it) } }
 
-    fun setStore(item: Supply, storeId: String?): WriteReceipt =
-        repo.setSupplyStore(item.id, storeId ?: "")
+    /** «رجّعه مطلوب» من قسم «وصل خلاص». */
+    fun back(item: Supply): WriteReceipt = repo.setSupplyStatus(item.id, "need")
 
-    fun addStore(name: String, whatsapp: String, opening: Double): WriteReceipt =
-        repo.addStore(
-            com.drbadr.myclinic.core.Store("store-" + System.currentTimeMillis(), name, whatsapp, opening)
-        )
+    fun setStore(item: Supply, storeId: String): WriteReceipt = repo.setSupplyStore(item.id, storeId)
 
     fun addPay(storeId: String, amount: Double, at: Instant): WriteReceipt =
-        repo.addStorePay(storeId, amount, java.time.LocalDate.ofInstant(at, java.time.ZoneId.systemDefault()).toString(), "")
+        repo.addStorePay(
+            storeId, amount,
+            at.atZone(ZoneId.systemDefault()).toLocalDate().toString(), ""
+        )
 
     fun deletePay(id: String): WriteReceipt = repo.deleteStorePay(id)
 
     /** قراءة الاستورات ودفعاتها مرة واحدة عند فتح الشاشة — مش مع فتح التطبيق. */
     fun load(onDone: () -> Unit) = repo.loadStores { onDone() }
 
+    /** نص رسالة الطلب: `supplyTemplate` من مستند العيادة، والافتراضي زي الصفحة (SPEC ح11). */
+    fun template(): String = repo.supplyTemplate().ifBlank { DEFAULT_SUPPLY_TEMPLATE }
+
+    /**
+     * رسالة الطلب لاستور واحد — نفس `supplyMessage` في الصفحة (app.js:4383):
+     * الأصناف اللي حالتها «مطلوب» بس، سطر لكل صنف «- الاسم × الكمية»،
+     * والنص بيتحط مكان `{items}`.
+     */
+    fun orderText(storeId: String, items: List<Supply>): String {
+        val lines = pending(items).joinToString("\n") { "- ${it.name} × ${it.qty}" }
+        val t = template()
+        return (if (t.contains("{items}")) t.replace("{items}", lines) else t + "\n" + lines).trim()
+    }
+
     companion object {
         fun of(state: AppState): SuppliesLocal = SuppliesLocal(state.repo)
+
+        /**
+         * «التنبيه الجاي» — الأربع والسبت 9 بالليل، نفس `supplyNextText` (app.js:4404).
+         * النهاردة نفسه بيتحسب لو الساعة لسه قبل 9.
+         */
+        fun nextReminderText(now: ZonedDateTime = ZonedDateTime.now()): String {
+            for (i in 0..7) {
+                val d = now.plusDays(i.toLong())
+                val dow = d.dayOfWeek.value // 1 = الاثنين … 7 = الأحد
+                if ((dow == 3 || dow == 6) && (i > 0 || d.hour < 21)) {
+                    val day = if (dow == 3) "الأربع" else "السبت"
+                    return day + " " + com.drbadr.myclinic.core.Fmt.date(d.toLocalDate()) +
+                        " الساعة 9 بالليل"
+                }
+            }
+            return "الأربع والسبت الساعة 9 بالليل"
+        }
     }
 }

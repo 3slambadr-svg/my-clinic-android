@@ -1,8 +1,9 @@
 package com.drbadr.myclinic.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,30 +12,48 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
+import com.drbadr.myclinic.core.Supply
 import com.drbadr.myclinic.core.can
 
 /**
- * «مستلزمات العيادة» (SPEC 2.5 و4.8): جواها شاشة «النواقص».
- * اسم البند في القايمة «مستلزمات العيادة» — «النواقص» هي الشاشة اللي جوه.
+ * «مستلزمات العيادة» (SPEC 4.8 والقسم ح) وبالشكل اللي في التطبيق القديم
+ * (`viewSupplies`، app.js:4437).
+ *
+ * الترتيب من فوق لتحت: «+ نقص جديد» · كارت الأرقام (مطلوب طلبه / اتطلب / وصل)
+ * والتنبيه الجاي · كارت لكل استور فيه «كان عليا / دفعت / يتبقى» وأصنافه وأفعالها
+ * · «وصل خلاص» · «أصناف من غير استور» · قايمة الاستورات.
+ *
+ * الرسالة بتفتح واتساب **العادي** على رقم الاستور، مش البزنس — القاعدة معكوسة
+ * عن رسايل المرضى بالقصد (SPEC ح7)، والنص من `supplyTemplate` بتاع العيادة.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SuppliesTab(state: AppState) {
     val ready = state.identity as? IdentityState.Ready
@@ -42,116 +61,381 @@ fun SuppliesTab(state: AppState) {
         SuppliesRefused(state, ready)
         return
     }
-    val money = ready.can("accounts")
     val local = SuppliesLocal.of(state)
+    // أرقام فلوس الاستور ورا صلاحية «الحسابات» زي الصفحة: اللي ماسك المستلزمات
+    // ومش ماسك الحسابات بيشوف الأصناف والحالات، مش الأرصدة.
+    val money = ready.can("accounts")
     val items = state.repo.supplies()
     // القراءة مرة واحدة عند فتح الشاشة — مش مع فتح التطبيق، ومفيش مستمعين.
-    androidx.compose.runtime.LaunchedEffect(Unit) { local.load { } }
-    val low = items.filter { local.needsOrder(it) }
-    val requested = local.requestedItems(items)
-    // «النواقص» بتتعرض على طول؛ الزرار بيفتح الأفعال (اتطلب / وصل / نقل) والطلب للاستور.
-    var open by remember { mutableStateOf(false) }
-    var moveItem by remember { mutableStateOf<String?>(null) }
-    var payStore by remember { mutableStateOf<StoreDoc?>(null) }
+    LaunchedEffect(Unit) { local.load { } }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text("مستلزمات العيادة", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("النواقص: ${low.size}", style = MaterialTheme.typography.bodyMedium)
+    var message by remember { mutableStateOf<String?>(null) }
+    var newItem by remember { mutableStateOf(false) }
+    var editItem by remember { mutableStateOf<Supply?>(null) }
+    var deleteItem by remember { mutableStateOf<Supply?>(null) }
+    var newStore by remember { mutableStateOf(false) }
+    var editStore by remember { mutableStateOf<StoreDoc?>(null) }
+    var deleteStore by remember { mutableStateOf<StoreDoc?>(null) }
+    var payStore by remember { mutableStateOf<StoreDoc?>(null) }
+    var moveItem by remember { mutableStateOf<Supply?>(null) }
+    var arriveAllAt by remember { mutableStateOf<StoreDoc?>(null) }
+    var clearArrived by remember { mutableStateOf(false) }
+
+    val pendingAll = local.pending(items)
+    val orderedAll = local.ordered(items)
+    val arrivedAll = local.arrived(items)
+    val orphans = local.orphans(items)
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+        message?.let { line ->
+            Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Row(
+                    Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(line, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { message = null }) { Text("تمام") }
+                }
             }
-            Button(onClick = { open = !open }) { Text(if (open) "اقفل النواقص" else "افتح النواقص وابعت الطلب") }
         }
 
-        if (!open && low.isNotEmpty()) {
-            low.forEach { item ->
-                Text(
-                    "• ${item.name} — الكمية ${item.qty} · الحد الأدنى ${item.minQty}",
-                    Modifier.padding(horizontal = 18.dp, vertical = 2.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "مستلزمات العيادة",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            Button(onClick = { newItem = true }) { Text("+ نقص جديد") }
+        }
+
+        // كارت الأرقام + التنبيه الجاي + «+ استور جديد».
+        SupplyCard {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SupplyStat("مطلوب طلبه", pendingAll.size.toString(), "${local.stores.size} استور", Modifier.weight(1f))
+                SupplyStat("اتطلب", orderedAll.size.toString(), "مستني يوصل", Modifier.weight(1f))
+                SupplyStat(
+                    "وصل", arrivedAll.size.toString(),
+                    if (arrivedAll.isEmpty()) "لسه" else "تقدر تشيلهم",
+                    Modifier.weight(1f)
                 )
             }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "التنبيه الجاي: " + SuppliesLocal.nextReminderText(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                "الرسالة بتفتح في واتساب على رقم الاستور وانت اللي بتدوس إرسال — واتساب العادي، مش البزنس.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = { newStore = true }) { Text("+ استور جديد") }
         }
-        if (open) {
-            if (low.isEmpty()) {
-                Text("مفيش نواقص للاستور ده.", Modifier.padding(horizontal = 16.dp))
-            } else {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedButton(onClick = { local.requestAll(low) }) { Text("الكل اتطلب") }
-                    OutlinedButton(onClick = { local.arriveAll(requested) }) { Text("الكل وصل") }
-                    // اللي وصل بيخرج من النواقص لوحده (حالته `arrived`)، فالزرار القديم
-                    // اللي كان بيصفّر قوايم الجلسة مابقاش ليه لازمة — بقى عدّاد.
-                    Text("وصل: ${local.arrivedItems(items).size}", style = MaterialTheme.typography.bodyMedium)
+
+        // كارت لكل استور.
+        local.stores.forEach { s ->
+            val storeItems = local.itemsOf(items, s.id)
+            val notArrived = storeItems.filter { SupplyState.of(it.status) != SupplyState.ARRIVED }
+            val need = local.pending(storeItems)
+            val pays = local.paysOf(s.id)
+            SupplyCard {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        s.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = { editStore = s }) {
+                        Icon(Icons.Filled.Edit, contentDescription = "تعديل الاستور")
+                    }
+                    IconButton(onClick = { deleteStore = s }) {
+                        Icon(Icons.Filled.Delete, contentDescription = "مسح الاستور")
+                    }
                 }
-                low.forEach { item ->
-                    SupplyRow(
+                if (s.whatsapp.isNotBlank()) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        LocalLayoutDirection provides LayoutDirection.Ltr
+                    ) {
+                        Text(s.whatsapp, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                if (money) StoreMoneyBlock(s.opening, local.paid(s.id), local.left(s.id))
+                FlowRow(
+                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (need.isNotEmpty()) {
+                        StoreOrderButtons(
+                            local = local,
+                            store = s,
+                            items = need,
+                            onDone = { message = it; state.bumpRevision() }
+                        )
+                    } else {
+                        Text(
+                            "مفيش أصناف مطلوبة",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    OutlinedButton(onClick = { payStore = s }) { Text("+ دفعة") }
+                    OutlinedButton(onClick = { payStore = s }) { Text("الدفعات (${pays.size})") }
+                    if (notArrived.isNotEmpty()) {
+                        OutlinedButton(onClick = { arriveAllAt = s }) { Text("الكل وصل") }
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                if (notArrived.isEmpty()) {
+                    Text(
+                        "مفيش نواقص للاستور ده.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    notArrived.forEach { item ->
+                        SupplyRow(
+                            item = item,
+                            onRequest = {
+                                local.request(item)
+                                state.bumpRevision()
+                                message = "اتسجل «اتطلب» — ${item.name}"
+                            },
+                            onArrive = {
+                                local.arrive(item)
+                                state.bumpRevision()
+                                message = "اتسجل إنه وصل — ${item.name}"
+                            },
+                            onMove = { moveItem = item },
+                            onEdit = { editItem = item },
+                            onDelete = { deleteItem = item }
+                        )
+                    }
+                }
+            }
+        }
+
+        if (arrivedAll.isNotEmpty()) {
+            SupplyCard {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "وصل خلاص (${arrivedAll.size})",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedButton(onClick = { clearArrived = true }) { Text("شيل اللي وصل") }
+                }
+                arrivedAll.forEach { item ->
+                    ArrivedSupplyRow(
                         item = item,
-                        requested = item.status == "ordered",
-                        onRequest = { local.request(item) },
-                        onArrive = { local.arrive(item) },
-                        onMove = { moveItem = item.id }
+                        storeName = local.storeName(item.storeId),
+                        onBack = {
+                            local.back(item)
+                            state.bumpRevision()
+                            message = "رجّعته مطلوب — ${item.name}"
+                        },
+                        onDelete = { deleteItem = item }
                     )
                 }
             }
-            if (requested.isNotEmpty()) {
-                Spacer(Modifier.height(10.dp))
-                Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-                    Column(Modifier.padding(14.dp)) {
-                        Text("مطلوب طلبه · ${requested.size} استور", style = MaterialTheme.typography.titleMedium)
-                        requested.forEach { Text("• ${it.name} (${it.qty})", style = MaterialTheme.typography.bodyMedium) }
-                        Spacer(Modifier.height(8.dp))
-                        StoreOrderButtons(state = state, local = local, items = requested)
-                    }
+        }
+
+        if (orphans.isNotEmpty()) {
+            SupplyCard {
+                Text(
+                    "أصناف من غير استور (${orphans.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "دي أصناف كان استورها اتشال — محفوظة زي ما هي، اختار لها استور عشان تدخل في رسالة الطلب.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                orphans.forEach { item ->
+                    OrphanSupplyRow(
+                        item = item,
+                        onAssign = { moveItem = item },
+                        onDelete = { deleteItem = item }
+                    )
                 }
             }
         }
 
-        Spacer(Modifier.height(10.dp))
-        Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
-            Column(Modifier.padding(14.dp)) {
-                Text("الاستورات (${local.stores.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                if (local.stores.isEmpty()) {
-                    Text("مفيش استورات لسه", style = MaterialTheme.typography.bodyMedium)
-                } else {
-                    local.stores.forEach { s ->
-                        val bal = local.balance(s.id)
-                        val pays = local.pays.count { it.storeId == s.id }
-                        Text(
-                            text = s.name + if (money) {
-                                if (bal < 0) " · دفعت زيادة ${Fmt.money(-bal)}" else " · عليا ${Fmt.money(bal)}"
-                            } else "",
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.fillMaxWidth().clickable { payStore = s }
-                        )
-                        Text(
-                            "الدفعات ($pays)",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                AddStoreButton(local = local)
+        SupplyCard {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "الاستورات (${local.stores.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                OutlinedButton(onClick = { newStore = true }) { Text("+ استور جديد") }
             }
+            Text(
+                "كل استور ليه رقم واتساب، وبتحدد لكل صنف هتجيبه منين.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-        Spacer(Modifier.height(14.dp))
+    }
+
+    if (newItem) {
+        SupplyItemDialog(
+            state = state, local = local, existing = null, defaultStoreId = "",
+            onClose = { newItem = false },
+            onSaved = { line -> message = line; newItem = false; state.bumpRevision() }
+        )
+    }
+    editItem?.let { item ->
+        SupplyItemDialog(
+            state = state, local = local, existing = item, defaultStoreId = item.storeId,
+            onClose = { editItem = null },
+            onSaved = { line -> message = line; editItem = null; state.bumpRevision() }
+        )
+    }
+    if (newStore) {
+        StoreDialog(
+            state = state, local = local, existing = null,
+            onClose = { newStore = false },
+            onSaved = { line ->
+                message = line; newStore = false; state.bumpRevision(); local.load { }
+            }
+        )
+    }
+    editStore?.let { s ->
+        StoreDialog(
+            state = state, local = local, existing = s,
+            onClose = { editStore = null },
+            onSaved = { line ->
+                message = line; editStore = null; state.bumpRevision(); local.load { }
+            }
+        )
     }
 
     payStore?.let { s -> StorePayDialog(local, s, money, onClose = { payStore = null }) }
 
-    moveItem?.let { id ->
-        val item = items.firstOrNull { it.id == id }
-        if (item != null) MoveSupplyDialog(local = local, item = item, onClose = { moveItem = null })
+    moveItem?.let { item ->
+        MoveSupplyDialog(
+            local = local, item = item,
+            onClose = { moveItem = null },
+            onMoved = { line -> message = line; moveItem = null; state.bumpRevision() }
+        )
+    }
+
+    deleteItem?.let { item ->
+        AlertDialog(
+            onDismissRequest = { deleteItem = null },
+            title = { Text("حذف الصنف") },
+            text = { Text("تشيل «${item.name}» من النواقص؟") },
+            confirmButton = {
+                TextButton(onClick = {
+                    local.deleteItem(item.id)
+                    state.bumpRevision()
+                    message = "الصنف اتشال"
+                    deleteItem = null
+                }) { Text("امسح") }
+            },
+            dismissButton = { TextButton(onClick = { deleteItem = null }) { Text("إلغاء") } }
+        )
+    }
+
+    deleteStore?.let { s ->
+        val its = local.itemsOf(items, s.id)
+        val other = local.stores.firstOrNull { it.id != s.id }
+        AlertDialog(
+            onDismissRequest = { deleteStore = null },
+            title = { Text("مسح الاستور") },
+            text = {
+                Text(
+                    "تشيل استور «${s.name}»؟" +
+                        if (its.isEmpty()) "" else " الأصناف اللي عليه (${its.size}) هتتنقل للاستور التاني."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    its.forEach { item -> local.setStore(item, other?.id ?: "") }
+                    local.deleteStore(s.id)
+                    state.bumpRevision()
+                    local.load { }
+                    message = when {
+                        its.isEmpty() -> "الاستور اتشال"
+                        other != null -> "الاستور اتشال وأصنافه اتنقلت لـ ${other.name}"
+                        else -> "الاستور اتشال والأصناف بقت من غير استور"
+                    }
+                    deleteStore = null
+                }) { Text("امسح") }
+            },
+            dismissButton = { TextButton(onClick = { deleteStore = null }) { Text("إلغاء") } }
+        )
+    }
+
+    arriveAllAt?.let { s ->
+        val list = local.itemsOf(items, s.id).filter { SupplyState.of(it.status) != SupplyState.ARRIVED }
+        AlertDialog(
+            onDismissRequest = { arriveAllAt = null },
+            title = { Text("الكل وصل") },
+            text = { Text("تعلّم ${list.size} صنف عند ${s.name} إنهم وصلوا؟") },
+            confirmButton = {
+                TextButton(onClick = {
+                    local.arriveAll(list)
+                    state.bumpRevision()
+                    message = "${list.size} صنف اتسجلوا واصلين"
+                    arriveAllAt = null
+                }) { Text("أيوه") }
+            },
+            dismissButton = { TextButton(onClick = { arriveAllAt = null }) { Text("إلغاء") } }
+        )
+    }
+
+    if (clearArrived) {
+        AlertDialog(
+            onDismissRequest = { clearArrived = false },
+            title = { Text("شيل اللي وصل") },
+            text = { Text("تشيل ${arrivedAll.size} صنف وصلوا من القايمة؟") },
+            confirmButton = {
+                TextButton(onClick = {
+                    arrivedAll.forEach { local.deleteItem(it.id) }
+                    state.bumpRevision()
+                    message = "اتشالوا"
+                    clearArrived = false
+                }) { Text("امسح") }
+            },
+            dismissButton = { TextButton(onClick = { clearArrived = false }) { Text("إلغاء") } }
+        )
     }
 }
 
+/** كارت في شاشة المستلزمات — نفس شكل كروت الحسابات. */
+@Composable
+fun SupplyCard(content: @Composable () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) { Column(Modifier.padding(14.dp)) { content() } }
+}
+
+@Composable
+private fun SupplyStat(label: String, value: String, hint: String, modifier: Modifier) {
+    Column(modifier) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * شاشة الرفض: سبب حقيقي + فعل + زرار، والشاشة بتفضل مفتوحة (SPEC 3.2).
+ * صلاحية «المصروفات» هي اللي بتفتح القسم ده زي الصفحة.
+ */
 @Composable
 fun SuppliesRefused(state: AppState, ready: IdentityState.Ready?) {
     Card(Modifier.fillMaxWidth().padding(16.dp)) {

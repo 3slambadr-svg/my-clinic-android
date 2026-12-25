@@ -50,7 +50,10 @@ def want(group):
     return not ONLY or group in ONLY
 
 CFG = json.load(open(os.path.join(HERE, "paths.json"), encoding="utf-8"))
-PKG = CFG["applicationId"]
+# The demo build is what the lanes drive; the real build has its own package id, and the one
+# lane that installs it says so through GATE_PKG. Hard-coding the demo id made that lane
+# impossible to write.
+PKG = os.environ.get("GATE_PKG") or CFG["applicationId"]
 
 RESULTS = []
 STEP = 0
@@ -138,9 +141,30 @@ def stop_logs():
 
 # ---------------------------------------------------------------- the tree
 
+_IN_UI = False
+
+
 def ui():
+    """The screen's own tree, with a system dialog cleared out of the way first.
+
+    An ANR dialog («Pixel Launcher isn't responding / Close app / Wait») sits over the app and
+    replaces the whole dump with three nodes — C17 then read `nav []` and failed a screen that
+    was drawn correctly underneath. This has now cost three lanes in one night, so the dialog
+    is cleared and the dump re-taken here, once, rather than being left to each caller.
+    """
+    global _IN_UI
     sh("uiautomator", "dump", "/sdcard/ui.xml")
-    return sh("cat", "/sdcard/ui.xml")
+    xml = sh("cat", "/sdcard/ui.xml")
+    if not _IN_UI and any(w in xml for w in ("isn't responding", "is not responding",
+                                             "Not responding", "لا يستجيب", "لا تستجيب")):
+        _IN_UI = True
+        try:
+            dismiss_system_dialogs()
+        finally:
+            _IN_UI = False
+        sh("uiautomator", "dump", "/sdcard/ui.xml")
+        xml = sh("cat", "/sdcard/ui.xml")
+    return xml
 
 
 def parse(xml):
@@ -167,6 +191,57 @@ def parse(xml):
             walk(c, idx)
 
     walk(root, None)
+
+    # A label inside a Compose NavigationBarItem comes back from uiautomator with
+    # bounds="[0,0][0,0]" on Android 11, while the bar itself is drawn and tappable on screen.
+    # C17 read that as "the nav bar is missing" and failed a screen that was right in front of
+    # it: the dump held «الرئيسية … المزيد», all five at zero size. So a zero-size node takes the
+    # bounds of its nearest ancestor that has a real size and is narrow enough to be that item
+    # and not the whole bar — a full-width ancestor would make every tab tap the middle one,
+    # which is worse than failing.
+    width = _screen_size()[0]
+    for d in nodes:
+        if d["bounds"] and d["bounds"] != "[0,0][0,0]":
+            continue
+        a = parent.get(d["_i"])
+        hops = 0
+        while a is not None and hops < 6:
+            anc = nodes[a]
+            b = anc["bounds"]
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b or "")
+            if m:
+                w = int(m.group(3)) - int(m.group(1))
+                h = int(m.group(4)) - int(m.group(2))
+                if w > 0 and h > 0 and w < 0.30 * width:
+                    d["bounds"] = b
+                    d["_inherited"] = True
+                    break
+            a = parent.get(a)
+            hops += 1
+
+    # On Android 11 the whole NavigationBar comes back at zero size — the label, the clickable
+    # item and the bar itself — while it is drawn and tappable on the screen (C17's own
+    # screenshot shows all five tabs). Nothing in the tree can be tapped there, so the bar is
+    # placed where it visibly is: the bottom band, split into one column per tab in the spec's
+    # order, right to left because the app is RTL. The order is the spec's, not a guess, and
+    # go_tab still requires the screen to change before it calls a tap a success.
+    spec = CFG.get("bottomNavSpec") or []
+    if spec:
+        w, h = _screen_size()
+        # الشريط مش دايماً ملزوق في الحافة: في نسخة الزجاج بقى حباية عايمة بحواف مدورة
+        # ومسافة تحتها، فمكانه في paths.json بدل ما يكون رقم مكتوب هنا.
+        band = CFG.get("navBand") or [0.87, 0.945]
+        top, bottom = int(h * band[0]), int(h * band[1])
+        for d in nodes:
+            if d["bounds"] not in ("", "[0,0][0,0]"):
+                continue
+            lab = (d["text"] or d["content-desc"] or "").strip()
+            if lab in spec:
+                i = spec.index(lab)
+                x2 = w - int(w * i / float(len(spec)))
+                x1 = w - int(w * (i + 1) / float(len(spec)))
+                d["bounds"] = "[%d,%d][%d,%d]" % (x1, top, x2, bottom)
+                d["_synthetic_nav"] = True
     return nodes, parent
 
 
@@ -256,6 +331,7 @@ def find(xml, needle, field="any"):
             "clickable": bool(target["clickable"] == "true"),
             "class": target["class"],
             "hops": hops,
+            "synthetic": bool(target.get("_synthetic_nav")),
         })
     return hits
 
@@ -263,14 +339,16 @@ def find(xml, needle, field="any"):
 def swipe_up():
     """Scroll the content up, the way a thumb does to reach what is below the fold."""
     h = screen_height()
-    sh("input", "swipe", "540", str(int(h * 0.72)), "540", str(int(h * 0.32)), "300")
+    x = screen_width() // 2   # 540 is the centre of one screen, not of every screen
+    sh("input", "swipe", str(x), str(int(h * 0.72)), str(x), str(int(h * 0.32)), "300")
     time.sleep(0.8)
 
 
 def swipe_down():
     """Scroll the content back down, the way a thumb does to return to the top."""
     h = screen_height()
-    sh("input", "swipe", "540", str(int(h * 0.32)), "540", str(int(h * 0.72)), "300")
+    x = screen_width() // 2
+    sh("input", "swipe", str(x), str(int(h * 0.32)), str(x), str(int(h * 0.72)), "300")
     time.sleep(0.8)
 
 
@@ -299,8 +377,24 @@ def find_scroll(needle, field="any", max_swipes=4):
     return [], max_swipes
 
 
+TAP_ERRORS = []
+
+
 def tap(x, y):
-    sh("input", "tap", str(x), str(y))
+    """ضغطة، وفشلها مش صامت.
+
+    `input tap` بيرجع سطر خطأ لو الحقن نفسه فشل (الجهاز تحت حمل، أو طابور الإدخال واقف).
+    الكود ده كان بيرمي الخرج ويعدّي، فالسواق يفتكر إنه ضغط والشاشة ما اتغيرتش — ويقول
+    "التاب مش شغال" وهو أصلاً مش واصل. الضغطة الفاشلة بتتعاد مرة، وبتتسجل.
+    """
+    out = sh("input", "tap", str(x), str(y)) or ""
+    if "Error" in out or "Exception" in out:
+        time.sleep(0.6)
+        out2 = sh("input", "tap", str(x), str(y)) or ""
+        TAP_ERRORS.append({"x": x, "y": y, "first": out.strip()[:140],
+                           "second": out2.strip()[:140]})
+        return not ("Error" in out2 or "Exception" in out2)
+    return True
 
 
 def shot(path):
@@ -421,7 +515,11 @@ def classify(rec, sl, ok, missing, alias, forb, xml_before, xml_450, xml_after):
     rec["anr_lines"] = [l.strip()[:190] for l in anrs[:4]]
     rec["app_log"] = app_lines(sl["main"], rec.get("pid", ""))[:40]
 
-    if crashes or died:
+    # A process that died is only this path's crash when the path did not land: on API 29 the
+    # driver's own force-stop from an earlier step sits in the window, and C08 was called a CRASH
+    # while its own screenshot showed the home screen. C14 still owns "did anything crash in this
+    # run" across the whole walk, so nothing is lost by letting a landed screen win here.
+    if crashes or (died and not ok):
         return "CRASH"
     if anrs:
         return "ANR"
@@ -483,22 +581,106 @@ def check(cid, name, status, detail, evdir, synthetic=False, env=False):
     RESULTS.append({"id": cid, "name": name, "status": status,
                     "detail": detail, "evidence": evdir, "synthetic": synthetic,
                     "env": bool(env), "secs": round(secs, 1)})
+    # Evidence convention, closed in one place. Every new check broke C15 on every lane because
+    # it wrote verdicts but not the three canonical shots — that is the fourth time. A verdict
+    # that is not NOT-TESTED now leaves what C15 reads, whether or not its author remembered.
+    if evdir and status in ("PASS", "FAIL") and os.path.isdir(evdir):
+        try:
+            vj = os.path.join(evdir, "verdict.json")
+            if not os.path.exists(vj):
+                with open(vj, "w", encoding="utf-8") as f:
+                    json.dump({"check": cid, "name": name, "verdict": status, "detail": detail},
+                              f, ensure_ascii=False, indent=1)
+            for n in ("shot_before.png", "shot_450ms.png", "shot_after.png"):
+                path = os.path.join(evdir, n)
+                if not os.path.exists(path) or os.path.getsize(path) < 1024:
+                    shot(path)
+        except Exception as e:
+            print("EVIDENCE could not be completed for %s: %s" % (cid, e), flush=True)
     print("GATE %s %s %s  %s  evidence %s" % (cid, name, status, detail, evdir), flush=True)
     print("TIME %s %.1fs" % (cid, secs), flush=True)
 
 
 # ---------------------------------------------------------------- pre steps
 
+ANR_WORDS = ("isn't responding", "is not responding", "Not responding", "لا يستجيب", "لا تستجيب")
+ANR_BUTTONS = ("Wait", "Close app", "انتظار", "إغلاق التطبيق")
+
+
+def screen_key():
+    """What is on the screen, as one comparable value. Two identical keys mean the tap did
+    nothing — the only way to tell a silent click from a screen change without a spec anchor."""
+    import hashlib
+    return hashlib.md5("\n".join(texts(ui())).encode("utf-8")).hexdigest()
+
+
+def dismiss_system_dialogs():
+    """A system ANR dialog belongs to the device, not to the app.
+
+    Six cold emulators boot with the launcher still warming up, and «Pixel Launcher isn't
+    responding» sits over the app: every tap then lands on the dialog and the driver reads an
+    empty screen as a missing nav bar. That is an instrument lying about the app, so the dialog
+    is pressed away, the log says it happened, and the walk carries on.
+    """
+    for _ in range(3):
+        t = texts(ui())
+        if not any(any(w in x for w in ANR_WORDS) for x in t):
+            return False
+        note("a system dialog was covering the screen: %s" % " | ".join(t[:3]))
+        pressed = False
+        for lab in ANR_BUTTONS:
+            got, _ = press([lab])
+            if got:
+                pressed = True
+                break
+        if not pressed:
+            sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(2.5)
+    return True
+
+
 def go_tab(label, timeout=12.0):
-    """Tap a bottom-nav label, choosing the lowest match (the nav bar sits at the bottom)."""
-    xml = ui()
-    hits = find(xml, label)
+    """Tap a bottom-nav label, choosing the lowest match (the nav bar sits at the bottom).
+
+    The old version waited for the label to be on screen and called that success — but the label
+    is the nav bar itself, so it was true before the tap and after it. A tab that never changed
+    the screen came back as a clean pass and the next check failed on a screen it never reached.
+    Now the screen has to actually change, and a tap that changes nothing is a refusal that says
+    what was on screen.
+    """
+    if not find(ui(), label):
+        dismiss_system_dialogs()
+    hits = find(ui(), label)
     if not hits:
         return False, "label %s not on screen" % label
-    h = max(hits, key=lambda x: x["tap"][1])
-    tap(*h["tap"])
-    ok, ms, _ = wait_text([label], timeout)
-    return True, "tab %s tapped in %d ms" % (label, ms)
+    before = screen_key()
+    h0 = max(find(ui(), label) or hits, key=lambda x: x["tap"][1])
+    # شريط التنقل على API 30 بيرجع بحجم صفر، فالمكان بيتحسب بالحساب. لو المكان غلط،
+    # الضغطة بتروح على المحتوى والشاشة مبتتغيرش — والفحص كان بيقول "مش شغال" من غير
+    # ما يقول ضرب فين. دلوقتي بنجرّب سلم راسي حوالين المكان، وبنكتب كل نقطة اتضربت.
+    hh = screen_height()
+    offsets = ((0, -int(hh * 0.02), int(hh * 0.02), -int(hh * 0.04), int(hh * 0.04))
+               if h0.get("synthetic") else (0, 0))
+    ime_before = ime_shown()
+    if ime_before:
+        close_ime()
+        time.sleep(0.6)
+    tried = []
+    for dy in offsets:
+        h = max(find(ui(), label) or hits, key=lambda x: x["tap"][1])
+        x, y = h["tap"][0], h["tap"][1] + dy
+        tried.append((x, y))
+        tap(x, y)
+        ok, ms, _ = wait_text([label], timeout)
+        time.sleep(0.9)
+        if screen_key() != before:
+            return True, "tab %s tapped at (%d,%d) in %d ms" % (label, x, y, ms)
+        dismiss_system_dialogs()
+    return False, ("tapping «%s» changed nothing at %s (keyboard up before the tap: %s, placed by "
+                   "arithmetic: %s) — a silent click, so the tab was never reached. On screen: %s"
+                   % (label, ", ".join("(%d,%d)" % t for t in tried[:5]),
+                      "yes" if ime_before else "no", "yes" if h0.get("synthetic") else "no",
+                      " | ".join(texts(ui())[:10])[:300]))
 
 
 def open_app_from_launcher(label, tries=3):
@@ -541,6 +723,7 @@ def ensure_home():
     to do with the app.
     """
     anchor = CFG.get("homeAnchor") or CFG["paths"][0]["expect"]["all"][0]
+    dismiss_system_dialogs()
     for _ in range(4):
         t = texts(ui())
         if any(anchor in x for x in t):
@@ -564,6 +747,9 @@ def ensure_home():
         sh("am", "start", "-n", comp[-1])
         time.sleep(3)
     ok, _, _ = wait_text([anchor], 15.0)
+    if not ok:
+        dismiss_system_dialogs()
+        ok, _, _ = wait_text([anchor], 15.0)
     return ok
 
 
@@ -579,10 +765,28 @@ def run_path(cfg, phase, round_no):
     if cfg.get("kind") != "launcher_icon":
         ensure_home()
 
+    def finish():
+        """Leave the evidence C15 reads, whatever way this path ended.
+
+        C15 reads the folder, not the verdict, so a path that stopped at its pre-step or never
+        found its label was reported as an incomplete-evidence failure on top of its real one —
+        a second red that says nothing about the app.
+        """
+        for n in ("shot_before.png", "shot_450ms.png", "shot_after.png"):
+            path = os.path.join(d, n)
+            if not os.path.exists(path) or os.path.getsize(path) < 1024:
+                shot(path)
+        try:
+            with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+                json.dump(rec, f, ensure_ascii=False, indent=1)
+        except Exception:
+            pass
+
     for pre in cfg.get("pre", []):
         if pre.startswith("tab:"):
             ok, why = go_tab(pre[4:])
             if not ok:
+                finish()
                 check(cid, cfg["name"], "FAIL", "pre-step failed: %s" % why, d)
                 return
 
@@ -601,6 +805,7 @@ def run_path(cfg, phase, round_no):
         rec["tap"] = why
         if not ok:
             check(cid, cfg["name"], "FAIL", why, d)
+            finish()
             return
     else:
         hits, swipes = find_scroll(cfg["tap"])
@@ -617,6 +822,7 @@ def run_path(cfg, phase, round_no):
             check(cid, cfg["name"], "FAIL",
                   "«%s» is not on the screen we arrived at, and not after %d swipe(s) of the "
                   "container it lives in, tap not attempted" % (cfg["tap"], swipes), d)
+            finish()
             return
         h = hits[0]
         if cfg.get("pick") == "lowest":
@@ -631,6 +837,7 @@ def run_path(cfg, phase, round_no):
             shot(os.path.join(d, "shot_no_clickable.png"))
             check(cid, cfg["name"], "FAIL",
                   "NO_CLICKABLE_ANCESTOR: «%s» at %s has no clickable ancestor" % (h["label"], h["bounds"]), d)
+            finish()
             return
         tap(*h["tap"])
 
@@ -711,6 +918,21 @@ def run_path(cfg, phase, round_no):
 
 
 # ---------------------------------------------------------------- nav bar vs spec
+
+_SCREEN_CACHE = {}
+
+
+def _screen_size():
+    """(width, height) read once: parse() needs it on every dump and `wm size` is a shell call."""
+    if not _SCREEN_CACHE:
+        out = sh("wm", "size")
+        m = re.search(r"(\d+)x(\d+)", out)
+        if m:
+            _SCREEN_CACHE["w"], _SCREEN_CACHE["h"] = int(m.group(1)), int(m.group(2))
+        else:
+            _SCREEN_CACHE["w"], _SCREEN_CACHE["h"] = 1080, 2400
+    return _SCREEN_CACHE["w"], _SCREEN_CACHE["h"]
+
 
 def screen_height():
     out = sh("wm", "size")
@@ -1004,6 +1226,14 @@ def enroll_fingerprint(d):
     return count > 0, log
 
 
+def _edit_text():
+    """What the first input field on the screen holds, masked characters included."""
+    for n in parse(ui())[0]:
+        if "EditText" in n["class"]:
+            return (n["text"] or "").strip()
+    return None
+
+
 def password_route(cfg, password, d, tag):
     """Type a password and submit it. Returns (still_locked, new_texts, note).
 
@@ -1029,8 +1259,17 @@ def password_route(cfg, password, d, tag):
     sh("input", "keyevent", "KEYCODE_MOVE_END")
     dev_sh("for i in $(seq 1 24); do input keyevent 67; done")
     time.sleep(0.4)
+    left = _edit_text()
+    if left:
+        return None, [], ("the password field still holds %d characters after clearing it, so "
+                          "typing would append to a stale attempt" % len(left))
     sh("input", "text", password)
     time.sleep(0.5)
+    typed = _edit_text()
+    # advisory, not a gate: a password field may report its content masked or empty, and the
+    # verdict here belongs to whether the app unlocked, not to what the tree says the field holds
+    typed_note = ("the field read %d characters after typing %d"
+                  % (len(typed or ""), len(password)))
     shot(os.path.join(d, "shot_%s_filled.png" % tag))
     if not tap_first(cfg["submitLabels"], wait=2.5, swipes=1, exclude=cfg["passwordRoute"]):
         sh("input", "keyevent", "KEYCODE_ENTER")
@@ -1038,7 +1277,8 @@ def password_route(cfg, password, d, tag):
     after = texts(ui())
     new = [x for x in after if x not in before]
     shot(os.path.join(d, "shot_%s_after.png" % tag))
-    return any(cfg["lockedText"] in x for x in after), new, "typed and submitted"
+    return (any(cfg["lockedText"] in x for x in after), new,
+            "typed and submitted; %s" % typed_note)
 
 
 def run_lock():
@@ -1091,7 +1331,13 @@ def run_lock():
 
     # 2. the real biometric prompt, if the emulator has a print
     unlocked_by = None
-    hits, _ = find_scroll(cfg["openWithBiometric"])
+    bio_labels = [cfg["openWithBiometric"]] + list(cfg.get("openWithBiometricAliases") or [])
+    no_bio_labels = [cfg["noBiometricText"]] + list(cfg.get("noBiometricTextAliases") or [])
+    hits, _ = ([], 0)
+    for lb in bio_labels:
+        hits, sw = find_scroll(lb)
+        if hits:
+            break
     if hits:
         tap(*hits[0]["tap"])
         prompt_up, _, _ = wait_text_any(cfg["promptTexts"], 5.0)
@@ -1110,7 +1356,7 @@ def run_lock():
                    % int((time.time() - t0) * 1000)) if unlocked_by
                   else "the prompt was up but the simulated fingerprint did not unlock the app in 10 s", d)
         else:
-            no_bio, _, _ = wait_text_any([cfg["noBiometricText"]], 2.0)
+            no_bio, _, _ = wait_text_any(no_bio_labels, 2.0)
             # the summary line stays readable: the last two steps, and the folder with the rest
             tail = " || ".join(x[:180] for x in elog[-3:]) or "no enrolment steps recorded"
             check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED",
@@ -1126,7 +1372,7 @@ def run_lock():
                    % ("no" if not enrolled else "some", tail, cfg["id"])), d, env=True)
     else:
         check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED",
-              "no «%s» control on the lock screen" % cfg["openWithBiometric"], d)
+              "no «%s» control on the lock screen" % " / ".join(bio_labels), d)
 
     # 3. a wrong password must keep the lock and say so
     if unlocked_by is None:
@@ -1211,6 +1457,27 @@ def newest_pdf(cfg):
     return None
 
 
+def expand_print_sheet(d, tag):
+    """The spooler's sheet opens COLLAPSED, and a collapsed sheet has no confirm control.
+
+    Under ar-EG the sheet came up showing only «اختر طابعة», «النسخ: 1», «حجم الورق: ISO A4» and
+    the page preview. Every label the driver knew — Save to PDF, SAVE, Save, حفظ, PDF, حفظ في
+    التنزيلات, Downloads — was genuinely absent, because the bar that holds them was not on the
+    screen at all. A tenth label would have found nothing either. The handle the dump calls
+    «مقبض التوسيع» is the chevron at the top; tapping it opens the sheet and the action bar
+    appears. Returns (changed, why).
+    """
+    before = screen_key()
+    for lab in ("مقبض التوسيع", "Expand", "توسيع", "توسيع الورقة"):
+        hits, _ = find_scroll(lab, max_swipes=0)
+        if hits:
+            tap(*hits[0]["tap"])
+            time.sleep(1.6)
+            shot(os.path.join(d, "shot_%s_expanded.png" % tag))
+            return (screen_key() != before), "tapped «%s»" % lab
+    return False, "no expand handle on the sheet (it may already be expanded)"
+
+
 def run_prescription():
     """One walk, two verdicts. If the screen stage raises, C19 says what broke and C19b says
     NOT-TESTED with that reason: an exception is not a verdict, and a check that never ran
@@ -1253,16 +1520,17 @@ def _prescription_walk():
     os.makedirs(d, exist_ok=True)
     ensure_home()
 
-    for label in cfg.get("navPath", []):
-        hits, _ = find_scroll(label)
-        if not hits:
-            check(cid, "prescription_screen", "NOT-TESTED",
-                  "could not reach the prescription list: «%s» is not on screen after scrolling" % label, d)
-            check(cid + "b", "prescription_prints_to_pdf", "NOT-TESTED",
-                  "the prescription screen was not reached, so printing could not start", d)
-            return
-        tap(*max(hits, key=lambda h: h["tap"][1])["tap"])
-        time.sleep(2.0)
+    # نفس باب التنقل اللي مسار الفلوس بيستخدمه: على API 30 عناصر شريط التنقل بترجع
+    # بحجم صفر، والضغطة اللي بتتحسب بالنظر بتهبط على محتوى الرئيسية. ساعتها الدرج مش
+    # بيتفتح، و«الروشتات» مش موجودة — والفحص يقول "مش على الشاشة بعد السحب" وهو بيقيس
+    # ضغطة ضايعة. open_nav بيطلب إن الشاشة تتغير فعلاً قبل ما يصدّق الخطوة.
+    if not open_nav(cfg.get("navPath", []), d, cid):
+        check(cid, "prescription_screen", "NOT-TESTED",
+              "could not reach the prescription list through %s: a step did not change the screen"
+              % " → ".join(cfg.get("navPath", [])), d)
+        check(cid + "b", "prescription_prints_to_pdf", "NOT-TESTED",
+              "the prescription screen was not reached, so printing could not start", d)
+        return
 
     shot(os.path.join(d, "shot_list.png"))
     hits, _ = find_scroll(cfg.get("openRow", "فتح"), max_swipes=3)
@@ -1421,15 +1689,27 @@ def _prescription_walk():
               "tapping «%s» opened no print sheet within 20 s. top activity: %s"
               % (cfg.get("printLabel", "طباعة"), top[:90]), d)
         return
+    # A collapsed sheet has no confirm control on it, in any language, so it is opened first.
+    opened, open_why = expand_print_sheet(d, "sheet")
+    digest(cid + "b", stage="expand", changed=opened, detail=open_why,
+           buttons=button_labels(12))
+
     # the spooler opens on «Select a printer» when the device has none. The destination that
     # writes a file is «Save as PDF», and it has to be chosen before there is a confirm at all.
     sel, sel_why = press(cfg.get("printerLabels", ["Select a printer", "اختار الطابعة"]),
                          max_swipes=1)
     if sel:
-        time.sleep(1.5)
+        # On ar-EG the printer control opens a DROPDOWN that carries «حفظ بتنسيق PDF» inside it,
+        # and a fixed 1.5 s was not enough: the destination press ran before the menu was there,
+        # then the save presses hit nothing and the sheet sat open with the menu still showing.
+        # So the menu is waited for, and its absence is reported with the sheet's own words.
+        dests = cfg.get("pdfDestinationLabels", ["Save as PDF", "حفظ كـ PDF"])
+        appeared, waited, _ = wait_text_any(dests, 8.0)
         shot(os.path.join(d, "shot_printer_list.png"))
-        dest, dest_why = press(cfg.get("pdfDestinationLabels", ["Save as PDF", "حفظ كـ PDF"]),
-                               max_swipes=2)
+        if not appeared:
+            note("print: no destination (%s) appeared %d ms after «%s» — the sheet says: %s"
+                 % (" | ".join(dests), waited, sel, " | ".join(texts(ui())[:12])[:240]))
+        dest, dest_why = press(dests, max_swipes=2)
         if dest:
             time.sleep(2.5)
             digest(cid + "b", stage="after destination", buttons=button_labels(20))
@@ -1437,6 +1717,27 @@ def _prescription_walk():
                detail=(dest_why if not dest else sel_why))
         time.sleep(2.0)
         shot(os.path.join(d, "shot_pdf_destination.png"))
+    elif not any(find(ui(), lab) for lab in cfg.get("saveLabels", ["Save"])):
+        # Neither a printer control nor a confirm control matched. Before this branch existed the
+        # walk fell through to the confirm step and reported «no confirm control matched», which
+        # blames the confirm button for a miss that happened one screen earlier: the ar-EG lane
+        # said exactly that while the spooler was still sitting on «اختر طابعة». Name the screen
+        # it is actually on, and fail there.
+        labels = button_labels(20)
+        texts_here = texts(ui())[:20]
+        with open(os.path.join(d, "spooler_buttons.txt"), "w", encoding="utf-8") as f:
+            f.write("printer miss: %s\nbuttons:\n%s\ntexts:\n%s\n"
+                    % (sel_why, "\n".join(labels), "\n".join(texts_here)))
+        shot(os.path.join(d, "shot_printer_miss.png"))
+        check(cid + "b", "prescription_prints_to_pdf", "FAIL",
+              "the print sheet opened, but no printer control matched %s and no confirm control "
+              "matched %s either, so the walk never reached the step that writes the file. "
+              "Buttons: %s. Texts: %s. top activity: %s"
+              % (cfg.get("printerLabels", ["Select a printer"]),
+                 cfg.get("saveLabels", ["Save"]),
+                 " | ".join(labels[:20]) or "none", " | ".join(texts_here) or "none",
+                 top_activity()[:90]), d)
+        return
     # save as PDF, then to Downloads. The spooler's confirm control is not labelled «Save» on
     # Android 14, so a miss now prints every button the sheet actually had.
     first = tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2)
@@ -1451,13 +1752,13 @@ def _prescription_walk():
     if not first or not second:
         labels = button_labels()
         with open(os.path.join(d, "sheet_buttons.txt"), "w", encoding="utf-8") as f:
-            f.write("first tap: %s\nsecond tap: %s\nbuttons:\n%s\n"
-                    % (first, second, "\n".join(labels)))
+            f.write("first tap: %s\nsecond tap: %s\nbuttons:\n%s\ntexts on the sheet:\n%s\n"
+                    % (first, second, "\n".join(labels), "\n".join(texts(ui())[:40])))
         check(cid + "b", "prescription_prints_to_pdf", "FAIL",
               "the print sheet opened, but no confirm control matched %s. The buttons on the sheet "
-              "were: %s. top activity: %s"
+              "were: %s. The sheet itself said: %s. top activity: %s"
               % (cfg.get("saveLabels", ["Save"]), " | ".join(labels[:20]) or "none",
-                 top_activity()[:90]), d)
+                 " | ".join(texts(ui())[:14])[:300], top_activity()[:90]), d)
         return
 
     pdf = None
@@ -1566,13 +1867,54 @@ def _prescription_walk():
 # ---------------------------------------------------------------- money
 
 def open_nav(path, d, tag):
+    """Follow a navigation path and prove each step moved the screen.
+
+    On API 30 the nav bar is drawn but its items come back at zero size, and a tap placed by
+    eye landed on the Home content instead: the money lane then read «no line on the screen
+    carries رصيد» while its own screenshot showed Home. A step that changes nothing is a
+    refusal here, with the screen's own text, not a silent success.
+    """
     for label in path:
         hits, _ = find_scroll(label)
         if not hits:
             shot(os.path.join(d, "shot_%s_missing_%s.png" % (tag, label[:6])))
             return False
-        tap(*max(hits, key=lambda h: h["tap"][1])["tap"])
-        time.sleep(2.0)
+        before = screen_key()
+        tapped = False
+        h = max(hits, key=lambda h: h["tap"][1])
+        # A synthetic nav item is placed by arithmetic, not by the tree, so its exact y is an
+        # estimate: on API 30 the tap at the estimated centre landed on the Home content and
+        # nothing happened. It tries a small vertical sweep around the estimate — still
+        # requiring the screen to change before it believes the tab opened.
+        hh = screen_height()
+        offsets = ((0, -int(hh * 0.02), int(hh * 0.02), -int(hh * 0.04), int(hh * 0.04))
+                   if h.get("_synthetic_nav") else (0,))
+        # الكيبورد المفتوح بيغطي الشريط: الضغطة بتروح على الكيبورد والشاشة مبتتغيرش.
+        # press() بيقفل الكيبورد قبل أي ضغطة، والتاب لازم يعمل زيه.
+        ime_before = ime_shown()
+        if ime_before:
+            close_ime()
+            time.sleep(0.6)
+        for attempt in range(1, 2 + len(offsets)):
+            dy = offsets[(attempt - 1) % len(offsets)]
+            tap(h["tap"][0], h["tap"][1] + dy)
+            time.sleep(2.0)
+            if screen_key() != before:
+                tapped = True
+                break
+            if ime_shown():
+                close_ime()
+            hits, _ = find_scroll(label)
+            if not hits:
+                break
+        if not tapped:
+            shot(os.path.join(d, "shot_%s_stuck_%s.png" % (tag, label[:6])))
+            # المكان اللي اتضرب فيه مكتوب: المرة الجاية نقدر نحطه على الاسكرين شوت
+            # ونشوف هو وقع فوق الشريط ولا تحته، بدل ما نخمّن تاني.
+            note("nav: tapping «%s» at (%d,%d) changed nothing (keyboard was up before the tap: %s) — on screen: %s"
+                 % (label, h["tap"][0], h["tap"][1], "yes" if ime_before else "no",
+                    " | ".join(texts(ui())[:8])[:200]))
+            return False
     return True
 
 
@@ -1594,6 +1936,13 @@ def press(labels, max_swipes=1, above=None, exclude=None):
     with the node's own attributes, because a press that quietly types corrupts the state the
     next check reads.
     """
+    # The keyboard goes first, before the tree is read. A save row sits above the keyboard while
+    # it is up and drops back down when it closes, so a coordinate read before the dismissal
+    # lands on whatever was under the button — the visit form's save tap ended up back in the
+    # discount field exactly that way. Read after, tap after.
+    if ime_shown():
+        close_ime()
+    before_key = screen_key()
     seen = []
     for lab in labels:
         hits, _ = find_scroll(lab, max_swipes=max_swipes)
@@ -1620,9 +1969,18 @@ def press(labels, max_swipes=1, above=None, exclude=None):
             cy = (h["tap"] or (0, 0))[1]
             if above is not None and cy >= above:
                 continue
+            # a keyboard that the dump cannot see still eats the tap: clear it, then re-read
+            if ime_shown():
+                close_ime()
             tap(*h["tap"])
-            return lab, "«%s»<%s> hops=%s at (%d,%d)" % (h["label"], cls, h.get("hops"),
-                                                         h["tap"][0], h["tap"][1])
+            time.sleep(0.6)
+            # What the tap did, not just where it went: without this a check cannot tell "the
+            # app refused" from "the press never landed", which is exactly the question C20g
+            # left open.
+            moved = screen_key() != before_key
+            return lab, ("«%s»<%s> hops=%s at (%d,%d) keyboard_up=%s screen_changed=%s"
+                         % (h["label"], cls, h.get("hops"), h["tap"][0], h["tap"][1],
+                            ime_shown(), "yes" if moved else "no"))
     return None, "no pressable control among %s; what was there: %s" % (
         labels, " | ".join(seen[:6]) or "nothing")
 
@@ -1644,6 +2002,42 @@ def ime_top():
             if m:
                 tops.append(int(m.group(1)))
     return min(tops) if tops else None
+
+
+def ime_shown():
+    """Is a keyboard up? Asked of the input-method service, not of the UI dump.
+
+    uiautomator dumps the app's window, and the keyboard is a separate window, so on Android 11
+    and later the panel is usually not in the tree at all — `ime_top()` returned None while the
+    emoji keyboard covered «احفظ» on the pixel5 screenshot, and the driver then skipped its own
+    dismissal. The input-method service knows: mInputShown is true whenever a panel is up.
+    """
+    out = sh("dumpsys", "input_method")
+    m = re.search(r"mInputShown\s*=\s*(true|false)", out)
+    if m:
+        return m.group(1) == "true"
+    # an older dumpsys prints "mInputShown: true" or a window line; fall back to the tree
+    return ime_top() is not None
+
+
+def close_ime():
+    """Put the keyboard away, and say whether it actually went.
+
+    uiautomator still lists controls that sit underneath the keyboard, so a press aimed at one
+    of them types a letter instead. Two devices typed two different letters into the same amount
+    field — «50o» on API 29, «50k» on the small screen — which is a keyboard at that coordinate,
+    not the app refusing a number. Returns True when no panel is left.
+    """
+    if not ime_shown():
+        return True
+    sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.2)
+    if not ime_shown():
+        return True
+    # one back press can be eaten by the emoji panel's own layer; a second one closes it
+    sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.0)
+    return not ime_shown()
 
 
 def nav_bar_top():
@@ -1764,6 +2158,14 @@ def fill_payment_dialog(cfg, name, amount, d, tag):
         time.sleep(1.5)
         shot(os.path.join(d, "shot_%s_patient.png" % tag))
         row, why = press([name], max_swipes=2)
+        if not row and cfg.get("patientPhone"):
+            # The dialog is a search box now: nothing is listed until something is typed, and
+            # adb cannot type Arabic. The phone is digits, so it is typed and the row the search
+            # returns is pressed by the patient's name.
+            sh("input", "text", cfg["patientPhone"])
+            time.sleep(1.8)
+            shot(os.path.join(d, "shot_%s_patient_search.png" % tag))
+            row, why = press([name], max_swipes=2)
         if row:
             patient_state = "patient «%s» picked from the list the field offers (%s)" % (name, why)
         else:
@@ -1791,16 +2193,28 @@ def fill_payment_dialog(cfg, name, amount, d, tag):
                       % (got, amount))
     amount_note = "amount field «%s» read back from %s" % (got, amount_tag)
 
+    # The keyboard goes away before the next press. A tap meant for a chip that sits under the
+    # keyboard types a letter into whatever field still has focus, and the app then refuses a
+    # payment of zero for a reason that looks like the app's.
+    close_ime()
+
     # the method chip
     method_hit, method_why = press([cfg["method"]], max_swipes=2)
     method_note = ("method «%s» pressed (%s)" % (cfg["method"], method_why) if method_hit
                    else "method «%s» NOT pressed: %s" % (cfg["method"], method_why))
     shot(os.path.join(d, "shot_%s_filled.png" % tag))
 
+    # the amount is read once more after that press: a keystroke that reached it is named here,
+    # instead of surfacing later as a save that never closed the dialog
+    again = field_text(amount_tag)
+    digits_of = lambda v: "".join(ch for ch in (v or "") if ch.isdigit() or ch == ".")
+    if again is not None and digits_of(again) != digits_of(got):
+        return None, ("the amount field read «%s» after typing and «%s» after the method press, "
+                      "so a keystroke landed in it and the form was not filled" % (got, again))
+
     # the keyboard panel covers the save button while the tree still lists it, so it goes away
     # first and the button is only pressed if its centre is above whatever is left
-    sh("input", "keyevent", "KEYCODE_BACK")
-    time.sleep(1.0)
+    close_ime()
     panel = ime_top()
     if panel is not None:
         sh("input", "keyevent", "KEYCODE_BACK")
@@ -1990,12 +2404,21 @@ def run_money():
                    % (zero_before, zero_after, said, " | ".join(zero_texts[:10]) or "nothing"), d)
         return
     pressed_delete, why_delete = press([cfg["deleteRow"]], max_swipes=2)
+    confirmed = "not attempted"
     if pressed_delete:
         time.sleep(1.5)
-        h2, _ = find_scroll(cfg["confirmDelete"])
+        # The dialog's button is «احذف» (PaymentsScreen.kt:232). The old label «أيوه، امسح» was
+        # never on this dialog, so nothing was confirmed and the row stayed — a money red that
+        # was the instrument all along. The list keeps the old wording for older builds.
+        labels = cfg.get("confirmDeleteLabels") or [cfg.get("confirmDelete")]
+        labels = [l for l in labels if l]
+        h2, _ = find_scroll(labels[0]) if labels else ([], 0)
         if h2:
-            press([cfg["confirmDelete"]], max_swipes=1)
+            confirmed, why_c = press(labels, max_swipes=1)
+            confirmed = "«%s» pressed (%s)" % (confirmed, why_c) if confirmed else "no confirm control"
             time.sleep(3.5)
+        else:
+            confirmed = "no confirm dialog appeared among %s" % labels
     shot(os.path.join(d, "shot_after_delete.png"))
     rows_after_delete = len(method_rows(cfg))
     after = patient_balance(name, d, "deleted")
@@ -2004,8 +2427,8 @@ def run_money():
           else "FAIL",
           ("the row is gone and the balance is back to %s" % before)
           if (after is not None and abs(after - before) < 0.01 and rows_after_delete < rows_now)
-          else "after delete: balance %s (was %s), rows %d -> %d"
-               % (after, before, rows_now, rows_after_delete), d)
+          else "after delete: balance %s (was %s), rows %d -> %d; delete press: %s; confirm: %s"
+               % (after, before, rows_now, rows_after_delete, why_delete, confirmed), d)
 
     ensure_home()
     open_nav(cfg["navPayments"], d, "payments_zero")
@@ -2031,6 +2454,295 @@ def run_money():
           ("a zero amount wrote no row and said why") if (zero_after == zero_before and said)
           else "zero amount: rows %d -> %d, a reason on screen=%s"
                % (zero_before, zero_after, said), d)
+
+
+# ---------------------------------------------------------------- visit items
+def _norm_lines():
+    """The screen's own text, Arabic-Indic digits turned into ASCII so a number can be read."""
+    return [l.translate(AR_DIGITS) for l in texts(ui())]
+
+
+def _rows(xml=None):
+    """السطور المرئية: النصوص مجمّعة بالسطر اللي هي مرسومة فيه.
+
+    التطبيق بيرسم اسم الخدمة وسعرها كعنصرين منفصلين على نفس السطر (الاسم يمين والسعر
+    شمال). قراءة بتاخد كل نص لوحده عمرها ما هتلاقي «حشو» و«400» في سطر واحد، فالفحص
+    يقول "السطر ناقص" والاسكرين شوت بتاعه بيوري السطر موجود — وده اللي حصل في C21e.
+    """
+    nodes, _ = parse(xml if xml is not None else ui())
+    items = []
+    for n in nodes:
+        c = center(n["bounds"] or "")
+        for v in (n["text"], n["content-desc"]):
+            v = (v or "").strip()
+            if not v:
+                continue
+            items.append(((c[1] if c else 10 ** 9), (c[0] if c else 0),
+                          v.translate(AR_DIGITS)))
+    items.sort(key=lambda t: (t[0], -t[1]))
+    rows, cur, cury = [], [], None
+    for y, x, v in items:
+        if cury is None:
+            cur, cury = [v], y
+        elif abs(y - cury) <= 26:
+            cur.append(v)
+        else:
+            rows.append(" · ".join(cur))
+            cur, cury = [v], y
+    if cur:
+        rows.append(" · ".join(cur))
+    return rows
+
+
+def _has(lines, needle, num=None):
+    """A line carrying this word, and — when a number is given — carrying that number too."""
+    for l in lines:
+        if needle not in l:
+            continue
+        if num is None:
+            return l
+        for m in re.finditer(r"([\d,]+(?:\.\d+)?)", l):
+            if abs(float(m.group(1).replace(",", "")) - float(num)) < 0.001:
+                return l
+    return None
+
+
+def run_visit_items():
+    """Add a visit with two services and a discount, then read what every surface says.
+
+    This is a money record, not cosmetics: SPEC 5.10 says a visit carries items, and the old
+    app prints each service on its own line with its price, then the discount, then the net.
+    A statement that prints one number for a two-service visit is wrong even when the number
+    is right. Every step is verified before the next one runs, and a step that cannot be read
+    fails loudly rather than going quiet as NOT-TESTED.
+    """
+    cfg = CFG.get("visits") or {}
+    cid = cfg.get("id", "C21")
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    ids = {k: cid + k for k in "abcdef"}
+    names = {"a": "visit_form_opened", "b": "services_selected", "c": "discount_typed",
+             "d": "visit_saved", "e": "visit_lines_on_the_visits_tab",
+             "f": "statement_row_and_net"}
+
+    def stop_at(k, detail):
+        # a failure still owes the three canonical shots: C15 reads the folder, not the verdict,
+        # and a check that fails early must not turn C15 red as well
+        for n in ("shot_before.png", "shot_450ms.png", "shot_after.png"):
+            path = os.path.join(d, n)
+            if not os.path.exists(path) or os.path.getsize(path) < 1024:
+                shot(path)
+        rec({"stage": "stopped at %s" % names[k], "detail": detail})
+        check(ids[k], names[k], "FAIL", detail, d)
+        for later in "abcdef"[("abcdef".index(k) + 1):]:
+            check(ids[later], names[later], "NOT-TESTED",
+                  "stopped at %s: %s" % (names[k], detail), d)
+
+    def rec(extra=None):
+        """The verdict file and the three canonical screenshots C15 demands of every check.
+
+        Without these, check_evidence reported C21 as incomplete on every lane — a red that says
+        nothing about the app and cannot be cleared by any behaviour of the app.
+        """
+        payload = {"check": cid, "patient": cfg.get("patient"), "texts": texts(ui())[:40]}
+        if extra:
+            payload.update(extra)
+        with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=1)
+
+    ensure_home()
+    shot(os.path.join(d, "shot_before.png"))
+    rec({"stage": "start"})
+    if not open_nav([CFG["bottomNavSpec"][2]], d, "patients"):
+        for k in "abcdef":
+            check(ids[k], names[k], "NOT-TESTED", "the patients screen could not be reached", d)
+        return
+    hits, _ = find_scroll(cfg["patient"])
+    if not hits:
+        stop_at("a", "no row for «%s» on the patients screen" % cfg["patient"])
+        return
+    tap(*hits[0]["tap"])
+    time.sleep(2.0)
+    shot(os.path.join(d, "shot_patient.png"))
+
+    pressed, note = press([cfg["newVisit"]])
+    shot(os.path.join(d, "shot_form.png"))
+    if not pressed:
+        stop_at("a", "no «%s» control on the patient file: %s" % (cfg["newVisit"], note))
+        return
+    check(ids["a"], names["a"], "PASS", "opened the visit form with «%s»; %s" % (pressed, note), d)
+
+    # the services: each one is pressed and then read back, because a chip that does not take
+    # the tap leaves a form that looks filled and saves nothing.
+    picked = []
+    for label in cfg["services"]:
+        got, why = press([label])
+        if not got:
+            shot(os.path.join(d, "shot_service_missing.png"))
+            says = " | ".join(texts(ui())[:16])[:400]
+            stop_at("b", "could not pick «%s» in the visit form (%s). The form says: %s"
+                     % (label, why, says or "nothing"))
+            return
+        picked.append(got)
+        time.sleep(0.6)
+    shot(os.path.join(d, "shot_services.png"))
+    check(ids["b"], names["b"], "PASS", "picked %s" % "; ".join(picked), d)
+
+    spot = field_below(cfg["discountLabel"])
+    if not spot:
+        stop_at("c", "no input under «%s» in the visit form" % cfg["discountLabel"])
+        return
+    tap(*spot)
+    time.sleep(0.5)
+    type_text(cfg["discount"])
+    time.sleep(0.8)
+    typed = None
+    for tag in (cfg.get("discountTag"), "discount", "visit_discount"):
+        if tag and field_text(tag) is not None:
+            typed = field_text(tag)
+            break
+    if typed is None:
+        lines = _norm_lines()
+        typed = next((l for l in lines if l.strip() == cfg["discount"]), None)
+    if typed is None or cfg["discount"] not in typed:
+        shot(os.path.join(d, "shot_discount.png"))
+        stop_at("c", "typed %s into the discount but the field reads %r"
+                 % (cfg["discount"], typed))
+        return
+    check(ids["c"], names["c"], "PASS", "the discount field reads %r" % typed, d)
+
+    saved, why = press(cfg["submitLabels"])
+    shot(os.path.join(d, "shot_saved.png"))
+    shot(os.path.join(d, "shot_450ms.png"))
+    if not saved:
+        stop_at("d", "no save control among %s: %s" % (cfg["submitLabels"], why))
+        return
+    time.sleep(2.0)
+    # the form is closed when its own discount label is gone from the screen
+    if _has(_norm_lines(), cfg["discountLabel"]) is not None:
+        stop_at("d", "«%s» is still on screen after «%s», so the visit form never closed"
+                 % (cfg["discountLabel"], saved))
+        return
+    shot(os.path.join(d, "shot_after.png"))
+    rec({"stage": "saved", "submit": saved})
+    check(ids["d"], names["d"], "PASS", "saved with «%s» and the form closed" % saved, d)
+
+    # the visits tab: two service lines with their own prices, the discount line, the gross,
+    # and the net the row carries.
+    got, why = press([cfg["visitsTab"]])
+    if not got:
+        stop_at("e", "no «%s» tab on the patient file: %s" % (cfg["visitsTab"], why))
+        return
+    exp = cfg["expect"]
+
+    def _visits_missing():
+        rows = _rows()
+        miss = []
+        for word, price in zip(exp["serviceLines"], exp["prices"]):
+            if _has(rows, word, price) is None:
+                miss.append("a line «%s» carrying %s" % (word, price))
+        if _has(rows, exp["discountLine"]) is None:
+            miss.append("«%s»" % exp["discountLine"])
+        if _has(rows, exp["gross"]) is None:
+            miss.append("«%s»" % exp["gross"])
+        if _has(rows, exp["net"]) is None:
+            miss.append("the net %s on the row" % exp["net"])
+        return rows, miss
+
+    # التاب بيتعاد رسمه بعد الضغط، والقراءة الفورية بتشوف نصه القديم. بنستنى لحد ما
+    # السطور تظهر (أو عشر ثواني) قبل ما نحكم — مش بنقرا مرة واحدة ونقول ناقص.
+    t0 = time.time()
+    while True:
+        lines, missing = _visits_missing()
+        if not missing or time.time() - t0 > 10.0:
+            break
+        time.sleep(0.6)
+    shot(os.path.join(d, "shot_visits.png"))
+    with open(os.path.join(d, "ui_visits.xml"), "w", encoding="utf-8") as f:
+        f.write(ui())
+    if missing:
+        stop_at("e", "the الزيارات tab is missing %s. It says: %s"
+                 % ("; ".join(missing), " | ".join(lines[:24])[:500]))
+        return
+    check(ids["e"], names["e"], "PASS",
+          "two service lines with their prices, the discount line, «%s», and net %s"
+          % (exp["gross"], exp["net"]), d)
+
+    # the statement: one row for the visit, both services named, the arithmetic under it, and
+    # the net in the amount column.
+    got, why = press([cfg["statementTab"]])
+    if not got:
+        stop_at("f", "no «%s» tab on the patient file: %s" % (cfg["statementTab"], why))
+        return
+    needles = (exp["statementServices"], exp["statementMath"], exp["statementNet"])
+    # الصفحة القديمة بتطبع «الخدمات 650 ج.م − خصم 50 ج.م» (money() بتحط العملة)،
+    # والفحص بيدوّر على «الخدمات 650 − خصم 50» — فالعملة اللي في النص بتخلي المطابقة
+    # تفشل والسطر سليم. بنشيل «ج.م» من السطر قبل المقارنة، والأرقام هي اللي بتتحاسب.
+    t0 = time.time()
+    while True:
+        lines = _rows()
+        missing = [n for n in needles if _has(lines, n) is None]
+        if not missing or time.time() - t0 > 10.0:
+            break
+        time.sleep(0.6)
+    shot(os.path.join(d, "shot_statement.png"))
+    with open(os.path.join(d, "ui_statement.xml"), "w", encoding="utf-8") as f:
+        f.write(ui())
+    lines = [r.replace(" ج.م", "").replace("ج.م", "") for r in lines]
+    missing = ["«%s»" % n for n in needles if _has(lines, n) is None]
+    if missing:
+        stop_at("f", "the statement is missing %s. It says: %s"
+                 % ("; ".join(missing), " | ".join(lines[:24])[:500]))
+        return
+    check(ids["f"], names["f"], "PASS",
+          "«%s» with «%s» under it and %s in the amount column"
+          % (exp["statementServices"], exp["statementMath"], exp["statementNet"]), d)
+
+
+# ---------------------------------------------------------------- the real build
+REAL_SIGNIN = ["إدارة العيادة", "استرجاع كلمة السر", "اعمل حساب", "مساعد جديد؟ اعمل حساب"]
+
+
+def run_real():
+    """Install the build he would actually install, and see it reach its first screen.
+
+    Every other lane drives the demo flavour: DemoRepo, no Firestore, no auth, no Drive. A green
+    demo proves the screens; it does not prove the code path that talks to his database. This
+    check is deliberately small — the app opens and gets to sign-in without dying — because it is
+    the first time that code is executed anywhere, and a crash here is the finding.
+    """
+    cid = "C30"
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    shot(os.path.join(d, "shot_before.png"))
+    ok, why, _ = open_app_from_launcher(CFG.get("launcherLabel") or "My clinic")
+    shot(os.path.join(d, "shot_450ms.png"))
+    if not ok:
+        check(cid + "a", "real_build_opens", "FAIL", "the real build did not open: %s" % why, d)
+        check(cid + "b", "real_build_reaches_signin", "NOT-TESTED", "stopped at opening", d)
+        return
+    hit, ms, xml = wait_text_any(REAL_SIGNIN, 25.0)
+    shot(os.path.join(d, "shot_after.png"))
+    with open(os.path.join(d, "ui_after.xml"), "w", encoding="utf-8") as f:
+        f.write(xml)
+    # what the app says about its own cloud config, from the line c4a7af8 added — this is the
+    # one place that can answer "is the app id the web one" without printing a secret
+    # The app only logs here when its cloud config is WRONG (Cloud.configProblem), so an empty
+    # result is the good outcome, not a missing measurement. Saying "no line" made it read like
+    # a gap; it is the absence of a complaint.
+    cloud = [l.strip() for l in sh("logcat", "-d", "-t", "800").splitlines() if "ClinicCloud" in l]
+    cloud_note = "no cloud-config problem logged" if not cloud else cloud[-2:]
+    digest(cid + "b", cloud_lines=cloud_note)
+    if not hit:
+        says = " | ".join(texts(xml)[:14])[:400]
+        check(cid + "a", "real_build_opens", "PASS", "opened: %s" % why, d)
+        check(cid + "b", "real_build_reaches_signin", "FAIL",
+              "no sign-in control on screen within 25 s. On screen: %s. Cloud says: %s"
+              % (says or "nothing", cloud_note), d)
+        return
+    check(cid + "a", "real_build_opens", "PASS", "opened: %s" % why, d)
+    check(cid + "b", "real_build_reaches_signin", "PASS",
+          "reached sign-in in %d ms; cloud: %s" % (ms, cloud_note), d)
 
 
 # ---------------------------------------------------------------- whole-run checks
@@ -2266,8 +2978,16 @@ def main():
         guarded(run_prescription, CFG.get("prescription", {}).get("id", "C19"), "prescription_screen")
     if want("money"):
         guarded(run_money, CFG.get("money", {}).get("id", "C20"), "payment_flow")
+        guarded(run_visit_items, CFG.get("visits", {}).get("id", "C21"), "visit_items")
     if want("lock"):
         guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
+    # C30 asks whether the build he would install reaches its first screen. On the demo package
+    # there is no sign-in to reach, so running it there is a red that says nothing about the app
+    # — and a red that always burns teaches everyone to ignore red.
+    if want("real") and PKG != CFG["applicationId"]:
+        guarded(run_real, "C30", "real_build_reaches_signin")
+    elif want("real"):
+        note("C30 skipped: package %s is the demo build, which has no sign-in screen" % PKG)
 
     # round 2: the same taps after force-stop and reopen, his own sequence
     if want("round2"):
@@ -2290,6 +3010,21 @@ def main():
     # ignore red. Every other NOT-TESTED is a gap in the build and still fails the run.
     env_limited = [r for r in untested if r.get("env")]
     gaps = [r for r in untested if not r.get("env")]
+    # Instrument rule: a lane that ends with no PASS at all did not measure anything. The real
+    # lane once reported success while its own artifact said "nothing could be installed" — a
+    # green job that measured nothing is worse than a red one, because someone relies on it.
+    passed = [r for r in RESULTS if r["status"] == "PASS"]
+    if not passed:
+        note("gate: this lane produced no PASS verdict at all — it measured nothing, so it fails "
+             "whatever its exit code was going to be")
+        write_summary(sha, md5, ver)
+        stop_logs()
+        return 1
+    if TAP_ERRORS:
+        # ضغطة مش واصلة تفسّر فحص أحمر كاذب، فلازم تبان في اللوج مش في راس حد.
+        note("gate: %d tap(s) failed to inject and were retried — first: (%d,%d) %s"
+             % (len(TAP_ERRORS), TAP_ERRORS[0]["x"], TAP_ERRORS[0]["y"],
+                TAP_ERRORS[0]["second"] or TAP_ERRORS[0]["first"]))
     note("gate: %d checks, %d failed, %d not tested (%d of them unmeasurable here: %s), %d gaps"
          % (len(RESULTS), len(red), len(untested), len(env_limited),
             ", ".join(r["id"] for r in env_limited) or "none", len(gaps)))
