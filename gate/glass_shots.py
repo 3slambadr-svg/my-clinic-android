@@ -46,8 +46,14 @@ def nodes(xml):
         x1, y1, x2, y2 = (int(v) for v in b.groups())
         if x2 <= x1 or y2 <= y1:
             continue
-        lab = re.search(r'(?:text|content-desc)="([^"]*)"', t)
-        out.append({"label": (lab.group(1) if lab else "").strip(),
+        # text و content-desc حاجتين مختلفتين: الـ regex القديم كان بياخد أول واحدة
+        # في السطر، وCompose بيسيب text فاضي ويحط التسمية في content-desc — فكل
+        # التسميات كانت "مش موجودة" والضغطات بتضيع على لا شيء.
+        tx = re.search(r'text="([^"]*)"', t)
+        cd = re.search(r'content-desc="([^"]*)"', t)
+        label = (tx.group(1) if tx else "").strip() or (cd.group(1) if cd else "").strip()
+        out.append({"label": label,
+                    "desc": (cd.group(1) if cd else "").strip(),
                     "cx": (x1 + x2) // 2, "cy": (y1 + y2) // 2,
                     "area": (x2 - x1) * (y2 - y1)})
     return out
