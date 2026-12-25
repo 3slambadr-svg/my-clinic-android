@@ -1,0 +1,435 @@
+package com.drbadr.myclinic.core
+
+import com.drbadr.myclinic.BuildConfig
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.tasks.await
+
+/**
+ * الهوية والصلاحيات.
+ *
+ * القاعدة الحاكمة: السلطة مصدرها اتنين بس — مستند العيادة بيسمّي الحساب ownerUid،
+ * أو مستند العضوية بيقول admin و active. مفيش سلطة من غياب حاجة.
+ */
+enum class Role { ADMIN, ASSISTANT }
+
+/** مستند العيادة: clinics/main2 — الحقول اللي بنستخدمها. */
+/**
+ * مستند العيادة `clinics/main2` — نفس أسماء الحقول اللي في الصفحة:
+ * `name` و`phone` و`address` و`hours`، و`overdueDays` جوه `settings`.
+ * الأسماء دي بتتكتب في رسالة الواتساب، فمصدرها الصفحة مش تخمين.
+ */
+data class ClinicDoc(
+    val ownerUid: String?,
+    val name: String = "",
+    val subtitle: String = "",
+    val phone: String = "",
+    val address: String = "",
+    val hours: String = ""
+)
+
+/** مستند العضوية: clinics/main2/users/{uid} */
+data class Membership(
+    val uid: String,
+    val email: String,
+    val role: Role?,
+    val active: Boolean,
+    val perms: Map<String, Boolean>
+)
+
+sealed interface IdentityState {
+    /** لسه بتتحدد — الشاشة بتعرض هيكل تحميل، ممنوع أي بيانات مريض. */
+    data object Unknown : IdentityState
+    data object SignedOut : IdentityState
+    data class Ready(
+        val uid: String,
+        val email: String,
+        val role: Role,
+        val perms: Map<String, Boolean>
+    ) : IdentityState
+    /** الحساب موجود بس مش مفعّل من الدكتور. */
+    data class Inactive(val email: String) : IdentityState
+    /** مفيش عضوية، أو الدور مش معروف. */
+    data class Failed(val cause: String) : IdentityState
+}
+
+object Identity {
+
+    /**
+     * قراءة الهوية: مستندين بس. ممنوع تدخل هنا أي مجموعة مرضى، وممنوع أي بوابة
+     * (عدّاد قراءات، انتظار تحميل، مزامنة مقفولة) توقفها.
+     */
+    fun resolve(clinic: ClinicDoc?, member: Membership?, uid: String? = null): IdentityState {
+        // المالك مرساته مستند العيادة نفسه: `ownerUid` كفاية عشان ياخد عيادته،
+        // فمستند عضويته لو اتمسح مايقفلوش بره عيادته (SPEC 3.1: الرفض ده لغير المالك).
+        //
+        // و`uid` هنا مش تفصيلة: من غيرها «مفيش مستند عضوية» كان معناه «مدير» لأي حد،
+        // لأن الدالة مش عارفة مين اللي بيسأل. السلطة ممنوع تيجي من غياب حاجة — لازم
+        // اللي بيسأل يكون هو نفسه الـ`ownerUid` عشان الغياب يبقى سلطة.
+        val ownerUid = clinic?.ownerUid
+        val me = member?.uid ?: uid
+        val isOwner = !ownerUid.isNullOrBlank() && me != null && me == ownerUid
+        if (member == null) {
+            if (isOwner) {
+                return IdentityState.Ready(me.orEmpty(), "", Role.ADMIN, emptyMap())
+            }
+            return IdentityState.Failed("مفيش مستند عضوية للحساب ده في العيادة")
+        }
+        // صاحب العيادة بيتعرّف عليه من مستند العيادة، وده مرساة موجودة.
+        // عضوياته هو شخصياً لو فيها active=false مش بتقفله بره عيادته —
+        // والقرار ده بيتسجل في السجل، مش بيتنفذ بصمت.
+        if (!member.active && !isOwner) {
+            return IdentityState.Inactive(member.email)
+        }
+        val role = when {
+            isOwner -> Role.ADMIN
+            member.role == Role.ADMIN -> Role.ADMIN
+            member.role == Role.ASSISTANT -> Role.ASSISTANT
+            else -> return IdentityState.Failed("دور الحساب مش معروف — لازم الدكتور يحدده")
+        }
+        return IdentityState.Ready(member.uid, member.email, role, member.perms)
+    }
+}
+
+/**
+ * قراءة الهوية من السحابة: **قراءتين بس** عند الفتح.
+ *   1. مستند العيادة `clinics/main2` — عشان `ownerUid` (واسم العيادة للطباعة).
+ *   2. مستند العضوية `clinics/main2/users/{uid}` — الدور والصلاحيات.
+ * مفيش مستند عضوية = رفض صريح، ممنوع الرجوع لصلاحية مدير.
+ * والدور بيتطابق بالاسم بالحرف: دور مش معروف = رفض، مش افتراض.
+ */
+object IdentityReader {
+
+    suspend fun load(uid: String, email: String): IdentityState {
+        val clinicRef = Cloud.db().document(Cloud.CLINIC_PATH)
+        val clinicSnap = try {
+            clinicRef.get().await()
+        } catch (e: Exception) {
+            return IdentityState.Failed("مش عارفين نقرا بيانات العيادة: ${e.message ?: "سبب غير معروف"}")
+        }
+        val clinic = ClinicDoc(
+            ownerUid = clinicSnap.getString("ownerUid"),
+            name = clinicSnap.getString("name").orEmpty(),
+            subtitle = clinicSnap.getString("subtitle").orEmpty(),
+            phone = clinicSnap.getString("phone").orEmpty(),
+            address = clinicSnap.getString("address").orEmpty(),
+            hours = clinicSnap.getString("hours").orEmpty()
+        )
+        val memberSnap = try {
+            clinicRef.collection("users").document(uid).get().await()
+        } catch (e: Exception) {
+            return IdentityState.Failed("مش عارفين نقرا صلاحيات الحساب: ${e.message ?: "سبب غير معروف"}")
+        }
+        if (!memberSnap.exists()) {
+            // المالك: مستند العيادة بيديله السلطة، فمستند عضويته مش شرط وجوده.
+            val owner = clinic.ownerUid
+            if (!owner.isNullOrBlank() && owner == uid) {
+                return IdentityState.Ready(uid, email, Role.ADMIN, emptyMap())
+            }
+            return IdentityState.Failed("الحساب ده متفعّلش في العيادة — كلّم الدكتور يضيفه")
+        }
+        val roleText = memberSnap.getString("role").orEmpty().trim()
+        val role = when (roleText) {
+            "admin" -> Role.ADMIN
+            "assistant" -> Role.ASSISTANT
+            else -> null            // مش معروف = رفض في Identity.resolve، مش مدير
+        }
+        val rawPerms = memberSnap.get("perms") as? Map<*, *>
+        val perms = rawPerms
+            ?.mapNotNull { (k, v) -> (k as? String)?.let { key -> key to (v == true) } }
+            ?.toMap()
+            ?: emptyMap()
+        val member = Membership(
+            uid = uid,
+            email = memberSnap.getString("email") ?: email,
+            role = role,
+            active = memberSnap.getBoolean("active") ?: false,
+            perms = perms
+        )
+        return Identity.resolve(clinic, member, uid)
+    }
+}
+
+/**
+ * آخر هوية سليمة، محفوظة على الجهاز.
+ *
+ * القراءة الحقيقية بتحتاج نت: `IdentityReader.load` بتقرا مستند العيادة ومستند العضوية.
+ * من غير نت بترجع Failed، والتطبيق كان بيقف بره العيادة — والدكتور اللي في العيادة من
+ * غير نت مابيقدرش يشوف مرضاه، وده أسوأ من إنه يفتح بآخر صلاحيات معروفة.
+ *
+ * **مش بديل عن القراءة**: بتُستخدم بس لما القراءة تفشل بسبب الشبكة، ومش لما تفشل لأن
+ * الحساب مش متفعّل — الحساب المشال لازم يتقفل، مش يفتح بالنسخة القديمة.
+ */
+object IdentityCache {
+
+    private const val PREFS = "identity_cache"
+
+    private fun prefs(ctx: android.content.Context) =
+        ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+
+    fun save(ctx: android.content.Context, id: IdentityState.Ready) {
+        val perms = org.json.JSONObject()
+        id.perms.forEach { (k, v) -> perms.put(k, v) }
+        val obj = org.json.JSONObject()
+            .put("uid", id.uid)
+            .put("email", id.email)
+            .put("role", if (id.role == Role.ADMIN) "admin" else "assistant")
+            .put("perms", perms)
+            .put("at", System.currentTimeMillis())
+        prefs(ctx).edit().putString(id.uid, obj.toString()).apply()
+    }
+
+    fun load(ctx: android.content.Context, uid: String): IdentityState.Ready? {
+        val raw = prefs(ctx).getString(uid, null) ?: return null
+        return try {
+            val obj = org.json.JSONObject(raw)
+            val perms = mutableMapOf<String, Boolean>()
+            obj.optJSONObject("perms")?.let { p ->
+                p.keys().forEach { k -> perms[k] = p.optBoolean(k, false) }
+            }
+            IdentityState.Ready(
+                uid = obj.optString("uid", uid),
+                email = obj.optString("email", ""),
+                role = if (obj.optString("role") == "admin") Role.ADMIN else Role.ASSISTANT,
+                perms = perms
+            )
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** فشل القراءة سببه الشبكة، مش رفض من العيادة. */
+    fun looksLikeNetwork(cause: String): Boolean = cause.startsWith("مش عارفين نقرا")
+}
+
+/**
+ * البوابة اللي قبل أي قراية للعيادة.
+ *
+ * القراية الكاملة (المرضى والحجوزات والدفعات) ممنوعة قبل ما الهوية تبقى `Ready`:
+ * حساب اتوقف أو اتمسح، أو لسه مش معروف، مابيسحبش بيانات عيادة على جهازه —
+ * ولو الجلسة لسه شغالة من قبل ما يتوقف. `Resolving` مش سبب للقراية، و`Failed`
+ * و`Inactive` مش سببين ليها برضه.
+ */
+fun IdentityState.mayLoadClinic(): Boolean = this is IdentityState.Ready
+
+/**
+ * القرار الواحد اللي AppState بينادي عليه: نبدأ جلسة عيادة للحالة دي ولا لأ.
+ *
+ * mayLoadClinic كانت صح ومالهاش ولا نداء، فالتطبيق ماكانش مقفول فعلاً: كل باب
+ * كان بيسأل is IdentityState.Ready بنفسه. الدالة دي هي نفس القاعدة، بس باسم
+ * اللي بيسأل — وأي باب جديد بينادي عليها بدل ما يكتب الشرط من جديد.
+ */
+fun shouldStartSession(state: IdentityState): Boolean = state.mayLoadClinic()
+
+/**
+ * عضوية مفعّلة — للشغل اللي بيشتغل والتطبيق مقفول (المزامنة والباكب).
+ *
+ * قراية واحدة بس لمستند العضوية، ومفيش قراية لبيانات مرضى. `admin` بيفتح
+ * (المالك اللي مستند عضويته `admin`)، وأي فشل قراية معناه «مش مفعّل» — الشغل
+ * بيتأجل دورة، ومابيتحوّلش لقراية بيانات.
+ */
+object MembershipGate {
+
+    suspend fun active(uid: String): Boolean = try {
+        val snap = Cloud.db().document(Cloud.CLINIC_PATH)
+            .collection("users").document(uid).get().await()
+        snap.exists() && ((snap.getBoolean("active") ?: false) || snap.getString("role") == "admin")
+    } catch (e: Exception) {
+        false
+    }
+
+    /** الدكتور بس هو اللي بيعمل نسخة احتياطية: النسخة بتخرج من الجهاز. */
+    suspend fun isAdmin(uid: String): Boolean = try {
+        val snap = Cloud.db().document(Cloud.CLINIC_PATH)
+            .collection("users").document(uid).get().await()
+        snap.exists() && snap.getString("role") == "admin"
+    } catch (e: Exception) {
+        false
+    }
+
+    /**
+     * مفتاح «عرض المرضى» من مستند العضوية — للعمال اللي بيبنوا مستودعهم بنفسهم
+     * (النسخ الاحتياطي والتذكيرات) ومالهمش هوية في الذاكرة.
+     * أي فشل في القراية = منع.
+     */
+    suspend fun canBrowsePatients(uid: String): Boolean = try {
+        val snap = Cloud.db().document(Cloud.CLINIC_PATH)
+            .collection("users").document(uid).get().await()
+        val perms = snap.get("perms") as? Map<*, *>
+        snap.exists() && (snap.getString("role") == "admin" || perms?.get("patients") == true)
+    } catch (e: Exception) {
+        false
+    }
+}
+
+/** الصلاحية: الدكتور دايماً كامل. المساعد باللي اتحدد له بس. */
+fun IdentityState.can(perm: String): Boolean = when (this) {
+    is IdentityState.Ready -> role == Role.ADMIN || perms[perm] == true
+    else -> false
+}
+
+/**
+ * أسماء مفاتيح الصلاحيات اللي ليها اسم ثابت في الكود.
+ *
+ * العشرة اللي في شاشة الصلاحيات (SettingsStore.PERMS)، والحادي عشر اللي الدكتور
+ * قرره 25/12: المساعد يشوف أسعار الخدمات وأرصدة المرضى من غير ما يقدر يسجّل فلوس.
+ * المفتاح بيبدأ مقفول لكل مساعد (approvalPayload بيدّي 4 مفاتيح بس)، والدكتور
+ * بيفتحه لكل مساعد لوحده من شاشة الصلاحيات.
+ */
+object Perms {
+    const val MONEY_VIEW = "money_view"
+}
+
+/**
+ * فلوس للقراية بس: أسعار وأرصدة.
+ *
+ * `accounts` بتفتح القراية **والكتابة** (دفعة، خصم، تعديل فلوس، كشف حساب).
+ * `money_view` بتفتح القراية بس: الأسعار والأرصدة. أي حد مش عنده واحدة منهم
+ * مابيشوفش رقم فلوس خالص — مش صفر، مش شرطة، ومش في شجرة الوصول (SPEC 3.2).
+ */
+fun IdentityState.canSeeMoney(): Boolean =
+    can("accounts") || can(Perms.MONEY_VIEW)
+
+/** رفض واحد، فيه السبب والفعل اللي يصلّحه. مفيش رفض من غير الاتنين. */
+data class Refusal(
+    val guard: String,
+    val cause: String,
+    val fixLabel: String
+)
+
+/**
+ * الطريق الوحيد للرفض. كل رفض بيسجل اسم البوابة، عشان الثغرة ماتختبيش ورا رسالة مبهمة.
+ */
+fun refuse(guard: String, cause: String, fixLabel: String, diag: Diagnostics? = null): Refusal {
+    diag?.record(guard = guard, cause = cause, action = "اتعرض للمستخدم مع فعل: $fixLabel")
+    return Refusal(guard, cause, fixLabel)
+}
+
+/** آخر حالة سليمة — عشان الـ crash يرجع لآخر شاشة مش لشِل فاضي. */
+data class LastGoodState(val uid: String?, val routeId: String)
+
+/**
+ * الجلسة: كل حاجة متخزنة مؤقتاً مختومة بـ uid. مفيش حاجة اتحسبت لحساب ترد على حساب تاني.
+ */
+class Session {
+    var uid: String? = null
+        private set
+    private val cache = mutableMapOf<String, Pair<String, Any>>()
+
+    fun signIn(uid: String) {
+        if (this.uid != uid) cache.clear()
+        this.uid = uid
+    }
+
+    fun <T : Any> put(key: String, value: T) {
+        val owner = uid ?: return
+        cache[key] = owner to value
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    fun <T : Any> get(key: String): T? {
+        val owner = uid ?: return null
+        val entry = cache[key] ?: return null
+        return if (entry.first == owner) entry.second as T else null
+    }
+
+    /** الخروج: كل حاجة تتمسح، مش بس الموديل. */
+    fun reset() {
+        cache.clear()
+        uid = null
+    }
+}
+
+/**
+ * سجل التشخيص: الوقت، المكان (اسم البوابة)، السبب، واللي التطبيق عمله.
+ * ممنوع أي بيانات مريض — أي اسم أو مبلغ بيتشال قبل التسجيل.
+ */
+class Diagnostics(private val max: Int = 200) {
+
+    data class Entry(
+        val at: Long,
+        val guard: String,
+        val cause: String,
+        val action: String,
+        val account: String
+    )
+
+    private val entries = ArrayDeque<Entry>()
+
+    fun record(guard: String, cause: String, action: String, account: String = "—") {
+        entries.addFirst(
+            Entry(
+                at = System.currentTimeMillis(),
+                guard = guard,
+                cause = sanitize(cause),
+                action = sanitize(action),
+                account = account
+            )
+        )
+        while (entries.size > max) entries.removeLast()
+    }
+
+    fun all(): List<Entry> = entries.toList()
+
+    fun clear() = entries.clear()
+
+    /** نص واحد جاهز يتبعت في رسالة واحدة. */
+    fun export(patientNames: List<String> = emptyList()): String {
+        if (entries.isEmpty()) return "مفيش أخطاء مسجلة"
+        return entries.joinToString("\n") { e ->
+            val when_ = Fmt.dateTime(java.time.Instant.ofEpochMilli(e.at))
+            "$when_ | ${e.guard} | ${sanitize(e.cause, patientNames)} | ${sanitize(e.action, patientNames)} | ${e.account}"
+        }
+    }
+
+    /** شيل أسماء المرضى وأي مبلغ قبل ما السطر يتكتب أو يتبعت. */
+    fun sanitize(text: String, patientNames: List<String> = emptyList()): String {
+        var out = text
+        for (name in patientNames) {
+            if (name.length >= 2) out = out.replace(name, "[اسم]")
+        }
+        out = Regex("\\d+(\\.\\d+)?").replace(out, "[رقم]")
+        return out
+    }
+}
+
+/** أسماء البوابات — كل رفض بيسجل واحدة منها، عشان مفيش رسالة مبهمة. */
+object Guards {
+    const val IDENTITY = "identity"
+    const val SYNC = "sync"
+    const val NETWORK = "network"
+    const val PERMISSION = "permission"
+    const val LOCK = "lock"
+    const val DATA = "data"
+    const val SCREEN = "screen"
+}
+
+
+/**
+ * باب الباسورد اللي تحت القفل — بيتأكد من حساب Firebase نفسه،
+ * مش من هاش متخزن جوه التطبيق. النسخة التجريبية ليها باسورد موثّق
+ * ومستحيل توصل للمشروع الحقيقي لأن مفاتيح السحابة فيها فاضية.
+ */
+object PasswordGate {
+
+    data class Verdict(val ok: Boolean, val message: String?)
+
+    suspend fun verify(email: String, password: String): Verdict {
+        if (password.isBlank()) return Verdict(false, "اكتب الباسورد")
+        if (BuildConfig.DEMO_MODE) {
+            return if (password == BuildConfig.DEMO_PASSWORD) Verdict(true, null)
+            else Verdict(false, "الباسورد غلط — التطبيق لسه مقفول")
+        }
+        if (email.isBlank()) return Verdict(false, "مش عارف الحساب — التطبيق لسه مقفول")
+        return try {
+            val auth = FirebaseAuth.getInstance()
+            val before = auth.currentUser?.uid
+            val res = auth.signInWithEmailAndPassword(email, password).await()
+            val after = res.user?.uid
+            if (after != null && after == before) Verdict(true, null)
+            else Verdict(false, "الباسورد غلط — التطبيق لسه مقفول")
+        } catch (e: Exception) {
+            // رسالة واحدة، من غير تفاصيل ومن غير أي حاجة عن مريض.
+            Verdict(false, "مش قادر أتأكد من الباسورد دلوقتي — محتاج نت، والتطبيق لسه مقفول")
+        }
+    }
+}

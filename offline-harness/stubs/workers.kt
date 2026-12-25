@@ -1,0 +1,65 @@
+package com.drbadr.myclinic.core
+
+import android.content.Context
+import com.google.firebase.firestore.DocumentSnapshot
+
+/**
+ * بدايل الشغل اللي بيشتغل والتطبيق مقفول: الجلسة، السجل، الأحداث، ودرايف.
+ * كل بديل بيسجّل إنه اتنادى، عشان التأكيد يقدر يقول «مفيش رفع خالص» مش «الرفع فشل».
+ */
+sealed interface CloudAuth {
+    data object NotConfigured : CloudAuth
+    data object SignedOut : CloudAuth
+    data class SignedIn(val uid: String, val email: String) : CloudAuth
+    data class Failed(val cause: String) : CloudAuth
+}
+
+object AuthGate {
+    var currentState: CloudAuth = CloudAuth.SignedOut
+    fun current(): CloudAuth = currentState
+}
+
+object EventLog {
+    private val seen = mutableSetOf<String>()
+    fun key(collection: String, doc: DocumentSnapshot): String = collection + "/" + doc.id
+    fun wasSeen(ctx: Context, key: String): Boolean = seen.contains(key)
+    fun markSeen(ctx: Context, key: String) { seen.add(key) }
+}
+
+object EventPoster {
+    var posts = 0
+    suspend fun post(ctx: Context, collection: String, doc: DocumentSnapshot) { posts++ }
+}
+
+object Probe {
+    var authConstructed = 0
+    var uploads = 0
+    var payloads = 0
+    fun reset() { authConstructed = 0; uploads = 0; payloads = 0 }
+}
+
+class DriveAuth(val ctx: Context) {
+    init { Probe.authConstructed++ }
+    fun accessToken(): String? = "token"
+    companion object {
+        var expiredFlag = false
+        fun expired(ctx: Context): Boolean = expiredFlag
+    }
+}
+
+object BackupPayload {
+    fun build(repo: ClinicRepo, at: String): String { Probe.payloads++; return "{\"at\":\"$at\"}" }
+}
+
+class BackupFile(val name: String, val size: Int)
+
+class DriveBackup(private val auth: DriveAuth) {
+    sealed interface Result<out T> {
+        data class Ok<T>(val value: T) : Result<T>
+        data class Err(val cause: String) : Result<Nothing>
+    }
+    fun backupNow(json: String, name: String): Result<BackupFile> {
+        Probe.uploads++
+        return Result.Ok(BackupFile(name, json.length))
+    }
+}
