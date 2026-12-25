@@ -249,6 +249,26 @@ fun main() {
     println("patched booking on screen = ${bq?.patientName}|${bq?.price}|${bq?.status}")
     pcheck("queued_patch.keeps_cloud_fields", "${bq?.patientName}|${bq?.price}|${bq?.status}", "سارة|300.0|arrived")
 
+    // دفعة استور اتسجلت والشبكة واقعة: الاستورات ودفعاتها بتتقري لوحدها (`loadStores`)
+    // مش مع `loadAll`، فمن غير نفس المسار كانت بتختفي بعد إعادة التشغيل وهي في الطابور.
+    FakeServer.reset(); Outbox.clear()
+    seed("stores/s1", "name" to "النور", "phone" to "0100", "opening" to 0.0)
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val s1 = FirestoreRepo("uid-doctor", readOnly = false)
+    s1.loadStores { }
+    FakeServer.mode = FakeServer.Mode.ERROR
+    s1.addStorePay("s1", 200.0, day.toString(), "قفازات")
+    val spId = s1.storePaysOf("s1").firstOrNull()?.id ?: "MISSING"
+    val s2 = FirestoreRepo("uid-doctor", readOnly = false)
+    var okStore: Boolean? = null
+    s2.loadStores { okStore = it }
+    println("loadStores ok=$okStore | store payments on screen = ${s2.storePaysOf("s1").map { it.id }} | " +
+        "amount=${s2.storePaysOf("s1").firstOrNull()?.amount} | state=${s2.writeState("storePays", spId)}")
+    pcheck("queued_store_payment.on_screen_after_restart",
+        "${s2.storePaysOf("s1").map { it.id }}|${s2.storePaysOf("s1").firstOrNull()?.amount}",
+        "[$spId]|200.0")
+    pcheck("queued_store_payment.state", s2.writeState("storePays", spId).toString(), "QUEUED")
+
     // وبعد ما الطابور يمشي: مرة واحدة على الشاشة، والدفعة في السحابة، وحالتها ACKED.
     runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
     q2.loadAll { _, _ -> }
