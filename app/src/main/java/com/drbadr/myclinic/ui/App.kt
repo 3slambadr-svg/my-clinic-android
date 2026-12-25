@@ -543,8 +543,10 @@ fun MyClinicApp(state: AppState) {
                 ModalDrawerSheet(
                     modifier = Modifier.width(sheetW),
                     // ٠.٧٨ مش ٠.٩٠: اللوح كان أبيض مصمت — الزجاج لازم يبان اللي وراه
-                    // مصنفر مش شفاف: ٠.٩ عشان اللي وراه يتقرا لون مش تفاصيل
-                    drawerContainerColor = LocalPalette.current.surface.copy(alpha = 0.90f),
+                    // مصنفر مش شفاف: ٠.٩٧ — على ٠.٩ كان الكلام اللي ورا اللوح بيتقرا
+                    // («أهلاً د. محمود» كانت بتتقرا من جوه الدرج) وده مش زجاج، ده شباك.
+                    // اللون لسه بيبان من ورا، والكلام لأ.
+                    drawerContainerColor = LocalPalette.current.surface.copy(alpha = 0.97f),
                     drawerShape = androidx.compose.foundation.shape.RoundedCornerShape(
                         topEnd = 26.dp, bottomEnd = 26.dp
                     )
