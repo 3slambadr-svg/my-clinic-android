@@ -31,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -303,13 +304,18 @@ internal fun PaymentDialog(
     // الحوار بيقفل نفسه لما الحفظ ينجح، مش بس لما الشاشة اللي فوقه تقرر: الحفظ اللي رجع
     // «اتسجلت» أو «في الطابور» معناه إن شغل الحوار خلص، ومايفضلش مفتوح يخليه يدوس تاني.
     var closedAfterSave by remember { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
-    var patientId by remember { mutableStateOf(presetPatientId) }
-    var amountText by remember { mutableStateOf("") }
-    var dateText by remember { mutableStateOf(Fmt.date(LocalDate.now())) }
+    // حقول الحوار بتفضل مع الدوران. من غير rememberSaveable كان اللي بيكتبه
+    // الدكتور بيضيع لما الشاشة تتدوّر أو الكيبورد يقلبها — في نص إدخال دفعة.
+    var query by rememberSaveable { mutableStateOf("") }
+    var patientId by rememberSaveable { mutableStateOf(presetPatientId) }
+    var amountText by rememberSaveable { mutableStateOf("") }
+    var dateText by rememberSaveable { mutableStateOf(Fmt.date(LocalDate.now())) }
     var method by remember { mutableStateOf(PayMethod.CASH) }
-    var note by remember { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    // الحفظ شغال: الضغطة التانية على «احفظ» وهي شغالة كانت بتسجل دفعة تانية،
+    // لأن closedAfterSave بيتقرا وقت التركيب وبيتظبط في آخر save.
+    var saving by remember { mutableStateOf(false) }
 
     val patient = patientId?.let { state.repo.patient(it) }
 
@@ -340,6 +346,7 @@ internal fun PaymentDialog(
     if (closedAfterSave) return
 
     fun save() {
+        if (saving) return
         // الترتيب زي ترتيب الخانات: المريض الأول، وبعدين التاريخ، وبعدين المبلغ.
         if (patientId == null) {
             error = "اختار المريض"
@@ -376,8 +383,9 @@ internal fun PaymentDialog(
             note.trim().isEmpty() && inFollowup -> "متابعة"
             else -> note.trim()
         }
+        saving = true
         when (val result = recordPayment(state, patientId, amount, method, at, finalNote, chosenVisit?.id ?: "")) {
-            is PaymentResult.Refused -> error = result.cause
+            is PaymentResult.Refused -> { error = result.cause; saving = false }
             is PaymentResult.Recorded -> {
                 focus.clearFocus()
                 state.bumpRevision()
@@ -539,7 +547,11 @@ internal fun PaymentDialog(
                 // زرارين الحفظ والإلغاء مثبتين تحت، و`imePadding` بترفعهم فوق الكيبورد.
                 Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("إلغاء") }
-                    Button(onClick = { save() }, modifier = Modifier.weight(2f)) { Text("احفظ") }
+                    Button(
+                        onClick = { save() },
+                        enabled = !saving,
+                        modifier = Modifier.weight(2f)
+                    ) { Text(if (saving) "بيتحفظ…" else "احفظ") }
                 }
             }
         }
