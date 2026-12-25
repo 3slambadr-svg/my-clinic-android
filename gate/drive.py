@@ -228,7 +228,10 @@ def parse(xml):
     spec = CFG.get("bottomNavSpec") or []
     if spec:
         w, h = _screen_size()
-        top, bottom = int(h * 0.87), int(h * 0.945)
+        # الشريط مش دايماً ملزوق في الحافة: في نسخة الزجاج بقى حباية عايمة بحواف مدورة
+        # ومسافة تحتها، فمكانه في paths.json بدل ما يكون رقم مكتوب هنا.
+        band = CFG.get("navBand") or [0.87, 0.945]
+        top, bottom = int(h * band[0]), int(h * band[1])
         for d in nodes:
             if d["bounds"] not in ("", "[0,0][0,0]"):
                 continue

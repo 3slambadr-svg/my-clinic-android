@@ -242,63 +242,70 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
         animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
         label = "nav-pill"
     )
-    Column {
-        Box(Modifier.fillMaxWidth().height(0.8.dp).background(p.line.copy(alpha = 0.45f)))
-        BoxWithConstraints(
-            // ٥٤ بدل ٥٠: على أندرويد ١٤ شريط الإيماءات أقصر، والتسميات كانت بتلمس الحافة
-            Modifier.fillMaxWidth().height(54.dp).background(
-                Brush.verticalGradient(
-                    listOf(p.surface.copy(alpha = 0.62f), p.surface.copy(alpha = 0.46f))
-                )
-            )
+    // شريط عايم: حباية بحواف مدورة، مسافة من اليمين والشمال وتحت، والخمس أيقونات
+    // قريبة من بعض جوه الحباية مش موزّعة على الشاشة. المؤشر الزجاجي بينزلق بينهم
+    // زي شريط الآيفون، والتسميات تحت الأيقونات زي ما هي.
+    val w = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
+    val pillW = minOf(w - 28.dp, 340.dp)
+    Column(
+        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        GlassPanel(
+            modifier = Modifier.width(pillW).height(60.dp),
+            shape = RoundedCornerShape(26.dp),
+            tint = p.surface,
+            topAlpha = 0.72f,
+            bottomAlpha = 0.52f,
+            borderColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.45f)
         ) {
-            val cell = maxWidth / items.size
-            if (activeIdx >= 0 && slide >= 0f) {
-                val pillW = cell * 0.66f
-                val x0 = cell * slide + (cell - pillW) / 2f
-                Box(
-                    Modifier
-                        .offset(x = if (rtl) maxWidth - x0 - pillW else x0)
-                        .width(pillW).height(34.dp).align(Alignment.Center)
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    p.primaryWeak.copy(alpha = 0.90f),
-                                    p.primaryWeak.copy(alpha = 0.45f)
+            BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
+                val cell = maxWidth / items.size
+                if (activeIdx >= 0 && slide >= 0f) {
+                    val indW = cell * 0.92f
+                    val x0 = cell * slide + (cell - indW) / 2f
+                    Box(
+                        Modifier
+                            .offset(x = if (rtl) maxWidth - x0 - indW else x0)
+                            .width(indW).height(48.dp).align(Alignment.Center)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        p.primaryWeak.copy(alpha = 0.95f),
+                                        p.primaryWeak.copy(alpha = 0.55f)
+                                    )
                                 )
                             )
-                        )
-                        .border(0.8.dp, p.primary.copy(alpha = 0.35f), RoundedCornerShape(13.dp))
-                )
-            }
-            Row(
-                Modifier.fillMaxSize().padding(bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-            items.forEach { item ->
-                val route = item.route
-                val label = item.label
-                val icon = item.icon
-                val active = route != null && route.id == current.id
-                Column(
-                    Modifier.weight(1f).clickable {
-                        if (route == null) onMore() else state.open(route)
-                    },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    LineIcon(icon, 19, if (active) p.primaryDark else p.muted, label)
-                    Text(
-                        label,
-                        style = TextStyle(
-                            fontSize = TS.navLabel,
-                            color = if (active) p.primaryDark else p.muted,
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
-                        )
+                            .border(0.9.dp, p.primary.copy(alpha = 0.40f), RoundedCornerShape(20.dp))
                     )
                 }
-            }
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    items.forEach { item ->
+                        val route = item.route
+                        val label = item.label
+                        val icon = item.icon
+                        val active = route != null && route.id == current.id
+                        Column(
+                            Modifier.weight(1f).clickable {
+                                if (route == null) onMore() else state.open(route)
+                            },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            LineIcon(icon, 19, if (active) p.primaryDark else p.muted, label)
+                            Text(
+                                label,
+                                style = TextStyle(
+                                    fontSize = TS.navLabel,
+                                    color = if (active) p.primaryDark else p.muted,
+                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
+                                ),
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
             }
         }
     }
