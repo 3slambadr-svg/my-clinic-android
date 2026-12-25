@@ -341,6 +341,17 @@ jobs:
         with:
           name: real-apk
           path: real
+
+      # المسار المطلق قبل أي خطوة تانية: خطوة الإيميوليتور بتشغّل الأسطر في مجلد مش مضمون
+      # إنه جذر المستودع، فـ`find real` رجّع فاضي والفحص قال «مفيش APK» — والوظيفة طلعت
+      # خضرا وهي ماقاستش حاجة. المسار بيتحسب هنا وبيتمرر في البيئة.
+      - name: Point the gate at the real APK
+        run: |
+          set -euo pipefail
+          APK=$(find "$GITHUB_WORKSPACE/real" -name '*.apk' | head -n 1)
+          test -n "$APK" || { echo "::error::no real APK was downloaded"; exit 1; }
+          echo "TRACE_APK=$APK" >> "$GITHUB_ENV"
+          echo "real apk: $APK"
       - name: Boot the emulator and open the real build
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -352,11 +363,17 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
             set -euo pipefail
+            cd "$GITHUB_WORKSPACE"
             mkdir -p results
-            export TRACE_APK="$(find real -name '*.apk' | head -n 1)"
-            echo "real apk: $TRACE_APK"
+            echo "real apk: ${TRACE_APK:?TRACE_APK was not set by the step before}"
             export TRACE_ONLY=real
-            python3 gate/drive.py 2>&1 | tee results/driver.log
+            # رمز الخروج بيتاخد من السكربت نفسه، مش من tee: وظيفة خضرا وهي ماقاستش حاجة
+            # أسوأ من وظيفة حمرا، لأن حد بيعتمد عليها.
+            set +e
+            python3 gate/drive.py > results/driver.log 2>&1
+            rc=$?
+            tail -n 60 results/driver.log
+            exit $rc
       - name: Keep the evidence
         if: always()
         uses: actions/upload-artifact@v4
