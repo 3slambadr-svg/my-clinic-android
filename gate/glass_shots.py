@@ -200,6 +200,16 @@ def main():
         rec.wait(timeout=40)
     except Exception:
         rec.kill()
+    # اللوج كامل مع الصور: الصورة بتقول "الشاشة اتغيرت"، واللوج بيقول ليه.
+    logs = adb("logcat", "-d", "-v", "threadtime") or ""
+    with open(os.path.join(OUT, "logcat.txt"), "w", encoding="utf-8") as f:
+        f.write(logs)
+    bad = [l for l in logs.splitlines()
+           if ("FATAL EXCEPTION" in l) or ("am_crash" in l) or (PKG in l and "ANR" in l)]
+    if bad:
+        print("CRASH/ANR lines in this run: %d" % len(bad))
+        for l in bad[:6]:
+            print("  " + l.strip()[:200])
     adb("pull", "/sdcard/glass.mp4", os.path.join(OUT, "glass.mp4"))
     print("video", os.path.getsize(os.path.join(OUT, "glass.mp4")) if os.path.exists(os.path.join(OUT, "glass.mp4")) else 0)
     return 0
