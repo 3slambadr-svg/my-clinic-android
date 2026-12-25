@@ -74,11 +74,11 @@ object DeviceRegistry {
                 if (user == null) {
                     unregister(app)
                 } else {
+                    // تسجيل الجهاز بس. المستمع والجدولة بيتعملوا من `AppState` لما الهوية
+                    // تطلع `Ready` — الجلسة لوحدها مش دليل عضوية، وحساب اتوقف جلسة جهازه
+                    // لسه شغالة. كان هنا `EventFeed.start` و`ReminderSchedule.ensure`
+                    // لأي حساب داخل، فكانوا بيفتحوا قراية العيادة من غير عضوية.
                     register(app, user.uid)
-                    EventFeed.start(app, user.uid)
-                    // الجدولة بتتظبط من هنا كمان، عشان الدخول من شاشة الدخول جوه الجلسة
-                    // ما يخليش التذكيرات مستنية إعادة تشغيل التطبيق.
-                    ReminderSchedule.ensure(app)
                 }
             }
         }

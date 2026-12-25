@@ -148,6 +148,8 @@ object ReminderSchedule {
         if (!Cloud.configured) return null
         Cloud.init(ctx)
         val signedIn = AuthGate.current() as? CloudAuth.SignedIn ?: return null
+        // التذكيرات بتقرا المرضى والفلوس، فبتحتاج عضوية مفعّلة زي المزامنة والباكب.
+        if (!MembershipGate.active(signedIn.uid)) return null
         val fs = FirestoreRepo(signedIn.uid)
         val loaded = suspendCancellableCoroutine { cont ->
             fs.loadAll { ok, _ -> if (cont.isActive) cont.resume(ok) }

@@ -30,7 +30,10 @@ class ReadOnlyWriteRefused(action: String) : IllegalStateException(
  */
 class FirestoreRepo(
     private val uid: String,
-    private val readOnly: Boolean = BuildConfig.READ_ONLY
+    private val readOnly: Boolean = BuildConfig.READ_ONLY,
+    // «عرض المرضى»: الليستة والبحث. من غيرها `patients()` بترجع فاضية، وشاشة
+    // المرضى بتقول السبب. الاختيار (حجز/روشتة) بيفضل شغّال من `patientsForLookup`.
+    private val canBrowsePatients: Boolean = true
 ) : ClinicRepo, ClinicInfo {
 
     private val db: FirebaseFirestore get() = Cloud.db()
@@ -470,7 +473,10 @@ class FirestoreRepo(
     }
 
     // ---------- القراءة ----------
-    override fun patients(): List<Patient> = patientList.toList()
+    override fun patients(): List<Patient> =
+        if (canBrowsePatients) patientList.toList() else emptyList()
+
+    override fun patientsForLookup(): List<Patient> = patientList.toList()
     override fun patient(id: String): Patient? = patientList.firstOrNull { it.id == id }
     override fun bookingsOn(date: LocalDate): List<Booking> = bookingList.filter { it.date == date }
     override fun bookings(): List<Booking> = bookingList.toList()

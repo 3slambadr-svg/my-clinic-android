@@ -9,7 +9,6 @@ import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.DemoRepo
 import com.drbadr.myclinic.core.DeviceRegistry
-import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.EventFeed
 import com.drbadr.myclinic.core.Foreground
 import com.drbadr.myclinic.core.NotificationCenter
@@ -127,9 +126,8 @@ class MainActivity : FragmentActivity() {
      */
     private fun startEventFeed() {
         if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
-        // الهوية لازم تكون اتقرت وطلعت `Ready`: حساب موقوف أو مش عضو مابيسمعش على السحابة.
-        val ready = appState?.identity as? IdentityState.Ready ?: return
-        EventFeed.start(applicationContext, ready.uid)
+        // الـActivity مابتبدأش قراية ولا مستمع: `AppState` هو اللي بيقرر، وبعد `Ready` بس.
+        appState?.resumeEventFeed()
     }
 
     /**

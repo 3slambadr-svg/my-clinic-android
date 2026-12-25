@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -580,7 +581,7 @@ private fun BookingRowCard(
             Modifier.padding(12.dp).alpha(if (dim) 0.78f else 1f),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(Modifier.width(62.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.widthIn(min = 62.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     Fmt.time(booking.at),
                     style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark),
@@ -618,7 +619,7 @@ private fun BookingRowCard(
                 if (meta.isNotBlank()) Text(
                     meta,
                     style = TextStyle(fontSize = TS.secondary, color = p.muted),
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -1231,7 +1232,9 @@ private fun BookingFormDialog(
                         )
                         if (query.trim().isNotEmpty()) {
                             val q = query.trim()
-                            val matches = state.repo.patients()
+                            // اختيار مريض للحجز: مش تصفح. اللي عنده «الحجز» بيحتاج
+                            // يلاقي المريض بالاسم حتى لو معندوش «عرض المرضى».
+                            val matches = state.repo.patientsForLookup()
                                 .filter { bmatch(q, it.name, it.phone) }
                                 .take(5)
                             if (matches.isEmpty()) {

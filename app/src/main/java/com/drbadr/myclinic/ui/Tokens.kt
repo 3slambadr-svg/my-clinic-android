@@ -44,7 +44,8 @@ val LightPalette = Palette(
     muted = Color(0xFF4A5866),
     line = Color(0xFFDDE5EA),
     primary = Color(0xFF0D9488),
-    primaryDark = Color(0xFF0F766E),
+    // أغمق شوية: على كارت الزجاج ٣٠٪ كان 3.77:1 للنص 12sp («عرض الكل»)
+    primaryDark = Color(0xFF0B5F58),
     primaryWeak = Color(0xFFE2F5F2),
     accent = Color(0xFFC19A3E),
     accentWeak = Color(0xFFFBF4E3),

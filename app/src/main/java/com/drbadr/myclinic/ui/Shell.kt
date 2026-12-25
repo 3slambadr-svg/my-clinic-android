@@ -26,10 +26,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -66,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.AlertLog
+import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
 
@@ -153,7 +156,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     var q by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
-    val results = if (q.isBlank()) emptyList()
+    val results = if (q.isBlank() || !state.identity.can("patients")) emptyList()
     else state.repo.patients()
         .filter { it.name.contains(q, true) || it.phone.contains(q) }
         .take(6)
@@ -181,7 +184,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                             style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
                             maxLines = 1,
                             softWrap = false,
-                            overflow = TextOverflow.Clip
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -207,7 +210,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         }
                     } else {
                         GlassPanel(
-                            modifier = Modifier.fillMaxWidth().height(42.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 42.dp),
                             shape = RoundedCornerShape(12.dp),
                             tint = p.surface2,
                             topAlpha = 0.55f,
@@ -247,7 +250,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 }
                 if (expanded) {
                     Box(
-                        Modifier.size(32.dp).clickable {
+                        Modifier.sizeIn(minWidth = 32.dp, minHeight = 32.dp).clickable {
                             q = ""
                             expanded = false
                             keyboard?.hide()
@@ -390,7 +393,7 @@ fun ClinicBottomBar(
                     // على مادة شفافة. النطاق العلوي البسيط فضل شفاف فالزجاج لسه زجاج.
                     Brush.verticalGradient(
                         0.00f to androidx.compose.ui.graphics.Color.Transparent,
-                        0.15f to androidx.compose.ui.graphics.Color.Transparent,
+                        0.10f to androidx.compose.ui.graphics.Color.Transparent,
                         0.28f to androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.68f),
                         0.86f to androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.68f),
                         1.00f to androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.76f)
@@ -415,9 +418,12 @@ fun ClinicBottomBar(
                             .background(
                                 Brush.verticalGradient(
                                     listOf(
-                                        // المؤشر زجاج أبيض خفيف مش تركواز مصمّت
-                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.22f),
-                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.10f)
+                                        // المؤشر قرص غامق خفيف مش زجاج أبيض: الأبيض
+                                        // كان بيرفع الخلية النشطة لـ#828F8E فيطلع
+                                        // الذهبي 2.08:1 فوق المطلوب. الغامق ده
+                                        // بيدي 3.79 على نفس الأيقونة ونفس الشكل.
+                                        androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.14f),
+                                        androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.06f)
                                     )
                                 )
                             )
@@ -425,8 +431,11 @@ fun ClinicBottomBar(
                                 1.dp,
                                 Brush.verticalGradient(
                                     listOf(
-                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.55f),
-                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f)
+                                        // حد المؤشر بينزل مع تعتيم القرص: أبيض 0.55
+                                        // على قرص غامق بيبان كخرم، والذهبي على الحد
+                                        // ده 1.46:1 — أضعف من الذهبي على القرص نفسه.
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.30f),
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.10f)
                                     )
                                 ),
                                 RoundedCornerShape(20.dp)
@@ -466,7 +475,9 @@ fun ClinicBottomBar(
                                     fontSize = 11.sp,
                                     // التسمية النشطة بيضاء: الذهبي على التركواز 1.7:1 —
                                     // أضعف تسمية في الشريط وهي اللي بتقول إنت فين
-                                    color = if (active) p.text
+                                    // التسمية النشطة بيضاء في الوضعين: p.text في
+                                    // النهاري غامق على حباية غامقة (1.9:1).
+                                    color = if (active) androidx.compose.ui.graphics.Color.White
                                     else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
                                 ),

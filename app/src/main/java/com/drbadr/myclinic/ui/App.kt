@@ -62,6 +62,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.core.ClinicDoc
+import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.DemoRepo
 import com.drbadr.myclinic.core.Diagnostics
@@ -89,6 +90,7 @@ import com.drbadr.myclinic.core.AuthGate
 import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.CloudAuth
 import com.drbadr.myclinic.core.IdentityReader
+import com.drbadr.myclinic.core.EventFeed
 import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.BackupSchedule
 import com.drbadr.myclinic.core.ReminderSchedule
@@ -369,11 +371,11 @@ class AppState(
         if (id is IdentityState.Ready) {
             session.signIn(id.uid)
             if (repo !is FirestoreRepo) {
-                val r = FirestoreRepo(id.uid)
+                val r = FirestoreRepo(id.uid, canBrowsePatients = id.can("patients"))
                 repo = r
                 r.loadAll { _, _ -> }
             }
-            scheduleBackgroundWork()
+            scheduleBackgroundWork(id.uid)
             locked = true
             bumpRevision()
         }
@@ -384,11 +386,11 @@ class AppState(
         identity = id
         val ready = id as? IdentityState.Ready ?: return
         session.signIn(ready.uid)
-        val r = FirestoreRepo(ready.uid)
+        val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
         repo = r
         r.loadAll { _, _ -> }
         // بقى فيه حساب مفعّل: دلوقتي بس يبقى فيه حاجة تتزامن وتتنسخ وتتفكّر.
-        scheduleBackgroundWork()
+        scheduleBackgroundWork(ready.uid)
         locked = true
         route = Route.Home
         bumpRevision()
@@ -398,11 +400,24 @@ class AppState(
      * الشغل اللي بيشتغل والتطبيق مقفول — بيتجدول بعد ما الهوية تطلع `Ready` بس،
      * مش بعد ما الجلسة تبقى موجودة: عضوية موقوفة معناها مفيش قراية ولا رفع.
      */
-    private fun scheduleBackgroundWork() {
+    /**
+     * رجوع التطبيق للمقدمة: المستمع اللحظي بيرجع، وبرضه بعد `Ready` بس.
+     * `MainActivity` بتناديها من `onResume` وهي مش عارفة حاجة عن الصلاحيات.
+     */
+    fun resumeEventFeed() {
+        val ctx = appContext ?: return
+        val ready = identity as? IdentityState.Ready ?: return
+        EventFeed.start(ctx, ready.uid)
+    }
+
+    private fun scheduleBackgroundWork(uid: String) {
         val ctx = appContext ?: return
         SyncSchedule.ensure(ctx)
         ReminderSchedule.ensure(ctx)
         BackupSchedule.ensure(ctx)
+        // المستمع اللحظي كمان: `DeviceRegistry` بقى بيسجّل الجهاز بس، والبدء هنا
+        // عشان مايبدأش من جلسة من غير عضوية.
+        EventFeed.start(ctx, uid)
     }
 
     fun resolveIdentity(): IdentityState {
@@ -668,9 +683,14 @@ fun MyClinicApp(state: AppState) {
             // وزرار الدخول محتاجينها (على 768x1280 الخانة كانت تحت الحباية)، وكمان
             // بيقول للي ماسك التليفون إيه اللي جوه التطبيق — وشاشة القفل شغلها إنها
             // ماتقولش حاجة.
-            if (!state.locked) ClinicBottomBar(
+            // الشريط بيتعرض تحت القفل: الضغط على تاب تحت القفل بيسجّل الشاشة
+            // المطلوبة وبعد الفتح بيروحلها (SPEC 3.3). الهيدر بس هو اللي
+            // بيفضل مخفي — هو اللي شايل الاسم والإيميل.
+            ClinicBottomBar(
                 state, state.route,
-                onMore = { state.moreOpen = true },
+                // «المزيد» مش Route فمش بتمر من open(): من غير الشرط ده كانت
+                // بتفتح ليستة الشاشات فوق شاشة القفل.
+                onMore = { if (!state.locked) state.moreOpen = true },
                 modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
             )
             }
