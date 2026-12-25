@@ -313,7 +313,8 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             }
         }
         // بند دخل الطابور والشغل شغال: من غير المسحة دي بيفضل مستني حاجة تانية تصحّيه.
-        if (failed == 0 && pendingCount() > 0) schedule()
+        // Outbox. صريحة: العامل كلاس لوحده، ودوال الـ object مش في نطاقه.
+        if (failed == 0 && Outbox.pendingCount() > 0) Outbox.schedule()
         return if (failed > 0) Result.retry() else Result.success()
     }
 }
