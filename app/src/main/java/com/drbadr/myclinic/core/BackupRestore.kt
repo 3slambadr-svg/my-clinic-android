@@ -20,11 +20,29 @@ import java.time.Instant
  */
 object BackupRestore {
 
+    /**
+     * علامة أي سجل داخل من نسخة. بتتكتب في `recordedBy` وبتظهر في شاشة الدفعات وفي حساب اليوم،
+     * عشان دفعة مسترجعة مايبقاش شكلها زي دفعة اتاخدت في العيادة — وده اللي بيخلي استرجاع غلط
+     * ظاهر بدل ما يكون ساكت.
+     */
+    const val RESTORE_MARK = "استرجاع"
+    const val RESTORE_NOTE = "داخلة من نسخة احتياطية"
+
+    /**
+     * بصمة كل عملية استرجاع. بتتحط في `note` بتاع كل سجل العملية دي ضافته، والرجوع بيدوّر
+     * على البصمة دي ويمسح السجلات اللي عليها بس. من غير البصمة، «رجوع» مابيقدرش يمسح حاجة،
+     * لأن `apply` بيضيف بس ومابيستبدلش.
+     */
+    fun tagFor(runId: String) = "[" + RESTORE_MARK + " " + runId + "]"
+    fun newRunId(): String = "r" + System.currentTimeMillis().toString(36)
+    private fun hasTag(note: String, runId: String) = note.contains(tagFor(runId))
+
     data class Report(
         val written: Map<String, Int>,
         val skippedExisting: Map<String, Int>,
         val notRestorable: Map<String, String>,
-        val error: String? = null
+        val error: String? = null,
+        val runId: String = ""
     ) {
         fun summary(): String {
             if (error != null) return "الاسترجاع ماحصلش: $error"
@@ -40,15 +58,15 @@ object BackupRestore {
         }
     }
 
-    fun apply(repo: ClinicRepo, json: String): Report {
+    fun apply(repo: ClinicRepo, json: String, runId: String = newRunId()): Report {
         val root = try {
             JSONObject(json)
         } catch (e: Exception) {
-            return Report(emptyMap(), emptyMap(), emptyMap(), "الملف مش JSON صالح")
+            return Report(emptyMap(), emptyMap(), emptyMap(), "الملف مش JSON صالح", runId)
         }
         val version = root.optInt("version", 0)
         if (version != 1) {
-            return Report(emptyMap(), emptyMap(), emptyMap(), "إصدار النسخة ($version) مش معروف")
+            return Report(emptyMap(), emptyMap(), emptyMap(), "إصدار النسخة ($version) مش معروف", runId)
         }
 
         val written = linkedMapOf<String, Int>()
@@ -61,13 +79,15 @@ object BackupRestore {
             val id = o.optString("id").trim()
             if (id.isEmpty()) continue
             if (repo.patient(id) != null) { s++; continue }
+            val pNote = o.optString("note").trim()
             repo.addPatient(
                 Patient(
                     id = id,
                     name = o.optString("name"),
                     phone = o.optString("phone"),
                     address = o.optString("address"),
-                    note = o.optString("note")
+                    note = (if (pNote.isEmpty()) RESTORE_NOTE else RESTORE_NOTE + " · " + pNote) +
+                        " " + tagFor(runId)
                 )
             )
             w++
@@ -96,6 +116,8 @@ object BackupRestore {
             }
             val safeMethod = method ?: PayMethod.CASH
             val at = try { Instant.parse(o.optString("date")) } catch (e: Exception) { Instant.now() }
+            // الاسم اللي جوه الملف بيتساب: الدفعة بتتسجل باسم «استرجاع» عشان تبان على حقيقتها.
+            val origNote = o.optString("note").trim()
             repo.addPayment(
                 Payment(
                     id = id,
@@ -103,7 +125,9 @@ object BackupRestore {
                     amount = o.optDouble("amount", 0.0),
                     method = safeMethod,
                     at = at,
-                    recordedBy = o.optString("recordedBy")
+                    recordedBy = RESTORE_MARK,
+                    note = (if (origNote.isEmpty()) RESTORE_NOTE else RESTORE_NOTE + " · " + origNote) +
+                        " " + tagFor(runId)
                 )
             )
             w++
@@ -116,6 +140,33 @@ object BackupRestore {
         val fu = root.optJSONArray("followups")?.length() ?: 0
         if (fu > 0) notRestorable["متابعات"] = "$fu — محتاجة مسار كتابة لسه مش موجود"
 
-        return Report(written, skipped, notRestorable)
+        return Report(written, skipped, notRestorable, null, runId)
+    }
+
+    data class UndoReport(val removed: Map<String, Int>, val error: String? = null) {
+        fun summary(): String {
+            if (error != null) return "الرجوع ماحصلش: $error"
+            val total = removed.values.sum()
+            if (total == 0) return "مفيش حاجة اتشالت — مفيش سجل عليه بصمة الاستعادة دي"
+            return "اتشال " + removed.entries.filter { it.value > 0 }
+                .joinToString("، ") { it.key + ": " + it.value }
+        }
+    }
+
+    /**
+     * بيمسح اللي عملية استرجاع واحدة ضافته — بالبصمة بتاعتها، ومش أي حاجة تانية.
+     * بيقعد على السجلات اللي على الجهاز (نفس اللي `apply` كتبه)، فلو المزامنة شغالة
+     * الحذف بيروح السحابة زي أي حذف تاني.
+     */
+    fun undo(repo: ClinicRepo, runId: String): UndoReport {
+        if (runId.isBlank()) return UndoReport(emptyMap(), "مفيش بصمة استرجاع")
+        var p = 0
+        repo.payments().filter { hasTag(it.note, runId) }.forEach { repo.deletePayment(it.id); p++ }
+        var m = 0
+        repo.patients().filter { hasTag(it.note, runId) }.forEach { repo.deletePatient(it.id); m++ }
+        val out = linkedMapOf<String, Int>()
+        out["مدفوعات"] = p
+        out["مرضى"] = m
+        return UndoReport(out)
     }
 }
