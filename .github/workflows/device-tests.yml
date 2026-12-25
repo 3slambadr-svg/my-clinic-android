@@ -1,0 +1,163 @@
+# اختبارات على جهاز حقيقي (إيميوليتور): أول لان فيه اختبارات مش صور.
+#
+# الغرض: أي اختبار في app/src/androidTest يتحوّل لحكم أحمر أو أخضر على كل جهاز.
+# قبل الملف ده كان عندنا عشرة إيميوليتورز ومفيش اختبار واحد جواهم.
+#
+# اللانز هنا بتقيس نفس التلات أجهزة اللي اتكلمنا عنها: 34 عادي، شاشة صغيرة، وخط 1.3.
+# الصور واللوج بيتسحبوا من الجهاز قبل ما الإيميوليتور يموت — اختبار أحمر من غير
+# صورة نص الحكاية.
+name: device-tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+      - 'lanes/**'
+
+permissions:
+  contents: write
+
+jobs:
+  device:
+    name: androidTest · ${{ matrix.lane.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: device-tests-${{ matrix.lane.name }}-${{ github.ref }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        lane:
+          - name: api34-pixel5
+            api: 34
+            profile: pixel_5
+            font: '1.0'
+          - name: api34-small
+            api: 34
+            profile: 'Nexus 4'
+            font: '1.0'
+          - name: api34-bigfont
+            api: 34
+            profile: pixel_5
+            font: '1.3'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /usr/local/lib/android/sdk/sources \
+            /opt/hostedtoolcache/CodeQL /usr/share/swift || true
+          sudo apt-get clean
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      # الـ APK والـ test APK بيتبنوا مرة واحدة قبل الإيميوليتور، فالوقت اللي جوه
+      # الإيميوليتور يبقى للاختبار مش للبناء.
+      - name: Build the demo APK and the test APK
+        run: |
+          set -euo pipefail
+          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon
+
+      - name: Boot the emulator and run the tests
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          LANE_FONT: ${{ matrix.lane.font }}
+        with:
+          api-level: ${{ matrix.lane.api }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.lane.profile }}
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: |
+            set -uo pipefail
+            adb wait-for-device
+            mkdir -p results/layout
+            # خط 1.3 من غير AVD تاني: نفس الجهاز، إعداد النظام.
+            adb shell settings put system font_scale "$LANE_FONT" || true
+            adb shell am force-stop com.drbadr.myclinic.demo || true
+            # set +e مش اختياري: اختبار أحمر لازم يسيب صوره وراه.
+            set +e
+            gradle :app:connectedDemoAndroidTest --no-daemon
+            rc=$?
+            set -e
+            adb pull /sdcard/Android/data/com.drbadr.myclinic.demo/files/layout-shots results/layout/shots || true
+            adb pull /sdcard/Android/data/com.drbadr.myclinic.demo/files/layout-report.log results/layout/ || true
+            adb exec-out screencap -p > "results/layout/final-$LANE_FONT.png" || true
+            # رقم التشغيل واللان جوه اللوج: صورة قديمة ماتبانش كإنها جديدة.
+            printf '\nrun=%s lane=%s font=%s sha=%s\n' \
+              "$GITHUB_RUN_ID" "${{ matrix.lane.name }}" "$LANE_FONT" "$GITHUB_SHA" >> results/layout/layout-report.log || true
+            exit $rc
+
+      - name: Keep the evidence as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-${{ matrix.lane.name }}-${{ github.run_id }}
+          path: results/layout/
+          if-no-files-found: warn
+
+      # النسخة اللي على الفرع: الوكلاء اللي معندهمش توكن مابيقدروش ينزّلوا artifact.
+      # آخر تشغيل بس — مش ألبوم صور بينمو مع كل دفعة.
+      - name: Put the newest set on the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p results/layout
+          git config user.name  "device-tests"
+          git config user.email "device-tests@users.noreply.github.com"
+          git fetch origin "${GITHUB_REF_NAME}" --depth=1 || true
+          git branch -D evidence-layout 2>/dev/null || true
+          git checkout --orphan evidence-layout
+          git rm -rf --cached .
+          rm -rf results/layout
+          mkdir -p results/layout
+          cp -r "${GITHUB_WORKSPACE}/results/layout/." results/layout/ 2>/dev/null || true
+          echo "run ${GITHUB_RUN_ID} lane ${{ matrix.lane.name }}" > results/layout/RUN.txt
+          git add -f results/layout
+          git commit -m "ci: layout evidence ${GITHUB_RUN_ID} ${{ matrix.lane.name }}" || echo "nothing to commit"
+          case "$GITHUB_EVENT_NAME" in
+            pull_request*) echo "Refusing evidence push from pull-request event" >&2; exit 1 ;;
+          esac
+          case "$GITHUB_REF_NAME" in
+            main|feat/*|lanes/*) ;;
+            *) echo "Refusing evidence push from unsupported source branch" >&2; exit 1 ;;
+          esac
+          if git ls-remote --exit-code --heads origin evidence-layout >/dev/null; then
+            git fetch origin evidence-layout --depth=1
+            last_message=$(git log -1 --format=%s FETCH_HEAD)
+            case "$last_message" in
+              "ci: layout evidence "*) ;;
+              *) echo "Refusing to overwrite evidence-layout from a non-CI commit" >&2; exit 1 ;;
+            esac
+          fi
+          if ! git push -f origin HEAD:evidence-layout; then
+            echo "Evidence push failed; the artifact is still available" >&2
+            exit 1
+          fi
