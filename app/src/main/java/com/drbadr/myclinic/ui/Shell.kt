@@ -2,6 +2,7 @@ package com.drbadr.myclinic.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -154,12 +155,13 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         focus.requestFocus()
                     }
                 }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                    AnimatedVisibility(
-                        visible = !expanded,
-                        enter = fadeIn(tween(160)),
-                        exit = fadeOut(tween(120))
-                    ) {
+                Box(
+                    Modifier.weight(1f).animateContentSize(
+                        animationSpec = tween(280, easing = FastOutSlowInEasing)
+                    ),
+                    contentAlignment = Alignment.CenterEnd
+                ) {
+                    if (!expanded) {
                         Box(
                             Modifier.size(42.dp).clip(RoundedCornerShape(50))
                                 .background(p.surface2.copy(alpha = 0.72f))
@@ -169,13 +171,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         ) {
                             LineIcon(R.drawable.ic_search, 18, p.muted, "بحث")
                         }
-                    }
-                    AnimatedVisibility(
-                        visible = expanded,
-                        enter = expandHorizontally(tween(280, easing = FastOutSlowInEasing)) +
-                            fadeIn(tween(200)),
-                        exit = shrinkHorizontally(tween(200)) + fadeOut(tween(120))
-                    ) {
+                    } else {
                         GlassPanel(
                             modifier = Modifier.fillMaxWidth().height(42.dp),
                             shape = RoundedCornerShape(12.dp),
