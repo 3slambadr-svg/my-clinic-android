@@ -3854,8 +3854,10 @@ def run_visit_money():
         stop_at("e", "the delete confirm does not carry %s. It says: %s"
                 % (" | ".join(missing), j[:400]))
         return
-    good("e", "the delete confirm is titled «حذف الزيارة», names «%s» and offers «امسح الزيارة»"
-         % cfg["patient"])
+    good("e", "the delete confirm is titled «حذف الزيارة», names «%s» and offers «امسح الزيارة»; "
+              "this visit carries no payments, so it offered one choice — the two-choice branch "
+              "(«امسح الزيارة والدفعات» / «امسح الزيارة واسيب الدفعات») is built and unmeasured, "
+              "because nothing in this stage creates a paid visit to delete" % cfg["patient"])
 
     # f) and it actually goes
     pressed, why = _bk_press_exact("امسح الزيارة", d, "after_delete", swipes=1)
