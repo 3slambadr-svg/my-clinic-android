@@ -92,7 +92,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
 
         if (failed != null) {
             // ممنوع نقدّم العلامة. الجولة الجاية بتحاول من نفس النقطة.
-            Diagnostics().record("SYNC", "مزامنة فشلت", failed)
+            Diag.record("SYNC", "مزامنة فشلت", failed)
             return Result.retry()
         }
 
@@ -154,6 +154,10 @@ object SyncSchedule {
     }
 
     fun cancel(ctx: Context) {
+        // نفس حارس ensure بالحرف. من غير السطر ده، نسخة العرض (DEMO_MODE) بتنادي
+        // WorkManager مش متهيّأ — وده كان بيرمي IllegalStateException في الاختبار
+        // وفي أي مسار بيوقف المزامنة على نسخة مافهاش Worker.
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
         WorkManager.getInstance(ctx).cancelUniqueWork(NAME)
     }
 }

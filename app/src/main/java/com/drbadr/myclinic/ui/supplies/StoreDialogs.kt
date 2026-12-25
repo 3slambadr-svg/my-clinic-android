@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.Supply
 import com.drbadr.myclinic.core.Wa
 
@@ -71,12 +72,12 @@ fun StoreOrderButtons(
         AlertDialog(
             onDismissRequest = { confirmSent = false },
             title = { Text("تم الإرسال") },
-            text = { Text("تحوّل ${items.size} صنف لـ «اتطلب»؟") },
+            text = { Text("تحوّل ${Ar.items(items.size)} لـ «اتطلب»؟") },
             confirmButton = {
                 TextButton(onClick = {
                     local.requestAll(items)
                     confirmSent = false
-                    onDone("${items.size} صنف بقوا «اتطلب»")
+                    onDone(if (items.size == 1) "صنف واحد بقى «اتطلب»" else "${Ar.items(items.size)} بقوا «اتطلب»")
                 }) { Text("أيوه") }
             },
             dismissButton = { TextButton(onClick = { confirmSent = false }) { Text("إلغاء") } }

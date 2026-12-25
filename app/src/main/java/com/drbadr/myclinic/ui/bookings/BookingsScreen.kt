@@ -37,8 +37,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import com.drbadr.myclinic.ui.screenBottomInset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
@@ -57,6 +59,9 @@ import androidx.compose.ui.window.DialogProperties
 import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.Booking
 import com.drbadr.myclinic.core.BookingStatus
+import com.drbadr.myclinic.core.Discount
+import com.drbadr.myclinic.core.checkoutWrite
+import com.drbadr.myclinic.core.newId
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Money
@@ -219,10 +224,13 @@ fun BookingsPage(state: AppState) {
     val today = LocalDate.now()
     val p = LocalPalette.current
     var day by remember { mutableStateOf(today) }
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     var refresh by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf<String?>(null) }
-    var formOpen by remember { mutableStateOf(false) }
+    // فورم الحجز لازم يفضل مفتوح مع الدوران: remember عادي كان بيقفله ويرجع
+    // للقائمة، والدكتور بيدوّر تليفونه وهو بيكتب موعد. ده اللي اتقاس على الجهاز:
+    // «مفتوح في الأفقي=false، ورجع في الرأسي=false».
+    var formOpen by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Booking?>(null) }
     var actionsFor by remember { mutableStateOf<Booking?>(null) }
     var cancelFor by remember { mutableStateOf<Booking?>(null) }
@@ -264,22 +272,11 @@ fun BookingsPage(state: AppState) {
         message = text
     }
 
+    Box(Modifier.fillMaxSize()) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(bottom = 16.dp)
             .semantics { testTagsAsResourceId = true }
     ) {
-        if (message != null) {
-            ClinicCard {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(message ?: "", style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
-                    TextButton(onClick = { message = null }) { Text("تمام", style = TextStyle(fontSize = TS.secondary)) }
-                }
-            }
-        }
 
         // عنوان الصفحة + «+ حجز جديد» — زي هيدر التطبيق القديم.
         Row(
@@ -409,6 +406,25 @@ fun BookingsPage(state: AppState) {
         }
     }
 
+    // الرسالة فوق المحتوى مش جواه: لما كانت بتتحط في أول العمود، أي حفظ كان بيدز
+    // الليستة لتحت والسطر اللي الدكتور لسه لامسه يختفي من الشاشة — على 768x1280
+    // كان بيفضل منه «3:54» وبس. فوق المحتوى، مفيش حاجة بتتحرك.
+    if (message != null) {
+        ClinicCard(
+            Modifier.align(Alignment.TopCenter).padding(horizontal = 10.dp, vertical = 6.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(message ?: "", style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
+                TextButton(onClick = { message = null }) { Text("تمام", style = TextStyle(fontSize = TS.secondary)) }
+            }
+        }
+    }
+    }
+
     if (formOpen) {
         BookingFormDialog(
             state = state,
@@ -520,7 +536,7 @@ private fun StatusCount(label: String, fill: Color, ink: Color) {
 
 /**
  * صف الحجز زي `item_booking.xml`: الوقت وحالته في عمود صغير، خط فاصل، الاسم وتحته السطر
- * اللي فيه الخدمة والملاحظات والخصم، والسعر في الآخر. «خلص» و«ملغي» باهتين (alpha 0.55).
+ * اللي فيه الخدمة والملاحظات والخصم، والسعر في الآخر. «خلص» و«ملغي» باهتين (alpha 0.78).
  */
 @Composable
 private fun BookingRowCard(
@@ -561,7 +577,7 @@ private fun BookingRowCard(
         shadowElevation = 1.dp
     ) {
         Row(
-            Modifier.padding(12.dp).alpha(if (dim) 0.55f else 1f),
+            Modifier.padding(12.dp).alpha(if (dim) 0.78f else 1f),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.width(62.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -808,10 +824,29 @@ private fun CheckoutDialog(
     val canMoney = state.identity.can("accounts")
     val price = round2(booking.price)
     val discount = round2(booking.discount)
-    var paidText by remember { mutableStateOf(if (price > 0) price.toLong().toString() else "") }
+    var paidText by rememberSaveable { mutableStateOf(if (price > 0) price.toLong().toString() else "") }
     var method by remember { mutableStateOf(PayMethod.CASH) }
     var error by remember { mutableStateOf<String?>(null) }
     var done by remember { mutableStateOf(false) }
+    // خدمات زيادة على الحجز. «خلص وحساب» كان بيبني الزيارة من خدمة الحجز وبس، فمفيش
+    // طريقة تسجّل خدمة تانية اتعملت في نفس الزيارة — ودي نص «خلص وحساب» عند الدكتور.
+    // النص بيتخزن سطر لكل خدمة («اسم\tسعر») عشان يفضل مع الدوران زي باقي الحقول.
+    var extrasText by rememberSaveable { mutableStateOf("") }
+    var newServiceName by rememberSaveable { mutableStateOf("") }
+    var newServicePrice by rememberSaveable { mutableStateOf("") }
+    val extras = remember(extrasText) {
+        extrasText.split('\n').mapNotNull { line ->
+            val parts = line.split('\t')
+            if (parts.size != 2) null
+            else parts[0].trim().takeIf { it.isNotEmpty() }?.let { name ->
+                // amountOf مش toDoubleOrNull: الدكتور بيكتب ٢٥ بأرقام عربية على تليفون
+                // مصري، وtoDoubleOrNull بترجّع null عليها — الخدمة تبقى صفر في الحساب.
+                name to amountOf(parts[1])
+            }
+        }
+    }
+    val extraTotal = round2(extras.sumOf { it.second })
+    val totalDue = round2(price + extraTotal)
 
     fun submit(hideMoney: Boolean) {
         if (done) return
@@ -823,29 +858,36 @@ private fun CheckoutDialog(
         }
         val paid = if (hideMoney) 0.0 else round2(amountOf(paidText))
         // زي الصفحة: دفع أكتر من السعر مرفوض لو مفيش عليه فلوس قديمة.
-        if (!hideMoney && price > 0 && paid > price && money.balance(booking.patientId) <= 0L) {
+        if (!hideMoney && totalDue > 0 && paid > totalDue && money.balance(booking.patientId) <= 0L) {
             error = "المبلغ أكبر من السعر — راجع الرقم"
             return
         }
-        val net = if (hideMoney) 0.0 else round2(maxOf(0.0, price - discount))
+        // كل حساب الحساب في دالة واحدة في core (SPEC 5.3): خصم أكبر من السعر بيطلع
+        // سطر خصم على الحساب بدل ما يضيع.
+        val w = checkoutWrite(price, discount, booking.serviceGross, hideMoney)
+        // الخدمات الزيادة بتتضاف على الصافي، وحساب الخصم بيفضل على سعر الحجز زي ما هو
+        // (SPEC 5.3) — عشان الخصم مايتوزعش على خدمة اتضافت بعد كده من غير سبب.
+        val net = round2(w.net + (if (hideMoney) 0.0 else extraTotal))
         val at = atOf(booking.date, 12, 0)
-        val visitId = "v" + System.currentTimeMillis()
+        // المعرّف من الحجز نفسه: جهازين بيخلصوا نفس الحجز بيكتبوا **نفس المستند**، مش
+        // زيارة تانية. ده اللي بيمنع الزيادة المزدوجة من غير ما نستنى السحابة (SPEC M17).
+        val visitId = "v" + booking.id
         // سعر الحجز صافي بعد الخصم، فسطر الخدمة بياخد الإجمالي والخصم بيتسجل لوحده.
-        val gross = round2(price + discount)
-        val lines = if (booking.serviceName.isNotBlank() && !hideMoney) {
-            listOf(VisitLine("", booking.serviceName, gross))
-        } else if (booking.serviceName.isNotBlank()) {
-            listOf(VisitLine("", booking.serviceName, 0.0))
-        } else {
-            emptyList()
+        val lines = buildList {
+            if (booking.serviceName.isNotBlank()) add(VisitLine("", booking.serviceName, round2(w.gross)))
+            extras.forEach { (name, amount) -> add(VisitLine("", name, round2(amount))) }
         }
+        // خصم أكبر من سعر الحجز: الزيارة تتسجل بخصم قد سعرها، والزيادة سطر على حساب
+        // المريض — من غيرها الـ200 الزيادة كانت بتختفي والرصيد يفضل صفر (SPEC 5.3/M2).
+        val writtenDiscount = round2(w.visitDiscount)
+        val excess = round2(w.accountDiscount)
         state.repo.addVisit(
             Visit(
                 id = visitId,
                 patientId = booking.patientId,
                 at = at,
                 services = lines,
-                discount = if (hideMoney) 0.0 else minOf(discount, price),
+                discount = writtenDiscount,
                 priceOverride = net,
                 isFollowUp = booking.isFollowUp,
                 bookingId = booking.id
@@ -855,6 +897,18 @@ private fun CheckoutDialog(
             error = "الزيارة متسجلتش — جرّب تاني"
             return
         }
+        if (excess > 0.0) {
+            state.repo.addDiscount(
+                Discount(
+                    id = "d" + booking.id,
+                    patientId = booking.patientId,
+                    amount = excess,
+                    date = booking.date.toString(),
+                    note = "خصم أكبر من سعر الحجز",
+                    createdAt = at.toString()
+                )
+            )
+        }
         val receipt = state.repo.setBookingStatus(booking.id, BookingStatus.DONE)
         var text = when {
             receipt.state == WriteState.FAILED -> "الزيارة اتسجلت بس الحجز ماتقفلش — جرّب تاني"
@@ -863,7 +917,10 @@ private fun CheckoutDialog(
             else -> "الحجز خلص — اتسجل زيارة"
         }
         if (!hideMoney && paid > 0.0) {
-            when (val result = recordPayment(state, booking.patientId, paid, method, at, "حساب الحجز", visitId)) {
+            when (val result = recordPayment(
+                state, booking.patientId, paid, method, at, "حساب الحجز", visitId,
+                paymentId = "pay" + booking.id
+            )) {
                 is PaymentResult.Refused -> text = "الزيارة اتسجلت بس الدفعة مرفوضة: " + result.cause
                 is PaymentResult.Recorded -> if (result.state == WriteState.FAILED) {
                     text = "الزيارة اتسجلت بس الدفعة فشلت"
@@ -907,9 +964,57 @@ private fun CheckoutDialog(
                     if (discount > 0.001) {
                         Text("خصم " + Fmt.money(discount), style = TextStyle(fontSize = TS.secondary, color = p.muted))
                     }
+                    // الخدمات اللي اتضافت هنا — كل واحدة بسطرها وبسعرها، وبتتشال بـ«×»
+                    extras.forEachIndexed { index, (name, amount) ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "• " + name + " — " + Fmt.money(round2(amount)),
+                                style = TextStyle(fontSize = TS.body, color = p.text),
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(onClick = {
+                                extrasText = extrasText.split('\n').filterIndexed { i, _ -> i != index }.joinToString("\n")
+                                error = null
+                            }) { Text("×") }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedTextField(
+                            value = newServiceName,
+                            onValueChange = { newServiceName = it },
+                            singleLine = true,
+                            placeholder = { Text("خدمة زيادة", style = TextStyle(fontSize = TS.secondary)) },
+                            modifier = Modifier.weight(2f).testTag("checkout_service_name")
+                        )
+                        OutlinedTextField(
+                            value = newServicePrice,
+                            onValueChange = { newServicePrice = it },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            placeholder = { Text("السعر", style = TextStyle(fontSize = TS.secondary)) },
+                            modifier = Modifier.weight(1f).testTag("checkout_service_price")
+                        )
+                        Button(onClick = {
+                            val name = newServiceName.trim()
+                            if (name.isEmpty()) {
+                                error = "اكتب اسم الخدمة الأول"
+                            } else {
+                                val wasWhole = paidText.trim() == totalDue.toLong().toString() || paidText.isBlank()
+                                val amount = round2(amountOf(newServicePrice))
+                                extrasText = (extrasText.split('\n').filter { it.isNotBlank() } +
+                                    (name + "\t" + amount.toLong())).joinToString("\n")
+                                newServiceName = ""
+                                newServicePrice = ""
+                                error = null
+                                // لو المدفوع كان مساوي الإجمالي القديم، بيتحرك مع الإجمالي
+                                // الجديد — الدكتور مش مطالب يجمع في دماغه.
+                                if (wasWhole) paidText = round2(totalDue + amount).toLong().toString()
+                            }
+                        }) { Text("إضافة") }
+                    }
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "الإجمالي بعد الخصم: " + Fmt.money(price),
+                        "الإجمالي بعد الخصم: " + Fmt.money(totalDue),
                         style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)
                     )
                     Spacer(Modifier.height(10.dp))
@@ -946,6 +1051,12 @@ private fun CheckoutDialog(
     }
 }
 
+/** LocalDate مش من أنواع الـ Bundle، فالـ saver بيديها تلات أرقام ويرجّعها. */
+private val LocalDateSaver = androidx.compose.runtime.saveable.listSaver<LocalDate, Int>(
+    save = { listOf(it.year, it.monthValue, it.dayOfMonth) },
+    restore = { LocalDate.of(it[0], it[1], it[2]) }
+)
+
 /** طرق الدفع اللي شاشة «خلص» في التطبيق القديم بتعرضها (`BookingsTab.METHODS`). */
 private val CheckoutMethods = listOf(
     PayMethod.CASH,
@@ -979,23 +1090,26 @@ private fun BookingFormDialog(
     val canBook = state.identity.can("book")
     val money = Money(state.repo)
 
-    var patientId by remember { mutableStateOf(editing?.patientId) }
+    // الحقول بتفضل مع الدوران: الفورم ده اللي بيتكتب فيه اسم مريض جديد قدامه.
+    var patientId by rememberSaveable { mutableStateOf(editing?.patientId) }
     var query by remember { mutableStateOf("") }
-    var newName by remember { mutableStateOf("") }
-    var newPhone by remember { mutableStateOf("") }
-    var address by remember { mutableStateOf(editing?.let { state.repo.patient(it.patientId)?.address } ?: "") }
-    var notes by remember { mutableStateOf(editing?.note ?: "") }
-    var serviceName by remember { mutableStateOf(editing?.serviceName ?: "") }
-    var servicePrice by remember { mutableStateOf(editing?.let { if (it.price > 0) it.price.toLong().toString() else "" } ?: "") }
-    var discountText by remember {
+    var newName by rememberSaveable { mutableStateOf("") }
+    var newPhone by rememberSaveable { mutableStateOf("") }
+    var address by rememberSaveable { mutableStateOf(editing?.let { state.repo.patient(it.patientId)?.address } ?: "") }
+    var notes by rememberSaveable { mutableStateOf(editing?.note ?: "") }
+    var serviceName by rememberSaveable { mutableStateOf(editing?.serviceName ?: "") }
+    var servicePrice by rememberSaveable { mutableStateOf(editing?.let { if (it.price > 0) it.price.toLong().toString() else "" } ?: "") }
+    var discountText by rememberSaveable {
         mutableStateOf(editing?.let { if (it.discount > 0) it.discount.toLong().toString() else "" } ?: "")
     }
-    var date by remember { mutableStateOf(editing?.date ?: day) }
-    var hour by remember { mutableStateOf(editing?.at?.atZone(zone())?.hour ?: 16) }
-    var minute by remember { mutableStateOf(editing?.at?.atZone(zone())?.minute ?: 0) }
+    // التاريخ بيتحفظ مع الدوران برضه: الدكتور بيختار يوم، والشاشة تتدوّر، فيرجع
+    // «النهاردة» من غير ما حاجة تقول إنه اتغير — ويأكد حجز في يوم تاني.
+    var date by rememberSaveable(stateSaver = LocalDateSaver) { mutableStateOf(editing?.date ?: day) }
+    var hour by rememberSaveable { mutableStateOf(editing?.at?.atZone(zone())?.hour ?: 16) }
+    var minute by rememberSaveable { mutableStateOf(editing?.at?.atZone(zone())?.minute ?: 0) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
-    var pickerOpen by remember { mutableStateOf(false) }
+    var pickerOpen by rememberSaveable { mutableStateOf(false) }
 
     val patient = patientId?.let { state.repo.patient(it) }
     val gross = amountOf(servicePrice)
@@ -1023,7 +1137,7 @@ private fun BookingFormDialog(
         val target: Patient? = if (typedName.isNotEmpty()) {
             state.repo.addPatient(
                 Patient(
-                    id = "pat" + System.currentTimeMillis(),
+                    id = newId("pat"),
                     name = typedName,
                     phone = newPhone.trim(),
                     address = address.trim()
@@ -1043,7 +1157,7 @@ private fun BookingFormDialog(
         }
         val at = atOf(date, hour, minute)
         val booking = Booking(
-            id = editing?.id ?: ("bk" + System.currentTimeMillis()),
+            id = editing?.id ?: newId("bk"),
             patientId = target.id,
             patientName = target.name,
             date = date,
@@ -1053,6 +1167,7 @@ private fun BookingFormDialog(
             serviceName = serviceName.trim(),
             price = net,
             discount = discount,
+            serviceGross = gross,
             status = editing?.status ?: BookingStatus.BOOKED,
             cancelKind = editing?.cancelKind ?: ""
         )

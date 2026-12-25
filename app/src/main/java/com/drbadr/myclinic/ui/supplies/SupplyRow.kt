@@ -1,12 +1,14 @@
 package com.drbadr.myclinic.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -46,7 +48,69 @@ fun SupplyPill(state: SupplyState) {
 }
 
 /**
- * صنف في كارت الاستور (app.js:4475): الاسم، «× الكمية» وتحتها الملاحظات والحد الأدنى
+ * هيكل صف الصنف، زي `.sup-row` في الصفحة بالحرف (styles.css:763-768):
+ *
+ * ```
+ * .sup-row  { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 8px }
+ * .sup-acts { grid-column:1 / -1; display:flex; flex-wrap:wrap }
+ * ```
+ *
+ * يعني: الاسم و«× الكمية» والملاحظات والحد الأدنى والتاريخ في سطرهم بعرض الكارت كله،
+ * والحالة والأفعال في سطر تحته بيلتفّوا لو مالقوش مكان.
+ *
+ * قبل كده كانوا كلهم `Row` واحد: الحالة و«وصل» و«اتطلب» و«حوّله للتاني» وزرارين أيقونات
+ * = 891px من كارت عرضه الداخلي 936px على شاشة 411dp، فالاسم كان بياخد 24px ويتكتب حرف
+ * في كل سطر (api29) أو صفر وخلاص مايتكتبش خالص (api34-pixel5). قايمة مستلزمات من غير
+ * اسم الصنف مش قايمة مستلزمات.
+ *
+ * الشكل ده كمان هو اللي بيصمد لما حجم الخط يبقى 2.0: السطر التاني بيلتف بدل ما يزق الاسم.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SupplyItemRow(
+    name: String,
+    sub: String,
+    actions: @Composable () -> Unit
+) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+        Text(
+            name,
+            Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            sub,
+            Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        FlowRow(
+            Modifier.fillMaxWidth().padding(top = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) { actions() }
+    }
+}
+
+/** الـpill وسط سطر الأفعال: زر 48dp جنبه pill 28dp، والاتنين على نص السطر. */
+@Composable
+private fun PillInActions(state: SupplyState) {
+    Box(Modifier.height(48.dp), contentAlignment = Alignment.Center) { SupplyPill(state) }
+}
+
+/** «× الكمية · الملاحظات · الحد الأدنى · اتبعت التاريخ» — نفس `.sup-id small`. */
+private fun supplyLine(item: Supply): String = buildString {
+    append("× ")
+    append(item.qty)
+    if (item.minQty > 0) append(" · الحد الأدنى ").append(item.minQty)
+    if (item.orderedAt.isNotBlank()) {
+        append(" · اتبعت ")
+        append(runCatching { Fmt.date(java.time.Instant.parse(item.orderedAt)) }.getOrDefault(""))
+    }
+}
+
+/**
+ * صنف في كارت الاستور (app.js:4492): الاسم، «× الكمية» وتحتها الملاحظات والحد الأدنى
  * وتاريخ الإرسال لو اتبعت، وحالته، والأفعال: «وصل» · «اتطلب» · «حوّله للتاني» ·
  * تعديل · حذف. الأفعال بتظهر حسب الحالة زي الصفحة، مش كلها في كل مرة.
  */
@@ -60,28 +124,8 @@ fun SupplyRow(
     onDelete: () -> Unit
 ) {
     val state = SupplyState.of(item.status)
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(item.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-            Text(
-                buildString {
-                    append("× ")
-                    append(item.qty)
-                    if (item.minQty > 0) append(" · الحد الأدنى ").append(item.minQty)
-                    if (item.orderedAt.isNotBlank()) {
-                        append(" · اتبعت ")
-                        append(runCatching { Fmt.date(java.time.Instant.parse(item.orderedAt)) }.getOrDefault(""))
-                    }
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        SupplyPill(state)
-        Spacer(Modifier.width(4.dp))
+    SupplyItemRow(item.name, supplyLine(item)) {
+        PillInActions(state)
         if (state != SupplyState.ARRIVED) {
             TextButton(onClick = onArrive) { Text("وصل") }
         }
@@ -101,7 +145,7 @@ fun SupplyRow(
 }
 
 /**
- * صف في «وصل خلاص» (app.js:4495): الاسم، «× الكمية · الاستور»، حالته،
+ * صف في «وصل خلاص» (app.js:4515): الاسم، «× الكمية · الاستور»، حالته،
  * «رجّعه مطلوب» وحذف.
  */
 @Composable
@@ -111,20 +155,11 @@ fun ArrivedSupplyRow(
     onBack: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically
+    SupplyItemRow(
+        item.name,
+        "× ${item.qty}" + if (storeName.isBlank()) "" else " · $storeName"
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(item.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-            Text(
-                "× ${item.qty}" + if (storeName.isBlank()) "" else " · $storeName",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        SupplyPill(SupplyState.ARRIVED)
-        Spacer(Modifier.width(4.dp))
+        PillInActions(SupplyState.ARRIVED)
         TextButton(onClick = onBack) { Text("رجّعه مطلوب") }
         IconButton(onClick = onDelete) {
             Icon(Icons.Filled.Delete, contentDescription = "حذف الصنف")
@@ -142,20 +177,8 @@ fun OrphanSupplyRow(
     onAssign: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(item.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-            Text(
-                "× ${item.qty}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        SupplyPill(SupplyState.of(item.status))
-        Spacer(Modifier.width(4.dp))
+    SupplyItemRow(item.name, "× ${item.qty}") {
+        PillInActions(SupplyState.of(item.status))
         TextButton(onClick = onAssign) { Text("حدد استور") }
         IconButton(onClick = onDelete) {
             Icon(Icons.Filled.Delete, contentDescription = "حذف الصنف")

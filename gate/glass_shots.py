@@ -67,6 +67,10 @@ def find(label, field=None):
 
 
 def tap_label(label):
+    # الشجرة بتتقري **بعد** ما الحركة تسكن: الدرج بيتحرك بتحويل scale، والإحداثيات
+    # المقروءة في نص الحركة بتوصل على صف تاني. ده اللي خلّى ضغطة «المصروفات» تفتح
+    # الإشعارات مرة، وضغطة «الوضع الليلي» تضيع مرة.
+    settled()
     hits = find(label)
     if not hits:
         print("MISS %s" % label)
@@ -83,6 +87,38 @@ def frame():
     return subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout or b""
 
 
+# «سجل الأخطاء» موجود في الدرج بس — مش على الرئيسية. علامة بتقول إن الدرج مفتوح
+# فعلاً، بدل ما نستنى ١.٦ ثانية ونتوكل على الحظ.
+DRAWER_MARK = "سجل الأخطاء"
+
+
+def app_in_front():
+    """التطبيق هو اللي في المقدمة؟ صورة اللانشر اتخدت مرة واتسمّت «الدرج في الوضع الليلي»."""
+    out = sh("dumpsys", "window")
+    for line in (out or "").splitlines():
+        if "mCurrentFocus" in line or "mFocusedApp" in line:
+            if PKG in line:
+                return True
+    return False
+
+
+def drawer_is_open():
+    return any(n["label"] == DRAWER_MARK or DRAWER_MARK in n["label"] for n in nodes(ui()))
+
+
+def settled(limit=4.0):
+    """الحركة بتخلص قبل الصورة: بناخد فريمين ورا بعض لحد ما يتساووا."""
+    t0 = time.time()
+    last = frame()
+    while time.time() - t0 < limit:
+        time.sleep(0.35)
+        cur = frame()
+        if cur == last and len(cur) > 1024:
+            return True
+        last = cur
+    return False
+
+
 def size():
     out = sh("wm", "size")
     m = re.search(r"(\d+)x(\d+)", out or "")
@@ -90,21 +126,119 @@ def size():
 
 
 def open_drawer():
-    """يفتح الدرج ويتأكد إنه اتفتح.
+    """يفتح الدرج ويتأكد إنه اتفتح، ويستنى الحركة تخلص.
 
-    زر القائمة أحياناً مش بيوصل في شجرة الواجهة، والضغطة اللي بتضيع كانت بتخلّي
-    «رجوع» بعدها يقفل التطبيق نفسه — فالصور اللي بعدها تطلع صورة اللانشر. هنا
-    بنجرّب الاسم، ولو مش موجود بنضرب مكان الزرار، وبعدها بنقارن الشاشة قبل/بعد.
+    الصورة اللي اتخدت قبل كده كانت في نص الحركة (التسميات لسه مرسومتش)، والتانية
+    كانت صورة اللانشر. الاتنين سببهم واحد: الضغط والتصوير من غير تأكيد.
     """
+    if drawer_is_open():
+        settled()
+        return True
     before = frame()
     if not tap_label("القائمة"):
         w, h = size()
         sh("input", "tap", str(int(w * 0.96)), str(int(h * 0.10)))
-    time.sleep(1.6)
-    return frame() != before
+    t0 = time.time()
+    while time.time() - t0 < 6.0:
+        time.sleep(0.4)
+        if drawer_is_open():
+            settled()
+            return True
+    return False
 
 
-def shot(name):
+def close_drawer():
+    """يقفل الدرج ويتأكد إنه اتقفل — «رجوع» من غير تأكيد كان بيخرج من التطبيق."""
+    if not drawer_is_open():
+        return True
+    # الأول: ضغطة برّه الدرج (على الاسكريم الشمال) — مش «رجوع»، لأن «رجوع» على درج
+    # مقفول أصلاً بيقفل النشاط نفسه ويسيب الشاشة على اللانشر.
+    w, h = size()
+    for _ in range(2):
+        sh("input", "tap", str(int(w * 0.06)), str(int(h * 0.5)))
+        t0 = time.time()
+        while time.time() - t0 < 2.5:
+            time.sleep(0.3)
+            if not drawer_is_open():
+                settled()
+                return True
+    for _ in range(2):
+        sh("input", "keyevent", "KEYCODE_BACK")
+        t0 = time.time()
+        while time.time() - t0 < 3.0:
+            time.sleep(0.3)
+            if not drawer_is_open():
+                settled()
+                return True
+    return False
+
+
+# آخر وضع اتأكدنا منه. الحقيقة بتتقري من الدرج (الصف بيقول العكس: في الليل بيعرض
+# «الوضع النهاري»)، لكن الدرج مقفول معظم الوقت — فبنخزّن اللي اتأكدنا منه بدل ما
+# نسأل شجرة الواجهة عن صف مش موجود وناخد «مش ليلي» كإجابة كدابة.
+_THEME = {"dark": False}
+
+
+def drawer_offers_day_mode():
+    labels = {n["label"] for n in nodes(ui())}
+    return "الوضع النهاري" in labels
+
+
+def theme_is_dark():
+    return _THEME["dark"]
+
+
+def set_theme(dark):
+    """يبدّل الوضع من الدرج ويتأكد إنه اتبدّل فعلاً — بمحاولات، مش ضغطة واحدة.
+
+    الصورة اللي اسمها «نهار» وهي ليل أسوأ من صورة ناقصة: بتكدب على اللي بيبص.
+    """
+    for _ in range(3):
+        if not open_drawer():
+            ensure_app()
+            continue
+        if drawer_offers_day_mode() == dark:
+            _THEME["dark"] = dark          # أصلاً على الوضع المطلوب
+            close_drawer()
+            return True
+        tap_label("الوضع النهاري" if dark else "الوضع الليلي")
+        time.sleep(1.8)
+        # الضغطة على الصف ممكن تقفل الدرج — بنتأكد من جوه الدرج تاني.
+        if not drawer_is_open():
+            open_drawer()
+        if drawer_offers_day_mode() == dark:
+            _THEME["dark"] = dark
+            close_drawer()
+            ensure_app()
+            return True
+    close_drawer()
+    ensure_app()
+    return False
+
+
+def ensure_app():
+    """التطبيق في المقدمة، ولو مش — يرجّعه. الكابتشر مابيسيبش صورة ناقصة بسبب ضغطة ضاعت."""
+    if app_in_front():
+        return True
+    sh("am", "start", "-n", PKG + "/" + ACT)
+    time.sleep(2.0)
+    for _ in range(6):
+        if app_in_front():
+            settled()
+            return True
+        time.sleep(0.5)
+    return False
+
+
+def shot(name, require=None, why=""):
+    # الصورة مش بتتحفظ إلا والتطبيق في المقدمة والشرط متحقق: صورة اللانشر اللي
+    # اتسمّت «الدرج في الوضع الليلي» مكانت هتعدي من هنا.
+    if not app_in_front():
+        print("SKIP %s: التطبيق مش في المقدمة" % name)
+        return False
+    if require is not None and not require():
+        print("SKIP %s: %s" % (name, why or "الشرط مش متحقق"))
+        return False
     data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout or b""
     path = os.path.join(OUT, name)
     with open(path, "wb") as f:
@@ -112,6 +246,7 @@ def shot(name):
     same = data == _LAST["data"] and len(data) > 1024
     _LAST["data"] = data
     print("%s %d bytes%s" % (path, len(data), "  (IDENTICAL to the previous shot)" if same else ""))
+    return True
 
 
 def foreground():
@@ -180,28 +315,28 @@ def main():
     )
     time.sleep(2)
     if open_drawer():
-        shot("03_drawer_light.png")
+        shot("03_drawer_light.png", require=drawer_is_open, why="الدرج مش مفتوح في الصورة")
         # الوضع الليلي بقى صف في الدرج مش قمر في البار
-        if not tap_label("الوضع الليلي"):
-            print("MISS الوضع الليلي")
-        time.sleep(1.6)
-        sh("input", "keyevent", "KEYCODE_BACK")
-        time.sleep(1.4)
-        shot("04_home_dark.png")
+        close_drawer()
+        if not set_theme(True):
+            print("الوضع الليلي ماتبدلش")
+        # الرئيسية في الوضع الليلي لازم تكون من غير الدرج: القفل بيتأكد قبل التصوير.
+        shot("04_home_dark.png",
+             require=lambda: not drawer_is_open() and theme_is_dark(),
+             why="الدرج لسه مفتوح أو الوضع مش ليلي")
     else:
         print("the drawer did not open in light mode")
-        shot("04_home_dark.png")
+        shot("04_home_dark.png", require=lambda: not drawer_is_open(), why="الدرج مفتوح")
     if open_drawer():
-        shot("05_drawer_dark.png")
-        sh("input", "keyevent", "KEYCODE_BACK")
-        time.sleep(1.2)
-    else:
-        print("the drawer did not open in dark mode")
-        shot("05_drawer_dark.png")
+        shot("05_drawer_dark.png", require=drawer_is_open, why="الدرج مش مفتوح في الصورة")
+        close_drawer()
     for label in ("الحجوزات", "المرضى"):
         tap_label(label)
         time.sleep(1.4)
-    shot("06_patients_dark.png")
+    shot("06_patients_dark.png", require=theme_is_dark, why="الوضع مش ليلي")
+    # رجوع للنهار: كل الصور اللي بعد كده اسمها نهار، ولازم تبقى نهار فعلاً.
+    if not set_theme(False):
+        print("الوضع النهاري مارجعش")
     # كل شاشة في التطبيق: صورة لوحدها، باسم يقول هي إيه.
     # بنرجع للرئيسية بين كل شاشة، والشاشات اللي في الدرج بنفتحها من الدرج.
     screens = [

@@ -28,10 +28,12 @@ import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.AlertLog
 import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.screenBottomInset
 import com.drbadr.myclinic.ui.Route
 import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.WeightBold
@@ -60,7 +62,7 @@ fun NotificationsPage(state: AppState) {
     val overdue = remember(rev, state.revision) { overdueRows(state) }
     val total = unread.size + overdue.size
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 20.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
 
         SettingsCard {
             HeadRow("الإشعارات" + if (total > 0) " ($total)" else "") {
@@ -223,19 +225,23 @@ private fun overdueRows(state: AppState): List<OverdueRow> {
     val win = state.repo.clinicOverdueDays()
     val today = LocalDate.now()
     val out = mutableListOf<OverdueRow>()
+    // نفس الدالة اللي الحسابات والرئيسية بيستخدموها: الدين والعدّاد من `Money`.
+    // قبل كده كانت بتحسب لوحدها من `repo.balance`، فمريض في متابعة كان ممكن يوصله تنبيه
+    // مديونية، والعدّاد كان بيبدأ من الزيارة مش من يوم قفل المتابعة.
+    val money = Money(state.repo)
     for (patient in state.repo.patients()) {
-        val balance = state.repo.balance(patient.id)
-        if (balance <= 0.0) continue
+        val debt = money.debt(patient.id, today)
+        if (debt <= 0L) continue
+        val days = money.overdueDays(patient.id, today)
+        if (days < win) continue
         val last = (state.repo.visitsOf(patient.id).map { it.at } +
             state.repo.paymentsOf(patient.id).map { it.at }).maxOrNull()
         val lastDate = last?.atZone(java.time.ZoneId.systemDefault())?.toLocalDate()
-        val days = if (lastDate == null) win else Fmt.daysBetween(lastDate, today)
-        if (days < win) continue
         out.add(
             OverdueRow(
                 patientId = patient.id,
                 name = patient.name,
-                balance = balance,
+                balance = debt / 100.0,
                 days = days,
                 lastActivity = lastDate?.let { Fmt.date(it) }
             )

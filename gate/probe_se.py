@@ -1,0 +1,701 @@
+#!/usr/bin/env python3
+"""Probe: the supplies and expenses screens, on a real emulator.
+
+Not a gate check and not a verdict on the app. It opens the two screens, does the
+things the doctor does on them, and records what happened with a screenshot at
+every step. It answers four questions the gate does not ask:
+
+  1. does the screen open, and does it show its own content;
+  2. does adding / editing / deleting actually change the screen;
+  3. does the WhatsApp order button leave a message instead of nothing;
+  4. is anything at the bottom of the screen trapped under the floating bar.
+
+It borrows drive.py's primitives (tree, taps, screenshots) so a tap is judged the
+same way the gate judges one. Writes $TRACE_OUT/probe/*.png and summary.md.
+"""
+import os
+import re
+import sys
+import time
+import traceback
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import drive  # noqa: E402
+
+OUT = drive.OUT
+D = os.path.join(OUT, "probe")
+ROWS = []
+
+
+def rec(cid, name, ok, detail=""):
+    ROWS.append((cid, name, "PASS" if ok else "FAIL", detail))
+    print("PROBE %s %s %s  %s" % (cid, name, "PASS" if ok else "FAIL", detail), flush=True)
+    return ok
+
+
+def shot(name):
+    try:
+        drive.shot(os.path.join(D, name))
+    except Exception as e:
+        print("probe: shot %s failed: %s" % (name, e), flush=True)
+
+
+def labels():
+    try:
+        return drive.texts(drive.ui())
+    except Exception:
+        return []
+
+
+def has_any(*needles):
+    ls = labels()
+    for n in needles:
+        if any(n in l for l in ls):
+            return True, ls
+    return False, ls
+
+
+def has(*needles):
+    ls = labels()
+    return all(any(n in l for l in ls) for n in needles), ls
+
+
+def label_point(label, exact=False, scroll=False):
+    """Where a label is, from the tree.
+
+    The smallest node carrying it, because a card's text sits inside a big clickable row
+    and the row is not what we mean. A Compose Button's text often comes back with zero
+    size while the button itself is drawn and tappable — «+ مصروف جديد» was on the screen
+    and still "not found" — so a zero-size node takes the bounds of its nearest sized
+    ancestor. With scroll=True it also swipes the screen looking for the label, for the
+    buttons that live below the fold.
+    """
+    for _ in range(4 if scroll else 1):
+        try:
+            nodes, parent = drive.parse(drive.ui())
+        except Exception:
+            return None
+        cands = []
+        for n in nodes:
+            lab = (n["text"] or "").strip() or (n["content-desc"] or "").strip()
+            if not lab:
+                continue
+            if not ((exact and lab == label) or (not exact and label in lab)):
+                continue
+            c = drive.center(n["bounds"])
+            if c is None or _area(n["bounds"]) == 0:
+                a = parent.get(n["_i"])
+                hops = 0
+                while a is not None and hops < 6:
+                    anc = nodes[a]
+                    if _area(anc["bounds"]) > 0:
+                        c = drive.center(anc["bounds"])
+                        break
+                    a = parent.get(a)
+                    hops += 1
+            if c:
+                cands.append((c, n["bounds"]))
+        if cands:
+            return min(cands, key=lambda t: _area(t[1]))[0]
+        if scroll:
+            drive.swipe_up()
+            time.sleep(0.9)
+    return None
+
+
+def tap_label(label, exact=False, scroll=False):
+    p = label_point(label, exact, scroll)
+    if not p:
+        return False
+    # A tap that lands inside the floating bar's band goes to the bar, not to the button
+    # behind it: on the small lane «ابعت الطلب» sat behind the bar, the tap pressed the bar,
+    # and the run reported that the order button did nothing. Scroll it clear, then tap.
+    for _ in range(3):
+        top, bottom = bar_band()
+        if not (top <= p[1] <= bottom):
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+        q = label_point(label, exact, False)
+        if not q:
+            break
+        p = q
+    drive.tap(p[0], p[1])
+    time.sleep(1.4)
+    return True
+
+
+def dump_tree(name):
+    """The tree as it was, so a tap that misses can be explained instead of guessed."""
+    try:
+        with open(os.path.join(D, name), "w", encoding="utf-8") as f:
+            f.write(drive.ui() or "")
+    except Exception as e:
+        print("probe: could not write %s: %s" % (name, e), flush=True)
+
+
+def _area(b):
+    m = re.findall(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b or "")
+    if not m:
+        return 10 ** 12
+    x1, y1, x2, y2 = (int(v) for v in m[0])
+    return (x2 - x1) * (y2 - y1)
+
+
+def type_into(field_label, value):
+    if not tap_label(field_label):
+        return False
+    time.sleep(0.5)
+    # Clear first: `input text` appends, and an edit run that typed «5» into «5» then read
+    # the row as «15» could not tell a working edit from a doubled one.
+    drive.sh("input", "keyevent", "KEYCODE_MOVE_END")
+    drive.sh("input", "keyevent", *(["KEYCODE_DEL"] * 24))
+    time.sleep(0.3)
+    drive.type_text(value)
+    return True
+
+
+def wait_any(needles, timeout=8.0):
+    end = time.time() + timeout
+    while time.time() < end:
+        ok, ls = has(*needles)
+        if ok:
+            return True
+        time.sleep(0.5)
+    return False
+
+
+def content_key():
+    """Where the composed content is, not only what it says.
+
+    The scroll-to-end loop used to stop when the labels stopped changing. Compose composes
+    a card as soon as it enters the prefetch window, so the labels stop changing while the
+    list is still moving — the walk then measured a mid-scroll screen and called the last
+    card's own header "trapped under the bar". Bounds move until the list really stops.
+    """
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        return ""
+    return "|".join(
+        "%s@%s" % ((n["text"] or n["content-desc"] or "").strip(), n["bounds"])
+        for n in nodes if (n["text"] or n["content-desc"] or "").strip()
+    )
+
+
+def scroll_to_end(max_swipes=12):
+    """Swipe until the screen stops moving. Returns True when it really stopped."""
+    for _ in range(max_swipes):
+        before = content_key()
+        drive.swipe_up()
+        time.sleep(0.8)
+        if content_key() == before:
+            return True
+    return False
+
+
+def ime_shown():
+    """Is the soft keyboard up? It covers the dialog's own buttons on a short screen."""
+    return "mInputShown=true" in drive.sh("dumpsys", "input_method")
+
+
+def hide_keyboard():
+    for _ in range(3):
+        if not ime_shown():
+            return True
+        drive.sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(0.7)
+    return not ime_shown()
+
+
+def scroll_to_top():
+    """The confirmations on these two screens are banners at the top of the list, not
+    floating snackbars: after a save made from a row below the fold the banner is off the
+    screen, and reading the screen where it is scrolled says "no confirmation" about a
+    write that happened. Go back to the top and look there."""
+    for _ in range(8):
+        before = drive.screen_key()
+        drive.swipe_down()
+        time.sleep(0.6)
+        if drive.screen_key() == before:
+            return True
+    return False
+
+
+def save_dialog():
+    """«حفظ» inside a dialog: the keyboard must go first.
+
+    On a 640dp-tall screen the keyboard covers the dialog's buttons, and a swipe meant to
+    reach them lands on the keypad instead — one run typed «4» into the amount field
+    (250 → 2504) and then reported that «حفظ» did nothing.
+    """
+    hide_keyboard()
+    p = label_point("حفظ", exact=True)
+    if not p:
+        drive.swipe_up()
+        time.sleep(0.7)
+        hide_keyboard()
+        p = label_point("حفظ", exact=True)
+    if not p:
+        return False
+    drive.tap(p[0], p[1])
+    time.sleep(1.6)
+    return True
+
+
+def count_labels(needle):
+    """How many nodes carry this label — a row count, or the amount that just got deleted.
+
+    Counted from the tree, not from `labels()`: that helper dedupes, so two rows with the
+    same icon came back as one and a row count could never move.
+    """
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        return -1
+    n = 0
+    for node in nodes:
+        for v in (node["text"], node["content-desc"]):
+            if v and needle in v.strip():
+                n += 1
+                break
+    return n
+
+
+def bar_band():
+    """Where the floating bar is, from the tree. Returns (top, bottom) or None."""
+    spec = drive.CFG.get("bottomNavSpec") or []
+    band = drive.CFG.get("navBand") or [0.88, 0.97]
+    h = drive.screen_height()
+    top, bottom = int(h * band[0]), int(h * band[1])
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        return (top, bottom)
+    ys = []
+    for n in nodes:
+        lab = (n["text"] or n["content-desc"] or "").strip()
+        if lab in spec:
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n["bounds"] or "")
+            if m:
+                ys.append((int(m.group(2)), int(m.group(4))))
+    if ys:
+        return (min(a for a, _ in ys), max(b for _, b in ys))
+    return (top, bottom)
+
+
+def occlusion(tag):
+    """Anything of the screen's own content sitting inside the bar's band.
+
+    Scrolls to the end first: the bottom of a list is where a floating bar does its damage,
+    and a screen short enough to fit says nothing. "The end" means the content stopped
+    moving — see `scroll_to_end`, which keys on bounds rather than labels — and a screen
+    that is still trapped gets three more swipes before it is called a trap.
+    """
+    scroll_to_end()
+    shot("occlusion_%s_bottom.png" % tag)
+    top, bottom = bar_band()
+    spec = drive.CFG.get("bottomNavSpec") or []
+
+    def trapped_now():
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            return None
+        out = []
+        for n in nodes:
+            lab = (n["text"] or n["content-desc"] or "").strip()
+            if not lab or lab in spec:
+                continue
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n["bounds"] or "")
+            if not m:
+                continue
+            x1, y1, x2, y2 = (int(v) for v in m.groups())
+            cy = (y1 + y2) // 2
+            if y1 < bottom and y2 > top and cy > top - 4:
+                out.append("%s@y%d-%d" % (lab[:22], y1, y2))
+        return out
+
+    trapped = trapped_now()
+    if trapped is None:
+        return rec("P2x", "bottom_bar_%s" % tag, False, "could not read the tree")
+    if trapped:
+        for _ in range(3):
+            drive.swipe_up()
+            time.sleep(0.8)
+        again = trapped_now()
+        if again is not None:
+            trapped = again
+        if not trapped:
+            shot("occlusion_%s_bottom_more.png" % tag)
+    for _ in range(7):
+        before = content_key()
+        drive.swipe_down()
+        time.sleep(0.6)
+        if content_key() == before:
+            break
+    return rec(
+        "P2x", "bottom_bar_%s" % tag, not trapped,
+        "bar band y%d-%d, nothing of the screen inside it at the end of the list" % (top, bottom)
+        if not trapped else
+        "bar band y%d-%d, still inside it with the list at its end: %s"
+        % (top, bottom, " | ".join(trapped[:6]))
+    )
+
+
+def login_if_needed():
+    if tap_label("دخول بالباسورد", exact=True):
+        time.sleep(1.0)
+        type_into("الباسورد", "test1234")
+        tap_label("دخول", exact=True)
+        time.sleep(2.5)
+
+
+def install():
+    """The harness does not install anything: lane.py used to do it inside drive.main().
+    This branch runs its own driver, so it installs the APK itself — and says so."""
+    if not drive.APK or not os.path.exists(drive.APK):
+        return rec("P0a", "apk_present", False, "TRACE_APK is %r" % drive.APK)
+    boot = (drive.sh("getprop", "sys.boot_completed") or "").strip()
+    for _ in range(10):
+        if boot == "1":
+            break
+        time.sleep(3)
+        boot = (drive.sh("getprop", "sys.boot_completed") or "").strip()
+    rec("P0a", "emulator_booted", boot == "1", "sys.boot_completed=%s" % (boot or "empty"))
+    drive.sh("am", "force-stop", drive.PKG)
+    drive.adb("uninstall", drive.PKG)
+    out = drive.adb("install", "-r", "-t", drive.APK) or ""
+    ok = "Success" in out
+    rec("P0b", "apk_installed", ok, " ".join(out.split())[:180] or "no output from adb install")
+    time.sleep(3)
+    return ok
+
+
+def goto(target, expect, tag, tries=3):
+    """Open the drawer, tap the row, and require the destination to be on screen.
+
+    The first probe trusted drive.open_nav(): it taps, sees *a* change and calls the step
+    done, so a tap that landed one row off looked like success and the next check read
+    Home. Here the row is matched exactly, the drawer's own labels are logged, and the
+    screen is only "reached" when the text that screen owns is up.
+    """
+    for attempt in range(1, tries + 1):
+        ls = labels()
+        if any(e in l for l in ls for e in expect):
+            return True
+        # الطريق اللي بيشتغل: تاب «المزيد» في الشريط السفلي بيعرض قايمة الشاشات كلها.
+        # الدرج نفسه مابيوصلش لحاجة على نسخة الزجاج (صفوفه بتقفل الدرج بس)، فبنجرّبه
+        # تاني كملاحظة، مش كطريق.
+        if tap_label("المزيد", exact=True):
+            time.sleep(1.6)
+            shot("nav_%s_more_%d.png" % (tag, attempt))
+            if tap_label(target, exact=True):
+                time.sleep(2.0)
+                shot("nav_%s_more_after_%d.png" % (tag, attempt))
+                if any(e in l for l in labels() for e in expect):
+                    return True
+            drive.ensure_home()
+        if not tap_label("القائمة", exact=True):
+            shot("nav_%s_no_menu_%d.png" % (tag, attempt))
+            drive.ensure_home()
+            continue
+        time.sleep(2.2)
+        shot("nav_%s_drawer_%d.png" % (tag, attempt))
+        print("probe: drawer labels: %s" % " | ".join(labels()[:20])[:400], flush=True)
+        dump_tree("drawer_%s_%d.xml" % (tag, attempt))
+        point = None
+        for _ in range(4):
+            point = label_point(target, exact=True)
+            if point:
+                break
+            drive.swipe_up()
+            time.sleep(1.0)
+        if not point:
+            shot("nav_%s_no_row_%d.png" % (tag, attempt))
+            drive.sh("input", "keyevent", "KEYCODE_BACK")
+            time.sleep(1.2)
+            continue
+        # الصف بيتحرك مع أنيميشن الدرج، والشجرة ممكن تكون من لحظة قبله: بنضرب النقطة
+        # وبعدها نقط صغيرة فوقها وتحتها، وبنقبل أول ضربة توصل للشاشة المطلوبة.
+        h = drive.screen_height()
+        for dy in (0, -int(h * 0.02), int(h * 0.02), -int(h * 0.05), int(h * 0.05)):
+            drive.tap(point[0], point[1] + dy)
+            time.sleep(2.0)
+            ls = labels()
+            if any(e in l for l in ls for e in expect):
+                break
+            still_drawer = any(x in " ".join(ls) for x in ("سجل الأخطاء", "الوضع الليلي"))
+            if not still_drawer:
+                break
+        shot("nav_%s_after_%d.png" % (tag, attempt))
+        ls = labels()
+        if any(e in l for l in ls for e in expect):
+            return True
+        print("probe: after tapping «%s» the screen shows: %s"
+              % (target, " | ".join(ls[:14])[:300]), flush=True)
+        drive.ensure_home()
+    return False
+
+
+def start():
+    drive.dismiss_system_dialogs()
+    if drive.ensure_home():
+        return True
+    login_if_needed()
+    drive.dismiss_system_dialogs()
+    return drive.ensure_home()
+
+
+def drawer_rows_navigate():
+    """هل صفوف الدرج بتوصل؟ بيتقاس مرة واحدة: الرئيسية → الدرج → «المصروفات»."""
+    drive.ensure_home()
+    before = " ".join(labels()[:6])
+    if not tap_label("القائمة", exact=True):
+        return rec("P30", "drawer_row_navigates", False, "the drawer button «القائمة» was not on screen")
+    time.sleep(2.2)
+    shot("30_drawer_open.png")
+    if not tap_label("المصروفات", exact=True):
+        return rec("P30", "drawer_row_navigates", False, "«المصروفات» was not a row in the drawer")
+    time.sleep(2.2)
+    shot("31_after_drawer_expenses.png")
+    got, ls = has_any("إجمالي الشهر", "أنواع المصروفات")
+    rec("P30", "drawer_row_navigates", got,
+        "the drawer row opened المصروفات" if got else
+        "the drawer row closed the drawer and left the screen at: %s (before: %s)"
+        % (" | ".join(ls[:8])[:200], before[:120]))
+    return got
+
+
+def expenses_screen():
+    ok = rec("P01", "expenses_opens",
+             goto("المصروفات", ["إجمالي الشهر", "أنواع المصروفات"], "expenses"),
+             "drawer → المصروفات, and the screen shows its own cards")
+    shot("01_expenses.png")
+    got, ls = has_any("إجمالي الشهر", "أنواع المصروفات", "آخر المصروفات")
+    rec("P02", "expenses_content", got,
+        "إجمالي الشهر / أنواع المصروفات / آخر المصروفات" if got else
+        "missing on screen: %s" % " | ".join(ls[:12])[:300])
+    occlusion("expenses")
+    return ok
+
+
+def expenses_add_and_delete():
+    if not tap_label("+ مصروف جديد"):
+        return rec("P03", "expense_dialog_opens", False, "«+ مصروف جديد» not on the screen")
+    shot("02_expense_dialog.png")
+    opened, _ = has_any("مصروف جديد")
+    rec("P03", "expense_dialog_opens", opened, "dialog title «مصروف جديد»")
+    if not opened:
+        return False
+    tap_label("رواتب", exact=True)
+    if not type_into("المبلغ", "250"):
+        return rec("P04", "expense_amount_typed", False, "the amount field was not found")
+    shot("03_expense_filled.png")
+    if not save_dialog():
+        return rec("P04", "expense_saved", False, "«حفظ» was not on the dialog")
+    scroll_to_top()
+    saved = wait_any(["المصروف اتسجل"], 8.0)
+    shot("04_expense_saved.png")
+    rec("P04", "expense_saved", saved,
+        "«المصروف اتسجل»" if saved else "no confirmation after «حفظ»: %s" % " | ".join(labels()[:12])[:240])
+    if not saved:
+        return False
+    # الحذف: أيقونة السلة على أول سطر، وبعدها تأكيد
+    if not tap_label("مسح المصروف", scroll=True):
+        return rec("P05", "expense_delete", False, "the row's delete icon was not on the screen")
+    shot("05_expense_confirm.png")
+    tap_label("امسح", exact=True)
+    scroll_to_top()
+    deleted = wait_any(["المصروف اتمسح"], 8.0)
+    shot("06_expense_deleted.png")
+    # The banner is one witness; the row leaving the list is the other, and it is the one
+    # that cannot be produced by a banner alone.
+    gone = count_labels("250") == 0
+    return rec("P05", "expense_delete", deleted or gone,
+               "«المصروف اتمسح»" if deleted else
+               ("the banner was missed but the row is gone from آخر المصروفات" if gone
+                else "no confirmation after delete, and the 250 row is still on the screen"))
+
+
+def supplies_screen():
+    ok = rec("P10", "supplies_opens",
+             goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies"),
+             "drawer → مستلزمات العيادة, and the screen shows its own cards")
+    shot("10_supplies.png")
+    got, ls = has_any("مطلوب طلبه", "الاستورات (")
+    rec("P11", "supplies_content", got,
+        "مطلوب طلبه / الاستورات" if got else "missing on screen: %s" % " | ".join(ls[:12])[:300])
+    # الصفوف جوه كارت الاستور: التجربة اللي شوفناها إن الكارت فاضي — بنسأل الشجرة
+    # والصور، وبنسجّل كل التسميات عشان يبان الفرق بين «مش موجودة» و«موجودة ومش ظاهرة».
+    dump_tree("supplies.xml")
+    ls = labels()
+    print("probe: supplies labels: %s" % " | ".join(ls)[:1200], flush=True)
+    arrives_all, _ = has_any("الكل وصل")
+    # The rows live below the store card's buttons, so on a tall screen they are not composed
+    # until the list is scrolled. Ask the tree only after scrolling to them, and then measure
+    # the name: a row whose name column has collapsed to a sliver is a row that "is in the
+    # tree" and still unreadable, and the width is the difference between the two.
+    name_box = None
+    for _ in range(6):
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            nodes = []
+        for n in nodes:
+            t = (n["text"] or "").strip()
+            if t in ("قفازات", "مخدر") or t.startswith("ProbeGloves"):
+                name_box = (t, n["bounds"])
+                break
+        if name_box:
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+    shot("10b_store_rows.png")
+    if name_box:
+        name, b = name_box
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b or "")
+        w = (int(m.group(3)) - int(m.group(1))) if m else 0
+        h = (int(m.group(4)) - int(m.group(2))) if m else 0
+        readable = w >= 80
+        rec("P12b", "store_items_render", readable,
+            "the store row «%s» is drawn %dx px" % (name, w) if readable else
+            "the store row «%s» IS in the tree, drawn in a %dpx-wide column %dpx tall at %s — "
+            "one character per line, unreadable" % (name, w, h, b))
+    else:
+        rec("P12b", "store_items_render", False,
+            "no store row was in the tree even after scrolling to it"
+            + (" — yet «الكل وصل» is on screen, and that button only renders when the item list is not empty"
+               if arrives_all else ""))
+    money, _ = has_any("كان عليا")
+    rec("P12", "store_money_visible_for_the_doctor", money,
+        "«كان عليا» on the store card" if money else
+        "no «كان عليا» — either no store, or the money is hidden from this account")
+    occlusion("supplies")
+    return ok
+
+
+def supplies_item_cycle():
+    if not tap_label("+ نقص جديد"):
+        return rec("P13", "supply_dialog_opens", False, "«+ نقص جديد» not on the screen")
+    shot("11_supply_dialog.png")
+    opened, _ = has_any("نقص جديد")
+    rec("P13", "supply_dialog_opens", opened, "dialog title «نقص جديد»")
+    if not opened:
+        return False
+    type_into("اسم الصنف", "ProbeGloves")
+    type_into("الكمية", "3")
+    shot("12_supply_filled.png")
+    if not save_dialog():
+        return rec("P14", "supply_added", False, "«حفظ» was not on the dialog")
+    scroll_to_top()
+    added = wait_any(["اتضاف للنواقص"], 8.0)
+    shot("13_supply_added.png")
+    rec("P14", "supply_added", added,
+        "«اتضاف للنواقص»" if added else "no confirmation: %s" % " | ".join(labels()[:12])[:240])
+    if not added:
+        return False
+    if not tap_label("تعديل الصنف", scroll=True):
+        return rec("P15", "supply_edited", False, "the edit icon was not on the screen")
+    type_into("الكمية", "5")
+    if not save_dialog():
+        return rec("P15", "supply_edited", False, "«حفظ» was not on the edit dialog")
+    scroll_to_top()
+    edited = wait_any(["الصنف اتعدّل"], 8.0)
+    shot("14_supply_edited.png")
+    # Second witness: the row now reads «× 5» instead of «× 3».
+    qty = count_labels("× 5") > 0
+    rec("P15", "supply_edited", edited or qty,
+        "«الصنف اتعدّل»" if edited else
+        ("the banner was missed but the row now reads × 5" if qty
+         else "no confirmation after edit, and no row reads × 5"))
+    return True
+
+
+def supplies_order_button():
+    """«ابعت الطلب»: on an emulator with no WhatsApp this must SAY so, not go quiet."""
+    if not tap_label("ابعت الطلب", scroll=True):
+        return rec("P16", "order_button_answers", False, "«ابعت الطلب» not on the screen")
+    time.sleep(2.0)
+    drive.dismiss_system_dialogs()
+    time.sleep(1.0)
+    shot("15_order_pressed.png")
+    said, ls = has_any("مفيش واتساب", "لو الرسالة اتبعتت", "مفيش رقم واتساب")
+    rec("P16", "order_button_answers", said,
+        "the screen said what happened" if said else
+        "nothing on screen after the order tap: %s" % " | ".join(ls[:12])[:260])
+    # «تم الإرسال» بيسأل وبيعلّم — الضغطة لازم تفتح حوار
+    if tap_label("تم الإرسال"):
+        shot("16_order_sent_confirm.png")
+        asked, _ = has_any("اتطلب")
+        tap_label("إلغاء", exact=True)
+        return rec("P17", "order_sent_asks", asked, "the confirm dialog appeared")
+    return rec("P17", "order_sent_asks", False, "«تم الإرسال» was not on the screen")
+
+
+def supplies_delete():
+    if not tap_label("حذف الصنف", scroll=True):
+        return rec("P18", "supply_deleted", False, "the delete icon was not on the screen")
+    # Counted with the row on screen and the confirm dialog over it: the tree keeps the card.
+    rows_before = count_labels("حذف الصنف")
+    shot("17_supply_delete_confirm.png")
+    tap_label("امسح", exact=True)
+    scroll_to_top()
+    said = wait_any(["الصنف اتشال"], 8.0)
+    shot("18_supply_deleted.png")
+    for _ in range(4):
+        drive.swipe_up()
+        time.sleep(0.7)
+    rows_after = count_labels("حذف الصنف")
+    gone = rows_after == rows_before - 1
+    return rec("P18", "supply_deleted", said or gone,
+               "«الصنف اتشال»" if said else
+               ("the banner was missed but a row left the card (%d → %d)" % (rows_before, rows_after)
+                if gone else
+                "no confirmation after delete, and the row count did not move (%d → %d)"
+                % (rows_before, rows_after)))
+
+
+def write_summary():
+    path = os.path.join(OUT, "summary.md")
+    red = [r for r in ROWS if r[2] == "FAIL"]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("# supplies + expenses probe — %s · %s\n\n" % (
+            os.environ.get("LANE_NAME", "?"), os.environ.get("GITHUB_SHA", "")[:12]))
+        f.write("Device: api %s · %s · locale %s · font %s\n\n" % (
+            os.environ.get("LANE_API", "?"), os.environ.get("LANE_PROFILE", "?"),
+            os.environ.get("LANE_LOCALE", "?"), os.environ.get("LANE_FONT", "?")))
+        f.write("| id | what | verdict | detail |\n|---|---|---|---|\n")
+        for cid, name, verdict, detail in ROWS:
+            f.write("| %s | %s | %s | %s |\n" % (cid, name, verdict, detail.replace("|", "/")))
+        f.write("\n%d checks, %d failed. Screenshots: probe/*.png\n" % (len(ROWS), len(red)))
+    print("probe: wrote %s (%d checks, %d failed)" % (path, len(ROWS), len(red)), flush=True)
+    return len(red)
+
+
+def main():
+    os.makedirs(D, exist_ok=True)
+    try:
+        install()
+        home = start()
+        rec("P00", "app_reaches_home", home,
+            "home anchor «حجوزات النهاردة»" if home else
+            "screen shows: %s" % " | ".join(labels()[:14])[:300])
+        occlusion("home")
+        drawer_rows_navigate()
+        expenses_screen()
+        expenses_add_and_delete()
+        supplies_screen()
+        supplies_item_cycle()
+        supplies_order_button()
+        supplies_delete()
+    except Exception:
+        traceback.print_exc()
+        rec("P99", "probe_completed", False, "the probe aborted: see the log")
+    failed = write_summary()
+    return 0 if failed == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

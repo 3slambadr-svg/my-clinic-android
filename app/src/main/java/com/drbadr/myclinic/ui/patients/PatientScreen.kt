@@ -32,6 +32,9 @@ import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.core.canSeeMoney
+import com.drbadr.myclinic.core.Guards
+import com.drbadr.myclinic.core.refuse
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalPalette
@@ -53,7 +56,19 @@ fun PatientFileScreen(state: AppState, patientId: String) {
     }
     val ready = state.identity as? IdentityState.Ready
     val canMoney = ready != null && ready.can("accounts")
+    // أرصدة المريض: قراية. بتتعرض للي عنده «الحسابات» أو «شوف الأسعار والأرصدة».
+    // الكتابة (دفعة/خصم/تعديل فلوس/زيارة بسعر) لسه على «الحسابات» بس.
+    val canSeeMoney = ready != null && ready.canSeeMoney()
     val canDelete = ready != null && ready.can("delete")
+    val refuseMoney = {
+        state.refusal = refuse(
+            Guards.PERMISSION,
+            "الفلوس دي صلاحية المدير — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
+            "تمام",
+            state.diag
+        )
+        Unit
+    }
     val ctx = LocalContext.current
     val money = remember(state.revision, patientId) { patientMoney(state.repo, patientId) }
     val rows = remember(state.revision, patientId) { statementRows(state.repo, patientId) }
@@ -86,7 +101,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
             onDelete = { if (canDelete) dialog = "delete" else notice = "مسح الملف محتاج صلاحية الحذف" }
         )
 
-        if (canMoney) {
+        if (canSeeMoney) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
                 PatientMoneyTiles(money)
             }
@@ -99,10 +114,10 @@ fun PatientFileScreen(state: AppState, patientId: String) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                OutlinedButton({ dialog = "visit" }) { Text("+ زيارة / خدمة", maxLines = 1, softWrap = false) }
-                OutlinedButton({ dialog = "pay" }) { Text("+ دفعة", maxLines = 1, softWrap = false) }
-                OutlinedButton({ dialog = "disc" }) { Text("+ خصم", maxLines = 1, softWrap = false) }
-                OutlinedButton({ dialog = "money" }) { Text("تعديل الفلوس", maxLines = 1, softWrap = false) }
+                OutlinedButton({ if (canMoney) dialog = "visit" else refuseMoney() }) { Text("+ زيارة / خدمة", maxLines = 1, softWrap = false) }
+                OutlinedButton({ if (canMoney) dialog = "pay" else refuseMoney() }) { Text("+ دفعة", maxLines = 1, softWrap = false) }
+                OutlinedButton({ if (canMoney) dialog = "disc" else refuseMoney() }) { Text("+ خصم", maxLines = 1, softWrap = false) }
+                OutlinedButton({ if (canMoney) dialog = "money" else refuseMoney() }) { Text("تعديل الفلوس", maxLines = 1, softWrap = false) }
                 OutlinedButton({ dialog = "fu" }) { Text("+ متابعة", maxLines = 1, softWrap = false) }
                 OutlinedButton({ state.open(Route.PrescriptionsFor(p.id)) }) {
                     Text("+ روشتة", maxLines = 1, softWrap = false)
@@ -130,14 +145,15 @@ fun PatientFileScreen(state: AppState, patientId: String) {
     // `remember(state.revision)`، فمن غير الزيادة دي الزيارة أو الدفعة بتتكتب في المستودع
     // والشاشة بتفضل عرضة القايمة القديمة — اللي بيسجّل بيشوف «مفيش» ويفتكر إنه ضاع.
     when (dialog) {
-        "visit" -> AddVisitDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
+        "visit" -> AddVisitDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null }, allowed = canMoney)
         "pay" -> AddPaymentDialog(
             state.repo, p, (ready?.email ?: "").ifBlank { "—" },
-            onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null }
+            onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null },
+            allowed = canMoney
         )
-        "disc" -> AddDiscountDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
+        "disc" -> AddDiscountDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null }, allowed = canMoney)
         "fu" -> AddFollowUpDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
-        "money" -> EditMoneyDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
+        "money" -> EditMoneyDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null }, allowed = canMoney)
         "data" -> EditPatientDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
         "delete" -> AlertDialog(
             onDismissRequest = { dialog = null },
@@ -151,6 +167,16 @@ fun PatientFileScreen(state: AppState, patientId: String) {
                 }) { Text("امسح") }
             },
             dismissButton = { TextButton(onClick = { dialog = null }) { Text("إلغاء") } }
+        )
+    }
+
+    // رفض الفعل: بيظهر جوه الملف نفسه، بسبب وزرار — مش زرار بيختفي في صمت.
+    state.refusal?.let { r ->
+        AlertDialog(
+            onDismissRequest = { state.refusal = null },
+            title = { Text("محتاج حاجة كمان") },
+            text = { Text(r.cause, style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = { TextButton(onClick = { state.refusal = null }) { Text(r.fixLabel) } }
         )
     }
 }

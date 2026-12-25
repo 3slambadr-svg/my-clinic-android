@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.drbadr.myclinic.BuildConfig
+import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.Booking
 import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.R
@@ -58,6 +59,7 @@ import com.drbadr.myclinic.core.BookingStatus
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
@@ -82,21 +84,31 @@ fun HomeScreen(state: AppState) {
     val bookings = state.repo.bookingsOn(today)
     val followUps = state.repo.followUps().filter { !it.done && !it.cancelled }
     // نفس رقم «إجمالي المديونيات» في الحسابات، من نفس الدالة.
-    val debts = Money(state.repo).totalDebt()
+    val money = Money(state.repo)
+    val debts = money.totalDebt()
     val paymentsToday = state.repo.patients()
         .flatMap { state.repo.paymentsOf(it.id) }
         .filter { Fmt.date(it.at) == Fmt.date(today) }
-    val income = paymentsToday.sumOf { it.amount }
+    // التحصيل من `Money` (قروش) مش مجموع Double في الشاشة: ١٫٠٠٥ كانت بتتعرض «١ ج.م» هنا
+    // و«١٫٠١ ج.م» في شاشة المدفوعات (SPEC 5.1).
+    val income = money.collectedOn(today).collected
     // مديونيات المتابعات: أرصدة المرضى اللي لسه في متابعة — بتظهر هنا بس،
     // لأن المريض اللي في متابعة مش مديون لحد ما متابعته تتشال (قاعدة الصفحة).
-    val followUpIds = followUps.map { it.patientId }.toSet()
-    val followUpDebt = followUpIds.sumOf { id -> maxOf(0.0, state.repo.balance(id)) }
+    // مديونيات المتابعات من `Money.debtInFollowUp` — نفس الرقم اللي في شاشة الحسابات.
+    // الحساب القديم كان `repo.balance` اللي بيرجّع صفر لأي مريض في متابعة، فالكارت
+    // اللي الدكتور طلبه ماكانش بيظهر أبدًا.
+    val followUpDebt = money.debtInFollowUp(today)
     val p = LocalPalette.current
+    // فلوس الرئيسية: «محصّل النهاردة» دخل، فبيفضل على «الحسابات» بس. الأرصدة
+    // والمديونيات بتتعرض للي عنده «الحسابات» أو «شوف الأسعار والأرصدة».
+    // اللي معندوش ولا واحدة مابيشوفش رقم فلوس هنا خالص (SPEC 3.2).
+    val canMoney = state.identity.can("accounts")
+    val canSeeMoney = state.identity.canSeeMoney()
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // الحجز المفتوح على نافذة المسح — null يعني مفيش نافذة
     var bookingToDelete by remember { mutableStateOf<com.drbadr.myclinic.core.Booking?>(null) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         // ---- الإشعارات: لو مطفية على الجهاز، الكارت بيقولها ويفتح إعدادات التطبيق
         val notifOn = remember {
             androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
@@ -169,7 +181,7 @@ fun HomeScreen(state: AppState) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
             HomeTile(
                 Modifier.weight(1f), "حجوزات النهاردة", bookings.size.toString(),
-                hint = if (bookings.isEmpty()) "مفيش حجز لسه" else "${bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.DONE }} خلصوا",
+                hint = if (bookings.isEmpty()) "مفيش حجز لسه" else Ar.finished(bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.DONE }),
                 tint = null, stroke = p.line, onClick = { state.open(Route.Bookings) }
             )
             HomeTile(
@@ -180,26 +192,26 @@ fun HomeScreen(state: AppState) {
                 onClick = { state.open(Route.Bookings) }
             )
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+        if (canMoney || canSeeMoney) Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
             // محصّل النهاردة دايمًا OK_WEAK بإطار OK — حتى لو صفر — زي الصفحة.
-            HomeTile(
-                Modifier.weight(1f), "محصّل النهاردة", Fmt.money(income),
-                hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else "${paymentsToday.size} دفعة",
+            if (canMoney) HomeTile(
+                Modifier.weight(1f), "محصّل النهاردة", money.text(income),
+                hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else Ar.payments(paymentsToday.size),
                 tint = p.okWeak, stroke = p.ok, onClick = { state.open(Route.AccountsToday) }
             )
-            HomeTile(
-                Modifier.weight(1f), "إجمالي المديونيات", Money(state.repo).text(debts),
-                hint = if (debts > 0.0) "${state.repo.patients().count { state.repo.balance(it.id) > 0.0 }} مريض عليهم فلوس" else null,
-                tint = if (debts > 0.0) p.dangerWeak else null,
-                stroke = if (debts > 0.0) p.danger else p.line,
+            if (canSeeMoney) HomeTile(
+                Modifier.weight(1f), "إجمالي المديونيات", money.text(debts),
+                hint = if (debts > 0L) Ar.debtors(money.rows(today).count { it.debt > 0L }) else null,
+                tint = if (debts > 0L) p.dangerWeak else null,
+                stroke = if (debts > 0L) p.danger else p.line,
                 onClick = { state.open(Route.Accounts) }
             )
         }
 
         // ---- كارت الدهبي: مديونيات المتابعات
-        if (followUpDebt > 0.0) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
+        if (canSeeMoney && followUpDebt > 0L) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
             Text("إجمالي مديونيات المتابعات", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = p.text))
-            Text(Fmt.money(followUpDebt), style = TextStyle(fontSize = TS.bigMoney, fontWeight = FontWeight.ExtraBold, color = p.text))
+            Text(money.text(followUpDebt), style = TextStyle(fontSize = TS.bigMoney, fontWeight = FontWeight.ExtraBold, color = p.text))
             // السطر اللي تحت («٢ مرضى في المتابعة · بتتحسب…») اتشال بطلب الدكتور:
             // «شيلها ملهاش لزمة». الإجمالي نفسه فضل زي ما هو.
         }
@@ -307,7 +319,8 @@ fun HomeScreen(state: AppState) {
                     }
                 val doneToday = bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.DONE }
                 if (doneToday > 0) Text(
-                    "$doneToday خلصوا النهاردة وخرجوا من الطابور — موجودين في «كل الحجوزات» وفي سجل المريض.",
+                    if (doneToday == 1) "واحد خلص النهاردة وخرج من الطابور — موجود في «كل الحجوزات» وفي سجل المريض."
+                    else "$doneToday خلصوا النهاردة وخرجوا من الطابور — موجودين في «كل الحجوزات» وفي سجل المريض.",
                     style = TextStyle(fontSize = TS.meta, color = p.muted)
                 )
             }
@@ -341,13 +354,13 @@ fun HomeScreen(state: AppState) {
                             Text(f.patientName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text))
                             val bits = buildList {
                                 if (f.note.isNotBlank()) add(f.note)
-                                val bal = state.repo.balance(f.patientId)
-                                if (bal > 0.0) add("عليه " + Money(state.repo).owed(Math.round(bal * 100)))
-                                if (f.everyDays > 0) add(everyLabel(f.everyDays))
-                                if (f.missedCount > 0) add("غاب ${f.missedCount} مرة")
+                                val bal = Money(state.repo).balance(f.patientId)
+                                if (canSeeMoney && bal > 0L) add("عليه " + Money(state.repo).text(bal))
+                                if (f.everyDays > 0) add(Ar.every(f.everyDays))
+                                if (f.missedCount > 0) add("غاب " + Ar.times(f.missedCount))
                                 if (f.rollCount > 0) add(
                                     "متحوّل من " + (f.origDate?.let { Fmt.date(it) } ?: "") +
-                                        (if (f.rollCount > 1) " · اتأجل ${f.rollCount} مرات" else "")
+                                        (if (f.rollCount > 1) " · اتأجل " + Ar.times(f.rollCount) else "")
                                 )
                             }
                             if (bits.isNotEmpty()) Text(
@@ -401,9 +414,9 @@ fun HomeScreen(state: AppState) {
         }
 
         // ---- مديونيات متأخرة
-        val debtors = state.repo.patients().map { it to state.repo.balance(it.id) }.filter { it.second > 0.0 }
+        val debtors = state.repo.patients().map { it to money.debt(it.id) }.filter { it.second > 0L }
             .sortedByDescending { it.second }
-        if (debtors.isNotEmpty()) ClinicCard {
+        if (canSeeMoney && debtors.isNotEmpty()) ClinicCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("مديونيات متأخرة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
                 TextButton(onClick = { state.open(Route.Accounts) }) { Text("عرض الكل", style = TextStyle(fontSize = TS.secondary, color = p.primaryDark)) }
@@ -412,7 +425,7 @@ fun HomeScreen(state: AppState) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(pat.name, style = TextStyle(fontSize = TS.body, color = p.text))
                     Text(
-                        Money(state.repo).owed(Math.round(bal * 100)),
+                        Money(state.repo).owed(bal),
                         style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.danger)
                     )
                 }
@@ -455,7 +468,12 @@ fun HomeScreen(state: AppState) {
                         if (pointing.isNotEmpty()) {
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "ومعاه " + (if (pointing.size == 1) "متابعة واحدة" else "${pointing.size} متابعات") + " اتعملوا من الحجز ده.",
+                                "ومعاه " + (when {
+                                    pointing.size == 1 -> "متابعة واحدة اتعملت"
+                                    pointing.size == 2 -> "متابعتين اتعملوا"
+                                    pointing.size in 3..10 -> "${pointing.size} متابعات اتعملوا"
+                                    else -> "${pointing.size} متابعة اتعملوا"
+                                }) + " من الحجز ده.",
                                 style = TextStyle(fontSize = TS.meta, color = p.muted)
                             )
                         }
@@ -464,7 +482,7 @@ fun HomeScreen(state: AppState) {
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "الزيارة اللي اتسجلت منه بتفضل في سجل المريض — هي حساب، مش ميعاد." +
-                                (if (paysOnThem > 0) " وفيه $paysOnThem دفعة متسجلة عليها، مش هتتمسح." else ""),
+                                (if (paysOnThem > 0) " وفيه " + Ar.count(paysOnThem, "مفيش دفعات", "دفعة واحدة متسجلة", "دفعتين متسجلتين", "دفعات متسجلة", "دفعة متسجلة") + " عليها، مش هتتمسح." else ""),
                             style = TextStyle(fontSize = TS.meta, color = p.muted)
                         )
                     }
@@ -484,16 +502,6 @@ fun HomeScreen(state: AppState) {
             }
         )
     }
-}
-
-/** «كل يوم / كل يومين / كل أسبوع / كل 15 يوم / كل شهر» — نفس fuEveryLabel في الصفحة (app.js:1671). */
-private fun everyLabel(n: Int): String = when (n) {
-    1 -> "كل يوم"
-    2 -> "كل يومين"
-    7 -> "كل أسبوع"
-    15 -> "كل 15 يوم"
-    30 -> "كل شهر"
-    else -> "كل $n أيام"
 }
 
 /** مربع رقم في الصفحة الرئيسية: عنوان صغير، رقم كبير، وشرح اختياري. */
@@ -558,7 +566,11 @@ fun PatientsScreen(state: AppState) {
             label = { Text("ابحث عن مريض بالاسم") },
             modifier = Modifier.fillMaxWidth().padding(12.dp)
         )
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            // آخر مريض في الليستة لازم يعرف يطلع فوق الشريط العايم
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = BarHeight)
+        ) {
             items(patients) { p ->
                 CardBox {
                     Row(
@@ -591,31 +603,7 @@ fun PatientScreen(state: AppState, patientId: String) {
 
 
 
-@Composable
-fun ExpensesScreen(state: AppState) {
-    val expenses = state.repo.expenses().sortedByDescending { it.at }
-    var adding by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        CardBox {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("إجمالي المصروفات: ${Fmt.money(expenses.sumOf { it.amount })}", style = MaterialTheme.typography.titleMedium)
-                Button(onClick = { adding = true }) { Text("+ مصروف") }
-            }
-        }
-        if (adding) AddExpenseDialog(state) { adding = false }
-        expenses.forEach { e ->
-            CardBox {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column {
-                        Text(e.type, style = MaterialTheme.typography.bodyLarge)
-                        Text(Fmt.date(e.at), style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Text(Fmt.money(e.amount), style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-        }
-    }
-}
+
 
 /**
  * تسجيل مصروف: التصنيف والمبلغ والملاحظة. التاريخ هو النهاردة، زي زرار «+ مصروف»
@@ -674,7 +662,7 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
 
 @Composable
 fun SuppliesScreen(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         state.repo.supplies().forEach { s ->
             CardBox {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -692,7 +680,7 @@ fun SuppliesScreen(state: AppState) {
 
 @Composable
 fun PrescriptionsScreen(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         state.repo.prescriptions().forEach { rx ->
             CardBox {
                 Text(rx.patientName, style = MaterialTheme.typography.titleMedium)
@@ -722,6 +710,25 @@ private fun parseDay(text: String): java.time.LocalDate? {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReportsScreen(state: AppState) {
+    // التقارير: «reports» بتفتح الشاشة، و«الحسابات» بتفتح أرقامها (SPEC 3.2 و5.8).
+    // من غير «reports» الشاشة بتقول السبب ومابتتقفلش، ومن غير «الحسابات» بتفتح
+    // بسطر واحد — مش أرقام مخفية ورا صفر.
+    if (!state.identity.can("reports")) {
+        MoneyRefusal(state, "التقارير")
+        return
+    }
+    if (!state.identity.can("accounts")) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            CardBox {
+                Text("أرقام التقارير محتاجة صلاحية الحسابات", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+        return
+    }
     var period by remember { mutableStateOf("النهاردة") }
     var fromText by remember { mutableStateOf("") }
     var toText by remember { mutableStateOf("") }
@@ -748,10 +755,11 @@ fun ReportsScreen(state: AppState) {
         return !d.isBefore(r.first) && !d.isAfter(r.second)
     }
     val payments = state.repo.patients().flatMap { state.repo.paymentsOf(it.id) }.filter { inRange(it.at) }
-    val income = payments.sumOf { it.amount }
-    val expenses = state.repo.expenses().filter { inRange(it.at) }.sumOf { it.amount }
+    // كل الأرقام بالقروش: مجموع Double في الشاشة بيعرض قروش مختلفة عن Money (SPEC 5.1/M7).
+    val income = payments.sumOf { Money.piastersOf(it.amount) }
+    val expenses = state.repo.expenses().filter { inRange(it.at) }.sumOf { Money.piastersOf(it.amount) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         // الأزرار بحجم كلامها وبتنزل سطر جديد لما تخلص المساحة — «فترة مخصصة» ماينفعش
         // تتقسم نصين («فترة مخص» + «صة») في الشاشة اللي الدكتور بيفتحها كل يوم.
         FlowRow(
@@ -786,25 +794,25 @@ fun ReportsScreen(state: AppState) {
         CardBox {
             Text("الفترة: $period", style = MaterialTheme.typography.titleMedium)
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("الدخل", style = MaterialTheme.typography.bodyLarge); Text(Fmt.money(income), style = MaterialTheme.typography.bodyLarge)
+                Text("الدخل", style = MaterialTheme.typography.bodyLarge); Text(Money(state.repo).text(income), style = MaterialTheme.typography.bodyLarge)
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("المصروفات", style = MaterialTheme.typography.bodyLarge); Text(Fmt.money(expenses), style = MaterialTheme.typography.bodyLarge)
+                Text("المصروفات", style = MaterialTheme.typography.bodyLarge); Text(Money(state.repo).text(expenses), style = MaterialTheme.typography.bodyLarge)
             }
             HorizontalDivider()
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("الصافي", style = MaterialTheme.typography.titleMedium)
                 // الصافي مابيتقصّش عند صفر: شهر مصروفه أكتر من دخله لازم يبان بسالب،
                 // وإلا الشاشة بتقول «صفر» والحقيقة إنه خسر.
-                Text(Fmt.money(income - expenses), style = MaterialTheme.typography.titleMedium)
+                Text(Money(state.repo).text(income - expenses), style = MaterialTheme.typography.titleMedium)
             }
         }
         CardBox {
             Text("الدخل بطريقة الدفع", style = MaterialTheme.typography.titleMedium)
             PayMethod.entries.forEach { m ->
-                val total = payments.filter { it.method == m }.sumOf { it.amount }
+                val total = payments.filter { it.method == m }.sumOf { Money.piastersOf(it.amount) }
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(m.label, style = MaterialTheme.typography.bodyLarge); Text(Fmt.money(total), style = MaterialTheme.typography.bodyLarge)
+                    Text(m.label, style = MaterialTheme.typography.bodyLarge); Text(Money(state.repo).text(total), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
@@ -815,7 +823,7 @@ fun ReportsScreen(state: AppState) {
 // مهجور: الشاشة الحقيقية في ui/settings/SettingsPage.kt — المسار بيوصلها هي.
 // السطر ده بيتشال بعد ما الشاشة تبقى خضرا على الأجهزة، مش قبل كده.
 fun SettingsScreen(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         if (BuildConfig.READ_ONLY) CardBox {
             Text("نسخة قراءة فقط", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -870,7 +878,7 @@ fun NotificationsScreen(state: AppState) {
 // مهجور: الشاشة الحقيقية في ui/settings/DiagnosticsPage.kt.
 fun DiagnosticsScreen(state: AppState) {
     val entries = state.diag.all()
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         CardBox {
             Text("سجل الأخطاء", style = MaterialTheme.typography.titleMedium)
             Text("مفيش أي بيانات مريض في السجل — الأسماء والمبالغ بتتشال قبل التسجيل.", style = MaterialTheme.typography.bodyMedium)

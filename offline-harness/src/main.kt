@@ -1,0 +1,652 @@
+package harness
+
+import android.content.Context
+import androidx.work.WorkerParameters
+import com.drbadr.myclinic.core.*
+import com.google.firebase.firestore.FakeServer
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+val CLINIC = "clinics/main2"
+
+fun hdr(n: String, t: String) = println("\n===== $n: $t =====")
+
+fun main() {
+    // The comparison is on Arabic text ("5:30 م", a patient name). A POSIX default charset
+    // would turn both sides into '?' and hide a real difference, or invent one.
+    System.setOut(java.io.PrintStream(java.io.FileOutputStream(java.io.FileDescriptor.out), true, "UTF-8"))
+    val ctx = Context()
+    Outbox.init(ctx)
+    val day = LocalDate.of(2026, 12, 25)
+    val at = Instant.parse("2026-12-25T13:05:00Z")
+
+    // ---------------------------------------------------------------- A
+    hdr("A", "two writes to the SAME document in the queue")
+    FakeServer.reset(); Outbox.clear()
+    Outbox.enqueue("bookings", "b1", mapOf("patientId" to "p1", "date" to "2026-12-25", "price" to 300.0), "uid-doctor")
+    Outbox.enqueue("bookings", "b1", mapOf("status" to "done"), "uid-doctor")
+    println("queue size = ${Outbox.size()}")
+    println("queued payload = ${Outbox.all().first().getJSONObject("fields")}")
+
+    // ---------------------------------------------------------------- B
+    hdr("B", "booking created offline (write fails), then status changed while online")
+    FakeServer.reset(); Outbox.clear()
+    val repo = FirestoreRepo("uid-doctor", readOnly = false)
+    val b = Booking(
+        id = "bk-1", patientId = "p1", patientName = "سارة",
+        date = day, at = at, price = 300.0, serviceName = "حشو"
+    )
+    FakeServer.mode = FakeServer.Mode.ERROR
+    repo.addBooking(b)
+    println("after failed create  -> app queue = ${Outbox.size()}")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    repo.setBookingStatus("bk-1", BookingStatus.ARRIVED, "")
+    println("after status ACKED   -> app queue = ${Outbox.size()}")
+    println("cloud booking doc    = ${FakeServer.docs["$CLINIC/bookings/bk-1"]}")
+
+    // ---------------------------------------------------------------- C
+    hdr("C", "payment recorded, then deleted with no network")
+    FakeServer.reset(); Outbox.clear()
+    val r2 = loadedRepoWithPatient()
+    r2.addPayment(Payment("pay-1", "p1", 300.0, PayMethod.CASH, at, "د/ إسلام"))
+    println("cloud has pay-1 before delete = ${FakeServer.docs.containsKey("$CLINIC/payments/pay-1")}")
+    FakeServer.mode = FakeServer.Mode.ERROR
+    val del = r2.deletePayment("pay-1")
+    println("delete receipt = ${del.state} | app queue = ${Outbox.size()} | cloud still has pay-1 = ${FakeServer.docs.containsKey("$CLINIC/payments/pay-1")}")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    println("replay: retry=${runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }.wantsRetry} | cloud pay-1 after replay = ${FakeServer.docs.containsKey("$CLINIC/payments/pay-1")}")
+    val r3 = FirestoreRepo("uid-doctor", readOnly = false)
+    var ok: Boolean? = null
+    r3.loadAll { o, _ -> ok = o }
+    println("next launch online: loadAll ok=$ok, payments on screen for p1 = ${r3.paymentsOf("p1").map { it.id }}")
+
+    // ---------------------------------------------------------------- D
+    hdr("D", "visit (with service items) recorded offline, then the queue replays it")
+    FakeServer.reset(); Outbox.clear()
+    val r4 = FirestoreRepo("uid-doctor", readOnly = false)
+    FakeServer.mode = FakeServer.Mode.ERROR
+    r4.addVisit(Visit("v1", "p1", at, services = listOf(VisitLine("s1", "حشو", 300.0, 1))))
+    val item = Outbox.all().firstOrNull()
+    println("queued = ${item != null}, items field class = ${item?.getJSONObject("fields")?.get("items")?.javaClass?.name}")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val res4 = runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    println("worker: retry=${res4.wantsRetry} | queue after = ${Outbox.size()} | cloud visit = ${FakeServer.docs["$CLINIC/visits/v1"]}")
+
+    // ---------------------------------------------------------------- E
+    hdr("E", "queue entry sealed to another account")
+    FakeServer.reset(); Outbox.clear()
+    Outbox.enqueue("payments", "x1", mapOf("amount" to 100.0), "uid-other-account")
+    val res5 = runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    println("worker: retry=${res5.wantsRetry} | queue after = ${Outbox.size()} | cloud has x1 = ${FakeServer.docs.containsKey("$CLINIC/payments/x1")}")
+
+    // ---------------------------------------------------------------- F
+    hdr("F", "a queued payment, then the app is closed and reopened")
+    FakeServer.reset(); Outbox.clear()
+    val r5 = loadedRepoWithPatient()
+    FakeServer.mode = FakeServer.Mode.ERROR
+    r5.addPayment(Payment("pay-9", "p1", 150.0, PayMethod.CASH, at, "x"))
+    println("same run:      row state = ${r5.writeState("payments", "pay-9")} | queue = ${Outbox.size()}")
+    val r6 = FirestoreRepo("uid-doctor", readOnly = false)
+    println("after restart: row state = ${r6.writeState("payments", "pay-9")} | queue = ${Outbox.size()}")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    println("after replay:  retry=${runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }.wantsRetry} | queue = ${Outbox.size()} | cloud = ${FakeServer.docs["$CLINIC/payments/pay-9"]}")
+
+    // ---------------------------------------------------------------- G
+    hdr("G", "cold start, no network, nothing in the Firestore cache")
+    FakeServer.reset(); Outbox.clear()
+    FakeServer.mode = FakeServer.Mode.ERROR
+    val r7 = FirestoreRepo("uid-doctor", readOnly = false)
+    var loaded: Boolean? = null
+    var err: String? = null
+    r7.loadAll { o, e -> loaded = o; err = e }
+    println("loadAll ok=$loaded err=$err | patients=${r7.patients().size} bookings=${r7.bookings().size} payments=${r7.paymentsOf("p1").size}")
+    println("isLoaded()=${r7.isLoaded()}  (nothing in ui/ reads isLoaded or lastError)")
+
+    // ---------------------------------------------------------------- H
+    hdr("H", "write while Firestore keeps it pending (offline persistence)")
+    FakeServer.reset(); Outbox.clear()
+    val r8 = loadedRepoWithPatient()
+    FakeServer.mode = FakeServer.Mode.PENDING
+    val rec = r8.addPayment(Payment("pay-10", "p1", 200.0, PayMethod.CASH, at, "x"))
+    println("receipt = ${rec.state} | app queue = ${Outbox.size()} | row state = ${r8.writeState("payments", "pay-10")} | mirror has it = ${r8.paymentsOf("p1").map { it.id }}")
+
+    // ---------------------------------------------------------------- I
+    hdr("I", "write online: what the receipt says vs what the row says")
+    FakeServer.reset(); Outbox.clear()
+    val r9 = loadedRepoWithPatient()
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val rec9 = r9.addPayment(Payment("pay-11", "p1", 250.0, PayMethod.CASH, at, "x"))
+    println("receipt = ${rec9.state} | row state = ${r9.writeState("payments", "pay-11")} | cloud has it = ${FakeServer.docs.containsKey("$CLINIC/payments/pay-11")}")
+
+    // ---------------------------------------------------------------- J
+    hdr("J", "deleting a whole patient file with no network")
+    FakeServer.reset(); Outbox.clear()
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val r10 = FirestoreRepo("uid-doctor", readOnly = false)
+    FakeServer.docs["$CLINIC/patients/p1"] = linkedMapOf("name" to "سارة")
+    FakeServer.docs["$CLINIC/payments/pay-1"] = linkedMapOf("patientId" to "p1", "amount" to 300.0)
+    var ok10: Boolean? = null
+    r10.loadAll { o, _ -> ok10 = o }
+    println("loaded=$ok10 patients=${r10.patients().map { it.id }}")
+    FakeServer.mode = FakeServer.Mode.ERROR
+    r10.deletePatient("p1")
+    println("after offline delete: screen patients = ${r10.patients().map { it.id }} | row state = ${r10.writeState("patients", "p1")} | app queue = ${Outbox.size()} | cloud still has patient = ${FakeServer.docs.containsKey("$CLINIC/patients/p1")} | cloud still has payment = ${FakeServer.docs.containsKey("$CLINIC/payments/pay-1")}")
+
+
+    // ---------------------------------------------------------------- K
+    hdr("K", "booking deleted on the web page while the phone was offline, then the phone sends a status change")
+    FakeServer.reset(); Outbox.clear()
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val r11 = FirestoreRepo("uid-doctor", readOnly = false)
+    r11.addBooking(Booking(id = "bk-web", patientId = "p1", patientName = "سارة", date = day, at = at, price = 300.0, serviceName = "حشو"))
+    println("booking created online = ${FakeServer.docs["$CLINIC/bookings/bk-web"]?.keys}")
+    FakeServer.docs.remove("$CLINIC/bookings/bk-web")   // the web page deletes it
+    FakeServer.mode = FakeServer.Mode.ERROR
+    r11.setBookingStatus("bk-web", BookingStatus.DONE, "")
+    println("offline status change on a booking the web deleted -> queue = ${Outbox.size()}")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    println("worker: retry=${runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }.wantsRetry}")
+    println("cloud doc for a booking the web page had deleted = ${FakeServer.docs["$CLINIC/bookings/bk-web"]}")
+
+    // ---------------------------------------------------------------- L
+    hdr("L", "queued payment, then the app reloads from the cloud")
+    FakeServer.reset(); Outbox.clear()
+    val r12 = loadedRepoWithPatient()
+    FakeServer.mode = FakeServer.Mode.ERROR
+    r12.addPayment(Payment("pay-20", "p1", 400.0, PayMethod.CASH, at, "x"))
+    println("after failed write: screen payments = ${r12.paymentsOf("p1").map { it.id }} | queue = ${Outbox.size()}")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    println("replay: retry=${runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }.wantsRetry} | queue = ${Outbox.size()}")
+    var okL: Boolean? = null
+    r12.loadAll { o, _ -> okL = o }
+    println("after loadAll online: screen payments = ${r12.paymentsOf("p1").map { it.id }} | queue = ${Outbox.size()} | cloud = ${FakeServer.docs.keys.filter { it.contains("payments") }}")
+
+    // ---------------------------------------------------------------- M
+    hdr("M", "replay order and a second replay of the same queue")
+    FakeServer.reset(); Outbox.clear()
+    for (i in 1..3) Outbox.enqueue("payments", "p$i", mapOf("amount" to i.toDouble()), "uid-doctor")
+    println("first replay: retry=${runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }.wantsRetry} order=${FakeServer.log}")
+    FakeServer.log.clear()
+    println("second replay: queue=${Outbox.size()} log=${FakeServer.log} docs=${FakeServer.docs.keys.filter { it.contains("payments") }}")
+
+
+    // ---------------------------------------------------------------- N
+    hdr("N", "the readonly build: a payment, a booking, an expense")
+    FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE
+    val ro = FirestoreRepo("uid-doctor", readOnly = true)
+    for ((name, call) in listOf<Pair<String, () -> Any>>(
+        "addPayment" to { ro.addPayment(Payment("pay-ro", "p1", 100.0, PayMethod.CASH, at, "x")) },
+        "addBooking" to { ro.addBooking(Booking("bk-ro", "p1", "سارة", day, at, price = 100.0)) },
+        "addExpense" to { ro.addExpense(Expense("ex-ro", "كهربا", 50.0, at)) },
+        "addDiscount" to { ro.addDiscount(Discount("d-ro", "p1", 25.0)) }
+    )) {
+        val got = try { call(); "NO EXCEPTION" } catch (e: Exception) { e.javaClass.simpleName + ": " + (e.message ?: "") }
+        println("$name -> $got")
+    }
+    println("queue = ${Outbox.size()} | cloud docs = ${FakeServer.docs.size}")
+
+    // ---------------------------------------------------------------- CROSS
+    val crossFailures = crossFrontEnd()
+
+    println("\n===== done =====")
+    // A harness that prints and exits 0 is how a divergence reaches the doctor. If the two
+    // front ends disagree about a record, this job is red.
+    if (crossFailures > 0) {
+        println("CROSS-FRONT-END: $crossFailures assertion(s) failed")
+        kotlin.system.exitProcess(1)
+    }
+}
+
+// =====================================================================================
+// CROSS — two front ends, one database (web page 3slambadr-svg/clinic-app + this app).
+//
+// The web page and the app write the same Firestore documents. Every fixture below is a
+// document written EXACTLY the way clinic-app/app.js writes it, and every "web" value is
+// produced by running that page's own code: cross/web-oracle.js loads the pinned app.js
+// (sha256-checked) in a sandbox and answers the same question. A divergence fails this job.
+// =====================================================================================
+
+private var crossFails = 0
+
+private fun check(name: String, app: String, web: String) {
+    val ok = app == web
+    if (!ok) crossFails++
+    println("CROSS|$name|app=$app|web=$web|" + if (ok) "PASS" else "FAIL")
+}
+
+/**
+ * مريض في المرآة قبل أي دفعة. `paymentRefusal` بترفض دفعة لمريض مش موجود، فالسيناريو اللي
+ * بيسجّل دفعة على مريض مش محمّل بيقيس الرفض مش الكتابة — وده اللي كان بيخلّي خمس سيناريوهات
+ * تطبع «queue = 0» وتبان كأن الدفعة ضاعت وهي مااتكتبتش أصلاً.
+ */
+private fun loadedRepoWithPatient(id: String = "p1"): FirestoreRepo {
+    seed("patients/$id", "name" to "سارة", "phone" to "0100")
+    val r = FirestoreRepo("uid-doctor", readOnly = false)
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    r.loadAll { _, _ -> }
+    return r
+}
+
+private fun seed(path: String, vararg fields: Pair<String, Any?>) {
+    FakeServer.docs.getOrPut("$CLINIC/$path") { linkedMapOf() }.putAll(fields.toMap())
+}
+
+/** Every top-level document the fake cloud holds, shaped the way the web page's `db` holds it. */
+private fun collectionsJson(pid: String): String {
+    val byColl = linkedMapOf<String, MutableList<Any?>>()
+    FakeServer.docs.forEach { (path, fields) ->
+        val rel = path.removePrefix("$CLINIC/")
+        if (rel.count { it == '/' } > 1) return@forEach    // subcollection, not a record
+        if (!rel.contains('/')) return@forEach
+        val coll = rel.substringBefore('/')
+        val id = rel.substringAfter('/')
+        val m = linkedMapOf<String, Any?>("id" to id)
+        m.putAll(fields)
+        byColl.getOrPut(coll) { mutableListOf() }.add(m)
+    }
+    val root = linkedMapOf<String, Any?>("pid" to pid, "collections" to byColl)
+    return org.json.JSONObject(root).toString()
+}
+
+/** Run the web page's own code over the current cloud contents. */
+private fun oracle(pid: String): Map<String, String> {
+    val out = linkedMapOf<String, String>()
+    val f = File.createTempFile("cross-", ".json")
+    try {
+        f.writeText(collectionsJson(pid))
+        val pb = ProcessBuilder("node", "offline-harness/cross/web-oracle.js", f.absolutePath)
+        pb.redirectErrorStream(true)
+        val p = try { pb.start() } catch (e: Exception) {
+            out["__error"] = "node not runnable here: ${e.message}"
+            return out
+        }
+        val text = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
+        p.waitFor()
+        text.lineSequence().forEach { line ->
+            if (line.startsWith("WEB|")) {
+                val parts = line.split("|")
+                if (parts.size >= 3) out[parts[1]] = parts[2]
+            } else if (line.isNotBlank()) {
+                out["__noise"] = line
+            }
+        }
+        out["__exit"] = p.exitValue().toString()
+    } finally {
+        f.delete()
+    }
+    return out
+}
+
+/** The web shows "5:30 م" with a non-breaking space; the app uses a plain one. Compare the words. */
+private fun shown(s: String): String = s.replace('\u00A0', ' ').replace(Regex(" +"), " ").trim()
+
+private fun pounds(piasters: Long): String = String.format(java.util.Locale.US, "%.2f", piasters / 100.0)
+
+fun crossFrontEnd(): Int {
+    crossFails = 0
+
+    // real/ is refreshed from core/ by CI for the files in its loop. Any core file the harness
+    // compiles that the loop does not copy has to be proved to be today's code here — otherwise
+    // the check runs against an older copy and reports PASS about code that is not in the app.
+    // Ar.kt is the second such file: Fmt.relativeDay() calls into it, and a stale copy would
+    // change every «متأخرة ٣ أيام» the checks read.
+    fun copyState(name: String): String {
+        val src = File("app/src/main/java/com/drbadr/myclinic/core/$name")
+        val copy = File("offline-harness/real/$name")
+        return when {
+            !src.exists() || !copy.exists() -> "missing:$name"
+            src.readText() == copy.readText() -> "same"
+            else -> "stale:$name"
+        }
+    }
+    val copies = listOf("Money.kt", "Ar.kt").map { copyState(it) }
+    check("harness.money_is_todays_code",
+        if (copies.all { it == "same" }) "same" else copies.first { it != "same" }, "same")
+    val today = LocalDate.now()
+    val zone = ZoneId.systemDefault()
+
+    // ---------------------------------------------------------------- W1
+    hdr("W1", "a booking the WEB PAGE created, read by the app")
+    FakeServer.reset(); Outbox.clear()
+    seed("bookings/bk-web", "patientId" to "p1", "patientName" to "سارة", "phone" to "0100",
+        "date" to today.toString(), "time" to "17:30", "status" to "booked",
+        "price" to 300.0, "serviceName" to "حشو", "discount" to 0.0, "notes" to "",
+        "createdAt" to "2026-12-25T05:00:00.000Z", "by" to "د/ إسلام")
+    var repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    var web = oracle("p1")
+    println("web oracle exit=${web["__exit"]} ${web["__error"] ?: ""}")
+    val bk = repo.bookings().first()
+    check("booking.time.web_created", shown(Fmt.time(bk.at)), shown(web["booking.bk-web.shown"] ?: "MISSING"))
+
+    // ---------------------------------------------------------------- W2
+    hdr("W2", "a booking created in the app, then its time edited on the WEB PAGE")
+    FakeServer.reset(); Outbox.clear()
+    seed("bookings/bk-edit", "patientId" to "p1", "patientName" to "سارة",
+        "date" to today.toString(), "time" to "18:45",
+        "at" to today.atTime(16, 30).atZone(zone).toInstant().toString(),
+        "status" to "booked", "price" to 300.0, "serviceName" to "حشو")
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    web = oracle("p1")
+    val bk2 = repo.bookings().first()
+    check("booking.time.edited_on_web", shown(Fmt.time(bk2.at)), shown(web["booking.bk-edit.shown"] ?: "MISSING"))
+
+    // ---------------------------------------------------------------- W3
+    hdr("W3", "a follow-up the WEB PAGE created, read by the app")
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p1", "name" to "سارة", "phone" to "0100", "address" to "", "notes" to "")
+    seed("followups/fu-web", "patientId" to "p1", "date" to today.plusDays(2).toString(),
+        "note" to "حشو", "everyDays" to 2, "done" to false, "cancelled" to false)
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    web = oracle("p1")
+    check("followup.name.web_created", repo.followUps().first().patientName, web["followup.fu-web.name"] ?: "MISSING")
+
+    // ---------------------------------------------------------------- W4
+    hdr("W4", "a one-off follow-up created in the app, read by the WEB PAGE")
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p1", "name" to "سارة")
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    repo.addFollowUp(FollowUp("fu-app", "p1", "سارة", today.plusDays(3), everyDays = 0))
+    web = oracle("p1")
+    val written = FakeServer.docs["$CLINIC/followups/fu-app"]?.get("everyDays")?.toString() ?: "MISSING"
+    check("followup.everyDays.one_off", written, web["followup.fu-app.everyDays"] ?: "MISSING")
+
+    // ---------------------------------------------------------------- W5
+    hdr("W5", "a booking deleted on the WEB PAGE, then marked «وصل» in the app")
+    FakeServer.reset(); Outbox.clear()
+    seed("bookings/bk-gone", "patientId" to "p1", "patientName" to "سارة",
+        "date" to today.toString(), "time" to "16:00", "status" to "booked", "price" to 300.0)
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    FakeServer.docs.remove("$CLINIC/bookings/bk-gone")      // deleted on the web page
+    repo.setBookingStatus("bk-gone", BookingStatus.ARRIVED)
+    val ghost = FakeServer.docs["$CLINIC/bookings/bk-gone"]
+    check("booking.deleted_on_web.stays_deleted", if (ghost == null) "absent" else "recreated:$ghost", "absent")
+
+    // نفس الحالة في مسار الفلوس: زيارة اتمسحت على الصفحة، والدكتور يعدّل فلوسها هنا.
+    // `write` = set(merge) كان بيعمل زيارة فيها سعر بس — من غير مريض ولا تاريخ — فالفلوس
+    // تختفي من حساب المريض وتفضل مستند معلّق.
+    seed("patients/p5b", "name" to "ريم")
+    seed("visits/v-gone", "patientId" to "p5b", "price" to 200.0, "discount" to 0.0,
+        "date" to today.toString(), "items" to listOf(mapOf("name" to "حشو", "price" to 200.0)))
+    repo.loadAll { _, _ -> }
+    FakeServer.docs.remove("$CLINIC/visits/v-gone")      // deleted on the web page
+    repo.setVisitPrice("v-gone", 150.0, 0.0)
+    val visitGhost = FakeServer.docs["$CLINIC/visits/v-gone"]
+    check("visit.deleted_on_web.stays_deleted", if (visitGhost == null) "absent" else "recreated:$visitGhost", "absent")
+
+    // ---------------------------------------------------------------- W6
+    hdr("W6", "a visit the web wrote, its price edited by the app's «تعديل الفلوس»")
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p5", "name" to "ريم")
+    seed("visits/v8", "patientId" to "p5", "price" to 200.0, "discount" to 100.0,
+        "date" to today.toString(), "items" to listOf(mapOf("name" to "حشو", "price" to 300.0)))
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    repo.setVisitPrice("v8", 250.0, 100.0)
+    web = oracle("p5")
+    val m = Money(repo)
+    check("visit.discount.after_money_edit", pounds(m.visitDiscount(repo.visitsOf("p5").first())),
+        web["visit.v8.discount"] ?: "MISSING")
+
+    // ---------------------------------------------------------------- W7
+    hdr("W7", "a booking the web wrote with two services, its price changed in the app")
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p7", "name" to "أمل")
+    seed("bookings/bk-two", "patientId" to "p7", "patientName" to "أمل",
+        "date" to today.toString(), "time" to "16:00", "status" to "booked",
+        "price" to 400.0, "discount" to 0.0, "serviceName" to "حشو + تنظيف",
+        "items" to listOf(mapOf("name" to "حشو", "price" to 300.0), mapOf("name" to "تنظيف", "price" to 100.0)))
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    repo.updateBooking(repo.bookings().first().copy(price = 500.0))
+    web = oracle("p7")
+    val writtenPrice = (FakeServer.docs["$CLINIC/bookings/bk-two"]?.get("price") as? Number)?.toDouble() ?: 0.0
+    check("booking.price_after_edit", pounds(Math.round(writtenPrice * 100)),
+        web["booking.bk-two.price"] ?: "MISSING")
+
+    // ---------------------------------------------------------------- W8
+    hdr("W8", "how each side files a payment in the report's method buckets")
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p8", "name" to "سلمى")
+    // «بطاقة» is a method only the app can record: the web page's list has eight methods and
+    // no card. The app used to file it under BANK; the page's payMethodBucket has no rule for
+    // it and returns `other:بطاقة`. The app now agrees (Money.methodBucket, CARD -> OTHER).
+    seed("payments/pay-card", "patientId" to "p8", "amount" to 200.0, "method" to "بطاقة",
+        "date" to today.toString())
+    seed("payments/pay-cash", "patientId" to "p8", "amount" to 100.0, "method" to "كاش",
+        "date" to today.toString())
+    seed("payments/pay-vf", "patientId" to "p8", "amount" to 50.0, "method" to "فودافون كاش",
+        "date" to today.toString())
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    web = oracle("p8")
+    val money8 = Money(repo)
+    // The two sides name the buckets differently (Arabic labels vs the page's internal keys),
+    // so the comparison is the GROUP each payment lands in, not the word used for it.
+    fun webKey(b: PayBucket, method: String): String = when (b) {
+        PayBucket.CASH -> "cash"
+        PayBucket.INSTAPAY -> "insta"
+        PayBucket.WALLETS -> "wallet"
+        PayBucket.BANK -> "bank"
+        PayBucket.OTHER -> "other:" + method
+    }
+    fun appBucket(id: String): String {
+        val method = repo.paymentsOf("p8").first { it.id == id }.method
+        return webKey(money8.methodBucket(method), method.label)
+    }
+    check("report.bucket.card", appBucket("pay-card"), web["payment.pay-card.bucket"] ?: "MISSING")
+    check("report.bucket.cash", appBucket("pay-cash"), web["payment.pay-cash.bucket"] ?: "MISSING")
+    check("report.bucket.vodafone", appBucket("pay-vf"), web["payment.pay-vf.bucket"] ?: "MISSING")
+
+    // ---------------------------------------------------------------- W9
+    hdr("W9", "the other four update paths: a record the web page deleted must not come back")
+    // الأربعة دول مش من قايمة حد — لقيتهم وأنا بمشي على كل `write()` في المستودع.
+    // كل واحد فيهم كان `set(merge)` على مستند ممكن يكون اتمسح على الصفحة، يعني بدل
+    // «تعديل» كان بيكتب سجل ناقص: مريض باسم وتليفون بس، صنف مستلزمات من غير استور،
+    // متابعة من غير مريض، وزيارة من غير سعر — كلهم مستندات الصفحة بتقراها وتعدّها.
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p9", "name" to "هدى", "phone" to "0111", "address" to "", "notes" to "")
+    seed("supplies/s9", "name" to "قفازات", "qty" to 3, "minQty" to 1, "storeId" to "", "status" to "pending")
+    seed("followups/f9", "patientId" to "p9", "date" to today.toString(), "note" to "",
+        "everyDays" to 7, "done" to false, "cancelled" to false)
+    seed("bookings/bk-clear", "patientId" to "p9", "patientName" to "هدى",
+        "date" to today.toString(), "time" to "18:00", "status" to "done")
+    seed("visits/v-clear", "patientId" to "p9", "price" to 200.0, "discount" to 0.0,
+        "date" to today.toString(), "bookingId" to "bk-clear")
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+
+    FakeServer.docs.remove("$CLINIC/patients/p9")        // deleted on the web page
+    repo.updatePatient(repo.patient("p9")!!.copy(phone = "0100"))
+    val pGhost = FakeServer.docs["$CLINIC/patients/p9"]
+    check("patient.deleted_on_web.stays_deleted", if (pGhost == null) "absent" else "recreated:$pGhost", "absent")
+
+    FakeServer.docs.remove("$CLINIC/supplies/s9")        // deleted on the web page
+    repo.saveSupply(repo.supplies().first { it.id == "s9" }.copy(qty = 7))
+    val sGhost = FakeServer.docs["$CLINIC/supplies/s9"]
+    check("supply.deleted_on_web.stays_deleted", if (sGhost == null) "absent" else "recreated:$sGhost", "absent")
+
+    FakeServer.docs.remove("$CLINIC/followups/f9")       // deleted on the web page
+    repo.addFollowUp(repo.followUps().first { it.id == "f9" }.copy(note = "اتكلمنا في التليفون"))
+    val fGhost = FakeServer.docs["$CLINIC/followups/f9"]
+    check("followup.deleted_on_web.stays_deleted", if (fGhost == null) "absent" else "recreated:$fGhost", "absent")
+
+    // مسح الحجز بيفكّ ربط الزيارة بيه (`bookingId` = "") — والزيارة ممكن تكون اتمسحت على
+    // الصفحة، فالفك كان بيعمل زيارة من غير مريض ولا سعر ولا تاريخ.
+    FakeServer.docs.remove("$CLINIC/visits/v-clear")     // deleted on the web page
+    repo.deleteBooking("bk-clear")
+    val vcGhost = FakeServer.docs["$CLINIC/visits/v-clear"]
+    check("visit.booking_cleared_on_deleted_visit", if (vcGhost == null) "absent" else "recreated:$vcGhost", "absent")
+
+    // ---------------------------------------------------------------- W10
+    hdr("W10", "the three offline paths he named: does the write reach the cloud at all")
+    // crossFrontEnd() بيتنادى من main بعد Outbox.init، فالطابور شغال — بس ctx وat محليين
+    // هناك ومش موجودين هنا.
+    val ctx = Context()
+    val at = Instant.parse("2026-12-25T13:05:00Z")
+    // كل واحدة بتقيس النهاية في السحابة بعد ما الشبكة ترجع — الحالة اللي الدكتور بيشوفها —
+    // ومش شكل الشاشة وقت الغلط. وكلها بتحمّل المرآة الأول، لأن من غيرها البوابة بترفض
+    // الكتابة والسيناريو بيقيس الرفض بدل الفشل.
+
+    // (1) دفعة اتسجلت والشبكة واقعة، وبعدين الشبكة رجعت.
+    FakeServer.reset(); Outbox.clear()
+    val rp = loadedRepoWithPatient("p-pay")
+    FakeServer.mode = FakeServer.Mode.ERROR
+    rp.addPayment(Payment("pay-off", "p-pay", 150.0, PayMethod.CASH, at, "د/ إسلام"))
+    val payQueue = Outbox.size()
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    val payDoc = FakeServer.docs["$CLINIC/payments/pay-off"]
+    check("payment.offline.reaches_the_cloud",
+        "queued=$payQueue|" + (if (payDoc == null) "missing" else
+            "${payDoc["patientId"]}|${(payDoc["amount"] as? Number)?.toInt()}|${payDoc["method"]}|${payDoc["date"]}"),
+        "queued=1|p-pay|150|كاش|2026-12-25")
+
+    // (2) مسح مريض والشبكة واقعة، وبعدين الشبكة رجعت. «آمن» = الملف اتمسح فعلاً من السحابة
+    // **هو وفلوسه**، أو المريض لسه على الشاشة (يعني الدكتور شايف إن المسح ماحصلش). «ضايع» =
+    // الشاشة فاضية والسحابة لسه فيها حاجة من الملف: الدكتور شاف «اتمسح» وهو راجع، والفلوس
+    // بتفضل في التقارير. وطابور فيه مستند واحد بس مش «آمن» — ده مسح نصّي، والدفعات بتفضل
+    // يتيمة في السحابة.
+    FakeServer.reset(); Outbox.clear()
+    FakeServer.docs["$CLINIC/patients/p-del"] = linkedMapOf("name" to "هدى", "phone" to "0100")
+    FakeServer.docs["$CLINIC/payments/pay-del"] = linkedMapOf("patientId" to "p-del", "amount" to 300.0, "date" to today.toString())
+    val rd = FirestoreRepo("uid-doctor", readOnly = false)
+    rd.loadAll { _, _ -> }
+    FakeServer.mode = FakeServer.Mode.ERROR
+    rd.deletePatient("p-del")
+    val delQueue = Outbox.size()
+    val delScreen = rd.patients().map { it.id }
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    val delCloudPatient = FakeServer.docs.containsKey("$CLINIC/patients/p-del")
+    val delCloudPay = FakeServer.docs.containsKey("$CLINIC/payments/pay-del")
+    val delState = when {
+        !delCloudPatient && !delCloudPay -> "safe"
+        delScreen.contains("p-del") -> "safe"
+        else -> "lost:queue=$delQueue screen=${delScreen.size} cloudPatient=$delCloudPatient cloudPayment=$delCloudPay"
+    }
+    check("patient.delete_offline.is_queued_or_kept", delState, "safe")
+
+    // (4) الطابور نفسه: التلات طرق اللي كان بيضيّع بيها الحقيقة.
+    // (أ) تعديلين ورا بعض والشبكة واقعة: اللي بيوصل هو التعديل التاني، والبند يخرج من الطابور.
+    FakeServer.reset(); Outbox.clear()
+    FakeServer.mode = FakeServer.Mode.ERROR
+    FakeServer.docs["$CLINIC/visits/v-a"] = linkedMapOf("price" to 100.0, "discount" to 0.0)
+    Outbox.enqueue("visits", "v-a", mapOf("price" to 200.0), "uid-doctor", patch = true)
+    Outbox.enqueue("visits", "v-a", mapOf("price" to 250.0, "discount" to 10.0), "uid-doctor", patch = true)
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    val va = FakeServer.docs["$CLINIC/visits/v-a"]
+    check("outbox.patch_twice_offline.keeps_the_second_edit",
+        "price=${(va?.get("price") as? Number)?.toInt()}|discount=${(va?.get("discount") as? Number)?.toInt()}|queue=${Outbox.size()}",
+        "price=250|discount=10|queue=0")
+
+    // (ب) تعديل في الطابور والسجل اتمسح على جهاز تاني: ممنوع يرجع شبح.
+    FakeServer.reset(); Outbox.clear()
+    Outbox.enqueue("visits", "v-b", mapOf("price" to 300.0), "uid-doctor", patch = true)
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    check("outbox.patch_on_deleted_record.stays_deleted",
+        if (FakeServer.docs.containsKey("$CLINIC/visits/v-b")) "ghost" else "gone", "gone")
+
+    // (ج) مسح في الطابور وبعده كتابة على نفس المستند: الكتابة ممنوع تضيع.
+    FakeServer.reset(); Outbox.clear()
+    Outbox.enqueueDelete("visits", "v-c", "uid-doctor")
+    Outbox.enqueue("visits", "v-c", mapOf("price" to 400.0), "uid-doctor", patch = true)
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    val vc = FakeServer.docs["$CLINIC/visits/v-c"]
+    check("outbox.write_after_queued_delete.is_not_lost",
+        if (vc == null) "lost:deleted" else "price=${(vc["price"] as? Number)?.toInt()}", "price=400")
+
+    // (د) دفعة في الطابور والشبكة واقعة، والدكتور خرج من حسابه: ممنوع تضيع.
+    FakeServer.reset(); Outbox.clear()
+    val rs = loadedRepoWithPatient("p-out")
+    FakeServer.mode = FakeServer.Mode.ERROR
+    rs.addPayment(Payment("pay-out", "p-out", 150.0, PayMethod.CASH, at, "د/ إسلام"))
+    val beforeSignOut = Outbox.size()
+    Outbox.parkForSignOut()          // اللي بيتنادى من الخروج ومن «امسح البيانات»
+    val afterSignOut = Outbox.size()
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    val outDoc = FakeServer.docs["$CLINIC/payments/pay-out"]
+    // (و) تصنيف التومبستون: المسح اللي في الطابور ممنوع يتحسب كتابة، وإلا السجل
+    // الممسوح يرجع في الليستة قبل ما العامل يمشي.
+    FakeServer.reset(); Outbox.clear()
+    Outbox.enqueueDelete("payments", "p-tomb", "uid-doctor")
+    val tombDel = Outbox.pendingDeletes("payments").contains("p-tomb")
+    val tombAsWrite = Outbox.pendingIds("payments").contains("p-tomb")
+    check("outbox.new_tombstone_is_a_delete_not_a_write",
+        "deletes=$tombDel|ids=$tombAsWrite", "deletes=true|ids=false")
+
+    // (ز) نفس الفحص للشكل القديم (العَلم جوّه fields): جهاز قافل من قبل التغيير.
+    FakeServer.reset(); Outbox.clear()
+    Outbox.enqueue("payments", "p-old", mapOf("__delete" to true), "uid-doctor")
+    val oldDel = Outbox.pendingDeletes("payments").contains("p-old")
+    val oldAsWrite = Outbox.pendingIds("payments").contains("p-old")
+    check("outbox.legacy_nested_tombstone_still_a_delete",
+        "deletes=$oldDel|ids=$oldAsWrite", "deletes=true|ids=false")
+
+    check("outbox.payment_survives_sign_out.replays_after_it",
+        "before=$beforeSignOut|after=$afterSignOut|" + (if (outDoc == null) "missing" else
+            "${outDoc["patientId"]}|${(outDoc["amount"] as? Number)?.toInt()}|queue=${Outbox.size()}"),
+        "before=1|after=1|p-out|150|queue=0")
+
+    // (3) حجز اتعمل والشبكة واقعة، واتعلّم «حاضر»، وبعدين الشبكة رجعت.
+    FakeServer.reset(); Outbox.clear()
+    val rb = loadedRepoWithPatient("p-bk")
+    FakeServer.mode = FakeServer.Mode.ERROR
+    rb.addBooking(Booking("bk-off", "p-bk", "سارة", today, at, price = 300.0, serviceName = "حشو"))
+    rb.setBookingStatus("bk-off", BookingStatus.ARRIVED, "")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    val bkDoc = FakeServer.docs["$CLINIC/bookings/bk-off"]
+    check("booking.offline_arrived.replays_whole",
+        if (bkDoc == null) "missing" else
+            "${bkDoc["patientName"]}|${bkDoc["patientId"]}|${(bkDoc["price"] as? Number)?.toInt()}|${bkDoc["status"]}|timeBlank=${(bkDoc["time"] as? String).isNullOrBlank()}",
+        "سارة|p-bk|300|arrived|timeBlank=false")
+
+    // ---------------------------------------------------------------- X
+    hdr("X", "one patient's balance after a whole sequence: booking, visit, payment, discount, follow-up, follow-up removed")
+    FakeServer.reset(); Outbox.clear()
+    val pid = "p-seq"
+    seed("patients/$pid", "name" to "منى", "phone" to "0100", "address" to "", "notes" to "")
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    repo.addBooking(Booking("bk-seq", pid, "منى", today,
+        today.atTime(17, 30).atZone(zone).toInstant(), price = 300.0, serviceName = "حشو"))
+    // the doctor checks the booking out: a visit + a payment for the whole price
+    repo.addVisit(Visit("v-seq", pid, today.atTime(17, 40).atZone(zone).toInstant(),
+        services = listOf(VisitLine("s1", "حشو", 300.0)), discount = 0.0, priceOverride = 300.0,
+        bookingId = "bk-seq"))
+    repo.addPayment(Payment("pay-seq", pid, 300.0, PayMethod.CASH,
+        today.atTime(17, 40).atZone(zone).toInstant(), "د/ إسلام", note = "حساب الحجز", visitId = "v-seq"))
+    web = oracle(pid)
+    check("sequence.1.after_payment.balance", pounds(Money(repo).balance(pid)), web["balance"] ?: "MISSING")
+
+    repo.addDiscount(Discount("d-seq", pid, 50.0, date = today.toString(), note = "خصم"))
+    web = oracle(pid)
+    check("sequence.2.after_discount.balance", pounds(Money(repo).balance(pid)), web["balance"] ?: "MISSING")
+
+    repo.addFollowUp(FollowUp("fu-seq", pid, "منى", today.plusDays(7), everyDays = 7))
+    web = oracle(pid)
+    check("sequence.3.followup_open.balance", pounds(Money(repo).balance(pid)), web["balance"] ?: "MISSING")
+    check("sequence.3.followup_open.debt", pounds(Money(repo).debt(pid, today)), web["debtOf"] ?: "MISSING")
+
+    // the follow-up finishes, then the doctor removes it on the web page
+    repo.addFollowUp(repo.followUps().first { it.id == "fu-seq" }.copy(cancelled = true))
+    FakeServer.docs.remove("$CLINIC/followups/fu-seq")
+    repo.loadAll { _, _ -> }
+    web = oracle(pid)
+    check("sequence.4.followup_removed.balance", pounds(Money(repo).balance(pid)), web["balance"] ?: "MISSING")
+    check("sequence.4.followup_removed.debt", pounds(Money(repo).debt(pid, today)), web["debtOf"] ?: "MISSING")
+    check("sequence.4.visit_paid", pounds(Money(repo).visitPaid(repo.visitsOf(pid).first())),
+        web["visit.v-seq.paid"] ?: "MISSING")
+
+    return crossFails
+}

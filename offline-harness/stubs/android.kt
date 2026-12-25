@@ -1,0 +1,45 @@
+package android.content
+
+interface SharedPreferences {
+    fun getString(key: String, def: String?): String?
+    fun getBoolean(key: String, def: Boolean): Boolean
+    fun getLong(key: String, def: Long): Long
+    fun getInt(key: String, def: Int): Int
+    fun edit(): Editor
+    interface Editor {
+        fun putString(k: String, v: String?): Editor
+        fun putBoolean(k: String, v: Boolean): Editor
+        fun putInt(k: String, v: Int): Editor
+        fun putLong(k: String, v: Long): Editor
+        fun remove(k: String): Editor
+        fun apply()
+        fun commit(): Boolean
+    }
+}
+
+class MemPrefs : SharedPreferences {
+    val map = linkedMapOf<String, Any?>()
+    override fun getString(key: String, def: String?): String? = map[key] as? String ?: def
+    override fun getBoolean(key: String, def: Boolean): Boolean = map[key] as? Boolean ?: def
+    override fun getLong(key: String, def: Long): Long = map[key] as? Long ?: def
+    override fun getInt(key: String, def: Int): Int = map[key] as? Int ?: def
+    override fun edit(): SharedPreferences.Editor = object : SharedPreferences.Editor {
+        private val ops = linkedMapOf<String, Any?>()
+        private val dels = mutableListOf<String>()
+        override fun putString(k: String, v: String?) = apply { ops[k] = v }
+        override fun putBoolean(k: String, v: Boolean) = apply { ops[k] = v }
+        override fun putInt(k: String, v: Int) = apply { ops[k] = v }
+        override fun putLong(k: String, v: Long) = apply { ops[k] = v }
+        override fun remove(k: String) = apply { dels.add(k) }
+        override fun apply() { dels.forEach { map.remove(it) }; ops.forEach { (k, v) -> map[k] = v } }
+        override fun commit(): Boolean { apply(); return true }
+    }
+}
+
+open class Context {
+    private val prefs = mutableMapOf<String, MemPrefs>()
+    val applicationContext: Context get() = this
+    fun getSharedPreferences(name: String, mode: Int): SharedPreferences = prefs.getOrPut(name) { MemPrefs() }
+    fun raw(name: String): MemPrefs = prefs.getOrPut(name) { MemPrefs() }
+    companion object { const val MODE_PRIVATE = 0 }
+}

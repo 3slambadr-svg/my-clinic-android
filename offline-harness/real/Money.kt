@@ -1,0 +1,403 @@
+package com.drbadr.myclinic.core
+
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+
+/**
+ * المسارات المالية — SPEC 5.1: دالة واحدة للحساب، وهي المصدر الوحيد لأي رقم فلوس في التطبيق.
+ *
+ * القاعدة: كل مبلغ بيتحوّل لقروش صحيحة (×100 بتقريب HALF_UP)، والجمع والطرح بالقروش،
+ * والتقريب بيحصل مرة واحدة وقت التحويل. ممنوع `Double` في مقارنة مالية، وممنوع `==` على مبلغ:
+ * المقارنة بفارق صفر (أقل من قرش = صفر).
+ *
+ * ممنوع أي شاشة تجمع مبالغ بنفسها. الشاشة بتعرض، والحساب هنا.
+ */
+enum class VisitState { PAID, REMAINING, BY_DISCOUNT, UNPAID }
+
+/** خانة تجميع طريقة الدفع في التقارير — SPEC 4.6: كاش، إنستاباي، محافظ، تحويل بنكي. */
+enum class PayBucket(val label: String) {
+    CASH("كاش"),
+    INSTAPAY("إنستاباي"),
+    WALLETS("محافظ"),
+    BANK("تحويل بنكي"),
+    OTHER("أخرى")
+}
+
+/** حساب زيارة واحدة بالقروش. `paid` هو نصيبها من الدفعات بالتوزيع على الأقدم أول. */
+data class VisitMoney(
+    val gross: Long,
+    val discount: Long,
+    val net: Long,
+    val paid: Long,
+    val state: VisitState
+) {
+    val remaining: Long get() = if (state == VisitState.REMAINING) net - paid else 0L
+}
+
+/** مجاميع فترة: قيمة الخدمات ≠ المحصّل، وصافي الكاش ممكن يبقى سالب (SPEC 5.7). */
+data class PeriodTotals(
+    val charged: Long,
+    val collected: Long,
+    val expenses: Long,
+    val payments: Int
+) {
+    val netCash: Long get() = collected - expenses
+}
+
+/**
+ * سطر كشف حساب. `amount` دايمًا موجب، و`charge` هو اللي بيقول الاتجاه
+ * (+ زيارة، − دفعة). الرصيد اللي بعد السطر بيتعرض «عليه / له / مسدد»، مش بسالب.
+ */
+data class StatementLine(
+    val at: Instant,
+    val text: String,
+    val amount: Long,
+    val charge: Boolean,
+    val after: Long
+)
+
+/** صف واحد في شاشة الحسابات. */
+data class AccountRow(
+    val patient: Patient,
+    val balance: Long,
+    val debt: Long,
+    val openFollowUp: Boolean,
+    val lastMovement: Instant?,
+    val hasActivity: Boolean,
+    val overdueDays: Long
+)
+
+class Money(private val repo: ClinicRepo) {
+
+    private val zone: ZoneId get() = ZoneId.systemDefault()
+
+    // ---------- التحويل والعرض ----------
+
+    fun piasters(value: Double): Long {
+        if (value.isNaN() || value.isInfinite()) return 0L
+        val scaled: BigDecimal = BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP)
+        val moved: BigDecimal = scaled.movePointRight(2)
+        return moved.toLong()
+    }
+
+    /** مبلغ بالجنيه، أرقام إنجليزية بفاصل آلاف، من غير كسور لو الكسر صفر (SPEC 5.1). */
+    fun text(piasters: Long): String {
+        val abs = if (piasters < 0L) -piasters else piasters
+        val pounds = String.format(Locale.US, "%,d", abs / 100L)
+        val cents = (abs % 100L).toInt()
+        return if (cents == 0) "$pounds ج.م" else String.format(Locale.US, "%s.%02d ج.م", pounds, cents)
+    }
+
+    /** نفس المبلغ من غير «ج.م» — للحقول اللي بتتكتب (زي خانة الدفعة). */
+    fun plainText(piasters: Long): String {
+        val abs = if (piasters < 0L) -piasters else piasters
+        val pounds = (abs / 100L).toString()
+        val cents = (abs % 100L).toInt()
+        return if (cents == 0) pounds else String.format(Locale.US, "%s.%02d", pounds, cents)
+    }
+
+    /** «عليه X» / «له X» / «مسدد» — ممنوع «−X» في أي شاشة (SPEC 5.2). */
+    fun owed(piasters: Long): String = when {
+        piasters > 0L -> "عليه " + text(piasters)
+        piasters < 0L -> "له " + text(-piasters)
+        else -> "مسدد"
+    }
+
+    // ---------- الزيارة ----------
+
+    /** إجمالي الزيارة = مجموع بنودها قبل الخصم. زيارة قديمة مالهاش بنود: سعرها المخزّن. */
+    fun visitGross(v: Visit): Long {
+        if (v.services.isEmpty()) return visitNet(v)
+        var sum = 0L
+        for (line in v.services) sum += piasters(line.price) * line.qty
+        return sum
+    }
+
+    /**
+     * خصم الزيارة. `price` المخزّن هو الصافي بعد الخصم (SPEC 5.3)، فلو السعر المخزّن موجود
+     * الخصم هو الفرق بين الإجمالي والصافي، وإلا فهو حقل الخصم.
+     */
+    fun visitDiscount(v: Visit): Long {
+        if (v.services.isEmpty()) return 0L
+        val override = v.priceOverride
+        if (override != null) {
+            val diff = visitGross(v) - piasters(override)
+            return if (diff > 0L) diff else 0L
+        }
+        return if (v.discount > 0.0) piasters(v.discount) else 0L
+    }
+
+    /** صافي الزيارة = اللي على المريض منها، وممنوع يبقى سالب. */
+    fun visitNet(v: Visit): Long {
+        val override = v.priceOverride
+        if (override != null) {
+            val p = piasters(override)
+            return if (p > 0L) p else 0L
+        }
+        if (v.services.isEmpty()) return 0L
+        val net = visitGross(v) - visitDiscount(v)
+        return if (net > 0L) net else 0L
+    }
+
+    /**
+     * نصيب الزيارة من الدفعات: الدفعات بتتوزّع على الزيارات من الأقدم للأحدث (SPEC 4.4.3).
+     * الدفعة اللي من غير زيارة بتتوزّع بنفس الطريقة.
+     */
+    fun visitPaid(v: Visit): Long = paidByVisit(v.patientId)[v.id] ?: 0L
+
+    fun visitState(v: Visit): VisitState =
+        stateOf(visitNet(v), visitDiscount(v), visitPaid(v))
+
+    fun visitMoney(v: Visit): VisitMoney =
+        VisitMoney(visitGross(v), visitDiscount(v), visitNet(v), visitPaid(v), visitState(v))
+
+    /** «فاضل X» / «مسدد» / «بالخصم» / «مدفعش» — ممنوع «مسدد» على زيارة من غير فلوس. */
+    fun visitStateText(v: Visit): String {
+        val m = visitMoney(v)
+        return when (m.state) {
+            VisitState.PAID -> "مسدد"
+            VisitState.REMAINING -> "فاضل " + text(m.net - m.paid)
+            VisitState.BY_DISCOUNT -> "بالخصم"
+            VisitState.UNPAID -> "مدفعش"
+        }
+    }
+
+    private fun stateOf(net: Long, discount: Long, paid: Long): VisitState = when {
+        net > 0L && paid >= net -> VisitState.PAID
+        net > 0L -> VisitState.REMAINING
+        paid > 0L -> VisitState.PAID
+        discount > 0L -> VisitState.BY_DISCOUNT
+        else -> VisitState.UNPAID
+    }
+
+    private fun paidByVisit(patientId: String): Map<String, Long> {
+        val visits = repo.visitsOf(patientId).sortedWith(compareBy({ it.at }, { it.id }))
+        var pool = 0L
+        for (p in repo.paymentsOf(patientId)) pool += piasters(p.amount)
+        val out = mutableMapOf<String, Long>()
+        for (v in visits) {
+            if (pool <= 0L) break
+            val net = visitNet(v)
+            if (net <= 0L) continue
+            val give = if (pool < net) pool else net
+            out[v.id] = give
+            pool -= give
+        }
+        return out
+    }
+
+    // ---------- الحساب ----------
+
+    /** مجموع صافي الزيارات. */
+    fun charges(patientId: String): Long {
+        var sum = 0L
+        for (v in repo.visitsOf(patientId)) sum += visitNet(v)
+        return sum
+    }
+
+    fun paid(patientId: String): Long {
+        var sum = 0L
+        for (p in repo.paymentsOf(patientId)) sum += piasters(p.amount)
+        return sum
+    }
+
+    /**
+     * خصومات على حساب المريض (مش على زيارة): الجزء اللي فوق سعر الزيارة لما الخصم أكبر
+     * من الخدمات (SPEC 5.3). خصم الزيارة نفسه داخل في صافي الزيارة، فمابيتخصمش تاني.
+     */
+    fun discountTotal(patientId: String): Long {
+        // خصومات الحساب الحقيقية من مجموعتها. لو المجموعة فيها سطور بنقراها هي بس،
+        // عشان الجزء اللي فوق سعر الزيارة مايتحسبش مرتين.
+        val rows = repo.discountsOf(patientId)
+        if (rows.isNotEmpty()) {
+            var fromCollection = 0L
+            for (d in rows) fromCollection += piasters(d.amount)
+            return fromCollection
+        }
+        var sum = 0L
+        for (v in repo.visitsOf(patientId)) {
+            if (v.services.isEmpty() || v.priceOverride != null) continue
+            if (v.discount <= 0.0) continue
+            val over = piasters(v.discount) - visitGross(v)
+            if (over > 0L) sum += over
+        }
+        return sum
+    }
+
+    /** الرصيد = الزيارات − المدفوعات − خصومات الحساب. موجب عليه، سالب له، صفر مسدد. */
+    fun balance(patientId: String): Long = charges(patientId) - paid(patientId) - discountTotal(patientId)
+
+    /**
+     * الدين: الرصيد الموجب، إلا لو المريض في متابعة مفتوحة — ده «بيتابع، مش مديونية» (SPEC 5.2).
+     * النموذج مابيسجّلش حالة للمتابعة، فالمتابعة بتتحسب مفتوحة لحد يوم استحقاقها.
+     */
+    fun debt(patientId: String, today: LocalDate = LocalDate.now()): Long {
+        if (openFollowUp(patientId, today)) return 0L
+        val bal = balance(patientId)
+        return if (bal > 0L) bal else 0L
+    }
+
+    fun openFollowUp(patientId: String, today: LocalDate = LocalDate.now()): Boolean =
+        repo.followUps().any { it.patientId == patientId && !it.done && !it.cancelled && !it.due.isBefore(today) }
+
+    fun lastMovement(patientId: String): Instant? {
+        var last: Instant? = null
+        for (v in repo.visitsOf(patientId)) if (last == null || v.at.isAfter(last)) last = v.at
+        for (p in repo.paymentsOf(patientId)) if (last == null || p.at.isAfter(last)) last = p.at
+        return last
+    }
+
+    /** عدد الأيام من آخر حركة لحد النهاردة (SPEC 5.6). */
+    fun overdueDays(patientId: String, today: LocalDate = LocalDate.now()): Long {
+        val last = lastMovement(patientId) ?: return 0L
+        val start = last.atZone(zone).toLocalDate()
+        val days = ChronoUnit.DAYS.between(start, today)
+        return if (days < 0L) 0L else days
+    }
+
+    /** `overdueDays` في مستند العيادة، والافتراضي 7 (SPEC 4.5). */
+    fun overdueThreshold(): Long = repo.clinicOverdueDays()
+
+    // ---------- الشاشات ----------
+
+    /** صف لكل مريض عنده حركة فلوس. المريض اللي لسه محصلش عليه حساب مش بيظهر. */
+    fun rows(today: LocalDate = LocalDate.now()): List<AccountRow> {
+        val out = mutableListOf<AccountRow>()
+        for (p in repo.patients()) {
+            val visits = repo.visitsOf(p.id)
+            val payments = repo.paymentsOf(p.id)
+            out.add(
+                AccountRow(
+                    patient = p,
+                    balance = balance(p.id),
+                    debt = debt(p.id, today),
+                    openFollowUp = openFollowUp(p.id, today),
+                    lastMovement = lastMovement(p.id),
+                    hasActivity = visits.isNotEmpty() || payments.isNotEmpty(),
+                    overdueDays = overdueDays(p.id, today)
+                )
+            )
+        }
+        return out
+    }
+
+    fun totalDebt(today: LocalDate = LocalDate.now()): Long {
+        var sum = 0L
+        for (r in rows(today)) sum += r.debt
+        return sum
+    }
+
+    /** «ومنهم X في المتابعة» — فلوس على ناس لسه بتتابع، مش مديونية. */
+    fun debtInFollowUp(today: LocalDate = LocalDate.now()): Long {
+        var sum = 0L
+        for (r in rows(today)) if (r.openFollowUp && r.balance > 0L) sum += r.balance
+        return sum
+    }
+
+    fun overdueRows(today: LocalDate = LocalDate.now()): List<AccountRow> =
+        rows(today).filter { it.debt > 0L && it.overdueDays >= overdueThreshold() }
+            .sortedWith(compareByDescending<AccountRow> { it.debt }.thenBy { it.overdueDays })
+
+    // ---------- التقارير ----------
+
+    /** التقرير بيجمّع الطرق في 4 خانات، وأي طريقة تانية بتفضل باسمها في سطر لوحدها. */
+    fun methodBucket(method: PayMethod): PayBucket = when (method) {
+        PayMethod.CASH -> PayBucket.CASH
+        PayMethod.INSTAPAY -> PayBucket.INSTAPAY
+        PayMethod.WALLET -> PayBucket.WALLETS
+        PayMethod.BANK -> PayBucket.BANK
+        // المحافظ الأربعة بتتجمع في خانة «محافظ» زي ما SPEC 4.6 بيقسم التقارير.
+        PayMethod.VODAFONE_CASH, PayMethod.ETISALAT_CASH, PayMethod.ORANGE_CASH, PayMethod.WE_PAY -> PayBucket.WALLETS
+        // الفيزا بتتحصّل على الحساب البنكي، فخانتها «تحويل بنكي» مش «أخرى».
+        PayMethod.CARD -> PayBucket.BANK
+    }
+
+    /** مجاميع فترة شاملة الطرفين. الزيارة في تاريخها، والدفعة في تاريخها، والمصروف في تاريخه. */
+    fun periodTotals(from: LocalDate, to: LocalDate): PeriodTotals {
+        var charged = 0L
+        var collected = 0L
+        var expenses = 0L
+        var count = 0
+        for (v in repo.visitsOfEveryPatient()) {
+            val d = v.at.atZone(zone).toLocalDate()
+            if (!d.isBefore(from) && !d.isAfter(to)) charged += visitNet(v)
+        }
+        for (p in repo.paymentsOfEveryPatient()) {
+            val d = p.at.atZone(zone).toLocalDate()
+            if (!d.isBefore(from) && !d.isAfter(to)) {
+                collected += piasters(p.amount)
+                count++
+            }
+        }
+        for (e in repo.expenses()) {
+            val d = e.at.atZone(zone).toLocalDate()
+            if (!d.isBefore(from) && !d.isAfter(to)) expenses += piasters(e.amount)
+        }
+        return PeriodTotals(charged, collected, expenses, count)
+    }
+
+    fun monthStart(today: LocalDate = LocalDate.now()): LocalDate = today.withDayOfMonth(1)
+
+    fun collectedOn(day: LocalDate): PeriodTotals = periodTotals(day, day)
+
+    fun collectedThisMonth(today: LocalDate = LocalDate.now()): PeriodTotals =
+        periodTotals(monthStart(today), today)
+
+    // ---------- كشف الحساب ----------
+
+    /**
+     * كشف الحساب: كل الحركات بالترتيب الزمني، ومجموعها = آخر رصيد = الرصيد في الكارت
+     * (SPEC M12). بترجع آخر `limit` سطر، والرصيد اللي بعد كل سطر محسوب من أول التاريخ.
+     */
+    fun statement(patientId: String, limit: Int = 15): List<StatementLine> {
+        val events = mutableListOf<Triple<Instant, String, Pair<Long, Boolean>>>()
+        for (v in repo.visitsOf(patientId)) {
+            val label = if (v.services.isEmpty()) "زيارة" else "زيارة: " + v.services.joinToString(" + ") { it.name }
+            events.add(Triple(v.at, label, visitNet(v) to true))
+        }
+        for (p in repo.paymentsOf(patientId)) {
+            events.add(Triple(p.at, "دفعة " + p.method.label, piasters(p.amount) to false))
+        }
+        events.sortWith(compareBy({ it.first }, { if (it.third.second) 0 else 1 }))
+        var running = 0L
+        val lines = mutableListOf<StatementLine>()
+        for (e in events) {
+            val (amount, isCharge) = e.third
+            running += if (isCharge) amount else -amount
+            lines.add(StatementLine(e.first, e.second, amount, isCharge, running))
+        }
+        return if (lines.size <= limit) lines else lines.subList(lines.size - limit, lines.size)
+    }
+
+    companion object {
+        const val DEFAULT_OVERDUE_DAYS = 7L
+    }
+}
+
+/**
+ * هل بيانات المستودع نزلت كلها؟ الرقم ممنوع يظهر قبل الزيارات والدفعات والخصومات
+ * (SPEC 4.5 و5.7): الصفر بيقول «مفيش فلوس» والحقيقة إنها لسه ماجتش.
+ */
+fun ClinicRepo.isReady(): Boolean = when (this) {
+    is FirestoreRepo -> isLoaded()
+    else -> true
+}
+
+fun ClinicRepo.loadError(): String? = (this as? FirestoreRepo)?.lastError
+
+private fun ClinicRepo.visitsOfEveryPatient(): List<Visit> {
+    val out = mutableListOf<Visit>()
+    for (p in patients()) out.addAll(visitsOf(p.id))
+    return out
+}
+
+private fun ClinicRepo.paymentsOfEveryPatient(): List<Payment> {
+    val out = mutableListOf<Payment>()
+    for (p in patients()) out.addAll(paymentsOf(p.id))
+    return out
+}

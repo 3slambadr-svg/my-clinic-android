@@ -95,6 +95,13 @@ data class Booking(
     val price: Double = 0.0,
     val discount: Double = 0.0,
     /**
+     * سعر الخدمة **قبل** الخصم (`serviceGross`). `price` هو الصافي بعد الخصم، فلما
+     * الخصم يوصل لسعر الخدمة أو يعديه الصافي بيبقى صفر — والسعر الأصلي كان بيضيع،
+     * فخصم ٧٠٠ على خدمة ٥٠٠ كان بيتسجل صفر على الحساب بدل ٢٠٠ (SPEC 5.3/M2).
+     * حجز قديم من غير الحقل = صفر، والكود بيرجع لـ `price + discount`.
+     */
+    val serviceGross: Double = 0.0,
+    /**
      * حالة الحجز — نفس قيم الصفحة بالحرف (`STATUS` في app.js:1656):
      * `booked` محجوز · `arrived` وصل/مستني · `inchair` في الكرسي · `done` خلص ·
      * `cancelled` ملغي. و[status] نص مش enum مقصود: قيمة جديدة من الصفحة ماينفعش
@@ -148,6 +155,12 @@ data class FollowUp(
     val rollCount: Int = 0,
     /** التاريخ الأصلي قبل التحويل — بيتقرا في نفس السطر. */
     val origDate: java.time.LocalDate? = null,
+    /**
+     * وقت ما المتابعة اتقفلت (خلصت أو اتلغت) — `closedAt` في المستند.
+     * من غيره عدّاد التأخير بيبدأ من تاريخ الزيارة، والمواصفة بتقول من يوم القفل (SPEC 5.6/M6).
+     * السجلات القديمة اللي مالهاش الحقل بتفضل على السلوك القديم، مش على تاريخ مخترع.
+     */
+    val closedAt: String = "",
     /**
      * الحجز اللي المتابعة دي اتعملت منه — مسح الحجز بيمسح المتابعات اللي جوه منه
      * (`app.js:3714`)، إلا لو الحجز نفسه جاي من متابعة: ساعتها المتابعة **بترجع**
@@ -251,6 +264,14 @@ interface ClinicRepo {
     fun expenses(): List<Expense>
     fun supplies(): List<Supply>
     fun prescriptions(): List<Prescription>
+
+    /**
+     * حفظ روشتة. كانت الشاشة بتحفظها في الجلسة بس (`RxStore`) وبتقول للدكتور
+     * «الروشتة اتحفظت» — وهي مش محفوظة في أي مكان: تختفي مع الخروج ومابتوصلش
+     * للسحابة ولا لملف المريض. الدكتور بيسلمها للمريض والعيادة مالهاش سجل بيها.
+     */
+    fun addPrescription(p: Prescription, notes: String): WriteReceipt =
+        WriteReceipt("prescriptions", p.id, WriteState.FAILED)
 
     /** الرصيد = الزيارات − المدفوعات − الخصومات. مفيش سالب. */
     fun balance(patientId: String): Double
@@ -428,6 +449,59 @@ interface ClinicRepo {
 }
 
 /**
+ * «متابعة مفتوحة» — **تعريف واحد** للاتنين: `Money` والمستودع.
+ *
+ * القاعدة (SPEC 5.2): المريض اللي لسه بيتابع مش مديون، وميعاد المتابعة مابيفرقش —
+ * اللي بيفرق إنها اتقفلت (خلصت أو اتلغت). قبل كده كان فيه تعريفين: واحد بيشترط
+ * `due >= today` والتاني لأ، فالمريض كان بيطلع مديون في شاشة ومش مديون في التانية.
+ */
+fun ClinicRepo.isInFollowUp(patientId: String): Boolean =
+    followUps().any { it.patientId == patientId && !it.done && !it.cancelled }
+
+/**
+ * سبب رفض الدفعة، أو `null` لو مقبولة. **البوابة هنا، مش في الحوار**: الصفحة والجهاز
+ * التاني وإعادة الإرسال كلهم بيكتبوا في نفس المستودع، فالحوار لوحده مش حماية.
+ *
+ * بترفض: مبلغ مش صالح (صفر، سالب، NaN، فوق السقف)، مريض مش موجود، ودفعة مطابقة
+ * (نفس المبلغ ونفس الطريقة) مسجلة النهاردة والحساب خلاص مسدد — ده الضغط مرتين
+ * أو تسجيل نفس الدفعة من الحجز ومن ملف المريض، والفلوس كانت بتتحسب مرتين.
+ */
+fun ClinicRepo.paymentRefusal(p: Payment): String? {
+    if (patient(p.patientId) == null) return "المريض مش موجود"
+    if (!Money.isValidAmount(p.amount)) {
+        return "المبلغ لازم يكون أكبر من صفر وأقل من " + Money.textOf(Money.MAX_PIAASTERS)
+    }
+    val day = Fmt.date(p.at)
+    val same = paymentsOf(p.patientId).firstOrNull {
+        it.id != p.id && Fmt.date(it.at) == day && it.method == p.method &&
+            Money.piastersOf(it.amount) == Money.piastersOf(p.amount)
+    }
+    if (same != null && Money(this).balance(p.patientId) <= 0L) {
+        return "فيه دفعة " + Money.textOf(Money.piastersOf(p.amount)) + " " + p.method.label +
+            " مسجلة النهاردة بالفعل والحساب مسدد — راجع قبل ما تسجل تاني"
+    }
+    return null
+}
+
+/**
+ * «تعديل الفلوس» (SPEC 5.5): البنود تفضل زي ما هي، والفرق يتحوّل خصم على الزيارة لو
+ * المبلغ الجديد أقل، أو يتزوّد على أول بند لو أكتر. من غير كده `price` بيتغيّر والبنود لأ،
+ * والعمود مش بيطابق الكارت: زيارة بصفر اتسعرت 400 كانت بتعرض «الخدمات 0 − خصم 0» جنب 400.
+ */
+internal fun reprice(v: Visit, price: Double, discount: Double): Visit {
+    if (v.services.isEmpty()) return v.copy(priceOverride = price, discount = discount)
+    val gross = v.services.sumOf { it.price * it.qty }
+    val target = price + discount
+    val diff = target - gross
+    val services = if (diff > 0.004) {
+        val first = v.services.first()
+        val qty = if (first.qty > 0) first.qty else 1
+        listOf(first.copy(price = first.price + diff / qty)) + v.services.drop(1)
+    } else v.services
+    return v.copy(services = services, priceOverride = price, discount = discount)
+}
+
+/**
  * بيانات مخترعة بالكامل. أي اسم أو رقم هنا مش حقيقي.
  *
  * النسخة دي بتقلّد السحابة في حاجة مهمة: الكتابة **مابتتأكدش على طول**. بترجع
@@ -529,6 +603,12 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
 
     override fun prescriptions(): List<Prescription> = rxList.toList()
 
+    override fun addPrescription(p: Prescription, notes: String): WriteReceipt {
+        rxList.removeAll { it.id == p.id }
+        rxList.add(p)
+        return WriteReceipt("prescriptions", p.id, WriteState.ACKED)
+    }
+
     override fun clinicName(): String = "عيادة تجريبية"
     override fun clinicSubtitle(): String = "أسنان"
     override fun clinicPhone(): String = "01000000000"
@@ -541,11 +621,15 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         discountList.filter { it.patientId == patientId }
             .sortedWith(compareBy({ it.date }, { it.createdAt }))
 
+    /**
+     * الرصيد = الزيارات − المدفوعات − الخصومات، وممكن يبقى سالب (له) — SPEC 5.2.
+     * القص عند صفر كان بيخلي «له 200» يبان «مسدد»، و«بيتابع» صفر في كل الحالات.
+     */
     override fun balance(patientId: String): Double {
         val visits = visitList.filter { it.patientId == patientId }.sumOf { it.total }
         val paid = paymentList.filter { it.patientId == patientId }.sumOf { it.amount }
         val discounts = discountList.filter { it.patientId == patientId }.sumOf { it.amount }
-        return maxOf(0.0, visits - paid - discounts)
+        return visits - paid - discounts
     }
 
     override fun addDiscount(d: Discount): WriteReceipt {
@@ -563,8 +647,9 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
     }
 
     override fun addFollowUp(f: FollowUp): WriteReceipt {
+        val stamped = if ((f.done || f.cancelled) && f.closedAt.isBlank()) f.copy(closedAt = Instant.now().toString()) else f
         followUpList.removeAll { it.id == f.id }
-        followUpList.add(f)
+        followUpList.add(stamped)
         queue("followups", f.id)
         return WriteReceipt("followups", f.id, WriteState.QUEUED)
     }
@@ -572,7 +657,7 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
     override fun setVisitPrice(visitId: String, price: Double, discount: Double): WriteReceipt {
         val idx = visitList.indexOfFirst { it.id == visitId }
         if (idx < 0) return WriteReceipt("visits", visitId, WriteState.FAILED)
-        visitList[idx] = visitList[idx].copy(priceOverride = price, discount = discount)
+        visitList[idx] = reprice(visitList[idx], price, discount)
         queue("visits", visitId)
         return WriteReceipt("visits", visitId, WriteState.QUEUED)
     }
@@ -739,6 +824,7 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
     }
 
     override fun addPayment(p: Payment): WriteReceipt {
+        paymentRefusal(p)?.let { return WriteReceipt("payments", p.id, WriteState.FAILED) }
         paymentList.removeAll { it.id == p.id }
         paymentList.add(p)
         queue("payments", p.id)

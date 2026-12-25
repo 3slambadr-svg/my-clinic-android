@@ -31,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,12 +41,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
+import com.drbadr.myclinic.core.newId
+import com.drbadr.myclinic.core.paymentRefusal
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.WriteReceipt
 import com.drbadr.myclinic.core.VisitState
@@ -88,7 +92,9 @@ fun PaymentsScreen(state: AppState) {
 
     val money = Money(state.repo)
     val today = LocalDate.now()
-    var showNew by remember { mutableStateOf(false) }
+    // فتح الحوار بيتحفظ مع الدوران: remember عادي كان بيقفل الحوار عند
+    // تدوير الجهاز، والدكتور بيدوّر تليفونه وهو بيكتب مبلغ.
+    var showNew by rememberSaveable { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableStateOf(0) }
     var checks by remember { mutableStateOf(0) }
@@ -115,7 +121,7 @@ fun PaymentsScreen(state: AppState) {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(bottom = 12.dp)) {
         if (message != null) {
             PaymentBox {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -138,7 +144,7 @@ fun PaymentsScreen(state: AppState) {
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary
             )
-            Text(if (ready) "${todayTotals.payments} دفعة" else "…", style = MaterialTheme.typography.bodyMedium)
+            Text(if (ready) Ar.payments(todayTotals.payments) else "…", style = MaterialTheme.typography.bodyMedium)
         }
         PaymentBox {
             Text("تحصيل الشهر", style = MaterialTheme.typography.titleMedium)
@@ -146,11 +152,11 @@ fun PaymentsScreen(state: AppState) {
                 if (ready) money.text(monthTotals.collected) else "…",
                 style = MaterialTheme.typography.titleLarge
             )
-            Text(if (ready) "${monthTotals.payments} دفعة" else "…", style = MaterialTheme.typography.bodyMedium)
+            Text(if (ready) Ar.payments(monthTotals.payments) else "…", style = MaterialTheme.typography.bodyMedium)
         }
 
         PaymentBox {
-            Text("${rows.size} دفعة مسجلة", style = MaterialTheme.typography.titleMedium)
+            Text(Ar.paymentsRecorded(rows.size), style = MaterialTheme.typography.titleMedium)
             if (!ready) {
                 Text(
                     if (failed != null) "البيانات ما اتحمّلتش من السحابة.\nاتأكد من النت وجرّب تاني."
@@ -300,14 +306,21 @@ internal fun PaymentDialog(
     val focus = LocalFocusManager.current
     // الحوار بيقفل نفسه لما الحفظ ينجح، مش بس لما الشاشة اللي فوقه تقرر: الحفظ اللي رجع
     // «اتسجلت» أو «في الطابور» معناه إن شغل الحوار خلص، ومايفضلش مفتوح يخليه يدوس تاني.
-    var closedAfterSave by remember { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
-    var patientId by remember { mutableStateOf(presetPatientId) }
-    var amountText by remember { mutableStateOf("") }
-    var dateText by remember { mutableStateOf(Fmt.date(LocalDate.now())) }
+    var closedAfterSave by rememberSaveable { mutableStateOf(false) }
+    // حقول الحوار بتفضل مع الدوران. من غير rememberSaveable كان اللي بيكتبه
+    // الدكتور بيضيع لما الشاشة تتدوّر أو الكيبورد يقلبها — في نص إدخال دفعة.
+    var query by rememberSaveable { mutableStateOf("") }
+    var patientId by rememberSaveable { mutableStateOf(presetPatientId) }
+    var amountText by rememberSaveable { mutableStateOf("") }
+    var dateText by rememberSaveable { mutableStateOf(Fmt.date(LocalDate.now())) }
     var method by remember { mutableStateOf(PayMethod.CASH) }
-    var note by remember { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    // الحفظ شغال: الضغطة التانية على «احفظ» وهي شغالة كانت بتسجل دفعة تانية،
+    // لأن closedAfterSave بيتقرا وقت التركيب وبيتظبط في آخر save.
+    // العلم بيتحفظ مع الدوران: remember عادي بيتبخر مع نفس الدوران اللي بيعيد
+    // بناء الحوار، فيبقى الحارس اتشال في نص الكتابة.
+    var saving by rememberSaveable { mutableStateOf(false) }
 
     val patient = patientId?.let { state.repo.patient(it) }
 
@@ -338,6 +351,7 @@ internal fun PaymentDialog(
     if (closedAfterSave) return
 
     fun save() {
+        if (saving) return
         // الترتيب زي ترتيب الخانات: المريض الأول، وبعدين التاريخ، وبعدين المبلغ.
         if (patientId == null) {
             error = "اختار المريض"
@@ -355,6 +369,7 @@ internal fun PaymentDialog(
             raw.isEmpty() -> "اكتب المبلغ"
             amount == 0.0 -> "المبلغ لازم أكبر من صفر"
             amount < 0.0 -> "المبلغ بالسالب مش دفعة — اكتب مبلغ موجب"
+            !Money.isValidAmount(amount) -> "المبلغ أكبر من " + Money.textOf(Money.MAX_PIAASTERS) + " — راجع الرقم"
             else -> null
         }
         if (problem != null) {
@@ -373,8 +388,9 @@ internal fun PaymentDialog(
             note.trim().isEmpty() && inFollowup -> "متابعة"
             else -> note.trim()
         }
+        saving = true
         when (val result = recordPayment(state, patientId, amount, method, at, finalNote, chosenVisit?.id ?: "")) {
-            is PaymentResult.Refused -> error = result.cause
+            is PaymentResult.Refused -> { error = result.cause; saving = false }
             is PaymentResult.Recorded -> {
                 focus.clearFocus()
                 state.bumpRevision()
@@ -400,7 +416,7 @@ internal fun PaymentDialog(
                 Column(
                     Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(rememberScrollState()).screenBottomInset()
                         .padding(horizontal = 16.dp, vertical = 12.dp)
                         .semantics { testTagsAsResourceId = true }
                 ) {
@@ -536,7 +552,11 @@ internal fun PaymentDialog(
                 // زرارين الحفظ والإلغاء مثبتين تحت، و`imePadding` بترفعهم فوق الكيبورد.
                 Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("إلغاء") }
-                    Button(onClick = { save() }, modifier = Modifier.weight(2f)) { Text("احفظ") }
+                    Button(
+                        onClick = { save() },
+                        enabled = !saving,
+                        modifier = Modifier.weight(2f)
+                    ) { Text(if (saving) "بيتحفظ…" else "احفظ") }
                 }
             }
         }
@@ -574,13 +594,23 @@ internal fun recordPayment(
     method: PayMethod,
     at: Instant,
     note: String,
-    visitId: String = ""
+    visitId: String = "",
+    paymentId: String = newId("pay")
 ): PaymentResult {
     val pid = patientId ?: return PaymentResult.Refused("اختار المريض")
+    // الحاجز الأخير قبل الكتابة: مفيش دفعة من حساب مش عنده «الحسابات»، حتى لو
+    // شاشة نسيت تسأل. نفس قاعدة `payments` في قواعد Firestore.
+    if (!state.identity.can("accounts")) {
+        return PaymentResult.Refused("الفلوس دي صلاحية المدير — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات")
+    }
     if (state.repo.patient(pid) == null) return PaymentResult.Refused("المريض مش موجود — اختار مريض تاني")
-    if (!(amount > 0.0)) return PaymentResult.Refused("المبلغ لازم أكبر من صفر — اكتب المبلغ")
+    if (!Money.isValidAmount(amount)) {
+        return PaymentResult.Refused(
+            "المبلغ لازم يكون أكبر من صفر وأقل من " + Money.textOf(Money.MAX_PIAASTERS)
+        )
+    }
     val payment = Payment(
-        id = "pay" + System.currentTimeMillis(),
+        id = paymentId,
         patientId = pid,
         amount = amount,
         method = method,
@@ -589,6 +619,8 @@ internal fun recordPayment(
         note = note.trim(),
         visitId = visitId
     )
+    // البوابة قبل الكتابة: نفس الحكم اللي المستودع بيطبقه، بس هنا بنقول السبب للدكتور.
+    state.repo.paymentRefusal(payment)?.let { return PaymentResult.Refused(it) }
     val receipt: WriteReceipt = state.repo.addPayment(payment)
     return PaymentResult.Recorded(payment.id, receipt.state)
 }

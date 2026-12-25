@@ -11,6 +11,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -44,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.focusRequester
@@ -83,13 +87,40 @@ fun ClinicCard(
         shape = RoundedCornerShape(16.dp),
         // الزجاج: نفس الكارت ونفس الحشو ونفس نصف القطر — الشفافية والحد الشعري بس هما
         // اللي اتغيروا، فالخلفية الناعمة بتبان من ورا الكارت.
-        color = (color ?: p.surface).copy(alpha = 0.62f),
+        color = (color ?: p.surface).copy(alpha = 0.44f),
         border = BorderStroke(0.9.dp, (borderColor ?: Color.White).copy(alpha = 0.55f)),
         shadowElevation = 4.dp
     ) {
         Column(Modifier.padding(16.dp)) { content() }
     }
 }
+
+/**
+ * ارتفاع الشريط العايم — الرقم الوحيد اللي بيتقاس منه.
+ *
+ * الشريط من 1748a42 وهو فوق المحتوى (overlay) مش في خانه لوحده، فآخر سطر في أي
+ * ليستة بيقعد تحته ومش بيتوصل له. الحل مش رقم في كل شاشة: كل ليستة بتاخد
+ * [screenBottomInset]، والرقم هنا بيتغيّر مرة واحدة لو الشريط اتغيّر.
+ */
+val BarHeight = 104.dp
+
+/**
+ * عدّاد بيتحرّك لما سجل التنبيهات يتغيّر من أي حتة — حتى من خدمة الإشعارات
+ * اللي مالهاش AppState. الشارة في الدرج بتقرا الاتنين: [AppState.revision]
+ * وده.
+ */
+object AlertSignal {
+    var version by androidx.compose.runtime.mutableStateOf(0)
+}
+
+/**
+ * مسافة صغيرة تحت المحتوى القابل للتمرير.
+ *
+ * كانت BarHeight (١٠٤dp) لما كان المحتوى بيعدي تحت الشريط. بعد ما المحتوى نفسه
+ * بقى يقف فوق الشريط، الـ١٠٤dp دول بقوا فراغ ميت في آخر كل ليستة — فالرقم الكبير
+ * اتنقل للمكان الصح: على صندوق المحتوى في App.kt، واللي فضل هنا تنفّس بسيط.
+ */
+fun Modifier.screenBottomInset(): Modifier = padding(bottom = 8.dp)
 
 /** أيقونة من طقم الخط القديم، بسمك 1.7 ولون من اللوحة. */
 @Composable
@@ -155,12 +186,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         focus.requestFocus()
                     }
                 }
-                Box(
-                    Modifier.weight(1f).animateContentSize(
-                        animationSpec = tween(280, easing = FastOutSlowInEasing)
-                    ),
-                    contentAlignment = Alignment.CenterEnd
-                ) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                     if (!expanded) {
                         Box(
                             Modifier.size(42.dp).clip(RoundedCornerShape(50))
@@ -176,8 +202,8 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                             modifier = Modifier.fillMaxWidth().height(42.dp),
                             shape = RoundedCornerShape(12.dp),
                             tint = p.surface2,
-                            topAlpha = 0.72f,
-                            bottomAlpha = 0.50f
+                            topAlpha = 0.55f,
+                            bottomAlpha = 0.40f
                         ) {
                             Row(
                                 Modifier.fillMaxSize().padding(horizontal = 10.dp),
@@ -256,7 +282,12 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
 
 /** الشريط السفلي: 50dp، خمسة عناصر، الأيقونة 19 والتسمية 10.2، النشط غامق وملوّن. */
 @Composable
-fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
+fun ClinicBottomBar(
+    state: AppState,
+    current: Route,
+    onMore: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val p = LocalPalette.current
     data class Item(val route: Route?, val label: String, val icon: Int)
     val items = listOf(
@@ -285,7 +316,7 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
     // زي شريط الآيفون، والتسميات تحت الأيقونات زي ما هي.
     val w = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
     val pillW = minOf(w - 28.dp, 340.dp)
-    Box(Modifier.fillMaxWidth()) {
+    Box(modifier.fillMaxWidth().navigationBarsPadding()) {
     // حجاب متلاشي تحت الحباية: المحتوى بيتقطع ورا شفافية مش عند حافة حادة،
     // والحباية بتقعد في مسافة فاضية — بدل ما الكارت يبان مقصوص تحت الطبة.
     Box(
@@ -293,8 +324,8 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
             Brush.verticalGradient(
                 listOf(
                     p.bg.copy(alpha = 0f),
-                    p.bg.copy(alpha = 0.55f),
-                    p.bg.copy(alpha = 0.85f)
+                    p.bg.copy(alpha = 0.18f),
+                    p.bg.copy(alpha = 0.34f)
                 )
             )
         )
@@ -313,8 +344,8 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            p.primaryDark.copy(alpha = 0.90f),
-                            androidx.compose.ui.graphics.Color(0xFF0A2320).copy(alpha = 0.94f)
+                            p.primaryDark.copy(alpha = 0.44f),
+                            androidx.compose.ui.graphics.Color(0xFF0A2320).copy(alpha = 0.50f)
                         )
                     )
                 )
@@ -330,14 +361,27 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
                     RoundedCornerShape(26.dp)
                 )
         ) {
-            // ظل داخلي في القاع = سُمك الزجاج
+            // حجاب تحت التسميات: الزجاج شفاف (وهو المطلوب)، فالكلام اللي بيعدي وراه
+            // بيقعد في نفس مكان التسميات ومحدش بيقرا. الحجاب ده بيغمّق نطاق التسميات
+            // بس — فوقه فاضي تماماً، فالكروت لسه بتتبان من ورا الحباية.
+            // ده مش زيادة تعتيم على المادة: المادة زي ما هي، والطبقة اللي تحت الكلام
+            // هي اللي اتغيرت. وعلى 29/30 هو نفسه بالظبط، عشان مايبقاش عندنا تصميمين.
             Box(
                 Modifier.matchParentSize().background(
+                    // الأرقام دي مقاسة على إطار حقيقي: الأيقونات والتسميات على مادة
+                    // فاتحة كانت 3.7:1، والمطلوب 4.5. فالتغميض بيبدأ قبل الأيقونات
+                    // مش قبل التسميات — الأيقونات كانت في النص الشفاف ومستفادتش حاجة.
+                    // الشريط العلوي والحواف المدورة لسه شفافة تماماً: ده اللي بيخليه
+                    // زجاج مش لوح غامق.
+                    // الرامب بيخلص عند ٢٨٪: الأيقونات بتبدأ عند ١٢٪ والتسميات لحد ٥٠٪،
+                    // فالرامب اللي كان بيخلص عند ٥٠٪ كان متأخر — نص التسمية كان لسه
+                    // على مادة شفافة. النطاق العلوي البسيط فضل شفاف فالزجاج لسه زجاج.
                     Brush.verticalGradient(
-                        listOf(
-                            androidx.compose.ui.graphics.Color.Transparent,
-                            androidx.compose.ui.graphics.Color(0xFF2A2A2A).copy(alpha = 0.10f)
-                        )
+                        0.00f to androidx.compose.ui.graphics.Color.Transparent,
+                        0.15f to androidx.compose.ui.graphics.Color.Transparent,
+                        0.28f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.68f),
+                        0.86f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.68f),
+                        1.00f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.76f)
                     ), RoundedCornerShape(26.dp)
                 )
             )
@@ -348,7 +392,11 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
                     val x0 = cell * slide + (cell - indW) / 2f
                     Box(
                         Modifier
-                            .offset(x = if (rtl) maxWidth - x0 - indW else x0)
+                            .graphicsLayer {
+                            // translationX على طبقة الرسم: البلاطة بتتحرك من غير ما
+                            // الخمس أيقونات تتعاد قياسها كل فريم
+                            translationX = (if (rtl) maxWidth - x0 - indW else x0).toPx()
+                        }
                             .width(indW).height(50.dp).align(Alignment.Center)
                             // المؤشر طبقة زجاج تانية أقوى درجة من الحباية نفسها
                             .clip(RoundedCornerShape(20.dp))
@@ -385,20 +433,34 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
+                            // الذهبي الرسمي C19A3E بيقيس 3.01:1 على أسوأ خلفية حقيقية
+                            // (الحباية فوق بلاطة «اختصارات» بيضة) — تحت 3:1 المطلوبة
+                            // للرسومات. فالأيقونة النشطة بتاخد ذهبي أفتح E8C77A:
+                            // 4.86 على نفس الخلفية، من غير أي شكل جديد. الذهبي الرسمي
+                            // فضل زي ما هو في كل حاجة تانية في التطبيق.
                             LineIcon(
                                 icon, 19,
-                                if (active) p.accent else androidx.compose.ui.graphics.Color.White,
+                                if (active) androidx.compose.ui.graphics.Color(0xFFE8C77A)
+                                else androidx.compose.ui.graphics.Color.White,
                                 label
                             )
                             Text(
                                 label,
                                 style = TextStyle(
-                                    fontSize = TS.navLabel,
-                                    color = if (active) p.accent
+                                    // 11sp بدل 10.2: القراية على 3.7:1 كانت متعبة في
+                                    // آخر الشيفت. (TextUnit + TextUnit مالهاش جمع،
+                                    // فالقيمة مكتوبة صريحة.)
+                                    fontSize = 11.sp,
+                                    // التسمية النشطة بيضاء: الذهبي على التركواز 1.7:1 —
+                                    // أضعف تسمية في الشريط وهي اللي بتقول إنت فين
+                                    color = if (active) p.onFill
                                     else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
                                 ),
-                                maxLines = 1
+                                maxLines = 1,
+                                // قص الحرف في نصه أسوأ من تصغيره: عند 1.8× كان
+                                // الحرف بيتقطع. النقط بتبان، والقطع لأ.
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -416,7 +478,7 @@ fun DrawerRow(
     route: Route,
     icon: Int,
     label: String,
-    onPick: () -> Unit,
+    onPick: (Route) -> Unit,
     badge: Int = 0,
     labelsAlpha: Float = 1f
 ) {
@@ -436,7 +498,7 @@ fun DrawerRow(
                     0.8.dp, p.primary.copy(alpha = 0.35f), RoundedCornerShape(12.dp)
                 ) else Modifier
             )
-            .clickable { onPick() }
+            .clickable { onPick(route) }
             .padding(horizontal = 14.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -466,9 +528,13 @@ fun DrawerRow(
 
 /** جسم الدرج: 270dp، ترتيب التطبيق القديم، وفي الآخر اسم اللي داخل وزرار خروج. */
 @Composable
-fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: () -> Unit) {
+fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit) {
     val p = LocalPalette.current
-    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 14.dp)) {
+    // الدرج لازم يتسحب: على شاشة قصيرة أو خط كبير «اقفل الآن» و«خروج» كانوا بيقعوا بره
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).screenBottomInset()
+            .padding(horizontal = 10.dp, vertical = 14.dp)
+    ) {
         if (labelsAlpha > 0.02f) {
             Text(
                 displayName(state),
@@ -489,7 +555,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: () -> Unit) {
         DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
         // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره
         val ctx = LocalContext.current
-        val unread = remember(state.revision) { AlertLog.unread(ctx).size }
+        val unread = remember(state.revision, AlertSignal.version) { AlertLog.unread(ctx).size }
         DrawerRow(state, Route.Notifications, R.drawable.ic_bell, "الإشعارات", onPick, badge = unread, labelsAlpha = labelsAlpha)
         DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick, labelsAlpha = labelsAlpha)
         DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick, labelsAlpha = labelsAlpha)
@@ -534,7 +600,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: () -> Unit) {
             }
         }
         Row(
-            Modifier.fillMaxWidth().clickable { state.lockNow(); onPick() }.padding(horizontal = 14.dp, vertical = 13.dp),
+            Modifier.fillMaxWidth().clickable { state.lockNow(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -542,7 +608,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: () -> Unit) {
             Text("اقفل الآن", style = TextStyle(fontSize = TS.drawerItem, color = p.text))
         }
         Row(
-            Modifier.fillMaxWidth().clickable { state.signOut(); onPick() }.padding(horizontal = 14.dp, vertical = 13.dp),
+            Modifier.fillMaxWidth().clickable { state.signOut(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
