@@ -91,7 +91,7 @@ class MoneyRulesTest {
     fun balance_is_visit_minus_payments_minus_discounts_in_piasters() {
         val r = repo("p1").visit("v1", "p1", 1, 1000.0)
         r.discounts.add(Discount("d1", "p1", 100.0, "2026-12-01", "", "2026-12-01T10:00:00Z"))
-        r.pay("pay1", "p1", 400.0, 2)
+        r.pay("pay1", "p1", 400.0, 2, visitId = "v1")
         val m = Money(r)
         assertEquals("الرصيد = 1000 − 400 − 100", 50000L, m.balance("p1"))
         assertEquals("فاضل 600 ج.م", "فاضل 600 ج.م", m.visitStateText(r.visitsOf("p1")[0]))
@@ -143,7 +143,7 @@ class MoneyRulesTest {
     @Test
     fun visit_states_are_paid_remaining_by_discount_and_unpaid() {
         val r = repo("p1")
-            .visit("v1", "p1", 1, 400.0).pay("pay1", "p1", 400.0, 1)
+            .visit("v1", "p1", 1, 400.0).pay("pay1", "p1", 400.0, 1, visitId = "v1")
             .visit("v2", "p1", 2, 300.0)
             .visit("v3", "p1", 3, 500.0, discount = 500.0, override = 0.0)
             .visit("v4", "p1", 4, 0.0, override = 0.0)
@@ -154,6 +154,41 @@ class MoneyRulesTest {
         assertEquals(VisitState.BY_DISCOUNT, m.visitState(byId["v3"]!!))
         assertEquals(VisitState.UNPAID, m.visitState(byId["v4"]!!))
         assertEquals("مدفعش", m.visitStateText(byId["v4"]!!))
+    }
+
+    @Test
+    fun anAccountPaymentSettlesTheAccountAndNotAVisit() {
+        // الدفعة اللي على الحساب (من غير visitId) بتسدد الحساب، والزيارة لسه عليها — زي
+        // `visitPaid` في الصفحة (`app.js:1589`). قبل كده كان فيه توزيع على الأقدم، فزيارة
+        // 400 كانت بتقول «الباقي 200» من دفعة مش مربوطة بيها.
+        val r = repo("p1").visit("v1", "p1", 1, 400.0).pay("pay1", "p1", 400.0, 2)
+        val m = Money(r)
+        val v1 = r.visitsOf("p1")[0]
+        assertEquals("الحساب اتسدد", 0L, m.balance("p1"))
+        assertEquals("والزيارة لسه عليها 400", 0L, m.visitPaid(v1))
+        assertEquals(VisitState.REMAINING, m.visitState(v1))
+        assertEquals(40000L, m.visitNet(v1) - m.visitPaid(v1))
+
+        // ونفس الدفعة مربوطة بالزيارة بتسددها
+        val t = repo("p2").visit("v2", "p2", 1, 400.0).pay("pay2", "p2", 400.0, 2, visitId = "v2")
+        val v2 = t.visitsOf("p2")[0]
+        assertEquals(40000L, Money(t).visitPaid(v2))
+        assertEquals(VisitState.PAID, Money(t).visitState(v2))
+    }
+
+    @Test
+    fun thePaymentDialogStillOffersAVisitThatOwesMoneyAfterAnAccountPayment() {
+        // القايمة اللي حوار الدفعة بيعرضها (`PaymentsScreen` ← `Money.unpaidVisits`): الزيارة
+        // المسددة بتخرج، والزيارة اللي عليها باقي بتفضل حتى لو فيه دفعة على الحساب — لأن
+        // الدفعة دي على الحساب مش على الزيارة. وترتيبها الأحدث الأول.
+        val r = repo("p1").visit("v1", "p1", 1, 300.0).visit("v2", "p1", 5, 400.0)
+            .visit("v3", "p1", 9, 200.0)
+            .pay("pay1", "p1", 300.0, 6, visitId = "v1")
+            .pay("pay2", "p1", 400.0, 7)
+        val m = Money(r)
+        assertEquals("v1 مسددة فخرجت، والباقي الأحدث الأول", listOf("v3", "v2"), m.unpaidVisits("p1").map { it.id })
+        assertEquals("والافتراضي زيارة لسه عليها فلوس", "v3", m.unpaidVisits("p1").firstOrNull()?.id)
+        assertEquals("والحساب: 900 زيارة − 700 مدفوع", 20000L, m.balance("p1"))
     }
 
     // ------------------------------------------------------------------ M5/M6
