@@ -1,5 +1,6 @@
 package com.drbadr.myclinic
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -83,6 +84,38 @@ class CrossFrontEndTest {
         showHome(repo)
         rule.onNodeWithText("حجوزات النهاردة").assertExists()
         rule.onNodeWithText("سلمى عبد الرحمن").assertExists()
+    }
+
+    // ------------------------------------------------------------------ cancelled booking
+    /**
+     * app.js:1694 — todayBookings() is "date === today && status !== 'cancelled'", and the
+     * dashboard's queue is that list without the done ones (app.js:1928). So a booking he
+     * cancels leaves the queue and the day's count on the web page.
+     *
+     * The app builds the queue as "status !== done" (Screens.kt) and the count as every booking
+     * of the day, so a cancelled booking - «ملغي» or «لم يحضر» - stays in طابور النهاردة with a
+     * «ملغي» pill and still counts in «حجوزات النهاردة».
+     */
+    @Test
+    fun aCancelledBookingLeavesTodaysQueue() {
+        val repo = SeedRepo()
+        repo.addPatient(Patient("p1", "سلمى عبد الرحمن", "01000000001"))
+        repo.addPatient(Patient("p2", "كريم فتحي", "01000000002"))
+        repo.addBooking(
+            Booking("b1", "p1", "سلمى عبد الرحمن", today, at(16, 0), price = 300.0, serviceName = "حشو")
+        )
+        repo.addBooking(
+            Booking(
+                "b2", "p2", "كريم فتحي", today, at(17, 0),
+                price = 300.0, serviceName = "حشو",
+                status = BookingStatus.CANCELLED, cancelKind = BookingStatus.NO_SHOW
+            )
+        )
+        showHome(repo)
+        // the web page counts one booking today, not two
+        rule.onNode(hasText("حجوزات النهاردة") and hasText("1")).assertExists()
+        // and the cancelled patient is not in the queue at all
+        rule.onAllNodesWithText("كريم فتحي").assertCountEquals(0)
     }
 
     // ------------------------------------------------------------------ debt rule
