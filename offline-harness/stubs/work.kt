@@ -39,6 +39,7 @@ class PeriodicWorkRequest
 class PeriodicWorkRequestBuilder<T : CoroutineWorker>(repeat: Long, unit: java.util.concurrent.TimeUnit) {
     fun setConstraints(c: Constraints) = this
     fun setBackoffCriteria(p: BackoffPolicy, d: Long, u: java.util.concurrent.TimeUnit) = this
+    fun setInitialDelay(d: Long, u: java.util.concurrent.TimeUnit) = this
     fun build() = PeriodicWorkRequest()
 }
 

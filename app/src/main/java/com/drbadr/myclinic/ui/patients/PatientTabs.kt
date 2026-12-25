@@ -24,6 +24,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Discount
+import com.drbadr.myclinic.core.FirestoreRepo
+import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Patient
@@ -38,7 +41,14 @@ import com.drbadr.myclinic.ui.TS
  * الروشتات، وكل تاب عليه عدده. الجداول بسيطة: سطر لكل حركة.
  */
 @Composable
-fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) -> Unit) {
+fun PatientTabs(
+    state: AppState,
+    patient: Patient,
+    tab: String,
+    onTab: (String) -> Unit,
+    onEditPayment: (Payment) -> Unit = {},
+    onEditDiscount: (Discount) -> Unit = {}
+) {
     val repo = state.repo
     val visits = remember(state.revision, patient.id) { repo.visitsOf(patient.id).sortedByDescending { it.at } }
     val pays = remember(state.revision, patient.id) { repo.paymentsOf(patient.id).sortedByDescending { it.at } }
@@ -51,6 +61,9 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
     val canMoney = state.identity.can("accounts")
     val canSeeMoney = state.identity.canSeeMoney()
     val canDelete = state.identity.can("delete")
+    // التعديل مايتعرضش قبل ما المستودع يحمّل: حوار على قايمة فاضية معناه تعديل على
+    // دفعة مش موجودة. النسخة التجريبية محمّلة بطبيعتها.
+    val canEditPay = canMoney && (repo !is FirestoreRepo || repo.isLoaded())
 
     ClinicCard {
         // شرايط التابات بعرض كلامها وبتتزحلق أفقيًا: الوزن الثابت كان بيقص
@@ -79,7 +92,13 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
                     color = pal.muted
                 )
             } else pays.forEach { p ->
-                Line(left = Fmt.date(p.at), mid = "دفعة · " + p.method.label, right = Fmt.money(p.amount))
+                Line(
+                    left = Fmt.date(p.at),
+                    mid = "دفعة · " + p.method.label,
+                    right = Fmt.money(p.amount),
+                    action = if (canEditPay) "تعديل" else null,
+                    onAction = { onEditPayment(p) }
+                )
             }
             "discounts" -> if (!canMoney) {
                 Text(
@@ -96,7 +115,9 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
                         mid = if (d.note.isBlank()) "خصم" else "خصم · " + d.note,
                         right = Fmt.money(d.amount),
                         action = if (canDelete) "مسح" else null,
-                        onAction = { askDelete = d.id }
+                        onAction = { askDelete = d.id },
+                        action2 = if (canEditPay) "تعديل" else null,
+                        onAction2 = { onEditDiscount(d) }
                     )
                 }
                 askDelete?.let { id ->
@@ -169,7 +190,15 @@ private fun TabChip(
 }
 
 @Composable
-private fun Line(left: String, mid: String, right: String, action: String? = null, onAction: (() -> Unit)? = null) {
+private fun Line(
+    left: String,
+    mid: String,
+    right: String,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+    action2: String? = null,
+    onAction2: (() -> Unit)? = null
+) {
     val pal = LocalPalette.current
     Row(
         Modifier.fillMaxWidth().padding(vertical = 5.dp),
@@ -180,6 +209,7 @@ private fun Line(left: String, mid: String, right: String, action: String? = nul
         Text(mid, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
         if (right.isNotBlank()) Text(right, style = MaterialTheme.typography.bodyMedium)
         if (action != null && onAction != null) TextButton(onClick = onAction) { Text(action) }
+        if (action2 != null && onAction2 != null) TextButton(onClick = onAction2) { Text(action2) }
     }
 }
 

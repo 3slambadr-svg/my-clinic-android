@@ -59,7 +59,12 @@ data class Payment(
      * فاضية في «+ دفعة» اليدوية (`5902`)، وبتفضّيها لو الزيارة اتمسحت (`3665`) — عشان
      * مايفضلش رقم زيارة ممسوحة معلّق في دفعة. فاضية = دفعة على الحساب مش على زيارة.
      */
-    val visitId: String = ""
+    val visitId: String = "",
+    /**
+     * أثر التعديل: وقت آخر تعديل على المبلغ/الطريقة. `null` = الدفعة زي ما اتسجلت.
+     * بيسيب أثر مقروء بدل ما الرقم يتغيّر من غير ما حد يعرف إنه اتغيّر.
+     */
+    val editedAt: Instant? = null
 )
 
 enum class PayMethod(val label: String) {
@@ -350,6 +355,23 @@ interface ClinicRepo {
      */
     fun updateBooking(b: Booking): WriteReceipt = WriteReceipt("bookings", b.id, WriteState.FAILED)
     fun addPayment(p: Payment): WriteReceipt
+
+    /**
+     * تعديل دفعة موجودة في مكانها: المبلغ والطريقة بس.
+     * `id` و`date` و`createdAt` و`visitId` و`by` مابتتلمسش — مسح وإعادة تسجيل بتحرّك
+     * يوم التحصيل وتكسر ربط الزيارة، فالتعديل كتابة على نفس المستند مش سجل جديد.
+     * وكل تعديل بيسيب أثر: `editedAt` و`editedBy`.
+     * الافتراضي فشل مش نجاح: مستودع مايعرفش يعدّل لازم يقول «ماتعدلش».
+     */
+    fun editPayment(id: String, amount: Double, method: PayMethod): WriteReceipt =
+        WriteReceipt("payments", id, WriteState.FAILED)
+
+    /**
+     * تعديل مبلغ خصم موجود في مكانه — date وcreatedAt وnote مابتتلمسش،
+     * والتعديل بيسيب editedAt/editedBy. الافتراضي فشل مش نجاح.
+     */
+    fun editDiscount(id: String, amount: Double): WriteReceipt =
+        WriteReceipt("discounts", id, WriteState.FAILED)
     fun addVisit(v: Visit)
     fun deletePatient(id: String)
 
@@ -670,6 +692,14 @@ class DemoRepo(
         return WriteReceipt("discounts", d.id, WriteState.QUEUED)
     }
 
+    override fun editDiscount(id: String, amount: Double): WriteReceipt {
+        val idx = discountList.indexOfFirst { it.id == id }
+        if (idx < 0 || amount <= 0) return WriteReceipt("discounts", id, WriteState.FAILED)
+        discountList[idx] = discountList[idx].copy(amount = amount)
+        queue("discounts", id)
+        return WriteReceipt("discounts", id, WriteState.QUEUED)
+    }
+
     override fun deleteDiscount(id: String): WriteReceipt {
         val existed = discountList.removeAll { it.id == id }
         if (!existed) return WriteReceipt("discounts", id, WriteState.FAILED)
@@ -860,6 +890,14 @@ class DemoRepo(
         paymentList.add(p)
         queue("payments", p.id)
         return WriteReceipt("payments", p.id, WriteState.QUEUED)
+    }
+
+    override fun editPayment(id: String, amount: Double, method: PayMethod): WriteReceipt {
+        val idx = paymentList.indexOfFirst { it.id == id }
+        if (idx < 0 || amount <= 0) return WriteReceipt("payments", id, WriteState.FAILED)
+        paymentList[idx] = paymentList[idx].copy(amount = amount, method = method, editedAt = Instant.now())
+        queue("payments", id)
+        return WriteReceipt("payments", id, WriteState.QUEUED)
     }
 
     override fun addVisit(v: Visit) {

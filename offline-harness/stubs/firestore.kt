@@ -12,8 +12,10 @@ object FakeServer {
     enum class Mode { ONLINE, PENDING, ERROR }
     @Volatile var mode = Mode.ONLINE
     val docs = linkedMapOf<String, MutableMap<String, Any?>>()
+    /** المستمعين اللي اتفتحوا — الفحص بيسأل «اتفتح مستمع ولا لأ»، مش «وصل حدث ولا لأ». */
+    val listeners = mutableListOf<ListenerRegistration>()
     val log = mutableListOf<String>()
-    fun reset() { docs.clear(); log.clear(); mode = Mode.ONLINE }
+    fun reset() { docs.clear(); log.clear(); listeners.clear(); mode = Mode.ONLINE }
 
     private fun check(v: Any?) {
         when (v) {
@@ -138,6 +140,20 @@ class Query(val path: String, val field: String? = null) {
     fun orderBy(field: String, direction: Direction): Query = this
     fun limit(n: Long): Query = Query(path, field)
     fun get(): Task<QuerySnapshot> = FakeServer.query(path)
+    fun addSnapshotListener(l: (QuerySnapshot?, Exception?) -> Unit): ListenerRegistration {
+        val reg = ListenerRegistration(path)
+        FakeServer.listeners.add(reg)
+        return reg
+    }
+}
+
+class ListenerRegistration(val path: String) {
+    @Volatile var active = true
+    fun remove() { active = false }
+}
+
+class DocumentChange(val type: Type, val document: DocumentSnapshot) {
+    enum class Type { ADDED, MODIFIED, REMOVED }
 }
 
 class DocumentSnapshot(val id: String, private val data: Map<String, Any?>?, val reference: DocumentReference) {
@@ -150,6 +166,7 @@ class DocumentSnapshot(val id: String, private val data: Map<String, Any?>?, val
 
 class QuerySnapshot(val documents: List<DocumentSnapshot>) {
     fun size(): Int = documents.size
+    val documentChanges: List<DocumentChange> get() = emptyList()
 }
 
 class WriteBatch {

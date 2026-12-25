@@ -7,4 +7,5 @@ object Cloud {
     val configured: Boolean get() = true
     fun db(): FirebaseFirestore = FirebaseFirestore.getInstance()
     fun init(ctx: android.content.Context) {}
+    fun isReady(): Boolean = configured
 }

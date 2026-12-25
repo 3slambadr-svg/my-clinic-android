@@ -361,6 +361,145 @@ fun EditMoneyDialog(
     )
 }
 
+/**
+ * «تعديل دفعة»: المبلغ والطريقة على نفس المستند — زي الصفحة
+ * (patchRec('payments',{amount,method}))، مش مسح وإعادة تسجيل.
+ *
+ * خطوتين مقصودتين: الحقول، وبعدها تأكيد بيسمّي القديم والجديد («من ٣٠٠ لـ ٥٠٠»).
+ * التأكيد هو اللي بيخلي التعديل قرار الدكتور، مش رقم اتغيّر في سرّه.
+ */
+@Composable
+fun EditPaymentDialog(
+    repo: ClinicRepo,
+    payment: Payment,
+    onDone: (String) -> Unit,
+    onClose: () -> Unit,
+    allowed: Boolean = true
+) {
+    if (!allowed) {
+        MoneyRefusal(onClose)
+        return
+    }
+    // المبلغ بيتكتب بالأرقام اللاتينية عشان numberOf تقراه زي أي خانة تانية.
+    var amountText by remember {
+        mutableStateOf(if (payment.amount % 1.0 == 0.0) payment.amount.toLong().toString() else payment.amount.toString())
+    }
+    var method by remember { mutableStateOf(payment.method) }
+    var asking by remember { mutableStateOf(false) }
+    val newAmount = numberOf(amountText)
+
+    if (!asking) {
+        AlertDialog(
+            onDismissRequest = onClose,
+            title = { Text("تعديل دفعة") },
+            text = {
+                Column {
+                    Text("دفعة " + Fmt.money(payment.amount) + " · " + payment.method.label)
+                    OutlinedTextField(amountText, { amountText = it }, label = { Text("المبلغ") }, singleLine = true)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        PayMethod.entries.forEach { m ->
+                            TextButton(onClick = { method = m }) {
+                                Text((if (m == method) "• " else "") + m.label)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (newAmount == null || newAmount <= 0.0) {
+                        onDone("المبلغ لازم يبقى رقم أكبر من صفر")
+                    } else {
+                        asking = true
+                    }
+                }) { Text("كمّل") }
+            },
+            dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+        )
+        return
+    }
+
+    // خطوة التأكيد: بتسمّي القديم والجديد قبل ما تكتب حاجة.
+    val moneyLine = "المبلغ: من " + Fmt.money(payment.amount) + " لـ " + Fmt.money(newAmount ?: payment.amount)
+    val methodLine = if (method == payment.method) "الطريقة: " + method.label
+        else "الطريقة: من " + payment.method.label + " لـ " + method.label
+    AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text("تأكيد تعديل الدفعة") },
+        text = { Column { Text(moneyLine); Text(methodLine) } },
+        confirmButton = {
+            TextButton(onClick = {
+                val r = repo.editPayment(payment.id, newAmount ?: payment.amount, method)
+                onDone("الدفعة: " + receiptLine(r))
+                onClose()
+            }) { Text("عدّل") }
+        },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text("رجوع") } }
+    )
+}
+
+/**
+ * «تعديل خصم»: المبلغ بس، على نفس المستند — والخطوة التانية بتسمّي القديم والجديد
+ * («من ١٠٠ لـ ١٥٠») قبل ما تكتب. السطر بيفضل مكانه في الكشف، لأن المسح وإعادة
+ * التسجيل بيدّي الخصم تاريخ جديد.
+ */
+@Composable
+fun EditDiscountDialog(
+    repo: ClinicRepo,
+    discount: Discount,
+    onDone: (String) -> Unit,
+    onClose: () -> Unit,
+    allowed: Boolean = true
+) {
+    if (!allowed) {
+        MoneyRefusal(onClose)
+        return
+    }
+    var amountText by remember {
+        mutableStateOf(if (discount.amount % 1.0 == 0.0) discount.amount.toLong().toString() else discount.amount.toString())
+    }
+    var asking by remember { mutableStateOf(false) }
+    val newAmount = numberOf(amountText)
+
+    if (!asking) {
+        AlertDialog(
+            onDismissRequest = onClose,
+            title = { Text("تعديل خصم") },
+            text = {
+                Column {
+                    Text("خصم " + Fmt.money(discount.amount))
+                    OutlinedTextField(amountText, { amountText = it }, label = { Text("المبلغ") }, singleLine = true)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (newAmount == null || newAmount <= 0.0) {
+                        onDone("المبلغ لازم يبقى رقم أكبر من صفر")
+                    } else {
+                        asking = true
+                    }
+                }) { Text("كمّل") }
+            },
+            dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+        )
+        return
+    }
+
+    AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text("تأكيد تعديل الخصم") },
+        text = { Text("المبلغ: من " + Fmt.money(discount.amount) + " لـ " + Fmt.money(newAmount ?: discount.amount)) },
+        confirmButton = {
+            TextButton(onClick = {
+                val r = repo.editDiscount(discount.id, newAmount ?: discount.amount)
+                onDone("الخصم: " + receiptLine(r))
+                onClose()
+            }) { Text("عدّل") }
+        },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text("رجوع") } }
+    )
+}
+
 /** رقم من نص مكتوب بالعربي أو اللاتيني، ومن غير «ج.م». */
 internal fun numberOf(text: String): Double? = Fmt.amount(text)
 

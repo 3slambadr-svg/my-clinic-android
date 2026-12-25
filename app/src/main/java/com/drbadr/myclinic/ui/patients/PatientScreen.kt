@@ -75,6 +75,8 @@ fun PatientFileScreen(state: AppState, patientId: String) {
     var dialog by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     var tab by remember { mutableStateOf("visits") }
+    var editPay by remember { mutableStateOf<com.drbadr.myclinic.core.Payment?>(null) }
+    var editDisc by remember { mutableStateOf<com.drbadr.myclinic.core.Discount?>(null) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         HeadRow(
@@ -135,9 +137,32 @@ fun PatientFileScreen(state: AppState, patientId: String) {
             PatientStatementCard(rows = rows, balance = money.balance)
         }
 
-        PatientTabs(state = state, patient = p, tab = tab, onTab = { tab = it })
+        PatientTabs(
+            state = state, patient = p, tab = tab, onTab = { tab = it },
+            onEditPayment = { pay -> editPay = pay },
+            onEditDiscount = { d -> editDisc = d }
+        )
         notice?.let {
             Text(it, Modifier.padding(horizontal = 18.dp, vertical = 6.dp), style = MaterialTheme.typography.bodyMedium)
+        }
+
+        editDisc?.let { d ->
+            EditDiscountDialog(
+                state.repo, d,
+                onDone = { notice = it; state.bumpRevision() },
+                onClose = { editDisc = null },
+                allowed = canMoney
+            )
+        }
+
+        // تعديل دفعة: الحوار بياخد الدفعة اللي اتضغط عليها، مش بيدوّر عليها تاني.
+        editPay?.let { pay ->
+            EditPaymentDialog(
+                state.repo, pay,
+                onDone = { notice = it; state.bumpRevision() },
+                onClose = { editPay = null },
+                allowed = canMoney
+            )
         }
     }
 

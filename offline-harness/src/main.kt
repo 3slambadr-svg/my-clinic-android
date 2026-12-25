@@ -288,6 +288,22 @@ private fun pounds(piasters: Long): String = String.format(java.util.Locale.US, 
 fun crossFrontEnd(): Int {
     crossFails = 0
 
+    // بصمة الأوراكل في كل تشغيل. أي فحص بيقارن مع الصفحة لازم يقول أي نسخة من الصفحة
+    // وأي نسخة من ملف الأوراكل — «MISSING» بتبقى معروفة المصدر بدل ما تبقى لغز، وده
+    // اللي ضيّع صباح واحد على فحص تاني بيقارن بأوراكل محدش عرف يعرفه.
+    run {
+        val f = File("offline-harness/cross/web-oracle.js")
+        if (!f.exists()) {
+            println("ORACLE|missing|offline-harness/cross/web-oracle.js")
+        } else {
+            val bytes = f.readBytes()
+            val sha = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+                .joinToString("") { "%02x".format(it) }
+            val pin = Regex("const PIN_COMMIT = '([0-9a-f]+)'").find(f.readText())?.groupValues?.get(1) ?: "none"
+            println("ORACLE|pin=$pin|sha256=$sha")
+        }
+    }
+
     // real/ is refreshed from core/ by CI for the files in its loop. Any core file the harness
     // compiles that the loop does not copy has to be proved to be today's code here — otherwise
     // the check runs against an older copy and reports PASS about code that is not in the app.
@@ -424,6 +440,10 @@ fun crossFrontEnd(): Int {
         "date" to today.toString())
     seed("payments/pay-vf", "patientId" to "p8", "amount" to 50.0, "method" to "فودافون كاش",
         "date" to today.toString())
+    seed("payments/pay-insta", "patientId" to "p8", "amount" to 75.0, "method" to "إنستاباي",
+        "date" to today.toString())
+    seed("payments/pay-bank", "patientId" to "p8", "amount" to 125.0, "method" to "تحويل بنكي",
+        "date" to today.toString())
     repo = FirestoreRepo("uid-doctor", readOnly = false)
     repo.loadAll { _, _ -> }
     web = oracle("p8")
@@ -441,9 +461,15 @@ fun crossFrontEnd(): Int {
         val method = repo.paymentsOf("p8").first { it.id == id }.method
         return webKey(money8.methodBucket(method), method.label)
     }
-    check("report.bucket.card", appBucket("pay-card"), web["payment.pay-card.bucket"] ?: "MISSING")
+    // المفاتيح بأسماء الصفحة نفسها: cash · insta · wallet · bank. «فودافون كاش» مش خانة،
+    // دي طريقة بتقع في wallet على الطرفين — والاسم القديم (report.bucket.vodafone) كان
+    // سطر طريقة لابس اسم خانة، فمحدش عرف يقابله في حتة تانية.
     check("report.bucket.cash", appBucket("pay-cash"), web["payment.pay-cash.bucket"] ?: "MISSING")
-    check("report.bucket.vodafone", appBucket("pay-vf"), web["payment.pay-vf.bucket"] ?: "MISSING")
+    check("report.bucket.insta", appBucket("pay-insta"), web["payment.pay-insta.bucket"] ?: "MISSING")
+    check("report.bucket.wallet", appBucket("pay-vf"), web["payment.pay-vf.bucket"] ?: "MISSING")
+    check("report.bucket.bank", appBucket("pay-bank"), web["payment.pay-bank.bucket"] ?: "MISSING")
+    // البطاقة مش خانة على الصفحة: `other:بطاقة`. الاسم بيقول ده.
+    check("report.bucket.other_card", appBucket("pay-card"), web["payment.pay-card.bucket"] ?: "MISSING")
 
     // ---------------------------------------------------------------- W9
     hdr("W9", "the other four update paths: a record the web page deleted must not come back")
@@ -690,6 +716,67 @@ fun crossFrontEnd(): Int {
     ).joinToString(",")
     check("identity.gate.app_wiring", wiring, "calls=5,import=1,inline=0,cast=0")
 
+    // ---------------------------------------------------------------- W14
+    hdr("W14", "تعديل دفعة في مكانها: المبلغ والطريقة بس، والباقي مايتحركش")
+    // الصفحة بتعدّل الدفعة على نفس المستند (patchRec('payments',{amount,method})).
+    // التطبيق كان مابيعرفش يعدّل خالص، فالطريق الوحيد كان مسح وإعادة تسجيل، وده بيدّي
+    // الدفعة id جديد وdate بتاع النهارده ويفكّ visitId — فلوس بتتنقل من يوم ليوم.
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p1", "name" to "سارة", "phone" to "0100", "address" to "", "notes" to "")
+    seed("payments/pay-1", "patientId" to "p1", "amount" to 300.0, "method" to "كاش",
+        "date" to "2026-12-20", "createdAt" to "2026-12-20T09:15:00Z",
+        "visitId" to "v-77", "by" to "د/ إسلام")
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    val payBefore = FakeServer.docs["$CLINIC/payments/pay-1"]!!.toMap()
+    repo.editPayment("pay-1", 350.0, PayMethod.CARD)
+    val payAfter = FakeServer.docs["$CLINIC/payments/pay-1"]!!
+    check("payment.edit.money", "${payAfter["amount"]}|${payAfter["method"]}", "350.0|بطاقة")
+    // اللي مش فلوس مابيتحركش: اليوم، وقت التسجيل، الزيارة، ومين سجّلها.
+    val moved = listOf("date", "createdAt", "visitId", "by").filter { payBefore[it] != payAfter[it] }
+    check("payment.edit.other_fields_untouched",
+        if (moved.isEmpty()) "same" else moved.joinToString(","), "same")
+    // أثر التعديل: مين عدّل — الرقم مابيتغيّرش في سرّه.
+    check("payment.edit.marker",
+        "${if (payAfter["editedAt"] != null) "yes" else "no"}|${payAfter["editedBy"]}", "yes|uid-doctor")
+    // تعديل على مستند موجود، مش مسح وخلق.
+    val payUpd = FakeServer.log.count { it.startsWith("UPD ") && it.contains("payments/pay-1") }
+    val payDel = FakeServer.log.count { it.startsWith("DEL ") && it.contains("payments/pay-1") }
+    val paySet = FakeServer.log.count { it.startsWith("SET ") && it.contains("payments/pay-1") }
+    check("payment.edit.is_an_update", "upd=$payUpd,del=$payDel,set=$paySet", "upd=1,del=0,set=0")
+    // مبلغ صفر أو سالب مابيتكتبش، والمستند بيفضل زي ما هو.
+    val beforeRefuse = FakeServer.docs["$CLINIC/payments/pay-1"]!!.toMap()
+    repo.editPayment("pay-1", 0.0, PayMethod.CASH)
+    check("payment.edit.refuses_zero",
+        if (FakeServer.docs["$CLINIC/payments/pay-1"] == beforeRefuse) "unchanged" else "changed", "unchanged")
+
+    // ---- نفس الحكاية للخصم: المبلغ بس، والسطر بيفضل مكانه.
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p1", "name" to "سارة", "phone" to "0100", "address" to "", "notes" to "")
+    seed("discounts/d-1", "patientId" to "p1", "amount" to 100.0, "date" to "2026-12-18",
+        "note" to "خصم أخوة", "createdAt" to "2026-12-18T10:00:00Z")
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    val discBefore = FakeServer.docs["$CLINIC/discounts/d-1"]!!.toMap()
+    repo.editDiscount("d-1", 150.0)
+    val discAfter = FakeServer.docs["$CLINIC/discounts/d-1"]!!
+    // الرقم اللي الشاشة بتقراه من المستودع، مش المستند بس
+    val shownDisc = String.format(java.util.Locale.US, "%.2f", repo.discountsOf("p1").first().amount)
+    check("discount.edit.amount", "${discAfter["amount"]}|$shownDisc", "150.0|150.00")
+    val discMoved = listOf("date", "note", "createdAt").filter { discBefore[it] != discAfter[it] }
+    check("discount.edit.other_fields_untouched",
+        if (discMoved.isEmpty()) "same" else discMoved.joinToString(","), "same")
+    check("discount.edit.marker",
+        "${if (discAfter["editedAt"] != null) "yes" else "no"}|${discAfter["editedBy"]}", "yes|uid-doctor")
+    val discUpd = FakeServer.log.count { it.startsWith("UPD ") && it.contains("discounts/d-1") }
+    val discDel = FakeServer.log.count { it.startsWith("DEL ") && it.contains("discounts/d-1") }
+    val discSet = FakeServer.log.count { it.startsWith("SET ") && it.contains("discounts/d-1") }
+    check("discount.edit.is_an_update", "upd=$discUpd,del=$discDel,set=$discSet", "upd=1,del=0,set=0")
+    val discRefuse = FakeServer.docs["$CLINIC/discounts/d-1"]!!.toMap()
+    repo.editDiscount("d-1", -5.0)
+    check("discount.edit.refuses_negative",
+        if (FakeServer.docs["$CLINIC/discounts/d-1"] == discRefuse) "unchanged" else "changed", "unchanged")
+
     // ---------------------------------------------------------------- W13
     hdr("W13", "الشغل والتطبيق مقفول: جلسة مش مفعّلة مابتقراش، وحساب موقوف مابيرفعش")
     // السؤال مش «الرفع فشل» — السؤال «مفيش رفع خالص». عشان كده البدايل بتعدّ:
@@ -769,6 +856,70 @@ fun crossFrontEnd(): Int {
         "auth=${Probe.authConstructed}|payload=${Probe.payloads}|uploads=${Probe.uploads}|reads=${clinicReads() > 0}",
         "auth=1|payload=1|uploads=1|reads=true")
     auth.currentUser = com.google.firebase.auth.FirebaseUser("uid-doctor")
+
+    // ---------------------------------------------------------------- W15
+    hdr("W15", "تذكيرات اليوم: حساب موقوف مابيقراش بيانات ولا بيبعت إشعار")
+    // نفس السؤال بتاع المزامنة والباكب: مش «الإشعار فشل» — «مفيش قراية ومفيش إشعار
+    // خالص». العدّادات: قراءات العيادة من السيرفر، و`NotificationCenter.sent`.
+    AuthGate.currentState = CloudAuth.SignedOut
+    NotificationCenter.reset(); ReminderLog.reset()
+    FakeServer.log.clear()
+    val rwOut = runBlocking { ReminderWorker(wctx, WorkerParameters()).doWork() }
+    check("reminderworker.signedout.no_read",
+        "reads=${clinicReads()}|sent=${NotificationCenter.sent.size}|retry=${rwOut.wantsRetry}",
+        "reads=0|sent=0|retry=true")
+
+    AuthGate.currentState = CloudAuth.SignedIn("uid-dead", "d@y")
+    NotificationCenter.reset(); ReminderLog.reset()
+    FakeServer.log.clear()
+    val rwDead = runBlocking { ReminderWorker(wctx, WorkerParameters()).doWork() }
+    check("reminderworker.deactivated_member.no_read",
+        "reads=${clinicReads()}|sent=${NotificationCenter.sent.size}|retry=${rwDead.wantsRetry}",
+        "reads=0|sent=0|retry=true")
+
+    AuthGate.currentState = CloudAuth.SignedIn("uid-active", "a@y")
+    NotificationCenter.reset(); ReminderLog.reset()
+    FakeServer.log.clear()
+    val rwActive = runBlocking { ReminderWorker(wctx, WorkerParameters()).doWork() }
+    // الإشعار نفسه مش بيتأكد هنا: `Reminders` بيطلّع تذكير في ساعات معيّنة بس،
+    // والساعة دي مش تحت إيد الفحص. اللي بيتأكد: القراية بتحصل والجولة بتنجح.
+    check("reminderworker.active_member.reads",
+        "reads=${clinicReads() > 0}|retry=${rwActive.wantsRetry}", "reads=true|retry=false")
+
+    // ---- المستمع اللحظي: نفس البوابة، ونفس السؤال — «اتفتح مستمع ولا لأ».
+    fun waitFor(ms: Long, cond: () -> Boolean): Boolean {
+        val end = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < end) {
+            if (cond()) return true
+            Thread.sleep(10)
+        }
+        return cond()
+    }
+    EventFeed.stop()
+    FakeServer.listeners.clear(); FakeServer.log.clear()
+    EventFeed.start(wctx, "")
+    check("eventfeed.no_uid.no_listener",
+        "listeners=${FakeServer.listeners.size}|reads=${clinicReads()}", "listeners=0|reads=0")
+
+    AuthGate.currentState = CloudAuth.SignedIn("uid-dead", "d@y")
+    EventFeed.stop()
+    FakeServer.listeners.clear(); FakeServer.log.clear()
+    EventFeed.start(wctx, "uid-dead")
+    val gateRead = waitFor(2000) { FakeServer.log.any { it.contains("users/uid-dead") } }
+    Thread.sleep(200)
+    check("eventfeed.deactivated.no_listener",
+        "gate=$gateRead|listeners=${FakeServer.listeners.size}|reads=${clinicReads()}",
+        "gate=true|listeners=0|reads=0")
+
+    AuthGate.currentState = CloudAuth.SignedIn("uid-active", "a@y")
+    EventFeed.stop()
+    FakeServer.listeners.clear(); FakeServer.log.clear()
+    EventFeed.start(wctx, "uid-active")
+    val attached = waitFor(2000) { FakeServer.listeners.size >= 2 }
+    check("eventfeed.active.attaches",
+        "attached=$attached|paths=" + FakeServer.listeners.map { it.path.substringAfterLast('/') }.sorted().joinToString(","),
+        "attached=true|paths=bookings,payments")
+    EventFeed.stop()
 
     // ---------------------------------------------------------------- X
     hdr("X", "one patient's balance after a whole sequence: booking, visit, payment, discount, follow-up, follow-up removed")
