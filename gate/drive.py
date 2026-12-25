@@ -1104,18 +1104,25 @@ def drawer_open(cfg):
 
 
 def close_drawer(cfg, tries=2):
-    """Close the drawer, and say whether it is closed.
+    """Close the navigation drawer with its own control, never with a key.
 
     The lock action lives in the drawer footer, so the drawer is open when the app locks and
     the app puts it back after unlocking. Everything read next was then the drawer, not the
-    screen the check asked for: C12d failed a lock that had actually worked, and the word the
-    lock flow tapped under the lock («المرضى») is a drawer row as well as a pill item, so the
-    tap went to the drawer. BACK closes a navigation drawer at that point and nothing else.
+    screen the check asked for.
+
+    BACK is not the tool for it: this drawer does not consume BACK, so the key reaches the
+    activity and finishes the app. The first version of this fix did exactly that and turned
+    C12d red on all three lanes with the phone sitting on its launcher. The app-bar menu
+    button («القائمة») toggles the drawer and closes nothing else.
     """
+    menu = cfg.get("drawerMenuButton") or "القائمة"
     for _ in range(tries):
         if not drawer_open(cfg):
             return True
-        sh("input", "keyevent", "KEYCODE_BACK")
+        hits, _ = find_scroll(menu)
+        if not hits:
+            return False
+        tap(*hits[0]["tap"])
         time.sleep(1.2)
     return not drawer_open(cfg)
 
