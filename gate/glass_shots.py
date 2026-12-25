@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 
 PKG = os.environ.get("GLASS_PKG", "com.drbadr.myclinic.demo")
@@ -324,9 +325,17 @@ def main():
 
     # فيديو للحركة: فتح الدرج، الوضع الليلي، وتبديل تاب — كله في نفس التسجيل
     rec = subprocess.Popen(
-        ["adb", "shell", "screenrecord", "--bit-rate", "6000000",
-         "--time-limit", "24", "/sdcard/glass.mp4"]
+        ["adb", "shell", "screenrecord", "--bit-rate", "8000000",
+         "--time-limit", "20", "/sdcard/glass.mp4"]
     )
+    # screenrecord بيبعت فريم لما الشاشة تتغير بس — على شاشة ساكنة بينزّل لحد ١.٧
+    # فريم في الثانية، والفيديو يطلع سلايد شو. حركة صغيرة مستمرة بتحافظ على معدل
+    # فريم حقيقي من غير ما تغيّر اللي بيتصوّر.
+    def nudge():
+        for _ in range(12):
+            time.sleep(1.5)
+            sh("input", "swipe", "360", "1200", "360", "1150", "120")
+    threading.Thread(target=nudge, daemon=True).start()
     time.sleep(2)
     if open_drawer():
         shot("03_drawer_light.png", require=drawer_is_open, why="الدرج مش مفتوح في الصورة")
@@ -397,7 +406,12 @@ def main():
         if PKG not in foreground() and not app_visible():
             print("%s: the app left the screen before the shot — skipped" % name)
             continue
-        shot("%s.png" % name)
+        # الصورة بتتحفظ بس لو الشاشة اللي اسمها عليها: «الإشعارات» طلعت الرئيسية
+        # و«فورم الحجز» طلع الدرج — صورة باسم غلط أسوأ من صورة ناقصة.
+        want = path[-1]
+        shot("%s.png" % name,
+             require=lambda: (not drawer_is_open()) and any(want in n["label"] for n in nodes(ui())),
+             why="الشاشة مش اللي اسمها (%s)" % want)
     tap_label("الرئيسية")
     time.sleep(1.0)
     if open_drawer():
