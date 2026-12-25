@@ -7,7 +7,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.drbadr.myclinic.core.IdentityState
@@ -46,9 +51,28 @@ fun LockScreen(state: AppState) {
     val scope = rememberCoroutineScope()
     val email = (state.identity as? IdentityState.Ready)?.email ?: ""
 
+    // فتح واحد، بيتنادى من الزرار ومن مفتاح الدخول في الكيبورد.
+    // على شاشة صغيرة الكيبورد بيغطي الزرار: كان الدكتور بيكتب الباسورد ومفيش حاجة يتدوس
+    // عليها، فالتطبيق يفضل مقفول وهو معاه الباسورد الصح. الفحص لقط ده على شاشة ٧٦٨×١٢٨٠.
+    val submit: () -> Unit = {
+        if (!checking && password.isNotEmpty()) {
+            checking = true
+            scope.launch {
+                val v = PasswordGate.verify(email, password)
+                checking = false
+                if (v.ok) {
+                    state.onUnlocked()
+                } else {
+                    message = v.message
+                    password = ""
+                }
+            }
+        }
+    }
+
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
-            Modifier.fillMaxSize().padding(24.dp),
+            Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -90,27 +114,16 @@ fun LockScreen(state: AppState) {
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    singleLine = true,
                     label = { Text("باسورد الحساب") },
-                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                    singleLine = true,
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { submit() })
                 )
                 Spacer(Modifier.height(8.dp))
-                Button(
-                    enabled = !checking,
-                    onClick = {
-                        checking = true
-                        scope.launch {
-                            val v = PasswordGate.verify(email, password)
-                            checking = false
-                            if (v.ok) {
-                                state.onUnlocked()
-                            } else {
-                                message = v.message
-                                password = ""
-                            }
-                        }
-                    }
-                ) { Text(if (checking) "بيتأكد…" else "دخول") }
+                Button(enabled = !checking, onClick = submit) {
+                    Text(if (checking) "بيتأكد…" else "دخول")
+                }
             }
         }
     }

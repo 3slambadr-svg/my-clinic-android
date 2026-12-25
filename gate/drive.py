@@ -1295,7 +1295,13 @@ def run_lock():
 
     # 2. the real biometric prompt, if the emulator has a print
     unlocked_by = None
-    hits, _ = find_scroll(cfg["openWithBiometric"])
+    bio_labels = [cfg["openWithBiometric"]] + list(cfg.get("openWithBiometricAliases") or [])
+    no_bio_labels = [cfg["noBiometricText"]] + list(cfg.get("noBiometricTextAliases") or [])
+    hits, _ = ([], 0)
+    for lb in bio_labels:
+        hits, sw = find_scroll(lb)
+        if hits:
+            break
     if hits:
         tap(*hits[0]["tap"])
         prompt_up, _, _ = wait_text_any(cfg["promptTexts"], 5.0)
@@ -1314,7 +1320,7 @@ def run_lock():
                    % int((time.time() - t0) * 1000)) if unlocked_by
                   else "the prompt was up but the simulated fingerprint did not unlock the app in 10 s", d)
         else:
-            no_bio, _, _ = wait_text_any([cfg["noBiometricText"]], 2.0)
+            no_bio, _, _ = wait_text_any(no_bio_labels, 2.0)
             # the summary line stays readable: the last two steps, and the folder with the rest
             tail = " || ".join(x[:180] for x in elog[-3:]) or "no enrolment steps recorded"
             check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED",
@@ -1330,7 +1336,7 @@ def run_lock():
                    % ("no" if not enrolled else "some", tail, cfg["id"])), d, env=True)
     else:
         check(cfg["id"] + "b", "biometric_prompt", "NOT-TESTED",
-              "no «%s» control on the lock screen" % cfg["openWithBiometric"], d)
+              "no «%s» control on the lock screen" % " / ".join(bio_labels), d)
 
     # 3. a wrong password must keep the lock and say so
     if unlocked_by is None:
