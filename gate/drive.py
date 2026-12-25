@@ -3739,12 +3739,27 @@ def run_visit_money():
     note_typed = False
     if note_field is not None:
         tap(*note_field)
-        time.sleep(0.5)
-        sh("input", "text", note)
-        time.sleep(0.6)
+        time.sleep(0.8)
+        # `adb shell input text` بيقسم على المسافة: «مراجعة حشو» بتوصل «مراجعة» وبس.
+        # %s هي المسافة في الأمر ده. وبنقرا الخانة بعد الكتابة بدل ما نفترض إنها اتكتبت.
+        sh("input", "text", note.replace(" ", "%s"))
+        time.sleep(0.8)
+        got_note = (field_text(cfg.get("noteTag", "visit_notes")) or "").strip()
+        if note not in got_note:
+            # محاولة تانية: امسح اللي فيها واكتب تاني
+            for _ in range(len(got_note) + 4):
+                sh("input", "keyevent", "KEYCODE_DEL")
+            sh("input", "text", note.replace(" ", "%s"))
+            time.sleep(0.8)
+            got_note = (field_text(cfg.get("noteTag", "visit_notes")) or "").strip()
+        shot(os.path.join(d, "shot_note_typed.png"))
+        note_typed = note in got_note
+        if not note_typed:
+            stop_at("d", "the notes box would not take the text: it reads «%s» after typing «%s»"
+                    % (got_note, note))
+            return
         sh("input", "keyevent", "KEYCODE_BACK")
         time.sleep(0.8)
-        note_typed = True
     shot(os.path.join(d, "shot_form_note.png"))
     pressed, why = press([one])
     if not pressed:
