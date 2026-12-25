@@ -120,8 +120,17 @@ fun MyClinicTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable ()
     ) {
         MaterialTheme(
             colorScheme = schemeFrom(palette, dark),
-            typography = ClinicType,
-            content = content
-        )
+            typography = ClinicType
+        ) {
+            // لون النص الافتراضي جوه أي Surface. Surface بيحسب contentColorFor
+            // من اللون اللي اتبنى بيه، وألواننا فيها شفافية فمش بتلاقي تطابق
+            // فيرجع Color.Unspecified — وساعتها الافتراضي أسود، وأي Text مش
+            // بيحدد لونه بيطلع أسود على خلفية غامقة. السطر ده بيورّث لون
+            // اللوحة بدل الأسود في كل الـ ٣١ Surface في التطبيق.
+            CompositionLocalProvider(
+                androidx.compose.material3.LocalContentColor provides palette.text,
+                content = content
+            )
+        }
     }
 }

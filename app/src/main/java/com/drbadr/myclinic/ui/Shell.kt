@@ -87,8 +87,12 @@ fun ClinicCard(
         shape = RoundedCornerShape(16.dp),
         // الزجاج: نفس الكارت ونفس الحشو ونفس نصف القطر — الشفافية والحد الشعري بس هما
         // اللي اتغيروا، فالخلفية الناعمة بتبان من ورا الكارت.
-        color = (color ?: p.surface).copy(alpha = 0.44f),
-        border = BorderStroke(0.9.dp, (borderColor ?: Color.White).copy(alpha = 0.55f)),
+        color = (color ?: p.surface).copy(alpha = 0.30f),
+        // المحتوى جوّه الكارت بيتلوّن من هنا. من غير السطر ده Surface بيسيب
+        // LocalContentColor على الأسود الافتراضي، فأي Text مش بيحدد لونه
+        // بيطلع أسود على كارت غامق — ودي أول ملاحظة في الوضع الليلي.
+        contentColor = p.text,
+        border = BorderStroke(0.9.dp, (borderColor ?: Color.White).copy(alpha = 0.30f)),
         shadowElevation = 4.dp
     ) {
         Column(Modifier.padding(16.dp)) { content() }
@@ -343,9 +347,11 @@ fun ClinicBottomBar(
                 // وده اللي في الفيديو — الحباية بتاخد لون المحتوى اللي تحتها وبتغمقه.
                 .background(
                     Brush.verticalGradient(
+                        // الحباية زجاج محايد: كانت تركواز (primaryDark) وده اللي
+                        // كان بيطلّع الشريط أخضر-أبيض على الرئيسية.
                         listOf(
-                            p.primaryDark.copy(alpha = 0.44f),
-                            androidx.compose.ui.graphics.Color(0xFF0A2320).copy(alpha = 0.50f)
+                            androidx.compose.ui.graphics.Color(0xFF12181F).copy(alpha = 0.52f),
+                            androidx.compose.ui.graphics.Color(0xFF0B1016).copy(alpha = 0.58f)
                         )
                     )
                 )
@@ -353,9 +359,9 @@ fun ClinicBottomBar(
                     1.5.dp,
                     Brush.verticalGradient(
                         listOf(
-                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.95f),
-                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.30f),
-                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.60f)
+                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.55f),
+                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f),
+                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.35f)
                         )
                     ),
                     RoundedCornerShape(26.dp)
@@ -379,9 +385,9 @@ fun ClinicBottomBar(
                     Brush.verticalGradient(
                         0.00f to androidx.compose.ui.graphics.Color.Transparent,
                         0.15f to androidx.compose.ui.graphics.Color.Transparent,
-                        0.28f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.68f),
-                        0.86f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.68f),
-                        1.00f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.76f)
+                        0.28f to androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.68f),
+                        0.86f to androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.68f),
+                        1.00f to androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.76f)
                     ), RoundedCornerShape(26.dp)
                 )
             )
@@ -397,14 +403,15 @@ fun ClinicBottomBar(
                             // الخمس أيقونات تتعاد قياسها كل فريم
                             translationX = (if (rtl) maxWidth - x0 - indW else x0).toPx()
                         }
-                            .width(indW).height(50.dp).align(Alignment.Center)
+                            .width(indW).height(50.dp).align(Alignment.CenterStart)
                             // المؤشر طبقة زجاج تانية أقوى درجة من الحباية نفسها
                             .clip(RoundedCornerShape(20.dp))
                             .background(
                                 Brush.verticalGradient(
                                     listOf(
-                                        p.primary.copy(alpha = 0.95f),
-                                        p.primaryDark.copy(alpha = 0.90f)
+                                        // المؤشر زجاج أبيض خفيف مش تركواز مصمّت
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.22f),
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.10f)
                                     )
                                 )
                             )
@@ -412,8 +419,8 @@ fun ClinicBottomBar(
                                 1.dp,
                                 Brush.verticalGradient(
                                     listOf(
-                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f),
-                                        p.primary.copy(alpha = 0.30f)
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.55f),
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f)
                                     )
                                 ),
                                 RoundedCornerShape(20.dp)
@@ -453,7 +460,7 @@ fun ClinicBottomBar(
                                     fontSize = 11.sp,
                                     // التسمية النشطة بيضاء: الذهبي على التركواز 1.7:1 —
                                     // أضعف تسمية في الشريط وهي اللي بتقول إنت فين
-                                    color = if (active) p.onFill
+                                    color = if (active) p.text
                                     else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
                                 ),
