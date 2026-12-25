@@ -204,8 +204,15 @@ object Outbox {
         if (pendingCount() == 0) clear()
     }
 
-    /** عدد الكتابات اللي لسه مابعتتش — بيتقال للدكتور قبل أي مسح. */
-    fun pendingCount(): Int = all().size
+    /**
+     * عدد الكتابات اللي لسه مابعتتش — بيتقال للدكتور قبل أي مسح.
+     *
+     * بالـ uid لما يتبعت: العامل بيسيب بند حساب تاني مكانه (عشان يلاقيه صاحبه)، ولو
+     * حسبناه في «فيه شغل لسه» كل دورة كانت هتجدول دورة جديدة — سلسلة إعادة تشغيل
+     * على تليفونه طول اليوم عشان بند مش بتاعه.
+     */
+    fun pendingCount(uid: String? = null): Int =
+        all().count { uid == null || it.optString("uid") == uid }
 
     @Synchronized
     fun remove(collection: String, id: String) {
@@ -314,7 +321,7 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         }
         // بند دخل الطابور والشغل شغال: من غير المسحة دي بيفضل مستني حاجة تانية تصحّيه.
         // Outbox. صريحة: العامل كلاس لوحده، ودوال الـ object مش في نطاقه.
-        if (failed == 0 && Outbox.pendingCount() > 0) Outbox.schedule()
+        if (failed == 0 && Outbox.pendingCount(uid) > 0) Outbox.schedule()
         return if (failed > 0) Result.retry() else Result.success()
     }
 }
