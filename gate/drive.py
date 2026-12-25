@@ -2819,6 +2819,45 @@ def run_bookings():
         return False, ("no node whose whole text is «%s»; on screen: %s"
                        % (label, " | ".join(texts(ui())[:14]) or "nothing"))
 
+
+    def dismiss_banner():
+        """Press «تمام» on the result banner.
+
+        The banner repeats the words the row is judged on («الحجز اتحذف — هدى فتحي»,
+        «اتسجل «لم يحضر»»), and three checks in this stage passed or failed on that echo.
+        Dismissing it first means only the queue itself can satisfy the next assertion.
+        """
+        nodes, _ = parse(ui())
+        for n in nodes:
+            if (n["text"] or "").strip() == B["bannerOk"]:
+                c = center(n["bounds"])
+                if c is not None:
+                    tap(*c)
+                    time.sleep(1.6)
+                    shot(os.path.join(d, "shot_banner_dismissed.png"))
+                    return True
+        return False
+
+    def counter_sum():
+        """How many bookings the day's counters say there are, added up.
+
+        This is the app's own state, not a sentence it printed: a booking that was deleted
+        lowers it by one, a booking that was saved raises it by one, and neither answer
+        depends on the patient's name appearing anywhere.
+        """
+        total = 0
+        for x in texts(ui()):
+            m = re.match(r"^\s*(\d+)\s+(محجوز|في الانتظار|خلص|لم يحضر|ملغي)\s*$", x or "")
+            if m:
+                total += int(m.group(1))
+        return total
+
+    def no_show_counter():
+        for x in texts(ui()):
+            if re.match(r"^\s*\d+\s+لم يحضر\s*$", x or ""):
+                return True
+        return False
+
     def joined(t):
         return " | ".join(t)
 
@@ -2980,16 +3019,19 @@ def run_bookings():
                 % (B["noShow"], B["cancelKind"], j[:400]))
         return
     pressed, why = press_exact(B["noShow"], "after_noshow")
-    t = texts(ui())
-    j = joined(t)
     if not pressed:
         stop_at("g", "«%s» was not pressed: %s" % (B["noShow"], why))
         return
-    if B["noShow"] not in j:
-        stop_at("g", "after «%s» no row reads «%s». The screen says: %s"
-                % (B["noShow"], B["noShow"], j[:400]))
+    dismissed = dismiss_banner()
+    t = texts(ui())
+    j = joined(t)
+    if B["noShow"] not in j or not no_show_counter():
+        stop_at("g", "after «%s» the day's list does not carry both a row reading «%s» and a "
+                     "«لم يحضر» counter (banner dismissed=%s). The screen says: %s"
+                % (B["noShow"], B["noShow"], dismissed, j[:400]))
         return
-    good("g", "the cancelled booking stays on the day's list and reads «%s»" % B["noShow"])
+    good("g", "with the banner dismissed the day's list still carries «%s» and a «لم يحضر» counter"
+         % B["noShow"])
 
     # h) delete it
     s = open_row(second, "sheet_delete")
@@ -3004,14 +3046,21 @@ def run_bookings():
     if B["confirmDelete"] not in j:
         stop_at("h", "the delete dialog has no «%s». It says: %s" % (B["confirmDelete"], j[:400]))
         return
+    before_delete = counter_sum()
     pressed, why = press_and_settle(B["confirmDelete"], "after_delete")
+    dismissed = dismiss_banner()
     t = texts(ui())
     j = joined(t)
-    if second in j:
-        stop_at("h", "«%s» is still on the queue after «%s». The screen says: %s"
-                % (second, B["confirmDelete"], j[:400]))
+    after_delete = counter_sum()
+    still_listed = second in j
+    if still_listed or after_delete != before_delete - 1:
+        stop_at("h", "after «%s»: the day's counters went %d -> %d (expected one fewer) and the "
+                     "name is %s on screen (banner dismissed=%s). The screen says: %s"
+                % (B["confirmDelete"], before_delete, after_delete,
+                   "still" if still_listed else "no longer", dismissed, j[:400]))
         return
-    good("h", "the booking for «%s» is gone from the queue after «%s»" % (second, B["confirmDelete"]))
+    good("h", "the day's counters went %d -> %d and «%s» is gone from the list once the banner "
+              "is dismissed" % (before_delete, after_delete, second))
 
     # i) a new booking with no service at all
     t = on_queue("queue_before_new")
@@ -3043,20 +3092,36 @@ def run_bookings():
         sh("input", "keyevent", "KEYCODE_BACK")
         time.sleep(1.0)
         panel = ime_top()
+    before_new = counter_sum()
     pressed, why = press([B["saveBooking"]], max_swipes=2, above=panel)
     time.sleep(3.0)
     shot(os.path.join(d, "shot_after_new_booking.png"))
-    t = texts(ui())
-    j = joined(t)
     if not pressed:
         stop_at("i", "«%s» was not pressed: %s. The screen says: %s"
-                % (B["saveBooking"], why, j[:400]))
+                % (B["saveBooking"], why, " | ".join(texts(ui())[:14])))
         return
-    if B["newNameText"] not in j:
-        stop_at("i", "the new booking «%s» is not on the queue after «%s». The screen says: %s"
-                % (B["newNameText"], B["saveBooking"], j[:400]))
+    dismissed = dismiss_banner()
+    after_new = counter_sum()
+    j = joined(texts(ui()))
+    found = B["newNameText"] in j
+    if not found:
+        # a 768x1280 screen leaves no room for the list: one swipe is what the doctor does
+        swipe_up()
+        time.sleep(1.2)
+        shot(os.path.join(d, "shot_after_new_booking_scrolled.png"))
+        j = joined(texts(ui()))
+        found = B["newNameText"] in j
+    if after_new != before_new + 1:
+        stop_at("i", "after «%s» the day's counters went %d -> %d (expected one more). The screen "
+                     "says: %s" % (B["saveBooking"], before_new, after_new, j[:400]))
         return
-    good("i", "a booking with no service was saved and shows on the queue as «%s»" % B["newNameText"])
+    if not found:
+        stop_at("i", "the counter says one more booking (%d -> %d) but «%s» is nowhere in the list, "
+                     "even after a swipe (banner dismissed=%s). The screen says: %s"
+                % (before_new, after_new, B["newNameText"], dismissed, j[:400]))
+        return
+    good("i", "the day's counters went %d -> %d and the new booking «%s» is on the list"
+         % (before_new, after_new, B["newNameText"]))
 
 
 # ---------------------------------------------------------------- whole-run checks
