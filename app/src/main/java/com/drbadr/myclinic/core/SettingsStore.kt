@@ -111,10 +111,15 @@ object SettingsStore {
         AlertLog.clear(ctx)
         (state.repo as? FirestoreRepo)?.reset()
         val p = prefs(ctx)
-        val uid = state.session.uid
-        val keepSync = uid?.let { p.getBoolean(K_SYNC + "_" + it, true) } ?: true
+        // قرار المزامنة بيفضل بعد المسح، لكل حساب — مش لحساب الجلسة بس.
+        //
+        // قبل كده كنا بنحفظ قرار الحساب اللي داخل بس، ولو الجلسة مقفولة (uid=null)
+        // المسح كان بيطير قرار كل الحسابات، والمزامنة ترجع شغالة لوحدها عند أول
+        // دخول. ده مش قرار الدكتور: المزامنة بتاكل من حصة Firebase بتاعته، والرجوع
+        // الصامت بتاعها بعد مسح هو بالظبط اللي ممنوع يحصل من غير ما يطلبه.
+        val keepSync = p.all.filterKeys { it.startsWith(K_SYNC) }
         p.edit().clear().apply()
-        if (uid != null) p.edit().putBoolean(K_SYNC + "_" + uid, keepSync).apply()
+        if (keepSync.isNotEmpty()) p.edit().putAll(keepSync).apply()
         state.bumpRevision()
     }
 
