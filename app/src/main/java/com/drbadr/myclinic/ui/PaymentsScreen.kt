@@ -92,7 +92,9 @@ fun PaymentsScreen(state: AppState) {
 
     val money = Money(state.repo)
     val today = LocalDate.now()
-    var showNew by remember { mutableStateOf(false) }
+    // فتح الحوار بيتحفظ مع الدوران: remember عادي كان بيقفل الحوار عند
+    // تدوير الجهاز، والدكتور بيدوّر تليفونه وهو بيكتب مبلغ.
+    var showNew by rememberSaveable { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableStateOf(0) }
     var checks by remember { mutableStateOf(0) }
@@ -304,7 +306,7 @@ internal fun PaymentDialog(
     val focus = LocalFocusManager.current
     // الحوار بيقفل نفسه لما الحفظ ينجح، مش بس لما الشاشة اللي فوقه تقرر: الحفظ اللي رجع
     // «اتسجلت» أو «في الطابور» معناه إن شغل الحوار خلص، ومايفضلش مفتوح يخليه يدوس تاني.
-    var closedAfterSave by remember { mutableStateOf(false) }
+    var closedAfterSave by rememberSaveable { mutableStateOf(false) }
     // حقول الحوار بتفضل مع الدوران. من غير rememberSaveable كان اللي بيكتبه
     // الدكتور بيضيع لما الشاشة تتدوّر أو الكيبورد يقلبها — في نص إدخال دفعة.
     var query by rememberSaveable { mutableStateOf("") }
@@ -316,7 +318,9 @@ internal fun PaymentDialog(
     var error by remember { mutableStateOf<String?>(null) }
     // الحفظ شغال: الضغطة التانية على «احفظ» وهي شغالة كانت بتسجل دفعة تانية،
     // لأن closedAfterSave بيتقرا وقت التركيب وبيتظبط في آخر save.
-    var saving by remember { mutableStateOf(false) }
+    // العلم بيتحفظ مع الدوران: remember عادي بيتبخر مع نفس الدوران اللي بيعيد
+    // بناء الحوار، فيبقى الحارس اتشال في نص الكتابة.
+    var saving by rememberSaveable { mutableStateOf(false) }
 
     val patient = patientId?.let { state.repo.patient(it) }
 

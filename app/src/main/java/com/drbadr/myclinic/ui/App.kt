@@ -618,7 +618,10 @@ fun MyClinicApp(state: AppState) {
                         style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.text)
                     )
                 }
-                Column(Modifier.weight(1f)) {
+                // المحتوى بيقف فوق الشريط بدل ما يعدي تحته: الشريط شفاف (وهو المطلوب)،
+                // ولو كارت بكلامه عدّى وراه، التسميات والكلام بيتخانقوا ومحدش بيقرا.
+                // الشفافية باينة من الخلفية الناعمة، والكروت مابتعديش وراه غير وهي بتتحرك.
+                Column(Modifier.weight(1f).padding(bottom = BarHeight)) {
                     // عنوان الصفحة لو الشاشة ليها واحد مختلف عن اسمها في القايمة.
                     state.route.pageHead?.let { head ->
                         Text(
