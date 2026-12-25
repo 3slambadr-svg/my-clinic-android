@@ -424,11 +424,25 @@ fun ClinicBottomBar(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            LineIcon(
-                                icon, 19,
-                                if (active) p.accent else androidx.compose.ui.graphics.Color.White,
-                                label
-                            )
+                            // قرص غامق صغير ورا الأيقونة النشطة بس. الذهبي لونه متوسط
+                            // الإضاءة، فكل ما الحجاب يغمّق وراه بيقرب منه (2.9:1 عند
+                            // 0.66). على قرص 0.85 الذهبي نفسه بيقيس 5.72:1 — يعني
+                            // لونه زي ما هو، والقرص هو اللي بيشيله. وكمان بيدي إشارة
+                            // تانية إن التاب ده هو المختار.
+                            Box(
+                                Modifier.size(30.dp).background(
+                                    if (active) androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.85f)
+                                    else androidx.compose.ui.graphics.Color.Transparent,
+                                    RoundedCornerShape(50)
+                                ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                LineIcon(
+                                    icon, 19,
+                                    if (active) p.accent else androidx.compose.ui.graphics.Color.White,
+                                    label
+                                )
+                            }
                             Text(
                                 label,
                                 style = TextStyle(
