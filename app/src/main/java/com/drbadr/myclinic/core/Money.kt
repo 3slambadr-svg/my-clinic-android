@@ -150,6 +150,17 @@ class Money(private val repo: ClinicRepo) {
         return sum
     }
 
+    /**
+     * الزيارات اللي لسه عليها فلوس، الأحدث الأول — دي اللي حوار الدفعة بيعرضها كافتراضي
+     * (`PaymentsScreen`). الدفعة اللي على الحساب مابتشيلهاش من القايمة: الفلوس لسه على
+     * الزيارة دي، والحساب حاجة تانية. نفس الفلتر اللي كان مكتوب في الشاشة، بس في مكان
+     * واحد فيه تيست.
+     */
+    fun unpaidVisits(patientId: String): List<Visit> =
+        repo.visitsOf(patientId)
+            .filter { visitState(it) == VisitState.REMAINING }
+            .sortedByDescending { it.at }
+
     fun visitState(v: Visit): VisitState =
         stateOf(visitNet(v), visitDiscount(v), visitPaid(v))
 
