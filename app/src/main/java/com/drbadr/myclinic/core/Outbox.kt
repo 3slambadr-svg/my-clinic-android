@@ -39,10 +39,8 @@ object Outbox {
         ctx = context.applicationContext
     }
 
-    companion object {
-        /** علامة على بند في الطابور معناه «امسح المستند ده من السحابة». */
-        const val DELETE = "__delete"
-    }
+    /** علامة على بند في الطابور معناه «امسح المستند ده من السحابة». */
+    const val DELETE = "__delete"
 
     private fun prefs(): android.content.SharedPreferences? =
         ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -179,7 +177,7 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             if (item.optString("uid") != uid) continue
             val fields = item.optJSONObject("fields") ?: JSONObject()
             try {
-                if (fields.optBoolean(DELETE)) {
+                if (fields.optBoolean(Outbox.DELETE)) {
                     // مسح مؤجّل: بيتنفذ على السحابة، وبعدها بس بيتشال من الطابور.
                     Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
                         .delete().await()
