@@ -33,7 +33,11 @@ data class Palette(
     val info: Color,
     val infoWeak: Color,
     /** الحبر فوق تعبئة تركوازي أو أحمر: أبيض نهارًا، #131C24 ليلًا. */
-    val onFill: Color
+    val onFill: Color,
+    /** الزجاج المحايد: أبيض نهارًا وأسود مرفوع ليلًا — من غير أي صبغة. */
+    val glassVeil: Color,
+    /** حبر الأيقونات غير النشطة جوه الشريط. */
+    val iconInk: Color
 )
 
 val LightPalette = Palette(
@@ -58,7 +62,9 @@ val LightPalette = Palette(
     okWeak = Color(0xFFE8F6EE),
     info = Color(0xFF2563A8),
     infoWeak = Color(0xFFE9F1FB),
-    onFill = Color(0xFFFFFFFF)
+    onFill = Color(0xFFFFFFFF),
+    glassVeil = Color(0xFFFFFFFF),
+    iconInk = Color(0xFF33404B)
 )
 
 val DarkPalette = Palette(
@@ -82,7 +88,9 @@ val DarkPalette = Palette(
     okWeak = Color(0xFF12281A),
     info = Color(0xFF8AB6E8),
     infoWeak = Color(0xFF13202E),
-    onFill = Color(0xFF131C24)
+    onFill = Color(0xFF131C24),
+    glassVeil = Color(0xFF1C2126),
+    iconInk = Color(0xFFFFFFFF)
 )
 
 val LocalPalette = staticCompositionLocalOf { LightPalette }
