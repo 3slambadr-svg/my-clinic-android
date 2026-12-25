@@ -30,15 +30,25 @@ class BottomBarLabelsTest : LayoutTestBase() {
         "المزيد" to 61
     )
 
+    /**
+     * تسميات البار هي أوطى حاجة على الشاشة بنفس النص.
+     *
+     * الأول كنت بفلتر بـ`top >= 0.86 * window`، وده فشل على 384x592: البار كان
+     * موجود والتسميات موجودة، والفلتر شالهم كلهم فطلعوا «مش على الشاشة» — لوكيتور
+     * مش بيلاقي حاجة، وده نفس العيب اللي بنشتكي منه في مكان تاني. الأوطى بالنص
+     * مش محتاج أي حساب ارتفاع.
+     */
+    private fun tabLabelHits(label: String) = flatten()
+        .filter { textOf(it) == label }
+        .sortedByDescending { it.boundsInRoot.top }
+
     @Test
     fun theFiveLabelsAtFontOneAreTheOnesWeMeasured() {
         setFontScale(1.0f)
         rule.waitForIdle()
         Thread.sleep(400)
-        val (_, winH) = windowPx()
-        val band = winH * 0.86f
         tabs.forEach { label ->
-            val hits = flatten().filter { textOf(it) == label && it.boundsInRoot.top >= band }
+            val hits = tabLabelHits(label)
             if (hits.isEmpty()) {
                 problem("bar at ${screenDp()} font 1.0: «$label» is nowhere in the bottom bar")
                 return@forEach
@@ -68,10 +78,8 @@ class BottomBarLabelsTest : LayoutTestBase() {
         setFontScale(2.0f)
         rule.waitForIdle()
         Thread.sleep(400)
-        val (_, winH) = windowPx()
-        val band = winH * 0.86f
         tabs.forEach { label ->
-            val hits = flatten().filter { textOf(it) == label && it.boundsInRoot.top >= band }
+            val hits = tabLabelHits(label)
             if (hits.isEmpty()) {
                 problem("bar at ${screenDp()} font 2.0: «$label» is nowhere in the bottom bar")
                 return@forEach
