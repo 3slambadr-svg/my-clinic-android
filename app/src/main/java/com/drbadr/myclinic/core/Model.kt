@@ -252,6 +252,14 @@ interface ClinicRepo {
     fun supplies(): List<Supply>
     fun prescriptions(): List<Prescription>
 
+    /**
+     * حفظ روشتة. كانت الشاشة بتحفظها في الجلسة بس (`RxStore`) وبتقول للدكتور
+     * «الروشتة اتحفظت» — وهي مش محفوظة في أي مكان: تختفي مع الخروج ومابتوصلش
+     * للسحابة ولا لملف المريض. الدكتور بيسلمها للمريض والعيادة مالهاش سجل بيها.
+     */
+    fun addPrescription(p: Prescription, notes: String): WriteReceipt =
+        WriteReceipt("prescriptions", p.id, WriteState.FAILED)
+
     /** الرصيد = الزيارات − المدفوعات − الخصومات. مفيش سالب. */
     fun balance(patientId: String): Double
 
@@ -528,6 +536,12 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
     override fun supplies(): List<Supply> = supplyList.toList()
 
     override fun prescriptions(): List<Prescription> = rxList.toList()
+
+    override fun addPrescription(p: Prescription, notes: String): WriteReceipt {
+        rxList.removeAll { it.id == p.id }
+        rxList.add(p)
+        return WriteReceipt("prescriptions", p.id, WriteState.ACKED)
+    }
 
     override fun clinicName(): String = "عيادة تجريبية"
     override fun clinicSubtitle(): String = "أسنان"

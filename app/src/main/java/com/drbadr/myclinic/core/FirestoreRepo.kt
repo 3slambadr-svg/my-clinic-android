@@ -457,6 +457,23 @@ class FirestoreRepo(
     override fun supplies(): List<Supply> = supplyList.toList()
     override fun prescriptions(): List<Prescription> = rxList.toList()
 
+    override fun addPrescription(p: Prescription, notes: String): WriteReceipt {
+        refuseWrite("حفظ روشتة")
+        val rec = if (p.notes == notes) p else p.copy(notes = notes)
+        rxList.removeAll { it.id == rec.id }
+        rxList.add(rec)
+        return write("prescriptions", rec.id, mapOf(
+            "patientId" to rec.patientId,
+            "patientName" to rec.patientName,
+            "date" to dayOf(rec.at),
+            "createdAt" to rec.at.toString(),
+            "notes" to notes,
+            "items" to rec.lines.map { mapOf("name" to it.name, "dose" to it.dose) },
+            "updatedBy" to uid,
+            "updatedAt" to Instant.now().toString()
+        ))
+    }
+
     /**
      * الرصيد بنفس قاعدة الصفحة: الزيارات − المدفوعات − **الخصومات**.
      * والمريض اللي لسه في متابعة مش مديون (زي `inFollowup` عند الصفحة) —
