@@ -447,7 +447,7 @@ fun DrawerRow(
     route: Route,
     icon: Int,
     label: String,
-    onPick: () -> Unit,
+    onPick: (Route) -> Unit,
     badge: Int = 0,
     labelsAlpha: Float = 1f
 ) {
@@ -467,7 +467,7 @@ fun DrawerRow(
                     0.8.dp, p.primary.copy(alpha = 0.35f), RoundedCornerShape(12.dp)
                 ) else Modifier
             )
-            .clickable { onPick() }
+            .clickable { onPick(route) }
             .padding(horizontal = 14.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -497,7 +497,7 @@ fun DrawerRow(
 
 /** جسم الدرج: 270dp، ترتيب التطبيق القديم، وفي الآخر اسم اللي داخل وزرار خروج. */
 @Composable
-fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: () -> Unit) {
+fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit) {
     val p = LocalPalette.current
     // الدرج لازم يتسحب: على شاشة قصيرة أو خط كبير «اقفل الآن» و«خروج» كانوا بيقعوا بره
     Column(
@@ -569,7 +569,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: () -> Unit) {
             }
         }
         Row(
-            Modifier.fillMaxWidth().clickable { state.lockNow(); onPick() }.padding(horizontal = 14.dp, vertical = 13.dp),
+            Modifier.fillMaxWidth().clickable { state.lockNow(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -577,7 +577,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: () -> Unit) {
             Text("اقفل الآن", style = TextStyle(fontSize = TS.drawerItem, color = p.text))
         }
         Row(
-            Modifier.fillMaxWidth().clickable { state.signOut(); onPick() }.padding(horizontal = 14.dp, vertical = 13.dp),
+            Modifier.fillMaxWidth().clickable { state.signOut(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {

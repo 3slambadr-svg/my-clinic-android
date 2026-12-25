@@ -576,8 +576,11 @@ fun MyClinicApp(state: AppState) {
                             )
                         )
                     ) {
-                        DrawerBody(state, labelsAlpha = labels) {
+                        DrawerBody(state, labelsAlpha = labels) { r ->
+                            // الصف في الدرج كان بيقفل الدرج وخلاص: onPick كانت لامدا واحدة
+                            // من غير المسار، فسبعة شاشات مالهاش طريق من الدرج أصلاً.
                             scope.launch { drawerState.close() }
+                            state.open(r)
                         }
                     }
                 }
