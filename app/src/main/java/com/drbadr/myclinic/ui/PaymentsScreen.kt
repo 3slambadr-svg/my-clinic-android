@@ -320,6 +320,9 @@ internal fun PaymentDialog(
     // لأن closedAfterSave بيتقرا وقت التركيب وبيتظبط في آخر save.
     // العلم بيتحفظ مع الدوران: remember عادي بيتبخر مع نفس الدوران اللي بيعيد
     // بناء الحوار، فيبقى الحارس اتشال في نص الكتابة.
+    // المحاولة: معرّف الدفعة + الحارس، الاتنين مع الدوران. المعرّف كان بيتولد جوه
+    // `recordPayment` وقت الضغط، فكل دوسة كانت بتاخد دفعة بمعرّف جديد.
+    val attempt = rememberWriteAttempt("pay")
     var saving by rememberSaveable { mutableStateOf(false) }
 
     val patient = patientId?.let { state.repo.patient(it) }
@@ -388,9 +391,13 @@ internal fun PaymentDialog(
             note.trim().isEmpty() && inFollowup -> "متابعة"
             else -> note.trim()
         }
+        if (!attempt.begin()) return
         saving = true
-        when (val result = recordPayment(state, patientId, amount, method, at, finalNote, chosenVisit?.id ?: "")) {
-            is PaymentResult.Refused -> { error = result.cause; saving = false }
+        when (val result = recordPayment(
+            state, patientId, amount, method, at, finalNote, chosenVisit?.id ?: "",
+            paymentId = attempt.id
+        )) {
+            is PaymentResult.Refused -> { error = result.cause; attempt.end(); saving = false }
             is PaymentResult.Recorded -> {
                 focus.clearFocus()
                 state.bumpRevision()

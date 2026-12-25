@@ -4,7 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.drbadr.myclinic.core.WriteAttempt
 
 /**
  * بوابة كتابة واحدة لكل حوار بيكتب: الضغطة التانية على «احفظ» وهي الأولى شغالة بتترفض.
@@ -44,3 +47,25 @@ fun rememberWriteGate(): WriteGate {
     val flag = rememberSaveable { mutableStateOf(false) }
     return remember(flag) { WriteGate(flag) }
 }
+
+/**
+ * محاولة الكتابة بتاعت حوار: معرّف السجل والحارس، الاتنين بيتحفظوا مع الدوران.
+ *
+ * [rememberSaveable] مش `remember`: الدوران بيعيد بناء الحوار، و`remember` بيتمسح معاه —
+ * فالمعرّف كان بيتغير والحارس يتبخر في نص الكتابة، والدوسة التانية تكتب سجل تاني.
+ */
+@Composable
+fun rememberWriteAttempt(prefix: String): WriteAttempt =
+    rememberSaveable(saver = WriteAttemptSaver) { WriteAttempt.fresh(prefix) }
+
+/** نفس الحاجة لحوار بيعدّل سجل موجود: المعرّف هو معرّف السجل. */
+@Composable
+fun rememberWriteAttemptFor(existingId: String?, prefix: String): WriteAttempt =
+    rememberSaveable(existingId, saver = WriteAttemptSaver) {
+        existingId?.let { WriteAttempt.existing(it) } ?: WriteAttempt.fresh(prefix)
+    }
+
+private val WriteAttemptSaver: Saver<WriteAttempt, Any> = listSaver(
+    save = { it.saveState() },
+    restore = { WriteAttempt.restore(it) }
+)
