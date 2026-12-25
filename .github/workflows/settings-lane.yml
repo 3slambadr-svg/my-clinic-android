@@ -215,6 +215,46 @@ jobs:
               return False, "«%s» was never on screen" % needle
 
 
+          ANR_WORDS = ("isn't responding", "is not responding", "لا يستجيب", "توقف عن العمل")
+          ANR_BUTTONS = ("Wait", "انتظار", "انتظر", "Close app", "إغلاق التطبيق", "إغلاق")
+
+
+          def dismiss_dialogs():
+              """حوار «التطبيق مش بيستجيب» بتاع النظام مش فشل التطبيق.
+
+              الإيميوليتور بيقوم والشاشة الرئيسية لسه بتسخّن، فحوار «Pixel Launcher isn't
+              responding» بيقعد فوق التطبيق، والقراءة بعد كده بتقول «التطبيق مافتحش» وهي
+              أصلاً بتقرا الحوار. بنقفله ونعيد المحاولة، وبنقول إن ده حصل.
+              """
+              hit = False
+              for _ in range(3):
+                  t = texts(ui())
+                  if not any(any(w in x for w in ANR_WORDS) for x in t):
+                      return hit
+                  hit = True
+                  note("a system dialog was covering the screen: %s" % " | ".join(t[:3])[:200])
+                  pressed = False
+                  for lab in ANR_BUTTONS:
+                      ok, _ = tap_text(lab, scroll=False, tries=1)
+                      if ok:
+                          pressed = True
+                          break
+                  if not pressed:
+                      adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                  time.sleep(2)
+              return hit
+
+
+          def wait_home(timeout=30):
+              t0 = time.time()
+              while time.time() - t0 < timeout:
+                  dismiss_dialogs()
+                  if any(HOME in t for t in texts(ui())):
+                      return True
+                  time.sleep(1)
+              return False
+
+
           def wait_text(needle, timeout=25):
               t0 = time.time()
               while time.time() - t0 < timeout:
@@ -301,7 +341,7 @@ jobs:
 
 
           def open_settings():
-              if not wait_text(HOME, 30):
+              if not wait_home(30):
                   return False, ("the app never reached its first screen; on screen: %s"
                                  % (" | ".join(texts(ui())[:8])[:300] or "nothing"))
               ok, why = tap_text(MORE, lowest=True, scroll=False, bottom=True)
@@ -370,6 +410,12 @@ jobs:
                   return cid, role, "FAIL", ("the launcher activity of %s could not be resolved, so "
                                              "the app was never started" % PKG)
               ok, why = open_settings()
+              if not ok:
+                  # محاولة تانية بعد ما الحوار يتقفل: أول فتح على إيميوليتور لسه بيسخّن
+                  # بيرجع «الشاشة الرئيسية مش بترد»، وده مش التطبيق.
+                  dismiss_dialogs()
+                  if launch(extras):
+                      ok, why = open_settings()
               if not ok:
                   return cid, role, "FAIL", why
               said = role_value()
