@@ -561,6 +561,22 @@ def check(cid, name, status, detail, evdir, synthetic=False, env=False):
     RESULTS.append({"id": cid, "name": name, "status": status,
                     "detail": detail, "evidence": evdir, "synthetic": synthetic,
                     "env": bool(env), "secs": round(secs, 1)})
+    # Evidence convention, closed in one place. Every new check broke C15 on every lane because
+    # it wrote verdicts but not the three canonical shots — that is the fourth time. A verdict
+    # that is not NOT-TESTED now leaves what C15 reads, whether or not its author remembered.
+    if evdir and status in ("PASS", "FAIL") and os.path.isdir(evdir):
+        try:
+            vj = os.path.join(evdir, "verdict.json")
+            if not os.path.exists(vj):
+                with open(vj, "w", encoding="utf-8") as f:
+                    json.dump({"check": cid, "name": name, "verdict": status, "detail": detail},
+                              f, ensure_ascii=False, indent=1)
+            for n in ("shot_before.png", "shot_450ms.png", "shot_after.png"):
+                path = os.path.join(evdir, n)
+                if not os.path.exists(path) or os.path.getsize(path) < 1024:
+                    shot(path)
+        except Exception as e:
+            print("EVIDENCE could not be completed for %s: %s" % (cid, e), flush=True)
     print("GATE %s %s %s  %s  evidence %s" % (cid, name, status, detail, evdir), flush=True)
     print("TIME %s %.1fs" % (cid, secs), flush=True)
 
@@ -2327,12 +2343,21 @@ def run_money():
                    % (zero_before, zero_after, said, " | ".join(zero_texts[:10]) or "nothing"), d)
         return
     pressed_delete, why_delete = press([cfg["deleteRow"]], max_swipes=2)
+    confirmed = "not attempted"
     if pressed_delete:
         time.sleep(1.5)
-        h2, _ = find_scroll(cfg["confirmDelete"])
+        # The dialog's button is «احذف» (PaymentsScreen.kt:232). The old label «أيوه، امسح» was
+        # never on this dialog, so nothing was confirmed and the row stayed — a money red that
+        # was the instrument all along. The list keeps the old wording for older builds.
+        labels = cfg.get("confirmDeleteLabels") or [cfg.get("confirmDelete")]
+        labels = [l for l in labels if l]
+        h2, _ = find_scroll(labels[0]) if labels else ([], 0)
         if h2:
-            press([cfg["confirmDelete"]], max_swipes=1)
+            confirmed, why_c = press(labels, max_swipes=1)
+            confirmed = "«%s» pressed (%s)" % (confirmed, why_c) if confirmed else "no confirm control"
             time.sleep(3.5)
+        else:
+            confirmed = "no confirm dialog appeared among %s" % labels
     shot(os.path.join(d, "shot_after_delete.png"))
     rows_after_delete = len(method_rows(cfg))
     after = patient_balance(name, d, "deleted")
@@ -2341,8 +2366,8 @@ def run_money():
           else "FAIL",
           ("the row is gone and the balance is back to %s" % before)
           if (after is not None and abs(after - before) < 0.01 and rows_after_delete < rows_now)
-          else "after delete: balance %s (was %s), rows %d -> %d"
-               % (after, before, rows_now, rows_after_delete), d)
+          else "after delete: balance %s (was %s), rows %d -> %d; delete press: %s; confirm: %s"
+               % (after, before, rows_now, rows_after_delete, why_delete, confirmed), d)
 
     ensure_home()
     open_nav(cfg["navPayments"], d, "payments_zero")
@@ -2841,8 +2866,13 @@ def main():
         guarded(run_visit_items, CFG.get("visits", {}).get("id", "C21"), "visit_items")
     if want("lock"):
         guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
-    if want("real"):
+    # C30 asks whether the build he would install reaches its first screen. On the demo package
+    # there is no sign-in to reach, so running it there is a red that says nothing about the app
+    # — and a red that always burns teaches everyone to ignore red.
+    if want("real") and PKG != CFG["applicationId"]:
         guarded(run_real, "C30", "real_build_reaches_signin")
+    elif want("real"):
+        note("C30 skipped: package %s is the demo build, which has no sign-in screen" % PKG)
 
     # round 2: the same taps after force-stop and reopen, his own sequence
     if want("round2"):
