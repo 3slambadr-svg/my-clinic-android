@@ -3802,6 +3802,9 @@ def write_summary(sha, md5, version):
         lines.append("| %s | %.1f |" % (r["id"], secs))
     lines.append("| total in the walk | %.1f |" % total)
     lines.append("")
+    if DRY_LINE:
+        lines.append("")
+        lines.append(DRY_LINE)
     lines.append("## Evidence")
     lines.append("")
     for r in RESULTS:
@@ -3847,6 +3850,7 @@ DRY_DEVICE_ONLY = ("C08..C11", "C17", "C12")
 
 
 MAIN_SRC = ""
+DRY_LINE = ""
 
 
 def _stage_keys(fn, block):
@@ -3865,22 +3869,33 @@ def _stage_keys(fn, block):
         return [], []
     required = set(re.findall(re.escape(alias) + r'\[\s*["\']([^"\']+)["\']\s*\]', src))
     optional = set(re.findall(re.escape(alias) + r'\.get\(\s*["\']([^"\']+)["\']', src))
+    # الشريحة اللي بتقرا المفتاح من غير الاسم المختصر: CFG["money"]["x"] و
+    # CFG.get("money", {}).get("x") — من غيرهم المفاتيح الحقيقية كانت هتطلع «مش مقروءة»
+    q = re.escape(block)
+    required |= set(re.findall(r'CFG\[\s*["\']' + q + r'["\']\s*\]\[\s*["\']([^"\']+)["\']', src))
+    optional |= set(re.findall(r'CFG\.get\(\s*["\']' + q + r'["\'][^)]*\)\s*\.get\(\s*["\']([^"\']+)["\']', src))
     return sorted(required), sorted(optional)
 
 
 def dry_run():
     """Resolve every config key the walk will ask for. No device, no adb, no APK."""
-    global MAIN_SRC
+    global MAIN_SRC, DRY_LINE
     import inspect
     MAIN_SRC = inspect.getsource(main)
     problems = []
     notes = []
+    total_keys = 0
+    covered = 0
+    device_only = 0
+    read_keys = {}
     print("dry run: %d stages, %d paths, package %s"
           % (len(DRY_STAGES), len(CFG.get("paths") or []), PKG), flush=True)
     for cid, name, fn_name, block in DRY_STAGES:
         if fn_name is None:
             state = "device-only — the dry run does not cover it" if cid in DRY_DEVICE_ONLY \
                 else "checked by the path runner"
+            if cid in DRY_DEVICE_ONLY:
+                device_only += 1
             print("  %-9s %-34s %s" % (cid, name, state), flush=True)
             continue
         fn = globals().get(fn_name)
@@ -3907,8 +3922,15 @@ def dry_run():
         if not required and not optional:
             notes.append("%s %s: no %s key is read through an alias — check the stage by hand"
                          % (cid, name, block))
-        print("  %-9s %-34s %d required, %d optional, %d missing"
-              % (cid, name, len(required), len(optional), len(missing)), flush=True)
+        covered += 1
+        total_keys += len(required)
+        # المفاتيح نفسها مطبوعة: مفتاح جديد في شريحة بيبان كتغيير في السطر ده،
+        # مش كمفتاح ناقص لما المشية تقع على الجهاز
+        read_keys.setdefault(block, set()).update(required)
+        read_keys.setdefault(block, set()).update(optional)
+        print("  %-9s %-34s %d required, %d optional, %d missing — %s"
+              % (cid, name, len(required), len(optional), len(missing),
+                 ", ".join(required) if required else "(none read through an alias)"), flush=True)
 
     # the block names the dispatch will ask for must exist too
     for blk in ("paths", "prescription", "money", "visits", "bookings", "lock"):
@@ -3927,16 +3949,25 @@ def dry_run():
         print("", flush=True)
         for p in problems:
             print("  ::error::%s" % p, flush=True)
-        print("dry run: FAIL — %d missing key(s); the walk would have died on the device"
-              % len(problems), flush=True)
+        DRY_LINE = ("dry run: FAIL — %d missing key(s), %d keys checked, %d stage(s) device-only"
+                    % (len(problems), total_keys, device_only))
+        print(DRY_LINE, flush=True)
         return 1
-    print("dry run: OK — every key the stages read is in paths.json", flush=True)
+    DRY_LINE = ("dry run: PASS — %d keys checked across %d stages, %d stage(s) device-only"
+                % (total_keys, covered, device_only))
+    print(DRY_LINE, flush=True)
     return 0
 
 
 def main():
     if "--dry-run" in sys.argv or os.environ.get("TRACE_DRY") == "1":
         return dry_run()
+    # قبل أي جهاز: مفتاح ناقص في paths.json بيوقّع المشية بعد عشرين دقيقة. الفحص ده
+    # بياخد أقل من ثانية، وبيفشل بصوت عالي لو الكتالوج مش مكتمل
+    if dry_run() != 0:
+        print("::error::the dry run failed — nothing was installed and nothing was walked",
+              flush=True)
+        return 1
     os.makedirs(OUT, exist_ok=True)
     if not APK or not os.path.exists(APK):
         check("C01b", "apk_present", "FAIL",
