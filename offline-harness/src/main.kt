@@ -198,6 +198,12 @@ fun main() {
         println("CROSS-FRONT-END: $crossFailures assertion(s) failed")
         kotlin.system.exitProcess(1)
     }
+    // مسح مش فشل: الأوراكل ماقراش، فمفيش حكم. كود خروج مختلف عشان مايتلخبطش مع الأحمر.
+    if (crossUnscored > 0) {
+        println("CROSS-FRONT-END: $crossUnscored assertion(s) UNSCORED — the web oracle did not " +
+                "answer, so nothing was compared. Fix the oracle, do not read this as a pass.")
+        kotlin.system.exitProcess(2)
+    }
 }
 
 // =====================================================================================
@@ -210,8 +216,20 @@ fun main() {
 // =====================================================================================
 
 private var crossFails = 0
+private var crossUnscored = 0
+
+/** آخر استدعاء للأوراكل: خرج بكود غير صفر؟ ساعتها مفيش قيمة اتقريت، ومفيش حكم. */
+private var oracleExit: String? = null
 
 private fun check(name: String, app: String, web: String) {
+    // مفتاح مش موجود ومفتاح اتقري وفيه خلاف مش نفس الحاجة. لو الأوراكل خرج بكود
+    // غير صفر، كل قيمة «MISSING» معناها «مقريناش»، مش «الصفحة مابتكتبهاش» —
+    // والحكم ساعتها UNSCORED، مش FAIL.
+    if (oracleExit != null && web == "MISSING") {
+        crossUnscored++
+        println("CROSS|$name|app=$app|web=UNSCORED|the web oracle exited $oracleExit — nothing was read")
+        return
+    }
     val ok = app == web
     if (!ok) crossFails++
     println("CROSS|$name|app=$app|web=$web|" + if (ok) "PASS" else "FAIL")
@@ -253,6 +271,7 @@ private fun collectionsJson(pid: String): String {
 
 /** Run the web page's own code over the current cloud contents. */
 private fun oracle(pid: String): Map<String, String> {
+    oracleExit = null
     val out = linkedMapOf<String, String>()
     val f = File.createTempFile("cross-", ".json")
     try {
@@ -274,6 +293,10 @@ private fun oracle(pid: String): Map<String, String> {
             }
         }
         out["__exit"] = p.exitValue().toString()
+        if (p.exitValue() != 0) {
+            oracleExit = p.exitValue().toString() + (out["__error"]?.let { " $it" }
+                ?: out["__noise"]?.let { " $it" } ?: "")
+        }
     } finally {
         f.delete()
     }
