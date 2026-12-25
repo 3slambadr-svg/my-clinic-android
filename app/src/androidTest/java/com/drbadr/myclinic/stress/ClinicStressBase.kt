@@ -137,10 +137,33 @@ open class ClinicStressBase {
 
     protected fun openPayments() {
         openMoreRow("المدفوعات")
-        rule.waitUntil(timeoutMillis = 20_000) { texts().any { it.contains("دفعة مسجلة") } }
+        // علامة الشاشة «تحصيل النهاردة» — نص ثابت. عنوان عدد الدفعات بيتغيّر صيغته مع
+        // العدد (core/Ar.kt)، فمينفعش يكون هو البوابة: أول نسخة كانت بتستنى
+        // «دفعة مسجلة» حرفيًا، والبذرة فيها دفعتين يعني «دفعتين مسجلتين» — فالاختبارين
+        // بتوع الدفع كانوا بيموتوا قبل أي دوسة.
+        rule.waitUntil(timeoutMillis = 20_000) { texts().any { it.contains("تحصيل النهاردة") } }
     }
 
-    protected fun paymentsCount(): Int = counter("دفعة مسجلة")
+    /**
+     * عدد الدفعات المسجلة، من عنوان الصندوق.
+     *
+     * التطبيق بيعدّ بالعربي بخمس حالات (`core/Ar.kt` → `paymentsRecorded`):
+     *   «مفيش دفعات مسجلة» · «دفعة واحدة مسجلة» · «دفعتين مسجلتين» ·
+     *   «3 دفعات مسجلة» · «11 دفعة مسجلة».
+     * القارئ القديم كان بيدور على «N دفعة مسجلة» بس، يعني الحالة اللي فوق ١١ —
+     * وكان بيرمي على أي عدد تاني. الغلط كان في القارئ مش في التطبيق.
+     */
+    protected fun paymentsCount(): Int {
+        val all = texts().map { normaliseDigits(it).trim() }
+        for (t in all) {
+            if (t.contains("مفيش دفعات مسجلة")) return 0
+            if (t.contains("دفعة واحدة مسجلة")) return 1
+            if (t.contains("دفعتين مسجلتين")) return 2
+            Regex("""^(\d+)\s+دفعات مسجلة$""").find(t)?.let { return it.groupValues[1].toInt() }
+            Regex("""^(\d+)\s+دفعة مسجلة$""").find(t)?.let { return it.groupValues[1].toInt() }
+        }
+        throw AssertionError("مفيش عدّاد دفعات على الشاشة. اللي موجود: ${all.take(30)}")
+    }
 
     // ---------------------------------------------------------------- the booking form
 
@@ -170,8 +193,26 @@ open class ClinicStressBase {
     protected fun SemanticsNode.texts(): List<String> =
         config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty()
 
+    /**
+     * تدوس على عنصر، وبتحاول تودّيه للشاشة الأول لو هو جوه ليستة بتتسحب.
+     *
+     * `performScrollTo()` بترمي استثناء لو العنصر مش جوه حاوية بتتسحب — وأزرار
+     * «حفظ الحجز» و«احفظ» و«حفظ» قاعدين في صف مثبّت تحت الحوار، برّه الـ scrollable.
+     * أول نسخة كانت بتناديها على كل عنصر، فالاختبارات اللي بتنادي عليها كانت بتفشل
+     * قبل ما تدوس أصلاً. الغلط كان في القارئ مش في التطبيق.
+     */
+    protected fun tapControl(m: SemanticsMatcher, last: Boolean = false) {
+        val nodes = rule.onAllNodes(m)
+        rule.waitUntil(timeoutMillis = 15_000) {
+            runCatching { nodes.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
+        }
+        val target = if (last) nodes.onLast() else nodes.onFirst()
+        runCatching { target.performScrollTo() }
+        target.performClick()
+    }
+
     protected fun saveBookingOnce() {
-        rule.onAllNodes(hasText("حفظ الحجز") and hasClickAction()).onFirst().performScrollTo().performClick()
+        tapControl(hasText("حفظ الحجز") and hasClickAction())
         rule.waitForIdle()
     }
 
@@ -189,7 +230,7 @@ open class ClinicStressBase {
     // ---------------------------------------------------------------- the payment dialog
 
     protected fun openPaymentDialog() {
-        rule.onAllNodes(hasText("+ دفعة") and hasClickAction()).onFirst().performScrollTo().performClick()
+        tapControl(hasText("+ دفعة") and hasClickAction())
         rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("payment_amount")) }
     }
 
@@ -225,7 +266,9 @@ open class ClinicStressBase {
         val rows = count(bookingRows())
         if (rows == 0) return false
         for (i in 0 until minOf(rows, 6)) {
-            rule.onAllNodes(bookingRows())[i].performScrollTo().performClick()
+            val row = rule.onAllNodes(bookingRows())[i]
+            runCatching { row.performScrollTo() }
+            row.performClick()
             rule.waitForIdle()
             val item = rule.onAllNodes(hasText("خلص وحساب") and hasClickAction())
             if (runCatching { item.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)) {
