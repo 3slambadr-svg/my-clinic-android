@@ -534,6 +534,36 @@ fun crossFrontEnd(): Int {
     }
     check("patient.delete_offline.is_queued_or_kept", delState, "safe")
 
+    // (4) الطابور نفسه: التلات طرق اللي كان بيضيّع بيها الحقيقة.
+    // (أ) تعديلين ورا بعض والشبكة واقعة: اللي بيوصل هو التعديل التاني، والبند يخرج من الطابور.
+    FakeServer.reset(); Outbox.clear()
+    FakeServer.mode = FakeServer.Mode.ERROR
+    FakeServer.docs["$CLINIC/visits/v-a"] = linkedMapOf("price" to 100.0, "discount" to 0.0)
+    Outbox.enqueue("visits", "v-a", mapOf("price" to 200.0), "uid-doctor", patch = true)
+    Outbox.enqueue("visits", "v-a", mapOf("price" to 250.0, "discount" to 10.0), "uid-doctor", patch = true)
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    val va = FakeServer.docs["$CLINIC/visits/v-a"]
+    check("outbox.patch_twice_offline.keeps_the_second_edit",
+        "price=${(va?.get("price") as? Number)?.toInt()}|discount=${(va?.get("discount") as? Number)?.toInt()}|queue=${Outbox.size()}",
+        "price=250|discount=10|queue=0")
+
+    // (ب) تعديل في الطابور والسجل اتمسح على جهاز تاني: ممنوع يرجع شبح.
+    FakeServer.reset(); Outbox.clear()
+    Outbox.enqueue("visits", "v-b", mapOf("price" to 300.0), "uid-doctor", patch = true)
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    check("outbox.patch_on_deleted_record.stays_deleted",
+        if (FakeServer.docs.containsKey("$CLINIC/visits/v-b")) "ghost" else "gone", "gone")
+
+    // (ج) مسح في الطابور وبعده كتابة على نفس المستند: الكتابة ممنوع تضيع.
+    FakeServer.reset(); Outbox.clear()
+    Outbox.enqueueDelete("visits", "v-c", "uid-doctor")
+    Outbox.enqueue("visits", "v-c", mapOf("price" to 400.0), "uid-doctor", patch = true)
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    val vc = FakeServer.docs["$CLINIC/visits/v-c"]
+    check("outbox.write_after_queued_delete.is_not_lost",
+        if (vc == null) "lost:deleted" else "price=${(vc["price"] as? Number)?.toInt()}", "price=400")
+
     // (3) حجز اتعمل والشبكة واقعة، واتعلّم «حاضر»، وبعدين الشبكة رجعت.
     FakeServer.reset(); Outbox.clear()
     val rb = loadedRepoWithPatient("p-bk")
