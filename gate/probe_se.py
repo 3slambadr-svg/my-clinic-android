@@ -154,8 +154,8 @@ def _area(b):
     return (x2 - x1) * (y2 - y1)
 
 
-def type_into(field_label, value):
-    if not tap_label(field_label):
+def type_into(field_label, value, scroll=False):
+    if not tap_label(field_label, scroll=scroll):
         return False
     time.sleep(0.5)
     # Clear first: `input text` appends, and an edit run that typed «5» into «5» then read
@@ -694,6 +694,116 @@ def write_summary():
     return len(red)
 
 
+def supplies_note_and_gear():
+    """P19 ملاحظة الصنف · P20 ترس نص الرسالة.
+
+    الحاجتين دول كانوا في الصفحة وضاعوا في التطبيق: الملاحظة مكانتش ليها خانة، والنص
+    كان بيتقري ومحدش يقدر يكتبه. الفحص بيسأل الشجرة والصور، مش الكود.
+    """
+    scroll_to_top()
+    if not tap_label("+ نقص جديد"):
+        return rec("P19", "supply_note_on_the_row", False, "«+ نقص جديد» not on the screen")
+    type_into("اسم الصنف", "ProbeNote")
+    type_into("الكمية", "2")
+    typed_note = type_into("ملاحظات", "M size", scroll=True)
+    shot("19a_note_typed.png")
+    if not save_dialog():
+        return rec("P19", "supply_note_on_the_row", False,
+                   "«حفظ» was not on the dialog (note field typed: %s)" % typed_note)
+    scroll_to_top()
+    wait_any(["اتضاف للنواقص"], 8.0)
+    hit = None
+    for _ in range(7):
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            nodes = []
+        for n in nodes:
+            if "M size" in (n["text"] or ""):
+                hit = n
+                break
+        if hit:
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+    shot("19_note_on_row.png")
+    rec("P19", "supply_note_on_the_row", hit is not None,
+        "the row reads the note back: %s" % (hit["text"] if hit else "") if hit else
+        "the note «M size» is on no row after saving it (typed: %s)" % typed_note)
+
+    scroll_to_top()
+    gear, ls = has_any("إعدادات القسم")
+    shot("20a_supplies_header.png")
+    if not gear:
+        return rec("P20", "template_gear_opens", False,
+                   "no «إعدادات القسم» on the supplies header: %s" % " | ".join(ls[:10])[:200])
+    tap_label("إعدادات القسم")
+    time.sleep(1.2)
+    opened, _ = has_any("نص رسالة الطلب")
+    shot("20b_template_dialog.png")
+    if opened:
+        tap_label("إلغاء", exact=True)
+    rec("P20", "template_gear_opens", opened,
+        "the gear opens «نص رسالة الطلب» with the message in it" if opened
+        else "the gear was on the header but no «نص رسالة الطلب» dialog appeared")
+
+
+def supplies_order_day():
+    """P21 كارت يوم الطلب وشارة الدرج — والاتنين مش بيظهروا غير يوم أربع أو سبت بعد ٩.
+
+    عشان كده الساعة بتتظبط على أربع ٢١:٣٠ قبل الفحص وترجع زي ما كانت بعده. ده آخر
+    فحص في المشوار: لو الساعة مارجعتش، مفيش فحص بعده يتأثر.
+    """
+    before = drive.sh("date", "+%m%d%H%M%Y.%S").strip()
+    root = ""
+    if "cannot" in before.lower() or not before:
+        before = ""
+    moved = False
+    try:
+        root = drive.adb("root").strip()
+        time.sleep(3)
+        drive.adb("wait-for-device")
+        drive.sh("date", "122321302026.00")   # الأربع 23/12/2026 الساعة 21:30
+        time.sleep(2)
+        moved = "2026" in drive.sh("date").strip() and "21:3" in drive.sh("date").strip()
+    except Exception as e:
+        root = "date failed: %s" % e
+    shot("21a_clock_set.png")
+    # الرئيسية ثم المستلزمات: الكارت بيتقرا وقت الرسم
+    goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies_due")
+    card, ls = has_any("النهاردة يوم طلب المستلزمات")
+    shot("21b_order_day_card.png")
+    rec("P21a", "order_day_card", card,
+        "the card says «النهاردة يوم طلب المستلزمات»" if card else
+        "no order-day card on screen (clock moved: %s; %s): %s"
+        % (moved, root[:60], " | ".join(ls[:10])[:200]))
+    # الشارة على صف المستلزمات في الدرج
+    tap_label("القائمة")
+    time.sleep(1.5)
+    shot("21c_drawer_badge.png")
+    nodes = []
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        pass
+    badge = None
+    for i, n in enumerate(nodes):
+        if "مستلزمات العيادة" in (n["text"] or ""):
+            for m in nodes[max(0, i - 4):i + 4]:
+                t = (m["text"] or "").strip()
+                if t.isdigit():
+                    badge = t
+                    break
+            break
+    rec("P21b", "drawer_badge", badge is not None,
+        "the drawer row carries the shortage count «%s»" % badge if badge
+        else "no count beside «مستلزمات العيادة» in the drawer")
+    # الساعة ترجع
+    if before:
+        drive.sh("date", before)
+    time.sleep(1.0)
+
+
 def main():
     os.makedirs(D, exist_ok=True)
     try:
@@ -710,6 +820,8 @@ def main():
         supplies_item_cycle()
         supplies_order_button()
         supplies_delete()
+        supplies_note_and_gear()
+        supplies_order_day()
     except Exception:
         traceback.print_exc()
         rec("P99", "probe_completed", False, "the probe aborted: see the log")

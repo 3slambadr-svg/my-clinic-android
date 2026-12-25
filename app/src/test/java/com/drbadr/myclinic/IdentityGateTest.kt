@@ -48,15 +48,27 @@ class IdentityGateTest {
 
     @Test
     fun the_owner_without_a_membership_doc_is_still_admin() {
-        val id = Identity.resolve(clinic, null)
-        // المالك بس هو اللي بياخد سلطة من مستند العيادة.
-        assertTrue(id is IdentityState.Ready)
+        val id = Identity.resolve(clinic, null, "u-doctor")
+        assertTrue("المالك مش بيتقفل بره عيادته", id is IdentityState.Ready)
         assertEquals(Role.ADMIN, (id as IdentityState.Ready).role)
     }
 
     @Test
-    fun a_member_without_a_membership_doc_and_without_owner_uid_is_refused() {
-        val id = Identity.resolve(ClinicDoc(ownerUid = null), null)
+    fun anyone_else_without_a_membership_doc_is_refused() {
+        // غياب المستند مش سلطة: اللي مش الـownerUid ماياخدش مدير، ولا حتى يقرا.
+        val stranger = Identity.resolve(clinic, null, "u-assistant")
+        assertTrue("مفيش عضوية ومش المالك = رفض", stranger is IdentityState.Failed)
+        assertFalse(stranger.mayLoadClinic())
+
+        // ومن غير ما نعرف مين بيسأل، مفيش سلطة برضه.
+        val unknown = Identity.resolve(clinic, null, null)
+        assertTrue(unknown is IdentityState.Failed)
+        assertFalse(unknown.mayLoadClinic())
+    }
+
+    @Test
+    fun a_member_without_an_owner_uid_and_without_a_membership_doc_is_refused() {
+        val id = Identity.resolve(ClinicDoc(ownerUid = null), null, "u-doctor")
         assertTrue(id is IdentityState.Failed)
         assertFalse(id.mayLoadClinic())
     }

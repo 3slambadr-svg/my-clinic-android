@@ -58,20 +58,25 @@ object Identity {
      * قراءة الهوية: مستندين بس. ممنوع تدخل هنا أي مجموعة مرضى، وممنوع أي بوابة
      * (عدّاد قراءات، انتظار تحميل، مزامنة مقفولة) توقفها.
      */
-    fun resolve(clinic: ClinicDoc?, member: Membership?): IdentityState {
+    fun resolve(clinic: ClinicDoc?, member: Membership?, uid: String? = null): IdentityState {
         // المالك مرساته مستند العيادة نفسه: `ownerUid` كفاية عشان ياخد عيادته،
         // فمستند عضويته لو اتمسح مايقفلوش بره عيادته (SPEC 3.1: الرفض ده لغير المالك).
+        //
+        // و`uid` هنا مش تفصيلة: من غيرها «مفيش مستند عضوية» كان معناه «مدير» لأي حد،
+        // لأن الدالة مش عارفة مين اللي بيسأل. السلطة ممنوع تيجي من غياب حاجة — لازم
+        // اللي بيسأل يكون هو نفسه الـ`ownerUid` عشان الغياب يبقى سلطة.
         val ownerUid = clinic?.ownerUid
+        val me = member?.uid ?: uid
+        val isOwner = !ownerUid.isNullOrBlank() && me != null && me == ownerUid
         if (member == null) {
-            if (!ownerUid.isNullOrBlank()) {
-                return IdentityState.Ready(ownerUid, "", Role.ADMIN, emptyMap())
+            if (isOwner) {
+                return IdentityState.Ready(me.orEmpty(), "", Role.ADMIN, emptyMap())
             }
             return IdentityState.Failed("مفيش مستند عضوية للحساب ده في العيادة")
         }
         // صاحب العيادة بيتعرّف عليه من مستند العيادة، وده مرساة موجودة.
         // عضوياته هو شخصياً لو فيها active=false مش بتقفله بره عيادته —
         // والقرار ده بيتسجل في السجل، مش بيتنفذ بصمت.
-        val isOwner = !ownerUid.isNullOrBlank() && ownerUid == member.uid
         if (!member.active && !isOwner) {
             return IdentityState.Inactive(member.email)
         }
@@ -140,7 +145,7 @@ object IdentityReader {
             active = memberSnap.getBoolean("active") ?: false,
             perms = perms
         )
-        return Identity.resolve(clinic, member)
+        return Identity.resolve(clinic, member, uid)
     }
 }
 

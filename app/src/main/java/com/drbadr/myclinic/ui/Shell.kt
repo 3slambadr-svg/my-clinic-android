@@ -564,7 +564,16 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
         DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
         DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick, labelsAlpha = labelsAlpha)
+        // شارة النواقص على «مستلزمات العيادة» في يوم الطلب بس — زي `supplyNavBadgeHTML`
+        // في الصفحة (app.js:4432). نفس العد اللي الشاشة بتعرضه: اللي حالته «محتاج».
+        val suppliesDue = remember(state.revision) {
+            if (!com.drbadr.myclinic.core.Reminders.suppliesDayNow()) 0
+            else state.repo.supplies().count { it.status != "ordered" && it.status != "arrived" }
+        }
+        DrawerRow(
+            state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick,
+            badge = suppliesDue, labelsAlpha = labelsAlpha
+        )
         DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
         DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
         // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره

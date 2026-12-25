@@ -32,6 +32,9 @@ import com.drbadr.myclinic.core.Fmt
 @Composable
 fun StorePayDialog(local: SuppliesLocal, store: StoreDoc, money: Boolean, onClose: () -> Unit) {
     var amount by remember { mutableStateOf("") }
+    // «ملاحظات» الدفعة: الصفحة بتحطها في ملاحظة المصروف اللي بيتسجل معاها
+    // (`storePayModal` app.js:4583 → `addStorePay(..., d.note)`).
+    var note by remember { mutableStateOf("") }
     var line by remember { mutableStateOf<String?>(null) }
     val pays = local.pays.filter { it.storeId == store.id }.sortedByDescending { it.at }
     val paid = pays.sumOf { it.amount }
@@ -60,18 +63,26 @@ fun StorePayDialog(local: SuppliesLocal, store: StoreDoc, money: Boolean, onClos
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text("ملاحظات") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 TextButton(onClick = {
                     val v = Fmt.amount(amount)
                     when {
                         v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
                         else -> {
-                            val r = local.addPay(store.id, v, java.time.Instant.now())
+                            val r = local.addPay(store.id, v, java.time.Instant.now(), note)
                             // الرقم بقى متحفوظ بجد: الدفعة ومصروفها في فايربيز. لو الرفض
                             // حصل (نسخة قراءة فقط) بنقولها، مش بنقول «اتسجلت».
                             line = if (r.state == com.drbadr.myclinic.core.WriteState.FAILED)
                                 "الدفعة ماتسجلتش — الحفظ مرفوض في النسخة دي"
                             else "الدفعة اتسجلت في المصروفات"
                             amount = ""
+                            note = ""
                         }
                     }
                 }) { Text("سجّل دفعة") }

@@ -187,7 +187,12 @@ data class Supply(
     /** `pending` أو `ordered` — زي `status` عند الصفحة. */
     val status: String = "pending",
     /** وقت ما الطلب اتبعت للاستور (`orderedAt`). */
-    val orderedAt: String = ""
+    val orderedAt: String = "",
+    /**
+     * ملاحظة على الصنف — `note` عند الصفحة (app.js:5635). الاسم بالحرف زي الصفحة:
+     * هي اللي بتقراها وبتكتبها، فحقل باسم تاني كان هيبقى نفس ضياع الملاحظة في الاتجاه التاني.
+     */
+    val note: String = ""
 ) {
     val low: Boolean get() = qty <= minQty
 }
@@ -400,6 +405,14 @@ interface ClinicRepo {
     /** نص رسالة طلب المستلزمات من مستند العيادة — `supplyTemplate` (SPEC ح11). */
     fun supplyTemplate(): String = ""
 
+    /**
+     * حفظ نص رسالة الطلب — حقل `supplyTemplate` على مستند العيادة، زي
+     * `patchClinic({supplyTemplate})` عند الصفحة (app.js:5665). الافتراضي بيفشل:
+     * مستودع مابيكتبش لازم يقول إنه ماحفظش، مش يبان كأنه حفظ.
+     */
+    fun saveSupplyTemplate(text: String): WriteReceipt =
+        WriteReceipt("clinic", "supplyTemplate", WriteState.FAILED)
+
     /** حالة البند عند الصفحة: `need` / `ordered` / `arrived`. */
     fun setSupplyStatus(itemId: String, status: String): WriteReceipt =
         WriteReceipt("supplies", itemId, WriteState.FAILED)
@@ -571,7 +584,7 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
     // الأصناف موزّعة على الاستورات زي الواقع: من غير كده الشاشة التجريبية بتفتح
     // كلها تحت «أصناف من غير استور» ومحدش يشوف كارت استور.
     private val supplyList = mutableListOf(
-        Supply("sup1", "قفازات", 2, 10, "st1"),
+        Supply("sup1", "قفازات", 2, 10, "st1", note = "علبة 100"),
         Supply("sup2", "مخدر", 15, 5, "st1", "ordered", Instant.now().minusSeconds(3600).toString()),
         Supply("sup3", "حشو ضوء", 1, 4, "st2")
     )
@@ -705,7 +718,15 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         return WriteReceipt("stores", id, WriteState.QUEUED)
     }
 
-    override fun supplyTemplate(): String = ""
+    private var supplyTemplateText = ""
+
+    override fun supplyTemplate(): String = supplyTemplateText
+
+    override fun saveSupplyTemplate(text: String): WriteReceipt {
+        supplyTemplateText = text.trim()
+        queue("clinic", "supplyTemplate")
+        return WriteReceipt("clinic", "supplyTemplate", WriteState.QUEUED)
+    }
 
     override fun addStorePay(storeId: String, amount: Double, date: String, note: String): WriteReceipt {
         val store = storeList.firstOrNull { it.id == storeId }
