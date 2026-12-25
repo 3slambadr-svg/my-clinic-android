@@ -359,6 +359,55 @@ fun crossFrontEnd(): Int {
     check("visit.discount.after_money_edit", pounds(m.visitDiscount(repo.visitsOf("p5").first())),
         web["visit.v8.discount"] ?: "MISSING")
 
+    // ---------------------------------------------------------------- W7
+    hdr("W7", "a booking the web wrote with two services, its price changed in the app")
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p7", "name" to "أمل")
+    seed("bookings/bk-two", "patientId" to "p7", "patientName" to "أمل",
+        "date" to today.toString(), "time" to "16:00", "status" to "booked",
+        "price" to 400.0, "discount" to 0.0, "serviceName" to "حشو + تنظيف",
+        "items" to listOf(mapOf("name" to "حشو", "price" to 300.0), mapOf("name" to "تنظيف", "price" to 100.0)))
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    repo.updateBooking(repo.bookings().first().copy(price = 500.0))
+    web = oracle("p7")
+    val writtenPrice = (FakeServer.docs["$CLINIC/bookings/bk-two"]?.get("price") as? Number)?.toDouble() ?: 0.0
+    check("booking.price_after_edit", pounds(Math.round(writtenPrice * 100)),
+        web["booking.bk-two.price"] ?: "MISSING")
+
+    // ---------------------------------------------------------------- W8
+    hdr("W8", "how each side files a payment in the report's method buckets")
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p8", "name" to "سلمى")
+    // «بطاقة» is a method only the app can record: the web page's list has eight methods and
+    // no card. The app files it under BANK, the web's payMethodBucket has no rule for it.
+    seed("payments/pay-card", "patientId" to "p8", "amount" to 200.0, "method" to "بطاقة",
+        "date" to today.toString())
+    seed("payments/pay-cash", "patientId" to "p8", "amount" to 100.0, "method" to "كاش",
+        "date" to today.toString())
+    seed("payments/pay-vf", "patientId" to "p8", "amount" to 50.0, "method" to "فودافون كاش",
+        "date" to today.toString())
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    web = oracle("p8")
+    val money8 = Money(repo)
+    // The two sides name the buckets differently (Arabic labels vs the page's internal keys),
+    // so the comparison is the GROUP each payment lands in, not the word used for it.
+    fun webKey(b: PayBucket, method: String): String = when (b) {
+        PayBucket.CASH -> "cash"
+        PayBucket.INSTAPAY -> "insta"
+        PayBucket.WALLETS -> "wallet"
+        PayBucket.BANK -> "bank"
+        PayBucket.OTHER -> "other:" + method
+    }
+    fun appBucket(id: String): String {
+        val method = repo.paymentsOf("p8").first { it.id == id }.method
+        return webKey(money8.methodBucket(method), method.label)
+    }
+    check("report.bucket.card", appBucket("pay-card"), web["payment.pay-card.bucket"] ?: "MISSING")
+    check("report.bucket.cash", appBucket("pay-cash"), web["payment.pay-cash.bucket"] ?: "MISSING")
+    check("report.bucket.vodafone", appBucket("pay-vf"), web["payment.pay-vf.bucket"] ?: "MISSING")
+
     // ---------------------------------------------------------------- X
     hdr("X", "one patient's balance after a whole sequence: booking, visit, payment, discount, follow-up, follow-up removed")
     FakeServer.reset(); Outbox.clear()

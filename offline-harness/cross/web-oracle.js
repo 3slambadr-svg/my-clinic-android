@@ -27,8 +27,13 @@ const crypto = require('crypto');
 const https = require('https');
 
 // Pinned: clinic-app @ 42540f2 ("security: discounts and visits need the accounts permission").
-// When the web page changes, re-pin both and re-run the harness — the sha check is what makes
-// this an oracle instead of a memory of one.
+// The sha check is what makes this an oracle instead of a memory of one.
+//
+// DO NOT bump PIN_COMMIT/PIN_SHA256 to make a failing check pass. A divergence here is a real
+// difference between what he sees on the page and what he sees in the app; changing the pin
+// only changes which version of the page we are lying to ourselves with. Bump it in the same
+// commit that ports the page's change into the app, and say in the commit message what changed
+// on the page and what the app now does instead.
 const PIN_COMMIT = '42540f27f49b267bf239a020e7585c019fe985b0';
 const PIN_SHA256 = 'ececc18bbc8a4d5fcfc787e6771aacc64c3799e9d8d571d80b08f8326520234a';
 const SOURCE_URL = 'https://raw.githubusercontent.com/3slambadr-svg/clinic-app/' + PIN_COMMIT + '/app.js';
@@ -133,6 +138,7 @@ const EPILOGUE = `
   recDiscount: recDiscount,
   recNet: recNet,
   fuEveryOf: fuEveryOf,
+  payMethodBucket: payMethodBucket,
   fmtTime: fmtTime,
   patientName: patientName,
   todayISO: todayISO
@@ -211,10 +217,16 @@ async function main() {
     out('followup.' + f.id + '.everyDays', String(x.fuEveryOf(f)));
     out('followup.' + f.id + '.name', x.patientName(f.patientId));
   }
+  for (const p of (c.payments || [])) {
+    if (p.patientId !== pid) continue;
+    out('payment.' + p.id + '.bucket', x.payMethodBucket(p.method));
+  }
   for (const b of (c.bookings || [])) {
     if (b.patientId !== pid) continue;
     out('booking.' + b.id + '.shown', x.fmtTime(b.time));
     out('booking.' + b.id + '.date', b.date || '');
+    out('booking.' + b.id + '.price', money(x.recNet(b)));
+    out('booking.' + b.id + '.gross', money(x.recGross(b)));
   }
 }
 

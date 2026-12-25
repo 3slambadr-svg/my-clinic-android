@@ -136,6 +136,15 @@ class CrossFrontEndTest {
                 "In the app the queue stayed empty: bookings today = ${repo.bookings()}",
             queued.isNotEmpty()
         )
+        // and the same follow-up rolls forward: the web patches the one document
+        // (date = today + everyDays, missedCount = 0, lastAction = attended, app.js:5072).
+        // The app marks this one done and writes a second document, so the web's follow-up
+        // list grows a «خلصت» row on every attended visit and its counters inflate.
+        val rows = repo.followUps().filter { it.patientId == "p1" }
+        assertTrue(
+            "the web page rolls one follow-up forward (app.js:5072); the app left $rows",
+            rows.size == 1 && !rows.first().done
+        )
     }
 
     // ------------------------------------------------------------------ follow-up missed
