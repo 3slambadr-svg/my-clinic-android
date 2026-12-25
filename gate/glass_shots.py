@@ -90,7 +90,11 @@ def frame():
 
 # «سجل الأخطاء» موجود في الدرج بس — مش على الرئيسية. علامة بتقول إن الدرج مفتوح
 # فعلاً، بدل ما نستنى ١.٦ ثانية ونتوكل على الحظ.
-DRAWER_MARK = "سجل الأخطاء"
+# علامة الدرج: كان «سجل الأخطاء» لوحده. في #103 الدرج كان مفتوح في الصورة
+# تماماً (كل الصفوف باينة والتبديل تحت) والأداة قالت «الدرج مافتحش»، فمافيش
+# وضع ليلي اتصوّر أصلاً و06_patients_dark اتخطّت. أكتر من علامة، ومحاولتين
+# للـdump: الشجرة ساعات بترجع فاضية والحركة لسه شغالة.
+DRAWER_MARKS = ("سجل الأخطاء", "الإعدادات", "الوضع الليلي")
 
 
 def app_in_front():
@@ -104,7 +108,12 @@ def app_in_front():
 
 
 def drawer_is_open():
-    return any(n["label"] == DRAWER_MARK or DRAWER_MARK in n["label"] for n in nodes(ui()))
+    for _ in range(2):
+        labels = [n["label"] for n in nodes(ui())]
+        if any(mark in label for label in labels for mark in DRAWER_MARKS):
+            return True
+        time.sleep(0.4)
+    return False
 
 
 def settled(limit=4.0):
