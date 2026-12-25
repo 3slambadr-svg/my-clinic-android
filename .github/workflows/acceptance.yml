@@ -1,8 +1,10 @@
 # Acceptance gate for my-clinic-android.
 #
-# Two jobs. `build` compiles the demo APK and runs the unit tests plus the static
-# checks. `device` boots an API 34 emulator, installs that exact APK, and drives
-# the five paths with real taps, judging every tap from outside the app.
+# Four jobs. `build` compiles the demo APK and the real (readonly) APK and runs the unit tests
+# plus the static checks. `device` boots nine emulators (three shards x three Android versions),
+# installs the demo APK and drives the walk with real taps, judging every tap from outside the
+# app. `real` installs the build he would actually get and proves it reaches its first screen.
+# `publish` merges the lanes into one report.
 #
 # This repository is PUBLIC. No secret may ever be written here: no keystore, no
 # service account, no API key. Nothing in this workflow needs one.
@@ -323,6 +325,10 @@ jobs:
     env:
       PKG: com.drbadr.myclinic.readonly
       GATE_PKG: com.drbadr.myclinic.readonly
+      # متغير بيئة على مستوى الوظيفة، مش `export` جوه السكربت: خطوة الإيميوليتور بتشغّل كل
+      # سطر في شِل لوحده، فالـexport مابيوصلش للسطر اللي بعده — والنتيجة إن الشريحة دي
+      # شغّلت الـ44 فحص كلهم على نسخة القراءة فقط وخدت 25 دقيقة بدل فحص واحد.
+      TRACE_ONLY: real
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space
@@ -366,7 +372,6 @@ jobs:
             cd "$GITHUB_WORKSPACE"
             mkdir -p results
             echo "real apk: ${TRACE_APK:?TRACE_APK was not set by the step before}"
-            export TRACE_ONLY=real
             # رمز الخروج بيتاخد من السكربت نفسه، مش من tee: وظيفة خضرا وهي ماقاستش حاجة
             # أسوأ من وظيفة حمرا، لأن حد بيعتمد عليها.
             set +e
