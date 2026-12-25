@@ -564,6 +564,22 @@ fun crossFrontEnd(): Int {
     check("outbox.write_after_queued_delete.is_not_lost",
         if (vc == null) "lost:deleted" else "price=${(vc["price"] as? Number)?.toInt()}", "price=400")
 
+    // (د) دفعة في الطابور والشبكة واقعة، والدكتور خرج من حسابه: ممنوع تضيع.
+    FakeServer.reset(); Outbox.clear()
+    val rs = loadedRepoWithPatient("p-out")
+    FakeServer.mode = FakeServer.Mode.ERROR
+    rs.addPayment(Payment("pay-out", "p-out", 150.0, PayMethod.CASH, at, "د/ إسلام"))
+    val beforeSignOut = Outbox.size()
+    Outbox.parkForSignOut()          // اللي بيتنادى من الخروج ومن «امسح البيانات»
+    val afterSignOut = Outbox.size()
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    val outDoc = FakeServer.docs["$CLINIC/payments/pay-out"]
+    check("outbox.payment_survives_sign_out.replays_after_it",
+        "before=$beforeSignOut|after=$afterSignOut|" + (if (outDoc == null) "missing" else
+            "${outDoc["patientId"]}|${(outDoc["amount"] as? Number)?.toInt()}|queue=${Outbox.size()}"),
+        "before=1|after=1|p-out|150|queue=0")
+
     // (3) حجز اتعمل والشبكة واقعة، واتعلّم «حاضر»، وبعدين الشبكة رجعت.
     FakeServer.reset(); Outbox.clear()
     val rb = loadedRepoWithPatient("p-bk")
