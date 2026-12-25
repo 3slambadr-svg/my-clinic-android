@@ -3676,9 +3676,11 @@ def run_visit_money():
     cid = "C31"
     d = os.path.join(OUT, cid)
     os.makedirs(d, exist_ok=True)
-    ids = {k: cid + k for k in "abc"}
-    names = {"a": "visits_tab_reached", "b": "paid_amount_shown", "c": "remaining_amount_shown"}
-    order = "abc"
+    ids = {k: cid + k for k in "abcdef"}
+    names = {"a": "visits_tab_reached", "b": "paid_amount_shown", "c": "remaining_amount_shown",
+             "d": "visit_note_shown", "e": "delete_confirm_names_the_visit",
+             "f": "deleted_visit_leaves_the_tab"}
+    order = "abcdef"
 
     def stop_at(k, detail):
         check(ids[k], names[k], "FAIL", detail, d)
@@ -3723,6 +3725,19 @@ def run_visit_money():
         return
     time.sleep(1.5)
     one = cfg["services"][0]
+    # ملاحظة على الزيارة: عمود «ملاحظات» في جدول الصفحة
+    note = cfg.get("noteText", "مراجعة حشو")
+    note_field = field_by_id(cfg.get("noteTag", "visit_notes"))
+    note_typed = False
+    if note_field is not None:
+        tap(*note_field)
+        time.sleep(0.5)
+        sh("input", "text", note)
+        time.sleep(0.6)
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(0.8)
+        note_typed = True
+    shot(os.path.join(d, "shot_form_note.png"))
     pressed, why = press([one])
     if not pressed:
         stop_at("a", "could not pick «%s» in the visit form: %s" % (one, why))
@@ -3771,6 +3786,51 @@ def run_visit_money():
         return
     good("c", "the visits tab says «%s» and «%s» for a visit of 400 with nothing paid"
          % (paid_line.strip(), rest_line.strip()))
+
+    # d) the note that was typed in the visit form is on the row
+    if note_typed:
+        got_note, swipes = scroll_for(note)
+        shot(os.path.join(d, "shot_visits_note.png"))
+        if got_note is None:
+            stop_at("d", "the visit was saved with the note «%s» but the الزيارات tab does not "
+                         "show it, even after %d swipes. The tab says: %s"
+                    % (note, swipes, " | ".join(texts(ui())[:24])[:400]))
+            return
+        good("d", "the visit row carries the note «%s»" % note)
+    else:
+        stop_at("d", "no field tagged %s in the visit form, so the note could not be typed"
+                % cfg.get("noteTag", "visit_notes"))
+        return
+
+    # e) the delete control and the confirm that names what is about to go
+    pressed, why = _bk_press_exact("مسح الزيارة", d, "delete_confirm", swipes=2)
+    if not pressed:
+        stop_at("e", "no «مسح الزيارة» control on the visit row: %s" % why)
+        return
+    j = _bk_join(texts(ui()))
+    missing = [w for w in ("حذف الزيارة", cfg["patient"], "امسح الزيارة") if w not in j]
+    if missing:
+        stop_at("e", "the delete confirm does not carry %s. It says: %s"
+                % (" | ".join(missing), j[:400]))
+        return
+    good("e", "the delete confirm is titled «حذف الزيارة», names «%s» and offers «امسح الزيارة»"
+         % cfg["patient"])
+
+    # f) and it actually goes
+    pressed, why = _bk_press_exact("امسح الزيارة", d, "after_delete", swipes=1)
+    if not pressed:
+        stop_at("f", "«امسح الزيارة» was not pressed: %s" % why)
+        return
+    time.sleep(2.0)
+    shot(os.path.join(d, "shot_after_delete.png"))
+    j = _bk_join(texts(ui()))
+    # الملاحظة نص فريد على الزيارة اللي مسحناها: وجودها معناه الزيارة لسه مكانها
+    if note in j:
+        stop_at("f", "after «امسح الزيارة» the visit is still on the tab: its note «%s» is still "
+                     "there. It says: %s" % (note, j[:400]))
+        return
+    good("f", "after «امسح الزيارة» the visit is off the tab: its note «%s» is gone and the "
+              "remaining row is the other visit" % note)
 
 # ---------------------------------------------------------------- whole-run checks
 

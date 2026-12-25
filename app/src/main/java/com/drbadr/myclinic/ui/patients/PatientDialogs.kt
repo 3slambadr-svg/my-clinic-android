@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.Discount
@@ -76,6 +77,8 @@ fun AddVisitDialog(
     val services = repo.services().filter { it.active }
     val picked = remember { mutableStateOf(setOf<String>()) }
     var discText by remember { mutableStateOf("") }
+    // ملاحظات الزيارة — عمود «ملاحظات» في جدول الزيارات بالصفحة القديمة
+    var notesText by remember { mutableStateOf("") }
     val gross = services.filter { it.id in picked.value }.sumOf { it.price }
     val disc = (numberOf(discText) ?: 0.0).coerceAtLeast(0.0)
     val net = Math.round(Math.max(0.0, gross - disc) * 100.0) / 100.0
@@ -104,6 +107,13 @@ fun AddVisitDialog(
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                 )
                 Text("السعر الإجمالي بعد الخصم: " + Fmt.money(net), Modifier.padding(top = 4.dp))
+                OutlinedTextField(
+                    value = notesText,
+                    onValueChange = { notesText = it },
+                    label = { Text("ملاحظات (اختياري)") },
+                    singleLine = false,
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("visit_notes")
+                )
                 // نفس سطر التوضيح اللي تحت المحرّر في الصفحة (svcRecalc)
                 if (disc > 0.0) {
                     Text(
@@ -132,7 +142,7 @@ fun AddVisitDialog(
                     repo.addVisit(
                         Visit(
                             newId("v"), patient.id, Instant.now(), lines,
-                            discount = disc, priceOverride = net
+                            discount = disc, priceOverride = net, notes = notesText.trim()
                         )
                     )
                     onDone("الزيارة اتسجلت")

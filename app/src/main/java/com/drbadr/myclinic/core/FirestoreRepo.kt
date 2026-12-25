@@ -278,6 +278,7 @@ class FirestoreRepo(
                             discount = num(d, "discount"),
                             priceOverride = if (d.contains("price")) num(d, "price") else null,
                             isFollowUp = bool(d, "followUp"),
+                            notes = str(d, "notes"),
                             bookingId = str(d, "bookingId")
                         )
                     )
@@ -762,6 +763,52 @@ class FirestoreRepo(
         return WriteReceipt("payments", id, writeStates[key] ?: WriteState.QUEUED)
     }
 
+    /**
+     * مسح زيارة: الزيارة والدفعات المربوطة بيها في **دفعة واحدة**، عشان مايحصلش نص مسح —
+     * زيارة اتشالت ودفعاتها لسه في السحابة، أو العكس. «اسيب الدفعات» معناها `visitId`
+     * بتتفضّى في نفس الدفعة، مش مسحها.
+     */
+    override fun deleteVisit(id: String, withPayments: Boolean): WriteReceipt {
+        refuseWrite("مسح زيارة")
+        val exists = visitList.any { it.id == id }
+        if (!exists) return WriteReceipt("visits", id, WriteState.FAILED)
+        val linked = paymentList.filter { it.visitId == id }
+        // المرآة بتتظبط في نفس اللحظة: الشاشة والرصيد بيتحسبوا من هنا
+        visitList.removeAll { it.id == id }
+        if (withPayments) {
+            paymentList.removeAll { it.visitId == id }
+        } else {
+            paymentList.forEachIndexed { i, p ->
+                if (p.visitId == id) paymentList[i] = p.copy(visitId = "")
+            }
+        }
+        val key = "visits/$id"
+        writeStates[key] = WriteState.QUEUED
+        val batch = db.batch()
+        batch.delete(clinic.collection("visits").document(id))
+        linked.forEach { p ->
+            val ref = clinic.collection("payments").document(p.id)
+            if (withPayments) batch.delete(ref) else batch.update(ref, "visitId", "")
+        }
+        batch.commit()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED }
+            .addOnFailureListener { e ->
+                lastError = "مسح الزيارة $id فشل: ${e.message}"
+                writeStates[key] = WriteState.QUEUED
+                // الطابور: الزيارة والدفعات بنفس القرار اللي اختاره الدكتور
+                Outbox.enqueueDelete("visits", id, uid)
+                linked.forEach { p ->
+                    if (withPayments) {
+                        Outbox.enqueueDelete("payments", p.id, uid)
+                    } else {
+                        Outbox.enqueue("payments", p.id, mapOf("visitId" to ""), uid, patch = true)
+                    }
+                }
+                Outbox.schedule()
+            }
+        return WriteReceipt("visits", id, writeStates[key] ?: WriteState.QUEUED)
+    }
+
     override fun addVisit(v: Visit) {
         refuseWrite("تسجيل زيارة")
         visitList.removeAll { it.id == v.id }
@@ -774,6 +821,7 @@ class FirestoreRepo(
             "items" to v.services.map {
                 mapOf("serviceId" to it.serviceId, "name" to it.name, "price" to it.price, "qty" to it.qty)
             },
+            "notes" to v.notes,
             "followUp" to v.isFollowUp, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
