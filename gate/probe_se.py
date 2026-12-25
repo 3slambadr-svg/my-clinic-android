@@ -631,11 +631,20 @@ def supplies_order_button():
     time.sleep(2.0)
     drive.dismiss_system_dialogs()
     time.sleep(1.0)
-    shot("15_order_pressed.png")
     said, ls = has_any("مفيش واتساب", "لو الرسالة اتبعتت", "مفيش رقم واتساب")
+    if not said:
+        # The app's answer sits under the button row. Where the buttons end at the bottom of
+        # the content box — api29-pixel2, after the inset — the answer is composed below it,
+        # so the tap had worked and the probe was reading a screen with no room to show it.
+        for _ in range(3):
+            drive.swipe_up()
+            time.sleep(0.7)
+        said, ls = has_any("مفيش واتساب", "لو الرسالة اتبعتت", "مفيش رقم واتساب")
+    shot("15_order_pressed.png")
     rec("P16", "order_button_answers", said,
         "the screen said what happened" if said else
-        "nothing on screen after the order tap: %s" % " | ".join(ls[:12])[:260])
+        "nothing on screen after the order tap, scrolled past the button row: %s"
+        % " | ".join(ls[:12])[:260])
     # «تم الإرسال» بيسأل وبيعلّم — الضغطة لازم تفتح حوار
     if tap_label("تم الإرسال"):
         shot("16_order_sent_confirm.png")
