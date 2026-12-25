@@ -1,6 +1,10 @@
 package com.drbadr.myclinic.layout
 
 import androidx.compose.ui.semantics.SemanticsProperties
+// getOrNull ممتدة من androidx.compose.ui.semantics، والملف ده بيستخدمها في قراءة
+// الـ contentDescription — من غير الاستيراد الملف مابيكومبايلش خالص، وده كان
+// بيمنع لين الجهاز كله من إنه يبدأ (مش اختبار أحمر، كومبايل إيرور).
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp

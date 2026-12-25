@@ -169,6 +169,27 @@ def close_drawer():
     return False
 
 
+def theme_is_dark():
+    """الوضع الليلي شغال؟ الصف في الدرج بيقول العكس: في الليل بيعرض «الوضع النهاري»."""
+    labels = {n["label"] for n in nodes(ui())}
+    return "الوضع النهاري" in labels
+
+
+def set_theme(dark):
+    """يبدّل الوضع من الدرج ويتأكد إنه اتبدّل فعلاً.
+
+    الصورة اللي اسمها «نهار» وهي ليل أسوأ من صورة ناقصة: بتكدب على اللي بيبص.
+    """
+    if not open_drawer():
+        return False
+    tap_label("الوضع النهاري" if dark else "الوضع الليلي")
+    time.sleep(1.8)
+    ok = theme_is_dark() == dark
+    close_drawer()
+    ensure_app()
+    return ok
+
+
 def ensure_app():
     """التطبيق في المقدمة، ولو مش — يرجّعه. الكابتشر مابيسيبش صورة ناقصة بسبب ضغطة ضاعت."""
     if app_in_front():
@@ -270,15 +291,13 @@ def main():
     if open_drawer():
         shot("03_drawer_light.png", require=drawer_is_open, why="الدرج مش مفتوح في الصورة")
         # الوضع الليلي بقى صف في الدرج مش قمر في البار
-        if not tap_label("الوضع الليلي"):
-            print("MISS الوضع الليلي")
-        time.sleep(1.6)
+        close_drawer()
+        if not set_theme(True):
+            print("الوضع الليلي ماتبدلش")
         # الرئيسية في الوضع الليلي لازم تكون من غير الدرج: القفل بيتأكد قبل التصوير.
-        if not close_drawer():
-            print("الدرج مابقفلش بعد تبديل الوضع")
-        ensure_app()
-        shot("04_home_dark.png", require=lambda: not drawer_is_open(),
-             why="الدرج لسه مفتوح — دي مش صورة رئيسية")
+        shot("04_home_dark.png",
+             require=lambda: not drawer_is_open() and theme_is_dark(),
+             why="الدرج لسه مفتوح أو الوضع مش ليلي")
     else:
         print("the drawer did not open in light mode")
         shot("04_home_dark.png", require=lambda: not drawer_is_open(), why="الدرج مفتوح")
@@ -288,7 +307,10 @@ def main():
     for label in ("الحجوزات", "المرضى"):
         tap_label(label)
         time.sleep(1.4)
-    shot("06_patients_dark.png")
+    shot("06_patients_dark.png", require=theme_is_dark, why="الوضع مش ليلي")
+    # رجوع للنهار: كل الصور اللي بعد كده اسمها نهار، ولازم تبقى نهار فعلاً.
+    if not set_theme(False):
+        print("الوضع النهاري مارجعش")
     # كل شاشة في التطبيق: صورة لوحدها، باسم يقول هي إيه.
     # بنرجع للرئيسية بين كل شاشة، والشاشات اللي في الدرج بنفتحها من الدرج.
     screens = [
