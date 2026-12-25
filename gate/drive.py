@@ -2442,6 +2442,38 @@ def _norm_lines():
     return [l.translate(AR_DIGITS) for l in texts(ui())]
 
 
+def _rows(xml=None):
+    """السطور المرئية: النصوص مجمّعة بالسطر اللي هي مرسومة فيه.
+
+    التطبيق بيرسم اسم الخدمة وسعرها كعنصرين منفصلين على نفس السطر (الاسم يمين والسعر
+    شمال). قراءة بتاخد كل نص لوحده عمرها ما هتلاقي «حشو» و«400» في سطر واحد، فالفحص
+    يقول "السطر ناقص" والاسكرين شوت بتاعه بيوري السطر موجود — وده اللي حصل في C21e.
+    """
+    nodes, _ = parse(xml if xml is not None else ui())
+    items = []
+    for n in nodes:
+        c = center(n["bounds"] or "")
+        for v in (n["text"], n["content-desc"]):
+            v = (v or "").strip()
+            if not v:
+                continue
+            items.append(((c[1] if c else 10 ** 9), (c[0] if c else 0),
+                          v.translate(AR_DIGITS)))
+    items.sort(key=lambda t: (t[0], -t[1]))
+    rows, cur, cury = [], [], None
+    for y, x, v in items:
+        if cury is None:
+            cur, cury = [v], y
+        elif abs(y - cury) <= 26:
+            cur.append(v)
+        else:
+            rows.append(" · ".join(cur))
+            cur, cury = [v], y
+    if cur:
+        rows.append(" · ".join(cur))
+    return rows
+
+
 def _has(lines, needle, num=None):
     """A line carrying this word, and — when a number is given — carrying that number too."""
     for l in lines:
@@ -2581,22 +2613,33 @@ def run_visit_items():
     if not got:
         stop_at("e", "no «%s» tab on the patient file: %s" % (cfg["visitsTab"], why))
         return
-    time.sleep(1.5)
+    exp = cfg["expect"]
+
+    def _visits_missing():
+        rows = _rows()
+        miss = []
+        for word, price in zip(exp["serviceLines"], exp["prices"]):
+            if _has(rows, word, price) is None:
+                miss.append("a line «%s» carrying %s" % (word, price))
+        if _has(rows, exp["discountLine"]) is None:
+            miss.append("«%s»" % exp["discountLine"])
+        if _has(rows, exp["gross"]) is None:
+            miss.append("«%s»" % exp["gross"])
+        if _has(rows, exp["net"]) is None:
+            miss.append("the net %s on the row" % exp["net"])
+        return rows, miss
+
+    # التاب بيتعاد رسمه بعد الضغط، والقراءة الفورية بتشوف نصه القديم. بنستنى لحد ما
+    # السطور تظهر (أو عشر ثواني) قبل ما نحكم — مش بنقرا مرة واحدة ونقول ناقص.
+    t0 = time.time()
+    while True:
+        lines, missing = _visits_missing()
+        if not missing or time.time() - t0 > 10.0:
+            break
+        time.sleep(0.6)
     shot(os.path.join(d, "shot_visits.png"))
     with open(os.path.join(d, "ui_visits.xml"), "w", encoding="utf-8") as f:
         f.write(ui())
-    lines = _norm_lines()
-    exp = cfg["expect"]
-    missing = []
-    for word, price in zip(exp["serviceLines"], exp["prices"]):
-        if _has(lines, word, price) is None:
-            missing.append("a line «%s» carrying %s" % (word, price))
-    if _has(lines, exp["discountLine"]) is None:
-        missing.append("«%s»" % exp["discountLine"])
-    if _has(lines, exp["gross"]) is None:
-        missing.append("«%s»" % exp["gross"])
-    if _has(lines, exp["net"]) is None:
-        missing.append("the net %s on the row" % exp["net"])
     if missing:
         stop_at("e", "the الزيارات tab is missing %s. It says: %s"
                  % ("; ".join(missing), " | ".join(lines[:24])[:500]))
@@ -2611,15 +2654,22 @@ def run_visit_items():
     if not got:
         stop_at("f", "no «%s» tab on the patient file: %s" % (cfg["statementTab"], why))
         return
-    time.sleep(1.5)
+    needles = (exp["statementServices"], exp["statementMath"], exp["statementNet"])
+    # الصفحة القديمة بتطبع «الخدمات 650 ج.م − خصم 50 ج.م» (money() بتحط العملة)،
+    # والفحص بيدوّر على «الخدمات 650 − خصم 50» — فالعملة اللي في النص بتخلي المطابقة
+    # تفشل والسطر سليم. بنشيل «ج.م» من السطر قبل المقارنة، والأرقام هي اللي بتتحاسب.
+    t0 = time.time()
+    while True:
+        lines = _rows()
+        missing = [n for n in needles if _has(lines, n) is None]
+        if not missing or time.time() - t0 > 10.0:
+            break
+        time.sleep(0.6)
     shot(os.path.join(d, "shot_statement.png"))
     with open(os.path.join(d, "ui_statement.xml"), "w", encoding="utf-8") as f:
         f.write(ui())
-    lines = _norm_lines()
-    missing = []
-    for needle in (exp["statementServices"], exp["statementMath"], exp["statementNet"]):
-        if _has(lines, needle) is None:
-            missing.append("«%s»" % needle)
+    lines = [r.replace(" ج.م", "").replace("ج.م", "") for r in lines]
+    missing = ["«%s»" % n for n in needles if _has(lines, n) is None]
     if missing:
         stop_at("f", "the statement is missing %s. It says: %s"
                  % ("; ".join(missing), " | ".join(lines[:24])[:500]))
