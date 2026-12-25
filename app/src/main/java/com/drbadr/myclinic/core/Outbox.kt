@@ -151,7 +151,6 @@ object Outbox {
         return out
     }
 
-    @Synchronized
     /**
      * نسخة البند: رقم بيزيد مع كل كتابة على نفس المستند.
      *

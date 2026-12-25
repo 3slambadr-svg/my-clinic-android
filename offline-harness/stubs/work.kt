@@ -4,7 +4,7 @@ import android.content.Context
 
 enum class NetworkType { CONNECTED, NOT_REQUIRED }
 enum class BackoffPolicy { EXPONENTIAL, LINEAR }
-enum class ExistingWorkPolicy { KEEP, REPLACE, APPEND }
+enum class ExistingWorkPolicy { KEEP, REPLACE, APPEND, APPEND_OR_REPLACE }
 
 class Constraints {
     class Builder {
