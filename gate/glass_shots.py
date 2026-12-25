@@ -93,24 +93,37 @@ def frame():
 # ملاحظة: إحداثيات السحب مفترضة 1080 عرض ووضع رأسي.
 def perf_baseline(out_dir):
     import os
-    sh("dumpsys", "gfxinfo", "com.drbadr.myclinic", "reset")
+    # الباكدج هو PKG مش الاسم المجرّد: اللان بيشغّل flavour الديمو، والـ
+    # applicationIdSuffix ".demo" معناه إن المثبَّت com.drbadr.myclinic.demo.
+    # بالاسم المجرّد كان dumpsys بيرد "No process found" والملف بيتملى نص
+    # أخطاء شكله أرقام.
+    sh("dumpsys", "gfxinfo", PKG, "reset")
     w, h = size()
     for frac in (0.30, 0.62, 0.30):
         sh("input", "swipe", str(int(w * 0.5)), str(int(h * 0.75)),
            str(int(w * 0.5)), str(int(h * frac)), "260")
         time.sleep(0.5)
-    gfx = sh("dumpsys", "gfxinfo", "com.drbadr.myclinic", "framestats")
+    summary = sh("dumpsys", "gfxinfo", PKG)
+    frames = sh("dumpsys", "gfxinfo", PKG, "framestats")
     starts = []
     for _ in range(5):
+        # force-stop قبل كل واحدة: من غيرها أول واحدة بس باردة والباقي
+        # resume بعشرات المللي — رقم سريع شكله نجاح وهو مش cold start.
+        sh("am", "force-stop", PKG)
+        time.sleep(0.8)
         starts.append(sh("am", "start", "-W", "-n",
-                         "com.drbadr.myclinic/.MainActivity").strip())
+                         "%s/.MainActivity" % PKG).strip())
         time.sleep(0.4)
     path = os.path.join(out_dir, "gfxinfo.txt")
     with open(path, "w", encoding="utf-8") as f:
-        f.write(gfx or "")
-        f.write("\n\n=== am start -W x5 ===\n")
+        f.write("package: %s\n" % PKG)
+        f.write("\n=== dumpsys gfxinfo (summary) ===\n")
+        f.write(summary or "")
+        f.write("\n\n=== dumpsys gfxinfo framestats ===\n")
+        f.write(frames or "")
+        f.write("\n\n=== am start -W x5 (force-stopped each time) ===\n")
         f.write("\n".join(starts))
-    print("%s %d bytes" % (path, len(gfx or "")))
+    print("%s %d bytes (package %s)" % (path, len(summary or ""), PKG))
 
 
 # «سجل الأخطاء» موجود في الدرج بس — مش على الرئيسية. علامة بتقول إن الدرج مفتوح
