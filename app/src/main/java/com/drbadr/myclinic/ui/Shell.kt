@@ -240,7 +240,11 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val slide by animateFloatAsState(
         targetValue = if (activeIdx < 0) -1f else activeIdx.toFloat(),
-        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+        // نابض بكتلة: بيوصل وبيستقر، مش بيرتد ورا الهدف
+        animationSpec = androidx.compose.animation.core.spring(
+            dampingRatio = 0.82f,
+            stiffness = androidx.compose.animation.core.Spring.StiffnessMedium
+        ),
         label = "nav-pill"
     )
     // شريط عايم: حباية بحواف مدورة، مسافة من اليمين والشمال وتحت، والخمس أيقونات
@@ -266,20 +270,51 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
         Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        FrostedPanel(
-            modifier = Modifier.width(pillW).height(60.dp),
-            shape = RoundedCornerShape(26.dp),
-            tint = p.surface
+        // الحباية: زجاج سائل — تلوين خفيف من ألوان التطبيق، حد لامع (سبيكولار) بيلمع
+        // من فوق وأطرافه، وظل داخلي تحت. الأيقونات بيضاء عشان تبان على أي لون وراها.
+        Box(
+            modifier = Modifier.width(pillW).height(60.dp)
+                .clip(RoundedCornerShape(26.dp))
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            p.surface.copy(alpha = 0.94f),
+                            p.primaryWeak.copy(alpha = 0.55f)
+                        )
+                    )
+                )
+                .border(
+                    1.5.dp,
+                    Brush.verticalGradient(
+                        listOf(
+                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.95f),
+                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.30f),
+                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.60f)
+                        )
+                    ),
+                    RoundedCornerShape(26.dp)
+                )
         ) {
+            // ظل داخلي في القاع = سُمك الزجاج
+            Box(
+                Modifier.matchParentSize().background(
+                    Brush.verticalGradient(
+                        listOf(
+                            androidx.compose.ui.graphics.Color.Transparent,
+                            androidx.compose.ui.graphics.Color(0xFF2A2A2A).copy(alpha = 0.10f)
+                        )
+                    ), RoundedCornerShape(26.dp)
+                )
+            )
             BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
                 val cell = maxWidth / items.size
                 if (activeIdx >= 0 && slide >= 0f) {
-                    val indW = cell * 0.92f
+                    val indW = cell * 0.86f
                     val x0 = cell * slide + (cell - indW) / 2f
                     Box(
                         Modifier
                             .offset(x = if (rtl) maxWidth - x0 - indW else x0)
-                            .width(indW).height(48.dp).align(Alignment.Center)
+                            .width(indW).height(50.dp).align(Alignment.Center)
                             // المؤشر طبقة زجاج تانية أقوى درجة من الحباية نفسها
                             .clip(RoundedCornerShape(20.dp))
                             .background(
@@ -315,12 +350,17 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            LineIcon(icon, 19, if (active) p.primaryDark else p.muted, label)
+                            LineIcon(
+                                icon, 19,
+                                if (active) p.accent else androidx.compose.ui.graphics.Color.White,
+                                label
+                            )
                             Text(
                                 label,
                                 style = TextStyle(
                                     fontSize = TS.navLabel,
-                                    color = if (active) p.primaryDark else p.muted,
+                                    color = if (active) p.accent
+                                    else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
                                 ),
                                 maxLines = 1
