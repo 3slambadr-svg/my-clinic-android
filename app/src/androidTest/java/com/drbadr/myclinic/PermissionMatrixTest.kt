@@ -11,7 +11,7 @@ import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.ui.AccountsScreen
 import com.drbadr.myclinic.ui.AppState
-import com.drbadr.myclinic.ui.ExpensesScreen
+import com.drbadr.myclinic.ui.expenses.ExpensesTab
 import com.drbadr.myclinic.ui.HomeScreen
 import com.drbadr.myclinic.ui.ReportsScreen
 import com.drbadr.myclinic.ui.bookings.BookingsPage
@@ -49,7 +49,10 @@ class PermissionMatrixTest {
         "patients" to true,
         "book" to true,
         "checkin" to true,
-        "prescribe" to true
+        "prescribe" to true,
+        // الدكتور فعّل للمساعد ده المصروفات والحسابات من شاشة الصلاحيات.
+        "accounts" to true,
+        "expenses" to true
     )
 
     private fun state(role: Role, perms: Map<String, Boolean>): AppState {
@@ -215,9 +218,17 @@ class PermissionMatrixTest {
     }
 
     @Test
-    fun assistant_cannot_open_expenses() {
-        render { ExpensesScreen(assistant()) }
+    fun assistantWithoutTheGrantCannotOpenExpenses() {
+        // الشاشة اللي التطبيق بيروح لها فعلاً هي ExpensesTab، مش ExpensesScreen
+        // القديمة اللي مكانت متوصّلة بأي Route. الاختبار كان بيرندر شاشة ميتة.
+        render { ExpensesTab(assistant(mapOf("accounts" to false, "expenses" to false))) }
         assertTrue("شاشة المصروفات مقفولة", nodesWith("مش مسموح") > 0)
+    }
+
+    @Test
+    fun assistantWithTheGrantSeesExpenses() {
+        render { ExpensesTab(assistant()) }
+        assertEquals("المساعد اللي الدكتور فعّله يشوف المصروفات", 0, nodesWith("مش مسموح"))
     }
 
     @Test
