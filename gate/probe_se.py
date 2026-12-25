@@ -223,6 +223,18 @@ def goto(target, expect, tag, tries=3):
         ls = labels()
         if any(e in l for l in ls for e in expect):
             return True
+        # الطريق اللي بيشتغل: تاب «المزيد» في الشريط السفلي بيعرض قايمة الشاشات كلها.
+        # الدرج نفسه مابيوصلش لحاجة على نسخة الزجاج (صفوفه بتقفل الدرج بس)، فبنجرّبه
+        # تاني كملاحظة، مش كطريق.
+        if tap_label("المزيد", exact=True):
+            time.sleep(1.6)
+            shot("nav_%s_more_%d.png" % (tag, attempt))
+            if tap_label(target, exact=True):
+                time.sleep(2.0)
+                shot("nav_%s_more_after_%d.png" % (tag, attempt))
+                if any(e in l for l in labels() for e in expect):
+                    return True
+            drive.ensure_home()
         if not tap_label("القائمة", exact=True):
             shot("nav_%s_no_menu_%d.png" % (tag, attempt))
             drive.ensure_home()
@@ -272,6 +284,26 @@ def start():
     login_if_needed()
     drive.dismiss_system_dialogs()
     return drive.ensure_home()
+
+
+def drawer_rows_navigate():
+    """هل صفوف الدرج بتوصل؟ بيتقاس مرة واحدة: الرئيسية → الدرج → «المصروفات»."""
+    drive.ensure_home()
+    before = " ".join(labels()[:6])
+    if not tap_label("القائمة", exact=True):
+        return rec("P30", "drawer_row_navigates", False, "the drawer button «القائمة» was not on screen")
+    time.sleep(2.2)
+    shot("30_drawer_open.png")
+    if not tap_label("المصروفات", exact=True):
+        return rec("P30", "drawer_row_navigates", False, "«المصروفات» was not a row in the drawer")
+    time.sleep(2.2)
+    shot("31_after_drawer_expenses.png")
+    got, ls = has("إجمالي الشهر", "أنواع المصروفات")
+    rec("P30", "drawer_row_navigates", got,
+        "the drawer row opened المصروفات" if got else
+        "the drawer row closed the drawer and left the screen at: %s (before: %s)"
+        % (" | ".join(ls[:8])[:200], before[:120]))
+    return got
 
 
 def expenses_screen():
@@ -418,6 +450,7 @@ def main():
         rec("P00", "app_reaches_home", home,
             "home anchor «حجوزات النهاردة»" if home else
             "screen shows: %s" % " | ".join(labels()[:14])[:300])
+        drawer_rows_navigate()
         expenses_screen()
         expenses_add_and_delete()
         supplies_screen()
