@@ -29,6 +29,7 @@ import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.core.VisitLine
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.rememberWriteAttempt
 import java.time.Instant
 import java.time.LocalDate
 
@@ -160,6 +161,9 @@ fun AddPaymentDialog(
     }
     var amount by remember { mutableStateOf("") }
     var method by remember { mutableStateOf(PayMethod.CASH) }
+    // معرّف الدفعة + حارس: الحوار ده كان بيولّد `newId("pay")` جوه الضغطة ومن غير أي
+    // حارس — دوسة مزدوجة على «حفظ» كانت بتسجّل دفعتين.
+    val attempt = rememberWriteAttempt("pay")
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("دفعة") },
@@ -193,11 +197,13 @@ fun AddPaymentDialog(
         },
         confirmButton = {
             TextButton(onClick = {
+                if (!attempt.begin()) return@TextButton
                 val v = Fmt.amount(amount)
                 if (v == null || v <= 0.0) {
+                    attempt.end()
                     onDone("المبلغ لازم يبقى أكبر من صفر")
                 } else {
-                    val r = repo.addPayment(Payment(newId("pay"), patient.id, v, method, Instant.now(), recordedBy))
+                    val r = repo.addPayment(Payment(attempt.id, patient.id, v, method, Instant.now(), recordedBy))
                     onDone("الدفعة: " + receiptLine(r))
                     onClose()
                 }
@@ -222,6 +228,8 @@ fun AddDiscountDialog(
     }
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
+    // نفس القاعدة على الخصم: معرّف واحد للمحاولة، ودوسة تانية مش خصم تاني.
+    val attempt = rememberWriteAttempt("disc")
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("خصم") },
@@ -233,14 +241,16 @@ fun AddDiscountDialog(
         },
         confirmButton = {
             TextButton(onClick = {
+                if (!attempt.begin()) return@TextButton
                 val v = Fmt.amount(amount)
                 if (v == null || v <= 0.0) {
+                    attempt.end()
                     onDone("المبلغ لازم يبقى أكبر من صفر")
                 } else {
                     val now = Instant.now()
                     val r = repo.addDiscount(
                         Discount(
-                            id = newId("disc"),
+                            id = attempt.id,
                             patientId = patient.id,
                             amount = v,
                             date = Fmt.date(now),
