@@ -31,7 +31,7 @@ GROUPS = CAT["groups"]
 
 # Stages main() runs outside the paths list. A requested id that starts with one
 # of these switches that stage on (C19b -> C19, C20f -> C20, C12c -> C12).
-STAGES = ("C17", "C19", "C20", "C12", "C21", "C26", "C27", "C28")
+STAGES = ("C17", "C19", "C20", "C12", "C21", "C26", "C27", "C28", "C29")
 
 GATE_CHECK_COUNT = 28   # every check a full walk reports, for the honesty line
 

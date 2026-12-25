@@ -3472,6 +3472,194 @@ def run_patient_file_delete():
               "was deleted" % (after, name))
 
 
+
+def _bk_node_with(text_eq=None, contains=None):
+    """The first node whose whole text equals, or contains, the string."""
+    nodes, _ = parse(ui())
+    for n in nodes:
+        t = (n["text"] or "").strip()
+        if text_eq is not None and t == text_eq:
+            return n
+        if contains is not None and contains in t:
+            return n
+    return None
+
+
+def _bk_field_near(label):
+    """The editable box for a labelled field that carries no test tag.
+
+    The discount field in the booking form is the one control in this stage with no
+    resource id, so it is found the way a person finds it: the box the label belongs to.
+    Tried in order, and every attempt is reported, because "the field did not take the
+    text" and "the driver typed into the wrong box" must not read the same in a verdict.
+    """
+    nodes, _ = parse(ui())
+    lab = None
+    for n in nodes:
+        if (n["text"] or "").strip() == label:
+            lab = n
+            break
+    if lab is None:
+        return None, "no node labelled «%s» on the form" % label
+    m = re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", lab["bounds"] or "")
+    if not m:
+        return None, "the label «%s» has no bounds" % label
+    lx1, ly1, lx2, ly2 = (int(m.group(i)) for i in (1, 2, 3, 4))
+    best = None
+    for n in nodes:
+        cls = (n.get("class") or "").lower()
+        if "edittext" not in cls and "textfield" not in cls:
+            continue
+        m2 = re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n["bounds"] or "")
+        if not m2:
+            continue
+        x1, y1, x2, y2 = (int(m2.group(i)) for i in (1, 2, 3, 4))
+        # the box sits on the label's row, or just under it
+        if y2 < ly1 - 40 or y1 > ly2 + 80:
+            continue
+        if x2 < lx1 - 40 or x1 > lx2 + 40:
+            continue
+        c = center(n["bounds"])
+        if c is None:
+            continue
+        if best is None or abs(c[1] - ly1) < abs(best[1] - ly1):
+            best = c
+    if best is None:
+        return None, ("no editable box on the row of «%s»; on screen: %s"
+                      % (label, _bk_join(texts(ui())[:14])))
+    return best, "box beside «%s» at (%d,%d)" % (label, best[0], best[1])
+
+
+def run_booking_discount():
+    """A discount set inside the booking form, not at checkout.
+
+    The old page lets the doctor put a service and a discount on the booking itself, and the
+    checkout then opens on the discounted number. If the form's discount does not reach the
+    booking, the doctor types 50 and the patient is charged the full price — the kind of
+    wrong number nobody notices until the money does not add up.
+    """
+    B = CFG.get("bookings", {})
+    cid = "C29"
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    ids = {k: cid + k for k in "abc"}
+    names = {"a": "form_offers_service_and_discount",
+             "b": "discount_moves_the_total",
+             "c": "checkout_carries_the_discount"}
+    order = "abc"
+
+    def stop_at(k, detail):
+        check(ids[k], names[k], "FAIL", detail, d)
+        for later in order[order.index(k) + 1:]:
+            check(ids[later], names[later], "NOT-TESTED",
+                  "stopped at %s: %s" % (names[k], detail), d)
+
+    def good(k, detail):
+        check(ids[k], names[k], "PASS", detail, d)
+
+    name = B.get("discountName", "ProbeDisc")
+    gross = B.get("servicePick", "حشو · 400")
+    discount = B.get("discountAmount", "50")
+    net = B.get("netAfterDiscount", "350")
+
+    _bk_on_queue(B, d, "queue_before")
+    control = field_by_id(B["newTag"])
+    if control is None:
+        stop_at("a", "no control tagged %s on the bookings screen" % B["newTag"])
+        return
+    tap(*control)
+    time.sleep(2.0)
+    f = field_by_id(B["nameTag"])
+    if f is None:
+        stop_at("a", "the booking form did not open: no field tagged %s" % B["nameTag"])
+        return
+    tap(*f)
+    time.sleep(0.5)
+    sh("input", "text", name)
+    time.sleep(0.6)
+    sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.0)
+
+    # the service: the picker's own button carries the name and the price
+    pressed, why = _bk_press_exact(B["addService"], d, "picker_open")
+    if not pressed:
+        stop_at("a", "«%s» was not pressed: %s" % (B["addService"], why))
+        return
+    j = _bk_join(texts(ui()))
+    if gross not in j:
+        stop_at("a", "the service picker does not carry «%s». It says: %s" % (gross, j[:400]))
+        return
+    pressed, why = _bk_press_exact(gross, d, "service_picked")
+    if not pressed:
+        stop_at("a", "«%s» was not pressed in the picker: %s" % (gross, why))
+        return
+    time.sleep(1.0)
+    j = _bk_join(texts(ui()))
+    missing = [w for w in ("خصم (اختياري)", "الإجمالي بعد الخصم") if w not in j]
+    if missing:
+        stop_at("a", "the form does not carry %s. It says: %s"
+                % (" | ".join(missing), j[:400]))
+        return
+    good("a", "the form carries «%s» and «خصم (اختياري)» after picking «%s»"
+         % ("الإجمالي بعد الخصم", gross))
+
+    # the discount itself
+    spot, why = _bk_field_near("خصم (اختياري)")
+    if spot is None:
+        stop_at("b", "the discount box could not be found: %s" % why)
+        return
+    tap(*spot)
+    time.sleep(0.6)
+    sh("input", "keyevent", "KEYCODE_MOVE_END")
+    for _ in range(3):
+        sh("input", "keyevent", "KEYCODE_DEL")
+    sh("input", "text", discount)
+    time.sleep(0.8)
+    sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.0)
+    shot(os.path.join(d, "shot_discount_typed.png"))
+    t = texts(ui())
+    total_line = next((x for x in t if "الإجمالي بعد الخصم" in (x or "")), None)
+    if total_line is None or net not in total_line:
+        stop_at("b", "after typing %s in the discount the form's total reads «%s» (the net should "
+                     "read %s). The form says: %s"
+                % (discount, total_line or "no total line", net, _bk_join(t[:16])))
+        return
+    good("b", "typing %s in the discount moved the form's total to «%s»"
+         % (discount, total_line.strip()))
+
+    # the booking keeps it: the checkout opens on the discounted number
+    panel = ime_top()
+    if panel is not None:
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.0)
+        panel = ime_top()
+    pressed, why = press([B["saveBooking"]], max_swipes=2, above=panel)
+    time.sleep(3.0)
+    shot(os.path.join(d, "shot_saved.png"))
+    if not pressed:
+        stop_at("c", "«%s» was not pressed: %s" % (B["saveBooking"], why))
+        return
+    _bk_dismiss(B, d, "banner")
+    s = _bk_open_row(name, d, "sheet_checkout")
+    if s is None:
+        stop_at("c", "the booking «%s» is not on the day's list after saving" % name)
+        return
+    pressed, why = press([B["checkout"]], max_swipes=2)
+    time.sleep(2.5)
+    shot(os.path.join(d, "shot_checkout.png"))
+    if not pressed:
+        stop_at("c", "«%s» was not pressed: %s" % (B["checkout"], why))
+        return
+    t = texts(ui())
+    total_line = next((x for x in t if B["totalLabel"] in (x or "")), None)
+    if total_line is None or net not in total_line:
+        stop_at("c", "the checkout of «%s» reads «%s» (the discounted net should read %s). "
+                     "It says: %s" % (name, total_line or "no total line", net, _bk_join(t[:16])))
+        return
+    good("c", "the checkout of «%s» carries the discounted net «%s»"
+         % (name, total_line.strip()))
+
 # ---------------------------------------------------------------- whole-run checks
 
 def check_crash_scan():
@@ -3718,6 +3906,7 @@ def main():
         guarded(run_bookings, CFG.get("bookings", {}).get("id", "C26"), "bookings_flows")
         guarded(run_cancel_kind, "C27", "booking_cancelled_kind")
         guarded(run_patient_file_delete, "C28", "patient_file_delete")
+        guarded(run_booking_discount, "C29", "booking_discount_in_form")
         guarded(run_visit_items, CFG.get("visits", {}).get("id", "C21"), "visit_items")
     if want("lock"):
         guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
