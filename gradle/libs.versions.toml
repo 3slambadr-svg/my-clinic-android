@@ -31,6 +31,9 @@ play-services-auth = { group = "com.google.android.gms", name = "play-services-a
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
 coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "coroutines" }
+# مثبّت في الكتالوج بقصد: بييجي transitive من ui-test-junit4، ولما مااتحلّش
+# (شبكة أو نسخة مختلفة) اللين بيفشل قبل ما يكومبايل حاجة أصلاً.
+coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 
