@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -159,7 +160,10 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     Column {
         Surface(color = p.surface.copy(alpha = 0.58f), shadowElevation = 0.dp) {
             Row(
-                Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 6.dp),
+                // أندرويد 15 (targetSdk 35) بيمدد السطح تحت شريط الحالة: من غير
+                // الحجز ده زرار القائمة بيتغطى بشريط النظام والضغطة بتروحله.
+                // تحت 35 الشريط محجوز من النظام، والقيمة بتبقى صفر.
+                Modifier.fillMaxWidth().statusBarsPadding().height(60.dp).padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
@@ -347,11 +351,13 @@ fun ClinicBottomBar(
                 // وده اللي في الفيديو — الحباية بتاخد لون المحتوى اللي تحتها وبتغمقه.
                 .background(
                     Brush.verticalGradient(
-                        // الحباية زجاج محايد: كانت تركواز (primaryDark) وده اللي
-                        // كان بيطلّع الشريط أخضر-أبيض على الرئيسية.
+                        // الحباية زجاج مصنفر بلون التطبيق، بس خفيف: كانت
+                        // primaryDark على 0.44 فطلعت أخضر-أبيض مصمّت. الصبغة
+                        // بتفضل (هي اللي بتقول إن ده شريط التطبيق) والضباب
+                        // بيقل، واللمعة في الحد الشعري مش في المساحة.
                         listOf(
-                            androidx.compose.ui.graphics.Color(0xFF12181F).copy(alpha = 0.52f),
-                            androidx.compose.ui.graphics.Color(0xFF0B1016).copy(alpha = 0.58f)
+                            p.primaryDark.copy(alpha = 0.20f),
+                            androidx.compose.ui.graphics.Color(0xFF0B1016).copy(alpha = 0.55f)
                         )
                     )
                 )
@@ -540,6 +546,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
     // الدرج لازم يتسحب: على شاشة قصيرة أو خط كبير «اقفل الآن» و«خروج» كانوا بيقعوا بره
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).screenBottomInset()
+            .statusBarsPadding()
             .padding(horizontal = 10.dp, vertical = 14.dp)
     ) {
         if (labelsAlpha > 0.02f) {
