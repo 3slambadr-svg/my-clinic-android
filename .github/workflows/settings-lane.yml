@@ -556,8 +556,15 @@ jobs:
             echo "no picture was taken, so there is nothing to publish"
             exit 0
           fi
-          mkdir -p results/settings
-          cp "$src" "results/settings/backup-card-${GITHUB_SHA:0:12}.png"
+          # الكوميت من نسخة نضيفة، مش من مجلد الشغل: سكربت السواق بيسيب ملفات مش متتبعة
+          # (`results/`, `gate/settings_lane.py`)، و`git pull --rebase` بيرفض يشتغل فوقها —
+          # فالصورة كانت بتتصور والخطوة تفشل، والفرع يفضل من غيرها.
+          tmp=$(mktemp -d)
+          git clone --depth 1 --branch "${GITHUB_REF_NAME}" \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$tmp"
+          mkdir -p "$tmp/results/settings"
+          cp "$src" "$tmp/results/settings/backup-card-${GITHUB_SHA:0:12}.png"
+          cd "$tmp"
           git config user.name "settings lane"
           git config user.email "gate@users.noreply.github.com"
           git add results/settings
@@ -566,12 +573,5 @@ jobs:
             exit 0
           fi
           git commit -m "ci: the settings picture from run ${GITHUB_RUN_ID} [skip ci]"
-          for i in 1 2 3; do
-            if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then
-              echo "published results/settings/backup-card-${GITHUB_SHA:0:12}.png on ${GITHUB_REF_NAME}"
-              exit 0
-            fi
-            sleep 3
-          done
-          echo "::error::the picture was taken but could not be pushed to ${GITHUB_REF_NAME}"
-          exit 1
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "published results/settings/backup-card-${GITHUB_SHA:0:12}.png on ${GITHUB_REF_NAME}"
