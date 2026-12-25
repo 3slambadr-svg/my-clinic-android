@@ -574,6 +574,8 @@ fun crossFrontEnd(): Int {
     val afterSignOut = Outbox.size()
     FakeServer.mode = FakeServer.Mode.ONLINE
     runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    // اللي فضل في الطابور بيتطبع بالاسم: «queue=1» لوحدها مش بتقول أي بند.
+    println("DEBUG leftover=" + Outbox.all().map { it.optString("collection") + "/" + it.optString("id") })
     val outDoc = FakeServer.docs["$CLINIC/payments/pay-out"]
     // (و) تصنيف التومبستون: المسح اللي في الطابور ممنوع يتحسب كتابة، وإلا السجل
     // الممسوح يرجع في الليستة قبل ما العامل يمشي.
