@@ -15,6 +15,7 @@ same way the gate judges one. Writes $TRACE_OUT/probe/*.png and summary.md.
 """
 import os
 import re
+import signal
 import sys
 import time
 import traceback
@@ -26,6 +27,17 @@ import drive  # noqa: E402
 OUT = drive.OUT
 D = os.path.join(OUT, "probe")
 ROWS = []
+
+# P00 بيتكلم مع الجهاز قبل أي فحص، وعلى إيميوليتور بيهنج («Pixel Launcher isn't
+# responding») نداء adb واحد بيقعد دقايق. من غير سقف، P00 قعد ٤٥ دقيقة على
+# لانز 51781371709 وبعدها الجوب كله اتقتل على سقف الساعة وهو لسه ما فحصش حاجة،
+# فاللان طلع «no verdict» — وده نفس معناه إنه ما اشتغلش. السقف هنا بيخلي
+# الهنج أحمر سريع بيقول اسم اللي حصل بدل ما ياكل الجوب.
+P00_BUDGET = 240
+
+
+class _TooLong(Exception):
+    """الجهاز ما ردّش في الوقت المسموح لـ P00."""
 
 
 def rec(cid, name, ok, detail=""):
@@ -450,13 +462,31 @@ def goto(target, expect, tag, tries=3):
     return False
 
 
+def _bounded(deadline, fn, *a, **kw):
+    """نادي دالة drive مع سقف زمني — لو عدّى، ارفع _TooLong بدل ما تفضل مستني."""
+    left = int(max(5, deadline - time.monotonic()))
+
+    def _stop(signum, frame):
+        raise _TooLong("no answer from the device in %d s" % left)
+
+    old = signal.signal(signal.SIGALRM, _stop)
+    signal.alarm(left)
+    try:
+        return fn(*a, **kw)
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, old)
+
+
 def start():
-    drive.dismiss_system_dialogs()
-    if drive.ensure_home():
+    """هل التطبيق وصل لشاشته الأولى؟ بسقف زمني، عشان الهنج يبقى أحمر مش صمت."""
+    deadline = time.monotonic() + P00_BUDGET
+    _bounded(deadline, drive.dismiss_system_dialogs)
+    if _bounded(deadline, drive.ensure_home):
         return True
-    login_if_needed()
-    drive.dismiss_system_dialogs()
-    return drive.ensure_home()
+    _bounded(deadline, login_if_needed)
+    _bounded(deadline, drive.dismiss_system_dialogs)
+    return _bounded(deadline, drive.ensure_home)
 
 
 def drawer_rows_navigate():
@@ -831,20 +861,32 @@ def main():
     os.makedirs(D, exist_ok=True)
     try:
         install()
-        home = start()
+        why = ""
+        try:
+            home = start()
+        except _TooLong as e:
+            home = False
+            why = ("the device stopped answering (%s): «Pixel Launcher isn't responding» was on screen "
+                   "and P00 gave up after %d s instead of retrying into the job's sixty-minute ceiling"
+                   % (e, P00_BUDGET))
         rec("P00", "app_reaches_home", home,
             "home anchor «حجوزات النهاردة»" if home else
-            "screen shows: %s" % " | ".join(labels()[:14])[:300])
-        occlusion("home")
-        drawer_rows_navigate()
-        expenses_screen()
-        expenses_add_and_delete()
-        supplies_screen()
-        supplies_item_cycle()
-        supplies_order_button()
-        supplies_delete()
-        supplies_note_and_gear()
-        supplies_order_day()
+            (why or "screen shows: %s" % " | ".join(labels()[:14])[:300]))
+        if not home:
+            # جهاز ميت مش تطبيق بايظ: مفيش فحص بعده يتقاس، فبنقف هنا ونقول ليه.
+            rec("P99", "probe_completed", False,
+                "stopped at P00: the app never reached its home screen, so no later check was measured")
+        else:
+            occlusion("home")
+            drawer_rows_navigate()
+            expenses_screen()
+            expenses_add_and_delete()
+            supplies_screen()
+            supplies_item_cycle()
+            supplies_order_button()
+            supplies_delete()
+            supplies_note_and_gear()
+            supplies_order_day()
     except Exception:
         traceback.print_exc()
         rec("P99", "probe_completed", False, "the probe aborted: see the log")
