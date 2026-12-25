@@ -57,6 +57,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.BuildConfig
@@ -524,13 +525,16 @@ fun MyClinicApp(state: AppState) {
                 // بتظهر بعده — والعدّاد والعناوين بعد التسميات. القفل بيتم عكسي.
                 val open = drawerState.isOpen
                 val maxW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
-                val sheetW by androidx.compose.animation.core.animateDpAsState(
-                    targetValue = if (open) minOf(320.dp, maxW * 0.86f) else 78.dp,
+                // عرض ثابت + scaleX على طبقة رسم: نفس إحساس «الشريط بيتوسّع» من غير
+                // إعادة قياس الاتناشر صف كل فريم (ده اللي كان بيعمل التقطيع).
+                val sheetW = minOf(320.dp, maxW * 0.86f)
+                val widen by androidx.compose.animation.core.animateFloatAsState(
+                    targetValue = if (open) 1f else 0.30f,
                     animationSpec = androidx.compose.animation.core.spring(
                         dampingRatio = 0.86f,
                         stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow
                     ),
-                    label = "drawer-width"
+                    label = "drawer-scale"
                 )
                 val labels by androidx.compose.animation.core.animateFloatAsState(
                     targetValue = if (open) 1f else 0f,
@@ -541,7 +545,10 @@ fun MyClinicApp(state: AppState) {
                     label = "drawer-labels"
                 )
                 ModalDrawerSheet(
-                    modifier = Modifier.width(sheetW),
+                    modifier = Modifier.width(sheetW).graphicsLayer {
+                        scaleX = widen
+                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
+                    },
                     // ٠.٧٨ مش ٠.٩٠: اللوح كان أبيض مصمت — الزجاج لازم يبان اللي وراه
                     // مصنفر مش شفاف: ٠.٩٧ — على ٠.٩ كان الكلام اللي ورا اللوح بيتقرا
                     // («أهلاً د. محمود» كانت بتتقرا من جوه الدرج) وده مش زجاج، ده شباك.

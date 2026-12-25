@@ -74,6 +74,23 @@ android {
             buildConfigField("String", "DEMO_PASSWORD", "\"\"")
             matchingFallbacks += listOf("debug")
         }
+        // النسخة اللي بتشتغل في العيادة: مفاتيح السحابة الحقيقية، **وبتكتب**.
+        // قبل كده مكانش في المستودع نسخة واحدة بتكتب على بيانات حقيقية: readonly بترفض
+        // كل كتابة، وdemo على بيانات مخترعة، وdebug بنفس معرّف التطبيق القديم (مستحيل
+        // تتركب جنبه). النسخة دي بمعرّف مختلف، فبتتركب جنب التطبيق القديم، وبتكتب على
+        // نفس مشروع Firebase بنفس حساب الدكتور.
+        create("clinic") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".clinic"
+            versionNameSuffix = "-clinic"
+            buildConfigField("boolean", "DEMO_MODE", "false")
+            buildConfigField("boolean", "READ_ONLY", "false")
+            buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
+            buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
+            buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
+            buildConfigField("String", "DEMO_PASSWORD", "\"\"")
+            matchingFallbacks += listOf("debug")
+        }
         release {
             isMinifyEnabled = false
             buildConfigField("boolean", "DEMO_MODE", "false")

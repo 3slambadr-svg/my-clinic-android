@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.focusRequester
@@ -155,12 +156,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         focus.requestFocus()
                     }
                 }
-                Box(
-                    Modifier.weight(1f).animateContentSize(
-                        animationSpec = tween(280, easing = FastOutSlowInEasing)
-                    ),
-                    contentAlignment = Alignment.CenterEnd
-                ) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                     if (!expanded) {
                         Box(
                             Modifier.size(42.dp).clip(RoundedCornerShape(50))
@@ -348,7 +344,11 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
                     val x0 = cell * slide + (cell - indW) / 2f
                     Box(
                         Modifier
-                            .offset(x = if (rtl) maxWidth - x0 - indW else x0)
+                            .graphicsLayer {
+                            // translationX على طبقة الرسم: البلاطة بتتحرك من غير ما
+                            // الخمس أيقونات تتعاد قياسها كل فريم
+                            translationX = (if (rtl) maxWidth - x0 - indW else x0).toPx()
+                        }
                             .width(indW).height(50.dp).align(Alignment.Center)
                             // المؤشر طبقة زجاج تانية أقوى درجة من الحباية نفسها
                             .clip(RoundedCornerShape(20.dp))
