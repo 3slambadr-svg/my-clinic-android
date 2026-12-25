@@ -26,6 +26,12 @@ def sh(*a):
 
 
 def ui():
+    """شجرة الواجهة. `dump` على ملف + `cat` رجّعت فاضي على API 34، فكل ضغطة كانت
+    بتدور على تسمية مش موجودة وتضيع («MISS») والصورة تطلع صورة اللانشر. الطريق
+    اللي بيشتغل على النسخ الجديدة: `exec-out uiautomator dump /dev/tty`."""
+    out = adb("exec-out", "uiautomator", "dump", "/dev/tty")
+    if "<hierarchy" in (out or ""):
+        return out[out.index("<?xml"):] if "<?xml" in out else out
     adb("shell", "uiautomator", "dump", "/sdcard/glass_ui.xml")
     return adb("exec-out", "cat", "/sdcard/glass_ui.xml")
 
@@ -132,6 +138,8 @@ def main():
         print(adb("shell", "pm", "list", "packages").strip()[:400])
         return 2
     time.sleep(2)
+    # دليل إن الشجرة اتقرت: عدد العناصر مكتوب في اللوج قبل أي صورة
+    print("nodes on screen: %d" % len(nodes(ui())))
     shot("01_home_light.png")
 
     # فيديو للحركة: تبديل تابات، فتح الدرج، والوضع الليلي — كله في نفس التسجيل
