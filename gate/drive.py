@@ -141,9 +141,30 @@ def stop_logs():
 
 # ---------------------------------------------------------------- the tree
 
+_IN_UI = False
+
+
 def ui():
+    """The screen's own tree, with a system dialog cleared out of the way first.
+
+    An ANR dialog («Pixel Launcher isn't responding / Close app / Wait») sits over the app and
+    replaces the whole dump with three nodes — C17 then read `nav []` and failed a screen that
+    was drawn correctly underneath. This has now cost three lanes in one night, so the dialog
+    is cleared and the dump re-taken here, once, rather than being left to each caller.
+    """
+    global _IN_UI
     sh("uiautomator", "dump", "/sdcard/ui.xml")
-    return sh("cat", "/sdcard/ui.xml")
+    xml = sh("cat", "/sdcard/ui.xml")
+    if not _IN_UI and any(w in xml for w in ("isn't responding", "is not responding",
+                                             "Not responding", "لا يستجيب", "لا تستجيب")):
+        _IN_UI = True
+        try:
+            dismiss_system_dialogs()
+        finally:
+            _IN_UI = False
+        sh("uiautomator", "dump", "/sdcard/ui.xml")
+        xml = sh("cat", "/sdcard/ui.xml")
+    return xml
 
 
 def parse(xml):
