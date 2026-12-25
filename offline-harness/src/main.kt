@@ -540,13 +540,17 @@ fun crossFrontEnd(): Int {
     FakeServer.mode = FakeServer.Mode.ERROR
     FakeServer.docs["$CLINIC/visits/v-a"] = linkedMapOf("price" to 100.0, "discount" to 0.0)
     Outbox.enqueue("visits", "v-a", mapOf("price" to 200.0), "uid-doctor", patch = true)
-    Outbox.enqueue("visits", "v-a", mapOf("price" to 250.0, "discount" to 10.0), "uid-doctor", patch = true)
+    // التعديل التاني بيبعت **حقل مختلف**: لو بعت نفس الحقل، الحقل القديم يتغطى في
+    // الاختبار نفسه ومش بنقدر نفرّق بين «الدمج صح» و«الاستبدال غلط». هنا السعر لازم
+    // يفضل 200 من التعديل الأول، والخصم 10 من التاني — أي استبدال بيطلّع السعر 100
+    // (سعر المستند الأصلي) أو يمسح الخصم.
+    Outbox.enqueue("visits", "v-a", mapOf("discount" to 10.0), "uid-doctor", patch = true)
     FakeServer.mode = FakeServer.Mode.ONLINE
     runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
     val va = FakeServer.docs["$CLINIC/visits/v-a"]
     check("outbox.patch_twice_offline.keeps_the_second_edit",
         "price=${(va?.get("price") as? Number)?.toInt()}|discount=${(va?.get("discount") as? Number)?.toInt()}|queue=${Outbox.size()}",
-        "price=250|discount=10|queue=0")
+        "price=200|discount=10|queue=0")
 
     // (ب) تعديل في الطابور والسجل اتمسح على جهاز تاني: ممنوع يرجع شبح.
     FakeServer.reset(); Outbox.clear()
