@@ -186,19 +186,245 @@ jobs:
               return found
 
 
-          def on_screen(c):
+          def on_screen(c, bottom=False):
+              """هل النقطة جوه الشاشة؟
+
+              شريط التنقل قاعد على الحرف نفسه (y ≈ 0.96 من الشاشة)، فحد 0.93 كان بيرمي
+              «المزيد» وهي على الشاشة، والفحص يقول «مش موجودة» وهو أصلاً شافها ورفضها.
+              """
               w, h = size()
-              return 0 <= c[0] <= w and int(h * 0.03) <= c[1] <= int(h * 0.93)
+              hi = int(h * (0.995 if bottom else 0.93))
+              return 0 <= c[0] <= w and int(h * 0.02) <= c[1] <= hi
 
 
-          def tap_text(needle, lowest=False, scroll=True, tries=6):
+          def tap_text(needle, lowest=False, scroll=True, tries=6, bottom=False):
               """اضغط على نص، وبعد كل محاولة فاشلة زحلق.
 
               النص اللي في الشجرة وهو لسه تحت الشاشة بياخد الضغطة على اللي تحته، فبنقبل
               الضغطة بس لما النص يبقى جوه الشاشة فعلاً.
               """
               for _ in range(tries):
-                  hs = [h for h in hits(ui(), needle) if on_screen(h["tap"])]
+                  hs = [h for h in hits(ui(), needle) if on_screen(h["tap"], bottom)]
+                  if hs:
+                      pick = max(hs, key=lambda h: h["tap"][1]) if lowest else hs[0]
+                      tap(*pick["tap"])
+                      return True, "tapped «%s» at %s" % (pick["label"], pick["tap"])
+                  if not scroll:
+                      break
+                  swipe_up()
+              return False, "«%s» was never on screen" % needle
+
+
+          def wait_text(needle, timeout=25):
+              t0 = time.time()
+              while time.time() - t0 < timeout:
+                  if any(needle in t for t in texts(ui())):
+# شريحة واحدة بجهاز واحد، عشان سؤال واحد: كارت النسخ الاحتياطي والاسترجاع في شاشة الإعدادات
+# واقف مكانه للدكتور، ولا اتحرك؟ الصورة هي الدليل، والفحص بيقولها بالكلام كمان.
+#
+# ليه شريحة لوحدها مش جوه acceptance: عشان الصورة تطلع من الفرع اللي فيه التغيير نفسه، قبل
+# ما أي حاجة تتنشر على main. الشريحة دي بتعمل اللي بيعمله السواق: بتضغط على الشاشة، وبتقرا
+# الشجرة من بره التطبيق، وبتصوّر عند الكارت. مفيش ولا رقم بيتاخد من التطبيق عن نفسه.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'fix/**'
+
+permissions:
+  contents: write
+
+jobs:
+  settings:
+    name: Settings · the backup card on the doctor's own account
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build the demo APK
+        run: gradle :app:assembleDemo --no-daemon --stacktrace
+
+      - name: Point the lane at the APK it just built
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/demo -name '*.apk' | head -n 1)
+          test -n "$APK" || { echo "::error::no demo APK was built"; exit 1; }
+          echo "APK=$GITHUB_WORKSPACE/$APK" >> "$GITHUB_ENV"
+          echo "OUT=$GITHUB_WORKSPACE/results" >> "$GITHUB_ENV"
+          echo "demo apk: $APK"
+
+      - name: Write the driver
+        run: |
+          cat > "$GITHUB_WORKSPACE/gate/settings_lane.py" <<'PY'
+          #!/usr/bin/env python3
+          """شريحة الإعدادات: صورة الكارت، وحكم مكتوب.
+
+          كل حاجة بتتقرا من بره التطبيق: شجرة الـaccessibility من uiautomator، وصورة من
+          screencap. مفيش حاجة بتتاخد من كلام التطبيق عن نفسه.
+          """
+          import os
+          import re
+          import subprocess
+          import sys
+          import time
+          import xml.etree.ElementTree as ET
+
+          PKG = os.environ.get("GATE_PKG") or "com.drbadr.myclinic.demo"
+          APK = os.environ.get("APK") or ""
+          OUT = os.environ.get("OUT") or os.path.join(os.getcwd(), "results")
+          SERIAL = os.environ.get("ANDROID_SERIAL") or ""
+
+          MORE = "المزيد"
+          SETTINGS = "الإعدادات"
+          HOME = "الرئيسية"
+          ACCOUNT = "حسابي"
+          BACKUP_TITLE = "النسخ الاحتياطي والاسترجاع"
+          CARD_MARKS = ("تصدير نسخة (JSON)", "استيراد نسخة")
+          REASON = "مش مسموح له بـ"
+
+          NOTES = []
+
+
+          def note(msg):
+              NOTES.append(msg)
+              print("NOTE " + msg, flush=True)
+
+
+          def adb(*args, timeout=120, binary=False):
+              cmd = ["adb"] + (["-s", SERIAL] if SERIAL else []) + list(args)
+              try:
+                  p = subprocess.run(cmd, capture_output=True, timeout=timeout)
+              except subprocess.TimeoutExpired:
+                  note("adb %s timed out after %ss" % (" ".join(args)[:80], timeout))
+                  return b"" if binary else ""
+              if binary:
+                  return p.stdout or b""
+              return (p.stdout or b"").decode("utf-8", "replace") + \
+                     (p.stderr or b"").decode("utf-8", "replace")
+
+
+          def ui():
+              for _ in range(3):
+                  adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", timeout=90)
+                  xml = adb("shell", "cat", "/sdcard/ui.xml", timeout=60)
+                  if "<hierarchy" in xml:
+                      return xml
+                  time.sleep(1)
+              return ""
+
+
+          def parse(xml):
+              try:
+                  root = ET.fromstring(xml)
+              except Exception:
+                  return []
+              out = []
+
+              def walk(e, parent):
+                  for c in list(e):
+                      m = re.findall(r"\[(\d+),(\d+)\]", c.get("bounds") or "")
+                      box = None
+                      if len(m) >= 2:
+                          (x1, y1), (x2, y2) = [(int(a), int(b)) for a, b in m[:2]]
+                          box = (x1, y1, x2, y2)
+                      out.append({"text": c.get("text") or "", "desc": c.get("content-desc") or "",
+                                  "clickable": c.get("clickable") == "true",
+                                  "class": c.get("class") or "", "box": box, "parent": parent})
+                      walk(c, len(out) - 1)
+
+              walk(root, None)
+              return out
+
+
+          def center(box):
+              if not box:
+                  return None
+              return ((box[0] + box[2]) // 2, (box[1] + box[3]) // 2)
+
+
+          def texts(xml):
+              out = []
+              for n in parse(xml):
+                  for v in (n["text"], n["desc"]):
+                      v = (v or "").strip()
+                      if v and v not in out:
+                          out.append(v)
+              return out
+
+
+          def size():
+              m = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size"))
+              return (int(m.group(1)), int(m.group(2))) if m else (1080, 2340)
+
+
+          def tap(x, y):
+              adb("shell", "input", "tap", str(x), str(y))
+              time.sleep(0.5)
+
+
+          def swipe_up():
+              w, h = size()
+              adb("shell", "input", "swipe", str(w // 2), str(int(h * 0.72)),
+                  str(w // 2), str(int(h * 0.32)), "300")
+              time.sleep(0.4)
+
+
+          def swipe_down():
+              w, h = size()
+              adb("shell", "input", "swipe", str(w // 2), str(int(h * 0.32)),
+                  str(w // 2), str(int(h * 0.72)), "300")
+              time.sleep(0.4)
+
+
+          def hits(xml, needle):
+              nodes = parse(xml)
+              found = []
+              for i, n in enumerate(nodes):
+                  hay = (n["text"] or "") + " " + (n["desc"] or "")
+                  if needle not in hay:
+                      continue
+                  idx, hops = i, 0
+                  while idx is not None and not nodes[idx]["clickable"] and hops < 8:
+                      idx = nodes[idx]["parent"]
+                      hops += 1
+                  t = nodes[idx] if idx is not None else n
+                  c = center(t["box"] or n["box"])
+                  if c:
+                      found.append({"label": hay.strip()[:60], "tap": c})
+              return found
+
+
+          def on_screen(c, bottom=False):
+              """هل النقطة جوه الشاشة؟
+
+              شريط التنقل قاعد على الحرف نفسه (y ≈ 0.96 من الشاشة)، فحد 0.93 كان بيرمي
+              «المزيد» وهي على الشاشة، والفحص يقول «مش موجودة» وهو أصلاً شافها ورفضها.
+              """
+              w, h = size()
+              hi = int(h * (0.995 if bottom else 0.93))
+              return 0 <= c[0] <= w and int(h * 0.02) <= c[1] <= hi
+
+
+          def tap_text(needle, lowest=False, scroll=True, tries=6, bottom=False):
+              """اضغط على نص، وبعد كل محاولة فاشلة زحلق.
+
+              النص اللي في الشجرة وهو لسه تحت الشاشة بياخد الضغطة على اللي تحته، فبنقبل
+              الضغطة بس لما النص يبقى جوه الشاشة فعلاً.
+              """
+              for _ in range(tries):
+                  hs = [h for h in hits(ui(), needle) if on_screen(h["tap"], bottom)]
                   if hs:
                       pick = max(hs, key=lambda h: h["tap"][1]) if lowest else hs[0]
                       tap(*pick["tap"])
@@ -298,9 +524,22 @@ jobs:
               if not wait_text(HOME, 30):
                   return False, ("the app never reached its first screen; on screen: %s"
                                  % (" | ".join(texts(ui())[:8])[:300] or "nothing"))
-              ok, why = tap_text(MORE, lowest=True, scroll=False)
+              ok, why = tap_text(MORE, lowest=True, scroll=False, bottom=True)
               if not ok:
-                  return False, "the «%s» tab was not on screen: %s" % (MORE, why)
+                  # آخر حل: المكان بالحساب. في RTL التاب الخامس هو الأيسر، في آخر الشريط.
+                  w, h = size()
+                  guess = (int(w * 0.1), int(h * 0.965))
+                  before = " | ".join(texts(ui())[:10])[:200]
+                  tap(*guess)
+                  time.sleep(1.5)
+                  after = texts(ui())
+                  note("«%s» was not in the tree, so the tab was tapped by geometry at %s; "
+                       "on screen before: %s; after: %s"
+                       % (MORE, guess, before, " | ".join(after[:12])[:220]))
+                  if "اقفل الآن" not in after:
+                      return False, ("the «%s» tab was not on screen and the geometric tap did not "
+                                     "open the more screen; on screen: %s"
+                                     % (MORE, " | ".join(after[:12])[:300]))
               time.sleep(1.2)
               ok2, why2 = tap_text(SETTINGS, scroll=True)
               if not ok2:
