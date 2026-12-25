@@ -169,10 +169,19 @@ def close_drawer():
     return False
 
 
-def theme_is_dark():
-    """الوضع الليلي شغال؟ الصف في الدرج بيقول العكس: في الليل بيعرض «الوضع النهاري»."""
+# آخر وضع اتأكدنا منه. الحقيقة بتتقري من الدرج (الصف بيقول العكس: في الليل بيعرض
+# «الوضع النهاري»)، لكن الدرج مقفول معظم الوقت — فبنخزّن اللي اتأكدنا منه بدل ما
+# نسأل شجرة الواجهة عن صف مش موجود وناخد «مش ليلي» كإجابة كدابة.
+_THEME = {"dark": False}
+
+
+def drawer_offers_day_mode():
     labels = {n["label"] for n in nodes(ui())}
     return "الوضع النهاري" in labels
+
+
+def theme_is_dark():
+    return _THEME["dark"]
 
 
 def set_theme(dark):
@@ -184,7 +193,9 @@ def set_theme(dark):
         return False
     tap_label("الوضع النهاري" if dark else "الوضع الليلي")
     time.sleep(1.8)
-    ok = theme_is_dark() == dark
+    # القراءة الحقيقية من الدرج، والتخزين بعدها.
+    ok = drawer_offers_day_mode() == dark
+    _THEME["dark"] = dark if ok else _THEME["dark"]
     close_drawer()
     ensure_app()
     return ok
