@@ -82,9 +82,21 @@ object AlertLog {
 
     fun clear(ctx: Context) {
         prefs(ctx).edit().remove(K_LIST).apply()
+        onChange?.invoke()
     }
 
+    /**
+     * اللي في الواجهة بيسجّل نفسه هنا. السجل بيتكتب من خدمة الإشعارات كمان،
+     * ومفيش AppState هناك — فمن غير الإشارة دي الشارة بتفضل ناقصة إشعار:
+     * الإشعار بيوصل والدرج لسه عارف الرقم القديم.
+     */
+    @Volatile
+    var onChange: (() -> Unit)? = null
+
     private fun save(ctx: Context, list: List<Alert>) {
+        // الإشارة بعد الكتابة، مش قبلها: اللي بيقرا لازم يلاقي الرقم الجديد
+        // وإحنا بنبلّغه، وإلا الشارة تتحسب على الليستة القديمة.
+
         val arr = JSONArray()
         for (a in list) {
             arr.put(
@@ -97,6 +109,7 @@ object AlertLog {
             )
         }
         prefs(ctx).edit().putString(K_LIST, arr.toString()).apply()
+        onChange?.invoke()
     }
 
     /** إذن الإشعارات على الجهاز: 0 لسه ما اتسألناش · 1 مسموح · 2 مقفول. */

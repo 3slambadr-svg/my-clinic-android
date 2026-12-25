@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.AccountRow
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Guards
@@ -103,7 +104,7 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
             .sortedByDescending { (_, pay) -> pay.at }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(bottom = 16.dp)) {
         if (message != null) {
             AccountsCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -177,14 +178,14 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
                     label = "إجمالي المديونيات",
                     value = amountPart(money, totalDebt),
                     unit = " ج.م",
-                    hint = "${debts.size} مريض عليه فلوس" + (if (inFollowUp > 0L) " · ${money.text(inFollowUp)} في المتابعة" else ""),
+                    hint = Ar.debtors(debts.size) + (if (inFollowUp > 0L) " · ${money.text(inFollowUp)} في المتابعة" else ""),
                     tint = MaterialTheme.colorScheme.errorContainer,
                     ink = MaterialTheme.colorScheme.onErrorContainer,
                     border = MaterialTheme.colorScheme.error,
                     modifier = Modifier.weight(1f)
                 )
                 StatTile(
-                    label = "متأخرين ${money.overdueThreshold()} يوم+",
+                    label = "متأخرين ${Ar.days(money.overdueThreshold().toInt())}+",
                     value = overdue.size.toString(),
                     unit = null,
                     // الشرح بيتكتب لما يبقى فيه متأخرين فعلًا: رقم صفر وتحته تحذير = إنذار فاضي.
@@ -198,7 +199,7 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
                     label = "محصّل الشهر ده",
                     value = amountPart(money, month.collected),
                     unit = " ج.م",
-                    hint = "${month.payments} دفعة",
+                    hint = Ar.payments(month.payments),
                     tint = MaterialTheme.colorScheme.primaryContainer,
                     ink = MaterialTheme.colorScheme.onPrimaryContainer,
                     border = MaterialTheme.colorScheme.primary,
@@ -220,8 +221,8 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
                 Column(Modifier.padding(14.dp)) {
                     Text("تنبيه المتأخرين", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
                     Text(
-                        "دي مديونيات عدّى عليها ${money.overdueThreshold()} يوم من غير سداد. " +
-                            "التنبيه بيتكرر كل ${money.overdueThreshold()} يوم لحد السداد.",
+                        "دي مديونيات عدّى عليها ${Ar.days(money.overdueThreshold().toInt())} من غير سداد. " +
+                            "التنبيه بيتكرر كل ${Ar.days(money.overdueThreshold().toInt())} لحد السداد.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.height(6.dp))
@@ -235,7 +236,7 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
                             Column(Modifier.weight(1f)) {
                                 Text(row.patient.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                                 Text(
-                                    "عليه ${money.text(row.balance)} · متأخر ${row.overdueDays} يوم",
+                                    "عليه ${money.text(row.balance)} · ${Ar.overdueByDays(row.overdueDays.toInt())}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.error
                                 )
@@ -507,7 +508,7 @@ internal fun MoneyRefusal(state: AppState, screenName: String) {
             state.diag
         )
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(16.dp)) {
         AccountsCard {
             Text("مش مسموح", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
             Spacer(Modifier.height(8.dp))

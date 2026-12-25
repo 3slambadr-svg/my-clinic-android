@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.BuildConfig
+import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.AlertLog
 import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.Fmt
@@ -55,6 +56,7 @@ import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.canUseBiometric
 import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.screenBottomInset
 import com.drbadr.myclinic.ui.Route
 import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.WeightBold
@@ -88,7 +90,7 @@ fun SettingsPage(state: AppState) {
     // دالة واحدة للرسائل السريعة. نوعها (String) -> Unit عشان تتبعت للكروت زي ما هي.
     val say: (String) -> Unit = { msg -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show() }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
 
         // ---------- 1) حسابي ----------
         SettingsCard {
@@ -254,8 +256,8 @@ private fun SyncCard(
         }
         if (isAdmin) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SegBtn("شغالة", enabled) { if (!enabled) { SettingsStore.setSyncEnabled(ctx, uid, true); state.bumpRevision() } }
-                SegBtn("موقوفة", !enabled) { if (enabled) { SettingsStore.setSyncEnabled(ctx, uid, false); state.bumpRevision() } }
+                SegBtn("شغالة", enabled) { if (!enabled) { SettingsStore.setSyncEnabled(ctx, uid, true, state.diag); state.bumpRevision() } }
+                SegBtn("موقوفة", !enabled) { if (enabled) { SettingsStore.setSyncEnabled(ctx, uid, false, state.diag); state.bumpRevision() } }
             }
             CardHint("الإيقاف بيوقف المزامنة الدورية على الجهاز ده. الدكتور بس اللي بيغيّرها.")
         } else {
@@ -398,7 +400,7 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
         // بيحصل من غير ما الدكتور يختاره.
         Line("القفل التلقائي",
             if (state.lockAfterMinutes <= 0) "مفيش"
-            else "بعد ${state.lockAfterMinutes} دقيقة في الخلفية")
+            else "بعد ${Ar.minutes(state.lockAfterMinutes)} في الخلفية")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SegBtn("مفيش", state.lockAfterMinutes <= 0) { state.lockAfterMinutes = 0 }
             SegBtn("١", state.lockAfterMinutes == 1) { state.lockAfterMinutes = 1 }

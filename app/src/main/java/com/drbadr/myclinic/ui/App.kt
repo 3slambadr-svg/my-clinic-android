@@ -57,6 +57,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.BuildConfig
@@ -184,7 +185,8 @@ class AppState(
      * شاشة تقرا بيانات عيادة من غير جلسة.
      */
     var repo by mutableStateOf<ClinicRepo>(initialRepo)
-    val diag = Diagnostics()
+    // نفس السجل اللي الخدمات بتكتب فيه، مش نسخة الواجهة لوحدها.
+    val diag = com.drbadr.myclinic.core.Diag.instance
     val session = Session()
 
     var identity by mutableStateOf<IdentityState>(IdentityState.Unknown)
@@ -487,6 +489,9 @@ fun MyClinicApp(state: AppState) {
     MyClinicTheme(dark = state.dark) {
         // جلسة محفوظة: التوكن بيفتح التطبيق من غير باسورد، والهوية بتتقرا بقراءتين.
         LaunchedEffect(Unit) {
+            // سجل التنبيهات بيتكتب من خدمة الإشعارات كمان؛ الشارة في الدرج بتتعلّم
+            // بالتغيير ده بدل ما تستنى حد يفتح شاشة.
+            com.drbadr.myclinic.core.AlertLog.onChange = { AlertSignal.version++ }
             if (!state.demo) state.restoreSession()
         }
         // القفل التلقائي بيتقاس من دورة حياة الشاشة، مش من مؤقّت شغال في الخلفية:
@@ -524,13 +529,16 @@ fun MyClinicApp(state: AppState) {
                 // بتظهر بعده — والعدّاد والعناوين بعد التسميات. القفل بيتم عكسي.
                 val open = drawerState.isOpen
                 val maxW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
-                val sheetW by androidx.compose.animation.core.animateDpAsState(
-                    targetValue = if (open) minOf(320.dp, maxW * 0.86f) else 78.dp,
+                // عرض ثابت + scaleX على طبقة رسم: نفس إحساس «الشريط بيتوسّع» من غير
+                // إعادة قياس الاتناشر صف كل فريم (ده اللي كان بيعمل التقطيع).
+                val sheetW = minOf(320.dp, maxW * 0.86f)
+                val widen by androidx.compose.animation.core.animateFloatAsState(
+                    targetValue = if (open) 1f else 0.30f,
                     animationSpec = androidx.compose.animation.core.spring(
                         dampingRatio = 0.86f,
                         stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow
                     ),
-                    label = "drawer-width"
+                    label = "drawer-scale"
                 )
                 val labels by androidx.compose.animation.core.animateFloatAsState(
                     targetValue = if (open) 1f else 0f,
@@ -541,7 +549,10 @@ fun MyClinicApp(state: AppState) {
                     label = "drawer-labels"
                 )
                 ModalDrawerSheet(
-                    modifier = Modifier.width(sheetW),
+                    modifier = Modifier.width(sheetW).graphicsLayer {
+                        scaleX = widen
+                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
+                    },
                     // ٠.٧٨ مش ٠.٩٠: اللوح كان أبيض مصمت — الزجاج لازم يبان اللي وراه
                     // مصنفر مش شفاف: ٠.٩٧ — على ٠.٩ كان الكلام اللي ورا اللوح بيتقرا
                     // («أهلاً د. محمود» كانت بتتقرا من جوه الدرج) وده مش زجاج، ده شباك.
@@ -565,8 +576,11 @@ fun MyClinicApp(state: AppState) {
                             )
                         )
                     ) {
-                        DrawerBody(state, labelsAlpha = labels) {
+                        DrawerBody(state, labelsAlpha = labels) { r ->
+                            // الصف في الدرج كان بيقفل الدرج وخلاص: onPick كانت لامدا واحدة
+                            // من غير المسار، فسبعة شاشات مالهاش طريق من الدرج أصلاً.
                             scope.launch { drawerState.close() }
+                            state.open(r)
                         }
                     }
                 }
@@ -623,9 +637,18 @@ fun MyClinicApp(state: AppState) {
                 }
                 // «المزيد» بتفتح ليستة الشاشات زي التطبيق القديم، مش الدرج: الدرج على زرار
                 // القائمة. الاتنين بيعملوا نفس الحاجة بس الليسته هي اللي الدكتور متعوّد عليها.
-                ClinicBottomBar(state, state.route, onMore = { state.moreOpen = true })
             }
             }
+            // الشريط فوق المحتوى: الكروت بتعدي من تحته بدل ما ١٠٤dp تتخصم من كل ليستة
+            // ومش موجود على شاشة القفل: الشريط بياخد من المساحة اللي خانة الباسورد
+            // وزرار الدخول محتاجينها (على 768x1280 الخانة كانت تحت الحباية)، وكمان
+            // بيقول للي ماسك التليفون إيه اللي جوه التطبيق — وشاشة القفل شغلها إنها
+            // ماتقولش حاجة.
+            if (!state.locked) ClinicBottomBar(
+                state, state.route,
+                onMore = { state.moreOpen = true },
+                modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+            )
             }
         }
     }
@@ -639,7 +662,7 @@ fun MoreScreen(state: AppState) {
         Route.Expenses, Route.Supplies, Route.Prescriptions, Route.Reports,
         Route.Notifications, Route.DiagnosticsScreen, Route.Settings
     )
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(12.dp)) {
         // القفل وخروج فوق خالص، مش آخر القايمة: تحت 12 زرار كانوا بره الشاشة،
         // والقفل اللي مش على الشاشة مش موجود بالنسبة للي بيدوّر عليه.
         // نفس الاسم «اقفل الآن» هنا وجوه الإعدادات ← الأمان.
@@ -703,7 +726,7 @@ fun LoginScreen(state: AppState) {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {

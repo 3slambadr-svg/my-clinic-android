@@ -26,7 +26,9 @@ import java.time.Instant
  */
 object SettingsStore {
 
-    /** المفاتيح العشرة بترتيبها ونصوصها من `SettingsPage.PERMS` (app.js:232-245). */
+    /** المفاتيح العشرة بترتيبها ونصوصها من `SettingsPage.PERMS` (app.js:232-245)،
+     *  وعليهم الحادي عشر اللي الدكتور قرره 25/12: شوف الأسعار والأرصدة من غير
+     *  تسجيل فلوس. المفتاح ده مش في الصفحة لسه، وبيبدأ مقفول لكل مساعد. */
     val PERMS: List<Pair<String, String>> = listOf(
         "book" to "الحجز وتعديل المواعيد",
         "checkin" to "تسجيل الحضور والانتظار",
@@ -37,7 +39,8 @@ object SettingsStore {
         "expenses" to "المصروفات",
         "prescribe" to "كتابة الروشتات",
         "delete" to "حذف البيانات",
-        "settings" to "الإعدادات والمستخدمين"
+        "settings" to "الإعدادات والمستخدمين",
+        Perms.MONEY_VIEW to "شوف الأسعار والأرصدة (من غير تسجيل فلوس)"
     )
 
     /** المفاتيح اللي بتتحط true لما المدير يوافق على طلب انضمام (`ASSISTANT_TRUE`). */
@@ -67,10 +70,26 @@ object SettingsStore {
     fun syncEnabled(ctx: Context, uid: String?): Boolean =
         prefs(ctx).getBoolean(K_SYNC + "_" + (uid ?: "—"), true)
 
-    fun setSyncEnabled(ctx: Context, uid: String?, on: Boolean) {
+    fun setSyncEnabled(ctx: Context, uid: String?, on: Boolean, diag: Diagnostics? = null) {
+        // القرار بيتحفظ الأول — الجدولة بعده محاولة، مش شرط.
         prefs(ctx).edit().putBoolean(K_SYNC + "_" + (uid ?: "—"), on).apply()
-        // الإيقاف بيوقف المزامنة الدورية فعلاً (WorkManager)، والتشغيل بيرجّعها.
-        if (on) SyncSchedule.ensure(ctx) else SyncSchedule.cancel(ctx)
+        // `SyncSchedule.ensure` بيحرس نفسه في النسخة التجريبية والقراءة فقط، لكن
+        // `cancel` بينادي `WorkManager.getInstance` من غير حارس، فأي عملية الـ WorkManager
+        // لسه ما اتظبطش فيها (اختبار وحدة، أو عملية اتقتلت قبل التهيئة) كانت بتوقع الدكتور
+        // بدل ما توقف المزامنة.
+        //
+        // والفشل هنا **مش بيتسكت عنه**: القرار اتحفظ فوق فالمزامنة مش هتضيع، لكن سطر في
+        // سجل الأخطاء بالسبب هو الفرق بين عطل بيتصلح ومزامنة واقفة أسبوع من غير ما حد يعرف.
+        val failure = runCatching {
+            if (on) SyncSchedule.ensure(ctx) else SyncSchedule.cancel(ctx)
+        }.exceptionOrNull()
+        if (failure != null) {
+            diag?.record(
+                Guards.SYNC,
+                "جدولة المزامنة فشلت: " + (failure.message ?: failure.javaClass.simpleName),
+                if (on) "المزامنة اتسجلت شغالة، والجدولة ماحصلتش" else "المزامنة اتسجلت موقوفة"
+            )
+        }
     }
 
     fun lastSyncAt(ctx: Context, uid: String?): Long =
@@ -87,6 +106,9 @@ object SettingsStore {
     fun clearLocal(ctx: Context, state: com.drbadr.myclinic.ui.AppState) {
         Outbox.clear()
         state.diag.clear()
+        // الزر بيقول «امسح البيانات من الجهاز ده»، وسجل التنبيهات على الجهاز ده.
+        // من غير السطر ده شارة الدرج بتفضل بعد المسح، والوعد يبقى ناقص.
+        AlertLog.clear(ctx)
         (state.repo as? FirestoreRepo)?.reset()
         val p = prefs(ctx)
         val uid = state.session.uid

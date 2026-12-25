@@ -30,7 +30,7 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
     override suspend fun doWork(): Result {
         // نسخة القراءة فقط: الباكب بيرفع على درايف، وده كتابة برضه.
         if (BuildConfig.READ_ONLY) return Result.success()
-        val diag = Diagnostics()
+        val diag = Diag
         val repo: ClinicRepo = when {
             BuildConfig.DEMO_MODE -> DemoRepo()
             else -> {

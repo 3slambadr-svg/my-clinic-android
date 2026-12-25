@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Patient
@@ -83,11 +84,7 @@ fun PrescriptionsTab(state: AppState) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    when {
-                        all.isEmpty() -> "مفيش روشتات"
-                        all.size == 1 -> "روشتة واحدة"
-                        else -> "${all.size} روشتة"
-                    },
+                    Ar.prescriptions(all.size),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Button(onClick = { picking = true }) { Text("+ روشتة") }

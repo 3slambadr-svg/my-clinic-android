@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.screenBottomInset
 import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.WeightBold
 import java.time.Instant
@@ -50,7 +51,7 @@ fun DiagnosticsPage(state: AppState) {
     var confirmClear by remember { mutableStateOf(false) }
     val entries = remember(state.revision) { state.diag.all() }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 20.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
 
         SettingsCard {
             HeadRow("سجل الأخطاء" + if (entries.isNotEmpty()) " (${entries.size})" else "")

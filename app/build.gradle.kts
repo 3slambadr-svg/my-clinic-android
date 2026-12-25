@@ -25,6 +25,10 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // اختبارات الجهاز بتتبني على demo، مش على debug. debug بيحمل مفاتيح
+        // السحابة الحقيقية، واختبار بيكتب على مشروع الدكتور مش اختبار — ده حادث.
+        // من غير السطر ده مفيش مهام connectedDemo* أصلاً (الافتراضي debug).
+        testBuildType = "demo"
     }
 
     buildTypes {
@@ -68,6 +72,23 @@ android {
             applicationIdSuffix = ".readonly"
             versionNameSuffix = "-readonly"
             buildConfigField("boolean", "READ_ONLY", "true")
+            buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
+            buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
+            buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
+            buildConfigField("String", "DEMO_PASSWORD", "\"\"")
+            matchingFallbacks += listOf("debug")
+        }
+        // النسخة اللي بتشتغل في العيادة: مفاتيح السحابة الحقيقية، **وبتكتب**.
+        // قبل كده مكانش في المستودع نسخة واحدة بتكتب على بيانات حقيقية: readonly بترفض
+        // كل كتابة، وdemo على بيانات مخترعة، وdebug بنفس معرّف التطبيق القديم (مستحيل
+        // تتركب جنبه). النسخة دي بمعرّف مختلف، فبتتركب جنب التطبيق القديم، وبتكتب على
+        // نفس مشروع Firebase بنفس حساب الدكتور.
+        create("clinic") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".clinic"
+            versionNameSuffix = "-clinic"
+            buildConfigField("boolean", "DEMO_MODE", "false")
+            buildConfigField("boolean", "READ_ONLY", "false")
             buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
             buildConfigField("String", "FB_PROJECT_ID", "\"$fbProjectId\"")
             buildConfigField("String", "FB_APP_ID", "\"$fbAppId\"")
@@ -141,4 +162,17 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+
+    // اختبارات على جهاز حقيقي/إيميوليتور. من غير السطرين دول الـ lane بيمشي
+    // ومالوش أي اختبار يشغّله — إيميوليتور بيصوّر بس.
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    // createComposeRule() محتاج الـ manifest ده عشان يلاقي Activity يشغّلها.
+    // الاختبارات بتشتغل على demo، فلازم demoImplementation — debugImplementation
+    // لوحدها مابتوصلهاش.
+    // بصيغة النص مش الـ accessor: build type اسمه demo متعرّف في نفس الملف،
+    // فالـ accessor بتاعه مش موجود وقت تجميع السكربت (Unresolved reference: demoImplementation).
+    "demoImplementation"("androidx.compose.ui:ui-test-manifest")
+    "debugImplementation"("androidx.compose.ui:ui-test-manifest")
 }

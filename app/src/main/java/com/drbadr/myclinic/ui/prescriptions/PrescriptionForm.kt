@@ -158,6 +158,7 @@ fun PrescriptionForm(
                             }
                         }
                         val saved = RxStore.of(state).add(
+                            state,
                             Prescription(
                                 id = "rx-" + System.currentTimeMillis(),
                                 patientId = patient.id,
@@ -205,10 +206,17 @@ class RxStore private constructor() {
     val removed = mutableSetOf<String>()
     val notesOf = mutableMapOf<String, String>()
 
-    fun add(p: Prescription, notes: String): String {
+    fun add(state: AppState, p: Prescription, notes: String): String {
         added.add(0, p)
         notesOf[p.id] = notes
-        return "الروشتة اتحفظت"
+        // بقت بتتحفظ فعلاً: المستودع بيكتبها على السحابة (أو في الذاكرة في نسخة العرض).
+        // قبل كده كانت بتعيش في الجلسة بس، والرسالة كانت بتقول «اتحفظت» وهي مش محفوظة.
+        val r = state.repo.addPrescription(p, notes)
+        return when (r.state) {
+            com.drbadr.myclinic.core.WriteState.ACKED -> "الروشتة اتحفظت"
+            com.drbadr.myclinic.core.WriteState.QUEUED -> "الروشتة اتحفظت على الجهاز — مستنية النت تتبعت"
+            else -> "الروشتة ماتحفظتش — جرّب تاني"
+        }
     }
 
     fun delete(id: String) {

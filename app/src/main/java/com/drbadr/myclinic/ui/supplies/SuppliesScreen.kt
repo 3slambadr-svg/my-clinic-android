@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Supply
@@ -383,12 +384,12 @@ fun SuppliesTab(state: AppState) {
         AlertDialog(
             onDismissRequest = { arriveAllAt = null },
             title = { Text("الكل وصل") },
-            text = { Text("تعلّم ${list.size} صنف عند ${s.name} إنهم وصلوا؟") },
+            text = { Text("تعلّم ${Ar.items(list.size)} عند ${s.name} إنهم وصلوا؟") },
             confirmButton = {
                 TextButton(onClick = {
                     local.arriveAll(list)
                     state.bumpRevision()
-                    message = "${list.size} صنف اتسجلوا واصلين"
+                    message = if (list.size == 1) "صنف واحد اتسجل واصل" else "${Ar.items(list.size)} اتسجلوا واصلين"
                     arriveAllAt = null
                 }) { Text("أيوه") }
             },
@@ -400,7 +401,7 @@ fun SuppliesTab(state: AppState) {
         AlertDialog(
             onDismissRequest = { clearArrived = false },
             title = { Text("شيل اللي وصل") },
-            text = { Text("تشيل ${arrivedAll.size} صنف وصلوا من القايمة؟") },
+            text = { Text(if (arrivedAll.size == 1) "تشيل صنف واحد وصل من القايمة؟" else "تشيل ${Ar.items(arrivedAll.size)} وصلوا من القايمة؟") },
             confirmButton = {
                 TextButton(onClick = {
                     arrivedAll.forEach { local.deleteItem(it.id) }
