@@ -213,6 +213,14 @@ def main():
         ("13_diagnostics", ["سجل الأخطاء"]),
     ]
     for name, path in screens:
+        # لو التطبيق خرج (ضغطة ضايعة أو رجوع) بنرجّعه قبل ما نصوّر — الصورة اللي
+        # بتطلع فيها اللانشر مش صورة الشاشة، والفحص لازم يقول كده مش يبعتها.
+        if PKG not in foreground():
+            print("%s: the app was not in front, restarting it" % name)
+            if not start_app():
+                print("%s: could not bring the app back" % name)
+                continue
+            time.sleep(1.5)
         tap_label("الرئيسية")
         time.sleep(1.2)
         ok = True
@@ -231,6 +239,9 @@ def main():
         if not ok:
             print("could not reach %s (%s)" % (name, " > ".join(path)))
         time.sleep(1.0)
+        if PKG not in foreground() and not app_visible():
+            print("%s: the app left the screen before the shot — skipped" % name)
+            continue
         shot("%s.png" % name)
     tap_label("الرئيسية")
     time.sleep(1.0)
