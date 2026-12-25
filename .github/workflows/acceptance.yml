@@ -29,7 +29,13 @@ permissions:
 
 # No workflow-level concurrency on purpose: cancelling the run cancels its device job too,
 # and an emulator run killed at minute twelve measures nothing. Each job carries its own
-# group instead: a newer push cancels the cheap build, never the emulator.
+# group instead.
+#
+# The build group does NOT cancel in progress. The comment that used to sit here said a newer
+# push "cancels the cheap build, never the emulator", and that was false: device and real both
+# `need: build`, so a cancelled build takes the whole run with it and the lanes never start.
+# That is what killed runs #311 and #312 tonight, at 1m17s, having measured nothing. A run
+# that finishes is worth more than a run that starts sooner, so a newer push now waits.
 
 env:
   APK_PATH: app/build/outputs/apk/demo/app-demo.apk
@@ -42,7 +48,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
     concurrency:
       group: acceptance-build-${{ github.ref }}
-      cancel-in-progress: true
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
