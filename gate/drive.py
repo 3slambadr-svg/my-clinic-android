@@ -2616,18 +2616,22 @@ def run_real():
         f.write(xml)
     # what the app says about its own cloud config, from the line c4a7af8 added — this is the
     # one place that can answer "is the app id the web one" without printing a secret
+    # The app only logs here when its cloud config is WRONG (Cloud.configProblem), so an empty
+    # result is the good outcome, not a missing measurement. Saying "no line" made it read like
+    # a gap; it is the absence of a complaint.
     cloud = [l.strip() for l in sh("logcat", "-d", "-t", "800").splitlines() if "ClinicCloud" in l]
-    digest(cid + "b", cloud_lines=cloud[-3:] or ["no ClinicCloud line"])
+    cloud_note = "no cloud-config problem logged" if not cloud else cloud[-2:]
+    digest(cid + "b", cloud_lines=cloud_note)
     if not hit:
         says = " | ".join(texts(xml)[:14])[:400]
         check(cid + "a", "real_build_opens", "PASS", "opened: %s" % why, d)
         check(cid + "b", "real_build_reaches_signin", "FAIL",
               "no sign-in control on screen within 25 s. On screen: %s. Cloud says: %s"
-              % (says or "nothing", " | ".join(cloud[-2:]) or "no ClinicCloud line"), d)
+              % (says or "nothing", cloud_note), d)
         return
     check(cid + "a", "real_build_opens", "PASS", "opened: %s" % why, d)
     check(cid + "b", "real_build_reaches_signin", "PASS",
-          "reached sign-in in %d ms; cloud: %s" % (ms, " | ".join(cloud[-2:]) or "no ClinicCloud line"), d)
+          "reached sign-in in %d ms; cloud: %s" % (ms, cloud_note), d)
 
 
 # ---------------------------------------------------------------- whole-run checks
