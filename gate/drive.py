@@ -2745,6 +2745,291 @@ def run_real():
           "reached sign-in in %d ms; cloud: %s" % (ms, cloud_note), d)
 
 
+# ---------------------------------------------------------------- bookings
+
+def run_bookings():
+    """The bookings screen: the queue, the action sheet, the status path, «خلص وحساب»,
+    the cancel and delete dialogs, and a new booking with no service.
+
+    Written to judge only what it can see: each step reads the screen back before the next
+    one runs, and a miss stops the rest as NOT-TESTED with a screenshot instead of letting
+    a verdict about the wrong screen travel down the chain.
+    """
+    B = CFG.get("bookings", {})
+    cid = B.get("id", "C21")
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    ids = {k: cid + k for k in "abcdefghi"}
+    names = {"a": "queue_renders", "b": "action_sheet_lists_actions",
+             "c": "arrive_moves_the_row", "d": "chair_moves_the_row",
+             "e": "checkout_opens_with_totals", "f": "partial_payment_recorded",
+             "g": "no_show_keeps_the_row", "h": "delete_removes_the_row",
+             "i": "new_booking_without_service"}
+    order = "abcdefghi"
+
+    def stop_at(k, detail):
+        check(ids[k], names[k], "FAIL", detail, d)
+        for later in order[order.index(k) + 1:]:
+            check(ids[later], names[later], "NOT-TESTED",
+                  "stopped at %s: %s" % (names[k], detail), d)
+
+    def good(k, detail):
+        check(ids[k], names[k], "PASS", detail, d)
+
+    def on_queue(tag):
+        ensure_home()
+        go_tab(B["tab"])
+        time.sleep(1.8)
+        shot(os.path.join(d, "shot_%s.png" % tag))
+        return texts(ui())
+
+    def open_row(patient, tag):
+        hits, _ = find_scroll(patient, max_swipes=3)
+        if not hits:
+            return None
+        tap(*hits[0]["tap"])
+        time.sleep(1.8)
+        shot(os.path.join(d, "shot_%s.png" % tag))
+        return texts(ui())
+
+    def press_and_settle(label, tag, swipes=2):
+        pressed, why = press([label], max_swipes=swipes)
+        time.sleep(2.5)
+        shot(os.path.join(d, "shot_%s.png" % tag))
+        return pressed, why
+
+    def joined(t):
+        return " | ".join(t)
+
+    first, second = B["firstPatient"], B["secondPatient"]
+
+    # a) the queue itself
+    t = on_queue("queue")
+    j = joined(t)
+    want = [B["dayPrev"], B["searchLabel"], B["countBooked"], B["countWaiting"], B["countDone"]]
+    missing = [w for w in want if w not in j]
+    if missing:
+        stop_at("a", "the bookings queue is missing %s. The screen says: %s"
+                % (" | ".join(missing), j[:400] or "nothing"))
+        return
+    good("a", "the queue shows the day bar, the search field and the three counters")
+
+    # b) the action sheet
+    s = open_row(first, "sheet")
+    if s is None:
+        stop_at("b", "no row carrying «%s» on the queue, so the sheet could not be opened" % first)
+        return
+    sj = joined(s)
+    want = [B["arrive"], B["edit"], B["openFile"], B["cancel"], B["delete"]]
+    missing = [w for w in want if w not in sj]
+    if missing:
+        stop_at("b", "the sheet for «%s» is missing %s. The screen says: %s"
+                % (first, " | ".join(missing), sj[:400]))
+        return
+    good("b", "the sheet carries «%s», «%s», «%s», «%s» and «%s»"
+         % (B["arrive"], B["edit"], B["openFile"], B["cancel"], B["delete"]))
+
+    # c) «وصل»
+    pressed, why = press_and_settle(B["arrive"], "after_arrive")
+    t = texts(ui())
+    j = joined(t)
+    if not pressed:
+        stop_at("c", "«%s» was not pressed: %s" % (B["arrive"], why))
+        return
+    if B["arrived"] not in j:
+        stop_at("c", "after «%s» no row reads «%s». The screen says: %s"
+                % (B["arrive"], B["arrived"], j[:400]))
+        return
+    good("c", "the row reads «%s» after «%s»" % (B["arrived"], B["arrive"]))
+
+    # d) «دخل الكرسي»
+    s = open_row(first, "sheet_chair")
+    if s is None:
+        stop_at("d", "the row for «%s» is gone after «وصل»" % first)
+        return
+    pressed, why = press_and_settle(B["chair"], "after_chair")
+    t = texts(ui())
+    j = joined(t)
+    if not pressed:
+        stop_at("d", "«%s» was not pressed: %s" % (B["chair"], why))
+        return
+    if B["inChair"] not in j:
+        stop_at("d", "after «%s» no row reads «%s». The screen says: %s"
+                % (B["chair"], B["inChair"], j[:400]))
+        return
+    good("d", "the row reads «%s» after «%s»" % (B["inChair"], B["chair"]))
+
+    # e) «خلص وحساب» opens the checkout
+    s = open_row(first, "sheet_checkout")
+    if s is None:
+        stop_at("e", "the row for «%s» is gone before the checkout" % first)
+        return
+    pressed, why = press_and_settle(B["checkout"], "checkout_dialog")
+    t = texts(ui())
+    j = joined(t)
+    if not pressed:
+        stop_at("e", "«%s» was not pressed: %s" % (B["checkout"], why))
+        return
+    missing = [w for w in (B["totalLabel"], B["paidLabel"], B["methodLabel"]) if w not in j]
+    if missing:
+        stop_at("e", "the checkout did not open: %s missing. The screen says: %s"
+                % (" | ".join(missing), j[:400]))
+        return
+    good("e", "the checkout shows «%s», «%s» and «%s»"
+         % (B["totalLabel"], B["paidLabel"], B["methodLabel"]))
+
+    # f) a partial payment: clear the amount the dialog suggests, type 50, save
+    field = field_by_id(B["paidTag"])
+    if field is None:
+        stop_at("f", "no field tagged %s in the checkout, so the amount could not be entered"
+                % B["paidTag"])
+        return
+    tap(*field)
+    time.sleep(0.5)
+    sh("input", "keyevent", "KEYCODE_MOVE_END")
+    for _ in range(4):
+        sh("input", "keyevent", "KEYCODE_DEL")
+    sh("input", "text", B["paidAmount"])
+    time.sleep(0.6)
+    got = field_text(B["paidTag"])
+    shot(os.path.join(d, "shot_paid_filled.png"))
+    digits = "".join(ch for ch in (got or "") if ch.isdigit() or ch == ".")
+    if digits != B["paidAmount"]:
+        stop_at("f", "the amount field reads «%s» after typing «%s»" % (got, B["paidAmount"]))
+        return
+    sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.0)
+    panel = ime_top()
+    if panel is not None:
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.0)
+    pressed, why = press_and_settle(B["save"], "after_checkout_save")
+    t = texts(ui())
+    j = joined(t)
+    if not pressed:
+        stop_at("f", "«%s» was not pressed: %s" % (B["save"], why))
+        return
+    if B["paidLabel"] in j:
+        stop_at("f", "the checkout is still on screen after «%s», so nothing was saved. It says: %s"
+                % (B["save"], j[:400]))
+        return
+    if B["done"] not in j:
+        stop_at("f", "after saving the checkout no row reads «%s». The screen says: %s"
+                % (B["done"], j[:400]))
+        return
+    ensure_home()
+    go_tab(B["patientsTab"])
+    time.sleep(1.5)
+    hits, _ = find_scroll(first, max_swipes=3)
+    if not hits:
+        stop_at("f", "the row «%s» is gone from «%s»" % (first, B["patientsTab"]))
+        return
+    tap(*hits[0]["tap"])
+    time.sleep(2.0)
+    shot(os.path.join(d, "shot_patient_after_checkout.png"))
+    pj = joined(texts(ui()))
+    if B["paidAmount"] not in pj:
+        stop_at("f", "the file of «%s» does not show «%s» anywhere after the payment: %s"
+                % (first, B["paidAmount"], pj[:400]))
+        return
+    good("f", "the checkout closed the booking as «%s» and the %s payment is on «%s»'s file"
+         % (B["done"], B["paidAmount"], first))
+
+    # g) «لم يحضر» on the other booking
+    t = on_queue("queue_before_noshow")
+    s = open_row(second, "sheet_cancel")
+    if s is None:
+        stop_at("g", "no row carrying «%s» on the queue" % second)
+        return
+    pressed, why = press_and_settle(B["cancel"], "cancel_dialog")
+    j = joined(texts(ui()))
+    if not pressed:
+        stop_at("g", "«%s» was not pressed: %s" % (B["cancel"], why))
+        return
+    if B["noShow"] not in j or B["cancelKind"] not in j:
+        stop_at("g", "the cancel dialog does not offer «%s» and «%s». It says: %s"
+                % (B["noShow"], B["cancelKind"], j[:400]))
+        return
+    pressed, why = press_and_settle(B["noShow"], "after_noshow")
+    t = texts(ui())
+    j = joined(t)
+    if not pressed:
+        stop_at("g", "«%s» was not pressed: %s" % (B["noShow"], why))
+        return
+    if B["noShow"] not in j:
+        stop_at("g", "after «%s» no row reads «%s». The screen says: %s"
+                % (B["noShow"], B["noShow"], j[:400]))
+        return
+    good("g", "the cancelled booking stays on the day's list and reads «%s»" % B["noShow"])
+
+    # h) delete it
+    s = open_row(second, "sheet_delete")
+    if s is None:
+        stop_at("h", "the cancelled row for «%s» is gone before the delete" % second)
+        return
+    pressed, why = press_and_settle(B["delete"], "delete_dialog")
+    j = joined(texts(ui()))
+    if not pressed:
+        stop_at("h", "«%s» was not pressed: %s" % (B["delete"], why))
+        return
+    if B["confirmDelete"] not in j:
+        stop_at("h", "the delete dialog has no «%s». It says: %s" % (B["confirmDelete"], j[:400]))
+        return
+    pressed, why = press_and_settle(B["confirmDelete"], "after_delete")
+    t = texts(ui())
+    j = joined(t)
+    if second in j:
+        stop_at("h", "«%s» is still on the queue after «%s». The screen says: %s"
+                % (second, B["confirmDelete"], j[:400]))
+        return
+    good("h", "the booking for «%s» is gone from the queue after «%s»" % (second, B["confirmDelete"]))
+
+    # i) a new booking with no service at all
+    t = on_queue("queue_before_new")
+    tag = field_by_id(B["newTag"])
+    if tag is None:
+        stop_at("i", "no control tagged %s on the bookings screen" % B["newTag"])
+        return
+    tap(*tag)
+    time.sleep(2.0)
+    shot(os.path.join(d, "shot_form.png"))
+    j = joined(texts(ui()))
+    if B["formMarker"] not in j:
+        stop_at("i", "«%s» did not open: «%s» is not on screen. It says: %s"
+                % (B["newTag"], B["formMarker"], j[:400]))
+        return
+    name_field = field_by_id(B["nameTag"])
+    if name_field is None:
+        stop_at("i", "the form has no field tagged %s" % B["nameTag"])
+        return
+    tap(*name_field)
+    time.sleep(0.5)
+    sh("input", "text", B["newName"])
+    time.sleep(0.6)
+    shot(os.path.join(d, "shot_form_filled.png"))
+    sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.0)
+    panel = ime_top()
+    if panel is not None:
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.0)
+        panel = ime_top()
+    pressed, why = press([B["saveBooking"]], max_swipes=2, above=panel)
+    time.sleep(3.0)
+    shot(os.path.join(d, "shot_after_new_booking.png"))
+    t = texts(ui())
+    j = joined(t)
+    if not pressed:
+        stop_at("i", "«%s» was not pressed: %s. The screen says: %s"
+                % (B["saveBooking"], why, j[:400]))
+        return
+    if B["newNameText"] not in j:
+        stop_at("i", "the new booking «%s» is not on the queue after «%s». The screen says: %s"
+                % (B["newNameText"], B["saveBooking"], j[:400]))
+        return
+    good("i", "a booking with no service was saved and shows on the queue as «%s»" % B["newNameText"])
+
+
 # ---------------------------------------------------------------- whole-run checks
 
 def check_crash_scan():
@@ -2978,6 +3263,8 @@ def main():
         guarded(run_prescription, CFG.get("prescription", {}).get("id", "C19"), "prescription_screen")
     if want("money"):
         guarded(run_money, CFG.get("money", {}).get("id", "C20"), "payment_flow")
+    if want("bookings"):
+        guarded(run_bookings, CFG.get("bookings", {}).get("id", "C21"), "bookings_flows")
         guarded(run_visit_items, CFG.get("visits", {}).get("id", "C21"), "visit_items")
     if want("lock"):
         guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
