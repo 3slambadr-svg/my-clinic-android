@@ -108,6 +108,19 @@ def tap_label(label, exact=False, scroll=False):
     p = label_point(label, exact, scroll)
     if not p:
         return False
+    # A tap that lands inside the floating bar's band goes to the bar, not to the button
+    # behind it: on the small lane «ابعت الطلب» sat behind the bar, the tap pressed the bar,
+    # and the run reported that the order button did nothing. Scroll it clear, then tap.
+    for _ in range(3):
+        top, bottom = bar_band()
+        if not (top <= p[1] <= bottom):
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+        q = label_point(label, exact, False)
+        if not q:
+            break
+        p = q
     drive.tap(p[0], p[1])
     time.sleep(1.4)
     return True
@@ -150,6 +163,35 @@ def wait_any(needles, timeout=8.0):
         if ok:
             return True
         time.sleep(0.5)
+    return False
+
+
+def content_key():
+    """Where the composed content is, not only what it says.
+
+    The scroll-to-end loop used to stop when the labels stopped changing. Compose composes
+    a card as soon as it enters the prefetch window, so the labels stop changing while the
+    list is still moving — the walk then measured a mid-scroll screen and called the last
+    card's own header "trapped under the bar". Bounds move until the list really stops.
+    """
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        return ""
+    return "|".join(
+        "%s@%s" % ((n["text"] or n["content-desc"] or "").strip(), n["bounds"])
+        for n in nodes if (n["text"] or n["content-desc"] or "").strip()
+    )
+
+
+def scroll_to_end(max_swipes=12):
+    """Swipe until the screen stops moving. Returns True when it really stopped."""
+    for _ in range(max_swipes):
+        before = content_key()
+        drive.swipe_up()
+        time.sleep(0.8)
+        if content_key() == before:
+            return True
     return False
 
 
@@ -246,50 +288,59 @@ def bar_band():
 def occlusion(tag):
     """Anything of the screen's own content sitting inside the bar's band.
 
-    Scrolls to the end first: the bottom of a list is where a floating bar does its
-    damage, and a screen that is short enough to fit says nothing.
+    Scrolls to the end first: the bottom of a list is where a floating bar does its damage,
+    and a screen short enough to fit says nothing. "The end" means the content stopped
+    moving — see `scroll_to_end`, which keys on bounds rather than labels — and a screen
+    that is still trapped gets three more swipes before it is called a trap.
     """
-    for _ in range(6):
-        before = drive.screen_key()
-        drive.swipe_up()
-        time.sleep(0.8)
-        if drive.screen_key() == before:
-            break
+    scroll_to_end()
     shot("occlusion_%s_bottom.png" % tag)
-    # Measure HERE, with the list at its end — that is where a floating bar does its damage.
-    # Measuring after scrolling back to the top, as an earlier version did, reports the top
-    # of the screen as "trapped": content passing under a floating bar is what a floating
-    # bar does, and the question is only whether the end of the list can be scrolled clear.
     top, bottom = bar_band()
     spec = drive.CFG.get("bottomNavSpec") or []
-    try:
-        nodes, _ = drive.parse(drive.ui())
-    except Exception:
+
+    def trapped_now():
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            return None
+        out = []
+        for n in nodes:
+            lab = (n["text"] or n["content-desc"] or "").strip()
+            if not lab or lab in spec:
+                continue
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n["bounds"] or "")
+            if not m:
+                continue
+            x1, y1, x2, y2 = (int(v) for v in m.groups())
+            cy = (y1 + y2) // 2
+            if y1 < bottom and y2 > top and cy > top - 4:
+                out.append("%s@y%d-%d" % (lab[:22], y1, y2))
+        return out
+
+    trapped = trapped_now()
+    if trapped is None:
         return rec("P2x", "bottom_bar_%s" % tag, False, "could not read the tree")
-    trapped = []
-    for n in nodes:
-        lab = (n["text"] or n["content-desc"] or "").strip()
-        if not lab or lab in spec:
-            continue
-        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n["bounds"] or "")
-        if not m:
-            continue
-        x1, y1, x2, y2 = (int(v) for v in m.groups())
-        cy = (y1 + y2) // 2
-        if y1 < bottom and y2 > top and cy > top - 4:
-            # نص المحتوى اللي تحت الشريط: ممكن يكون خلفه (مش مقروء/مش متوصل)
-            trapped.append("%s@y%d-%d" % (lab[:22], y1, y2))
+    if trapped:
+        for _ in range(3):
+            drive.swipe_up()
+            time.sleep(0.8)
+        again = trapped_now()
+        if again is not None:
+            trapped = again
+        if not trapped:
+            shot("occlusion_%s_bottom_more.png" % tag)
     for _ in range(7):
-        before = drive.screen_key()
+        before = content_key()
         drive.swipe_down()
         time.sleep(0.6)
-        if drive.screen_key() == before:
+        if content_key() == before:
             break
     return rec(
         "P2x", "bottom_bar_%s" % tag, not trapped,
         "bar band y%d-%d, nothing of the screen inside it at the end of the list" % (top, bottom)
         if not trapped else
-        "bar band y%d-%d, content inside it: %s" % (top, bottom, " | ".join(trapped[:6]))
+        "bar band y%d-%d, still inside it with the list at its end: %s"
+        % (top, bottom, " | ".join(trapped[:6]))
     )
 
 
