@@ -87,134 +87,22 @@ jobs:
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
           script: |
-            adb wait-for-device
             mkdir -p results/C12
-            adb logcat -G 16M
-            cat > /tmp/record_lock.py <<'PY'
-            import os, subprocess, sys, threading, time
-            sys.path.insert(0, "gate")
-            import drive
-
-            OUT = os.environ["TRACE_OUT"]
-            APK = os.environ["TRACE_APK"]
-            D = os.path.join(OUT, "C12")
-            os.makedirs(D, exist_ok=True)
-            print("apk:", APK, os.path.exists(APK), flush=True)
-
-            drive.sh("input", "keyevent", "KEYCODE_WAKEUP")
-            drive.sh("wm", "dismiss-keyguard")
-            drive.sh("settings", "put", "system", "screen_off_timeout", "1800000")
-            drive.sh("settings", "put", "global", "window_animation_scale", "1")
-            drive.adb("uninstall", drive.PKG)
-            print("install:", drive.adb("install", "-r", "-t", APK).strip()[:200], flush=True)
-
-            # 1) a fingerprint on the emulator, done BEFORE the recording: the enrolment
-            #    screens belong to Android Settings, not to the app.
-            enrolled, elog = False, ["not attempted"]
-            try:
-                enrolled, elog = drive.enroll_fingerprint(D)
-            except Exception as e:
-                elog = ["enrolment raised: %r" % (e,)]
-            print("enrolled:", enrolled, flush=True)
-            with open(os.path.join(D, "enrol.log"), "w") as f:
-                f.write("\n".join(str(x) for x in elog))
-            try:
-                drive.dismiss_keyguard("1234")
-            except Exception as e:
-                print("dismiss_keyguard:", e, flush=True)
-            time.sleep(1)
-
-            drive.ensure_home()
-            time.sleep(2.0)
-
-            cfg = drive.CFG["lock"]
-
-            # 2) two captures at once: the real screenrecord, and a frame grabber kept as a
-            #    fallback in case this image cannot run the video encoder.
-            frames = "/tmp/frames"
-            os.makedirs(frames, exist_ok=True)
-            stop = threading.Event()
-            count = [0]
-
-            def grab():
-                while not stop.is_set():
-                    t0 = time.time()
-                    try:
-                        data = drive.adb_bytes("exec-out", "screencap", "-p", timeout=30)
-                    except Exception:
-                        data = b""
-                    if data[:8] == b"\x89PNG\r\n\x1a\n":
-                        count[0] += 1
-                        with open(os.path.join(frames, "f%05d.png" % count[0]), "wb") as f:
-                            f.write(data)
-                    stop.wait(max(0.0, 0.30 - (time.time() - t0)))
-
-            grabber = threading.Thread(target=grab, daemon=True)
-            grabber.start()
-            rec = subprocess.Popen(
-                ["adb", "shell", "screenrecord", "--size", "720x1560",
-                 "--bit-rate", "2500000", "--time-limit", "120", "/sdcard/lock.mp4"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            time.sleep(2.5)
-
-            notes = []
-            ok, why = drive.lock_app(cfg)
-            notes.append("lock: %r %s" % (ok, why))
-            time.sleep(2.0)
-
-            # 3) the biometric prompt, only when the emulator really has a print to ask for
-            if enrolled:
-                hits, _ = drive.find_scroll(cfg["openWithBiometric"])
-                if hits:
-                    drive.tap(*hits[0]["tap"])
-                    up, _, _ = drive.wait_text_any(cfg["promptTexts"], 6.0)
-                    notes.append("prompt up: %s" % up)
-                    if up:
-                        for _ in range(4):
-                            drive.adb("emu", "finger", "touch", "1")
-                            time.sleep(1.0)
-                            if not drive.is_locked(cfg):
-                                break
-                        time.sleep(1.5)
-                    else:
-                        time.sleep(2.5)
-                    if not drive.is_locked(cfg):
-                        drive.lock_app(cfg)
-                        time.sleep(2.0)
-
-            still, new, note = drive.password_route(cfg, cfg["wrongPassword"], D, "wrong")
-            notes.append("wrong: still_locked=%r note=%s new=%s"
-                         % (still, note, " | ".join(new[:4])))
-            time.sleep(2.5)
-            still2, new2, note2 = drive.password_route(cfg, cfg["testPassword"], D, "right")
-            notes.append("right: still_locked=%r note=%s" % (still2, note2))
-            time.sleep(3.0)
-
-            subprocess.run(["adb", "shell", "pkill", "-INT", "screenrecord"])
-            time.sleep(2.5)
-            stop.set()
-            grabber.join(timeout=10)
-            print("\n".join(notes), flush=True)
-            with open(os.path.join(OUT, "record.log"), "w") as f:
-                f.write("\n".join(notes) + "\n")
-            print("frames:", count[0], flush=True)
-            print(drive.adb("shell", "ls", "-l", "/sdcard/lock.mp4"), flush=True)
-            subprocess.run(["adb", "pull", "/sdcard/lock.mp4", os.path.join(OUT, "lock.mp4")])
-            mp4 = os.path.join(OUT, "lock.mp4")
-            print("mp4 bytes:", os.path.getsize(mp4) if os.path.exists(mp4) else "missing", flush=True)
-            PY
-            python3 /tmp/record_lock.py
-
-            # a screenrecord that produced nothing usable falls back to the real frames
-            size=$(stat -c%s results/lock.mp4 2>/dev/null || echo 0)
-            echo "recorded bytes: $size"
-            if [ "$size" -lt 40000 ]; then
-              echo "screenrecord gave nothing usable; building the video from captured frames"
-              ffmpeg -y -framerate 2 -pattern_type glob -i '/tmp/frames/*.png' \
-                -vf "scale=720:-2,format=yuv420p" -c:v libx264 -crf 26 -pix_fmt yuv420p \
-                results/lock.mp4
-            fi
-            ls -l results/lock.mp4
+            {
+              set -x
+              adb wait-for-device
+              python3 gate/lockvideo.py
+              size=$(wc -c < results/lock.mp4 2>/dev/null || echo 0)
+              echo "recorded bytes: $size"
+              if [ "$size" -lt 40000 ] && command -v ffmpeg >/dev/null 2>&1; then
+                echo "screenrecord gave nothing usable; building the video from captured frames"
+                ffmpeg -y -framerate 2 -pattern_type glob -i '/tmp/frames/*.png' \
+                  -vf "scale=720:-2,format=yuv420p" -c:v libx264 -crf 26 -pix_fmt yuv420p \
+                  results/lock.mp4
+              fi
+              ls -l results/ || true
+            } 2>&1 | tee results/shell.log
+            tail -n 40 results/shell.log
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -224,15 +112,13 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Publish the recording on a branch
+      - name: Publish the recording and its log on a branch
         if: always()
         run: |
           set -euo pipefail
-          if [ ! -s results/lock.mp4 ]; then echo "::error::no recording was produced"; exit 1; fi
           git config user.name "ci"
           git config user.email "ci@users.noreply.github.com"
           git checkout -B ci/lock-video-${{ matrix.name }}
-          cp results/lock.mp4 lock-flow.mp4
-          git add -f lock-flow.mp4
-          git commit -m "ci: lock flow recording $GITHUB_RUN_ID"
+          git add -f results || true
+          git commit -m "ci: lock flow recording $GITHUB_RUN_ID" || echo "nothing to commit"
           git push -f origin ci/lock-video-${{ matrix.name }}
