@@ -47,7 +47,16 @@ class OfflineOverlayTest {
         Outbox.clear()
     }
 
-    /** نفس اللي `loadAll` بيعمله لما التحميل يفشل: كل مجموعة عليها شغل في الطابور. */
+    /**
+     * نفس اللي `loadAll` بيعمله لما التحميل يفشل: كل مجموعة عليها شغل في الطابور.
+     *
+     * النداء بـ reflection **مقصود، وممنوع «يتنضّف» لبوابة عامة في الإنتاج**: مسار
+     * التحميل الفاشل هو المسار الوحيد اللي مفيش فيه بيانات سحابة أصلاً، و`loadAll`
+     * نفسها مابتشتغلش في اختبار JVM لأن `FirebaseFirestore.getInstance()` بيرمي من غير
+     * تطبيق Firebase متهيّأ. يعني الطريق الوحيد للمسار ده إما خطّاف في الإنتاج (ممنوع)
+     * أو reflection. لو حد فتح `overlayPending` أو عملها public عشان الاختبار يبقى أنضف،
+     * العطل اللي اتقفل هنا بيرجع من الباب التاني.
+     */
     private fun overlayEverything(repo: FirestoreRepo) {
         val m = FirestoreRepo::class.java.getDeclaredMethod("overlayPending", String::class.java)
         m.isAccessible = true
