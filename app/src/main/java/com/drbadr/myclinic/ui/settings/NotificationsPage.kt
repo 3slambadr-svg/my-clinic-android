@@ -32,6 +32,7 @@ import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.screenBottomInset
 import com.drbadr.myclinic.ui.Route
 import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.WeightBold
@@ -60,7 +61,7 @@ fun NotificationsPage(state: AppState) {
     val overdue = remember(rev, state.revision) { overdueRows(state) }
     val total = unread.size + overdue.size
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 20.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
 
         SettingsCard {
             HeadRow("الإشعارات" + if (total > 0) " ($total)" else "") {

@@ -1,0 +1,622 @@
+package com.drbadr.myclinic.layout
+
+import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
+import android.util.Log
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.test.platform.app.InstrumentationRegistry
+import com.drbadr.myclinic.MainActivity
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import java.io.File
+import java.io.FileOutputStream
+
+/**
+ * Plumbing for the Arabic / extreme-layout tests.
+ *
+ * Every judgement comes from outside the app's own code: the semantics tree it
+ * published (bounds, text, and the TextLayoutResult the app actually drew) plus a
+ * screenshot at the moment of the claim.
+ *
+ * - "clipped" means the paragraph did not fit the box it was given
+ *   (`didOverflowWidth` / `didOverflowHeight` / a line ellipsized), not that a
+ *   node looks narrow.
+ * - "off the screen" means the node's bounds leave the app window.
+ * - text is read from the UNMERGED tree, because a merged row keeps the texts of
+ *   its children but only one layout result, and a check that silently reads no
+ *   layout is a check that always passes. Clicks use the merged tree, because
+ *   that is where the click action lives.
+ *
+ * Device configuration (font scale, screen size) is set with `settings` / `wm`
+ * from the instrumentation shell and put back in [restoreDevice]: a test that
+ * leaves a lane at font scale 2.0 poisons every test after it.
+ */
+abstract class LayoutTestBase {
+
+    @get:Rule
+    val rule = createAndroidComposeRule<MainActivity>()
+
+    private val problems = mutableListOf<String>()
+    private val skips = mutableListOf<String>()
+    private var touchedDevice = false
+
+    protected fun log(line: String) {
+        Log.i(TAG, line)
+        runCatching {
+            val f = logFile()
+            f.parentFile?.mkdirs()
+            f.appendText(line + "\n")
+        }
+    }
+
+    private fun logFile(): File = File(
+        InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null),
+        "layout-report.log"
+    )
+
+    protected fun problem(what: String) {
+        problems += what
+        log("LAYOUTCHECK FAIL $what")
+    }
+
+    protected fun skippedStep(what: String, why: String) {
+        skips += "$what — $why"
+        log("LAYOUTCHECK SKIP $what — $why")
+    }
+
+    /** Every @Test ends here: the failures are collected, then thrown together. */
+    protected fun finish(what: String) {
+        if (problems.isEmpty()) {
+            log("LAYOUTCHECK PASS $what" + if (skips.isEmpty()) "" else " (skipped: ${skips.joinToString("; ")})")
+        } else {
+            throw AssertionError(
+                what + "\n" + problems.joinToString("\n") +
+                    if (skips.isEmpty()) "" else "\nskipped: " + skips.joinToString("; ")
+            )
+        }
+    }
+
+    // ------------------------------------------------------------------ device
+
+    protected fun shell(cmd: String): String = try {
+        val pfd = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(cmd)
+        ParcelFileDescriptor.AutoCloseInputStream(pfd).use { it.readBytes().toString(Charsets.UTF_8) }
+    } catch (t: Throwable) {
+        log("shell failed: $cmd -> ${t.message}")
+        ""
+    }
+
+    protected fun config() = rule.activity.resources.configuration
+
+    protected fun screenDp(): String = "${config().screenWidthDp}x${config().screenHeightDp}dp"
+
+    /** The app window in pixels: what "on the screen" is measured against. */
+    protected fun windowPx(): Pair<Int, Int> {
+        val dm = rule.activity.resources.displayMetrics
+        val w = runCatching { rule.activity.window.decorView.width }.getOrDefault(0)
+        val h = runCatching { rule.activity.window.decorView.height }.getOrDefault(0)
+        return if (w > 0 && h > 0) w to h else dm.widthPixels to dm.heightPixels
+    }
+
+    protected fun setFontScale(scale: Float): Boolean {
+        touchedDevice = true
+        shell("settings put system font_scale $scale")
+        Thread.sleep(1200)
+        runCatching { rule.activityRule.scenario.recreate() }
+        rule.waitForIdle()
+        val applied = config().fontScale
+        log("FONT requested=$scale applied=$applied screen=${screenDp()} window=${windowPx()}")
+        if (kotlin.math.abs(applied - scale) > 0.05f) {
+            skippedStep("font scale $scale", "the device reports $applied")
+            return false
+        }
+        return true
+    }
+
+    /** A screen size in dp, forced with `wm size` + `wm density`, so the check does
+     *  not depend on which device profile the lane happens to boot. */
+    protected fun setScreenDp(widthDp: Int, heightDp: Int, densityDpi: Int = 320): Boolean {
+        touchedDevice = true
+        shell("wm size ${widthDp * densityDpi / 160}x${heightDp * densityDpi / 160}")
+        shell("wm density $densityDpi")
+        Thread.sleep(2500)
+        runCatching { rule.activityRule.scenario.recreate() }
+        rule.waitForIdle()
+        log("SCREEN requested=${widthDp}x${heightDp}dp@${densityDpi} applied=${screenDp()} density=${config().densityDpi} font=${config().fontScale}")
+        if (config().screenWidthDp != widthDp || config().screenHeightDp != heightDp) {
+            skippedStep("screen ${widthDp}x${heightDp}dp", "the device reports ${screenDp()}")
+            return false
+        }
+        return true
+    }
+
+    @Before
+    fun waitForHome() {
+        if (!waitForText("طابور النهاردة", 25_000)) {
+            log("HOME never appeared; the screen reads: " + allTexts().take(20))
+        }
+    }
+
+    @After
+    fun restoreDevice() {
+        if (!touchedDevice) return
+        runCatching { shell("settings put system font_scale 1.0") }
+        runCatching { shell("wm size reset") }
+        runCatching { shell("wm density reset") }
+        Thread.sleep(1500)
+        runCatching { rule.activityRule.scenario.recreate() }
+    }
+
+    // ------------------------------------------------------------------ shots
+
+    /**
+     * A screenshot plus what is drawn on it.
+     *
+     * The name carries the font scale and the screen size, so two lanes can never
+     * hand the same filename to two different pictures, and a sidecar `.json` next
+     * to the PNG lists every text with its pixel bounds. That is what lets the
+     * readability review measure contrast on THESE pictures instead of rendering
+     * its own: the box of each word is known, and so is the background it sits on.
+     */
+    protected fun shot(name: String): String? = try {
+        val bmp: Bitmap? = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        if (bmp == null) {
+            log("SHOT $name FAILED: takeScreenshot returned null")
+            null
+        } else {
+            val dir = File(
+                InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null),
+                "layout-shots"
+            )
+            dir.mkdirs()
+            val full = name + "-f" + config().fontScale + "-" + screenDp()
+            val f = File(dir, full + ".png")
+            FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            writeSidecar(File(dir, full + ".json"), full, bmp.width, bmp.height)
+            log("SHOT $full ${f.absolutePath} ${bmp.width}x${bmp.height}")
+            f.absolutePath
+        }
+    } catch (t: Throwable) {
+        log("SHOT $name FAILED: ${t.message}")
+        null
+    }
+
+    private fun writeSidecar(target: File, name: String, w: Int, h: Int) {
+        val nodes = flatten().filter { textOf(it).isNotBlank() }
+        val texts = nodes.joinToString(",") { n ->
+            val b = n.boundsInRoot
+            "{\"text\":\"" + jsonEscape(textOf(n)) + "\",\"bounds\":[" +
+                "${b.left.toInt()},${b.top.toInt()},${b.right.toInt()},${b.bottom.toInt()}]}"
+        }
+        val body = "{\"shot\":\"" + jsonEscape(name) + "\",\"screen\":\"" + screenDp() +
+            "\",\"font\":" + config().fontScale + ",\"density\":" + config().densityDpi +
+            ",\"window\":[$w,$h],\"texts\":[" + texts + "]}"
+        runCatching { target.writeText(body) }
+        log("SHOTSIDECAR $name ${target.absolutePath} texts=${nodes.size}")
+    }
+
+    private fun jsonEscape(s: String): String =
+        s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ")
+
+    // ------------------------------------------------------------ the screen
+
+    /** All roots: the app window and any dialog on top of it. */
+    protected fun roots(unmerged: Boolean = true): List<SemanticsNode> = runCatching {
+        rule.onAllNodes(isRoot(), useUnmergedTree = unmerged).fetchSemanticsNodes()
+    }.getOrDefault(emptyList())
+
+    protected fun flatten(unmerged: Boolean = true): List<SemanticsNode> {
+        val out = mutableListOf<SemanticsNode>()
+        fun walk(n: SemanticsNode) {
+            out.add(n)
+            n.children.forEach { walk(it) }
+        }
+        roots(unmerged).forEach { walk(it) }
+        return out
+    }
+
+    protected fun textOf(n: SemanticsNode): String =
+        n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
+
+    protected fun allTexts(): List<String> =
+        flatten().map { textOf(it) }.filter { it.isNotBlank() }
+
+    protected fun waitForText(label: String, timeoutMs: Long = 10_000): Boolean = runCatching {
+        rule.waitUntil(timeoutMs) {
+            rule.onAllNodesWithText(label, substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+    }.isSuccess
+
+    protected fun waitForTag(tag: String, timeoutMs: Long = 10_000): Boolean = runCatching {
+        rule.waitUntil(timeoutMs) {
+            rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+        }
+    }.isSuccess
+
+    protected fun clickText(label: String): Boolean {
+        val all = rule.onAllNodesWithText(label)
+        if (all.fetchSemanticsNodes().isEmpty()) {
+            skippedStep("tap «$label»", "not on this screen")
+            return false
+        }
+        return runCatching {
+            all[0].performClick()
+            rule.waitForIdle()
+            true
+        }.getOrElse {
+            // a label behind the keyboard or behind another window is not a click
+            log("TAP «$label» failed: ${it.message}")
+            false
+        }
+    }
+
+    /**
+     * A bottom-bar tab. The bar sits lowest on the screen, and the drawer (which
+     * carries the same words) only composes its labels while it is open, so "the
+     * lowest node with this text" is the tab.
+     */
+    protected fun tapTab(label: String): Boolean {
+        val all = rule.onAllNodesWithText(label)
+        val nodes = all.fetchSemanticsNodes()
+        if (nodes.isEmpty()) {
+            skippedStep("tab «$label»", "no node with that text")
+            return false
+        }
+        val i = nodes.indices.maxByOrNull { nodes[it].boundsInRoot.bottom }!!
+        log("TAP tab «$label» #$i/${nodes.size} bounds=${nodes[i].boundsInRoot}")
+        all[i].performClick()
+        rule.waitForIdle()
+        return true
+    }
+
+    /** The drawer opens from the hamburger; in RTL it hangs off the right edge. */
+    protected fun openDrawer(): Boolean {
+        val ok = runCatching {
+            rule.onNodeWithContentDescription("القائمة").performClick()
+            true
+        }.getOrDefault(false)
+        if (!ok) {
+            skippedStep("open the drawer", "no «القائمة» button")
+            return false
+        }
+        rule.waitForIdle()
+        Thread.sleep(800) // the sheet widens, then the labels fade in
+        rule.waitForIdle()
+        return waitForText("خروج", 6_000)
+    }
+
+    protected fun tapDrawerRow(label: String): Boolean {
+        val all = rule.onAllNodesWithText(label)
+        val nodes = all.fetchSemanticsNodes()
+        if (nodes.isEmpty()) {
+            skippedStep("drawer row «$label»", "not in the drawer")
+            return false
+        }
+        val i = nodes.indices.maxByOrNull { nodes[it].boundsInRoot.left }!!
+        log("TAP drawer «$label» #$i/${nodes.size} bounds=${nodes[i].boundsInRoot}")
+        all[i].performClick()
+        rule.waitForIdle()
+        return true
+    }
+
+    protected fun fromDrawer(row: String): Boolean {
+        if (!openDrawer()) return false
+        if (!tapDrawerRow(row)) return false
+        rule.waitForIdle()
+        return true
+    }
+
+    protected fun clickTextContains(part: String): Boolean {
+        val all = rule.onAllNodesWithText(part, substring = true)
+        val nodes = all.fetchSemanticsNodes()
+        // the search field now holds the same text; it is not the row to tap
+        val candidates = nodes.indices.filter { !nodes[it].config.contains(SemanticsActions.SetText) }
+        if (candidates.isEmpty()) {
+            skippedStep("tap the row containing «$part»", "not on the screen")
+            return false
+        }
+        val i = candidates.minByOrNull { nodes[it].boundsInRoot.height() }!!
+        all[i].performClick()
+        rule.waitForIdle()
+        return true
+    }
+
+    protected fun pressBack() {
+        runCatching { rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() } }
+        rule.waitForIdle()
+    }
+
+    // ------------------------------------------------------- text judgement
+
+    protected fun layoutOfNode(n: SemanticsNode): TextLayoutResult? = runCatching {
+        val action = n.config.getOrNull(SemanticsActions.GetTextLayoutResult) ?: return null
+        val out = mutableListOf<TextLayoutResult>()
+        action.action?.invoke(out)
+        out.firstOrNull()
+    }.getOrNull()
+
+    /**
+     * Did the app have to cut this text? `didOverflowWidth` / `didOverflowHeight`
+     * are set when the paragraph did not fit the box it was given, and
+     * `isLineEllipsized` when a line ends in an ellipsis. Either is a clipped
+     * label, whatever the node's own bounds say.
+     */
+    protected fun clipped(n: SemanticsNode): String? {
+        val layout = layoutOfNode(n) ?: return null
+        val text = textOf(n)
+        val ellipsized = (0 until layout.lineCount).any { layout.isLineEllipsized(it) }
+        val paragraphWider = layout.size.width + 1 < layout.multiParagraph.width
+        return when {
+            layout.didOverflowWidth -> "is wider than its box: «$text»"
+            paragraphWider -> "is drawn ${layout.multiParagraph.width.toInt()}px wide in a ${layout.size.width}px box: «$text»"
+            layout.didOverflowHeight -> "is taller than its box (${layout.lineCount} lines): «$text»"
+            ellipsized -> "ends in an ellipsis: «$text»"
+            else -> null
+        }
+    }
+
+    protected fun offscreen(n: SemanticsNode): String? {
+        val (w, h) = windowPx()
+        val b = n.boundsInRoot
+        return if (b.left < -1f || b.top < -1f || b.right > w + 1f || b.bottom > h + 1f)
+            "is off the window (${b.left.toInt()},${b.top.toInt()}..${b.right.toInt()},${b.bottom.toInt()} in ${w}x$h): «${textOf(n)}»"
+        else null
+    }
+
+    /** A label drawn whole, inside the window. The label must be on this screen. */
+    protected fun checkLabel(screen: String, label: String) {
+        val hits = flatten().filter { textOf(it) == label }
+        if (hits.isEmpty()) {
+            skippedStep("«$label» on $screen", "not on the screen")
+            return
+        }
+        hits.forEach { n ->
+            clipped(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $it") }
+            offscreen(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $it") }
+        }
+        log("LABEL ok-checked $screen «$label» at font ${config().fontScale}")
+    }
+
+    /** Every text on this screen, judged; the cut ones are logged for the report. */
+    protected fun recordClippedTexts(screen: String) {
+        val texts = flatten().filter { textOf(it).isNotBlank() }
+        var cut = 0
+        var off = 0
+        texts.forEach { n ->
+            clipped(n)?.let { cut++; log("TRUNCATED screen=$screen font=${config().fontScale} ${screenDp()} «${textOf(n)}» $it") }
+            offscreen(n)?.let { off++; log("OFFSCREEN screen=$screen font=${config().fontScale} ${screenDp()} $it") }
+        }
+        log("TEXTS screen=$screen font=${config().fontScale} size=${screenDp()} texts=${texts.size} truncated=$cut offscreen=$off")
+    }
+
+    /** Two different labels drawn on top of each other.
+     *
+     *  The header and the bottom bar are overlays in this skin: content really does
+     *  pass underneath them, so a text that meets either band is left out of the
+     *  comparison — otherwise every long list reports the same false overlap. */
+    protected fun checkOverlap(screen: String) {
+        val (_, winH) = windowPx()
+        val topBand = winH * 0.09f
+        val bottomBand = winH * 0.86f
+        val leaves = flatten().filter {
+            textOf(it).isNotBlank() && it.children.none { c -> textOf(c).isNotBlank() }
+        }.filter {
+            val b = it.boundsInRoot
+            b.width() > 1f && b.height() > 1f && b.bottom < bottomBand && b.top > topBand
+        }
+        var overlaps = 0
+        for (i in leaves.indices) {
+            for (j in i + 1 until leaves.size) {
+                val a = leaves[i].boundsInRoot
+                val b = leaves[j].boundsInRoot
+                val ix = minOf(a.right, b.right) - maxOf(a.left, b.left)
+                val iy = minOf(a.bottom, b.bottom) - maxOf(a.top, b.top)
+                if (ix > 2f && iy > 2f) {
+                    overlaps++
+                    problem(
+                        "$screen at ${screenDp()} font ${config().fontScale}: «${textOf(leaves[i])}» overlaps " +
+                            "«${textOf(leaves[j])}» by ${ix.toInt()}x${iy.toInt()}px"
+                    )
+                }
+            }
+        }
+        log("OVERLAP screen=$screen font=${config().fontScale} textNodes=${leaves.size} overlaps=$overlaps")
+    }
+
+    /** The invariants that hold on every screen, at every scale. */
+    protected fun sweepScreen(screen: String, overlap: Boolean = true) {
+        recordClippedTexts(screen)
+        if (overlap) checkOverlap(screen)
+        shot("sweep-" + screen.replace(' ', '_'))
+    }
+
+    /**
+     * «1,234,567 ج.م» in a right-to-left line: the currency must sit to the LEFT
+     * of the digits, and the digits themselves must stay left-to-right. Both are
+     * read off the drawn paragraph's per-character boxes.
+     */
+    protected fun checkCurrencyLeftOfNumber(screen: String, amount: String) {
+        val hits = flatten().filter { textOf(it) == amount }
+        if (hits.isEmpty()) {
+            skippedStep("«$amount» on $screen", "not on the screen")
+            return
+        }
+        val node = hits[0]
+        val layout = layoutOfNode(node)
+        if (layout == null) {
+            skippedStep("«$amount» on $screen", "no text layout to read")
+            return
+        }
+        val text = textOf(node)
+        val cur = text.indexOf('ج')
+        val firstDigit = text.indexOfFirst { it.isDigit() }
+        val lastDigit = text.indexOfLast { it.isDigit() }
+        if (cur < 0 || firstDigit < 0) {
+            skippedStep("«$amount» on $screen", "no currency mark or digit to place")
+            return
+        }
+        val cx = layout.getBoundingBox(cur).center.x
+        val dx = layout.getBoundingBox(firstDigit).center.x
+        log("BIDI $screen «$text» currencyX=$cx firstDigitX=$dx")
+        if (cx >= dx) {
+            problem("$screen: the currency sits to the right of the amount (ج.م x=$cx, first digit x=$dx); in RTL it belongs on the left")
+        }
+        var prev = -1f
+        for (i in firstDigit..lastDigit) {
+            if (!text[i].isDigit()) continue
+            val x = layout.getBoundingBox(i).center.x
+            if (prev >= 0f && x <= prev) {
+                problem("$screen: the digits of «$text» are not left-to-right (index $i at x=$x, after $prev)")
+                break
+            }
+            prev = x
+        }
+    }
+
+    // ------------------------------------------------------------- app flows
+
+    /** «+ حجز جديد» with a brand-new patient: the only way extreme data gets into
+     *  the demo build without editing it. */
+    protected fun newBooking(name: String, phone: String): Boolean {
+        if (!tapTab("الحجوزات")) return false
+        if (!waitForTag("bookings_new", 8_000)) {
+            skippedStep("new booking", "«+ حجز جديد» never appeared")
+            return false
+        }
+        rule.onNodeWithTag("bookings_new").performClick()
+        rule.waitForIdle()
+        if (!waitForTag("booking_new_name", 8_000)) {
+            skippedStep("new booking", "the booking dialog never opened")
+            return false
+        }
+        runCatching {
+            rule.onNodeWithTag("booking_new_name").performClick()
+            rule.onNodeWithTag("booking_new_name").performTextInput(name)
+        }.onFailure { skippedStep("type the name", it.message ?: "failed") }
+        rule.waitForIdle()
+        if (phone.isNotEmpty()) typeIntoFieldBelow("booking_new_name", phone)
+        val saved = clickText("حفظ الحجز")
+        if (!saved) skippedStep("save the booking", "«حفظ الحجز» was not on the dialog")
+        rule.waitForIdle()
+        return saved
+    }
+
+    /** Types into the first text field below an anchor field: the phone sits right
+     *  under the name in the booking dialog and carries no test tag of its own. */
+    protected fun typeIntoFieldBelow(anchorTag: String, value: String): Boolean {
+        val anchor = runCatching { rule.onNodeWithTag(anchorTag).fetchSemanticsNode() }.getOrNull()
+            ?: return false
+        val all = rule.onAllNodes(hasSetTextAction())
+        val nodes = all.fetchSemanticsNodes()
+        val below = nodes.indices
+            .filter { nodes[it].boundsInRoot.top >= anchor.boundsInRoot.bottom - 2f }
+            .minByOrNull { nodes[it].boundsInRoot.top }
+        if (below == null) {
+            skippedStep("type into the field under $anchorTag", "no field below it")
+            return false
+        }
+        return runCatching {
+            runCatching { all[below].performScrollTo() }
+            all[below].performClick()
+            all[below].performTextInput(value)
+            rule.waitForIdle()
+            true
+        }.getOrElse {
+            skippedStep("type into the field under $anchorTag", it.message ?: "failed")
+            false
+        }
+    }
+
+    /** «+ دفعة» from the payments screen for an existing patient. */
+    protected fun addPayment(patientName: String, amount: String): Boolean {
+        if (!tapTab("المزيد")) return false
+        if (!clickText("المدفوعات")) return false
+        if (!waitForTag("payment_amount", 8_000) && !waitForText("تحصيل النهاردة", 8_000)) {
+            skippedStep("open payments", "the screen never came up")
+            return false
+        }
+        if (!clickText("+ دفعة")) return false
+        if (!waitForTag("payment_patient", 8_000)) {
+            skippedStep("new payment", "the dialog never opened")
+            return false
+        }
+        runCatching {
+            rule.onNodeWithTag("payment_patient").performClick()
+            rule.onNodeWithTag("payment_patient").performTextInput(patientName)
+        }.onFailure { skippedStep("search the patient", it.message ?: "failed") }
+        rule.waitForIdle()
+        if (!clickTextContains(patientName)) {
+            skippedStep("pick the patient", "no match row for «$patientName»")
+            return false
+        }
+        if (!waitForTag("payment_amount", 8_000)) {
+            skippedStep("new payment", "the amount field never appeared")
+            return false
+        }
+        runCatching {
+            rule.onNodeWithTag("payment_amount").performClick()
+            rule.onNodeWithTag("payment_amount").performTextInput(amount)
+        }.onFailure { skippedStep("type the amount", it.message ?: "failed") }
+        rule.waitForIdle()
+        val saved = clickText("احفظ")
+        if (!saved) skippedStep("save the payment", "«احفظ» was not on the dialog")
+        rule.waitForIdle()
+        return saved
+    }
+
+    /** Scrolls a drawer row into view, or says it cannot be reached. */
+    protected fun reachRow(label: String): Boolean {
+        val all = rule.onAllNodesWithText(label)
+        val nodes = all.fetchSemanticsNodes()
+        if (nodes.isEmpty()) {
+            problem("the drawer has no «$label» at all")
+            return false
+        }
+        val (w, h) = windowPx()
+        val b = nodes[0].boundsInRoot
+        val visibleBefore = b.top >= 0f && b.bottom <= h && b.height() > 1f
+        log("DRAWERROW «$label» before scroll bounds=${b} window=${w}x$h visible=$visibleBefore")
+        if (visibleBefore) return true
+        val scrolled = runCatching { all[0].performScrollTo(); true }.getOrElse {
+            log("DRAWERROW «$label» cannot scroll: ${it.message}")
+            false
+        }
+        rule.waitForIdle()
+        if (!scrolled) {
+            problem("the drawer cannot scroll, so «$label» is unreachable at ${screenDp()} font ${config().fontScale}")
+            return false
+        }
+        val after = all[0].fetchSemanticsNode().boundsInRoot
+        val ok = after.top >= 0f && after.bottom <= h && after.height() > 1f
+        log("DRAWERROW «$label» after scroll bounds=$after visible=$ok")
+        if (!ok) problem("«$label» is still outside the window after scrolling: $after in ${w}x$h")
+        return ok
+    }
+}
+
+/** The extreme records the clinic will eventually have: a long Arabic name, a name
+ *  with Latin and an emoji in it, a 15-digit phone, a seven-figure amount. */
+object Extreme {
+    /** 44 Arabic letters — longer than any row in the app was designed for. */
+    const val LONG_AR = "أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل"
+    const val MIXED = "Mariam Ali مريم علي حسن 2026 😀"
+    const val PHONE15 = "010123456789012"
+    const val SEVEN_DIGITS = "1234567"
+    const val SEVEN_DIGITS_MONEY = "1,234,567 ج.م"
+}

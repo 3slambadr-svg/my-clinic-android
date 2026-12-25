@@ -488,6 +488,9 @@ fun MyClinicApp(state: AppState) {
     MyClinicTheme(dark = state.dark) {
         // جلسة محفوظة: التوكن بيفتح التطبيق من غير باسورد، والهوية بتتقرا بقراءتين.
         LaunchedEffect(Unit) {
+            // سجل التنبيهات بيتكتب من خدمة الإشعارات كمان؛ الشارة في الدرج بتتعلّم
+            // بالتغيير ده بدل ما تستنى حد يفتح شاشة.
+            com.drbadr.myclinic.core.AlertLog.onChange = { AlertSignal.version++ }
             if (!state.demo) state.restoreSession()
         }
         // القفل التلقائي بيتقاس من دورة حياة الشاشة، مش من مؤقّت شغال في الخلفية:

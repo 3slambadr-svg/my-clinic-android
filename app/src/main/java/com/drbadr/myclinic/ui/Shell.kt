@@ -104,6 +104,15 @@ fun ClinicCard(
  */
 val BarHeight = 104.dp
 
+/**
+ * عدّاد بيتحرّك لما سجل التنبيهات يتغيّر من أي حتة — حتى من خدمة الإشعارات
+ * اللي مالهاش AppState. الشارة في الدرج بتقرا الاتنين: [AppState.revision]
+ * وده.
+ */
+object AlertSignal {
+    var version by androidx.compose.runtime.mutableStateOf(0)
+}
+
 /** مسافة تحت المحتوى القابل للتمرير، جوّه السكرول مش برّاه — عشان الكروت تفضل تعدي تحت الشريط. */
 fun Modifier.screenBottomInset(): Modifier = padding(bottom = BarHeight)
 
@@ -515,7 +524,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: () -> Unit) {
         DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
         // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره
         val ctx = LocalContext.current
-        val unread = remember(state.revision) { AlertLog.unread(ctx).size }
+        val unread = remember(state.revision, AlertSignal.version) { AlertLog.unread(ctx).size }
         DrawerRow(state, Route.Notifications, R.drawable.ic_bell, "الإشعارات", onPick, badge = unread, labelsAlpha = labelsAlpha)
         DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick, labelsAlpha = labelsAlpha)
         DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick, labelsAlpha = labelsAlpha)

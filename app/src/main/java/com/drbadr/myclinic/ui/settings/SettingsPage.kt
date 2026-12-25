@@ -55,6 +55,7 @@ import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.canUseBiometric
 import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.screenBottomInset
 import com.drbadr.myclinic.ui.Route
 import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.WeightBold
@@ -88,7 +89,7 @@ fun SettingsPage(state: AppState) {
     // دالة واحدة للرسائل السريعة. نوعها (String) -> Unit عشان تتبعت للكروت زي ما هي.
     val say: (String) -> Unit = { msg -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show() }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
 
         // ---------- 1) حسابي ----------
         SettingsCard {
