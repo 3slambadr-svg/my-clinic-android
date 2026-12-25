@@ -1853,6 +1853,12 @@ def open_nav(path, d, tag):
         hh = screen_height()
         offsets = ((0, -int(hh * 0.02), int(hh * 0.02), -int(hh * 0.04), int(hh * 0.04))
                    if h.get("_synthetic_nav") else (0,))
+        # الكيبورد المفتوح بيغطي الشريط: الضغطة بتروح على الكيبورد والشاشة مبتتغيرش.
+        # press() بيقفل الكيبورد قبل أي ضغطة، والتاب لازم يعمل زيه.
+        ime_before = ime_shown()
+        if ime_before:
+            close_ime()
+            time.sleep(0.6)
         for attempt in range(1, 2 + len(offsets)):
             dy = offsets[(attempt - 1) % len(offsets)]
             tap(h["tap"][0], h["tap"][1] + dy)
@@ -1869,8 +1875,8 @@ def open_nav(path, d, tag):
             shot(os.path.join(d, "shot_%s_stuck_%s.png" % (tag, label[:6])))
             # المكان اللي اتضرب فيه مكتوب: المرة الجاية نقدر نحطه على الاسكرين شوت
             # ونشوف هو وقع فوق الشريط ولا تحته، بدل ما نخمّن تاني.
-            note("nav: tapping «%s» at (%d,%d) changed nothing — on screen: %s"
-                 % (label, h["tap"][0], h["tap"][1],
+            note("nav: tapping «%s» at (%d,%d) changed nothing (keyboard was up before the tap: %s) — on screen: %s"
+                 % (label, h["tap"][0], h["tap"][1], "yes" if ime_before else "no",
                     " | ".join(texts(ui())[:8])[:200]))
             return False
     return True
