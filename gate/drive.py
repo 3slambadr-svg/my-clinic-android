@@ -3828,7 +3828,16 @@ def run_visit_money():
                          "show it, even after %d swipes. The tab says: %s"
                     % (note, swipes, " | ".join(texts(ui())[:24])[:400]))
             return
-        good("d", "the visit row carries the note «%s»%s" % (note, note_why))
+        seeded = cfg.get("noteSeedText", "مراجعة حشو بعد التخدير")
+        seen_seed, swipes_seed = scroll_for(seeded)
+        if seen_seed is None:
+            stop_at("d", "the seeded Arabic note «%s» is not on the الزيارات tab after %d swipes, "
+                         "so Arabic in the ملاحظات column is not shown. The tab says: %s"
+                    % (seeded, swipes_seed, " | ".join(texts(ui())[:24])[:400]))
+            return
+        good("d", "the visit row carries the note «%s»%s; Arabic in the same column is shown by "
+                  "the seeded note «%s» — Arabic rendering covered, Arabic input not covered by "
+                  "any automated path" % (note, note_why, seen_seed.strip()))
     else:
         stop_at("d", "no field tagged %s in the visit form, so the note could not be typed"
                 % cfg.get("noteTag", "visit_notes"))

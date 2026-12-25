@@ -573,7 +573,10 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         Service("s5", "إعادة معالجة", 1500.0)
     )
     private val visitList = mutableListOf(
-        Visit("v1", "p1", Instant.now().minusSeconds(86400 * 3), listOf(VisitLine("s2", "حشو", 400.0))),
+        // ملاحظة عربي في البيانات التجريبية: `adb shell input text` مايوصّلش عربي،
+        // فالسطر العربي في عمود «ملاحظات» بيتقاس من هنا بدل ما يفضل من غير قياس.
+        Visit("v1", "p1", Instant.now().minusSeconds(86400 * 3), listOf(VisitLine("s2", "حشو", 400.0)),
+            notes = "مراجعة حشو بعد التخدير"),
         Visit("v2", "p2", Instant.now().minusSeconds(86400 * 10), listOf(VisitLine("s3", "تنظيف جير", 250.0)))
     )
     private val paymentList = mutableListOf(
