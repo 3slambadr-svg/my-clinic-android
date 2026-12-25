@@ -37,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -222,7 +223,7 @@ fun BookingsPage(state: AppState) {
     val today = LocalDate.now()
     val p = LocalPalette.current
     var day by remember { mutableStateOf(today) }
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     var refresh by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf<String?>(null) }
     var formOpen by remember { mutableStateOf(false) }
@@ -1003,20 +1004,21 @@ private fun BookingFormDialog(
     val canBook = state.identity.can("book")
     val money = Money(state.repo)
 
-    var patientId by remember { mutableStateOf(editing?.patientId) }
+    // الحقول بتفضل مع الدوران: الفورم ده اللي بيتكتب فيه اسم مريض جديد قدامه.
+    var patientId by rememberSaveable { mutableStateOf(editing?.patientId) }
     var query by remember { mutableStateOf("") }
-    var newName by remember { mutableStateOf("") }
-    var newPhone by remember { mutableStateOf("") }
-    var address by remember { mutableStateOf(editing?.let { state.repo.patient(it.patientId)?.address } ?: "") }
-    var notes by remember { mutableStateOf(editing?.note ?: "") }
-    var serviceName by remember { mutableStateOf(editing?.serviceName ?: "") }
-    var servicePrice by remember { mutableStateOf(editing?.let { if (it.price > 0) it.price.toLong().toString() else "" } ?: "") }
-    var discountText by remember {
+    var newName by rememberSaveable { mutableStateOf("") }
+    var newPhone by rememberSaveable { mutableStateOf("") }
+    var address by rememberSaveable { mutableStateOf(editing?.let { state.repo.patient(it.patientId)?.address } ?: "") }
+    var notes by rememberSaveable { mutableStateOf(editing?.note ?: "") }
+    var serviceName by rememberSaveable { mutableStateOf(editing?.serviceName ?: "") }
+    var servicePrice by rememberSaveable { mutableStateOf(editing?.let { if (it.price > 0) it.price.toLong().toString() else "" } ?: "") }
+    var discountText by rememberSaveable {
         mutableStateOf(editing?.let { if (it.discount > 0) it.discount.toLong().toString() else "" } ?: "")
     }
     var date by remember { mutableStateOf(editing?.date ?: day) }
-    var hour by remember { mutableStateOf(editing?.at?.atZone(zone())?.hour ?: 16) }
-    var minute by remember { mutableStateOf(editing?.at?.atZone(zone())?.minute ?: 0) }
+    var hour by rememberSaveable { mutableStateOf(editing?.at?.atZone(zone())?.hour ?: 16) }
+    var minute by rememberSaveable { mutableStateOf(editing?.at?.atZone(zone())?.minute ?: 0) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
     var pickerOpen by remember { mutableStateOf(false) }

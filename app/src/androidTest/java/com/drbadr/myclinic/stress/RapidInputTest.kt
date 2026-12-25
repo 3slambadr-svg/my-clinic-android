@@ -76,6 +76,10 @@ class RapidInputTest : ClinicStressBase() {
         val before = paymentsCount()
         openPaymentDialog()
         fillPayment("57")
+        // معرّف فريد لكل دوسة (newId) مش بيقفل الباب ده: الدوسة التانية بعد ثانية بتاخد
+        // معرّف تاني، فبتكتب مستند تاني — التصادم في نفس المللي ثانية كان مشكلة تانية خالص.
+        // اللي بيقفل الباب حاجة واحدة بس: قفل الحفظ وهو شغال (in-flight guard)، زي اللي
+        // في فورم الحجز (saving) وفي «خلص» (done). حوار الدفعة هو اللي ناقصه.
         rule.onAllNodes(hasText("احفظ") and hasClickAction()).onFirst()
             .performScrollTo()
             .performTouchInput { doubleClick() }
@@ -139,6 +143,51 @@ class RapidInputTest : ClinicStressBase() {
                 "(«خلص» $doneBefore → $doneAfter).",
             1,
             doneAfter - doneBefore
+        )
+    }
+
+    @Test
+    fun samePatientFileFromTwoPathsIsOneScreen() {
+        // المسار الأول: تاب «المرضى» ← صف المريض ← ملفه.
+        openHome()
+        tapTab("المرضى")
+        val row = rule.onAllNodes(hasText(PATIENT) and hasClickAction())
+        rule.waitUntil(timeoutMillis = 15_000) {
+            runCatching { row.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
+        }
+        row.onFirst().performScrollTo().performClick()
+        rule.waitUntil(timeoutMillis = 15_000) { texts().any { it.contains("ملف المريض") } }
+        pressBack()
+        rule.waitForIdle()
+
+        // المسار التاني: حجز للمريض نفسه، وبعدين ملفه من قائمة أفعال الحجز.
+        openBookings()
+        openBookingForm()
+        pickPatient()
+        saveBookingOnce()
+        assertTrue(
+            "الحجز اللي المفروض نفتح ملف المريض منه مااتسجلش — الفورم فضل مفتوح.",
+            waitFormClosed()
+        )
+        val rows = count(bookingRows())
+        rule.onAllNodes(bookingRows())[rows - 1].performScrollTo().performClick()
+        rule.waitForIdle()
+        val openFile = rule.onAllNodes(hasText("فتح ملف المريض") and hasClickAction())
+        rule.waitUntil(timeoutMillis = 15_000) {
+            runCatching { openFile.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
+        }
+        openFile.onFirst().performClick()
+        rule.waitUntil(timeoutMillis = 15_000) { texts().any { it.contains("ملف المريض") } }
+        assertTrue(
+            "ملف المريض اللي اتفتح من الحجز مش بيقول اسم صاحبه «$PATIENT» — يعني مسار تاني " +
+                "فتح ملف تاني. اللي على الشاشة: ${texts().take(20)}",
+            texts().any { it.contains(PATIENT) }
+        )
+        pressBack()
+        assertTrue(
+            "رجوع واحد من ملف المريض مارجعش لقايمة الحجز: الملف لسه على الشاشة، يعني فيه " +
+                "شاشة تانية متكدسة تحته.",
+            !texts().any { it.contains("ملف المريض") } && exists(hasTestTag("bookings_new"))
         )
     }
 
