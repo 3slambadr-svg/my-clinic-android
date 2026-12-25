@@ -1,8 +1,14 @@
 package com.drbadr.myclinic.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -29,6 +34,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -59,8 +68,10 @@ fun ClinicCard(
     Surface(
         modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
         shape = RoundedCornerShape(16.dp),
-        color = color ?: p.surface,
-        border = BorderStroke(1.dp, borderColor ?: p.line),
+        // الزجاج: نفس الكارت ونفس الحشو ونفس نصف القطر — الشفافية والحد الشعري بس هما
+        // اللي اتغيروا، فالخلفية الناعمة بتبان من ورا الكارت.
+        color = (color ?: p.surface).copy(alpha = 0.80f),
+        border = BorderStroke(0.8.dp, (borderColor ?: p.line).copy(alpha = 0.60f)),
         shadowElevation = 4.dp
     ) {
         Column(Modifier.padding(16.dp)) { content() }
@@ -96,7 +107,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
         .filter { it.name.contains(q, true) || it.phone.contains(q) }
         .take(6)
     Column {
-        Surface(color = p.surface, shadowElevation = 0.dp) {
+        Surface(color = p.surface.copy(alpha = 0.82f), shadowElevation = 0.dp) {
             Row(
                 Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -116,8 +127,8 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    color = p.surface2,
-                    border = BorderStroke(1.dp, p.line)
+                    color = p.surface2.copy(alpha = 0.72f),
+                    border = BorderStroke(0.8.dp, p.line.copy(alpha = 0.65f))
                 ) {
                     Row(
                         Modifier.height(42.dp).padding(horizontal = 10.dp),
@@ -204,7 +215,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
+        Box(Modifier.fillMaxWidth().height(0.8.dp).background(p.line.copy(alpha = 0.45f)))
     }
 }
 
@@ -220,12 +231,46 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
         Item(Route.Reports, "التقارير", R.drawable.ic_chart),
         Item(null, "المزيد", R.drawable.ic_menu)
     )
+    // الشريط الزجاجي: نفس الارتفاع ونفس الخمسة عناصر ونفس الترتيب. اللي بيتحرك هو
+    // مستطيل خفيف تحت التاب النشط، بينزلق بينهم في ٢٦٠ مللي ثانية بدل ما يقفز —
+    // نفس إحساس الفيديو من غير ما الشريط نفسه يتحرك من مكانه.
+    val activeIdx = items.indexOfFirst { it.route != null && it.route.id == current.id }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val slide by animateFloatAsState(
+        targetValue = if (activeIdx < 0) -1f else activeIdx.toFloat(),
+        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+        label = "nav-pill"
+    )
     Column {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
-        Row(
-            Modifier.fillMaxWidth().height(50.dp).background(p.surface),
-            verticalAlignment = Alignment.CenterVertically
+        Box(Modifier.fillMaxWidth().height(0.8.dp).background(p.line.copy(alpha = 0.45f)))
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().height(50.dp).background(
+                Brush.verticalGradient(
+                    listOf(p.surface.copy(alpha = 0.86f), p.surface.copy(alpha = 0.66f))
+                )
+            )
         ) {
+            val cell = maxWidth / items.size
+            if (activeIdx >= 0 && slide >= 0f) {
+                val pillW = cell * 0.66f
+                val x0 = cell * slide + (cell - pillW) / 2f
+                Box(
+                    Modifier
+                        .offset(x = if (rtl) maxWidth - x0 - pillW else x0)
+                        .width(pillW).height(34.dp).align(Alignment.Center)
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    p.primaryWeak.copy(alpha = 0.90f),
+                                    p.primaryWeak.copy(alpha = 0.45f)
+                                )
+                            )
+                        )
+                        .border(0.8.dp, p.primary.copy(alpha = 0.35f), RoundedCornerShape(13.dp))
+                )
+            }
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             items.forEach { item ->
                 val route = item.route
                 val label = item.label
@@ -248,6 +293,7 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
                         )
                     )
                 }
+            }
             }
         }
     }

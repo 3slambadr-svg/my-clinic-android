@@ -526,8 +526,12 @@ fun MyClinicApp(state: AppState) {
                 ) { DrawerBody(state) { scope.launch { drawerState.close() } } }
             }
         ) {
+            // الخلفية الناعمة بتحت الأعمدة كلها: من غيرها الشفافية بتقرا لون مسطح،
+            // والألواح الزجاجية مش هتلاقي حاجة تبان من وراها.
+            Box(Modifier.fillMaxSize()) {
+            GlassBackdrop {
             Column(
-                Modifier.fillMaxSize().background(LocalPalette.current.bg).navigationBarsPadding()
+                Modifier.fillMaxSize().navigationBarsPadding()
             ) {
                 // نسخة القراءة فقط: الشريط ده فوق كل شاشة، مش مخبّى في الإعدادات.
                 if (BuildConfig.READ_ONLY) Surface(color = LocalPalette.current.primaryWeak) {
@@ -574,6 +578,8 @@ fun MyClinicApp(state: AppState) {
                 // «المزيد» بتفتح ليستة الشاشات زي التطبيق القديم، مش الدرج: الدرج على زرار
                 // القائمة. الاتنين بيعملوا نفس الحاجة بس الليسته هي اللي الدكتور متعوّد عليها.
                 ClinicBottomBar(state, state.route, onMore = { state.moreOpen = true })
+            }
+            }
             }
         }
     }
