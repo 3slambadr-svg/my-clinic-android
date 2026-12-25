@@ -18,6 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.Discount
@@ -86,7 +88,10 @@ fun AddVisitDialog(
         onDismissRequest = onClose,
         title = { Text("زيارة / خدمة") },
         text = {
-            Column {
+            // التاجات بتتشاف من uiautomator بس لو الشجرة بتصدّرها: فورم الحجز بيعمل كده
+            // (`BookingsScreen.kt:1198`) والحوار ده مكانش — فخانة ليها تاج كانت بتبان
+            // كأنها مش موجودة. نفس العلم، نفس التخطيط، ومفيش أي تغيير في الشكل.
+            Column(Modifier.semantics { testTagsAsResourceId = true }) {
                 if (services.isEmpty()) Text("مفيش خدمات في قايمة الأسعار لسه.")
                 services.forEach { s ->
                     val on = s.id in picked.value
