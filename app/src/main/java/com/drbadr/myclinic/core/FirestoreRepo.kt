@@ -132,7 +132,88 @@ class FirestoreRepo(
         }
     }
 
+    /**
+     * تعبئة قايمة من السحابة — من غير ما تاكل اللي لسه في الطابور.
+     *
+     * ده كان سبب أخطر حاجة في التطبيق: دفعة اتسجلت والنت واقع، فهي في الطابور وظهرة على
+     * الشاشة. أول ما النت يرجع، `loadAll` بيستبدل المرايا المحلية بالسحابة — والدفعة
+     * تختفي من الشاشة وهي لسه في الطابور. الدكتور يسجلها تاني، والمرضى يتخصم منهم مرتين.
+     *
+     * القاعدة دلوقتي: اللي ليه كتابة في الطابور بيفضل على الشاشة، واللي ليه مسح في
+     * الطابور بيتشال منها — مهما قال السحابة.
+     */
     private fun fill(name: String, docs: List<DocumentSnapshot>) {
+        val keep = snapshotPending(name)
+        fillFromCloud(name, docs)
+        restorePending(name, keep)
+    }
+
+    private fun snapshotPending(name: String): List<Any> {
+        val ids = Outbox.pendingIds(name)
+        if (ids.isEmpty()) return emptyList()
+        return when (name) {
+            "patients" -> patientList.filter { it.id in ids }
+            "bookings" -> bookingList.filter { it.id in ids }
+            "visits" -> visitList.filter { it.id in ids }
+            "payments" -> paymentList.filter { it.id in ids }
+            "followups" -> followUpList.filter { it.id in ids }
+            "discounts" -> discountList.filter { it.id in ids }
+            "services" -> serviceList.filter { it.id in ids }
+            "expenses" -> expenseList.filter { it.id in ids }
+            "supplies" -> supplyList.filter { it.id in ids }
+            "prescriptions" -> rxList.filter { it.id in ids }
+            else -> emptyList()
+        }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun restorePending(name: String, keep: List<Any>) {
+        val deleted = Outbox.pendingDeletes(name)
+        when (name) {
+            "patients" -> {
+                patientList.removeAll { it.id in deleted }
+                keep.forEach { r -> r as Patient; if (patientList.none { it.id == r.id }) patientList.add(r) }
+            }
+            "bookings" -> {
+                bookingList.removeAll { it.id in deleted }
+                keep.forEach { r -> r as Booking; if (bookingList.none { it.id == r.id }) bookingList.add(r) }
+            }
+            "visits" -> {
+                visitList.removeAll { it.id in deleted }
+                keep.forEach { r -> r as Visit; if (visitList.none { it.id == r.id }) visitList.add(r) }
+            }
+            "payments" -> {
+                paymentList.removeAll { it.id in deleted }
+                keep.forEach { r -> r as Payment; if (paymentList.none { it.id == r.id }) paymentList.add(r) }
+            }
+            "followups" -> {
+                followUpList.removeAll { it.id in deleted }
+                keep.forEach { r -> r as FollowUp; if (followUpList.none { it.id == r.id }) followUpList.add(r) }
+            }
+            "discounts" -> {
+                discountList.removeAll { it.id in deleted }
+                keep.forEach { r -> r as DiscountRec; if (discountList.none { it.id == r.id }) discountList.add(r) }
+            }
+            "services" -> {
+                serviceList.removeAll { it.id in deleted }
+                keep.forEach { r -> r as Service; if (serviceList.none { it.id == r.id }) serviceList.add(r) }
+            }
+            "expenses" -> {
+                expenseList.removeAll { it.id in deleted }
+                keep.forEach { r -> r as Expense; if (expenseList.none { it.id == r.id }) expenseList.add(r) }
+            }
+            "supplies" -> {
+                supplyList.removeAll { it.id in deleted }
+                keep.forEach { r -> r as Supply; if (supplyList.none { it.id == r.id }) supplyList.add(r) }
+            }
+            "prescriptions" -> {
+                rxList.removeAll { it.id in deleted }
+                keep.forEach { r -> r as Prescription; if (rxList.none { it.id == r.id }) rxList.add(r) }
+            }
+        }
+    }
+
+    private fun fillFromCloud(name: String, docs: List<DocumentSnapshot>) {
         when (name) {
             "patients" -> {
                 patientList.clear()
@@ -486,6 +567,10 @@ class FirestoreRepo(
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("expenses", id) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("expenses", id, uid)
+                Outbox.schedule()
                 lastError = "حذف مصروف $id فشل: ${e.message}"
             }
         return WriteReceipt("expenses", id, writeStates[key] ?: WriteState.QUEUED)
@@ -596,6 +681,10 @@ class FirestoreRepo(
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("payments", id) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("payments", id, uid)
+                Outbox.schedule()
                 lastError = "حذف دفعة $id فشل: ${e.message}"
             }
         return WriteReceipt("payments", id, writeStates[key] ?: WriteState.QUEUED)
@@ -662,6 +751,10 @@ class FirestoreRepo(
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("bookings", id) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("bookings", id, uid)
+                Outbox.schedule()
                 lastError = "حذف حجز $id فشل: ${e.message}"
             }
         return WriteReceipt("bookings", id, writeStates[key] ?: WriteState.QUEUED)
@@ -694,6 +787,10 @@ class FirestoreRepo(
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("discounts", id) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("discounts", id, uid)
+                Outbox.schedule()
                 lastError = "حذف خصم $id فشل: ${e.message}"
             }
         return WriteReceipt("discounts", id, writeStates[key] ?: WriteState.QUEUED)
@@ -836,6 +933,10 @@ class FirestoreRepo(
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("storePays", id) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("storePays", id, uid)
+                Outbox.schedule()
                 lastError = "حذف دفعة استور $id فشل: ${e.message}"
             }
         return WriteReceipt("storePays", id, writeStates[key] ?: WriteState.QUEUED)
@@ -873,6 +974,10 @@ class FirestoreRepo(
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("supplies", id) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("supplies", id, uid)
+                Outbox.schedule()
                 lastError = "حذف صنف $id فشل: ${e.message}"
             }
         return WriteReceipt("supplies", id, writeStates[key] ?: WriteState.QUEUED)
@@ -888,6 +993,10 @@ class FirestoreRepo(
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("stores", id) }
             .addOnFailureListener { e ->
                 writeStates[key] = WriteState.QUEUED
+                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
+                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("stores", id, uid)
+                Outbox.schedule()
                 lastError = "حذف استور $id فشل: ${e.message}"
             }
         return WriteReceipt("stores", id, writeStates[key] ?: WriteState.QUEUED)

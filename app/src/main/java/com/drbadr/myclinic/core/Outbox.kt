@@ -39,6 +39,11 @@ object Outbox {
         ctx = context.applicationContext
     }
 
+    companion object {
+        /** علامة على بند في الطابور معناه «امسح المستند ده من السحابة». */
+        const val DELETE = "__delete"
+    }
+
     private fun prefs(): android.content.SharedPreferences? =
         ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -62,6 +67,49 @@ object Outbox {
         obj.put("fields", JSONObject(fields.filterValues { it != null } as Map<*, *>))
         out.put(obj)
         p.edit().putString(KEY, out.toString()).apply()
+    }
+
+    /**
+     * مسح بيتسجل في الطابور بدل ما يختفي.
+     *
+     * قبل كده المسح كان بيشيل الكتابة من الطابور وخلاص: الشاشة تقول «اتمسحت» والسحابة
+     * زي ما هي، والسجل يرجع في أول تحميل. ده كان معناه إن دفعة غلط اتمسحت عشان
+     * ماتتحسبش مرتين... وترجع تتحسب.
+     */
+    @Synchronized
+    fun enqueueDelete(collection: String, id: String, uid: String) {
+        if (BuildConfig.READ_ONLY) return
+        val p = prefs() ?: return
+        val old = JSONArray(p.getString(KEY, "[]"))
+        val out = JSONArray()
+        for (i in 0 until old.length()) {
+            val o = old.optJSONObject(i) ?: continue
+            if (o.optString("collection") == collection && o.optString("id") == id) continue
+            out.put(o)
+        }
+        val obj = JSONObject()
+        obj.put("collection", collection)
+        obj.put("id", id)
+        obj.put("uid", uid)
+        obj.put("fields", JSONObject().put(DELETE, true))
+        out.put(obj)
+        p.edit().putString(KEY, out.toString()).apply()
+    }
+
+    /** المستندات اللي لسه ليها كتابة في الطابور — دي اللي ممنوع تختفي من الشاشة. */
+    fun pendingIds(collection: String): Set<String> = idsWhere(collection, delete = false)
+
+    /** المستندات اللي لسه ليها مسح في الطابور — دي اللي ممنوع ترجع. */
+    fun pendingDeletes(collection: String): Set<String> = idsWhere(collection, delete = true)
+
+    private fun idsWhere(collection: String, delete: Boolean): Set<String> {
+        val out = mutableSetOf<String>()
+        for (o in all()) {
+            if (o.optString("collection") != collection) continue
+            val isDel = o.optJSONObject("fields")?.optBoolean(DELETE) == true
+            if (isDel == delete) out.add(o.optString("id"))
+        }
+        return out
     }
 
     @Synchronized
@@ -130,9 +178,16 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             // سجل اتحفظ لحساب تاني: ممنوع يتبعت دلوقتي.
             if (item.optString("uid") != uid) continue
             val fields = item.optJSONObject("fields") ?: JSONObject()
-            val map = mutableMapOf<String, Any?>()
-            for (k in fields.keys()) map[k] = fields.get(k)
             try {
+                if (fields.optBoolean(DELETE)) {
+                    // مسح مؤجّل: بيتنفذ على السحابة، وبعدها بس بيتشال من الطابور.
+                    Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
+                        .delete().await()
+                    Outbox.remove(collection, id)
+                    continue
+                }
+                val map = mutableMapOf<String, Any?>()
+                for (k in fields.keys()) map[k] = fields.get(k)
                 Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
                     .set(map, SetOptions.merge()).await()
                 Outbox.remove(collection, id)
