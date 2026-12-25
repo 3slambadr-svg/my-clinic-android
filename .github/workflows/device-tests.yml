@@ -95,36 +95,22 @@ jobs:
             -no-window -no-snapshot -no-audio -no-boot-anim -accel on
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
-          script: |
-            set -uo pipefail
-            adb wait-for-device
-            mkdir -p results/layout
-            # خط 1.3 من غير AVD تاني: نفس الجهاز، إعداد النظام.
-            adb shell settings put system font_scale "$LANE_FONT" || true
-            adb shell am force-stop com.drbadr.myclinic.demo || true
-            # set +e مش اختياري: اختبار أحمر لازم يسيب صوره وراه.
-            set +e
-            gradle :app:connectedDemoAndroidTest --no-daemon
-            rc=$?
-            # ---- probe: the drawer and the shortcuts card, after the instrumentation tests.
-            # Inside this `script:` block, not its own step: the emulator dies when the
-            # android-emulator-runner step ends, so a following step has no device.
-            # TRACE_OUT is the variable drive.py reads (drive.OUT), not PROBE_OUT - the probe
-            # writes $TRACE_OUT/probe/*.png and its own summary.md there.
-            if [ "${{ matrix.lane.name }}" = "api34-pixel5" ]; then
-              set +e
-              TRACE_OUT="$GITHUB_WORKSPACE/results" python3 gate/probe_se.py
-              probe_rc=$?
-              set -e
-              printf 'probe exit %s\n' "$probe_rc" >> results/probe/probe-exit.txt 2>/dev/null || true
-            fi
-            set -e
-            adb pull /sdcard/Android/data/com.drbadr.myclinic.demo/files/layout-shots results/layout/shots || true
-            adb pull /sdcard/Android/data/com.drbadr.myclinic.demo/files/layout-report.log results/layout/ || true
-            adb exec-out screencap -p > "results/layout/final-$LANE_FONT.png" || true
-            # رقم التشغيل واللان جوه اللوج: صورة قديمة ماتبانش كإنها جديدة.
-            printf '\nrun=%s lane=%s font=%s sha=%s\n' \
-              "$GITHUB_RUN_ID" "${{ matrix.lane.name }}" "$LANE_FONT" "$GITHUB_SHA" >> results/layout/layout-report.log || true
+          # السكربت كله سطر واحد، ومقصود: الأكشن بينفّذ السطور واحد واحد، فسطر gradle
+          # اللي بيرجع 1 كان بيوقف السكربت قبل adb pull — والصور والأدلة كانت بتضيع
+          # على الرصيف قبل الرفع. نفس فخ الـ if/then/fi اللي في acceptance.yml.
+          # سطر واحد + exit $rc = نفس نتيجة الفشل، ومعاها الدليل.
+          script: >-
+            adb wait-for-device;
+            mkdir -p results/layout;
+            adb shell settings put system font_scale "$LANE_FONT" || true;
+            adb shell am force-stop com.drbadr.myclinic.demo || true;
+            set +e;
+            gradle :app:connectedDemoAndroidTest --no-daemon; rc=$?;
+            if [ "${{ matrix.lane.name }}" = "api34-pixel5" ]; then TRACE_OUT="$GITHUB_WORKSPACE/results" python3 gate/probe_se.py || true; fi;
+            adb pull /sdcard/Android/data/com.drbadr.myclinic.demo/files/layout-shots results/layout/shots || true;
+            adb pull /sdcard/Android/data/com.drbadr.myclinic.demo/files/layout-report.log results/layout/ || true;
+            adb exec-out screencap -p > "results/layout/final-$LANE_FONT.png" || true;
+            printf '\nrun=%s lane=%s font=%s sha=%s\n' "$GITHUB_RUN_ID" "${{ matrix.lane.name }}" "$LANE_FONT" "$GITHUB_SHA" >> results/layout/layout-report.log || true;
             exit $rc
 
       - name: Keep the evidence as an artifact
@@ -135,6 +121,8 @@ jobs:
           path: |
             results/layout/
             results/probe/
+            app/build/outputs/androidTest-results/connected/
+            app/build/reports/androidTests/connected/
           if-no-files-found: warn
 
       # النسخة اللي على الفرع: الوكلاء اللي معندهمش توكن مابيقدروش ينزّلوا artifact.
