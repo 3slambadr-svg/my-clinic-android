@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
@@ -41,13 +42,16 @@ fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
     ) {
         // البقعتين: بيدّوا اللوح الشفاف حاجة يبان من وراها. من غيرهم الشفافية بتقرا
         // كلون مسطح ومش زجاج.
+        // الليل مش نهار مقلوب: على الغامق البقع بتبقى دخانية دافية (عنبري) وعلى الفاتح
+        // بيضاء بلمسة تركواز — نفس اللي في الفيديوين، والفرق في الإضاءة مش في الشكل.
+        val dark = p.bg.luminance() < 0.35f
         val soft = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur(72.dp) else Modifier
         Box(Modifier.fillMaxSize().then(soft)) {
             Box(
                 Modifier.fillMaxWidth(0.95f).height(300.dp).offset(y = 40.dp)
                     .background(
                         Brush.radialGradient(
-                            listOf(p.primary.copy(alpha = 0.30f), Color.Transparent)
+                            listOf(p.primary.copy(alpha = if (dark) 0.20f else 0.30f), Color.Transparent)
                         ), RoundedCornerShape(50)
                     )
             )
@@ -56,7 +60,7 @@ fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
                     .offset(y = (-60).dp)
                     .background(
                         Brush.radialGradient(
-                            listOf(p.accent.copy(alpha = 0.26f), Color.Transparent)
+                            listOf(p.accent.copy(alpha = if (dark) 0.34f else 0.26f), Color.Transparent)
                         ), RoundedCornerShape(50)
                     )
             )

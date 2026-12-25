@@ -308,7 +308,17 @@ fun DrawerRow(state: AppState, route: Route, icon: Int, label: String, onPick: (
     Row(
         Modifier.fillMaxWidth()
             .padding(vertical = 4.dp)
-            .background(if (active) p.primaryWeak else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(12.dp))
+            // الصف النشط: نفس لون التطبيق، بس شفاف بحد شعري زي الفيديو بدل تعبئة مسطحة
+            .background(
+                if (active) p.primaryWeak.copy(alpha = 0.85f)
+                else androidx.compose.ui.graphics.Color.Transparent,
+                RoundedCornerShape(12.dp)
+            )
+            .then(
+                if (active) Modifier.border(
+                    0.8.dp, p.primary.copy(alpha = 0.35f), RoundedCornerShape(12.dp)
+                ) else Modifier
+            )
             .clickable { onPick() }
             .padding(horizontal = 14.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
