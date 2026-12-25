@@ -1,8 +1,8 @@
 # Build
 
-- commit: 1d9d1d373a1acac0593b00934681ea02ca803cc6
-- run: 51694062057
-- at: 2026-12-25T00:29:30Z
+- commit: a6edaee2420befd17cdab93befb3d597843b279a
+- run: 51695155726
+- at: 2026-12-25T00:37:34Z
 - result: success
 
 ```
@@ -34,18 +34,18 @@ Daemon will be stopped at the end of the build
 > Task :app:compileDemoShaders NO-SOURCE
 > Task :app:generateDemoAssets UP-TO-DATE
 > Task :app:bundleDemoClassesToRuntimeJar
-> Task :app:mergeDemoAssets
 > Task :app:bundleDemoClassesToCompileJar
-> Task :app:packageDemoUnitTestForUnitTest
+> Task :app:mergeDemoAssets
 > Task :app:compileDemoUnitTestKotlin FROM-CACHE
 > Task :app:compileDemoUnitTestJavaWithJavac NO-SOURCE
+> Task :app:packageDemoUnitTestForUnitTest
 > Task :app:generateDemoUnitTestConfig
 > Task :app:processDemoJavaRes
 > Task :app:processDemoUnitTestJavaRes
 > Task :app:testDemoUnitTest FROM-CACHE
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798158540859.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798159026483.json
 
-BUILD SUCCESSFUL in 12s
+BUILD SUCCESSFUL in 13s
 28 actionable tasks: 11 executed, 17 from cache
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -85,7 +85,6 @@ Daemon will be stopped at the end of the build
 > Task :app:processReadonlyJavaRes
 > Task :app:mergeReadonlyJniLibFolders
 > Task :app:mergeReadonlyNativeLibs
-> Task :app:mergeReadonlyJavaResource
 > Task :app:validateSigningReadonly
 > Task :app:writeReadonlyAppMetadata
 > Task :app:writeReadonlySigningConfigVersions
@@ -98,6 +97,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:generateDemoBuildConfig UP-TO-DATE
 > Task :app:checkDemoAarMetadata UP-TO-DATE
 > Task :app:generateDemoResValues UP-TO-DATE
+> Task :app:mergeReadonlyJavaResource
 > Task :app:mapDemoSourceSetPaths UP-TO-DATE
 > Task :app:generateDemoResources UP-TO-DATE
 > Task :app:mergeDemoResources UP-TO-DATE
@@ -119,30 +119,30 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:compressDemoAssets FROM-CACHE
 > Task :app:desugarDemoFileDependencies FROM-CACHE
 > Task :app:dexBuilderDemo FROM-CACHE
+> Task :app:mergeDemoGlobalSynthetics FROM-CACHE
+> Task :app:processDemoJavaRes UP-TO-DATE
+> Task :app:checkDemoDuplicateClasses
 > Task :app:packageReadonly
 > Task :app:createReadonlyApkListingFileRedirect
 > Task :app:assembleReadonly
-> Task :app:mergeDemoGlobalSynthetics FROM-CACHE
-> Task :app:processDemoJavaRes UP-TO-DATE
+> Task :app:mergeExtDexDemo FROM-CACHE
+> Task :app:mergeLibDexDemo FROM-CACHE
+> Task :app:mergeProjectDexDemo FROM-CACHE
 > Task :app:mergeDemoJniLibFolders
-> Task :app:validateSigningDemo
 > Task :app:mergeDemoNativeLibs
+> Task :app:validateSigningDemo
 > Task :app:writeDemoAppMetadata
-> Task :app:writeDemoSigningConfigVersions
 
 > Task :app:stripDemoDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so.
 
-> Task :app:checkDemoDuplicateClasses
-> Task :app:mergeExtDexDemo FROM-CACHE
-> Task :app:mergeLibDexDemo FROM-CACHE
-> Task :app:mergeProjectDexDemo FROM-CACHE
+> Task :app:writeDemoSigningConfigVersions
 > Task :app:mergeDemoJavaResource
 > Task :app:packageDemo
 > Task :app:createDemoApkListingFileRedirect
 > Task :app:assembleDemo
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798158553314.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798159039952.json
 
-BUILD SUCCESSFUL in 13s
+BUILD SUCCESSFUL in 14s
 74 actionable tasks: 26 executed, 28 from cache, 20 up-to-date
 ```
