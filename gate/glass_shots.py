@@ -88,6 +88,31 @@ def frame():
     return subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout or b""
 
 
+# بصمة الأداء: التطبيق ده عنده تاريخ «بيتقل» وعمره ما كان له رقم. الأرقام دي
+# بتتاخد من نفس الشاشة اللي بتتصور — وإلا بتبقى بتوصف شاشة تانية.
+# ملاحظة: إحداثيات السحب مفترضة 1080 عرض ووضع رأسي.
+def perf_baseline(out_dir):
+    import os
+    sh("dumpsys", "gfxinfo", "com.drbadr.myclinic", "reset")
+    w, h = size()
+    for frac in (0.30, 0.62, 0.30):
+        sh("input", "swipe", str(int(w * 0.5)), str(int(h * 0.75)),
+           str(int(w * 0.5)), str(int(h * frac)), "260")
+        time.sleep(0.5)
+    gfx = sh("dumpsys", "gfxinfo", "com.drbadr.myclinic", "framestats")
+    starts = []
+    for _ in range(5):
+        starts.append(sh("am", "start", "-W", "-n",
+                         "com.drbadr.myclinic/.MainActivity").strip())
+        time.sleep(0.4)
+    path = os.path.join(out_dir, "gfxinfo.txt")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(gfx or "")
+        f.write("\n\n=== am start -W x5 ===\n")
+        f.write("\n".join(starts))
+    print("%s %d bytes" % (path, len(gfx or "")))
+
+
 # «سجل الأخطاء» موجود في الدرج بس — مش على الرئيسية. علامة بتقول إن الدرج مفتوح
 # فعلاً، بدل ما نستنى ١.٦ ثانية ونتوكل على الحظ.
 # علامة الدرج: كان «سجل الأخطاء» لوحده. في #103 الدرج كان مفتوح في الصورة
@@ -446,6 +471,11 @@ def main():
             print("  " + l.strip()[:200])
     adb("pull", "/sdcard/glass.mp4", os.path.join(OUT, "glass.mp4"))
     print("video", os.path.getsize(os.path.join(OUT, "glass.mp4")) if os.path.exists(os.path.join(OUT, "glass.mp4")) else 0)
+    # آخر حاجة: بصمة الأداء على نفس الشاشة اللي اتصورت — مش على شاشة تانية.
+    try:
+        perf_baseline(OUT)
+    except Exception as e:
+        print("perf baseline skipped: %s" % e)
     return 0
 
 
