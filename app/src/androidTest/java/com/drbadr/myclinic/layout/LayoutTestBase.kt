@@ -394,14 +394,28 @@ abstract class LayoutTestBase {
      * label, whatever the node's own bounds say.
      */
     protected fun clipped(n: SemanticsNode): String? {
+        // العقدة اللي مش متحطّة (0x0) مالها ليّاوت يتقيّم: الصف تحت الشريط أو تحت
+        // الطية، مش مكسور. من غير السطرين دول تشغيل واحد طلّع 644 «مقطوع» فيهم
+        // «0» و«3»، وده اللي بيخلّي رقم أي مسح كلام فاضي.
+        val nb = n.boundsInRoot
+        if (nb.width < 1f || nb.height < 1f) return null
         val layout = layoutOfNode(n) ?: return null
+        // صندوق بعرض صفر معناه إن الليّاوت اتقرا قبل ما يتقاس: برضه مالوش حكم.
+        if (layout.size.width <= 0) return null
         val text = textOf(n)
         val ellipsized = (0 until layout.lineCount).any { layout.isLineEllipsized(it) }
-        val paragraphWider = layout.size.width + 1 < layout.multiParagraph.width
+        val paragraphW = layout.multiParagraph.width
+        val boxW = layout.size.width
+        // كل رسالة بتحمل الأربعة أرقام: عرض الفقرة، عرض الصندوق، وحدود العقدة.
+        // من غيرهم «أوسع من صندوقها» جملة مش قابلة للتحقق، وده اللي خلّى 644 سطر
+        // يعدّوا من غير ما حد يعرف أي واحد فيهم حقيقي.
+        val where = "paragraph ${paragraphW.toInt()}px in a ${boxW}px box, node ${nb.width.toInt()}x${nb.height.toInt()}px"
+        val paragraphWider = boxW + 1 < paragraphW
         return when {
-            layout.didOverflowWidth -> "is wider than its box: «$text»"
-            paragraphWider -> "is drawn ${layout.multiParagraph.width.toInt()}px wide in a ${layout.size.width}px box: «$text»"
-            layout.didOverflowHeight -> "is taller than its box (${layout.lineCount} lines): «$text»"
+            // الاتنين مع بعض: paragraphWider بيقيس، وdidOverflowWidth هو العلم اللي
+            // الكومبوزر نفسه بيرفعه. أي واحد فيهم بيتحسب تقطيع.
+            paragraphWider || layout.didOverflowWidth -> "is wider than its box ($where): «$text»"
+            layout.didOverflowHeight -> "is taller than its box (${layout.lineCount} lines, $where): «$text»"
             ellipsized -> "ends in an ellipsis: «$text»"
             else -> null
         }
