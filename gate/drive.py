@@ -1151,6 +1151,16 @@ def run_lock():
             # 4. the right password opens the screen that was tapped under the lock
             still, new, note = password_route(cfg, cfg["testPassword"], d, "right")
             t = texts(ui())
+            # the lock step opens the drawer to reach «اقفل الآن», and the app brings that
+            # drawer back after unlocking, on top of the screen this check is about
+            drawer_note = ""
+            marker = cfg.get("drawerMarker") or ""
+            if marker and any(marker in x for x in t):
+                sh("input", "keyevent", "KEYCODE_BACK")
+                time.sleep(1.2)
+                t = texts(ui())
+                drawer_note = " (the drawer left open by the lock step was closed first)"
+                rec["drawer_closed_before_read"] = True
             on_target = any(cfg["expectedScreenText"] in x for x in t)
             rec["right_password"] = {"still_locked": still, "on_target": on_target, "texts": t[:12]}
             shot(os.path.join(d, "shot_after_unlock.png"))
@@ -1161,12 +1171,12 @@ def run_lock():
                       "the right password did not unlock the app. texts: %s" % " | ".join(t[:6]), d)
             elif on_target:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "PASS",
-                      "the right password opened «%s», the screen tapped under the lock"
-                      % cfg["tabToTapUnderLock"], d)
+                      "the right password opened «%s», the screen tapped under the lock%s"
+                      % (cfg["tabToTapUnderLock"], drawer_note), d)
             else:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "FAIL",
-                      "the right password unlocked the app but not onto «%s». texts: %s"
-                      % (cfg["tabToTapUnderLock"], " | ".join(t[:6])), d)
+                      "the right password unlocked the app but not onto «%s»%s. texts: %s"
+                      % (cfg["tabToTapUnderLock"], drawer_note, " | ".join(t[:6])), d)
     else:
         t = texts(ui())
         on_target = any(cfg["expectedScreenText"] in x for x in t)
