@@ -3598,6 +3598,15 @@ def run_booking_discount():
         return
     time.sleep(1.0)
     j = _bk_join(texts(ui()))
+    # الفورم أطول من 768x1280: سطر الإجمالي وخانة الخصم تحت الطية، فالسحب جزء من
+    # القراية — من غيره الشريحة قالت «الفورم مافيهوش الخصم» على فورم فيه الخصم
+    for _ in range(3):
+        if "الإجمالي بعد الخصم" in j and "خصم (اختياري)" in j:
+            break
+        swipe_up()
+        time.sleep(1.0)
+        shot(os.path.join(d, "shot_form_scrolled.png"))
+        j = _bk_join(texts(ui()))
     missing = [w for w in ("خصم (اختياري)", "الإجمالي بعد الخصم") if w not in j]
     if missing:
         stop_at("a", "the form does not carry %s. It says: %s"
