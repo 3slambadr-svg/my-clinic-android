@@ -368,7 +368,9 @@ fun DrawerBody(state: AppState, onPick: () -> Unit) {
         DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick)
         DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick)
         DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick)
-        val unread = remember(state.revision) { AlertLog.unread(LocalContext.current).size }
+        // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره
+        val ctx = LocalContext.current
+        val unread = remember(state.revision) { AlertLog.unread(ctx).size }
         DrawerRow(state, Route.Notifications, R.drawable.ic_bell, "الإشعارات", onPick, badge = unread)
         DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick)
         DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick)
