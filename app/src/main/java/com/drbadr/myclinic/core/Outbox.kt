@@ -300,7 +300,11 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 // Firestore بيفهمه (List/Map) قبل الإرسال.
                 val map = mutableMapOf<String, Any?>()
                 for (k in fields.keys()) map[k] = plain(fields.get(k))
-                val doc = Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
+                // نفس مستند العيادة اللي SettingsStore.write بيكتبه، عشان بند
+                // إعدادات العيادة يتنفذ بدل ما يترفض كمعرّف فاضي.
+                val doc = if (collection == "clinics" && id == "main2") {
+                    Cloud.db().document(Cloud.CLINIC_PATH)
+                } else Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
                 if (item.optBoolean("patch")) {
                     @Suppress("UNCHECKED_CAST")
                     val upd = map.filterValues { it != null } as Map<String, Any>
