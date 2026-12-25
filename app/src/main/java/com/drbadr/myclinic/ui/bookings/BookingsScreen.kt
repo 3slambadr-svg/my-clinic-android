@@ -227,7 +227,10 @@ fun BookingsPage(state: AppState) {
     var query by rememberSaveable { mutableStateOf("") }
     var refresh by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf<String?>(null) }
-    var formOpen by remember { mutableStateOf(false) }
+    // فورم الحجز لازم يفضل مفتوح مع الدوران: remember عادي كان بيقفله ويرجع
+    // للقائمة، والدكتور بيدوّر تليفونه وهو بيكتب موعد. ده اللي اتقاس على الجهاز:
+    // «مفتوح في الأفقي=false، ورجع في الرأسي=false».
+    var formOpen by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Booking?>(null) }
     var actionsFor by remember { mutableStateOf<Booking?>(null) }
     var cancelFor by remember { mutableStateOf<Booking?>(null) }
@@ -1038,7 +1041,7 @@ private fun BookingFormDialog(
     var minute by rememberSaveable { mutableStateOf(editing?.at?.atZone(zone())?.minute ?: 0) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
-    var pickerOpen by remember { mutableStateOf(false) }
+    var pickerOpen by rememberSaveable { mutableStateOf(false) }
 
     val patient = patientId?.let { state.repo.patient(it) }
     val gross = amountOf(servicePrice)
