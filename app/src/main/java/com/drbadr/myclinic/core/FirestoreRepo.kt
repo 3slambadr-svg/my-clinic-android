@@ -87,7 +87,7 @@ class FirestoreRepo(
     private var clinicPhoneCache: String = ""
     private var clinicAddressCache: String = ""
 
-    fun isLoaded(): Boolean = loaded
+    override fun isLoaded(): Boolean = loaded
 
     /** تحميل كل المجموعات. بترجع عدد اللي اتحمّل، أو -1 لو فشلت. */
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
@@ -773,6 +773,21 @@ class FirestoreRepo(
         val exists = visitList.any { it.id == id }
         if (!exists) return WriteReceipt("visits", id, WriteState.FAILED)
         val linked = paymentList.filter { it.visitId == id }
+        // دفعة لسه في الطابور (اتسجلت من غير نت): السحابة ماشافتهاش، فمسحها في الدفعة
+        // بيمسح مستند مش موجود — والطابور يبعت الإنشاء بعدها، فترجع دفعة يتيمة على زيارة
+        // ممسوحة. الطابور بيتظبط بالقرار اللي الدكتور اختاره **قبل** أي نتيجة من السحابة،
+        // ومش بيتساب لنجاح الدفعة يقرر.
+        val queuedIds = Outbox.pendingIds("payments").toSet()
+        val queuedLinked = linked.filter { queuedIds.contains(it.id) }
+        val inCloud = linked.filter { !queuedIds.contains(it.id) }
+        queuedLinked.forEach { p ->
+            if (withPayments) {
+                Outbox.enqueueDelete("payments", p.id, uid)
+            } else {
+                Outbox.enqueue("payments", p.id, mapOf("visitId" to ""), uid, patch = true)
+            }
+        }
+        if (queuedLinked.isNotEmpty()) Outbox.schedule()
         // المرآة بتتظبط في نفس اللحظة: الشاشة والرصيد بيتحسبوا من هنا
         visitList.removeAll { it.id == id }
         if (withPayments) {
@@ -786,7 +801,7 @@ class FirestoreRepo(
         writeStates[key] = WriteState.QUEUED
         val batch = db.batch()
         batch.delete(clinic.collection("visits").document(id))
-        linked.forEach { p ->
+        inCloud.forEach { p ->
             val ref = clinic.collection("payments").document(p.id)
             if (withPayments) batch.delete(ref) else batch.update(ref, "visitId", "")
         }
@@ -797,7 +812,7 @@ class FirestoreRepo(
                 writeStates[key] = WriteState.QUEUED
                 // الطابور: الزيارة والدفعات بنفس القرار اللي اختاره الدكتور
                 Outbox.enqueueDelete("visits", id, uid)
-                linked.forEach { p ->
+                inCloud.forEach { p ->
                     if (withPayments) {
                         Outbox.enqueueDelete("payments", p.id, uid)
                     } else {
