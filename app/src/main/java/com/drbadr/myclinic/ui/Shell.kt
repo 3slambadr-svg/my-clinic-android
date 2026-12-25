@@ -275,11 +275,13 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
         Box(
             modifier = Modifier.width(pillW).height(60.dp)
                 .clip(RoundedCornerShape(26.dp))
+                // الزجاج غامق ملوّن مش أبيض: الأيقونات البيضاء لازم تلاقي حاجة تغمق وراها،
+                // وده اللي في الفيديو — الحباية بتاخد لون المحتوى اللي تحتها وبتغمقه.
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            p.surface.copy(alpha = 0.94f),
-                            p.primaryWeak.copy(alpha = 0.55f)
+                            p.primaryDark.copy(alpha = 0.90f),
+                            androidx.compose.ui.graphics.Color(0xFF0A2320).copy(alpha = 0.94f)
                         )
                     )
                 )
@@ -320,8 +322,8 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
                             .background(
                                 Brush.verticalGradient(
                                     listOf(
-                                        p.primaryWeak.copy(alpha = 0.98f),
-                                        p.primaryWeak.copy(alpha = 0.80f)
+                                        p.primary.copy(alpha = 0.95f),
+                                        p.primaryDark.copy(alpha = 0.90f)
                                     )
                                 )
                             )
