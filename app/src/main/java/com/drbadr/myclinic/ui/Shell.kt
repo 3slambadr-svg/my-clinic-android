@@ -245,7 +245,8 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
     Column {
         Box(Modifier.fillMaxWidth().height(0.8.dp).background(p.line.copy(alpha = 0.45f)))
         BoxWithConstraints(
-            Modifier.fillMaxWidth().height(50.dp).background(
+            // ٥٤ بدل ٥٠: على أندرويد ١٤ شريط الإيماءات أقصر، والتسميات كانت بتلمس الحافة
+            Modifier.fillMaxWidth().height(54.dp).background(
                 Brush.verticalGradient(
                     listOf(p.surface.copy(alpha = 0.62f), p.surface.copy(alpha = 0.46f))
                 )
@@ -271,7 +272,10 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
                         .border(0.8.dp, p.primary.copy(alpha = 0.35f), RoundedCornerShape(13.dp))
                 )
             }
-            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxSize().padding(bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
             items.forEach { item ->
                 val route = item.route
                 val label = item.label

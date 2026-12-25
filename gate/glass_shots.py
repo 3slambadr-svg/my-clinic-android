@@ -73,6 +73,31 @@ def tap_label(label):
 _LAST = {"data": b""}
 
 
+def frame():
+    return subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout or b""
+
+
+def size():
+    out = sh("wm", "size")
+    m = re.search(r"(\d+)x(\d+)", out or "")
+    return (int(m.group(1)), int(m.group(2))) if m else (1080, 2340)
+
+
+def open_drawer():
+    """يفتح الدرج ويتأكد إنه اتفتح.
+
+    زر القائمة أحياناً مش بيوصل في شجرة الواجهة، والضغطة اللي بتضيع كانت بتخلّي
+    «رجوع» بعدها يقفل التطبيق نفسه — فالصور اللي بعدها تطلع صورة اللانشر. هنا
+    بنجرّب الاسم، ولو مش موجود بنضرب مكان الزرار، وبعدها بنقارن الشاشة قبل/بعد.
+    """
+    before = frame()
+    if not tap_label("القائمة"):
+        w, h = size()
+        sh("input", "tap", str(int(w * 0.96)), str(int(h * 0.10)))
+    time.sleep(1.6)
+    return frame() != before
+
+
 def shot(name):
     data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout or b""
     path = os.path.join(OUT, name)
@@ -142,31 +167,34 @@ def main():
     print("nodes on screen: %d" % len(nodes(ui())))
     shot("01_home_light.png")
 
-    # فيديو للحركة: تبديل تابات، فتح الدرج، والوضع الليلي — كله في نفس التسجيل
+    # فيديو للحركة: فتح الدرج، الوضع الليلي، وتبديل تاب — كله في نفس التسجيل
     rec = subprocess.Popen(
         ["adb", "shell", "screenrecord", "--bit-rate", "6000000",
          "--time-limit", "24", "/sdcard/glass.mp4"]
     )
     time.sleep(2)
-    for label in ("الحجوزات", "المرضى", "التقارير", "الرئيسية"):
+    if open_drawer():
+        shot("03_drawer_light.png")
+        # الوضع الليلي بقى صف في الدرج مش قمر في البار
+        if not tap_label("الوضع الليلي"):
+            print("MISS الوضع الليلي")
+        time.sleep(1.6)
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.4)
+        shot("04_home_dark.png")
+    else:
+        print("the drawer did not open in light mode")
+        shot("04_home_dark.png")
+    if open_drawer():
+        shot("05_drawer_dark.png")
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.2)
+    else:
+        print("the drawer did not open in dark mode")
+        shot("05_drawer_dark.png")
+    for label in ("الحجوزات", "المرضى"):
         tap_label(label)
         time.sleep(1.4)
-    shot("02_home_light_after_tabs.png")
-    tap_label("القائمة")
-    time.sleep(1.6)
-    shot("03_drawer_light.png")
-    sh("input", "keyevent", "KEYCODE_BACK")
-    time.sleep(1.2)
-    tap_label("🌙")
-    time.sleep(1.8)
-    shot("04_home_dark.png")
-    tap_label("القائمة")
-    time.sleep(1.6)
-    shot("05_drawer_dark.png")
-    sh("input", "keyevent", "KEYCODE_BACK")
-    time.sleep(1.0)
-    tap_label("المرضى")
-    time.sleep(1.6)
     shot("06_patients_dark.png")
     try:
         rec.wait(timeout=40)
