@@ -3421,6 +3421,9 @@ def run_patient_file_delete():
     if not pressed:
         stop_at("b", "«%s» was not pressed: %s" % (B["openFile"], why))
         return
+    # the marker is the file's own header, not the tab strip: the tabs sit at the bottom of a
+    # long file and are not composed until something scrolls to them. Judging "the file opened"
+    # by a control below the fold reported five files that had opened perfectly.
     if B["fileMarker"] not in j or name not in j:
         stop_at("b", "the file of «%s» did not open: «%s» is not on screen. It says: %s"
                 % (name, B["fileMarker"], j[:400]))
