@@ -107,8 +107,9 @@ jobs:
             set +e;
             gradle :app:connectedDemoAndroidTest --no-daemon; rc=$?;
             if [ "${{ matrix.lane.name }}" = "api34-pixel5" ]; then TRACE_OUT="$GITHUB_WORKSPACE/results" python3 gate/probe_se.py || true; fi;
-            adb pull /sdcard/Android/data/com.drbadr.myclinic.demo/files/layout-shots results/layout/shots || true;
-            adb pull /sdcard/Android/data/com.drbadr.myclinic.demo/files/layout-report.log results/layout/ || true;
+            adb exec-out run-as com.drbadr.myclinic.demo tar -C files -cf - layout-evidence | tar -xf - -C results/layout;
+            if [ ! -f results/layout/layout-evidence/layout-report.log ]; then echo "layout-report.log NOT FOUND" >&2; rc=1; fi;
+            find results/layout -type f;
             adb exec-out screencap -p > "results/layout/final-$LANE_FONT.png" || true;
             printf '\nrun=%s lane=%s font=%s sha=%s\n' "$GITHUB_RUN_ID" "${{ matrix.lane.name }}" "$LANE_FONT" "$GITHUB_SHA" >> results/layout/layout-report.log || true;
             exit $rc
