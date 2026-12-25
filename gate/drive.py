@@ -3817,7 +3817,126 @@ def write_summary(sha, md5, version):
 
 # ---------------------------------------------------------------- main
 
+# ---------------------------------------------------------------- dry run
+# A walk that dies on a missing key in paths.json costs a lane twenty minutes and a
+# queue slot, and it has done that twice today. The dry run resolves every config key
+# the stages will ask for, without a device, in under a second: it reads the source of
+# each stage, finds the keys it looks up, and checks them against the catalogue it will
+# actually be given. Keys a stage looks up with a fallback are reported as optional.
+#
+# It cannot prove a label is on the screen, or that a tap lands. Stages whose truth is
+# only visible on a device are listed as unvalidated here rather than counted as covered.
+
+DRY_STAGES = [
+    ("C08..C11", "paths", None, None),
+    ("C17", "bottom_nav_matches_spec", None, None),
+    ("C19", "prescription_screen", "run_prescription", "prescription"),
+    ("C20", "payment_flow", "run_money", "money"),
+    ("C21", "visit_items", "run_visit_items", "visits"),
+    ("C26", "bookings_flows", "run_bookings", "bookings"),
+    ("C27", "booking_cancelled_kind", "run_cancel_kind", "bookings"),
+    ("C28", "patient_file_delete", "run_patient_file_delete", "bookings"),
+    ("C29", "booking_discount_in_form", "run_booking_discount", "bookings"),
+    ("C31", "visits_tab_shows_paid_and_due", "run_visit_money", "visits"),
+    ("C12", "lock_holds_without_password", None, None),
+]
+
+# Stages that only a device can judge: the plan says so out loud instead of implying
+# the dry run covered them.
+DRY_DEVICE_ONLY = ("C08..C11", "C17", "C12")
+
+
+MAIN_SRC = ""
+
+
+def _stage_keys(fn, block):
+    """Every key a stage reads from its config block, and whether it has a fallback."""
+    import inspect
+    src = inspect.getsource(fn)
+    alias = None
+    for line in src.splitlines():
+        m = re.match(r"\s*(\w+)\s*=\s*CFG\.get\(\s*[\"']%s[\"']" % re.escape(block), line)
+        if not m:
+            m = re.match(r"\s*(\w+)\s*=\s*CFG\[\s*[\"']%s[\"']\s*\]" % re.escape(block), line)
+        if m:
+            alias = m.group(1)
+            break
+    if alias is None:
+        return [], []
+    required = set(re.findall(re.escape(alias) + r'\[\s*["\']([^"\']+)["\']\s*\]', src))
+    optional = set(re.findall(re.escape(alias) + r'\.get\(\s*["\']([^"\']+)["\']', src))
+    return sorted(required), sorted(optional)
+
+
+def dry_run():
+    """Resolve every config key the walk will ask for. No device, no adb, no APK."""
+    global MAIN_SRC
+    import inspect
+    MAIN_SRC = inspect.getsource(main)
+    problems = []
+    notes = []
+    print("dry run: %d stages, %d paths, package %s"
+          % (len(DRY_STAGES), len(CFG.get("paths") or []), PKG), flush=True)
+    for cid, name, fn_name, block in DRY_STAGES:
+        if fn_name is None:
+            state = "device-only — the dry run does not cover it" if cid in DRY_DEVICE_ONLY \
+                else "checked by the path runner"
+            print("  %-9s %-34s %s" % (cid, name, state), flush=True)
+            continue
+        fn = globals().get(fn_name)
+        if fn is None:
+            # مش موجود على الفرع ده؟ ملاحظة. متوصّل في الdispatch ومش موجود؟ غلطة.
+            if re.search(r"guarded\(\s*%s\b" % re.escape(fn_name), MAIN_SRC):
+                problems.append("%s %s: the dispatch calls %s and drive.py has no such function"
+                                % (cid, name, fn_name))
+            else:
+                notes.append("%s %s: %s is not on this branch" % (cid, name, fn_name))
+            continue
+        if block not in CFG:
+            problems.append("%s %s: paths.json has no «%s» block at all" % (cid, name, block))
+            continue
+        cfg = CFG.get(block) or {}
+        required, optional = _stage_keys(fn, block)
+        missing = [k for k in required if k not in cfg]
+        for k in missing:
+            problems.append("%s %s: %s[\"%s\"] is not in paths.json" % (cid, name, block, k))
+        for k in optional:
+            if k not in cfg:
+                notes.append("%s %s: %s.get(\"%s\") has no key — the fallback in the code runs"
+                             % (cid, name, block, k))
+        if not required and not optional:
+            notes.append("%s %s: no %s key is read through an alias — check the stage by hand"
+                         % (cid, name, block))
+        print("  %-9s %-34s %d required, %d optional, %d missing"
+              % (cid, name, len(required), len(optional), len(missing)), flush=True)
+
+    # the block names the dispatch will ask for must exist too
+    for blk in ("paths", "prescription", "money", "visits", "bookings", "lock"):
+        if blk in ("paths",):
+            if not CFG.get("paths"):
+                problems.append("paths.json has no «paths» list")
+            continue
+        if blk not in CFG:
+            notes.append("paths.json has no «%s» block — the stage that uses it will fall back "
+                         "to its own defaults or fail on the device" % blk)
+
+    print("", flush=True)
+    for n in notes:
+        print("  note: %s" % n, flush=True)
+    if problems:
+        print("", flush=True)
+        for p in problems:
+            print("  ::error::%s" % p, flush=True)
+        print("dry run: FAIL — %d missing key(s); the walk would have died on the device"
+              % len(problems), flush=True)
+        return 1
+    print("dry run: OK — every key the stages read is in paths.json", flush=True)
+    return 0
+
+
 def main():
+    if "--dry-run" in sys.argv or os.environ.get("TRACE_DRY") == "1":
+        return dry_run()
     os.makedirs(OUT, exist_ok=True)
     if not APK or not os.path.exists(APK):
         check("C01b", "apk_present", "FAIL",

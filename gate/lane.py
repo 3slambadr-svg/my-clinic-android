@@ -174,6 +174,13 @@ def main():
              lane.get("locale", "?"), lane.get("font_scale", "?"),
              ",".join(selected) if ids is not None else "all"), flush=True)
 
+    # قبل أي جهاز: كل مفتاح الشرايط بتقراه لازم يكون في paths.json. مشية بتقع بعد
+    # عشرين دقيقة على مفتاح ناقص بتكلّف لِين وطابور، والفحص ده بياخد أقل من ثانية
+    dry = drive.dry_run()
+    if dry != 0:
+        print("lane: dry run failed — nothing was installed, nothing was walked", flush=True)
+        return dry
+
     t0 = time.time()
     rc = drive.main()
     secs = time.time() - t0
