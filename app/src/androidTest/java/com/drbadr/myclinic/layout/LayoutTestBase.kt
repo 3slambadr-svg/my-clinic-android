@@ -410,11 +410,15 @@ abstract class LayoutTestBase {
         // من غيرهم «أوسع من صندوقها» جملة مش قابلة للتحقق، وده اللي خلّى 644 سطر
         // يعدّوا من غير ما حد يعرف أي واحد فيهم حقيقي.
         val where = "paragraph ${paragraphW.toInt()}px in a ${boxW}px box, node ${nb.width.toInt()}x${nb.height.toInt()}px"
-        val paragraphWider = boxW + 1 < paragraphW
+        // مفيش مقارنة بين paragraphW و boxW في الحكم. اللي جرّبناه على 384x592:
+        // «المرضى» و«التقارير» و«المزيد» عقدهم 119 و111 و90 وparagraphW=131 لكلهم
+        // — يعني paragraphW هو القيد اللي الفقرة اتحطت فيه مش عرض النص، فأي مقارنة
+        // boxW < paragraphW بتعدّ التلاتة دول مقطوعين وهما فاضل فيهم مكان.
+        // المقطوع الحقيقي هو اللي عنده ellipsis، و«الرئيسية» و«الحجوزات» عندهم
+        // paragraphW == boxW بالظبط: الفقرة اتقاست على القيد وبعدين اتقصت.
+        // الأرقام كلها بتتطبع في $where كدليل، بس مش هي الحكم.
         return when {
-            // الاتنين مع بعض: paragraphWider بيقيس، وdidOverflowWidth هو العلم اللي
-            // الكومبوزر نفسه بيرفعه. أي واحد فيهم بيتحسب تقطيع.
-            paragraphWider || layout.didOverflowWidth -> "is wider than its box ($where): «$text»"
+            layout.didOverflowWidth -> "is wider than its box ($where): «$text»"
             layout.didOverflowHeight -> "is taller than its box (${layout.lineCount} lines, $where): «$text»"
             ellipsized -> "ends in an ellipsis: «$text»"
             else -> null
