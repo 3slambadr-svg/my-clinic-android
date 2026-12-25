@@ -78,11 +78,19 @@ def shot(name):
 
 
 def foreground():
-    out = adb("shell", "dumpsys", "window", "windows")
+    """مين اللي في المقدمة. `dumpsys window windows` رجّع فاضي على API 34، والفحص
+    قال "التطبيق مطلعش" وهو يمكن طالع — فبنقرا من activity activities كمان، وبنشوف
+    الشاشة نفسها: وجود «الرئيسية» في شجرة الواجهة دليل إن التطبيق قدامنا."""
+    out = adb("shell", "dumpsys", "activity", "activities")
     for line in (out or "").splitlines():
-        if "mCurrentFocus" in line:
+        if "mResumedActivity" in line or "topResumedActivity" in line:
             return line.strip()
     return ""
+
+
+def app_visible():
+    labs = [n["label"] for n in nodes(ui())]
+    return any(("الرئيسية" == l) or ("أهلاً" in l) for l in labs)
 
 
 def clear_anr():
@@ -100,18 +108,19 @@ def start_app():
     sh("input", "keyevent", "KEYCODE_MENU")
     sh("am", "force-stop", PKG)
     time.sleep(1)
-    sh("am", "start", "-n", "%s/%s" % (PKG, ACT))
-    for _ in range(12):
+    out = sh("am", "start", "-W", "-n", "%s/%s" % (PKG, ACT))
+    print("am start:", " ".join((out or "").split())[:220])
+    for _ in range(10):
         time.sleep(1.5)
         clear_anr()
-        if PKG in foreground():
+        if PKG in foreground() or app_visible():
             return True
     # الباب التاني: زرار التشغيل من اللانشر، زي ما الدكتور بيعمل
-    sh("monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    print("monkey:", " ".join((sh("monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1") or "").split())[:220])
     for _ in range(8):
         time.sleep(1.5)
         clear_anr()
-        if PKG in foreground():
+        if PKG in foreground() or app_visible():
             return True
     return False
 
