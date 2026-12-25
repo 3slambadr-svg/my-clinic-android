@@ -640,7 +640,11 @@ fun MyClinicApp(state: AppState) {
             }
             }
             // الشريط فوق المحتوى: الكروت بتعدي من تحته بدل ما ١٠٤dp تتخصم من كل ليستة
-            ClinicBottomBar(
+            // ومش موجود على شاشة القفل: الشريط بياخد من المساحة اللي خانة الباسورد
+            // وزرار الدخول محتاجينها (على 768x1280 الخانة كانت تحت الحباية)، وكمان
+            // بيقول للي ماسك التليفون إيه اللي جوه التطبيق — وشاشة القفل شغلها إنها
+            // ماتقولش حاجة.
+            if (!state.locked) ClinicBottomBar(
                 state, state.route,
                 onMore = { state.moreOpen = true },
                 modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
