@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           CORE=app/src/main/java/com/drbadr/myclinic/core
-          for f in Outbox FirestoreRepo Model Fmt; do
+          for f in Outbox FirestoreRepo Model Fmt Money; do
             cp "$CORE/$f.kt" "offline-harness/real/$f.kt"
             echo "refreshed $f.kt"
           done
