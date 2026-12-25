@@ -95,6 +95,18 @@ fun ClinicCard(
     }
 }
 
+/**
+ * ارتفاع الشريط العايم — الرقم الوحيد اللي بيتقاس منه.
+ *
+ * الشريط من 1748a42 وهو فوق المحتوى (overlay) مش في خانه لوحده، فآخر سطر في أي
+ * ليستة بيقعد تحته ومش بيتوصل له. الحل مش رقم في كل شاشة: كل ليستة بتاخد
+ * [screenBottomInset]، والرقم هنا بيتغيّر مرة واحدة لو الشريط اتغيّر.
+ */
+val BarHeight = 104.dp
+
+/** مسافة تحت المحتوى القابل للتمرير، جوّه السكرول مش برّاه — عشان الكروت تفضل تعدي تحت الشريط. */
+fun Modifier.screenBottomInset(): Modifier = padding(bottom = BarHeight)
+
 /** أيقونة من طقم الخط القديم، بسمك 1.7 ولون من اللوحة. */
 @Composable
 fun LineIcon(id: Int, size: Int, tint: androidx.compose.ui.graphics.Color, desc: String? = null) {
@@ -480,7 +492,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: () -> Unit) {
     val p = LocalPalette.current
     // الدرج لازم يتسحب: على شاشة قصيرة أو خط كبير «اقفل الآن» و«خروج» كانوا بيقعوا بره
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 104.dp)
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).screenBottomInset()
             .padding(horizontal = 10.dp, vertical = 14.dp)
     ) {
         if (labelsAlpha > 0.02f) {

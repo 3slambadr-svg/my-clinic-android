@@ -103,7 +103,7 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
             .sortedByDescending { (_, pay) -> pay.at }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 104.dp).padding(bottom = 16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(bottom = 16.dp)) {
         if (message != null) {
             AccountsCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -507,7 +507,7 @@ internal fun MoneyRefusal(state: AppState, screenName: String) {
             state.diag
         )
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 104.dp).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(16.dp)) {
         AccountsCard {
             Text("مش مسموح", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
             Spacer(Modifier.height(8.dp))

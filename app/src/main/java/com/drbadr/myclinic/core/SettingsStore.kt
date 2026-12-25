@@ -87,6 +87,9 @@ object SettingsStore {
     fun clearLocal(ctx: Context, state: com.drbadr.myclinic.ui.AppState) {
         Outbox.clear()
         state.diag.clear()
+        // الزر بيقول «امسح البيانات من الجهاز ده»، وسجل التنبيهات على الجهاز ده.
+        // من غير السطر ده شارة الدرج بتفضل بعد المسح، والوعد يبقى ناقص.
+        AlertLog.clear(ctx)
         (state.repo as? FirestoreRepo)?.reset()
         val p = prefs(ctx)
         val uid = state.session.uid

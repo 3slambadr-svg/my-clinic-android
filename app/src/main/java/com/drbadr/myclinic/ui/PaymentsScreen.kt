@@ -115,7 +115,7 @@ fun PaymentsScreen(state: AppState) {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 104.dp).padding(bottom = 12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(bottom = 12.dp)) {
         if (message != null) {
             PaymentBox {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -400,7 +400,7 @@ internal fun PaymentDialog(
                 Column(
                     Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState()).padding(bottom = 104.dp)
+                        .verticalScroll(rememberScrollState()).screenBottomInset()
                         .padding(horizontal = 16.dp, vertical = 12.dp)
                         .semantics { testTagsAsResourceId = true }
                 ) {
