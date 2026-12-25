@@ -40,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -319,7 +320,8 @@ fun DrawerRow(
     icon: Int,
     label: String,
     onPick: () -> Unit,
-    badge: Int = 0
+    badge: Int = 0,
+    labelsAlpha: Float = 1f
 ) {
     val p = LocalPalette.current
     val active = state.route.id == route.id
@@ -343,17 +345,20 @@ fun DrawerRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         LineIcon(icon, 23, if (active) p.primaryDark else p.muted)
-        Text(
-            label,
-            style = TextStyle(
-                fontSize = TS.drawerItem,
-                color = if (active) p.primaryDark else p.text,
-                fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
+        if (labelsAlpha > 0.02f) {
+            Text(
+                label,
+                style = TextStyle(
+                    fontSize = TS.drawerItem,
+                    color = if (active) p.primaryDark else p.text,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
+                ),
+                modifier = Modifier.alpha(labelsAlpha)
             )
-        )
+        }
         // العدد اللي كان على الجرس فوق بقى هنا: نفس الرقم، نفس المصدر (AlertLog)،
         // ومش عدّاد تاني ممكن يختلف عنه.
-        if (badge > 0) {
+        if (badge > 0 && labelsAlpha > 0.5f) {
             Spacer(Modifier.weight(1f))
             Badge(containerColor = p.danger, contentColor = p.onFill) {
                 Text(if (badge > 99) "99+" else "$badge", fontSize = 9.sp)
@@ -364,28 +369,33 @@ fun DrawerRow(
 
 /** جسم الدرج: 270dp، ترتيب التطبيق القديم، وفي الآخر اسم اللي داخل وزرار خروج. */
 @Composable
-fun DrawerBody(state: AppState, onPick: () -> Unit) {
+fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: () -> Unit) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 14.dp)) {
-        Text(
-            displayName(state),
-            style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-        )
-        DrawerRow(state, Route.Home, R.drawable.ic_home, "الرئيسية", onPick)
-        DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick)
-        DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick)
-        DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick)
-        DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick)
-        DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick)
-        DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick)
-        DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick)
+        if (labelsAlpha > 0.02f) {
+            Text(
+                displayName(state),
+                style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    .alpha(labelsAlpha)
+            )
+        } else {
+            Spacer(Modifier.height(14.dp))
+        }
+        DrawerRow(state, Route.Home, R.drawable.ic_home, "الرئيسية", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
         // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره
         val ctx = LocalContext.current
         val unread = remember(state.revision) { AlertLog.unread(ctx).size }
-        DrawerRow(state, Route.Notifications, R.drawable.ic_bell, "الإشعارات", onPick, badge = unread)
-        DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick)
-        DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick)
+        DrawerRow(state, Route.Notifications, R.drawable.ic_bell, "الإشعارات", onPick, badge = unread, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick, labelsAlpha = labelsAlpha)
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
         Spacer(Modifier.height(8.dp))

@@ -519,12 +519,30 @@ fun MyClinicApp(state: AppState) {
         ModalNavigationDrawer(
             drawerState = drawerState,
             drawerContent = {
+                // الدرج زي الفيديو: بيفتح من شريط أيقونات ضيق وبيتوسّع بنعومة، والتسميات
+                // بتظهر بعده — والعدّاد والعناوين بعد التسميات. القفل بيتم عكسي.
+                val open = drawerState.isOpen
+                val maxW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
+                val sheetW by androidx.compose.animation.core.animateDpAsState(
+                    targetValue = if (open) minOf(320.dp, maxW * 0.86f) else 78.dp,
+                    animationSpec = androidx.compose.animation.core.spring(
+                        dampingRatio = 0.86f,
+                        stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow
+                    ),
+                    label = "drawer-width"
+                )
+                val labels by androidx.compose.animation.core.animateFloatAsState(
+                    targetValue = if (open) 1f else 0f,
+                    animationSpec = androidx.compose.animation.core.tween(
+                        durationMillis = if (open) 260 else 120,
+                        delayMillis = if (open) 130 else 0
+                    ),
+                    label = "drawer-labels"
+                )
                 ModalDrawerSheet(
-                    // 270dp كان 70% من شاشة 384dp: القايمة كانت بتاكل الشاشة الصغيرة كلها.
-                    // العرض بيتحدد بالشاشة وبسقف 270dp، مش برقم واحد لكل الأجهزة.
-                    modifier = Modifier.widthIn(max = 270.dp).fillMaxWidth(0.86f),
-                    drawerContainerColor = LocalPalette.current.surface
-                ) { DrawerBody(state) { scope.launch { drawerState.close() } } }
+                    modifier = Modifier.width(sheetW),
+                    drawerContainerColor = LocalPalette.current.surface.copy(alpha = 0.90f)
+                ) { DrawerBody(state, labelsAlpha = labels) { scope.launch { drawerState.close() } } }
             }
         ) {
             // الخلفية الناعمة بتحت الأعمدة كلها: من غيرها الشفافية بتقرا لون مسطح،
