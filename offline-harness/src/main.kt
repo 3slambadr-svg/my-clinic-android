@@ -648,5 +648,16 @@ fun crossFrontEnd(): Int {
     check("sequence.4.visit_paid", pounds(Money(repo).visitPaid(repo.visitsOf(pid).first())),
         web["visit.v-seq.paid"] ?: "MISSING")
 
+    // الدفعة اللي على الحساب (من غير visitId) مش بتسدد زيارة — الصفحة بتجمع بالـvisitId بس
+    // (`app.js:1589`). الفحص ده هو اللي كان هيمسك التوزيع اللي كان في التطبيق ومش في الصفحة:
+    // التطبيق كان بيوزّع الدفعة على الأقدم، فالزيارة تقول «اتدفع» والصفحة تقول صفر.
+    repo.addPayment(Payment("pay-acct", pid, 50.0, PayMethod.CASH,
+        today.atTime(18, 10).atZone(zone).toInstant(), "د/ إسلام", note = "دفعة على الحساب"))
+    web = oracle(pid)
+    check("sequence.5.account_payment.visit_paid",
+        pounds(Money(repo).visitPaid(repo.visitsOf(pid).first())),
+        web["visit.v-seq.paid"] ?: "MISSING")
+    check("sequence.5.account_payment.balance", pounds(Money(repo).balance(pid)), web["balance"] ?: "MISSING")
+
     return crossFails
 }
