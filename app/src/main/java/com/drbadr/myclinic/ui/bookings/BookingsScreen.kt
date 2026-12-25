@@ -824,10 +824,27 @@ private fun CheckoutDialog(
     val canMoney = state.identity.can("accounts")
     val price = round2(booking.price)
     val discount = round2(booking.discount)
-    var paidText by remember { mutableStateOf(if (price > 0) price.toLong().toString() else "") }
+    var paidText by rememberSaveable { mutableStateOf(if (price > 0) price.toLong().toString() else "") }
     var method by remember { mutableStateOf(PayMethod.CASH) }
     var error by remember { mutableStateOf<String?>(null) }
     var done by remember { mutableStateOf(false) }
+    // خدمات زيادة على الحجز. «خلص وحساب» كان بيبني الزيارة من خدمة الحجز وبس، فمفيش
+    // طريقة تسجّل خدمة تانية اتعملت في نفس الزيارة — ودي نص «خلص وحساب» عند الدكتور.
+    // النص بيتخزن سطر لكل خدمة («اسم\tسعر») عشان يفضل مع الدوران زي باقي الحقول.
+    var extrasText by rememberSaveable { mutableStateOf("") }
+    var newServiceName by rememberSaveable { mutableStateOf("") }
+    var newServicePrice by rememberSaveable { mutableStateOf("") }
+    val extras = remember(extrasText) {
+        extrasText.split('\n').mapNotNull { line ->
+            val parts = line.split('\t')
+            if (parts.size != 2) null
+            else parts[0].trim().takeIf { it.isNotEmpty() }?.let { name ->
+                name to (parts[1].trim().toDoubleOrNull() ?: 0.0)
+            }
+        }
+    }
+    val extraTotal = round2(extras.sumOf { it.second })
+    val totalDue = round2(price + extraTotal)
 
     fun submit(hideMoney: Boolean) {
         if (done) return
@@ -839,23 +856,24 @@ private fun CheckoutDialog(
         }
         val paid = if (hideMoney) 0.0 else round2(amountOf(paidText))
         // زي الصفحة: دفع أكتر من السعر مرفوض لو مفيش عليه فلوس قديمة.
-        if (!hideMoney && price > 0 && paid > price && money.balance(booking.patientId) <= 0L) {
+        if (!hideMoney && totalDue > 0 && paid > totalDue && money.balance(booking.patientId) <= 0L) {
             error = "المبلغ أكبر من السعر — راجع الرقم"
             return
         }
         // كل حساب الحساب في دالة واحدة في core (SPEC 5.3): خصم أكبر من السعر بيطلع
         // سطر خصم على الحساب بدل ما يضيع.
         val w = checkoutWrite(price, discount, booking.serviceGross, hideMoney)
-        val net = round2(w.net)
+        // الخدمات الزيادة بتتضاف على الصافي، وحساب الخصم بيفضل على سعر الحجز زي ما هو
+        // (SPEC 5.3) — عشان الخصم مايتوزعش على خدمة اتضافت بعد كده من غير سبب.
+        val net = round2(w.net + (if (hideMoney) 0.0 else extraTotal))
         val at = atOf(booking.date, 12, 0)
         // المعرّف من الحجز نفسه: جهازين بيخلصوا نفس الحجز بيكتبوا **نفس المستند**، مش
         // زيارة تانية. ده اللي بيمنع الزيادة المزدوجة من غير ما نستنى السحابة (SPEC M17).
         val visitId = "v" + booking.id
         // سعر الحجز صافي بعد الخصم، فسطر الخدمة بياخد الإجمالي والخصم بيتسجل لوحده.
-        val lines = if (booking.serviceName.isNotBlank()) {
-            listOf(VisitLine("", booking.serviceName, round2(w.gross)))
-        } else {
-            emptyList()
+        val lines = buildList {
+            if (booking.serviceName.isNotBlank()) add(VisitLine("", booking.serviceName, round2(w.gross)))
+            extras.forEach { (name, amount) -> add(VisitLine("", name, round2(amount))) }
         }
         // خصم أكبر من سعر الحجز: الزيارة تتسجل بخصم قد سعرها، والزيادة سطر على حساب
         // المريض — من غيرها الـ200 الزيادة كانت بتختفي والرصيد يفضل صفر (SPEC 5.3/M2).
@@ -944,9 +962,57 @@ private fun CheckoutDialog(
                     if (discount > 0.001) {
                         Text("خصم " + Fmt.money(discount), style = TextStyle(fontSize = TS.secondary, color = p.muted))
                     }
+                    // الخدمات اللي اتضافت هنا — كل واحدة بسطرها وبسعرها، وبتتشال بـ«×»
+                    extras.forEachIndexed { index, (name, amount) ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "• " + name + " — " + Fmt.money(round2(amount)),
+                                style = TextStyle(fontSize = TS.body, color = p.text),
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(onClick = {
+                                extrasText = extrasText.split('\n').filterIndexed { i, _ -> i != index }.joinToString("\n")
+                                error = null
+                            }) { Text("×") }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedTextField(
+                            value = newServiceName,
+                            onValueChange = { newServiceName = it },
+                            singleLine = true,
+                            placeholder = { Text("خدمة زيادة", style = TextStyle(fontSize = TS.secondary)) },
+                            modifier = Modifier.weight(2f).testTag("checkout_service_name")
+                        )
+                        OutlinedTextField(
+                            value = newServicePrice,
+                            onValueChange = { newServicePrice = it },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            placeholder = { Text("السعر", style = TextStyle(fontSize = TS.secondary)) },
+                            modifier = Modifier.weight(1f).testTag("checkout_service_price")
+                        )
+                        Button(onClick = {
+                            val name = newServiceName.trim()
+                            if (name.isEmpty()) {
+                                error = "اكتب اسم الخدمة الأول"
+                            } else {
+                                val wasWhole = paidText.trim() == totalDue.toLong().toString() || paidText.isBlank()
+                                val amount = round2(newServicePrice.trim().toDoubleOrNull() ?: 0.0)
+                                extrasText = (extrasText.split('\n').filter { it.isNotBlank() } +
+                                    (name + "\t" + amount.toLong())).joinToString("\n")
+                                newServiceName = ""
+                                newServicePrice = ""
+                                error = null
+                                // لو المدفوع كان مساوي الإجمالي القديم، بيتحرك مع الإجمالي
+                                // الجديد — الدكتور مش مطالب يجمع في دماغه.
+                                if (wasWhole) paidText = round2(totalDue + amount).toLong().toString()
+                            }
+                        }) { Text("إضافة") }
+                    }
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "الإجمالي بعد الخصم: " + Fmt.money(price),
+                        "الإجمالي بعد الخصم: " + Fmt.money(totalDue),
                         style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)
                     )
                     Spacer(Modifier.height(10.dp))
