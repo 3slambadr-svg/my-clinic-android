@@ -71,6 +71,16 @@ class PermissionMatrixTest {
     private fun assistant(extra: Map<String, Boolean> = emptyMap()): AppState =
         state(Role.ASSISTANT, liveAssistant + extra)
 
+    /**
+     * مساعد من غير أي صلاحية فلوس.
+     *
+     * `assistant()` بيمثل المساعد الحقيقي، والدكتور فعّله له `accounts` و`expenses`
+     * من شاشة الصلاحيات — فكل اختبار «مفيش فلوس» لازم يشيل المنح صراحةً، وإلا
+     * بيقيس مساعد عنده فلوس ويفشل بحق.
+     */
+    private fun assistantNoMoney(): AppState =
+        assistant(mapOf("accounts" to false, "expenses" to false, "money_view" to false))
+
     private fun render(content: @Composable () -> Unit) {
         rule.setContent { MaterialTheme { content() } }
         rule.waitForIdle()
@@ -93,7 +103,7 @@ class PermissionMatrixTest {
 
     @Test
     fun assistant_home_shows_no_money_at_all() {
-        render { HomeScreen(assistant()) }
+        render { HomeScreen(assistantNoMoney()) }
         assertEquals("مساعد من غير حسابات: مفيش رقم فلوس على الرئيسية", 0, moneyOnScreen())
     }
 
@@ -113,7 +123,7 @@ class PermissionMatrixTest {
 
     @Test
     fun assistant_patient_file_shows_no_money() {
-        val s = assistant()
+        val s = assistantNoMoney()
         render { PatientFileScreen(s, "p1") }
         assertEquals("ملف المريض للمساعد: مفيش أرصدة ولا كشف حساب", 0, moneyOnScreen())
     }
@@ -127,7 +137,7 @@ class PermissionMatrixTest {
 
     @Test
     fun assistant_cannot_record_a_payment_from_the_patient_file() {
-        val s = assistant()
+        val s = assistantNoMoney()
         val before = s.repo.paymentsOf("p1").size
         render { PatientFileScreen(s, "p1") }
         rule.onNodeWithText("+ دفعة").performClick()
@@ -139,7 +149,7 @@ class PermissionMatrixTest {
 
     @Test
     fun assistant_cannot_add_a_discount() {
-        val s = assistant()
+        val s = assistantNoMoney()
         val before = s.repo.discountsOf("p1").size
         render { PatientFileScreen(s, "p1") }
         rule.onNodeWithText("+ خصم").performClick()
@@ -151,7 +161,7 @@ class PermissionMatrixTest {
 
     @Test
     fun assistant_cannot_edit_money() {
-        val s = assistant()
+        val s = assistantNoMoney()
         render { PatientFileScreen(s, "p1") }
         rule.onNodeWithText("تعديل الفلوس").performClick()
         rule.waitForIdle()
@@ -161,7 +171,7 @@ class PermissionMatrixTest {
 
     @Test
     fun assistant_cannot_add_a_priced_visit() {
-        val s = assistant()
+        val s = assistantNoMoney()
         val before = s.repo.visitsOf("p1").size
         render { PatientFileScreen(s, "p1") }
         rule.onNodeWithText("+ زيارة / خدمة").performClick()
@@ -184,7 +194,7 @@ class PermissionMatrixTest {
 
     @Test
     fun assistant_payments_tab_shows_no_amounts() {
-        val s = assistant()
+        val s = assistantNoMoney()
         val p = s.repo.patient("p1")!!
         render { PatientTabs(s, p, "payments", {}) }
         assertEquals("تاب المدفوعات: مفيش مبالغ", 0, moneyOnScreen())
@@ -193,7 +203,7 @@ class PermissionMatrixTest {
 
     @Test
     fun assistant_visits_tab_shows_no_prices() {
-        val s = assistant()
+        val s = assistantNoMoney()
         val p = s.repo.patient("p1")!!
         render { PatientTabs(s, p, "visits", {}) }
         assertEquals("تاب الزيارات: مفيش أسعار", 0, moneyOnScreen())
@@ -212,7 +222,7 @@ class PermissionMatrixTest {
 
     @Test
     fun assistant_cannot_open_accounts() {
-        render { AccountsScreen(assistant()) }
+        render { AccountsScreen(assistantNoMoney()) }
         assertEquals("شاشة الحسابات مقفولة", 0, moneyOnScreen())
         assertTrue("وبتقول السبب", nodesWith("مش مسموح") > 0)
     }
