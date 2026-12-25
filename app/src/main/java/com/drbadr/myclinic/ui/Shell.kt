@@ -248,8 +248,22 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
     // زي شريط الآيفون، والتسميات تحت الأيقونات زي ما هي.
     val w = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
     val pillW = minOf(w - 28.dp, 340.dp)
+    Box(Modifier.fillMaxWidth()) {
+    // حجاب متلاشي تحت الحباية: المحتوى بيتقطع ورا شفافية مش عند حافة حادة،
+    // والحباية بتقعد في مسافة فاضية — بدل ما الكارت يبان مقصوص تحت الطبة.
+    Box(
+        Modifier.fillMaxWidth().height(104.dp).align(Alignment.BottomCenter).background(
+            Brush.verticalGradient(
+                listOf(
+                    p.bg.copy(alpha = 0f),
+                    p.bg.copy(alpha = 0.55f),
+                    p.bg.copy(alpha = 0.85f)
+                )
+            )
+        )
+    )
     Column(
-        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
+        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         GlassPanel(
@@ -309,6 +323,7 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
                 }
             }
         }
+    }
     }
 }
 
