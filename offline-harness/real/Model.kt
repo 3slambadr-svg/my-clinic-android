@@ -265,6 +265,15 @@ interface ClinicRepo {
      */
     fun patientsForLookup(): List<Patient> = patients()
 
+    /**
+     * هل الحساب ده مسموح له يقرا قايمة المرضى كلها؟
+     * `BackupPayload` بيقف على العلم ده: النسخة الاحتياطية بتبني من `patients()`،
+     * فحساب مش مسموح له مايبنيش نسخة — **مش** نسخة فاضية. النسخة الفاضية بتتبعت
+     * وتنجح وبتلف على درايف وتمسح اللي قبلها، وده أسوأ من إنها ترفض.
+     * الافتراضي هنا `true` للـfakes والاختبارات؛ المستودعات الحقيقية بتحطّه بنفسها.
+     */
+    val canBrowsePatients: Boolean get() = true
+
     fun patient(id: String): Patient?
     fun bookingsOn(date: LocalDate): List<Booking>
 
@@ -524,7 +533,8 @@ internal fun reprice(v: Visit, price: Double, discount: Double): Visit {
  */
 class DemoRepo(
     private val today: LocalDate = LocalDate.now(),
-    private val canBrowsePatients: Boolean = true
+    // آمن بالعكس: اللي بينسى يمرّرها بياخد منع، مش صلاحية.
+    override val canBrowsePatients: Boolean = false
 ) : ClinicRepo, ClinicInfo {
 
     private val states = java.util.concurrent.ConcurrentHashMap<String, WriteState>()
