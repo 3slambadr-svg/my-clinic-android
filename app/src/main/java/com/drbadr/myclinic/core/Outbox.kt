@@ -47,22 +47,35 @@ object Outbox {
 
     /** بيضيف كتابة، وبيشيل أي نسخة قديمة لنفس السجل — سجل واحد في الطابور لكل مستند. */
     @Synchronized
-    fun enqueue(collection: String, id: String, fields: Map<String, Any?>, uid: String) {
+    fun enqueue(collection: String, id: String, fields: Map<String, Any?>, uid: String, patch: Boolean = false) {
         // نسخة القراءة فقط: مفيش طابور ومفيش إرسال، حتى لو حد نادى هنا.
         if (BuildConfig.READ_ONLY) return
         val p = prefs() ?: return
         val old = JSONArray(p.getString(KEY, "[]"))
         val out = JSONArray()
+        // بند موجود لنفس المستند: الحقول الجديدة بتتضم فوق القديمة، مش بتحلّ محلها.
+        // قبل كده الكتابة التانية كانت بتمسح الأولى، فالطابور كان ممكن يبعت حالة بلا
+        // ميعاد (حجز «وصل» من غير اسم ولا سعر) أو دفعة بلا مريض.
+        var carried = JSONObject()
         for (i in 0 until old.length()) {
             val o = old.optJSONObject(i) ?: continue
-            if (o.optString("collection") == collection && o.optString("id") == id) continue
+            if (o.optString("collection") == collection && o.optString("id") == id) {
+                if (!o.optBoolean(DELETE)) carried = o.optJSONObject("fields") ?: JSONObject()
+                continue
+            }
             out.put(o)
         }
+        val merged = JSONObject(carried.toString())
+        fields.forEach { (k, v) -> if (v != null) merged.put(k, v) }
         val obj = JSONObject()
         obj.put("collection", collection)
         obj.put("id", id)
         obj.put("uid", uid)
-        obj.put("fields", JSONObject(fields.filterValues { it != null } as Map<*, *>))
+        // «تعديل على سجل موجود» مش «إنشاء»: لما يتبعت لازم `update()` — `set(merge)`
+        // بيعمل المستند لو اتمسح، فسجل اتمسح على الصفحة كان بيرجع من الطابور كسجل ناقص.
+        // لو فيه إنشاء في الطابور أصلاً، البند بيفضل إنشاء (الاتنين اندمجوا فوق).
+        if (patch && carried.length() == 0) obj.put("patch", true)
+        obj.put("fields", merged)
         out.put(obj)
         p.edit().putString(KEY, out.toString()).apply()
     }
@@ -190,8 +203,23 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 // Firestore بيفهمه (List/Map) قبل الإرسال.
                 val map = mutableMapOf<String, Any?>()
                 for (k in fields.keys()) map[k] = plain(fields.get(k))
-                Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
-                    .set(map, SetOptions.merge()).await()
+                val doc = Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
+                if (item.optBoolean("patch")) {
+                    @Suppress("UNCHECKED_CAST")
+                    val upd = map.filterValues { it != null } as Map<String, Any>
+                    try {
+                        doc.update(upd).await()
+                        Outbox.remove(collection, id)
+                    } catch (e: Exception) {
+                        val missing = e is com.google.firebase.firestore.FirebaseFirestoreException &&
+                            e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.NOT_FOUND
+                        // السجل اتمسح من مكان تاني: التعديل بيتشال من الطابور بدل ما يعيد
+                        // المحاولة للأبد أو يخلق السجل من جديد بحقول ناقصة.
+                        if (missing) Outbox.remove(collection, id) else failed++
+                    }
+                    continue
+                }
+                doc.set(map, SetOptions.merge()).await()
                 Outbox.remove(collection, id)
             } catch (e: Exception) {
                 failed++

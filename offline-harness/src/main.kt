@@ -345,6 +345,18 @@ fun crossFrontEnd(): Int {
     val ghost = FakeServer.docs["$CLINIC/bookings/bk-gone"]
     check("booking.deleted_on_web.stays_deleted", if (ghost == null) "absent" else "recreated:$ghost", "absent")
 
+    // نفس الحالة في مسار الفلوس: زيارة اتمسحت على الصفحة، والدكتور يعدّل فلوسها هنا.
+    // `write` = set(merge) كان بيعمل زيارة فيها سعر بس — من غير مريض ولا تاريخ — فالفلوس
+    // تختفي من حساب المريض وتفضل مستند معلّق.
+    seed("patients/p5b", "name" to "ريم")
+    seed("visits/v-gone", "patientId" to "p5b", "price" to 200.0, "discount" to 0.0,
+        "date" to today.toString(), "items" to listOf(mapOf("name" to "حشو", "price" to 200.0)))
+    repo.loadAll { _, _ -> }
+    FakeServer.docs.remove("$CLINIC/visits/v-gone")      // deleted on the web page
+    repo.setVisitPrice("v-gone", 150.0, 0.0)
+    val visitGhost = FakeServer.docs["$CLINIC/visits/v-gone"]
+    check("visit.deleted_on_web.stays_deleted", if (visitGhost == null) "absent" else "recreated:$visitGhost", "absent")
+
     // ---------------------------------------------------------------- W6
     hdr("W6", "a visit the web wrote, its price edited by the app's «تعديل الفلوس»")
     FakeServer.reset(); Outbox.clear()

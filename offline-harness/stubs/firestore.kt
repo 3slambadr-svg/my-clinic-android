@@ -2,7 +2,10 @@ package com.google.firebase.firestore
 
 import com.google.android.gms.tasks.Task
 
-class FirebaseFirestoreException(m: String) : Exception(m)
+class FirebaseFirestoreException(m: String, val code: Code = Code.UNKNOWN) : Exception(m) {
+    /** نفس الشكل اللي التطبيق بيقرا منه: `e.code == FirebaseFirestoreException.Code.NOT_FOUND`. */
+    enum class Code { NOT_FOUND, UNKNOWN }
+}
 
 /** The whole "cloud" the test talks to. */
 object FakeServer {
@@ -33,6 +36,33 @@ object FakeServer {
                 log.add("SET $path keys=${fields.keys}")
                 t.succeed(null)
             } catch (e: Exception) { t.fail(e) }
+        }
+        return t
+    }
+
+    /**
+     * `update()` — تعديل مستند **موجود**. Firestore بيرفض التعديل لو المستند مش موجود
+     * (NOT_FOUND)، وبيرفض كمان لو المستند فيه حقل مش موجود. التاني مش بيحصل في التطبيق
+     * لأنه بيكتب حقول بيعرفها، فبنمثّل الأول بس — وده اللي عليه فحص W5.
+     */
+    fun update(path: String, fields: Map<String, Any?>): Task<Void?> {
+        val t = Task<Void?>()
+        when (mode) {
+            Mode.PENDING -> {}
+            Mode.ERROR -> t.fail(FirebaseFirestoreException("UNAVAILABLE: Unable to resolve host"))
+            Mode.ONLINE -> {
+                val doc = docs[path]
+                if (doc == null) {
+                    t.fail(FirebaseFirestoreException("NOT_FOUND: no entity to update: $path", FirebaseFirestoreException.Code.NOT_FOUND))
+                } else {
+                    try {
+                        fields.values.forEach { check(it) }
+                        doc.putAll(fields)
+                        log.add("UPD $path keys=${fields.keys}")
+                        t.succeed(null)
+                    } catch (e: Exception) { t.fail(e) }
+                }
+            }
         }
         return t
     }
@@ -87,6 +117,7 @@ class DocumentReference(val path: String) {
     val reference: DocumentReference get() = this
     fun collection(name: String): CollectionReference = CollectionReference("$path/$name")
     fun set(fields: Map<String, Any?>, options: SetOptions): Task<Void?> = FakeServer.set(path, fields)
+    fun update(fields: Map<String, Any>): Task<Void?> = FakeServer.update(path, fields)
     fun get(): Task<DocumentSnapshot> = FakeServer.read(path)
     fun delete(): Task<Void?> = FakeServer.delete(path)
 }

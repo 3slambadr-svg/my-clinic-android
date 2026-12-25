@@ -238,7 +238,7 @@ class FirestoreRepo(
                             patientId = str(d, "patientId"),
                             patientName = str(d, "patientName"),
                             date = localDate(str(d, "date")),
-                            at = instant(str(d, "at") ?: str(d, "date")),
+                            at = bookingInstant(str(d, "time"), str(d, "at"), str(d, "date")),
                             isFollowUp = bool(d, "followUp"),
                             note = str(d, "notes").ifBlank { str(d, "note") },
                             serviceName = str(d, "serviceName"),
@@ -396,6 +396,26 @@ class FirestoreRepo(
             .recoverCatching { localDate(s).atStartOfDay(ZoneId.systemDefault()).toInstant() }
             .getOrDefault(Instant.now())
 
+    /**
+     * وقت الحجز من المستند. `date` + `time` هو العقد المشترك: الصفحة بتكتبهم وبس،
+     * والتطبيق بيكتبهم مع `at` كمان. فلو `time` موجود هو اللي بيحكم — `at` ممكن يبقى
+     * قديم لما الصفحة تعدّل الوقت وماتلمسوش، و`date` لوحده بيرجّع 12 بالليل لحجز
+     * الصفحة كتبته من غير `at`. الاتنين كانوا بيخلّوا حجز 5:30 يبان 12:00 في التطبيق.
+     */
+    private fun bookingInstant(time: String, iso: String, date: String): Instant {
+        val d = localDate(date)
+        val m = Regex("^(\\d{1,2}):(\\d{2})").find(Fmt.latinDigits(time.trim()))
+        if (m != null) {
+            val h = m.groupValues[1].toIntOrNull() ?: -1
+            val mi = m.groupValues[2].toIntOrNull() ?: -1
+            if (h in 0..23 && mi in 0..59) {
+                return d.atTime(h, mi).atZone(ZoneId.systemDefault()).toInstant()
+            }
+        }
+        if (iso.isNotBlank()) return instant(iso)
+        return d.atStartOfDay(ZoneId.systemDefault()).toInstant()
+    }
+
     /** الوقت ممكن يكون ISO كامل، أو «HH:mm» زي ما الصفحة بتكتب، أو مفيش. */
     private fun instantOrTime(iso: String, time: String, date: String): Instant {
         if (iso.isNotBlank()) return instant(iso)
@@ -451,7 +471,14 @@ class FirestoreRepo(
     override fun patient(id: String): Patient? = patientList.firstOrNull { it.id == id }
     override fun bookingsOn(date: LocalDate): List<Booking> = bookingList.filter { it.date == date }
     override fun bookings(): List<Booking> = bookingList.toList()
-    override fun followUps(): List<FollowUp> = followUpList.sortedBy { it.due }
+    override fun followUps(): List<FollowUp> =
+        followUpList
+            // الصفحة مابتكتبش `patientName` على المتابعة — بتحل الاسم من ملف المريض.
+            // فالمتابعة اللي جاية منها بتيجي من غير اسم، وكانت بتظهر فاضية في التطبيق.
+            .map { f ->
+                if (f.patientName.isBlank()) f.copy(patientName = patient(f.patientId)?.name ?: "") else f
+            }
+            .sortedBy { it.due }
     override fun visitsOf(patientId: String): List<Visit> = visitList.filter { it.patientId == patientId }
     override fun paymentsOf(patientId: String): List<Payment> = paymentList.filter { it.patientId == patientId }
     override fun services(): List<Service> = serviceList.toList()
@@ -557,10 +584,11 @@ class FirestoreRepo(
         val idx = patientList.indexOfFirst { it.id == p.id }
         if (idx < 0) return WriteReceipt("patients", p.id, WriteState.FAILED)
         patientList[idx] = p
-        return write("patients", p.id, mapOf(
+        // `update()` زي الحجز: مريض اتمسح من الصفحة مايرجعش ملف فاضي باسم ورقم تليفون بس.
+        return patchExisting("patients", p.id, mapOf(
             "name" to p.name, "phone" to p.phone, "address" to p.address, "notes" to p.note,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )) { patientList.removeAll { it.id == p.id } }
     }
 
     /** مصروف — نفس حقول الصفحة: `category` (مش `type`)، `amount`، `date` يوم، `note`. */
@@ -577,7 +605,9 @@ class FirestoreRepo(
         if (cancelKind.isNotBlank()) fields["cancelKind"] = cancelKind
         if (status == BookingStatus.ARRIVED) fields["arrivedAt"] = Instant.now().toString()
         if (status == BookingStatus.DONE) fields["doneAt"] = Instant.now().toString()
-        return write("bookings", id, fields)
+        // `update()` مش `set(merge)`: الحجز اللي اتمسح من الصفحة كان بيتكتب تاني كسجل
+        // فاضي فيه الحالة بس — مريض «وصل» وهو مجاش، ومن غير اسم ولا ميعاد ولا سعر.
+        return patchExisting("bookings", id, fields) { bookingList.removeAll { it.id == id } }
     }
 
     override fun deleteExpense(id: String): WriteReceipt {
@@ -669,14 +699,20 @@ class FirestoreRepo(
         val idx = bookingList.indexOfFirst { it.id == b.id }
         if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
         bookingList[idx] = b
-        return write("bookings", b.id, mapOf(
+        // البنود بتتكتب مع السعر: الصفحة بتحسب إجمالي الحجز من `items` (recGross)، فسعر
+        // اتغيّر هنا و`items` فضلت زي ما هي = الحجز بيتحسب عليها بمبلغ تاني خالص.
+        val gross = if (b.serviceGross > 0.0) b.serviceGross else b.price + b.discount
+        return patchExisting("bookings", b.id, mapOf(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
             "price" to b.price, "serviceName" to b.serviceName, "discount" to b.discount,
-            "serviceGross" to b.serviceGross,
+            "serviceGross" to gross,
+            "items" to listOf(
+                mapOf("serviceId" to "", "name" to b.serviceName, "price" to gross, "qty" to 1)
+            ),
             "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )) { bookingList.removeAll { it.id == b.id } }
     }
 
     /**
@@ -751,10 +787,10 @@ class FirestoreRepo(
         if (fromFollowUp != null) {
             val back = fromFollowUp.copy(due = b.date, done = false, cancelled = false, bookingId = "")
             followUpList[followUpList.indexOf(fromFollowUp)] = back
-            write("followups", back.id, mapOf(
+            patchExisting("followups", back.id, mapOf(
                 "date" to back.due.toString(), "done" to false, "cancelled" to false,
                 "bookingId" to "", "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-            ))
+            )) { followUpList.removeAll { it.id == back.id } }
         } else {
             followUpList.filter { it.bookingId == id }.forEach { f ->
                 followUpList.removeAll { it.id == f.id }
@@ -770,9 +806,9 @@ class FirestoreRepo(
         }
         visitList.filter { it.bookingId == id }.forEach { v ->
             visitList[visitList.indexOf(v)] = v.copy(bookingId = "")
-            write("visits", v.id, mapOf(
+            patchExisting("visits", v.id, mapOf(
                 "bookingId" to "", "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-            ))
+            )) { visitList.removeAll { it.id == v.id } }
         }
         bookingList.removeAll { it.id == id }
         val key = "bookings/$id"
@@ -833,12 +869,19 @@ class FirestoreRepo(
      */
     override fun addFollowUp(f: FollowUp): WriteReceipt {
         refuseWrite("تسجيل متابعة")
+        // الصفحة بتقرا التكرار بـ `Number(f.everyDays) || 2`، فالصفر عندها = «كل يومين».
+        // التطبيق مابيعملش متابعة «مرة واحدة» من أي شاشة، فبنكتب نفس الافتراضي بدل ما
+        // نكتب صفر يبقى له معنى تاني على الطرف التاني.
+        val repeated = if (f.everyDays > 0) f else f.copy(everyDays = 2)
         // وقت القفل بيتكتب مع القفل: من غيره عدّاد التأخير مابيعرفش يبدأ من يوم القفل (SPEC 5.6).
-        val stamped = if ((f.done || f.cancelled) && f.closedAt.isBlank()) f.copy(closedAt = Instant.now().toString()) else f
+        val stamped = if ((repeated.done || repeated.cancelled) && repeated.closedAt.isBlank()) repeated.copy(closedAt = Instant.now().toString()) else repeated
+        // موجود قبل كده = تعديل على مستند قايم (تمرير متابعة، قفل) → `update()`.
+        // جديد = إنشاء. الفرق مهم: التعديل على مستند اتمسح من الصفحة مايعملوش سجل جديد.
+        val existed = followUpList.any { it.id == stamped.id }
         followUpList.removeAll { it.id == stamped.id }
         followUpList.add(stamped)
         val f = stamped
-        return write("followups", f.id, mapOf(
+        val fuFields = mapOf(
             "patientId" to f.patientId, "patientName" to f.patientName,
             "date" to f.due.toString(), "note" to f.note,
             "everyDays" to f.everyDays, "done" to f.done, "cancelled" to f.cancelled,
@@ -846,7 +889,9 @@ class FirestoreRepo(
             "origDate" to (f.origDate?.toString() ?: ""),
             "bookingId" to f.bookingId, "closedAt" to f.closedAt,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )
+        return if (existed) patchExisting("followups", f.id, fuFields) { followUpList.removeAll { it.id == f.id } }
+        else write("followups", f.id, fuFields)
     }
 
     /**
@@ -859,7 +904,7 @@ class FirestoreRepo(
         if (idx < 0) return WriteReceipt("visits", visitId, WriteState.FAILED)
         val updated = reprice(visitList[idx], price, discount)
         visitList[idx] = updated
-        return write("visits", visitId, mapOf(
+        return patchExisting("visits", visitId, mapOf(
             "price" to updated.total, "discount" to discount,
             // البنود بتتكتب كمان: المبلغ الجديد ممكن يزوّد على أول بند، و`items` هو
             // اللي بيخلي مجموع العمود = الكارت.
@@ -867,7 +912,7 @@ class FirestoreRepo(
                 mapOf("serviceId" to it.serviceId, "name" to it.name, "price" to it.price, "qty" to it.qty)
             },
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )) { visitList.removeAll { it.id == visitId } }
     }
 
     // ---------- المستلزمات والاستورات ----------
@@ -985,21 +1030,23 @@ class FirestoreRepo(
         val idx = supplyList.indexOfFirst { it.id == itemId }
         if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
         supplyList[idx] = supplyList[idx].copy(status = "ordered", orderedAt = at.toString())
-        return write("supplies", itemId, mapOf(
+        return patchExisting("supplies", itemId, mapOf(
             "status" to "ordered", "orderedAt" to at.toString(),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )) { supplyList.removeAll { it.id == itemId } }
     }
 
     override fun saveSupply(s: Supply): WriteReceipt {
         refuseWrite("حفظ صنف مستلزمات")
         val idx = supplyList.indexOfFirst { it.id == s.id }
         if (idx >= 0) supplyList[idx] = s else supplyList.add(s)
-        return write("supplies", s.id, mapOf(
+        val supplyFields = mapOf(
             "name" to s.name, "qty" to s.qty, "minQty" to s.minQty, "storeId" to s.storeId,
             "status" to s.status, "orderedAt" to s.orderedAt,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )
+        return if (idx >= 0) patchExisting("supplies", s.id, supplyFields) { supplyList.removeAll { it.id == s.id } }
+        else write("supplies", s.id, supplyFields)
     }
 
     override fun deleteSupply(id: String): WriteReceipt {
@@ -1047,10 +1094,10 @@ class FirestoreRepo(
         val idx = supplyList.indexOfFirst { it.id == itemId }
         if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
         supplyList[idx] = supplyList[idx].copy(storeId = storeId)
-        return write("supplies", itemId, mapOf(
+        return patchExisting("supplies", itemId, mapOf(
             "storeId" to storeId,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )) { supplyList.removeAll { it.id == itemId } }
     }
 
     override fun setSupplyStatus(itemId: String, status: String): WriteReceipt {
@@ -1058,10 +1105,10 @@ class FirestoreRepo(
         val idx = supplyList.indexOfFirst { it.id == itemId }
         if (idx < 0) return WriteReceipt("supplies", itemId, WriteState.FAILED)
         supplyList[idx] = supplyList[idx].copy(status = status)
-        return write("supplies", itemId, mapOf(
+        return patchExisting("supplies", itemId, mapOf(
             "status" to status,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        )) { supplyList.removeAll { it.id == itemId } }
     }
 
     override fun deletePatient(id: String) {
@@ -1112,6 +1159,49 @@ class FirestoreRepo(
                 .addOnSuccessListener { snap -> snap.documents.forEach { batch.delete(it.reference) }; done() }
                 .addOnFailureListener { e -> failure = "قراءة $c فشلت: ${e.message}"; done() }
         }
+    }
+
+    /**
+     * تعديل سجل **موجود**. `update()` بقصد مش `set(merge)`: `set` بيعمل المستند لو مش
+     * موجود، فسجل اتمسح على الصفحة كان بيرجع من التطبيق كسجل ناقص (حالة بس، من غير
+     * صاحبه ولا ميعاده ولا سعره). لو المستند مش موجود: السجل بيتشال من المرآة،
+     * والنتيجة FAILED، ومابيتحطش في الطابور عشان مايتخلقش بعد شوية.
+     */
+    private fun patchExisting(collection: String, id: String, fields: Map<String, Any?>, onMissing: () -> Unit): WriteReceipt {
+        refuseWrite("تعديل $collection/$id")
+        val key = "$collection/$id"
+        val clean = fields.entries.filter { it.value != null }.associate { it.key to it.value!! }
+        pendingWrites.add(key)
+        writeStates[key] = WriteState.QUEUED
+        clinic.collection(collection).document(id).update(clean)
+            .addOnSuccessListener {
+                pendingWrites.remove(key)
+                writeStates[key] = WriteState.ACKED
+                Outbox.remove(collection, id)
+            }
+            .addOnFailureListener { e ->
+                pendingWrites.remove(key)
+                val missing = e is com.google.firebase.firestore.FirebaseFirestoreException &&
+                    e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.NOT_FOUND
+                if (missing && Outbox.pendingIds(collection).contains(id)) {
+                    // مفيش مستند في السحابة لسه لأن إنشاءه نفسه في الطابور (اتعمل والتطبيق
+                    // أوفلاين). التعديل بيتضم لبند الإنشاء — `Outbox.enqueue` بيدمج — فلما
+                    // الطابور يمشي السجل بيتكتب كامل بحالته الجديدة، مش حالة على الفاضي.
+                    writeStates[key] = WriteState.QUEUED
+                    Outbox.enqueue(collection, id, clean, uid, patch = true)
+                    Outbox.schedule()
+                } else if (missing) {
+                    writeStates[key] = WriteState.FAILED
+                    lastError = "$collection/$id مش موجود في السحابة — اتشال من الشاشة"
+                    onMissing()
+                } else {
+                    writeStates[key] = WriteState.QUEUED
+                    Outbox.enqueue(collection, id, clean, uid, patch = true)
+                    Outbox.schedule()
+                    lastError = "تعديل $collection/$id فشل — اتحفظ في الطابور: ${e.message}"
+                }
+            }
+        return WriteReceipt(collection, id, WriteState.QUEUED)
     }
 
     /**
