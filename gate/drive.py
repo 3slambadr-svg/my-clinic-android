@@ -1290,14 +1290,48 @@ def password_route(cfg, password, d, tag):
     typed_note = ("the field read %d characters after typing %d"
                   % (len(typed or ""), len(password)))
     shot(os.path.join(d, "shot_%s_filled.png" % tag))
-    if not tap_first(cfg["submitLabels"], wait=2.5, swipes=1, exclude=cfg["passwordRoute"]):
-        sh("input", "keyevent", "KEYCODE_ENTER")
-        time.sleep(2.5)
+    open(os.path.join(d, "ui_%s_typed.xml" % tag), "w", encoding="utf-8").write(ui())
+    submitted = tap_first(cfg["submitLabels"], wait=2.5, swipes=2, exclude=cfg["passwordRoute"])
+    how = "button" if submitted else None
+    if not submitted:
+        # the keyboard can still be animating when the tree is first read: one quiet re-read
+        # before any fallback, so a button that IS on screen is not reported as missing
+        time.sleep(1.0)
+        if tap_first(cfg["submitLabels"], wait=1.5, swipes=1, exclude=cfg["passwordRoute"]):
+            submitted, how = True, "button after the keyboard settled"
+    if not submitted:
+        # 1. on a 384x640 screen the button is not composed at all while the keyboard is up, so
+        #    the IME's own action key is the next thing a person would press
+        for label in ("Done", "Enter", "تم", "إنهاء", "تمّ"):
+            hits = find(ui(), label, field="contentDesc")
+            if hits:
+                tap(*hits[0]["tap"])
+                time.sleep(1.5)
+                how = "ime-action «%s»" % label
+                break
+    if how is None:
+        # 2. ENTER, repeated: the first one commits the composing text and does not reach onDone
+        for _ in range(3):
+            sh("input", "keyevent", "KEYCODE_ENTER")
+            time.sleep(1.2)
+            if not any(cfg["lockedText"] in x for x in texts(ui())):
+                break
+        how = "enter x3"
+    if any(cfg["lockedText"] in x for x in texts(ui())):
+        # 3. BACK with the IME up closes the keyboard, not the app (the drawer is what BACK
+        #    finishes, and it is not open here), and the button is visible once it is gone
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.0)
+        if tap_first(cfg["submitLabels"], wait=2.0, swipes=1, exclude=cfg["passwordRoute"]):
+            how = "button after the keyboard was dismissed"
+    rec_submit = how or "nothing to press"
+    open(os.path.join(d, "submit_%s.txt" % tag), "w", encoding="utf-8").write(rec_submit)
+    time.sleep(1.5)
     after = texts(ui())
     new = [x for x in after if x not in before]
     shot(os.path.join(d, "shot_%s_after.png" % tag))
     return (any(cfg["lockedText"] in x for x in after), new,
-            "typed and submitted; %s" % typed_note)
+            "typed and submitted via %s; %s" % (rec_submit, typed_note))
 
 
 def run_lock():
@@ -1329,12 +1363,19 @@ def run_lock():
     xml = ui()
     with open(os.path.join(d, "ui_locked.xml"), "w", encoding="utf-8") as f:
         f.write(xml)
+    promised_before = [x for x in texts(xml) if "هيفتح على" in x]
+    rec["promised_before_tap"] = promised_before[:2]
+    rec["bar_under_lock"] = [x for x in texts(xml) if x.strip() in (CFG.get("bottomNavSpec") or [])]
     hits = find(xml, cfg["tabToTapUnderLock"])
     if hits:
         tap(*hits[0]["tap"])
         time.sleep(1.5)
+    else:
+        rec["tab_tap"] = "no «%s» under the lock" % cfg["tabToTapUnderLock"]
     shot(os.path.join(d, "shot_450ms.png"))
     t = texts(ui())
+    promised = [x for x in t if "هيفتح على" in x and cfg["tabToTapUnderLock"] in x]
+    rec["promised_after_tap"] = promised[:2]
     refusal = [f for f in cfg["forbid"] if any(f in x for x in t)]
     still = any(cfg["lockedText"] in x for x in t)
     rec["after_tab_texts"] = t[:30]
@@ -1403,12 +1444,18 @@ def run_lock():
                   "the password route is not in this build yet: %s" % note, d)
         else:
             rec["wrong_password"] = {"still_locked": still, "new_texts": new[:10]}
-            if still and new:
+            # the typed dots and the field's own label are not the app saying anything: the
+            # rejection word is what a person reads, and the path config already names it.
+            word = cfg.get("wrongPasswordText") or "غلط"
+            said = [x for x in new if word in x]
+            rec["wrong_password"]["rejection"] = said[:4]
+            if still and said:
                 check(cfg["id"] + "c", "wrong_password_stays_locked", "PASS",
-                      "a wrong password kept the lock and said: %s" % " | ".join(new[:4]), d)
+                      "a wrong password kept the lock and said: %s" % " | ".join(said[:4]), d)
             elif still:
                 check(cfg["id"] + "c", "wrong_password_stays_locked", "FAIL",
-                      "a wrong password kept the lock but said nothing: no reason on screen", d)
+                      "a wrong password kept the lock but said no reason: no «%s» on screen. "
+                      "new texts: %s" % (word, " | ".join(new[:4])), d)
             else:
                 check(cfg["id"] + "c", "wrong_password_stays_locked", "FAIL",
                       "a wrong password unlocked the app: anyone holding the phone is inside", d)
@@ -1416,6 +1463,27 @@ def run_lock():
             # 4. the right password opens the screen that was tapped under the lock
             still, new, note = password_route(cfg, cfg["testPassword"], d, "right")
             t = texts(ui())
+            # the lock step opens the drawer to reach «اقفل الآن», and the app brings that
+            # drawer back after unlocking, on top of the screen this check is about
+            drawer_note = ""
+            marker = cfg.get("drawerMarker") or ""
+            if marker and any(marker in x for x in t):
+                # BACK is not the tool for this drawer: it does not consume the key, so it
+                # reaches the activity and finishes the app - measured on all three lanes as a
+                # phone sitting on its launcher. The app-bar menu button toggles the drawer
+                # and closes nothing else.
+                menu = cfg.get("drawerMenuButton") or "القائمة"
+                hits, _ = find_scroll(menu)
+                if hits:
+                    tap(*hits[0]["tap"])
+                    time.sleep(1.2)
+                    t = texts(ui())
+                    drawer_note = " (the drawer the lock step left open was closed with «%s»)" % menu
+                    rec["drawer_closed_before_read"] = True
+                else:
+                    drawer_note = (" (the drawer was open and «%s» was not on the screen to "
+                                   "close it)" % menu)
+                    rec["drawer_closed_before_read"] = False
             on_target = any(cfg["expectedScreenText"] in x for x in t)
             rec["right_password"] = {"still_locked": still, "on_target": on_target, "texts": t[:12]}
             shot(os.path.join(d, "shot_after_unlock.png"))
@@ -1424,14 +1492,23 @@ def run_lock():
             elif still:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "FAIL",
                       "the right password did not unlock the app. texts: %s" % " | ".join(t[:6]), d)
-            elif on_target:
+            elif on_target and promised:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "PASS",
-                      "the right password opened «%s», the screen tapped under the lock"
-                      % cfg["tabToTapUnderLock"], d)
+                      "the lock screen promised «%s» and the right password opened it%s"
+                      % (cfg["tabToTapUnderLock"], drawer_note), d)
+            elif on_target:
+                check(cfg["id"] + "d", "right_password_opens_tapped_screen", "FAIL",
+                      "the right password landed on «%s», but the lock screen promised nothing: "
+                      "the bar is not taking a tap under the lock%s"
+                      % (cfg["tabToTapUnderLock"], drawer_note), d)
             else:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "FAIL",
-                      "the right password unlocked the app but not onto «%s». texts: %s"
-                      % (cfg["tabToTapUnderLock"], " | ".join(t[:6])), d)
+                      "the right password unlocked the app but not onto «%s»%s%s. texts: %s"
+                      % (cfg["tabToTapUnderLock"], drawer_note,
+                         (" — the lock screen promised «%s»" % promised[0]) if promised
+                         else " — and the lock screen promised nothing, so the bar is not "
+                              "taking a tap under the lock",
+                         " | ".join(t[:6])), d)
     else:
         t = texts(ui())
         on_target = any(cfg["expectedScreenText"] in x for x in t)
@@ -2329,6 +2406,11 @@ def run_money():
     check(ids["b"], names["b"], "PASS", "the dialog closed after «%s»" % pressed, d)
 
     after_rows = len(method_rows(cfg))
+    # on a short screen the list starts under the fold: the same swipe C20f already does
+    if after_rows == before_rows:
+        swipe_up()
+        time.sleep(1.0)
+        after_rows = len(method_rows(cfg))
     shot(os.path.join(d, "shot_after.png"))
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump({"before_balance": before, "amount": amount, "submit": pressed,
