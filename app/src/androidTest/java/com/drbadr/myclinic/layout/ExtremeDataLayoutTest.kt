@@ -76,6 +76,66 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
         finish("$screen at font 2.0")
     }
 
+    /**
+     * D2: الصف بيقسم المساحة بدل ما يتخانق عليها.
+     *
+     * أطول اسم عربي + رقم من 15 خانة على اليمين، ومبلغ سبع خانات على الشمال. الاتنين
+     * لازم يكونوا كاملين جوه الكارت ومش راكبين على بعض، على 1.0 وعلى 2.0 — والمبلغ
+     * مايتزنقش (عرضه أكبر من صفر) والاسم ماياكلش الصف كله.
+     *
+     * الفشل بيطبع الحدود، والنجاح بيسجّلها كمان: السطر «ROWSPLIT» هو الرقم اللي
+     * بيتقرا بعد كده، مش صورة محتاجة عين.
+     */
+    @Test
+    fun patientsRowKeepsTheNameAndTheAmountApartAtBothScales() {
+        val screen = "patients row"
+        listOf(1.0f, 2.0f).forEach { scale ->
+            // حجم الخط الأول، وبعده الزرع: إعادة الإنشاء بتعمل AppState جديد والديمو بيرجع فاضي.
+            setFontScale(scale)
+            if (!newBooking(Extreme.LONG_AR, Extreme.PHONE15)) {
+                skippedStep("$screen at font $scale", "the long-named patient was not created")
+                return@forEach
+            }
+            if (!addPayment(Extreme.LONG_AR, Extreme.SEVEN_DIGITS)) {
+                skippedStep("$screen at font $scale", "the payment was not recorded, so the row has no amount to keep")
+                return@forEach
+            }
+            tapTab("المرضى")
+            rule.waitForIdle()
+            logBounds(screen, Extreme.LONG_AR)
+            logBounds(screen, Extreme.PHONE15)
+            logBounds(screen, "\u062c.\u0645", contains = true)
+            val name = flatten().firstOrNull { textOf(it) == Extreme.LONG_AR }
+            val amount = flatten().firstOrNull { textOf(it).contains("\u062c.\u0645") }
+            if (name == null || amount == null) {
+                problem(
+                    "$screen at font $scale: name=${name != null} amount=${amount != null} — " +
+                        "one of the two is missing, so the row cannot be judged"
+                )
+            } else {
+                val n = name.boundsInRoot
+                val a = amount.boundsInRoot
+                if (a.width < 1f) problem(
+                    "$screen at font $scale: the amount is squeezed to ${a.width.toInt()}px at " +
+                        "${a.left.toInt()},${a.top.toInt()}..${a.right.toInt()},${a.bottom.toInt()}px"
+                )
+                if (a.right > n.left + 1f) problem(
+                    "$screen at font $scale: the amount " +
+                        "${a.left.toInt()},${a.top.toInt()}..${a.right.toInt()},${a.bottom.toInt()}px " +
+                        "runs into the name column ${n.left.toInt()},${n.top.toInt()}..${n.right.toInt()},${n.bottom.toInt()}px"
+                )
+                log(
+                    "ROWSPLIT font $scale: name " +
+                        "${n.left.toInt()},${n.top.toInt()}..${n.right.toInt()},${n.bottom.toInt()}px " +
+                        "amount ${a.left.toInt()},${a.top.toInt()}..${a.right.toInt()},${a.bottom.toInt()}px " +
+                        "window ${windowPx()}"
+                )
+            }
+            shot("patients-row")
+        }
+        finish(screen)
+    }
+
     @Test
     fun patientFileHoldsTheNameAndTheFifteenDigitPhone() {
         val screen = "patient file"

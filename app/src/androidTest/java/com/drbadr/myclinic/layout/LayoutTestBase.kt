@@ -415,6 +415,33 @@ abstract class LayoutTestBase {
         else null
     }
 
+    /**
+     * Records a label's pixel bounds whether it passes or not.
+     *
+     * The sidecar JSON next to each shot carries the same numbers, but the report log
+     * is what survives a run whose evidence never gets pulled. D2 needs the name and
+     * the amount measured in the same row, and a pass with no numbers on it is not
+     * evidence of anything.
+     */
+    protected fun logBounds(screen: String, label: String, contains: Boolean = false) {
+        val hits = flatten().filter {
+            val t = textOf(it)
+            if (contains) t.contains(label) else t == label
+        }
+        if (hits.isEmpty()) {
+            log("BOUNDS $screen \u00ab$label\u00bb at font ${config().fontScale} ${screenDp()}: NOT ON THE SCREEN")
+            return
+        }
+        hits.forEach { n ->
+            val b = n.boundsInRoot
+            log(
+                "BOUNDS $screen \u00ab${textOf(n)}\u00bb at font ${config().fontScale} ${screenDp()}: " +
+                    "${b.left.toInt()},${b.top.toInt()}..${b.right.toInt()},${b.bottom.toInt()}px " +
+                    "w=${b.width.toInt()} h=${b.height.toInt()}"
+            )
+        }
+    }
+
     /** A label drawn whole, inside the window. The label must be on this screen. */
     protected fun checkLabel(screen: String, label: String) {
         val hits = flatten().filter { textOf(it) == label }

@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.drbadr.myclinic.BuildConfig
@@ -598,22 +599,44 @@ fun PatientsScreen(state: AppState) {
         ) {
             items(patients) { p ->
                 CardBox {
+                    // الصف بيقسم المساحة بدل ما يتخانق عليها: الرصيد بيتقاس الأول
+                    // بعرضه هو، والاسم والتليفون بياخدوا اللي فاضل. من غير weight كان
+                    // الاسم الطويل بياخد الصف كله والرصيد بيتزنق، أو العكس — وعلى
+                    // خط 2.0 كان الاسم بيطلع 101dp بس والرقم بيتقص. maxLines و
+                    // ellipsis بيمنعوا الصف إنه يطول لثلاث سطور ويوطّي اللي بعده،
+                    // و softWrap = false بيمنع رقم من 15 خانة إنه يتكسر في نصه.
                     Row(
                         Modifier.fillMaxWidth().clickable { state.open(Route.PatientFile(p.id)) },
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
-                            Text(p.name, style = MaterialTheme.typography.titleMedium)
-                            Text(p.phone, style = MaterialTheme.typography.bodyMedium)
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                p.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                p.phone,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                         // نفس الحساب اللي شاشة الحسابات بتعرضه: Money.balance، ومريض
                         // مسدد بيقرا «مسدد» مش «٠ ج.م».
                         // فلوس: الرصيد بيظهر للي عنده «الحسابات» أو «شوف الأسعار والأرصدة» بس.
-                        if (state.identity.canSeeMoney()) Text(
-                            remember(state.revision) { val m = Money(state.repo); m.owed(m.balance(p.id)) },
-                            style = MaterialTheme.typography.bodyLarge
-                        )
+                        // الفاصل جوه الشرط: من غير فلوس مفيش فراغ 8dp معلّق على الشمال.
+                        if (state.identity.canSeeMoney()) {
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                remember(state.revision) { val m = Money(state.repo); m.owed(m.balance(p.id)) },
+                                style = MaterialTheme.typography.bodyLarge,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
                     }
                 }
             }

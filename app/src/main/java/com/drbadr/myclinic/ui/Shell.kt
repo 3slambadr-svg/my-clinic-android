@@ -26,10 +26,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -181,7 +183,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                             style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
                             maxLines = 1,
                             softWrap = false,
-                            overflow = TextOverflow.Clip
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -207,7 +209,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         }
                     } else {
                         GlassPanel(
-                            modifier = Modifier.fillMaxWidth().height(42.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 42.dp),
                             shape = RoundedCornerShape(12.dp),
                             tint = p.surface2,
                             topAlpha = 0.55f,
@@ -247,7 +249,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 }
                 if (expanded) {
                     Box(
-                        Modifier.size(32.dp).clickable {
+                        Modifier.sizeIn(minWidth = 32.dp, minHeight = 32.dp).clickable {
                             q = ""
                             expanded = false
                             keyboard?.hide()
@@ -415,9 +417,12 @@ fun ClinicBottomBar(
                             .background(
                                 Brush.verticalGradient(
                                     listOf(
-                                        // المؤشر زجاج أبيض خفيف مش تركواز مصمّت
-                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.22f),
-                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.10f)
+                                        // المؤشر قرص غامق خفيف مش زجاج أبيض: الأبيض
+                                        // كان بيرفع الخلية النشطة لـ#828F8E فيطلع
+                                        // الذهبي 2.08:1 فوق المطلوب. الغامق ده
+                                        // بيدي 3.79 على نفس الأيقونة ونفس الشكل.
+                                        androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.14f),
+                                        androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.06f)
                                     )
                                 )
                             )
