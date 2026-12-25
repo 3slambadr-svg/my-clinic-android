@@ -1,427 +1,428 @@
 {
- "_comment": "Acceptance gate paths for my-clinic-android. Labels are the spec's own words (SPEC.md 2.5, 4.3.2, 4.4, 4.10). Where the app currently uses a different word, 'aliases' turns the miss into LABEL_MISMATCH instead of a vague 'did not open'.",
- "applicationId": "com.drbadr.myclinic.demo",
- "apkGlob": "app/build/outputs/apk/demo/*.apk",
- "launcherLabel": "My clinic",
- "buildTask": "assembleDemo",
- "unitTestTask": "testDemoUnitTest",
- "runnerPinned": "ubuntu-latest",
- "bottomNavSpec": [
-  "الرئيسية",
-  "الحجوزات",
-  "المرضى",
-  "التقارير",
-  "المزيد"
- ],
- "paths": [
-  {
-   "id": "C08",
-   "name": "icon_to_first_screen",
-   "kind": "launcher_icon",
-   "scrollToFind": 3,
-   "pre": [],
-   "tap": "My clinic",
-   "expect": {
-    "all": [
-     "طابور النهاردة"
-    ],
-    "forbid": [
-     "مش مسموح",
-     "مفيش صلاحية",
-     "حصل خطأ في الشاشة"
-    ]
-   },
-   "separateActivity": false,
-   "timeoutMs": 25000
-  },
-  {
-   "id": "C09",
-   "name": "patient_row_to_file",
-   "kind": "tap",
-   "pre": [
-    "tab:المرضى"
-   ],
-   "tap": "أحمد محمود",
-   "pick": "first",
-   "expect": {
-    "all": [
-     "ملف المريض"
-    ],
-    "forbid": [
-     "مش مسموح",
-     "مفيش صلاحية",
-     "المريض مش موجود"
-    ]
-   },
-   "separateActivity": false,
-   "timeoutMs": 20000
-  },
-  {
-   "id": "C10",
-   "name": "new_booking",
-   "kind": "tap",
-   "pre": [
-    "tab:الحجوزات"
-   ],
-   "tap": "حجز جديد",
-   "pick": "first",
-   "expect": {
-    "all": [
-     "اختار مريض موجود"
-    ],
-    "minEditText": 1,
-    "forbid": [
-     "مش مسموح",
-     "مفيش صلاحية"
-    ],
-    "aliases": {
-     "اختار مريض موجود": [
-      "اسم المريض"
-     ]
-    }
-   },
-   "separateActivity": false,
-   "timeoutMs": 20000
-  },
-  {
-   "id": "C11",
-   "name": "reports_tab",
-   "kind": "tap",
-   "pre": [],
-   "tap": "التقارير",
-   "pick": "lowest",
-   "expect": {
-    "all": [
-     "النهاردة",
-     "أسبوع",
-     "شهر"
-    ],
-    "aliases": {
-     "أسبوع": [
-      "الأسبوع"
-     ],
-     "شهر": [
-      "الشهر"
-     ]
+  "_comment": "Acceptance gate paths for my-clinic-android. Labels are the spec's own words (SPEC.md 2.5, 4.3.2, 4.4, 4.10). Where the app currently uses a different word, 'aliases' turns the miss into LABEL_MISMATCH instead of a vague 'did not open'.",
+  "applicationId": "com.drbadr.myclinic.demo",
+  "apkGlob": "app/build/outputs/apk/demo/*.apk",
+  "launcherLabel": "My clinic",
+  "buildTask": "assembleDemo",
+  "unitTestTask": "testDemoUnitTest",
+  "runnerPinned": "ubuntu-latest",
+  "bottomNavSpec": [
+    "الرئيسية",
+    "الحجوزات",
+    "المرضى",
+    "التقارير",
+    "المزيد"
+  ],
+  "paths": [
+    {
+      "id": "C08",
+      "name": "icon_to_first_screen",
+      "kind": "launcher_icon",
+      "scrollToFind": 3,
+      "pre": [],
+      "tap": "My clinic",
+      "expect": {
+        "all": [
+          "طابور النهاردة"
+        ],
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية",
+          "حصل خطأ في الشاشة"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 25000
     },
-    "forbid": [
-     "مش مسموح",
-     "مفيش صلاحية"
-    ]
-   },
-   "separateActivity": false,
-   "timeoutMs": 20000
-  },
-  {
-   "id": "C22",
-   "name": "expenses_screen",
-   "kind": "tap",
-   "pre": [
-    "tab:المزيد"
-   ],
-   "tap": "المصروفات",
-   "scrollToFind": 3,
-   "expect": {
-    "all": [
-     "إجمالي الشهر",
-     "آخر المصروفات"
+    {
+      "id": "C09",
+      "name": "patient_row_to_file",
+      "kind": "tap",
+      "pre": [
+        "tab:المرضى"
+      ],
+      "tap": "أحمد محمود",
+      "pick": "first",
+      "expect": {
+        "all": [
+          "ملف المريض"
+        ],
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية",
+          "المريض مش موجود"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
+    },
+    {
+      "id": "C10",
+      "name": "new_booking",
+      "kind": "tap",
+      "pre": [
+        "tab:الحجوزات"
+      ],
+      "tap": "حجز جديد",
+      "pick": "first",
+      "expect": {
+        "all": [
+          "اختار مريض موجود"
+        ],
+        "minEditText": 1,
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية"
+        ],
+        "aliases": {
+          "اختار مريض موجود": [
+            "اسم المريض"
+          ]
+        }
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
+    },
+    {
+      "id": "C11",
+      "name": "reports_tab",
+      "kind": "tap",
+      "pre": [],
+      "tap": "التقارير",
+      "pick": "lowest",
+      "expect": {
+        "all": [
+          "النهاردة",
+          "أسبوع",
+          "شهر"
+        ],
+        "aliases": {
+          "أسبوع": [
+            "الأسبوع"
+          ],
+          "شهر": [
+            "الشهر"
+          ]
+        },
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
+    },
+    {
+      "id": "C22",
+      "name": "expenses_screen",
+      "kind": "tap",
+      "pre": [
+        "tab:المزيد"
+      ],
+      "tap": "المصروفات",
+      "scrollToFind": 3,
+      "expect": {
+        "all": [
+          "إجمالي الشهر",
+          "آخر المصروفات"
+        ],
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية",
+          "حصل خطأ في الشاشة"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
+    },
+    {
+      "id": "C23",
+      "name": "supplies_screen",
+      "kind": "tap",
+      "pre": [
+        "tab:المزيد"
+      ],
+      "tap": "مستلزمات العيادة",
+      "expect": {
+        "all": [
+          "+ نقص جديد"
+        ],
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية",
+          "حصل خطأ في الشاشة"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
+    },
+    {
+      "id": "C24",
+      "name": "settings_screen",
+      "kind": "tap",
+      "pre": [
+        "tab:المزيد"
+      ],
+      "tap": "الإعدادات",
+      "expect": {
+        "all": [
+          "حسابي",
+          "المزامنة السحابية",
+          "بيانات العيادة"
+        ],
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية",
+          "حصل خطأ في الشاشة"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
+    },
+    {
+      "id": "C25",
+      "name": "booking_row_actions",
+      "kind": "tap",
+      "pre": [
+        "tab:الحجوزات"
+      ],
+      "tap": "كريم عبد الله",
+      "pick": "first",
+      "expect": {
+        "all": [
+          "تعديل الحجز"
+        ],
+        "forbid": [
+          "مش مسموح",
+          "مفيش صلاحية",
+          "حصل خطأ في الشاشة"
+        ]
+      },
+      "separateActivity": false,
+      "timeoutMs": 20000
+    }
+  ],
+  "lock": {
+    "id": "C12",
+    "lockButton": "اقفل الآن",
+    "lockButtonVia": "any",
+    "lockedText": "التطبيق مقفول",
+    "tabToTapUnderLock": "المرضى",
+    "expectedTitleAfterUnlock": "المرضى",
+    "openWithBiometric": "افتح ببصمتك أو وشك",
+    "promptTexts": [
+      "بصمة أو وش",
+      "افتح My clinic"
     ],
+    "noBiometricText": "مفيش بصمة ولا وش متسجل على الموبايل",
+    "passwordFallback": "دخول بالباسورد",
     "forbid": [
-     "مش مسموح",
-     "مفيش صلاحية",
-     "حصل خطأ في الشاشة"
-    ]
-   },
-   "separateActivity": false,
-   "timeoutMs": 20000
-  },
-  {
-   "id": "C23",
-   "name": "supplies_screen",
-   "kind": "tap",
-   "pre": [
-    "tab:المزيد"
-   ],
-   "tap": "مستلزمات العيادة",
-   "expect": {
-    "all": [
-     "+ نقص جديد"
+      "مش مسموح",
+      "مفيش صلاحية"
     ],
-    "forbid": [
-     "مش مسموح",
-     "مفيش صلاحية",
-     "حصل خطأ في الشاشة"
-    ]
-   },
-   "separateActivity": false,
-   "timeoutMs": 20000
-  },
-  {
-   "id": "C24",
-   "name": "settings_screen",
-   "kind": "tap",
-   "pre": [
-    "tab:المزيد"
-   ],
-   "tap": "الإعدادات",
-   "expect": {
-    "all": [
-     "حسابي",
-     "المزامنة السحابية",
-     "بيانات العيادة"
+    "expectedScreenText": "ابحث عن مريض بالاسم",
+    "drawerOpener": "المزيد",
+    "drawerMarker": "خروج",
+    "passwordRoute": "دخول بالباسورد",
+    "submitLabels": [
+      "دخول",
+      "تأكيد",
+      "فتح",
+      "متابعة"
     ],
-    "forbid": [
-     "مش مسموح",
-     "مفيش صلاحية",
-     "حصل خطأ في الشاشة"
-    ]
-   },
-   "separateActivity": false,
-   "timeoutMs": 20000
-  },
-  {
-   "id": "C25",
-   "name": "booking_row_actions",
-   "kind": "tap",
-   "pre": [
-    "tab:الحجوزات"
-   ],
-   "tap": "كريم عبد الله",
-   "pick": "first",
-   "expect": {
-    "all": [
-     "تعديل الحجز"
+    "testPassword": "test1234",
+    "wrongPassword": "wrong-0000",
+    "wrongPasswordText": "غلط",
+    "openWithBiometricAliases": [
+      "افتح بالبصمة",
+      "افتح ببصمتك"
     ],
-    "forbid": [
-     "مش مسموح",
-     "مفيش صلاحية",
-     "حصل خطأ في الشاشة"
+    "noBiometricTextAliases": [
+      "مفيش بصمة متسجلة على الموبايل"
     ]
-   },
-   "separateActivity": false,
-   "timeoutMs": 20000
+  },
+  "drawerSpec": [
+    "الرئيسية",
+    "الحجوزات",
+    "المرضى",
+    "الحسابات",
+    "المصروفات",
+    "مستلزمات العيادة",
+    "الروشتات",
+    "التقارير",
+    "الإشعارات",
+    "الإعدادات"
+  ],
+  "homeAnchor": "حجوزات النهاردة",
+  "prescription": {
+    "id": "C19",
+    "navPath": [
+      "المزيد",
+      "الروشتات"
+    ],
+    "openRow": "فتح",
+    "screenTexts": [
+      "طباعة",
+      "نسخ",
+      "إغلاق"
+    ],
+    "printLabel": "طباعة",
+    "sheetTexts": [
+      "Save as PDF",
+      "Print",
+      "طباعة",
+      "Save",
+      "حفظ"
+    ],
+    "saveLabels": [
+      "Save to PDF",
+      "SAVE",
+      "Save",
+      "حفظ",
+      "PDF",
+      "حفظ في التنزيلات",
+      "Downloads"
+    ],
+    "pdfDirs": [
+      "/sdcard/Download",
+      "/sdcard/Documents",
+      "/sdcard/Downloads"
+    ],
+    "paperDesc": "ورقة الروشتة",
+    "printerLabels": [
+      "Select a printer",
+      "اختار الطابعة",
+      "الطابعة",
+      "اختر طابعة",
+      "تحديد طابعة"
+    ],
+    "pdfDestinationLabels": [
+      "Save as PDF",
+      "حفظ كـ PDF",
+      "حفظ بتنسيق PDF",
+      "حفظ بصيغة PDF"
+    ]
+  },
+  "money": {
+    "id": "C20",
+    "patient": "أحمد محمود",
+    "method": "فودافون كاش",
+    "amount": "50",
+    "navPayments": [
+      "المزيد",
+      "المدفوعات"
+    ],
+    "navAccounts": [
+      "المزيد",
+      "الحسابات"
+    ],
+    "newPayment": "+ دفعة",
+    "submit": "تسجيل الدفعة",
+    "deleteRow": "مسح",
+    "confirmDelete": "أيوه، امسح",
+    "ackedWord": "اتحفظ",
+    "todayPayments": "مدفوعات النهاردة",
+    "balanceLabel": "الرصيد",
+    "amountTag": "payment_amount",
+    "patientTag": "payment_patient",
+    "submitLabels": [
+      "تسجيل الدفعة",
+      "احفظ",
+      "حفظ"
+    ],
+    "patientPhone": "01000000001",
+    "confirmDeleteLabels": [
+      "احذف",
+      "أيوه، امسح",
+      "امسح الدفعة"
+    ]
+  },
+  "visits": {
+    "id": "C21",
+    "patient": "أحمد محمود",
+    "newVisit": "+ زيارة / خدمة",
+    "services": [
+      "حشو · 400",
+      "تنظيف جير · 250"
+    ],
+    "discountLabel": "خصم (اختياري)",
+    "discount": "50",
+    "submitLabels": [
+      "حفظ",
+      "احفظ"
+    ],
+    "visitsTab": "الزيارات",
+    "statementTab": "كشف الحساب",
+    "expect": {
+      "serviceLines": [
+        "حشو",
+        "تنظيف جير"
+      ],
+      "prices": [
+        400,
+        250
+      ],
+      "discountLine": "خصم − 50",
+      "gross": "الخدمات 650",
+      "net": "600",
+      "statementServices": "حشو + تنظيف جير",
+      "statementMath": "الخدمات 650 − خصم 50",
+      "statementNet": "600"
+    },
+    "noteText": "مراجعة حشو",
+    "noteTag": "visit_notes",
+    "noteLabel": "ملاحظات (اختياري)",
+    "noteTextAscii": "note-2026"
+  },
+  "navBand": [
+    0.88,
+    0.97
+  ],
+  "bookings": {
+    "id": "C26",
+    "tab": "الحجوزات",
+    "dayPrev": "اليوم السابق",
+    "searchLabel": "بحث بالاسم أو رقم الموبايل",
+    "countBooked": "محجوز",
+    "countWaiting": "في الانتظار",
+    "countDone": "خلص",
+    "firstPatient": "كريم عبد الله",
+    "secondPatient": "هدى فتحي",
+    "arrive": "وصل (تسجيل حضور)",
+    "arrived": "وصل / مستني",
+    "chair": "دخل الكرسي",
+    "inChair": "في الكرسي",
+    "checkout": "خلص وحساب",
+    "totalLabel": "الإجمالي بعد الخصم",
+    "paidLabel": "المبلغ المدفوع",
+    "methodLabel": "طريقة الدفع",
+    "paidTag": "checkout_paid",
+    "paidAmount": "50",
+    "save": "حفظ",
+    "done": "خلص",
+    "cancel": "إلغاء الحجز",
+    "noShow": "لم يحضر",
+    "cancelKind": "ملغي",
+    "delete": "حذف",
+    "confirmDelete": "امسح الحجز",
+    "edit": "تعديل الحجز",
+    "openFile": "فتح ملف المريض",
+    "patientsTab": "المرضى",
+    "newTag": "bookings_new",
+    "formMarker": "حجز جديد",
+    "nameTag": "booking_new_name",
+    "newName": "Probe%sBooking",
+    "newNameText": "Probe Booking",
+    "saveBooking": "حفظ الحجز",
+    "bannerOk": "تمام",
+    "cancelName": "ProbeCancel",
+    "filePatient": "ProbeFile",
+    "patientDelete": "مسح الملف بالكامل",
+    "patientDeleteConfirm": "امسح",
+    "fileMarker": "ملف المريض",
+    "discountName": "ProbeDisc",
+    "servicePick": "حشو · 400 ج.م",
+    "discountAmount": "50",
+    "netAfterDiscount": "350"
   }
- ],
- "lock": {
-  "id": "C12",
-  "lockButton": "اقفل الآن",
-  "lockButtonVia": "any",
-  "lockedText": "التطبيق مقفول",
-  "tabToTapUnderLock": "المرضى",
-  "expectedTitleAfterUnlock": "المرضى",
-  "openWithBiometric": "افتح ببصمتك أو وشك",
-  "promptTexts": [
-   "بصمة أو وش",
-   "افتح My clinic"
-  ],
-  "noBiometricText": "مفيش بصمة ولا وش متسجل على الموبايل",
-  "passwordFallback": "دخول بالباسورد",
-  "forbid": [
-   "مش مسموح",
-   "مفيش صلاحية"
-  ],
-  "expectedScreenText": "ابحث عن مريض بالاسم",
-  "drawerOpener": "المزيد",
-  "drawerMarker": "خروج",
-  "passwordRoute": "دخول بالباسورد",
-  "submitLabels": [
-   "دخول",
-   "تأكيد",
-   "فتح",
-   "متابعة"
-  ],
-  "testPassword": "test1234",
-  "wrongPassword": "wrong-0000",
-  "wrongPasswordText": "غلط",
-  "openWithBiometricAliases": [
-   "افتح بالبصمة",
-   "افتح ببصمتك"
-  ],
-  "noBiometricTextAliases": [
-   "مفيش بصمة متسجلة على الموبايل"
-  ]
- },
- "drawerSpec": [
-  "الرئيسية",
-  "الحجوزات",
-  "المرضى",
-  "الحسابات",
-  "المصروفات",
-  "مستلزمات العيادة",
-  "الروشتات",
-  "التقارير",
-  "الإشعارات",
-  "الإعدادات"
- ],
- "homeAnchor": "حجوزات النهاردة",
- "prescription": {
-  "id": "C19",
-  "navPath": [
-   "المزيد",
-   "الروشتات"
-  ],
-  "openRow": "فتح",
-  "screenTexts": [
-   "طباعة",
-   "نسخ",
-   "إغلاق"
-  ],
-  "printLabel": "طباعة",
-  "sheetTexts": [
-   "Save as PDF",
-   "Print",
-   "طباعة",
-   "Save",
-   "حفظ"
-  ],
-  "saveLabels": [
-   "Save to PDF",
-   "SAVE",
-   "Save",
-   "حفظ",
-   "PDF",
-   "حفظ في التنزيلات",
-   "Downloads"
-  ],
-  "pdfDirs": [
-   "/sdcard/Download",
-   "/sdcard/Documents",
-   "/sdcard/Downloads"
-  ],
-  "paperDesc": "ورقة الروشتة",
-  "printerLabels": [
-   "Select a printer",
-   "اختار الطابعة",
-   "الطابعة",
-   "اختر طابعة",
-   "تحديد طابعة"
-  ],
-  "pdfDestinationLabels": [
-   "Save as PDF",
-   "حفظ كـ PDF",
-   "حفظ بتنسيق PDF",
-   "حفظ بصيغة PDF"
-  ]
- },
- "money": {
-  "id": "C20",
-  "patient": "أحمد محمود",
-  "method": "فودافون كاش",
-  "amount": "50",
-  "navPayments": [
-   "المزيد",
-   "المدفوعات"
-  ],
-  "navAccounts": [
-   "المزيد",
-   "الحسابات"
-  ],
-  "newPayment": "+ دفعة",
-  "submit": "تسجيل الدفعة",
-  "deleteRow": "مسح",
-  "confirmDelete": "أيوه، امسح",
-  "ackedWord": "اتحفظ",
-  "todayPayments": "مدفوعات النهاردة",
-  "balanceLabel": "الرصيد",
-  "amountTag": "payment_amount",
-  "patientTag": "payment_patient",
-  "submitLabels": [
-   "تسجيل الدفعة",
-   "احفظ",
-   "حفظ"
-  ],
-  "patientPhone": "01000000001",
-  "confirmDeleteLabels": [
-   "احذف",
-   "أيوه، امسح",
-   "امسح الدفعة"
-  ]
- },
- "visits": {
-  "id": "C21",
-  "patient": "أحمد محمود",
-  "newVisit": "+ زيارة / خدمة",
-  "services": [
-   "حشو · 400",
-   "تنظيف جير · 250"
-  ],
-  "discountLabel": "خصم (اختياري)",
-  "discount": "50",
-  "submitLabels": [
-   "حفظ",
-   "احفظ"
-  ],
-  "visitsTab": "الزيارات",
-  "statementTab": "كشف الحساب",
-  "expect": {
-   "serviceLines": [
-    "حشو",
-    "تنظيف جير"
-   ],
-   "prices": [
-    400,
-    250
-   ],
-   "discountLine": "خصم − 50",
-   "gross": "الخدمات 650",
-   "net": "600",
-   "statementServices": "حشو + تنظيف جير",
-   "statementMath": "الخدمات 650 − خصم 50",
-   "statementNet": "600"
-  },
-  "noteText": "مراجعة حشو",
-  "noteTag": "visit_notes",
-  "noteLabel": "ملاحظات (اختياري)"
- },
- "navBand": [
-  0.88,
-  0.97
- ],
- "bookings": {
-  "id": "C26",
-  "tab": "الحجوزات",
-  "dayPrev": "اليوم السابق",
-  "searchLabel": "بحث بالاسم أو رقم الموبايل",
-  "countBooked": "محجوز",
-  "countWaiting": "في الانتظار",
-  "countDone": "خلص",
-  "firstPatient": "كريم عبد الله",
-  "secondPatient": "هدى فتحي",
-  "arrive": "وصل (تسجيل حضور)",
-  "arrived": "وصل / مستني",
-  "chair": "دخل الكرسي",
-  "inChair": "في الكرسي",
-  "checkout": "خلص وحساب",
-  "totalLabel": "الإجمالي بعد الخصم",
-  "paidLabel": "المبلغ المدفوع",
-  "methodLabel": "طريقة الدفع",
-  "paidTag": "checkout_paid",
-  "paidAmount": "50",
-  "save": "حفظ",
-  "done": "خلص",
-  "cancel": "إلغاء الحجز",
-  "noShow": "لم يحضر",
-  "cancelKind": "ملغي",
-  "delete": "حذف",
-  "confirmDelete": "امسح الحجز",
-  "edit": "تعديل الحجز",
-  "openFile": "فتح ملف المريض",
-  "patientsTab": "المرضى",
-  "newTag": "bookings_new",
-  "formMarker": "حجز جديد",
-  "nameTag": "booking_new_name",
-  "newName": "Probe%sBooking",
-  "newNameText": "Probe Booking",
-  "saveBooking": "حفظ الحجز",
-  "bannerOk": "تمام",
-  "cancelName": "ProbeCancel",
-  "filePatient": "ProbeFile",
-  "patientDelete": "مسح الملف بالكامل",
-  "patientDeleteConfirm": "امسح",
-  "fileMarker": "ملف المريض",
-  "discountName": "ProbeDisc",
-  "servicePick": "حشو · 400 ج.م",
-  "discountAmount": "50",
-  "netAfterDiscount": "350"
- }
 }

@@ -3737,23 +3737,32 @@ def run_visit_money():
     if note_field is None:
         note_field, why_note = _bk_field_near(note_label)
     note_typed = False
+    note_why = ""
     if note_field is not None:
+        tag = cfg.get("noteTag", "visit_notes")
         tap(*note_field)
         time.sleep(0.8)
-        # `adb shell input text` بيقسم على المسافة: «مراجعة حشو» بتوصل «مراجعة» وبس.
-        # %s هي المسافة في الأمر ده. وبنقرا الخانة بعد الكتابة بدل ما نفترض إنها اتكتبت.
-        sh("input", "text", note.replace(" ", "%s"))
-        time.sleep(0.8)
-        got_note = (field_text(cfg.get("noteTag", "visit_notes")) or "").strip()
+
+        def _type(s):
+            # %s هي المسافة في `adb shell input text`، والخانة بتتقرا بعد الكتابة
+            # بدل ما نفترض إن الكلام وصل.
+            sh("input", "text", s.replace(" ", "%s"))
+            time.sleep(0.9)
+            return (field_text(tag) or "").strip()
+
+        got_note = _type(note)
         if note not in got_note:
-            # محاولة تانية: امسح اللي فيها واكتب تاني
-            for _ in range(len(got_note) + 4):
+            # `adb shell input text` مابيوصّلش حروف عربي: الكيبورد مفتوح والخانة فاضية
+            # (shot_note_typed.png من تشغيل 51813791189). فبنكتب نص لاتيني وبنقول في
+            # الحكم إن اللي اتكتب لاتيني، بدل ما نسيب السطر من غير قياس.
+            for _ in range(len(got_note) + 6):
                 sh("input", "keyevent", "KEYCODE_DEL")
-            sh("input", "text", note.replace(" ", "%s"))
-            time.sleep(0.8)
-            got_note = (field_text(cfg.get("noteTag", "visit_notes")) or "").strip()
+            note = cfg.get("noteTextAscii", "note-2026")
+            got_note = _type(note)
+            note_why = ("; the box takes ASCII only: «%s» was read back, the Arabic text left it "
+                        "empty because adb input text cannot carry it" % got_note)
         shot(os.path.join(d, "shot_note_typed.png"))
-        note_typed = note in got_note
+        note_typed = bool(got_note) and note in got_note
         if not note_typed:
             stop_at("d", "the notes box would not take the text: it reads «%s» after typing «%s»"
                     % (got_note, note))
@@ -3819,7 +3828,7 @@ def run_visit_money():
                          "show it, even after %d swipes. The tab says: %s"
                     % (note, swipes, " | ".join(texts(ui())[:24])[:400]))
             return
-        good("d", "the visit row carries the note «%s»" % note)
+        good("d", "the visit row carries the note «%s»%s" % (note, note_why))
     else:
         stop_at("d", "no field tagged %s in the visit form, so the note could not be typed"
                 % cfg.get("noteTag", "visit_notes"))
