@@ -167,6 +167,8 @@ dependencies {
     // createComposeRule() محتاج الـ manifest ده عشان يلاقي Activity يشغّلها.
     // الاختبارات بتشتغل على demo، فلازم demoImplementation — debugImplementation
     // لوحدها مابتوصلهاش.
-    demoImplementation("androidx.compose.ui:ui-test-manifest")
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    // بصيغة النص مش الـ accessor: build type اسمه demo متعرّف في نفس الملف،
+    // فالـ accessor بتاعه مش موجود وقت تجميع السكربت (Unresolved reference: demoImplementation).
+    "demoImplementation"("androidx.compose.ui:ui-test-manifest")
+    "debugImplementation"("androidx.compose.ui:ui-test-manifest")
 }
