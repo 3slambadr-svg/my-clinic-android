@@ -1113,6 +1113,18 @@ class FirestoreRepo(
 
     override fun deletePatient(id: String) {
         refuseWrite("مسح ملف مريض")
+        // الـ ids من المرآة **قبل** ما تتشال: لو القراءة من السحابة فشلت (ومن غير نت
+        // بتفشل دايمًا)، دي الوسيلة الوحيدة اللي نعرف بيها دفعاته وحجوزاته عشان
+        // تتسجل في الطابور. قبل كده المسح كان بيقول FAILED ومايدخلش الطابور خالص:
+        // المريض يختفي من الشاشة، ويفضل في السحابة بفلوسه، ويرجع في أول تحميل.
+        val linkedIds: Map<String, List<String>> = mapOf(
+            "bookings" to bookingList.filter { it.patientId == id }.map { it.id },
+            "visits" to visitList.filter { it.patientId == id }.map { it.id },
+            "payments" to paymentList.filter { it.patientId == id }.map { it.id },
+            "discounts" to discountList.filter { it.patientId == id }.map { it.id },
+            "prescriptions" to rxList.filter { it.patientId == id }.map { it.id },
+            "followups" to followUpList.filter { it.patientId == id }.map { it.id }
+        )
         patientList.removeAll { it.id == id }
         visitList.removeAll { it.patientId == id }
         paymentList.removeAll { it.patientId == id }
@@ -1135,10 +1147,12 @@ class FirestoreRepo(
             pending--
             if (pending > 0) return
             if (failure != null) {
+                // القراءة نفسها فشلت (أغلب الوقت: مفيش نت). المسح بيتسجل في الطابور
+                // وينفّذ لما الشبكة ترجع — نفس اللي بيعمله مسح الدفعة والحجز.
                 lastError = failure
                 pendingWrites.remove(key)
-                writeStates["patients/$id"] = WriteState.FAILED
-                return          // القائمة بتفضل فيها، فمفيش ادعاء بمسح
+                queuePatientDeletes(id, linkedIds)
+                return
             }
             batch.commit()
                 .addOnSuccessListener {
@@ -1148,7 +1162,7 @@ class FirestoreRepo(
                 .addOnFailureListener { e ->
                     lastError = "مسح ملف $id فشل: ${e.message}"
                     pendingWrites.remove(key)
-                    writeStates["patients/$id"] = WriteState.QUEUED
+                    queuePatientDeletes(id, linkedIds)
                 }
         }
         clinic.collection("patients").document(id).get()
@@ -1159,6 +1173,19 @@ class FirestoreRepo(
                 .addOnSuccessListener { snap -> snap.documents.forEach { batch.delete(it.reference) }; done() }
                 .addOnFailureListener { e -> failure = "قراءة $c فشلت: ${e.message}"; done() }
         }
+    }
+
+    /**
+     * مسح مريض كامل بيتسجل في الطابور: المريض نفسه + كل سجل مرتبط بيه من المرآة.
+     * الحالة QUEUED مش FAILED — «هيتنفّذ لما الشبكة ترجع» هي الحقيقة.
+     */
+    private fun queuePatientDeletes(id: String, linked: Map<String, List<String>>) {
+        writeStates["patients/$id"] = WriteState.QUEUED
+        Outbox.enqueueDelete("patients", id, uid)
+        linked.forEach { (collection, ids) ->
+            ids.forEach { childId -> Outbox.enqueueDelete(collection, childId, uid) }
+        }
+        Outbox.schedule()
     }
 
     /**

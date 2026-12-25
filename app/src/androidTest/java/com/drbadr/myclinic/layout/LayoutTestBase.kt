@@ -412,8 +412,13 @@ abstract class LayoutTestBase {
             return
         }
         hits.forEach { n ->
-            clipped(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $it") }
-            offscreen(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $it") }
+            // الإحداثيات في الرسالة: «الرئيسية» اللي في البار و«الرئيسية» اللي عنوان
+            // صفحة بيطبعوا نفس السطر، والرقم اللي ورا «أطول من صندوقها» مالوش معنى
+            // غير للتسمية اللي الدكتور بيقراها.
+            val b = n.boundsInRoot
+            val where = "at ${b.left.toInt()},${b.top.toInt()}..${b.right.toInt()},${b.bottom.toInt()}px"
+            clipped(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $where $it") }
+            offscreen(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $where $it") }
         }
         log("LABEL ok-checked $screen «$label» at font ${config().fontScale}")
     }
