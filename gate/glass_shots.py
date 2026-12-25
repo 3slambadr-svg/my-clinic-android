@@ -119,6 +119,17 @@ def settled(limit=4.0):
     return False
 
 
+def animations_off():
+    """الحركات بتتقفل على الإيميوليتور قبل أي صورة.
+
+    الدرج بيتحرك بتحويل scale، و`settled()` بيقارن سكرين شوتس — واتنين متساويين
+    وممكن الصف لسه بيتحرك. الضغطة بتتحسب على مكان والصف يكون اتحرك. بدل ما نقيس
+    حوالين الحركة، بنشيلها من المعادلة.
+    """
+    for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        sh("settings", "put", "global", k, "0")
+
+
 def size():
     out = sh("wm", "size")
     m = re.search(r"(\d+)x(\d+)", out or "")
@@ -299,6 +310,7 @@ def start_app():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    animations_off()
     if not start_app():
         print("FATAL: the app never came to the foreground. Focus: %s" % foreground())
         print(adb("shell", "pm", "list", "packages").strip()[:400])
