@@ -1,7 +1,9 @@
 name: lock-video
 # مؤقت: تسجيل شاشة لمسار القفل عشان الدكتور يشوفه بعينه. بيتشال بعد ما الفيديو يطلع.
-# Temporary: records the real lock flow on the emulator and publishes the mp4 on a branch.
+# Temporary: records the real lock flow on an emulator and publishes the mp4 on a branch.
 # Nothing here is staged: the taps come from gate/drive.py, the same functions the gate runs.
+# The emulator is booted by hand so that every line of the boot and the recording lands in
+# results/emulator.log, which this workflow publishes even when the step fails.
 
 on:
   push:
@@ -16,23 +18,16 @@ concurrency:
   group: lock-video
   cancel-in-progress: true
 
+env:
+  APK_PATH: app/build/outputs/apk/demo/app-demo.apk
+
 jobs:
   record:
-    name: Record the lock flow · ${{ matrix.name }}
+    name: Record the lock flow
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: head
-            ref: main
-          - name: pinned
-            ref: d5b5f36ee0047a96393c6fe775eb3ce64610d702
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ matrix.ref }}
 
       - name: Free disk space
         run: |
@@ -67,48 +62,61 @@ jobs:
         run: gradle :app:assembleDemo --no-daemon --stacktrace
 
       - name: Boot the emulator and record the lock flow
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          TRACE_APK: ${{ github.workspace }}/app/build/outputs/apk/demo/app-demo.apk
-          TRACE_OUT: ${{ github.workspace }}/results
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          avd-name: clinic-lock-video
-          force-avd-creation: true
-          cores: 4
-          ram-size: 2048M
-          emulator-boot-timeout: 900
-          disable-animations: false
-          emulator-options: >-
-            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
-            -gpu swiftshader_indirect -wipe-data -no-metrics
-            -camera-back none -camera-front none
-          script: |
-            mkdir -p results/C12
-            {
-              set -x
-              adb wait-for-device
-              python3 gate/lockvideo.py
-              size=$(wc -c < results/lock.mp4 2>/dev/null || echo 0)
-              echo "recorded bytes: $size"
-              if [ "$size" -lt 40000 ] && command -v ffmpeg >/dev/null 2>&1; then
-                echo "screenrecord gave nothing usable; building the video from captured frames"
-                ffmpeg -y -framerate 2 -pattern_type glob -i '/tmp/frames/*.png' \
-                  -vf "scale=720:-2,format=yuv420p" -c:v libx264 -crf 26 -pix_fmt yuv420p \
-                  results/lock.mp4
-              fi
-              ls -l results/ || true
-            } 2>&1 | tee results/shell.log
-            tail -n 40 results/shell.log
+        run: |
+          mkdir -p results/C12
+          exec > results/emulator.log 2>&1
+          set -x
+          export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$ANDROID_SDK_ROOT"
+          export PATH="$PATH:$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin"
+          echo "sdk root: $ANDROID_SDK_ROOT"
+          ls "$ANDROID_SDK_ROOT" || true
+          echo "--- tools present ---"
+          which adb emulator avdmanager sdkmanager python3 ffmpeg || true
+
+          if ! command -v avdmanager >/dev/null 2>&1; then
+            echo "cmdline-tools missing: installing the command line tools"
+            mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
+            curl -sSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+            mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+            export PATH="$PATH:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin"
+          fi
+
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64" || true
+          echo no | avdmanager create avd -n clinic-lock -k "system-images;android-34;google_apis;x86_64" -d pixel_5 --force
+
+          "$ANDROID_SDK_ROOT/emulator/emulator" -avd clinic-lock \
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on \
+            -gpu swiftshader_indirect -wipe-data -no-metrics \
+            -camera-back none -camera-front none &
+          adb wait-for-device
+          for i in $(seq 1 120); do
+            booted=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            [ "$booted" = "1" ] && break
+            sleep 3
+          done
+          echo "boot_completed=$(adb shell getprop sys.boot_completed | tr -d '\r')"
+          adb shell settings put system screen_off_timeout 1800000 || true
+
+          TRACE_APK="$PWD/$APK_PATH" TRACE_OUT="$PWD/results" python3 gate/lockvideo.py || true
+
+          size=$(wc -c < results/lock.mp4 2>/dev/null || echo 0)
+          echo "recorded bytes: $size"
+          if [ "$size" -lt 40000 ] && command -v ffmpeg >/dev/null 2>&1; then
+            echo "screenrecord gave nothing usable: building the video from the captured frames"
+            ffmpeg -y -framerate 2 -pattern_type glob -i '/tmp/frames/*.png' \
+              -vf "scale=720:-2,format=yuv420p" -c:v libx264 -crf 26 -pix_fmt yuv420p \
+              results/lock.mp4 || true
+          fi
+          ls -l results/ || true
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: lock-video-${{ matrix.name }}
-          path: results/lock.mp4
+          name: lock-video
+          path: results/
           if-no-files-found: warn
           retention-days: 7
 
@@ -118,7 +126,7 @@ jobs:
           set -euo pipefail
           git config user.name "ci"
           git config user.email "ci@users.noreply.github.com"
-          git checkout -B ci/lock-video-${{ matrix.name }}
+          git checkout -B ci/lock-video
           git add -f results || true
           git commit -m "ci: lock flow recording $GITHUB_RUN_ID" || echo "nothing to commit"
-          git push -f origin ci/lock-video-${{ matrix.name }}
+          git push -f origin ci/lock-video
