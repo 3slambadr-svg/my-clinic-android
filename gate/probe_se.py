@@ -53,31 +53,51 @@ def has(*needles):
     return all(any(n in l for l in ls) for n in needles), ls
 
 
-def label_point(label, exact=False):
-    """Where a label is, from the tree: the smallest node carrying it, because a card's
-    text sits inside a big clickable row and the row is not what we mean."""
-    try:
-        nodes, _ = drive.parse(drive.ui())
-    except Exception:
-        return None
-    cands = []
-    for n in nodes:
-        for v in (n["text"], n["content-desc"]):
-            v = (v or "").strip()
-            if not v:
+def label_point(label, exact=False, scroll=False):
+    """Where a label is, from the tree.
+
+    The smallest node carrying it, because a card's text sits inside a big clickable row
+    and the row is not what we mean. A Compose Button's text often comes back with zero
+    size while the button itself is drawn and tappable — «+ مصروف جديد» was on the screen
+    and still "not found" — so a zero-size node takes the bounds of its nearest sized
+    ancestor. With scroll=True it also swipes the screen looking for the label, for the
+    buttons that live below the fold.
+    """
+    for _ in range(4 if scroll else 1):
+        try:
+            nodes, parent = drive.parse(drive.ui())
+        except Exception:
+            return None
+        cands = []
+        for n in nodes:
+            lab = (n["text"] or "").strip() or (n["content-desc"] or "").strip()
+            if not lab:
                 continue
-            if (exact and v == label) or (not exact and label in v):
-                c = drive.center(n["bounds"])
-                if c:
-                    cands.append((c, n["bounds"]))
-                break
-    if not cands:
-        return None
-    return min(cands, key=lambda t: _area(t[1]))[0]
+            if not ((exact and lab == label) or (not exact and label in lab)):
+                continue
+            c = drive.center(n["bounds"])
+            if c is None or _area(n["bounds"]) == 0:
+                a = parent.get(n["_i"])
+                hops = 0
+                while a is not None and hops < 6:
+                    anc = nodes[a]
+                    if _area(anc["bounds"]) > 0:
+                        c = drive.center(anc["bounds"])
+                        break
+                    a = parent.get(a)
+                    hops += 1
+            if c:
+                cands.append((c, n["bounds"]))
+        if cands:
+            return min(cands, key=lambda t: _area(t[1]))[0]
+        if scroll:
+            drive.swipe_up()
+            time.sleep(0.9)
+    return None
 
 
-def tap_label(label, exact=False):
-    p = label_point(label, exact)
+def tap_label(label, exact=False, scroll=False):
+    p = label_point(label, exact, scroll)
     if not p:
         return False
     drive.tap(p[0], p[1])
@@ -351,7 +371,7 @@ def expenses_add_and_delete():
 
 def supplies_screen():
     ok = rec("P10", "supplies_opens",
-             goto("مستلزمات العيادة", ["مطلوب طلبه", "الاستورات"], "supplies"),
+             goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies"),
              "drawer → مستلزمات العيادة, and the screen shows its own cards")
     shot("10_supplies.png")
     got, ls = has("مطلوب طلبه", "الاستورات (")
@@ -383,7 +403,7 @@ def supplies_item_cycle():
         "«اتضاف للنواقص»" if added else "no confirmation: %s" % " | ".join(labels()[:12])[:240])
     if not added:
         return False
-    if not tap_label("تعديل الصنف"):
+    if not tap_label("تعديل الصنف", scroll=True):
         return rec("P15", "supply_edited", False, "the edit icon was not on the screen")
     type_into("الكمية", "5")
     tap_label("حفظ", exact=True)
@@ -395,7 +415,7 @@ def supplies_item_cycle():
 
 def supplies_order_button():
     """«ابعت الطلب»: on an emulator with no WhatsApp this must SAY so, not go quiet."""
-    if not tap_label("ابعت الطلب"):
+    if not tap_label("ابعت الطلب", scroll=True):
         return rec("P16", "order_button_answers", False, "«ابعت الطلب» not on the screen")
     time.sleep(2.0)
     drive.dismiss_system_dialogs()
@@ -415,7 +435,7 @@ def supplies_order_button():
 
 
 def supplies_delete():
-    if not tap_label("حذف الصنف"):
+    if not tap_label("حذف الصنف", scroll=True):
         return rec("P18", "supply_deleted", False, "the delete icon was not on the screen")
     shot("17_supply_delete_confirm.png")
     tap_label("امسح", exact=True)
@@ -450,6 +470,7 @@ def main():
         rec("P00", "app_reaches_home", home,
             "home anchor «حجوزات النهاردة»" if home else
             "screen shows: %s" % " | ".join(labels()[:14])[:300])
+        occlusion("home")
         drawer_rows_navigate()
         expenses_screen()
         expenses_add_and_delete()
