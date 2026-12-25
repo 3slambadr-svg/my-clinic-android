@@ -49,6 +49,8 @@ fun SupplyItemDialog(
     var name by remember { mutableStateOf(existing?.name ?: "") }
     var qty by remember { mutableStateOf((existing?.qty ?: 1).toString()) }
     var minQty by remember { mutableStateOf((existing?.minQty ?: 0).toString()) }
+    // الملاحظة اللي الصفحة بتكتبها على الصنف (app.js:5635). كانت بتضيع قبل كده.
+    var note by remember { mutableStateOf(existing?.note ?: "") }
     var storeId by remember {
         mutableStateOf(existing?.storeId ?: defaultStoreId.ifBlank { local.stores.firstOrNull()?.id ?: "" })
     }
@@ -81,6 +83,14 @@ fun SupplyItemDialog(
                     label = { Text("الحد الأدنى (يظهر في نواقص الرئيسية)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text("ملاحظات") },
+                    singleLine = true,
+                    placeholder = { Text("اختياري") },
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text("الاستور", style = MaterialTheme.typography.bodyMedium)
@@ -155,7 +165,8 @@ fun SupplyItemDialog(
                         minQty = min,
                         storeId = storeId,
                         status = existing?.status ?: "need",
-                        orderedAt = existing?.orderedAt ?: ""
+                        orderedAt = existing?.orderedAt ?: "",
+                        note = note.trim()
                     )
                     val ok = try {
                         local.saveItem(rec)
@@ -165,6 +176,59 @@ fun SupplyItemDialog(
                         false
                     }
                     if (ok) onSaved(if (existing == null) "اتضاف للنواقص" else "الصنف اتعدّل")
+                }
+            }) { Text("حفظ") }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+    )
+}
+
+/**
+ * نص رسالة طلب المستلزمات — نفس `supplySettingsModal` في الصفحة (app.js:4617)، اللي
+ * كان خلف ترس «إعدادات القسم». ده كلام العيادة لاستوراتها، فمحدش يغيّره غير الدكتور:
+ * الترس مايظهرش لمساعد أصلاً، والكتابة بترجع `FAILED` في نسخة القراءة فقط.
+ */
+@Composable
+fun SupplyTemplateDialog(
+    local: SuppliesLocal,
+    onClose: () -> Unit,
+    onSaved: (String) -> Unit
+) {
+    var text by remember { mutableStateOf(local.template()) }
+    var line by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("نص رسالة الطلب") },
+        text = {
+            Column {
+                Text(
+                    "ده النص اللي بيتفتح في واتساب لكل استور. «{items}» بيتبدل بأصناف " +
+                        "الاستور اللي حالتها «مطلوب»، سطر لكل صنف.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    label = { Text("نص الرسالة") },
+                    modifier = Modifier.fillMaxWidth().height(140.dp)
+                )
+                line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                if (text.trim().isBlank()) {
+                    line = "اكتب نص الرسالة"
+                } else {
+                    val ok = try {
+                        val r = local.saveTemplate(text)
+                        r.state != com.drbadr.myclinic.core.WriteState.FAILED
+                    } catch (e: ReadOnlyWriteRefused) {
+                        false
+                    }
+                    if (ok) onSaved("نص الرسالة اتحفظ") else line = "الرسالة ماتحفظتش"
                 }
             }) { Text("حفظ") }
         },
