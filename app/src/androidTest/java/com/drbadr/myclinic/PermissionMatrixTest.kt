@@ -125,6 +125,8 @@ class PermissionMatrixTest {
     fun assistant_patient_file_shows_no_money() {
         val s = assistantNoMoney()
         render { PatientFileScreen(s, "p1") }
+        // الملف نفسه لازم يكون فتح: ملف مش موجود كمان مافيهوش فلوس.
+        assertTrue("ملف المريض لازم يفتح", nodesWith("ملف المريض") > 0)
         assertEquals("ملف المريض للمساعد: مفيش أرصدة ولا كشف حساب", 0, moneyOnScreen())
     }
 
@@ -263,6 +265,8 @@ class PermissionMatrixTest {
     @Test
     fun assistant_with_prescribe_opens_the_prescriptions() {
         render { PrescriptionsTab(assistant()) }
+        // الغياب لوحده بيعدّي على شاشة فاضية: لازم يبان زرار الروشتة نفسه.
+        assertTrue("زرار الروشتة الجديدة لازم يبان", nodesWith("+ روشتة") > 0)
         assertEquals("الروشتات مفتوحة للي عنده الصلاحية", 0, nodesWith("مش من صلاحيات"))
     }
 

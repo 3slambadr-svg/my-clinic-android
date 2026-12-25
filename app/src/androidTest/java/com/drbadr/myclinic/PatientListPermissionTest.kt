@@ -55,6 +55,8 @@ class PatientListPermissionTest {
             0,
             nodesWith("أحمد محمود")
         )
+        // الغياب لوحده مش دليل: شاشة فاضية أو مكسورة كمان مافيهاش «أحمد محمود».
+        assertTrue("لازم يبان رفض بالسبب", nodesWith("مش مسموح") > 0)
     }
 
     @Test
