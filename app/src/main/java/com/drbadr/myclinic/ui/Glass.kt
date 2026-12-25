@@ -112,3 +112,58 @@ fun GlassPanel(
         content = content
     )
 }
+
+/**
+ * الزجاج المصنفر (frosted) مش الشفاف: اللي وراه بيتقرا كلون ونور، مش تفاصيل.
+ *
+ * على أندرويد مفيش «ضباب لما ورا العنصر» جاهز في Compose — `Modifier.blur` بيضبّب
+ * العنصر نفسه مش اللي تحته. فاللي بيعمل الإحساس هنا تلات حاجات مع بعض:
+ *   1. تعبئة عالية (٠.٩) بلون سطح التطبيق مش رمادي — فالمحتوى اللي ورا مش بيتقرا.
+ *   2. حد أبيض شعري من فوق ومن ناحية البداية، بيخفت لتحت — ده اللي بيدّي «سُمك».
+ *   3. ظل داخلي رفيع في القاع.
+ * والحاجة اللي بتخليها زجاج مش بلاستيك: الحافة العلوية ألمع من باقي الحدود.
+ */
+@Composable
+fun FrostedPanel(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(26.dp),
+    tint: Color? = null,
+    strength: Float = 1f,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val p = LocalPalette.current
+    val dark = p.bg.luminance() < 0.35f
+    val base = tint ?: p.surface
+    val a = (0.90f * strength).coerceIn(0.55f, 0.97f)
+    Box(
+        modifier
+            .clip(shape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(base.copy(alpha = a), base.copy(alpha = a - 0.08f))
+                )
+            )
+            .border(
+                1.dp,
+                Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = if (dark) 0.55f else 0.85f),
+                        Color.White.copy(alpha = if (dark) 0.16f else 0.35f)
+                    )
+                ),
+                shape
+            )
+    ) {
+        Box(
+            Modifier.matchParentSize().background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color.Transparent,
+                        (if (dark) Color.Black else Color(0xFF3A3228)).copy(alpha = 0.10f)
+                    )
+                ), shape
+            )
+        )
+        content()
+    }
+}

@@ -266,13 +266,10 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
         Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        GlassPanel(
+        FrostedPanel(
             modifier = Modifier.width(pillW).height(60.dp),
             shape = RoundedCornerShape(26.dp),
-            tint = p.surface,
-            topAlpha = 0.72f,
-            bottomAlpha = 0.52f,
-            borderColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.45f)
+            tint = p.surface
         ) {
             BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
                 val cell = maxWidth / items.size
@@ -283,16 +280,26 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
                         Modifier
                             .offset(x = if (rtl) maxWidth - x0 - indW else x0)
                             .width(indW).height(48.dp).align(Alignment.Center)
+                            // المؤشر طبقة زجاج تانية أقوى درجة من الحباية نفسها
                             .clip(RoundedCornerShape(20.dp))
                             .background(
                                 Brush.verticalGradient(
                                     listOf(
-                                        p.primaryWeak.copy(alpha = 0.95f),
-                                        p.primaryWeak.copy(alpha = 0.55f)
+                                        p.primaryWeak.copy(alpha = 0.98f),
+                                        p.primaryWeak.copy(alpha = 0.80f)
                                     )
                                 )
                             )
-                            .border(0.9.dp, p.primary.copy(alpha = 0.40f), RoundedCornerShape(20.dp))
+                            .border(
+                                1.dp,
+                                Brush.verticalGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f),
+                                        p.primary.copy(alpha = 0.30f)
+                                    )
+                                ),
+                                RoundedCornerShape(20.dp)
+                            )
                     )
                 }
                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {

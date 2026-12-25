@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -542,11 +543,31 @@ fun MyClinicApp(state: AppState) {
                 ModalDrawerSheet(
                     modifier = Modifier.width(sheetW),
                     // ٠.٧٨ مش ٠.٩٠: اللوح كان أبيض مصمت — الزجاج لازم يبان اللي وراه
-                    drawerContainerColor = LocalPalette.current.surface.copy(alpha = 0.78f),
+                    // مصنفر مش شفاف: ٠.٩ عشان اللي وراه يتقرا لون مش تفاصيل
+                    drawerContainerColor = LocalPalette.current.surface.copy(alpha = 0.90f),
                     drawerShape = androidx.compose.foundation.shape.RoundedCornerShape(
                         topEnd = 26.dp, bottomEnd = 26.dp
                     )
-                ) { DrawerBody(state, labelsAlpha = labels) { scope.launch { drawerState.close() } } }
+                ) {
+                    Box(
+                        Modifier.fillMaxSize().border(
+                            1.dp,
+                            androidx.compose.ui.graphics.Brush.verticalGradient(
+                                listOf(
+                                    androidx.compose.ui.graphics.Color.White.copy(alpha = 0.80f),
+                                    androidx.compose.ui.graphics.Color.White.copy(alpha = 0.25f)
+                                )
+                            ),
+                            androidx.compose.foundation.shape.RoundedCornerShape(
+                                topEnd = 26.dp, bottomEnd = 26.dp
+                            )
+                        )
+                    ) {
+                        DrawerBody(state, labelsAlpha = labels) {
+                            scope.launch { drawerState.close() }
+                        }
+                    }
+                }
             }
         ) {
             // الخلفية الناعمة بتحت الأعمدة كلها: من غيرها الشفافية بتقرا لون مسطح،
