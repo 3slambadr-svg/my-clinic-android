@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -78,8 +79,8 @@ fun ClinicCard(
         shape = RoundedCornerShape(16.dp),
         // الزجاج: نفس الكارت ونفس الحشو ونفس نصف القطر — الشفافية والحد الشعري بس هما
         // اللي اتغيروا، فالخلفية الناعمة بتبان من ورا الكارت.
-        color = (color ?: p.surface).copy(alpha = 0.80f),
-        border = BorderStroke(0.8.dp, (borderColor ?: p.line).copy(alpha = 0.60f)),
+        color = (color ?: p.surface).copy(alpha = 0.62f),
+        border = BorderStroke(0.9.dp, (borderColor ?: Color.White).copy(alpha = 0.55f)),
         shadowElevation = 4.dp
     ) {
         Column(Modifier.padding(16.dp)) { content() }
@@ -117,7 +118,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
         .filter { it.name.contains(q, true) || it.phone.contains(q) }
         .take(6)
     Column {
-        Surface(color = p.surface.copy(alpha = 0.82f), shadowElevation = 0.dp) {
+        Surface(color = p.surface.copy(alpha = 0.58f), shadowElevation = 0.dp) {
             Row(
                 Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -246,7 +247,7 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
         BoxWithConstraints(
             Modifier.fillMaxWidth().height(50.dp).background(
                 Brush.verticalGradient(
-                    listOf(p.surface.copy(alpha = 0.86f), p.surface.copy(alpha = 0.66f))
+                    listOf(p.surface.copy(alpha = 0.62f), p.surface.copy(alpha = 0.46f))
                 )
             )
         ) {

@@ -35,23 +35,28 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
     val p = LocalPalette.current
+    // الخلفية مش لون فاتح: لوحة بيضاء على خلفية بيضاء = أبيض، والزجاج مش بيبان.
+    // التدرّج ده دافي وغامق من فوق وبارد من تحت، عشان لوح بـ ٦٠٪ أبيض يبان مختلف
+    // عن لوح معتم على شاشة ١٠٨٠ في متناول الإيد — مش في منتقي الألوان.
+    val darkNow = p.bg.luminance() < 0.35f
+    val top = if (darkNow) Color(0xFF070C11) else Color(0xFFD9CFC0)
+    val mid = if (darkNow) Color(0xFF141E27) else Color(0xFFF0E8DC)
+    val bot = if (darkNow) Color(0xFF0A1218) else Color(0xFFC9DCD8)
     Box(
-        Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(p.bg, p.surface2, p.bg))
-        )
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top, mid, bot)))
     ) {
         // البقعتين: بيدّوا اللوح الشفاف حاجة يبان من وراها. من غيرهم الشفافية بتقرا
         // كلون مسطح ومش زجاج.
         // الليل مش نهار مقلوب: على الغامق البقع بتبقى دخانية دافية (عنبري) وعلى الفاتح
         // بيضاء بلمسة تركواز — نفس اللي في الفيديوين، والفرق في الإضاءة مش في الشكل.
-        val dark = p.bg.luminance() < 0.35f
+        val dark = darkNow
         val soft = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur(72.dp) else Modifier
         Box(Modifier.fillMaxSize().then(soft)) {
             Box(
                 Modifier.fillMaxWidth(0.95f).height(300.dp).offset(y = 40.dp)
                     .background(
                         Brush.radialGradient(
-                            listOf(p.primary.copy(alpha = if (dark) 0.20f else 0.30f), Color.Transparent)
+                            listOf(p.primary.copy(alpha = if (dark) 0.30f else 0.42f), Color.Transparent)
                         ), RoundedCornerShape(50)
                     )
             )
@@ -60,7 +65,20 @@ fun GlassBackdrop(content: @Composable BoxScope.() -> Unit) {
                     .offset(y = (-60).dp)
                     .background(
                         Brush.radialGradient(
-                            listOf(p.accent.copy(alpha = if (dark) 0.34f else 0.26f), Color.Transparent)
+                            listOf(p.accent.copy(alpha = if (dark) 0.45f else 0.55f), Color.Transparent)
+                        ), RoundedCornerShape(50)
+                    )
+            )
+            // بركة ظل: من غيرها الزجاج الفاتح بيفضل معلّق على نور مسطح
+            Box(
+                Modifier.fillMaxWidth(0.9f).height(240.dp).align(Alignment.BottomStart)
+                    .background(
+                        Brush.radialGradient(
+                            listOf(
+                                (if (darkNow) Color(0xFF000000) else Color(0xFF6B5B47))
+                                    .copy(alpha = if (darkNow) 0.55f else 0.28f),
+                                Color.Transparent
+                            )
                         ), RoundedCornerShape(50)
                     )
             )
