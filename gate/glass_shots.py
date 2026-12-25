@@ -196,6 +196,49 @@ def main():
         tap_label(label)
         time.sleep(1.4)
     shot("06_patients_dark.png")
+    # كل شاشة في التطبيق: صورة لوحدها، باسم يقول هي إيه.
+    # بنرجع للرئيسية بين كل شاشة، والشاشات اللي في الدرج بنفتحها من الدرج.
+    screens = [
+        ("02_bookings", ["الحجوزات"]),
+        ("03_patients", ["المرضى"]),
+        ("04_patient_file", ["المرضى", "أحمد محمود"]),
+        ("05_booking_open", ["الحجوزات", "أحمد محمود"]),
+        ("06_accounts", ["الحسابات"]),
+        ("07_expenses", ["المصروفات"]),
+        ("08_supplies", ["مستلزمات العيادة"]),
+        ("09_prescriptions", ["الروشتات"]),
+        ("10_reports", ["التقارير"]),
+        ("11_notifications", ["الإشعارات"]),
+        ("12_settings", ["الإعدادات"]),
+        ("13_diagnostics", ["سجل الأخطاء"]),
+    ]
+    for name, path in screens:
+        tap_label("الرئيسية")
+        time.sleep(1.2)
+        ok = True
+        for label in path:
+            if not tap_label(label):
+                if open_drawer():
+                    if not tap_label(label):
+                        ok = False
+                        break
+                    time.sleep(1.4)
+                else:
+                    ok = False
+                    break
+            else:
+                time.sleep(1.4)
+        if not ok:
+            print("could not reach %s (%s)" % (name, " > ".join(path)))
+        time.sleep(1.0)
+        shot("%s.png" % name)
+    tap_label("الرئيسية")
+    time.sleep(1.0)
+    if open_drawer():
+        shot("14_drawer.png")
+    else:
+        print("the drawer did not open for the last shot")
+
     try:
         rec.wait(timeout=40)
     except Exception:
