@@ -272,7 +272,9 @@ interface ClinicRepo {
      * وتنجح وبتلف على درايف وتمسح اللي قبلها، وده أسوأ من إنها ترفض.
      * الافتراضي هنا `true` للـfakes والاختبارات؛ المستودعات الحقيقية بتحطّه بنفسها.
      */
-    val canBrowsePatients: Boolean get() = true
+    // الافتراضي مقفول زي المستودع نفسه: أي مستودع جديد يتكتب من غير ما يقرر
+    // بيفتح؟ لأ. اللي عايز يفتح بيقولها صريح.
+    val canBrowsePatients: Boolean get() = false
 
     fun patient(id: String): Patient?
     fun bookingsOn(date: LocalDate): List<Booking>

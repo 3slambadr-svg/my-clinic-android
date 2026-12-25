@@ -58,8 +58,9 @@ class RepoPermissionTest {
     @Test
     fun the_default_is_closed() {
         // لازم البذرة: على مرآة فاضية الشرط ده بيعدّي سواء الافتراضي فاتح
-        // أو مقفول — يعني اختبار مايقدرش يفشل. بالبذرة بيفشل النهاردة
-        // (الافتراضي `true` في FirestoreRepo:36) ويعدّي بعد ما 05 يقلبه.
+        // أو مقفول — يعني اختبار مايقدرش يفشل. بالبذرة، الافتراضي بقى مقفول
+        // (FirestoreRepo و ClinicRepo الاتنين)، والسطر ده هو اللي هيفشل لو
+        // حد رجّعه فاتح تاني.
         val repo = FirestoreRepo("u1")
         seed(repo, p)
         assertTrue(
