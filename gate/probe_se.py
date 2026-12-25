@@ -196,6 +196,48 @@ def install():
     return ok
 
 
+def goto(target, expect, tag, tries=3):
+    """Open the drawer, tap the row, and require the destination to be on screen.
+
+    The first probe trusted drive.open_nav(): it taps, sees *a* change and calls the step
+    done, so a tap that landed one row off looked like success and the next check read
+    Home. Here the row is matched exactly, the drawer's own labels are logged, and the
+    screen is only "reached" when the text that screen owns is up.
+    """
+    for attempt in range(1, tries + 1):
+        ls = labels()
+        if any(e in l for l in ls for e in expect):
+            return True
+        if not tap_label("القائمة", exact=True):
+            shot("nav_%s_no_menu_%d.png" % (tag, attempt))
+            drive.ensure_home()
+            continue
+        time.sleep(2.2)
+        shot("nav_%s_drawer_%d.png" % (tag, attempt))
+        print("probe: drawer labels: %s" % " | ".join(labels()[:20])[:400], flush=True)
+        hit = False
+        for _ in range(4):
+            if tap_label(target, exact=True):
+                hit = True
+                break
+            drive.swipe_up()
+            time.sleep(1.0)
+        if not hit:
+            shot("nav_%s_no_row_%d.png" % (tag, attempt))
+            drive.sh("input", "keyevent", "KEYCODE_BACK")
+            time.sleep(1.2)
+            continue
+        time.sleep(2.2)
+        shot("nav_%s_after_%d.png" % (tag, attempt))
+        ls = labels()
+        if any(e in l for l in ls for e in expect):
+            return True
+        print("probe: after tapping «%s» the screen shows: %s"
+              % (target, " | ".join(ls[:14])[:300]), flush=True)
+        drive.ensure_home()
+    return False
+
+
 def start():
     drive.dismiss_system_dialogs()
     if drive.ensure_home():
@@ -207,8 +249,8 @@ def start():
 
 def expenses_screen():
     ok = rec("P01", "expenses_opens",
-             drive.open_nav(["القائمة", "المصروفات"], D, "expenses"),
-             "drawer → المصروفات")
+             goto("المصروفات", ["إجمالي الشهر", "أنواع المصروفات"], "expenses"),
+             "drawer → المصروفات, and the screen shows its own cards")
     shot("01_expenses.png")
     got, ls = has("إجمالي الشهر", "أنواع المصروفات", "آخر المصروفات")
     rec("P02", "expenses_content", got,
@@ -250,8 +292,8 @@ def expenses_add_and_delete():
 
 def supplies_screen():
     ok = rec("P10", "supplies_opens",
-             drive.open_nav(["القائمة", "مستلزمات العيادة"], D, "supplies"),
-             "drawer → مستلزمات العيادة")
+             goto("مستلزمات العيادة", ["مطلوب طلبه", "الاستورات"], "supplies"),
+             "drawer → مستلزمات العيادة, and the screen shows its own cards")
     shot("10_supplies.png")
     got, ls = has("مطلوب طلبه", "الاستورات (")
     rec("P11", "supplies_content", got,
