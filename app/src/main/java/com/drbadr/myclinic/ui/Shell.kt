@@ -11,6 +11,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
@@ -394,7 +396,9 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
                                 label,
                                 style = TextStyle(
                                     fontSize = TS.navLabel,
-                                    color = if (active) p.accent
+                                    // التسمية النشطة بيضاء: الذهبي على التركواز 1.7:1 —
+                                    // أضعف تسمية في الشريط وهي اللي بتقول إنت فين
+                                    color = if (active) p.onFill
                                     else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
                                 ),
@@ -468,7 +472,11 @@ fun DrawerRow(
 @Composable
 fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: () -> Unit) {
     val p = LocalPalette.current
-    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 14.dp)) {
+    // الدرج لازم يتسحب: على شاشة قصيرة أو خط كبير «اقفل الآن» و«خروج» كانوا بيقعوا بره
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            .padding(horizontal = 10.dp, vertical = 14.dp)
+    ) {
         if (labelsAlpha > 0.02f) {
             Text(
                 displayName(state),

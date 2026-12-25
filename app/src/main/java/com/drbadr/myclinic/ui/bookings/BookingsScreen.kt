@@ -520,7 +520,7 @@ private fun StatusCount(label: String, fill: Color, ink: Color) {
 
 /**
  * صف الحجز زي `item_booking.xml`: الوقت وحالته في عمود صغير، خط فاصل، الاسم وتحته السطر
- * اللي فيه الخدمة والملاحظات والخصم، والسعر في الآخر. «خلص» و«ملغي» باهتين (alpha 0.55).
+ * اللي فيه الخدمة والملاحظات والخصم، والسعر في الآخر. «خلص» و«ملغي» باهتين (alpha 0.78).
  */
 @Composable
 private fun BookingRowCard(
@@ -561,7 +561,7 @@ private fun BookingRowCard(
         shadowElevation = 1.dp
     ) {
         Row(
-            Modifier.padding(12.dp).alpha(if (dim) 0.55f else 1f),
+            Modifier.padding(12.dp).alpha(if (dim) 0.78f else 1f),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.width(62.dp), horizontalAlignment = Alignment.CenterHorizontally) {
