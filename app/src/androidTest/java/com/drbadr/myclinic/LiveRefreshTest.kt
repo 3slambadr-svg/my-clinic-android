@@ -93,7 +93,7 @@ class LiveRefreshTest {
         return FirebaseFirestore.getInstance(app).also { it.useEmulator(HOST, PORT) }
     }
 
-    private fun ClinicRepo.loadOrFail() {
+    private fun FirestoreRepo.loadOrFail() {
         val latch = CountDownLatch(1)
         var loaded = false
         loadAll { ok, _ -> loaded = ok; latch.countDown() }

@@ -17,7 +17,7 @@ import com.drbadr.myclinic.ui.ReportsScreen
 import com.drbadr.myclinic.ui.bookings.BookingsPage
 import com.drbadr.myclinic.ui.patients.PatientFileScreen
 import com.drbadr.myclinic.ui.patients.PatientTabs
-import com.drbadr.myclinic.ui.prescriptions.PrescriptionsTab
+import com.drbadr.myclinic.ui.PrescriptionsTab
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
