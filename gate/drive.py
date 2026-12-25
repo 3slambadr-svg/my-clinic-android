@@ -1329,10 +1329,15 @@ def run_lock():
     xml = ui()
     with open(os.path.join(d, "ui_locked.xml"), "w", encoding="utf-8") as f:
         f.write(xml)
+    promised = [x for x in texts(xml) if "هيفتح على" in x]
+    rec["promised_under_lock"] = promised[:2]
+    rec["bar_under_lock"] = [x for x in texts(xml) if x.strip() in (CFG.get("bottomNavSpec") or [])]
     hits = find(xml, cfg["tabToTapUnderLock"])
     if hits:
         tap(*hits[0]["tap"])
         time.sleep(1.5)
+    else:
+        rec["tab_tap"] = "no «%s» under the lock" % cfg["tabToTapUnderLock"]
     shot(os.path.join(d, "shot_450ms.png"))
     t = texts(ui())
     refusal = [f for f in cfg["forbid"] if any(f in x for x in t)]
@@ -1416,6 +1421,16 @@ def run_lock():
             # 4. the right password opens the screen that was tapped under the lock
             still, new, note = password_route(cfg, cfg["testPassword"], d, "right")
             t = texts(ui())
+            # the lock step opens the drawer to reach «اقفل الآن», and the app brings that
+            # drawer back after unlocking, on top of the screen this check is about
+            drawer_note = ""
+            marker = cfg.get("drawerMarker") or ""
+            if marker and any(marker in x for x in t):
+                sh("input", "keyevent", "KEYCODE_BACK")
+                time.sleep(1.2)
+                t = texts(ui())
+                drawer_note = " (the drawer left open by the lock step was closed first)"
+                rec["drawer_closed_before_read"] = True
             on_target = any(cfg["expectedScreenText"] in x for x in t)
             rec["right_password"] = {"still_locked": still, "on_target": on_target, "texts": t[:12]}
             shot(os.path.join(d, "shot_after_unlock.png"))
@@ -1424,14 +1439,23 @@ def run_lock():
             elif still:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "FAIL",
                       "the right password did not unlock the app. texts: %s" % " | ".join(t[:6]), d)
-            elif on_target:
+            elif on_target and promised:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "PASS",
-                      "the right password opened «%s», the screen tapped under the lock"
-                      % cfg["tabToTapUnderLock"], d)
+                      "the lock screen promised «%s» and the right password opened it%s"
+                      % (cfg["tabToTapUnderLock"], drawer_note), d)
+            elif on_target:
+                check(cfg["id"] + "d", "right_password_opens_tapped_screen", "FAIL",
+                      "the right password landed on «%s», but the lock screen promised nothing: "
+                      "the bar is not taking a tap under the lock%s"
+                      % (cfg["tabToTapUnderLock"], drawer_note), d)
             else:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "FAIL",
-                      "the right password unlocked the app but not onto «%s». texts: %s"
-                      % (cfg["tabToTapUnderLock"], " | ".join(t[:6])), d)
+                      "the right password unlocked the app but not onto «%s»%s%s. texts: %s"
+                      % (cfg["tabToTapUnderLock"], drawer_note,
+                         (" — the lock screen promised «%s»" % promised[0]) if promised
+                         else " — and the lock screen promised nothing, so the bar is not "
+                              "taking a tap under the lock",
+                         " | ".join(t[:6])), d)
     else:
         t = texts(ui())
         on_target = any(cfg["expectedScreenText"] in x for x in t)
@@ -2329,6 +2353,11 @@ def run_money():
     check(ids["b"], names["b"], "PASS", "the dialog closed after «%s»" % pressed, d)
 
     after_rows = len(method_rows(cfg))
+    # on a short screen the list starts under the fold: the same swipe C20f already does
+    if after_rows == before_rows:
+        swipe_up()
+        time.sleep(1.0)
+        after_rows = len(method_rows(cfg))
     shot(os.path.join(d, "shot_after.png"))
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump({"before_balance": before, "amount": amount, "submit": pressed,
