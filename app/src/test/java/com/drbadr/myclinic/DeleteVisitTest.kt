@@ -1,6 +1,7 @@
 package com.drbadr.myclinic
 
 import com.drbadr.myclinic.core.DemoRepo
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.Visit
@@ -83,5 +84,22 @@ class DeleteVisitTest {
             "a repository that deleted nothing must say so",
             WriteState.FAILED, receipt.state
         )
+    }
+
+    /**
+     * الرقم اللي الحوار بيقوله لازم يكون الرقم اللي الحساب بيخسره. الخصم اللي أكبر من
+     * البنود بيخلّي `total` سالب، و`Fmt.money` بيرسمه بالقيمة المطلقة — فالحوار كان
+     * بيوعد بـ«200 ج.م» والحساب بيخسر صفر. الحساب بيحسب بـ`visitNet`، فالحوار برضه.
+     */
+    @Test
+    fun the_confirm_names_the_amount_the_account_actually_loses() {
+        val repo = DemoRepo(LocalDate.of(2026, 12, 25))
+        val v = Visit(
+            "vneg", "p1", Instant.now(),
+            listOf(VisitLine("s2", "حشو", 500.0)), discount = 700.0
+        )
+        val money = Money(repo)
+        assertTrue("the raw total is negative here", v.total < 0.0)
+        assertEquals("the account loses nothing, so the dialog must say nothing", 0L, money.visitNet(v))
     }
 }

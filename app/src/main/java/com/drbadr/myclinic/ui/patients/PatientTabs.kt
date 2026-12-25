@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Patient
@@ -54,6 +55,9 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
     // الزيارة اللي الدكتور طلب يمسحها — الحوار بيتفتح باسم المريض وتاريخ الزيارة والمبلغ
     // المدفوع، عشان مسح زيارة فلوس مش ضغطة صامتة
     var askDeleteVisit by remember { mutableStateOf<Visit?>(null) }
+    // رسالة بعد المسح: الصفحة بتقول «الزيارة اتمسحت» أو «الزيارة وN دفعة اتمسحوا»،
+    // والتطبيق كان بيقفل الحوار ويرسم من غير ما يقول حاجة
+    var notice by remember { mutableStateOf<String?>(null) }
 
     ClinicCard {
         // شرايط التابات بعرض كلامها وبتتزحلق أفقيًا: الوزن الثابت كان بيقص
@@ -82,7 +86,12 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
                 } else 0.0
                 VisitRow(
                     v, canSeeMoney, paid,
-                    onDelete = if (canDelete) ({ askDeleteVisit = v }) else null
+                    onDelete = if (canDelete) ({
+                        // مش بنعرض المسح على صورة ناقصة: لو الدفعات ماحمّلتش، «مفيش
+                        // دفعات» مش حقيقة، والمسح على كده بيسيب دفعات يتيمة في السحابة
+                        if (repo.isLoaded()) askDeleteVisit = v
+                        else notice = "البيانات لسه ماحمّلتش — جرّب تاني قبل ما تمسح"
+                    }) else null
                 )
             }
             "payments" -> if (!canMoney) {
@@ -159,21 +168,33 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
         askDeleteVisit?.let { v ->
             val linked = pays.filter { it.visitId == v.id }
             val paidTotal = linked.sumOf { it.amount }
+            // المبلغ اللي بيتشال من الحساب هو اللي الحساب نفسه بيحسبه (`visitNet`)، مش
+            // `priceOverride ?: total` — الاتنين بيختلفوا لما الخصم أكبر من البنود،
+            // والحوار كان بيوعد برقم غير اللي بيتشال فعلًا
+            val money = Money(repo)
+            val shownNet = money.text(money.visitNet(v))
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { askDeleteVisit = null },
                 title = { Text("حذف الزيارة") },
                 text = {
                     Column {
                         Text(
-                            patient.name + " — " + Fmt.date(v.at) + " · " + Fmt.money(v.priceOverride ?: v.total),
+                            patient.name + " — " + Fmt.date(v.at) + " · " + shownNet,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold
                         )
                         if (linked.isNotEmpty()) {
                             Text(
-                                "فيه " + linked.size + " دفعة متسجلة على الزيارة دي بإجمالي " + Fmt.money(paidTotal) +
-                                    ". لو مسحت الزيارة وسِبتهم، هيفضلوا في حساب المريض بس مش مربوطين بزيارة.",
+                                "فيه " + linked.size + " دفعة متسجلة على الزيارة دي بإجمالي " + Fmt.money(paidTotal) + ".",
                                 Modifier.padding(top = 6.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = pal.muted
+                            )
+                            Text(
+                                "لو مسحت الزيارة وسِبتهم: الفلوس هتفضل على حساب المريض — لو الزيارة " +
+                                    "كانت متسدة يبقى له رصيد، ولو فيه زيارة تانية عليها فلوس هتتحسب " +
+                                    "عليها هي، لأن الدفعة مش هتبقى مربوطة بحاجة.",
+                                Modifier.padding(top = 4.dp),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = pal.muted
                             )
@@ -181,14 +202,18 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
                                 onClick = {
                                     repo.deleteVisit(v.id, true)
                                     askDeleteVisit = null
+                                    notice = "الزيارة و" + linked.size + " دفعة اتمسحوا"
                                     state.bumpRevision()
                                 },
-                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                colors = androidx.compose.material3.ButtonDefaults
+                                    .outlinedButtonColors(contentColor = pal.danger)
                             ) { Text("امسح الزيارة والدفعات", maxLines = 1, softWrap = false) }
                             OutlinedButton(
                                 onClick = {
                                     repo.deleteVisit(v.id, false)
                                     askDeleteVisit = null
+                                    notice = "الزيارة اتمسحت والدفعات فضلت في الحساب"
                                     state.bumpRevision()
                                 },
                                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
@@ -204,9 +229,12 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
                                 onClick = {
                                     repo.deleteVisit(v.id, false)
                                     askDeleteVisit = null
+                                    notice = "الزيارة اتمسحت"
                                     state.bumpRevision()
                                 },
-                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                colors = androidx.compose.material3.ButtonDefaults
+                                    .outlinedButtonColors(contentColor = pal.danger)
                             ) { Text("امسح الزيارة", maxLines = 1, softWrap = false) }
                         }
                     }
@@ -214,6 +242,14 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
                 confirmButton = {
                     TextButton(onClick = { askDeleteVisit = null }) { Text("رجوع") }
                 }
+            )
+        }
+        notice?.let {
+            Text(
+                it,
+                Modifier.padding(top = 6.dp),
+                style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                color = pal.muted
             )
         }
     }
