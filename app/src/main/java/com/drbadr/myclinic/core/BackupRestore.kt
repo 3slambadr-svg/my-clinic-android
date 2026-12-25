@@ -160,8 +160,13 @@ object BackupRestore {
      */
     fun undo(repo: ClinicRepo, runId: String): UndoReport {
         if (runId.isBlank()) return UndoReport(emptyMap(), "مفيش بصمة استرجاع")
+        // الدفعات بتتقرا من المريض اللي هي عليه: المستودع مالوش قايمة دفعات كلها،
+        // و`paymentsOf` هي الباب الوحيد لدفعات مريض.
         var p = 0
-        repo.payments().filter { hasTag(it.note, runId) }.forEach { repo.deletePayment(it.id); p++ }
+        repo.patients().forEach { pt ->
+            repo.paymentsOf(pt.id).filter { hasTag(it.note, runId) }
+                .forEach { repo.deletePayment(it.id); p++ }
+        }
         var m = 0
         repo.patients().filter { hasTag(it.note, runId) }.forEach { repo.deletePatient(it.id); m++ }
         val out = linkedMapOf<String, Int>()
