@@ -3584,7 +3584,7 @@ def run_booking_discount():
     time.sleep(1.0)
 
     # the service: the picker's own button carries the name and the price
-    pressed, why = _bk_press_exact(B["addService"], d, "picker_open")
+    pressed, why = _bk_press_exact(B.get("addService", "+ ضيف خدمة"), d, "picker_open")
     if not pressed:
         stop_at("a", "«%s» was not pressed: %s" % (B["addService"], why))
         return
