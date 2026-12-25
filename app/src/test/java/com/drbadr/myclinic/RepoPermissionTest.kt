@@ -57,9 +57,11 @@ class RepoPermissionTest {
 
     @Test
     fun the_default_is_closed() {
-        assertFalse(
+        // السلوك مش الحقل: canBrowsePatients خاص، واللي يهم إن المستودع
+        // الافتراضي مايطلّعش مرضى — مش إن فيه خاصية اسمها كذا.
+        assertTrue(
             "الافتراضي لازم يبقى منع، مش صلاحية",
-            FirestoreRepo("u1").canBrowsePatients
+            FirestoreRepo("u1").patients().isEmpty()
         )
     }
 
