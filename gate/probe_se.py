@@ -579,7 +579,15 @@ def supplies_screen():
             "no store row was in the tree even after scrolling to it"
             + (" — yet «الكل وصل» is on screen, and that button only renders when the item list is not empty"
                if arrives_all else ""))
+    # «كان عليا» بيتقرا بعد ما نوصل لكارت الاستور: على شاشة 768x1280 الكارت وفلوسه
+    # تحت الشاشة وقت ما الشجرة بتتقرا، فغيابه كان بيبان كأن الصلاحية مخبية الرقم.
     money, _ = has_any("كان عليا")
+    for _ in range(4):
+        if money:
+            break
+        drive.swipe_up()
+        time.sleep(0.7)
+        money, _ = has_any("كان عليا")
     rec("P12", "store_money_visible_for_the_doctor", money,
         "«كان عليا» on the store card" if money else
         "no «كان عليا» — either no store, or the money is hidden from this account")
@@ -636,10 +644,14 @@ def supplies_order_button():
         # The app's answer sits under the button row. Where the buttons end at the bottom of
         # the content box — api29-pixel2, after the inset — the answer is composed below it,
         # so the tap had worked and the probe was reading a screen with no room to show it.
-        for _ in range(3):
+        # One swipe at a time, reading after each: three swipes at once walked past the
+        # answer and reported the same "nothing on screen" from the other side of it.
+        for _ in range(4):
             drive.swipe_up()
             time.sleep(0.7)
-        said, ls = has_any("مفيش واتساب", "لو الرسالة اتبعتت", "مفيش رقم واتساب")
+            said, ls = has_any("مفيش واتساب", "لو الرسالة اتبعتت", "مفيش رقم واتساب")
+            if said:
+                break
     shot("15_order_pressed.png")
     rec("P16", "order_button_answers", said,
         "the screen said what happened" if said else
