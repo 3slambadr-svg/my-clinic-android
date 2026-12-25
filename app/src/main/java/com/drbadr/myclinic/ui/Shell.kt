@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -254,7 +255,12 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
 
 /** الشريط السفلي: 50dp، خمسة عناصر، الأيقونة 19 والتسمية 10.2، النشط غامق وملوّن. */
 @Composable
-fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
+fun ClinicBottomBar(
+    state: AppState,
+    current: Route,
+    onMore: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val p = LocalPalette.current
     data class Item(val route: Route?, val label: String, val icon: Int)
     val items = listOf(
@@ -283,7 +289,7 @@ fun ClinicBottomBar(state: AppState, current: Route, onMore: () -> Unit) {
     // زي شريط الآيفون، والتسميات تحت الأيقونات زي ما هي.
     val w = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
     val pillW = minOf(w - 28.dp, 340.dp)
-    Box(Modifier.fillMaxWidth()) {
+    Box(modifier.fillMaxWidth().navigationBarsPadding()) {
     // حجاب متلاشي تحت الحباية: المحتوى بيتقطع ورا شفافية مش عند حافة حادة،
     // والحباية بتقعد في مسافة فاضية — بدل ما الكارت يبان مقصوص تحت الطبة.
     Box(

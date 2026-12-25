@@ -630,9 +630,14 @@ fun MyClinicApp(state: AppState) {
                 }
                 // «المزيد» بتفتح ليستة الشاشات زي التطبيق القديم، مش الدرج: الدرج على زرار
                 // القائمة. الاتنين بيعملوا نفس الحاجة بس الليسته هي اللي الدكتور متعوّد عليها.
-                ClinicBottomBar(state, state.route, onMore = { state.moreOpen = true })
             }
             }
+            // الشريط فوق المحتوى: الكروت بتعدي من تحته بدل ما ١٠٤dp تتخصم من كل ليستة
+            ClinicBottomBar(
+                state, state.route,
+                onMore = { state.moreOpen = true },
+                modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+            )
             }
         }
     }
