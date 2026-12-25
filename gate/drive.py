@@ -200,24 +200,35 @@ def parse(xml):
     # and not the whole bar — a full-width ancestor would make every tab tap the middle one,
     # which is worse than failing.
     width = _screen_size()[0]
+
+    def _rect(b):
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b or "")
+        if not m:
+            return None
+        x1, y1, x2, y2 = (int(v) for v in m.groups())
+        if x2 - x1 <= 0 or y2 - y1 <= 0:
+            return None
+        return x1, y1, x2, y2
+
+    # The item is in the tree even when the label is not: take the narrowest real container on
+    # the label's own branch. A zero-size Compose label still has an item around it, and the
+    # item is narrower than the bar, so the narrowest real ancestor is the thing a finger hits.
     for d in nodes:
         if d["bounds"] and d["bounds"] != "[0,0][0,0]":
             continue
+        best = None
         a = parent.get(d["_i"])
         hops = 0
-        while a is not None and hops < 6:
-            anc = nodes[a]
-            b = anc["bounds"]
-            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b or "")
-            if m:
-                w = int(m.group(3)) - int(m.group(1))
-                h = int(m.group(4)) - int(m.group(2))
-                if w > 0 and h > 0 and w < 0.30 * width:
-                    d["bounds"] = b
-                    d["_inherited"] = True
-                    break
+        while a is not None and hops < 10:
+            r = _rect(nodes[a]["bounds"])
+            if r and (r[2] - r[0]) < 0.95 * width:
+                if best is None or (r[2] - r[0]) < (best[2] - best[0]):
+                    best = r
             a = parent.get(a)
             hops += 1
+        if best is not None:
+            d["bounds"] = "[%d,%d][%d,%d]" % best
+            d["_inherited"] = True
 
     # On Android 11 the whole NavigationBar comes back at zero size — the label, the clickable
     # item and the bar itself — while it is drawn and tappable on the screen (C17's own
@@ -232,14 +243,29 @@ def parse(xml):
         # ومسافة تحتها، فمكانه في paths.json بدل ما يكون رقم مكتوب هنا.
         band = CFG.get("navBand") or [0.87, 0.945]
         top, bottom = int(h * band[0]), int(h * band[1])
+        # The bar's own rect, when the tree carries it, is the pill: its edges are the item
+        # edges, so the columns are the drawn ones and not fifths of the screen.
+        bar = None
+        for d in nodes:
+            r = _rect(d["bounds"])
+            if not r:
+                continue
+            if r[1] >= int(h * 0.75) and (r[2] - r[0]) >= 0.80 * w:
+                if bar is None or (r[2] - r[0]) * (r[3] - r[1]) < (bar[2] - bar[0]) * (bar[3] - bar[1]):
+                    bar = r
+        if bar:
+            left, top, right, bottom = bar[0], bar[1], bar[2], bar[3]
+        else:
+            left, right = 0, w
         for d in nodes:
             if d["bounds"] not in ("", "[0,0][0,0]"):
                 continue
             lab = (d["text"] or d["content-desc"] or "").strip()
             if lab in spec:
                 i = spec.index(lab)
-                x2 = w - int(w * i / float(len(spec)))
-                x1 = w - int(w * (i + 1) / float(len(spec)))
+                span = right - left
+                x2 = right - int(span * i / float(len(spec)))
+                x1 = right - int(span * (i + 1) / float(len(spec)))
                 d["bounds"] = "[%d,%d][%d,%d]" % (x1, top, x2, bottom)
                 d["_synthetic_nav"] = True
     return nodes, parent
@@ -1065,6 +1091,35 @@ def is_locked(cfg):
     return any(cfg["lockedText"] in x for x in texts(ui()))
 
 
+def drawer_open(cfg):
+    """Is the navigation drawer open? Its footer marker answers it.
+
+    «خروج» lives in the drawer footer and nowhere else, so this is a true/false answer
+    from the tree rather than a guess about a layout.
+    """
+    marker = cfg.get("drawerMarker")
+    if not marker:
+        return False
+    return any(marker in x for x in texts(ui()))
+
+
+def close_drawer(cfg, tries=2):
+    """Close the drawer, and say whether it is closed.
+
+    The lock action lives in the drawer footer, so the drawer is open when the app locks and
+    the app puts it back after unlocking. Everything read next was then the drawer, not the
+    screen the check asked for: C12d failed a lock that had actually worked, and the word the
+    lock flow tapped under the lock («المرضى») is a drawer row as well as a pill item, so the
+    tap went to the drawer. BACK closes a navigation drawer at that point and nothing else.
+    """
+    for _ in range(tries):
+        if not drawer_open(cfg):
+            return True
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.2)
+    return not drawer_open(cfg)
+
+
 def tap_first(labels, wait=2.0, swipes=3, exclude=None):
     """Tap the first control whose label is one of these.
 
@@ -1309,6 +1364,8 @@ def run_lock():
     enrolled, elog = enroll_fingerprint(d)
     rec["enrolment"] = elog
     ensure_home()
+    # a drawer left open by an earlier path would be read and tapped instead of the pill
+    rec["drawer_closed_before_lock"] = close_drawer(cfg)
 
     ok, why = lock_app(cfg)
     if ok is None:
@@ -1415,6 +1472,9 @@ def run_lock():
 
             # 4. the right password opens the screen that was tapped under the lock
             still, new, note = password_route(cfg, cfg["testPassword"], d, "right")
+            # the drawer was open when the app locked, and the app restores it on unlock:
+            # read the screen the check asked for, not the drawer sitting on top of it
+            rec["drawer_closed_after_unlock"] = close_drawer(cfg)
             t = texts(ui())
             on_target = any(cfg["expectedScreenText"] in x for x in t)
             rec["right_password"] = {"still_locked": still, "on_target": on_target, "texts": t[:12]}
