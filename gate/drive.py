@@ -1484,16 +1484,17 @@ def _prescription_walk():
     os.makedirs(d, exist_ok=True)
     ensure_home()
 
-    for label in cfg.get("navPath", []):
-        hits, _ = find_scroll(label)
-        if not hits:
-            check(cid, "prescription_screen", "NOT-TESTED",
-                  "could not reach the prescription list: «%s» is not on screen after scrolling" % label, d)
-            check(cid + "b", "prescription_prints_to_pdf", "NOT-TESTED",
-                  "the prescription screen was not reached, so printing could not start", d)
-            return
-        tap(*max(hits, key=lambda h: h["tap"][1])["tap"])
-        time.sleep(2.0)
+    # نفس باب التنقل اللي مسار الفلوس بيستخدمه: على API 30 عناصر شريط التنقل بترجع
+    # بحجم صفر، والضغطة اللي بتتحسب بالنظر بتهبط على محتوى الرئيسية. ساعتها الدرج مش
+    # بيتفتح، و«الروشتات» مش موجودة — والفحص يقول "مش على الشاشة بعد السحب" وهو بيقيس
+    # ضغطة ضايعة. open_nav بيطلب إن الشاشة تتغير فعلاً قبل ما يصدّق الخطوة.
+    if not open_nav(cfg.get("navPath", []), d, cid):
+        check(cid, "prescription_screen", "NOT-TESTED",
+              "could not reach the prescription list through %s: a step did not change the screen"
+              % " → ".join(cfg.get("navPath", [])), d)
+        check(cid + "b", "prescription_prints_to_pdf", "NOT-TESTED",
+              "the prescription screen was not reached, so printing could not start", d)
+        return
 
     shot(os.path.join(d, "shot_list.png"))
     hits, _ = find_scroll(cfg.get("openRow", "فتح"), max_swipes=3)
