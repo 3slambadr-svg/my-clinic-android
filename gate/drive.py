@@ -373,8 +373,24 @@ def find_scroll(needle, field="any", max_swipes=4):
     return [], max_swipes
 
 
+TAP_ERRORS = []
+
+
 def tap(x, y):
-    sh("input", "tap", str(x), str(y))
+    """ضغطة، وفشلها مش صامت.
+
+    `input tap` بيرجع سطر خطأ لو الحقن نفسه فشل (الجهاز تحت حمل، أو طابور الإدخال واقف).
+    الكود ده كان بيرمي الخرج ويعدّي، فالسواق يفتكر إنه ضغط والشاشة ما اتغيرتش — ويقول
+    "التاب مش شغال" وهو أصلاً مش واصل. الضغطة الفاشلة بتتعاد مرة، وبتتسجل.
+    """
+    out = sh("input", "tap", str(x), str(y)) or ""
+    if "Error" in out or "Exception" in out:
+        time.sleep(0.6)
+        out2 = sh("input", "tap", str(x), str(y)) or ""
+        TAP_ERRORS.append({"x": x, "y": y, "first": out.strip()[:140],
+                           "second": out2.strip()[:140]})
+        return not ("Error" in out2 or "Exception" in out2)
+    return True
 
 
 def shot(path):
