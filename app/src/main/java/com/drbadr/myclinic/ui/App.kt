@@ -370,7 +370,7 @@ class AppState(
         if (id is IdentityState.Ready) {
             session.signIn(id.uid)
             if (repo !is FirestoreRepo) {
-                val r = FirestoreRepo(id.uid)
+                val r = FirestoreRepo(id.uid, canBrowsePatients = id.can("patients"))
                 repo = r
                 r.loadAll { _, _ -> }
             }
@@ -385,7 +385,7 @@ class AppState(
         identity = id
         val ready = id as? IdentityState.Ready ?: return
         session.signIn(ready.uid)
-        val r = FirestoreRepo(ready.uid)
+        val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
         repo = r
         r.loadAll { _, _ -> }
         // بقى فيه حساب مفعّل: دلوقتي بس يبقى فيه حاجة تتزامن وتتنسخ وتتفكّر.

@@ -153,7 +153,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     var q by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
-    val results = if (q.isBlank()) emptyList()
+    val results = if (q.isBlank() || !state.identity.can("patients")) emptyList()
     else state.repo.patients()
         .filter { it.name.contains(q, true) || it.phone.contains(q) }
         .take(6)

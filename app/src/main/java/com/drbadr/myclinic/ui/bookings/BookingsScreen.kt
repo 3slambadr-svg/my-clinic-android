@@ -1231,7 +1231,9 @@ private fun BookingFormDialog(
                         )
                         if (query.trim().isNotEmpty()) {
                             val q = query.trim()
-                            val matches = state.repo.patients()
+                            // اختيار مريض للحجز: مش تصفح. اللي عنده «الحجز» بيحتاج
+                            // يلاقي المريض بالاسم حتى لو معندوش «عرض المرضى».
+                            val matches = state.repo.patientsForLookup()
                                 .filter { bmatch(q, it.name, it.phone) }
                                 .take(5)
                             if (matches.isEmpty()) {

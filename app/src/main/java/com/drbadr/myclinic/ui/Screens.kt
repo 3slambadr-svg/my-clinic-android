@@ -556,6 +556,29 @@ fun BookingsScreen(state: AppState) {
 
 @Composable
 fun PatientsScreen(state: AppState) {
+    // «عرض المرضى وملفاتهم»: المفتاح بقى بيمنع الليستة نفسها. الشاشة بتفضل مفتوحة
+    // وبتقول السبب (SPEC 3.2) — مش ليستة فاضية بتدّي انطباع إن العيادة مافيهاش مرضى.
+    if (!state.identity.can("patients")) {
+        val refusal = remember {
+            refuse(
+                Guards.PERMISSION,
+                "الحساب ده مش مسموح له بشاشة المرضى. الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
+                "روح للرئيسية",
+                state.diag
+            )
+        }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            CardBox {
+                Text("مش مسموح", style = MaterialTheme.typography.titleMedium)
+                Text(refusal.cause, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge)
+                Button(
+                    onClick = { state.open(Route.Home) },
+                    modifier = Modifier.padding(top = 12.dp)
+                ) { Text(refusal.fixLabel) }
+            }
+        }
+        return
+    }
     var query by remember { mutableStateOf("") }
     val patients = state.repo.patients().filter { query.isBlank() || it.name.contains(query) }
 
@@ -584,7 +607,8 @@ fun PatientsScreen(state: AppState) {
                         }
                         // نفس الحساب اللي شاشة الحسابات بتعرضه: Money.balance، ومريض
                         // مسدد بيقرا «مسدد» مش «٠ ج.م».
-                        Text(
+                        // فلوس: الرصيد بيظهر للي عنده «الحسابات» أو «شوف الأسعار والأرصدة» بس.
+                        if (state.identity.canSeeMoney()) Text(
                             remember(state.revision) { val m = Money(state.repo); m.owed(m.balance(p.id)) },
                             style = MaterialTheme.typography.bodyLarge
                         )

@@ -251,7 +251,20 @@ data class RxLine(val drugEn: String, val doseAr: String, val qty: Int = 1)
  * عشان البوابة الآلية تمشي المسارات من غير أي كتابة على السحابة الحقيقية.
  */
 interface ClinicRepo {
+    /**
+     * قايمة المرضى للتصفح: الليستة، البحث، والتقارير. محتاجة صلاحية «عرض المرضى»؛
+     * اللي معندوش المفتاح بياخد ليستة فاضية، والشاشة بتقول السبب بنفسها.
+     */
     fun patients(): List<Patient>
+
+    /**
+     * نفس المرضى، بس لاختيار مريض واحد: حجز، روشتة، أو ربط دفعة بمريض.
+     * مش تصفح: ده اللي بيخلي المساعد اللي معندهوش «عرض المرضى» يعمل شغله
+     * (يحجز ويكتب روشتة) من غير ما يشوف ملفات العيادة كلها.
+     * الافتراضي بيرجع نفس `patients()`، فاللي مش فارق معاه مابيتغيرش.
+     */
+    fun patientsForLookup(): List<Patient> = patients()
+
     fun patient(id: String): Patient?
     fun bookingsOn(date: LocalDate): List<Booking>
 
@@ -509,7 +522,10 @@ internal fun reprice(v: Visit, price: Double, discount: Double): Visit {
  * القديمة كانت بترجع `ACKED` فوراً، فحالة «هيتبعت لما النت يرجع» ماكانتش بتتجرّب
  * أبداً على المحاكي، وأي ترتيب غلط في الشاشة كان بيستخبى ورا تأكيد وهمي.
  */
-class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, ClinicInfo {
+class DemoRepo(
+    private val today: LocalDate = LocalDate.now(),
+    private val canBrowsePatients: Boolean = true
+) : ClinicRepo, ClinicInfo {
 
     private val states = java.util.concurrent.ConcurrentHashMap<String, WriteState>()
     private val acker = java.util.concurrent.Executors.newSingleThreadScheduledExecutor()
@@ -582,7 +598,10 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         )
     )
 
-    override fun patients(): List<Patient> = patientList.toList()
+    override fun patients(): List<Patient> =
+        if (canBrowsePatients) patientList.toList() else emptyList()
+
+    override fun patientsForLookup(): List<Patient> = patientList.toList()
 
     override fun patient(id: String): Patient? = patientList.firstOrNull { it.id == id }
 

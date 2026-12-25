@@ -71,7 +71,8 @@ fun PrescriptionsTab(state: AppState) {
             onSaved = { notice = it }
         )
         picking -> RxPatientPicker(
-            patients = state.repo.patients(),
+            // اختيار المريض اللي هتتكتب له الروشتة: مش تصفح.
+            patients = state.repo.patientsForLookup(),
             onPick = { picking = false; formFor = it },
             onClose = { picking = false }
         )
