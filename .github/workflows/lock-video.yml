@@ -70,6 +70,11 @@ jobs:
           export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           export ANDROID_HOME="$ANDROID_SDK_ROOT"
           export PATH="$PATH:$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin"
+          # the AVD must land where the emulator looks for it: avdmanager and emulator
+          # disagree about the default home, and "Unknown AVD name" was the whole failure
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo "sdk root: $ANDROID_SDK_ROOT"
           ls "$ANDROID_SDK_ROOT" || true
           echo "--- tools present ---"
@@ -94,6 +99,10 @@ jobs:
           echo no | timeout 120 avdmanager create avd -n clinic-lock \
             -k "system-images;android-34;google_apis;x86_64" -d pixel_5 --force || echo "avdmanager exited $?"
           ls "$ANDROID_SDK_ROOT/system-images/android-34/google_apis/" || true
+          echo "--- avds ---"
+          ls -la "$ANDROID_AVD_HOME" || true
+          avdmanager list avd || true
+          "$ANDROID_SDK_ROOT/emulator/emulator" -list-avds || true
 
           "$ANDROID_SDK_ROOT/emulator/emulator" -avd clinic-lock \
             -no-window -no-snapshot -no-audio -no-boot-anim -accel on \
