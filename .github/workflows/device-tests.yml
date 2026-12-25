@@ -143,6 +143,20 @@ jobs:
         if: always() && matrix.lane.name == 'api34-pixel5'
         run: |
           set -euo pipefail
+          has_png() {
+            local dir png
+            for dir in "$@"; do
+              [ -d "$dir" ] || continue
+              png=$(find "$dir" -type f -name '*.png' -print -quit)
+              if [ -n "$png" ]; then return 0; fi
+            done
+            return 1
+          }
+          # Fail loudly before touching the orphan branch if the run produced no image evidence.
+          if ! has_png results/layout results/probe; then
+            echo "no evidence to publish" >&2
+            exit 1
+          fi
           rm -rf /tmp/evidence
           mkdir -p /tmp/evidence
           if [ -d results/layout ]; then
@@ -152,6 +166,11 @@ jobs:
           fi
           if [ -d results/probe ]; then
             cp -a results/probe /tmp/evidence/probe
+          fi
+          # Validate the copied evidence before creating the local orphan branch.
+          if ! has_png /tmp/evidence/layout /tmp/evidence/probe; then
+            echo "no evidence to publish" >&2
+            exit 1
           fi
           git config user.name  "device-tests"
           git config user.email "device-tests@users.noreply.github.com"
@@ -166,6 +185,11 @@ jobs:
           echo "run ${GITHUB_RUN_ID} lane ${{ matrix.lane.name }}" > results/layout/RUN.txt
           printf 'lane=%s\nrun_id=%s\ncommit=%s\n' "${{ matrix.lane.name }}" "$GITHUB_RUN_ID" "$GITHUB_SHA" > results/layout/LANE.txt
           printf "%s\n" "The other two lanes' evidence is in their per-lane workflow artifacts, not this branch." >> results/layout/LANE.txt
+          # Require a PNG in the staged tree before committing summaries or images.
+          if ! has_png results/layout results/probe; then
+            echo "no evidence to publish" >&2
+            exit 1
+          fi
           git add -f results/layout
           if [ -d results/probe ] && find results/probe -type f -print -quit | grep -q .; then
             git add -f results/probe
