@@ -392,7 +392,8 @@ fun crossFrontEnd(): Int {
     FakeServer.reset(); Outbox.clear()
     seed("patients/p8", "name" to "سلمى")
     // «بطاقة» is a method only the app can record: the web page's list has eight methods and
-    // no card. The app files it under BANK, the web's payMethodBucket has no rule for it.
+    // no card. The app used to file it under BANK; the page's payMethodBucket has no rule for
+    // it and returns `other:بطاقة`. The app now agrees (Money.methodBucket, CARD -> OTHER).
     seed("payments/pay-card", "patientId" to "p8", "amount" to 200.0, "method" to "بطاقة",
         "date" to today.toString())
     seed("payments/pay-cash", "patientId" to "p8", "amount" to 100.0, "method" to "كاش",
@@ -419,6 +420,46 @@ fun crossFrontEnd(): Int {
     check("report.bucket.card", appBucket("pay-card"), web["payment.pay-card.bucket"] ?: "MISSING")
     check("report.bucket.cash", appBucket("pay-cash"), web["payment.pay-cash.bucket"] ?: "MISSING")
     check("report.bucket.vodafone", appBucket("pay-vf"), web["payment.pay-vf.bucket"] ?: "MISSING")
+
+    // ---------------------------------------------------------------- W9
+    hdr("W9", "the other four update paths: a record the web page deleted must not come back")
+    // الأربعة دول مش من قايمة حد — لقيتهم وأنا بمشي على كل `write()` في المستودع.
+    // كل واحد فيهم كان `set(merge)` على مستند ممكن يكون اتمسح على الصفحة، يعني بدل
+    // «تعديل» كان بيكتب سجل ناقص: مريض باسم وتليفون بس، صنف مستلزمات من غير استور،
+    // متابعة من غير مريض، وزيارة من غير سعر — كلهم مستندات الصفحة بتقراها وتعدّها.
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p9", "name" to "هدى", "phone" to "0111", "address" to "", "notes" to "")
+    seed("supplies/s9", "name" to "قفازات", "qty" to 3, "minQty" to 1, "storeId" to "", "status" to "pending")
+    seed("followups/f9", "patientId" to "p9", "date" to today.toString(), "note" to "",
+        "everyDays" to 7, "done" to false, "cancelled" to false)
+    seed("bookings/bk-clear", "patientId" to "p9", "patientName" to "هدى",
+        "date" to today.toString(), "time" to "18:00", "status" to "done")
+    seed("visits/v-clear", "patientId" to "p9", "price" to 200.0, "discount" to 0.0,
+        "date" to today.toString(), "bookingId" to "bk-clear")
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+
+    FakeServer.docs.remove("$CLINIC/patients/p9")        // deleted on the web page
+    repo.updatePatient(repo.patient("p9")!!.copy(phone = "0100"))
+    val pGhost = FakeServer.docs["$CLINIC/patients/p9"]
+    check("patient.deleted_on_web.stays_deleted", if (pGhost == null) "absent" else "recreated:$pGhost", "absent")
+
+    FakeServer.docs.remove("$CLINIC/supplies/s9")        // deleted on the web page
+    repo.saveSupply(repo.supplies().first { it.id == "s9" }.copy(qty = 7))
+    val sGhost = FakeServer.docs["$CLINIC/supplies/s9"]
+    check("supply.deleted_on_web.stays_deleted", if (sGhost == null) "absent" else "recreated:$sGhost", "absent")
+
+    FakeServer.docs.remove("$CLINIC/followups/f9")       // deleted on the web page
+    repo.addFollowUp(repo.followUps().first { it.id == "f9" }.copy(note = "اتكلمنا في التليفون"))
+    val fGhost = FakeServer.docs["$CLINIC/followups/f9"]
+    check("followup.deleted_on_web.stays_deleted", if (fGhost == null) "absent" else "recreated:$fGhost", "absent")
+
+    // مسح الحجز بيفكّ ربط الزيارة بيه (`bookingId` = "") — والزيارة ممكن تكون اتمسحت على
+    // الصفحة، فالفك كان بيعمل زيارة من غير مريض ولا سعر ولا تاريخ.
+    FakeServer.docs.remove("$CLINIC/visits/v-clear")     // deleted on the web page
+    repo.deleteBooking("bk-clear")
+    val vcGhost = FakeServer.docs["$CLINIC/visits/v-clear"]
+    check("visit.booking_cleared_on_deleted_visit", if (vcGhost == null) "absent" else "recreated:$vcGhost", "absent")
 
     // ---------------------------------------------------------------- X
     hdr("X", "one patient's balance after a whole sequence: booking, visit, payment, discount, follow-up, follow-up removed")
