@@ -82,7 +82,7 @@ object FakeServer {
         when (mode) {
             Mode.PENDING -> {}
             Mode.ERROR -> t.fail(FirebaseFirestoreException("UNAVAILABLE: Unable to resolve host"))
-            Mode.ONLINE -> t.succeed(DocumentSnapshot(path.substringAfterLast('/'), docs[path], DocumentReference(path)))
+            Mode.ONLINE -> { log.add("GET $path"); t.succeed(DocumentSnapshot(path.substringAfterLast('/'), docs[path], DocumentReference(path))) }
         }
         return t
     }
@@ -95,6 +95,7 @@ object FakeServer {
             Mode.ONLINE -> {
                 val docsOut = docs.filterKeys { it.startsWith("$prefix/") }
                     .map { (p, d) -> DocumentSnapshot(p.substringAfterLast('/'), d, DocumentReference(p)) }
+                log.add("Q $prefix")
                 t.succeed(QuerySnapshot(docsOut))
             }
         }
@@ -123,6 +124,8 @@ class DocumentReference(val path: String) {
 }
 
 class CollectionReference(val path: String) {
+    fun whereGreaterThan(field: String, value: Any?): Query = Query(path, field)
+    fun orderBy(field: String, direction: Query.Direction): Query = Query(path, field)
     fun document(id: String): DocumentReference = DocumentReference("$path/$id")
     fun limit(n: Long): Query = Query(path)
     fun get(): Task<QuerySnapshot> = FakeServer.query(path)
@@ -130,6 +133,9 @@ class CollectionReference(val path: String) {
 }
 
 class Query(val path: String, val field: String? = null) {
+    enum class Direction { ASCENDING, DESCENDING }
+    fun whereGreaterThan(field: String, value: Any?): Query = this
+    fun orderBy(field: String, direction: Direction): Query = this
     fun limit(n: Long): Query = Query(path, field)
     fun get(): Task<QuerySnapshot> = FakeServer.query(path)
 }
@@ -142,7 +148,9 @@ class DocumentSnapshot(val id: String, private val data: Map<String, Any?>?, val
     fun contains(k: String): Boolean = data?.containsKey(k) == true
 }
 
-class QuerySnapshot(val documents: List<DocumentSnapshot>)
+class QuerySnapshot(val documents: List<DocumentSnapshot>) {
+    fun size(): Int = documents.size
+}
 
 class WriteBatch {
     private val deletes = mutableListOf<String>()

@@ -39,13 +39,80 @@ object Outbox {
         ctx = context.applicationContext
     }
 
+    /** علامة على بند في الطابور معناه «امسح المستند ده من السحابة». */
+    const val DELETE = "__delete"
+
     private fun prefs(): android.content.SharedPreferences? =
         ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /** بيضيف كتابة، وبيشيل أي نسخة قديمة لنفس السجل — سجل واحد في الطابور لكل مستند. */
     @Synchronized
-    fun enqueue(collection: String, id: String, fields: Map<String, Any?>, uid: String) {
+    fun enqueue(collection: String, id: String, fields: Map<String, Any?>, uid: String, patch: Boolean = false) {
         // نسخة القراءة فقط: مفيش طابور ومفيش إرسال، حتى لو حد نادى هنا.
+        if (BuildConfig.READ_ONLY) return
+        val p = prefs() ?: return
+        val old = JSONArray(p.getString(KEY, "[]"))
+        val out = JSONArray()
+        // بند موجود لنفس المستند: الحقول الجديدة بتتضم فوق القديمة، مش بتحلّ محلها.
+        // قبل كده الكتابة التانية كانت بتمسح الأولى، فالطابور كان ممكن يبعت حالة بلا
+        // ميعاد (حجز «وصل» من غير اسم ولا سعر) أو دفعة بلا مريض.
+        var carried = JSONObject()
+        var hadPrior = false
+        var carriedPatch = false
+        for (i in 0 until old.length()) {
+            val o = old.optJSONObject(i) ?: continue
+            if (o.optString("collection") == collection && o.optString("id") == id) {
+                // التومبستون بيتقري من مكانين: العَلم بقى على البند نفسه، والبنود القديمة
+                // لسه شايلاه جوّه fields. قبل كده الفحص كان على البند بس، فالبند القديم
+                // كان بيتحسب كتابة عادية، وحقوله بتتدمج فوق المسح — والكتابة الجديدة
+                // تتشال مع المسح من غير ما حد يعرف.
+                val wasDelete = o.optBoolean(DELETE) || o.optJSONObject("fields")?.optBoolean(DELETE) == true
+                if (!wasDelete) {
+                    hadPrior = true
+                    carried = o.optJSONObject("fields") ?: JSONObject()
+                    // العَلم بيمشي مع البند: «تعديل» جزء من معناه، مش خاصية إن الخريطة فاضية.
+                    // قبل كده تعديلين ورا بعض والشبكة واقعة كانوا بيسقطوا العَلم، والبند
+                    // يرجع `set(merge)` — فسجل اتمسح على جهاز تاني كان بيتخلق من جديد
+                    // بحقول ناقصة. الشبح اللي اتشال، رجع من الباب ده.
+                    carriedPatch = o.optBoolean("patch")
+                } else {
+                    // مسح في الطابور وبعده كتابة: الأحدث هو الكتابة، فالبند يتحول لإنشاء
+                    // بالحقول الجديدة بدل ما يفضل تومبستون ويبلع الكتابة.
+                    hadPrior = true
+                    carried = JSONObject()
+                    carriedPatch = false
+                }
+                continue
+            }
+            out.put(o)
+        }
+        val merged = JSONObject(carried.toString())
+        fields.forEach { (k, v) -> if (v != null) merged.put(k, v) }
+        val obj = JSONObject()
+        obj.put("collection", collection)
+        obj.put("id", id)
+        obj.put("uid", uid)
+        obj.put("rev", nextRev(p))
+        // «تعديل على سجل موجود» مش «إنشاء»: لما يتبعت لازم `update()` — `set(merge)`
+        // بيعمل المستند لو اتمسح، فسجل اتمسح على الصفحة كان بيرجع من الطابور كسجل ناقص.
+        // البند يفضل تعديل لو **كل** اللي اندمج كان تعديل. لو فيه إنشاء واحد في النص،
+        // البند يفضل إنشاء — عشان السجل اللي لسه مااتعملش مايتسابش على `update()`.
+        val isPatch = if (hadPrior) carriedPatch && patch else patch
+        if (isPatch) obj.put("patch", true)
+        obj.put("fields", merged)
+        out.put(obj)
+        p.edit().putString(KEY, out.toString()).apply()
+    }
+
+    /**
+     * مسح بيتسجل في الطابور بدل ما يختفي.
+     *
+     * قبل كده المسح كان بيشيل الكتابة من الطابور وخلاص: الشاشة تقول «اتمسحت» والسحابة
+     * زي ما هي، والسجل يرجع في أول تحميل. ده كان معناه إن دفعة غلط اتمسحت عشان
+     * ماتتحسبش مرتين... وترجع تتحسب.
+     */
+    @Synchronized
+    fun enqueueDelete(collection: String, id: String, uid: String) {
         if (BuildConfig.READ_ONLY) return
         val p = prefs() ?: return
         val old = JSONArray(p.getString(KEY, "[]"))
@@ -59,10 +126,96 @@ object Outbox {
         obj.put("collection", collection)
         obj.put("id", id)
         obj.put("uid", uid)
-        obj.put("fields", JSONObject(fields.filterValues { it != null } as Map<*, *>))
+        obj.put("rev", nextRev(p))
+        // العَلم على البند نفسه. التحقق اللي بيقرا البند لازم يشوف نفس المكان اللي
+        // الكاتب كتب فيه — والا المسح يتحسب كتابة عادية.
+        obj.put(DELETE, true)
+        obj.put("fields", JSONObject())
         out.put(obj)
         p.edit().putString(KEY, out.toString()).apply()
     }
+
+    /** المستندات اللي لسه ليها كتابة في الطابور — دي اللي ممنوع تختفي من الشاشة. */
+    fun pendingIds(collection: String): Set<String> = idsWhere(collection, delete = false)
+
+    /** المستندات اللي لسه ليها مسح في الطابور — دي اللي ممنوع ترجع. */
+    fun pendingDeletes(collection: String): Set<String> = idsWhere(collection, delete = true)
+
+    private fun idsWhere(collection: String, delete: Boolean): Set<String> {
+        val out = mutableSetOf<String>()
+        for (o in all()) {
+            if (o.optString("collection") != collection) continue
+            // العَلم من المكانين: البنود الجديدة شايلاه على البند نفسه، والقديمة اللي
+            // لسه على أجهزة الدكتور شايلاه جوّه fields. قارئ بيعرف الجديد بس كان
+            // بيصنّف كل مسح قديم كأنه كتابة — فالسجل الممسوح يرجع في الليستة.
+            val isDel = o.optBoolean(DELETE) || o.optJSONObject("fields")?.optBoolean(DELETE) == true
+            if (isDel == delete) out.add(o.optString("id"))
+        }
+        return out
+    }
+
+    /**
+     * نسخة البند: رقم بيزيد مع كل كتابة على نفس المستند.
+     *
+     * الهوية كانت (collection, id) وبس — فالبند اللي اتبعت والعامل بيمسحه بعد النجاح
+     * مابيفرقش بينه وبين بند أحدث دخل في نفس اللحظة. النتيجة: تعديل أحدث يضيع، أو
+     * تومبستون مسح يتشال والسجل يفضل في السحابة. الرقم ده هو اللي بيخلي «امسح اللي
+     * بعتّه» مختلف عن «امسح اللي موجود».
+     */
+    private const val K_REV = "rev_counter"
+
+    private fun nextRev(p: android.content.SharedPreferences): Long {
+        val v = p.getLong(K_REV, 0L) + 1L
+        p.edit().putLong(K_REV, v).apply()
+        return v
+    }
+
+    /** رقم نسخة البند الحالي، أو -1 لو مفيش بند. */
+    fun revOf(collection: String, id: String): Long {
+        for (o in all()) {
+            if (o.optString("collection") == collection && o.optString("id") == id) return o.optLong("rev", -1L)
+        }
+        return -1L
+    }
+
+    /** بيمسح البند بس لو لسه هو نفسه اللي اتبعت. لو اتغيّر، بيسيبه للدورة الجاية. */
+    @Synchronized
+    fun removeIfUnchanged(collection: String, id: String, rev: Long) {
+        val p = prefs() ?: return
+        val old = JSONArray(p.getString(KEY, "[]"))
+        val out = JSONArray()
+        for (i in 0 until old.length()) {
+            val o = old.optJSONObject(i) ?: continue
+            if (o.optString("collection") == collection && o.optString("id") == id &&
+                o.optLong("rev", -1L) == rev
+            ) continue
+            out.put(o)
+        }
+        p.edit().putString(KEY, out.toString()).apply()
+    }
+
+    /**
+     * خروج أو مسح محلي: الطابور بيتحفظ، مش بيتشال.
+     *
+     * قبل كده `clear()` كانت بتتندى من خمس شاشات ومن `reset()` ومن `clearLocal()`،
+     * فدفعة اتسجلت والشبكة واقعة كانت بتضيع بالكامل عند الخروج — السيرفر مابيعرفش
+     * حاجة، والشاشة مابتقولش حاجة. البنود معلمة بالـ uid أصلاً، فاللي بيتحفظ بيتعاد
+     * إرساله أول ما نفس الحساب يدخل تاني، واللي لحساب تاني بيتخطى في العامل.
+     */
+    @Synchronized
+    fun parkForSignOut() {
+        if (pendingCount() == 0) clear()
+    }
+
+    /**
+     * عدد الكتابات اللي لسه مابعتتش — بيتقال للدكتور قبل أي مسح.
+     *
+     * بالـ uid لما يتبعت: العامل بيسيب بند حساب تاني مكانه (عشان يلاقيه صاحبه)، ولو
+     * حسبناه في «فيه شغل لسه» كل دورة كانت هتجدول دورة جديدة — سلسلة إعادة تشغيل
+     * على تليفونه طول اليوم عشان بند مش بتاعه.
+     */
+    fun pendingCount(uid: String? = null): Int =
+        all().count { uid == null || it.optString("uid") == uid }
 
     @Synchronized
     fun remove(collection: String, id: String) {
@@ -101,7 +254,7 @@ object Outbox {
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
-        WorkManager.getInstance(c).enqueueUniqueWork(WORK, ExistingWorkPolicy.KEEP, req)
+        WorkManager.getInstance(c).enqueueUniqueWork(WORK, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 }
 
@@ -130,18 +283,66 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             // سجل اتحفظ لحساب تاني: ممنوع يتبعت دلوقتي.
             if (item.optString("uid") != uid) continue
             val fields = item.optJSONObject("fields") ?: JSONObject()
-            val map = mutableMapOf<String, Any?>()
-            for (k in fields.keys()) map[k] = fields.get(k)
+            // النسخة اللي بنبعتها. أي كتابة أحدث دخلت في الطابور في نفس اللحظة
+            // بتزوّد الرقم، فمابنمسحهاش مع النجاح بتاع النسخة القديمة.
+            val sentRev = item.optLong("rev", -1L)
             try {
-                Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
-                    .set(map, SetOptions.merge()).await()
-                Outbox.remove(collection, id)
+                if (item.optBoolean(Outbox.DELETE) || fields.optBoolean(Outbox.DELETE)) {
+                    // مسح مؤجّل: بيتنفذ على السحابة، وبعدها بس بيتشال من الطابور.
+                    Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
+                        .delete().await()
+                    Outbox.removeIfUnchanged(collection, id, sentRev)
+                    continue
+                }
+                // القيم بترجع من التخزين كـ JSONArray/JSONObject، وFirestore بيرفضهم:
+                // زيارة ببنود كانت بتترفض للأبد والطابور بيعيد المحاولة بلا نهاية،
+                // والتطبيق يقول «مستني يتبعت» والصفحة تشوف حاجة تانية. بنحوّلهم لنوع
+                // Firestore بيفهمه (List/Map) قبل الإرسال.
+                val map = mutableMapOf<String, Any?>()
+                for (k in fields.keys()) map[k] = plain(fields.get(k))
+                // نفس مستند العيادة اللي SettingsStore.write بيكتبه، عشان بند
+                // إعدادات العيادة يتنفذ بدل ما يترفض كمعرّف فاضي.
+                val doc = if (collection == "clinics" && id == "main2") {
+                    Cloud.db().document(Cloud.CLINIC_PATH)
+                } else Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
+                if (item.optBoolean("patch")) {
+                    @Suppress("UNCHECKED_CAST")
+                    val upd = map.filterValues { it != null } as Map<String, Any>
+                    try {
+                        doc.update(upd).await()
+                        Outbox.removeIfUnchanged(collection, id, sentRev)
+                    } catch (e: Exception) {
+                        val missing = e is com.google.firebase.firestore.FirebaseFirestoreException &&
+                            e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.NOT_FOUND
+                        // السجل اتمسح من مكان تاني: التعديل بيتشال من الطابور بدل ما يعيد
+                        // المحاولة للأبد أو يخلق السجل من جديد بحقول ناقصة.
+                        if (missing) Outbox.removeIfUnchanged(collection, id, sentRev) else failed++
+                    }
+                    continue
+                }
+                doc.set(map, SetOptions.merge()).await()
+                Outbox.removeIfUnchanged(collection, id, sentRev)
             } catch (e: Exception) {
                 failed++
             }
         }
+        // بند دخل الطابور والشغل شغال: من غير المسحة دي بيفضل مستني حاجة تانية تصحّيه.
+        // Outbox. صريحة: العامل كلاس لوحده، ودوال الـ object مش في نطاقه.
+        if (failed == 0 && Outbox.pendingCount(uid) > 0) Outbox.schedule()
         return if (failed > 0) Result.retry() else Result.success()
     }
+}
+
+/** JSON من التخزين → نوع Firestore بيفهمه (Map/List)، وباقي القيم زي ما هي. */
+internal fun plain(v: Any?): Any? = when (v) {
+    null, JSONObject.NULL -> null
+    is JSONObject -> {
+        val m = mutableMapOf<String, Any?>()
+        for (k in v.keys()) m[k] = plain(v.get(k))
+        m
+    }
+    is JSONArray -> (0 until v.length()).map { plain(v.get(it)) }
+    else -> v
 }
 
 /** بيستنى مهمة Firebase ويرجع نتيجتها، أو يرمي الاستثناء. */

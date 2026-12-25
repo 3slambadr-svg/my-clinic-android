@@ -72,6 +72,7 @@ import com.drbadr.myclinic.core.IdentityCache
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.LastGoodState
 import com.drbadr.myclinic.core.Membership
+import com.drbadr.myclinic.core.shouldStartSession
 import com.drbadr.myclinic.core.Refusal
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Session
@@ -368,10 +369,11 @@ class AppState(
             }
         }
         identity = id
-        if (id is IdentityState.Ready) {
-            session.signIn(id.uid)
+        if (shouldStartSession(id)) {
+            val ready = id as IdentityState.Ready
+            session.signIn(ready.uid)
             if (repo !is FirestoreRepo) {
-                val r = FirestoreRepo(id.uid, canBrowsePatients = id.can("patients"))
+                val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
                 repo = r
                 r.loadAll { _, _ -> }
             }
@@ -384,7 +386,8 @@ class AppState(
     /** بعد دخول ناجح: الجلسة، والمستودع الحقيقي، والقراءات اللي الشاشة الأولى محتاجاها. */
     fun onSignedIn(id: IdentityState) {
         identity = id
-        val ready = id as? IdentityState.Ready ?: return
+        if (!shouldStartSession(id)) return
+        val ready = id as IdentityState.Ready
         session.signIn(ready.uid)
         val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
         repo = r
@@ -406,7 +409,8 @@ class AppState(
      */
     fun resumeEventFeed() {
         val ctx = appContext ?: return
-        val ready = identity as? IdentityState.Ready ?: return
+        if (!shouldStartSession(identity)) return
+        val ready = identity as IdentityState.Ready
         EventFeed.start(ctx, ready.uid)
     }
 
@@ -552,7 +556,7 @@ fun MyClinicApp(state: AppState) {
             onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
         }
 
-        val signedIn = state.identity is IdentityState.Ready
+        val signedIn = shouldStartSession(state.identity)
         if (!signedIn) {
             SignInScreen(state)
             return@MyClinicTheme
@@ -828,7 +832,7 @@ fun LoginScreen(state: AppState) {
                             "الدخول رجع من غير حساب"
                         } else {
                             val id = IdentityReader.load(user.uid, user.email ?: email.trim())
-                            if (id is IdentityState.Ready) {
+                            if (shouldStartSession(id)) {
                                 state.onSignedIn(id)
                                 null
                             } else {

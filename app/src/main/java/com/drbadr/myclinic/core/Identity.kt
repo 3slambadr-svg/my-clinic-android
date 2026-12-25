@@ -212,6 +212,15 @@ object IdentityCache {
 fun IdentityState.mayLoadClinic(): Boolean = this is IdentityState.Ready
 
 /**
+ * القرار الواحد اللي AppState بينادي عليه: نبدأ جلسة عيادة للحالة دي ولا لأ.
+ *
+ * mayLoadClinic كانت صح ومالهاش ولا نداء، فالتطبيق ماكانش مقفول فعلاً: كل باب
+ * كان بيسأل is IdentityState.Ready بنفسه. الدالة دي هي نفس القاعدة، بس باسم
+ * اللي بيسأل — وأي باب جديد بينادي عليها بدل ما يكتب الشرط من جديد.
+ */
+fun shouldStartSession(state: IdentityState): Boolean = state.mayLoadClinic()
+
+/**
  * عضوية مفعّلة — للشغل اللي بيشتغل والتطبيق مقفول (المزامنة والباكب).
  *
  * قراية واحدة بس لمستند العضوية، ومفيش قراية لبيانات مرضى. `admin` بيفتح

@@ -12,6 +12,7 @@ interface SharedPreferences {
         fun putInt(k: String, v: Int): Editor
         fun putLong(k: String, v: Long): Editor
         fun remove(k: String): Editor
+        fun clear(): Editor
         fun apply()
         fun commit(): Boolean
     }
@@ -31,6 +32,7 @@ class MemPrefs : SharedPreferences {
         override fun putInt(k: String, v: Int) = apply { ops[k] = v }
         override fun putLong(k: String, v: Long) = apply { ops[k] = v }
         override fun remove(k: String) = apply { dels.add(k) }
+        override fun clear() = apply { dels.addAll(map.keys) }
         override fun apply() { dels.forEach { map.remove(it) }; ops.forEach { (k, v) -> map[k] = v } }
         override fun commit(): Boolean { apply(); return true }
     }

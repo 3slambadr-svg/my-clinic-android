@@ -302,7 +302,7 @@ fun crossFrontEnd(): Int {
             else -> "stale:$name"
         }
     }
-    val copies = listOf("Money.kt", "Ar.kt").map { copyState(it) }
+    val copies = listOf("Money.kt", "Ar.kt", "Identity.kt").map { copyState(it) }
     check("harness.money_is_todays_code",
         if (copies.all { it == "same" }) "same" else copies.first { it != "same" }, "same")
     val today = LocalDate.now()
@@ -619,6 +619,156 @@ fun crossFrontEnd(): Int {
         if (bkDoc == null) "missing" else
             "${bkDoc["patientName"]}|${bkDoc["patientId"]}|${(bkDoc["price"] as? Number)?.toInt()}|${bkDoc["status"]}|timeBlank=${(bkDoc["time"] as? String).isNullOrBlank()}",
         "سارة|p-bk|300|arrived|timeBlank=false")
+
+    // ---------------------------------------------------------------- W12
+    hdr("W12", "الهوية: مفيش قراية للعيادة قبل ما تبقى Ready")
+    // اللي بيحمي العيادة هو قرار الهوية نفسه: Identity.resolve (القرار) وIdentityReader.load
+    // (القراءة من مستندين) وMembershipGate.active (بوابة الشغل اللي بيشتغل والتطبيق مقفول).
+    fun stateName(s: IdentityState): String = when (s) {
+        is IdentityState.Ready -> "ready:" + (if (s.role == Role.ADMIN) "admin" else "assistant")
+        is IdentityState.Inactive -> "inactive"
+        is IdentityState.Failed -> "failed"
+        IdentityState.SignedOut -> "signedout"
+        IdentityState.Unknown -> "unknown"
+    }
+    val owner = ClinicDoc(ownerUid = "uid-doctor", name = "عيادة")
+    val otherClinic = ClinicDoc(ownerUid = "uid-other", name = "عيادة")
+    fun member(uid: String, active: Boolean, role: Role?) =
+        Membership(uid = uid, email = "x@y", role = role, active = active, perms = emptyMap())
+
+    check("identity.owner_without_membership_doc.is_admin",
+        stateName(Identity.resolve(owner, null, "uid-doctor")), "ready:admin")
+    check("identity.stranger_without_membership_doc.is_refused",
+        stateName(Identity.resolve(otherClinic, null, "uid-doctor")), "failed")
+    check("identity.deactivated_assistant.is_not_ready",
+        stateName(Identity.resolve(owner, member("uid-a", false, Role.ASSISTANT), "uid-a")), "inactive")
+    check("identity.unknown_role.is_refused",
+        stateName(Identity.resolve(owner, member("uid-a", true, null), "uid-a")), "failed")
+    check("identity.owner_with_inactive_membership.stays_admin",
+        stateName(Identity.resolve(owner, member("uid-doctor", false, Role.ASSISTANT), "uid-doctor")), "ready:admin")
+    check("identity.active_assistant.is_ready",
+        stateName(Identity.resolve(owner, member("uid-a", true, Role.ASSISTANT), "uid-a")), "ready:assistant")
+
+    FakeServer.reset(); Outbox.clear()
+    FakeServer.docs["$CLINIC"] = linkedMapOf("ownerUid" to "uid-doctor", "name" to "عيادة")
+    fun readerState(uid: String): String = stateName(runBlocking { IdentityReader.load(uid, "x@y") })
+    check("identity.reader.owner_without_membership_doc", readerState("uid-doctor"), "ready:admin")
+    check("identity.reader.stranger_without_membership_doc", readerState("uid-stranger"), "failed")
+    FakeServer.docs["$CLINIC/users/uid-a"] = linkedMapOf(
+        "uid" to "uid-a", "email" to "a@y", "role" to "assistant", "active" to false)
+    check("identity.reader.deactivated_assistant", readerState("uid-a"), "inactive")
+    FakeServer.docs["$CLINIC/users/uid-a"]?.put("active", true)
+    check("identity.reader.active_assistant", readerState("uid-a"), "ready:assistant")
+
+    fun gate(uid: String): String = if (runBlocking { MembershipGate.active(uid) }) "active" else "blocked"
+    check("identity.membership_gate.active_assistant", gate("uid-a"), "active")
+    FakeServer.docs["$CLINIC/users/uid-a"]?.put("active", false)
+    check("identity.membership_gate.deactivated_assistant", gate("uid-a"), "blocked")
+    FakeServer.docs["$CLINIC/users/uid-admin"] = linkedMapOf("uid" to "uid-admin", "role" to "admin", "active" to false)
+    check("identity.membership_gate.admin_without_active", gate("uid-admin"), "active")
+    check("identity.membership_gate.no_membership_doc", gate("uid-nobody"), "blocked")
+    FakeServer.mode = FakeServer.Mode.ERROR
+    check("identity.membership_gate.read_error_is_blocked", gate("uid-a"), "blocked")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+
+    val fiveStates = listOf<IdentityState>(
+        IdentityState.Unknown, IdentityState.SignedOut, IdentityState.Inactive("x"),
+        IdentityState.Failed("x"), IdentityState.Ready("uid-doctor", "", Role.ADMIN, emptyMap())
+    ).joinToString(",") { if (shouldStartSession(it)) "read" else "no" }
+    check("identity.gate.five_states", fiveStates, "no,no,no,no,read")
+
+    // الدالة الصح من غير نداء مابتغطيش حاجة: `mayLoadClinic` كانت صح ومالهاش ولا نداء،
+    // فالتطبيق ماكانش مقفول فعلاً. السطر ده بيقرا الربط نفسه — ومش هينفع يبقى أخضر
+    // لو حد رجّع الشرط القديم جوّه App.kt.
+    val appSrc = File("app/src/main/java/com/drbadr/myclinic/ui/App.kt")
+        .let { if (it.exists()) it.readText() else "" }
+    val wiring = listOf(
+        "calls=" + Regex("shouldStartSession\\(").findAll(appSrc).count(),
+        "import=" + if (appSrc.contains("import com.drbadr.myclinic.core.shouldStartSession")) 1 else 0,
+        "inline=" + Regex("id is IdentityState\\.Ready").findAll(appSrc).count(),
+        "cast=" + Regex("as\\? IdentityState\\.Ready \\?: return").findAll(appSrc).count()
+    ).joinToString(",")
+    check("identity.gate.app_wiring", wiring, "calls=5,import=1,inline=0,cast=0")
+
+    // ---------------------------------------------------------------- W13
+    hdr("W13", "الشغل والتطبيق مقفول: جلسة مش مفعّلة مابتقراش، وحساب موقوف مابيرفعش")
+    // السؤال مش «الرفع فشل» — السؤال «مفيش رفع خالص». عشان كده البدايل بتعدّ:
+    // DriveAuth لو اتعمل، BackupPayload لو اتبنى، DriveBackup لو اترفع. صفر في التلاتة
+    // معناه إن الكود مامشاش من البوابة أصلاً.
+    val wctx = Context()
+    Outbox.init(wctx)
+    FakeServer.reset(); Outbox.clear()
+    FakeServer.docs["$CLINIC"] = linkedMapOf("ownerUid" to "uid-doctor")
+    FakeServer.docs["$CLINIC/users/uid-active"] = linkedMapOf("uid" to "uid-active", "role" to "assistant", "active" to true)
+    FakeServer.docs["$CLINIC/users/uid-dead"] = linkedMapOf("uid" to "uid-dead", "role" to "assistant", "active" to false)
+    // الباكب بقى للدكتور بس (MembershipGate.isAdmin): المساعد المفعّل مابيرفعش،
+    // عشان تليفون مساعد مايرفعش العيادة على درايف بتاعه.
+    FakeServer.docs["$CLINIC/users/uid-admin"] = linkedMapOf("uid" to "uid-admin", "role" to "admin", "active" to true)
+    FakeServer.docs["$CLINIC/bookings/bk-w"] = linkedMapOf("patientId" to "p1", "updatedAt" to "2026-12-25T00:00:00Z")
+
+    fun clinicReads(): Int = FakeServer.log.count { l ->
+        val path = l.substringAfter(' ')
+        path.startsWith("$CLINIC/") && !path.startsWith("$CLINIC/users")
+    }
+    fun marksFor(uid: String) {
+        for (c in SyncWorker.COLLECTIONS) SyncWorker.setLastSync(wctx, uid, c, "2026-01-01T00:00:00Z")
+    }
+
+    AuthGate.currentState = CloudAuth.SignedOut
+    marksFor("uid-active")
+    FakeServer.log.clear()
+    val swOut = runBlocking { SyncWorker(wctx, WorkerParameters()).doWork() }
+    check("syncworker.signedout.no_read",
+        "reads=${clinicReads()}|retry=${swOut.wantsRetry}", "reads=0|retry=true")
+
+    AuthGate.currentState = CloudAuth.SignedIn("uid-dead", "d@y")
+    marksFor("uid-dead")
+    FakeServer.log.clear()
+    val swDead = runBlocking { SyncWorker(wctx, WorkerParameters()).doWork() }
+    check("syncworker.deactivated_member.no_read",
+        "reads=${clinicReads()}|retry=${swDead.wantsRetry}", "reads=0|retry=false")
+
+    AuthGate.currentState = CloudAuth.SignedIn("uid-active", "a@y")
+    marksFor("uid-active")
+    FakeServer.log.clear()
+    val swActive = runBlocking { SyncWorker(wctx, WorkerParameters()).doWork() }
+    check("syncworker.active_member.reads",
+        "some=${clinicReads() > 0}|retry=${swActive.wantsRetry}", "some=true|retry=false")
+
+    val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
+    auth.currentUser = com.google.firebase.auth.FirebaseUser("uid-dead")
+    Probe.reset()
+    FakeServer.log.clear()
+    val bwDead = runBlocking { BackupWorker(wctx, WorkerParameters()).doWork() }
+    check("backupworker.deactivated.no_upload",
+        "auth=${Probe.authConstructed}|payload=${Probe.payloads}|uploads=${Probe.uploads}|reads=${clinicReads()}|retry=${bwDead.wantsRetry}",
+        "auth=0|payload=0|uploads=0|reads=0|retry=false")
+
+    auth.currentUser = null
+    Probe.reset()
+    FakeServer.log.clear()
+    val bwOut = runBlocking { BackupWorker(wctx, WorkerParameters()).doWork() }
+    check("backupworker.signedout.no_upload",
+        "auth=${Probe.authConstructed}|uploads=${Probe.uploads}|reads=${clinicReads()}|retry=${bwOut.wantsRetry}",
+        "auth=0|uploads=0|reads=0|retry=true")
+
+    // المساعد المفعّل: عضو، بس مش المدير — مفيش نسخة احتياطية على تليفونه.
+    auth.currentUser = com.google.firebase.auth.FirebaseUser("uid-active")
+    Probe.reset()
+    FakeServer.log.clear()
+    val bwAssist = runBlocking { BackupWorker(wctx, WorkerParameters()).doWork() }
+    check("backupworker.assistant.no_upload",
+        "auth=${Probe.authConstructed}|payload=${Probe.payloads}|uploads=${Probe.uploads}|reads=${clinicReads()}|retry=${bwAssist.wantsRetry}",
+        "auth=0|payload=0|uploads=0|reads=0|retry=false")
+
+    auth.currentUser = com.google.firebase.auth.FirebaseUser("uid-admin")
+    Probe.reset()
+    FakeServer.log.clear()
+    val bwActive = runBlocking { BackupWorker(wctx, WorkerParameters()).doWork() }
+    check("backupworker.admin.uploads",
+        "auth=${Probe.authConstructed}|payload=${Probe.payloads}|uploads=${Probe.uploads}|reads=${clinicReads() > 0}",
+        "auth=1|payload=1|uploads=1|reads=true")
+    auth.currentUser = com.google.firebase.auth.FirebaseUser("uid-doctor")
 
     // ---------------------------------------------------------------- X
     hdr("X", "one patient's balance after a whole sequence: booking, visit, payment, discount, follow-up, follow-up removed")
