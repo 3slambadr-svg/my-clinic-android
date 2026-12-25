@@ -208,6 +208,8 @@ class FirestoreRepo(
             "expenses" -> expenseList.clear()
             "supplies" -> supplyList.clear()
             "prescriptions" -> rxList.clear()
+            "stores" -> storeList.clear()
+            "storePays" -> storePayList.clear()
         }
     }
 
@@ -225,6 +227,8 @@ class FirestoreRepo(
             "expenses" -> expenseList.removeAll { it.id in ids }
             "supplies" -> supplyList.removeAll { it.id in ids }
             "prescriptions" -> rxList.removeAll { it.id in ids }
+            "stores" -> storeList.removeAll { it.id in ids }
+            "storePays" -> storePayList.removeAll { it.id in ids }
         }
     }
 
@@ -245,6 +249,8 @@ class FirestoreRepo(
             "expenses" -> { val r = row as Expense; expenseList.removeAll { it.id == r.id }; expenseList.add(r) }
             "supplies" -> { val r = row as Supply; supplyList.removeAll { it.id == r.id }; supplyList.add(r) }
             "prescriptions" -> { val r = row as Prescription; rxList.removeAll { it.id == r.id }; rxList.add(r) }
+            "stores" -> { val r = row as Store; storeList.removeAll { it.id == r.id }; storeList.add(r) }
+            "storePays" -> { val r = row as StorePay; storePayList.removeAll { it.id == r.id }; storePayList.add(r) }
         }
     }
 
@@ -787,29 +793,23 @@ class FirestoreRepo(
             left--
             if (left == 0) onDone(ok)
         }
+        // نفس مسار `fill`: السحابة الأول وبعدها اللي في الطابور. الاستورات ودفعاتها
+        // مش جزء من `loadAll` (بتتقري عند فتح شاشتها)، فمن غير السطرين دول دفعة استور
+        // اتسجلت والشبكة واقعة كانت تختفي بعد إعادة التشغيل وهي لسه في الطابور.
         clinic.collection("stores").get()
-            .addOnSuccessListener { snap ->
-                storeList.clear()
-                snap.documents.forEach { d ->
-                    storeList.add(Store(d.id, str(d, "name"), str(d, "phone"), num(d, "opening")))
-                }
-                done(true)
+            .addOnSuccessListener { snap -> fill("stores", snap.documents); done(true) }
+            .addOnFailureListener { e ->
+                lastError = "قراءة الاستورات فشلت: ${e.message}"
+                overlayPending("stores")
+                done(false)
             }
-            .addOnFailureListener { e -> lastError = "قراءة الاستورات فشلت: ${e.message}"; done(false) }
         clinic.collection("storePays").get()
-            .addOnSuccessListener { snap ->
-                storePayList.clear()
-                snap.documents.forEach { d ->
-                    storePayList.add(
-                        StorePay(
-                            d.id, str(d, "storeId"), num(d, "amount"), instant(str(d, "date")),
-                            str(d, "note"), str(d, "expenseId").ifBlank { null }
-                        )
-                    )
-                }
-                done(true)
+            .addOnSuccessListener { snap -> fill("storePays", snap.documents); done(true) }
+            .addOnFailureListener { e ->
+                lastError = "قراءة دفعات الاستورات فشلت: ${e.message}"
+                overlayPending("storePays")
+                done(false)
             }
-            .addOnFailureListener { e -> lastError = "قراءة دفعات الاستورات فشلت: ${e.message}"; done(false) }
     }
 
     override fun addStore(s: Store): WriteReceipt {
@@ -1330,6 +1330,13 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
             f.str("notes").ifBlank { f.str("note") }
         )
     }
+    // الاستورات ودفعاتها بتتقري لوحدها (`loadStores`) مش مع `loadAll`، وليها نفس
+    // المسار: السحابة الأول وبعدها الطابور.
+    "stores" -> Store(id, f.str("name"), f.str("phone"), f.num("opening"))
+    "storePays" -> StorePay(
+        id, f.str("storeId"), f.num("amount"), instant(f.str("date")),
+        f.str("note"), f.str("expenseId").ifBlank { null }
+    )
     else -> null
 }
 
