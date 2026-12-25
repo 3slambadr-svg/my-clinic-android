@@ -592,7 +592,9 @@ fun PatientsScreen(state: AppState) {
         LazyColumn(
             Modifier.fillMaxSize(),
             // آخر مريض في الليستة لازم يعرف يطلع فوق الشريط العايم
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = BarHeight)
+            // الصندوق اللي حوالينا (App.kt) حاجز BarHeight أصلاً — كان
+            // بيتحسب مرتين فآخر الليستة بتخلص في 208dp فراغ.
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 0.dp)
         ) {
             items(patients) { p ->
                 CardBox {

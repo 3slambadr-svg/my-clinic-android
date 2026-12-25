@@ -390,7 +390,7 @@ fun ClinicBottomBar(
                     // على مادة شفافة. النطاق العلوي البسيط فضل شفاف فالزجاج لسه زجاج.
                     Brush.verticalGradient(
                         0.00f to androidx.compose.ui.graphics.Color.Transparent,
-                        0.15f to androidx.compose.ui.graphics.Color.Transparent,
+                        0.10f to androidx.compose.ui.graphics.Color.Transparent,
                         0.28f to androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.68f),
                         0.86f to androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.68f),
                         1.00f to androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.76f)
@@ -466,7 +466,9 @@ fun ClinicBottomBar(
                                     fontSize = 11.sp,
                                     // التسمية النشطة بيضاء: الذهبي على التركواز 1.7:1 —
                                     // أضعف تسمية في الشريط وهي اللي بتقول إنت فين
-                                    color = if (active) p.text
+                                    // التسمية النشطة بيضاء في الوضعين: p.text في
+                                    // النهاري غامق على حباية غامقة (1.9:1).
+                                    color = if (active) androidx.compose.ui.graphics.Color.White
                                     else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
                                 ),
