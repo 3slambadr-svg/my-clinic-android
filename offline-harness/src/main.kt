@@ -5,14 +5,19 @@ import androidx.work.WorkerParameters
 import com.drbadr.myclinic.core.*
 import com.google.firebase.firestore.FakeServer
 import kotlinx.coroutines.runBlocking
+import java.io.File
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 val CLINIC = "clinics/main2"
 
 fun hdr(n: String, t: String) = println("\n===== $n: $t =====")
 
 fun main() {
+    // The comparison is on Arabic text ("5:30 م", a patient name). A POSIX default charset
+    // would turn both sides into '?' and hide a real difference, or invent one.
+    System.setOut(java.io.PrintStream(java.io.FileOutputStream(java.io.FileDescriptor.out), true, "UTF-8"))
     val ctx = Context()
     Outbox.init(ctx)
     val day = LocalDate.of(2026, 12, 25)
@@ -179,5 +184,217 @@ fun main() {
     }
     println("queue = ${Outbox.size()} | cloud docs = ${FakeServer.docs.size}")
 
+    // ---------------------------------------------------------------- CROSS
+    val crossFailures = crossFrontEnd()
+
     println("\n===== done =====")
+    // A harness that prints and exits 0 is how a divergence reaches the doctor. If the two
+    // front ends disagree about a record, this job is red.
+    if (crossFailures > 0) {
+        println("CROSS-FRONT-END: $crossFailures assertion(s) failed")
+        kotlin.system.exitProcess(1)
+    }
+}
+
+// =====================================================================================
+// CROSS — two front ends, one database (web page 3slambadr-svg/clinic-app + this app).
+//
+// The web page and the app write the same Firestore documents. Every fixture below is a
+// document written EXACTLY the way clinic-app/app.js writes it, and every "web" value is
+// produced by running that page's own code: cross/web-oracle.js loads the pinned app.js
+// (sha256-checked) in a sandbox and answers the same question. A divergence fails this job.
+// =====================================================================================
+
+private var crossFails = 0
+
+private fun check(name: String, app: String, web: String) {
+    val ok = app == web
+    if (!ok) crossFails++
+    println("CROSS|$name|app=$app|web=$web|" + if (ok) "PASS" else "FAIL")
+}
+
+private fun seed(path: String, vararg fields: Pair<String, Any?>) {
+    FakeServer.docs.getOrPut("$CLINIC/$path") { linkedMapOf() }.putAll(fields.toMap())
+}
+
+/** Every top-level document the fake cloud holds, shaped the way the web page's `db` holds it. */
+private fun collectionsJson(pid: String): String {
+    val byColl = linkedMapOf<String, MutableList<Any?>>()
+    FakeServer.docs.forEach { (path, fields) ->
+        val rel = path.removePrefix("$CLINIC/")
+        if (rel.count { it == '/' } > 1) return@forEach    // subcollection, not a record
+        if (!rel.contains('/')) return@forEach
+        val coll = rel.substringBefore('/')
+        val id = rel.substringAfter('/')
+        val m = linkedMapOf<String, Any?>("id" to id)
+        m.putAll(fields)
+        byColl.getOrPut(coll) { mutableListOf() }.add(m)
+    }
+    val root = linkedMapOf<String, Any?>("pid" to pid, "collections" to byColl)
+    return org.json.JSONObject(root).toString()
+}
+
+/** Run the web page's own code over the current cloud contents. */
+private fun oracle(pid: String): Map<String, String> {
+    val out = linkedMapOf<String, String>()
+    val f = File.createTempFile("cross-", ".json")
+    try {
+        f.writeText(collectionsJson(pid))
+        val pb = ProcessBuilder("node", "offline-harness/cross/web-oracle.js", f.absolutePath)
+        pb.redirectErrorStream(true)
+        val p = try { pb.start() } catch (e: Exception) {
+            out["__error"] = "node not runnable here: ${e.message}"
+            return out
+        }
+        val text = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
+        p.waitFor()
+        text.lineSequence().forEach { line ->
+            if (line.startsWith("WEB|")) {
+                val parts = line.split("|")
+                if (parts.size >= 3) out[parts[1]] = parts[2]
+            } else if (line.isNotBlank()) {
+                out["__noise"] = line
+            }
+        }
+        out["__exit"] = p.exitValue().toString()
+    } finally {
+        f.delete()
+    }
+    return out
+}
+
+/** The web shows "5:30 م" with a non-breaking space; the app uses a plain one. Compare the words. */
+private fun shown(s: String): String = s.replace('\u00A0', ' ').replace(Regex(" +"), " ").trim()
+
+private fun pounds(piasters: Long): String = String.format(java.util.Locale.US, "%.2f", piasters / 100.0)
+
+fun crossFrontEnd(): Int {
+    crossFails = 0
+
+    // real/ is refreshed from core/ by CI for four files; Money.kt is the fifth and the
+    // workflow does not copy it yet. Prove the copy is today's code instead of trusting it.
+    val moneySrc = File("app/src/main/java/com/drbadr/myclinic/core/Money.kt")
+    val moneyCopy = File("offline-harness/real/Money.kt")
+    check("harness.money_is_todays_code",
+        when {
+            !moneySrc.exists() || !moneyCopy.exists() -> "missing"
+            moneySrc.readText() == moneyCopy.readText() -> "same"
+            else -> "stale"
+        }, "same")
+    val today = LocalDate.now()
+    val zone = ZoneId.systemDefault()
+
+    // ---------------------------------------------------------------- W1
+    hdr("W1", "a booking the WEB PAGE created, read by the app")
+    FakeServer.reset(); Outbox.clear()
+    seed("bookings/bk-web", "patientId" to "p1", "patientName" to "سارة", "phone" to "0100",
+        "date" to today.toString(), "time" to "17:30", "status" to "booked",
+        "price" to 300.0, "serviceName" to "حشو", "discount" to 0.0, "notes" to "",
+        "createdAt" to "2026-12-25T05:00:00.000Z", "by" to "د/ إسلام")
+    var repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    var web = oracle("p1")
+    println("web oracle exit=${web["__exit"]} ${web["__error"] ?: ""}")
+    val bk = repo.bookings().first()
+    check("booking.time.web_created", shown(Fmt.time(bk.at)), shown(web["booking.bk-web.shown"] ?: "MISSING"))
+
+    // ---------------------------------------------------------------- W2
+    hdr("W2", "a booking created in the app, then its time edited on the WEB PAGE")
+    FakeServer.reset(); Outbox.clear()
+    seed("bookings/bk-edit", "patientId" to "p1", "patientName" to "سارة",
+        "date" to today.toString(), "time" to "18:45",
+        "at" to today.atTime(16, 30).atZone(zone).toInstant().toString(),
+        "status" to "booked", "price" to 300.0, "serviceName" to "حشو")
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    web = oracle("p1")
+    val bk2 = repo.bookings().first()
+    check("booking.time.edited_on_web", shown(Fmt.time(bk2.at)), shown(web["booking.bk-edit.shown"] ?: "MISSING"))
+
+    // ---------------------------------------------------------------- W3
+    hdr("W3", "a follow-up the WEB PAGE created, read by the app")
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p1", "name" to "سارة", "phone" to "0100", "address" to "", "notes" to "")
+    seed("followups/fu-web", "patientId" to "p1", "date" to today.plusDays(2).toString(),
+        "note" to "حشو", "everyDays" to 2, "done" to false, "cancelled" to false)
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    web = oracle("p1")
+    check("followup.name.web_created", repo.followUps().first().patientName, web["followup.fu-web.name"] ?: "MISSING")
+
+    // ---------------------------------------------------------------- W4
+    hdr("W4", "a one-off follow-up created in the app, read by the WEB PAGE")
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p1", "name" to "سارة")
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    repo.addFollowUp(FollowUp("fu-app", "p1", "سارة", today.plusDays(3), everyDays = 0))
+    web = oracle("p1")
+    val written = FakeServer.docs["$CLINIC/followups/fu-app"]?.get("everyDays")?.toString() ?: "MISSING"
+    check("followup.everyDays.one_off", written, web["followup.fu-app.everyDays"] ?: "MISSING")
+
+    // ---------------------------------------------------------------- W5
+    hdr("W5", "a booking deleted on the WEB PAGE, then marked «وصل» in the app")
+    FakeServer.reset(); Outbox.clear()
+    seed("bookings/bk-gone", "patientId" to "p1", "patientName" to "سارة",
+        "date" to today.toString(), "time" to "16:00", "status" to "booked", "price" to 300.0)
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    FakeServer.docs.remove("$CLINIC/bookings/bk-gone")      // deleted on the web page
+    repo.setBookingStatus("bk-gone", BookingStatus.ARRIVED)
+    val ghost = FakeServer.docs["$CLINIC/bookings/bk-gone"]
+    check("booking.deleted_on_web.stays_deleted", if (ghost == null) "absent" else "recreated:$ghost", "absent")
+
+    // ---------------------------------------------------------------- W6
+    hdr("W6", "a visit the web wrote, its price edited by the app's «تعديل الفلوس»")
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p5", "name" to "ريم")
+    seed("visits/v8", "patientId" to "p5", "price" to 200.0, "discount" to 100.0,
+        "date" to today.toString(), "items" to listOf(mapOf("name" to "حشو", "price" to 300.0)))
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    repo.setVisitPrice("v8", 250.0, 100.0)
+    web = oracle("p5")
+    val m = Money(repo)
+    check("visit.discount.after_money_edit", pounds(m.visitDiscount(repo.visitsOf("p5").first())),
+        web["visit.v8.discount"] ?: "MISSING")
+
+    // ---------------------------------------------------------------- X
+    hdr("X", "one patient's balance after a whole sequence: booking, visit, payment, discount, follow-up, follow-up removed")
+    FakeServer.reset(); Outbox.clear()
+    val pid = "p-seq"
+    seed("patients/$pid", "name" to "منى", "phone" to "0100", "address" to "", "notes" to "")
+    repo = FirestoreRepo("uid-doctor", readOnly = false)
+    repo.loadAll { _, _ -> }
+    repo.addBooking(Booking("bk-seq", pid, "منى", today,
+        today.atTime(17, 30).atZone(zone).toInstant(), price = 300.0, serviceName = "حشو"))
+    // the doctor checks the booking out: a visit + a payment for the whole price
+    repo.addVisit(Visit("v-seq", pid, today.atTime(17, 40).atZone(zone).toInstant(),
+        services = listOf(VisitLine("s1", "حشو", 300.0)), discount = 0.0, priceOverride = 300.0,
+        bookingId = "bk-seq"))
+    repo.addPayment(Payment("pay-seq", pid, 300.0, PayMethod.CASH,
+        today.atTime(17, 40).atZone(zone).toInstant(), "د/ إسلام", note = "حساب الحجز", visitId = "v-seq"))
+    web = oracle(pid)
+    check("sequence.1.after_payment.balance", pounds(Money(repo).balance(pid)), web["balance"] ?: "MISSING")
+
+    repo.addDiscount(Discount("d-seq", pid, 50.0, date = today.toString(), note = "خصم"))
+    web = oracle(pid)
+    check("sequence.2.after_discount.balance", pounds(Money(repo).balance(pid)), web["balance"] ?: "MISSING")
+
+    repo.addFollowUp(FollowUp("fu-seq", pid, "منى", today.plusDays(7), everyDays = 7))
+    web = oracle(pid)
+    check("sequence.3.followup_open.balance", pounds(Money(repo).balance(pid)), web["balance"] ?: "MISSING")
+    check("sequence.3.followup_open.debt", pounds(Money(repo).debt(pid, today)), web["debtOf"] ?: "MISSING")
+
+    // the follow-up finishes, then the doctor removes it on the web page
+    repo.addFollowUp(repo.followUps().first { it.id == "fu-seq" }.copy(cancelled = true))
+    FakeServer.docs.remove("$CLINIC/followups/fu-seq")
+    repo.loadAll { _, _ -> }
+    web = oracle(pid)
+    check("sequence.4.followup_removed.balance", pounds(Money(repo).balance(pid)), web["balance"] ?: "MISSING")
+    check("sequence.4.followup_removed.debt", pounds(Money(repo).debt(pid, today)), web["debtOf"] ?: "MISSING")
+    check("sequence.4.visit_paid", pounds(Money(repo).visitPaid(repo.visitsOf(pid).first())),
+        web["visit.v-seq.paid"] ?: "MISSING")
+
+    return crossFails
 }

@@ -37,3 +37,23 @@ M  replay order + second replay                       -> order kept, no duplicat
 N  readonly build                                     -> every write throws ReadOnlyWriteRefused, queue 0
 
 Not covered (needs a device): screens, lock screen, boot UI.
+
+## Cross-front-end block (W1..W6, X)
+
+The clinic runs a web page (`3slambadr-svg/clinic-app`) and this app on one Firestore project.
+Every fixture in the W block is a document written EXACTLY the way `app.js` writes it, and the
+expected value is what that page's own code answers - `cross/web-oracle.js` fetches the pinned
+`app.js` (commit + sha256 in the script), loads it in a sandbox and calls `patientBalance`,
+`recDiscount`, `fuEveryOf`, `patientName`, `fmtTime` directly. The page is never modified and
+init() never runs, so nothing touches the network or a database.
+
+`X` is the sequence he would actually live through - booking, visit, payment, discount,
+follow-up, follow-up removed - and asserts the balance, the debt and the per-visit paid figure
+agree at each step.
+
+Needs `node` on PATH (the runner has it). If node is missing the block fails loudly: a check
+that did not run is not a pass.
+
+`real/Money.kt` is the fifth file in `real/`; the workflow's refresh loop copies four. The
+block's first assertion fails if that copy is not byte-identical to `core/Money.kt`, so the
+harness can never measure yesterday's arithmetic.

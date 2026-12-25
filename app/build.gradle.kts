@@ -164,4 +164,9 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    // createComposeRule() محتاج الـ manifest ده عشان يلاقي Activity يشغّلها.
+    // الاختبارات بتشتغل على demo، فلازم demoImplementation — debugImplementation
+    // لوحدها مابتوصلهاش.
+    demoImplementation("androidx.compose.ui:ui-test-manifest")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
