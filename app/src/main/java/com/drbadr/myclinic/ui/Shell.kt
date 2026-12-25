@@ -87,7 +87,7 @@ fun ClinicCard(
         shape = RoundedCornerShape(16.dp),
         // الزجاج: نفس الكارت ونفس الحشو ونفس نصف القطر — الشفافية والحد الشعري بس هما
         // اللي اتغيروا، فالخلفية الناعمة بتبان من ورا الكارت.
-        color = (color ?: p.surface).copy(alpha = 0.62f),
+        color = (color ?: p.surface).copy(alpha = 0.44f),
         border = BorderStroke(0.9.dp, (borderColor ?: Color.White).copy(alpha = 0.55f)),
         shadowElevation = 4.dp
     ) {
@@ -175,8 +175,8 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                             modifier = Modifier.fillMaxWidth().height(42.dp),
                             shape = RoundedCornerShape(12.dp),
                             tint = p.surface2,
-                            topAlpha = 0.72f,
-                            bottomAlpha = 0.50f
+                            topAlpha = 0.55f,
+                            bottomAlpha = 0.40f
                         ) {
                             Row(
                                 Modifier.fillMaxSize().padding(horizontal = 10.dp),
@@ -297,8 +297,8 @@ fun ClinicBottomBar(
             Brush.verticalGradient(
                 listOf(
                     p.bg.copy(alpha = 0f),
-                    p.bg.copy(alpha = 0.55f),
-                    p.bg.copy(alpha = 0.85f)
+                    p.bg.copy(alpha = 0.18f),
+                    p.bg.copy(alpha = 0.34f)
                 )
             )
         )
@@ -317,8 +317,8 @@ fun ClinicBottomBar(
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            p.primaryDark.copy(alpha = 0.90f),
-                            androidx.compose.ui.graphics.Color(0xFF0A2320).copy(alpha = 0.94f)
+                            p.primaryDark.copy(alpha = 0.44f),
+                            androidx.compose.ui.graphics.Color(0xFF0A2320).copy(alpha = 0.50f)
                         )
                     )
                 )

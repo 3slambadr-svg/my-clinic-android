@@ -94,8 +94,8 @@ fun GlassPanel(
     shape: Shape = RoundedCornerShape(22.dp),
     tint: Color? = null,
     borderColor: Color? = null,
-    topAlpha: Float = 0.86f,
-    bottomAlpha: Float = 0.62f,
+    topAlpha: Float = 0.46f,
+    bottomAlpha: Float = 0.30f,
     content: @Composable BoxScope.() -> Unit
 ) {
     val p = LocalPalette.current
@@ -114,7 +114,8 @@ fun GlassPanel(
 }
 
 /**
- * الزجاج المصنفر (frosted) مش الشفاف: اللي وراه بيتقرا كلون ونور، مش تفاصيل.
+ * الزجاج شفاف مش بالون: اللي وراه بيتقرا تفاصيل، والحد الشعري اللامع هو اللي بيمسك الشكل.
+ * (كان ٠.٩ تعبئة = بالون لبن؛ الدكتور رفضه بالحرف.)
  *
  * على أندرويد مفيش «ضباب لما ورا العنصر» جاهز في Compose — `Modifier.blur` بيضبّب
  * العنصر نفسه مش اللي تحته. فاللي بيعمل الإحساس هنا تلات حاجات مع بعض:
@@ -134,7 +135,8 @@ fun FrostedPanel(
     val p = LocalPalette.current
     val dark = p.bg.luminance() < 0.35f
     val base = tint ?: p.surface
-    val a = (0.90f * strength).coerceIn(0.55f, 0.97f)
+    // شفاف مش بالون: ٠.٤٦ خلّت اللي ورا الزجاج يتقرا، والحد الشعري هو اللي بيمسك الشكل.
+    val a = (0.46f * strength).coerceIn(0.20f, 0.62f)
     Box(
         modifier
             .clip(shape)
