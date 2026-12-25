@@ -4,8 +4,8 @@
 
 | lane | group | Android | screen | locale | font | checks | pass | fail | not tested | verdict | seconds |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| api34-pixel5 | all | 34 (14) | 1080x2340 440 | en-US | 1.0 | 11 | 11 | 0 | 0 | PASS | 149.2 |
-| api34-small | all | 34 (14) | 768x1280 320 | en-US | 1.0 | 11 | 11 | 0 | 0 | PASS | 143.1 |
+| api34-pixel5 | all | 34 (14) | 1080x2340 440 | en-US | 1.0 | 11 | 11 | 0 | 0 | PASS | 154.4 |
+| api34-small | all | 34 (14) | 768x1280 320 | en-US | 1.0 | 11 | 11 | 0 | 0 | PASS | 154.6 |
 
 
-Screenshots and the full summary.md for each lane are in its artifact: `lane-api34-pixel5-all-51845755744/…`.
+Screenshots and the full summary.md for each lane are in its artifact: `lane-api34-pixel5-all-51859084877/…`.
