@@ -3864,7 +3864,19 @@ def run_visit_money():
         return
     time.sleep(2.0)
     shot(os.path.join(d, "shot_after_delete.png"))
+    # الزيارة المفروضة بتشيل سطرها من «كشف الحساب» كمان، مش من التاب بس. الصورة بعد
+    # ثانيتين على الشاشة الصغيرة ورّت السطر لسه في الكشف ورصيده 600 تحت كارت مكتوب
+    # فيه 200 — بينما على pixel5 الكشف كان متظبط. فبنستنى تاني ونقرا: لو السطر لسه
+    # موجود بعد 4 ثواني يبقى الكشف مش بيقرا الحذف، مش إن الصورة غلبت الكومبوزر.
+    time.sleep(4.0)
+    shot(os.path.join(d, "shot_after_delete_settled.png"))
+    today = __import__("datetime").datetime.now().strftime("%d/%m/%Y")
     j = _bk_join(texts(ui()))
+    if today in j:
+        stop_at("f", "the visit is off the الزيارات tab but its line is still in «كشف الحساب» "
+                     "4 seconds after the delete: the statement still carries %s. The screen "
+                     "says: %s" % (today, j[:400]))
+        return
     # الملاحظة نص فريد على الزيارة اللي مسحناها: وجودها معناه الزيارة لسه مكانها
     if note in j:
         stop_at("f", "after «امسح الزيارة» the visit is still on the tab: its note «%s» is still "
