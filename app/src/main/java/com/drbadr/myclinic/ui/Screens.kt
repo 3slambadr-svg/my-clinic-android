@@ -83,15 +83,20 @@ fun HomeScreen(state: AppState) {
     val bookings = state.repo.bookingsOn(today)
     val followUps = state.repo.followUps().filter { !it.done && !it.cancelled }
     // نفس رقم «إجمالي المديونيات» في الحسابات، من نفس الدالة.
-    val debts = Money(state.repo).totalDebt()
+    val money = Money(state.repo)
+    val debts = money.totalDebt()
     val paymentsToday = state.repo.patients()
         .flatMap { state.repo.paymentsOf(it.id) }
         .filter { Fmt.date(it.at) == Fmt.date(today) }
-    val income = paymentsToday.sumOf { it.amount }
+    // التحصيل من `Money` (قروش) مش مجموع Double في الشاشة: ١٫٠٠٥ كانت بتتعرض «١ ج.م» هنا
+    // و«١٫٠١ ج.م» في شاشة المدفوعات (SPEC 5.1).
+    val income = money.collectedOn(today).collected
     // مديونيات المتابعات: أرصدة المرضى اللي لسه في متابعة — بتظهر هنا بس،
     // لأن المريض اللي في متابعة مش مديون لحد ما متابعته تتشال (قاعدة الصفحة).
-    val followUpIds = followUps.map { it.patientId }.toSet()
-    val followUpDebt = followUpIds.sumOf { id -> maxOf(0.0, state.repo.balance(id)) }
+    // مديونيات المتابعات من `Money.debtInFollowUp` — نفس الرقم اللي في شاشة الحسابات.
+    // الحساب القديم كان `repo.balance` اللي بيرجّع صفر لأي مريض في متابعة، فالكارت
+    // اللي الدكتور طلبه ماكانش بيظهر أبدًا.
+    val followUpDebt = money.debtInFollowUp(today)
     val p = LocalPalette.current
     // فلوس الرئيسية: «محصّل النهاردة» دخل، فبيفضل على «الحسابات» بس. الأرصدة
     // والمديونيات بتتعرض للي عنده «الحسابات» أو «شوف الأسعار والأرصدة».
@@ -189,23 +194,23 @@ fun HomeScreen(state: AppState) {
         if (canMoney || canSeeMoney) Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
             // محصّل النهاردة دايمًا OK_WEAK بإطار OK — حتى لو صفر — زي الصفحة.
             if (canMoney) HomeTile(
-                Modifier.weight(1f), "محصّل النهاردة", Fmt.money(income),
+                Modifier.weight(1f), "محصّل النهاردة", money.text(income),
                 hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else "${paymentsToday.size} دفعة",
                 tint = p.okWeak, stroke = p.ok, onClick = { state.open(Route.AccountsToday) }
             )
             if (canSeeMoney) HomeTile(
-                Modifier.weight(1f), "إجمالي المديونيات", Money(state.repo).text(debts),
-                hint = if (debts > 0.0) "${state.repo.patients().count { state.repo.balance(it.id) > 0.0 }} مريض عليهم فلوس" else null,
-                tint = if (debts > 0.0) p.dangerWeak else null,
-                stroke = if (debts > 0.0) p.danger else p.line,
+                Modifier.weight(1f), "إجمالي المديونيات", money.text(debts),
+                hint = if (debts > 0L) "${money.rows(today).count { it.debt > 0L }} مريض عليهم فلوس" else null,
+                tint = if (debts > 0L) p.dangerWeak else null,
+                stroke = if (debts > 0L) p.danger else p.line,
                 onClick = { state.open(Route.Accounts) }
             )
         }
 
         // ---- كارت الدهبي: مديونيات المتابعات
-        if (canSeeMoney && followUpDebt > 0.0) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
+        if (canSeeMoney && followUpDebt > 0L) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
             Text("إجمالي مديونيات المتابعات", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = p.text))
-            Text(Fmt.money(followUpDebt), style = TextStyle(fontSize = TS.bigMoney, fontWeight = FontWeight.ExtraBold, color = p.text))
+            Text(money.text(followUpDebt), style = TextStyle(fontSize = TS.bigMoney, fontWeight = FontWeight.ExtraBold, color = p.text))
             // السطر اللي تحت («٢ مرضى في المتابعة · بتتحسب…») اتشال بطلب الدكتور:
             // «شيلها ملهاش لزمة». الإجمالي نفسه فضل زي ما هو.
         }
@@ -347,8 +352,8 @@ fun HomeScreen(state: AppState) {
                             Text(f.patientName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text))
                             val bits = buildList {
                                 if (f.note.isNotBlank()) add(f.note)
-                                val bal = state.repo.balance(f.patientId)
-                                if (canSeeMoney && bal > 0.0) add("عليه " + Money(state.repo).owed(Math.round(bal * 100)))
+                                val bal = Money(state.repo).balance(f.patientId)
+                                if (canSeeMoney && bal > 0L) add("عليه " + Money(state.repo).text(bal))
                                 if (f.everyDays > 0) add(everyLabel(f.everyDays))
                                 if (f.missedCount > 0) add("غاب ${f.missedCount} مرة")
                                 if (f.rollCount > 0) add(
@@ -407,7 +412,7 @@ fun HomeScreen(state: AppState) {
         }
 
         // ---- مديونيات متأخرة
-        val debtors = state.repo.patients().map { it to state.repo.balance(it.id) }.filter { it.second > 0.0 }
+        val debtors = state.repo.patients().map { it to money.debt(it.id) }.filter { it.second > 0L }
             .sortedByDescending { it.second }
         if (canSeeMoney && debtors.isNotEmpty()) ClinicCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -418,7 +423,7 @@ fun HomeScreen(state: AppState) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(pat.name, style = TextStyle(fontSize = TS.body, color = p.text))
                     Text(
-                        Money(state.repo).owed(Math.round(bal * 100)),
+                        Money(state.repo).owed(bal),
                         style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.danger)
                     )
                 }
@@ -777,8 +782,9 @@ fun ReportsScreen(state: AppState) {
         return !d.isBefore(r.first) && !d.isAfter(r.second)
     }
     val payments = state.repo.patients().flatMap { state.repo.paymentsOf(it.id) }.filter { inRange(it.at) }
-    val income = payments.sumOf { it.amount }
-    val expenses = state.repo.expenses().filter { inRange(it.at) }.sumOf { it.amount }
+    // كل الأرقام بالقروش: مجموع Double في الشاشة بيعرض قروش مختلفة عن Money (SPEC 5.1/M7).
+    val income = payments.sumOf { Money.piastersOf(it.amount) }
+    val expenses = state.repo.expenses().filter { inRange(it.at) }.sumOf { Money.piastersOf(it.amount) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         // الأزرار بحجم كلامها وبتنزل سطر جديد لما تخلص المساحة — «فترة مخصصة» ماينفعش
@@ -815,25 +821,25 @@ fun ReportsScreen(state: AppState) {
         CardBox {
             Text("الفترة: $period", style = MaterialTheme.typography.titleMedium)
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("الدخل", style = MaterialTheme.typography.bodyLarge); Text(Fmt.money(income), style = MaterialTheme.typography.bodyLarge)
+                Text("الدخل", style = MaterialTheme.typography.bodyLarge); Text(Money(state.repo).text(income), style = MaterialTheme.typography.bodyLarge)
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("المصروفات", style = MaterialTheme.typography.bodyLarge); Text(Fmt.money(expenses), style = MaterialTheme.typography.bodyLarge)
+                Text("المصروفات", style = MaterialTheme.typography.bodyLarge); Text(Money(state.repo).text(expenses), style = MaterialTheme.typography.bodyLarge)
             }
             HorizontalDivider()
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("الصافي", style = MaterialTheme.typography.titleMedium)
                 // الصافي مابيتقصّش عند صفر: شهر مصروفه أكتر من دخله لازم يبان بسالب،
                 // وإلا الشاشة بتقول «صفر» والحقيقة إنه خسر.
-                Text(Fmt.money(income - expenses), style = MaterialTheme.typography.titleMedium)
+                Text(Money(state.repo).text(income - expenses), style = MaterialTheme.typography.titleMedium)
             }
         }
         CardBox {
             Text("الدخل بطريقة الدفع", style = MaterialTheme.typography.titleMedium)
             PayMethod.entries.forEach { m ->
-                val total = payments.filter { it.method == m }.sumOf { it.amount }
+                val total = payments.filter { it.method == m }.sumOf { Money.piastersOf(it.amount) }
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(m.label, style = MaterialTheme.typography.bodyLarge); Text(Fmt.money(total), style = MaterialTheme.typography.bodyLarge)
+                    Text(m.label, style = MaterialTheme.typography.bodyLarge); Text(Money(state.repo).text(total), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }

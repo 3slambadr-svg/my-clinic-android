@@ -46,6 +46,8 @@ import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
+import com.drbadr.myclinic.core.newId
+import com.drbadr.myclinic.core.paymentRefusal
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.WriteReceipt
 import com.drbadr.myclinic.core.VisitState
@@ -355,6 +357,7 @@ internal fun PaymentDialog(
             raw.isEmpty() -> "اكتب المبلغ"
             amount == 0.0 -> "المبلغ لازم أكبر من صفر"
             amount < 0.0 -> "المبلغ بالسالب مش دفعة — اكتب مبلغ موجب"
+            !Money.isValidAmount(amount) -> "المبلغ أكبر من " + Money.textOf(Money.MAX_PIAASTERS) + " — راجع الرقم"
             else -> null
         }
         if (problem != null) {
@@ -574,7 +577,8 @@ internal fun recordPayment(
     method: PayMethod,
     at: Instant,
     note: String,
-    visitId: String = ""
+    visitId: String = "",
+    paymentId: String = newId("pay")
 ): PaymentResult {
     val pid = patientId ?: return PaymentResult.Refused("اختار المريض")
     // الحاجز الأخير قبل الكتابة: مفيش دفعة من حساب مش عنده «الحسابات»، حتى لو
@@ -583,9 +587,13 @@ internal fun recordPayment(
         return PaymentResult.Refused("الفلوس دي صلاحية المدير — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات")
     }
     if (state.repo.patient(pid) == null) return PaymentResult.Refused("المريض مش موجود — اختار مريض تاني")
-    if (!(amount > 0.0)) return PaymentResult.Refused("المبلغ لازم أكبر من صفر — اكتب المبلغ")
+    if (!Money.isValidAmount(amount)) {
+        return PaymentResult.Refused(
+            "المبلغ لازم يكون أكبر من صفر وأقل من " + Money.textOf(Money.MAX_PIAASTERS)
+        )
+    }
     val payment = Payment(
-        id = "pay" + System.currentTimeMillis(),
+        id = paymentId,
         patientId = pid,
         amount = amount,
         method = method,
@@ -594,6 +602,8 @@ internal fun recordPayment(
         note = note.trim(),
         visitId = visitId
     )
+    // البوابة قبل الكتابة: نفس الحكم اللي المستودع بيطبقه، بس هنا بنقول السبب للدكتور.
+    state.repo.paymentRefusal(payment)?.let { return PaymentResult.Refused(it) }
     val receipt: WriteReceipt = state.repo.addPayment(payment)
     return PaymentResult.Recorded(payment.id, receipt.state)
 }

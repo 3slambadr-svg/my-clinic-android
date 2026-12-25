@@ -244,6 +244,7 @@ class FirestoreRepo(
                             serviceName = str(d, "serviceName"),
                             price = num(d, "price"),
                             discount = num(d, "discount"),
+                            serviceGross = num(d, "serviceGross"),
                             status = str(d, "status").ifBlank { BookingStatus.BOOKED },
                             cancelKind = str(d, "cancelKind")
                         )
@@ -315,7 +316,8 @@ class FirestoreRepo(
                             missedCount = num(d, "missedCount").toInt(),
                             rollCount = num(d, "rollCount").toInt(),
                             origDate = str(d, "origDate").takeIf { it.isNotBlank() }?.let { localDate(it) },
-                            bookingId = str(d, "bookingId")
+                            bookingId = str(d, "bookingId"),
+                            closedAt = str(d, "closedAt")
                         )
                     )
                 }
@@ -481,17 +483,19 @@ class FirestoreRepo(
      * والمريض اللي لسه في متابعة مش مديون (زي `inFollowup` عند الصفحة) —
      * من غير القاعدتين دول، شاشتين في نفس العيادة بيقولوا رقمين مختلفين.
      */
+    /**
+     * الرصيد = الزيارات − المدفوعات − الخصومات (SPEC 5.2)، وممكن يبقى سالب «له».
+     *
+     * كان بيرجّع صفر لأي مريض في متابعة، وقص عند صفر. النتيجة: الرئيسية بتحسب
+     * «مديونيات المتابعات» من الدالة دي فبتطلع صفر دايمًا، والكارت اللي الدكتور طلبه
+     * مابيظهرش أبدًا. «مش مديون» معناها `Money.debt` = 0، مش الرصيد = 0.
+     */
     override fun balance(patientId: String): Double {
-        if (inFollowUp(patientId)) return 0.0
         val visits = visitList.filter { it.patientId == patientId }.sumOf { it.total }
         val paid = paymentList.filter { it.patientId == patientId }.sumOf { it.amount }
         val discounts = discountList.filter { it.patientId == patientId }.sumOf { it.amount }
-        return maxOf(0.0, visits - paid - discounts)
+        return visits - paid - discounts
     }
-
-    /** متابعة مفتوحة (مش خلصت ومش ملغية) — زي ما الصفحة بتحددها. */
-    private fun inFollowUp(patientId: String): Boolean =
-        followUpList.any { it.patientId == patientId && !it.done && !it.cancelled }
 
     /** خصومات المريض بترتيب الصفحة: التاريخ، وبعده وقت الإنشاء. */
     override fun discountsOf(patientId: String): List<Discount> =
@@ -648,6 +652,7 @@ class FirestoreRepo(
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
             "status" to b.status, "phone" to (patient(b.patientId)?.phone ?: ""),
             "price" to b.price, "serviceName" to b.serviceName, "discount" to b.discount,
+            "serviceGross" to b.serviceGross,
             "notes" to b.note, "createdAt" to Instant.now().toString(),
             "followUp" to b.isFollowUp, "fromFollowup" to b.isFollowUp,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
@@ -668,6 +673,7 @@ class FirestoreRepo(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
             "price" to b.price, "serviceName" to b.serviceName, "discount" to b.discount,
+            "serviceGross" to b.serviceGross,
             "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
@@ -679,6 +685,11 @@ class FirestoreRepo(
      */
     override fun addPayment(p: Payment): WriteReceipt {
         refuseWrite("تسجيل دفعة")
+        // نفس البوابة اللي في النسخة التجريبية: مبلغ مش صالح أو دفعة مكررة مابتتكتبش.
+        paymentRefusal(p)?.let { cause ->
+            lastError = "دفعة مرفوضة: $cause"
+            return WriteReceipt("payments", p.id, WriteState.FAILED)
+        }
         paymentList.removeAll { it.id == p.id }
         paymentList.add(p)
         return write("payments", p.id, mapOf(
@@ -822,15 +833,18 @@ class FirestoreRepo(
      */
     override fun addFollowUp(f: FollowUp): WriteReceipt {
         refuseWrite("تسجيل متابعة")
-        followUpList.removeAll { it.id == f.id }
-        followUpList.add(f)
+        // وقت القفل بيتكتب مع القفل: من غيره عدّاد التأخير مابيعرفش يبدأ من يوم القفل (SPEC 5.6).
+        val stamped = if ((f.done || f.cancelled) && f.closedAt.isBlank()) f.copy(closedAt = Instant.now().toString()) else f
+        followUpList.removeAll { it.id == stamped.id }
+        followUpList.add(stamped)
+        val f = stamped
         return write("followups", f.id, mapOf(
             "patientId" to f.patientId, "patientName" to f.patientName,
             "date" to f.due.toString(), "note" to f.note,
             "everyDays" to f.everyDays, "done" to f.done, "cancelled" to f.cancelled,
             "missedCount" to f.missedCount, "rollCount" to f.rollCount,
             "origDate" to (f.origDate?.toString() ?: ""),
-            "bookingId" to f.bookingId,
+            "bookingId" to f.bookingId, "closedAt" to f.closedAt,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
@@ -843,10 +857,15 @@ class FirestoreRepo(
         refuseWrite("تعديل فلوس زيارة")
         val idx = visitList.indexOfFirst { it.id == visitId }
         if (idx < 0) return WriteReceipt("visits", visitId, WriteState.FAILED)
-        val updated = visitList[idx].copy(priceOverride = price, discount = discount)
+        val updated = reprice(visitList[idx], price, discount)
         visitList[idx] = updated
         return write("visits", visitId, mapOf(
             "price" to updated.total, "discount" to discount,
+            // البنود بتتكتب كمان: المبلغ الجديد ممكن يزوّد على أول بند، و`items` هو
+            // اللي بيخلي مجموع العمود = الكارت.
+            "items" to updated.services.map {
+                mapOf("serviceId" to it.serviceId, "name" to it.name, "price" to it.price, "qty" to it.qty)
+            },
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }

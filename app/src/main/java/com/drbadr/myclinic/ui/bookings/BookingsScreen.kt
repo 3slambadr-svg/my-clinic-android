@@ -57,6 +57,9 @@ import androidx.compose.ui.window.DialogProperties
 import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.Booking
 import com.drbadr.myclinic.core.BookingStatus
+import com.drbadr.myclinic.core.Discount
+import com.drbadr.myclinic.core.checkoutWrite
+import com.drbadr.myclinic.core.newId
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Money
@@ -827,25 +830,31 @@ private fun CheckoutDialog(
             error = "المبلغ أكبر من السعر — راجع الرقم"
             return
         }
-        val net = if (hideMoney) 0.0 else round2(maxOf(0.0, price - discount))
+        // كل حساب الحساب في دالة واحدة في core (SPEC 5.3): خصم أكبر من السعر بيطلع
+        // سطر خصم على الحساب بدل ما يضيع.
+        val w = checkoutWrite(price, discount, booking.serviceGross, hideMoney)
+        val net = round2(w.net)
         val at = atOf(booking.date, 12, 0)
-        val visitId = "v" + System.currentTimeMillis()
+        // المعرّف من الحجز نفسه: جهازين بيخلصوا نفس الحجز بيكتبوا **نفس المستند**، مش
+        // زيارة تانية. ده اللي بيمنع الزيادة المزدوجة من غير ما نستنى السحابة (SPEC M17).
+        val visitId = "v" + booking.id
         // سعر الحجز صافي بعد الخصم، فسطر الخدمة بياخد الإجمالي والخصم بيتسجل لوحده.
-        val gross = round2(price + discount)
-        val lines = if (booking.serviceName.isNotBlank() && !hideMoney) {
-            listOf(VisitLine("", booking.serviceName, gross))
-        } else if (booking.serviceName.isNotBlank()) {
-            listOf(VisitLine("", booking.serviceName, 0.0))
+        val lines = if (booking.serviceName.isNotBlank()) {
+            listOf(VisitLine("", booking.serviceName, round2(w.gross)))
         } else {
             emptyList()
         }
+        // خصم أكبر من سعر الحجز: الزيارة تتسجل بخصم قد سعرها، والزيادة سطر على حساب
+        // المريض — من غيرها الـ200 الزيادة كانت بتختفي والرصيد يفضل صفر (SPEC 5.3/M2).
+        val writtenDiscount = round2(w.visitDiscount)
+        val excess = round2(w.accountDiscount)
         state.repo.addVisit(
             Visit(
                 id = visitId,
                 patientId = booking.patientId,
                 at = at,
                 services = lines,
-                discount = if (hideMoney) 0.0 else minOf(discount, price),
+                discount = writtenDiscount,
                 priceOverride = net,
                 isFollowUp = booking.isFollowUp,
                 bookingId = booking.id
@@ -855,6 +864,18 @@ private fun CheckoutDialog(
             error = "الزيارة متسجلتش — جرّب تاني"
             return
         }
+        if (excess > 0.0) {
+            state.repo.addDiscount(
+                Discount(
+                    id = "d" + booking.id,
+                    patientId = booking.patientId,
+                    amount = excess,
+                    date = booking.date.toString(),
+                    note = "خصم أكبر من سعر الحجز",
+                    createdAt = at.toString()
+                )
+            )
+        }
         val receipt = state.repo.setBookingStatus(booking.id, BookingStatus.DONE)
         var text = when {
             receipt.state == WriteState.FAILED -> "الزيارة اتسجلت بس الحجز ماتقفلش — جرّب تاني"
@@ -863,7 +884,10 @@ private fun CheckoutDialog(
             else -> "الحجز خلص — اتسجل زيارة"
         }
         if (!hideMoney && paid > 0.0) {
-            when (val result = recordPayment(state, booking.patientId, paid, method, at, "حساب الحجز", visitId)) {
+            when (val result = recordPayment(
+                state, booking.patientId, paid, method, at, "حساب الحجز", visitId,
+                paymentId = "pay" + booking.id
+            )) {
                 is PaymentResult.Refused -> text = "الزيارة اتسجلت بس الدفعة مرفوضة: " + result.cause
                 is PaymentResult.Recorded -> if (result.state == WriteState.FAILED) {
                     text = "الزيارة اتسجلت بس الدفعة فشلت"
@@ -1023,7 +1047,7 @@ private fun BookingFormDialog(
         val target: Patient? = if (typedName.isNotEmpty()) {
             state.repo.addPatient(
                 Patient(
-                    id = "pat" + System.currentTimeMillis(),
+                    id = newId("pat"),
                     name = typedName,
                     phone = newPhone.trim(),
                     address = address.trim()
@@ -1043,7 +1067,7 @@ private fun BookingFormDialog(
         }
         val at = atOf(date, hour, minute)
         val booking = Booking(
-            id = editing?.id ?: ("bk" + System.currentTimeMillis()),
+            id = editing?.id ?: newId("bk"),
             patientId = target.id,
             patientName = target.name,
             date = date,
@@ -1053,6 +1077,7 @@ private fun BookingFormDialog(
             serviceName = serviceName.trim(),
             price = net,
             discount = discount,
+            serviceGross = gross,
             status = editing?.status ?: BookingStatus.BOOKED,
             cancelKind = editing?.cancelKind ?: ""
         )

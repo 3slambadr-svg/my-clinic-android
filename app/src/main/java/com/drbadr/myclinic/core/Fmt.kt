@@ -35,14 +35,14 @@ object Fmt {
     }
 
     /** مبلغ بالجنيه، من غير كسور لو الرقم صحيح. مثال: 1,250 ج.م */
-    fun money(value: Double): String {
-        val rounded = Math.round(value * 100.0) / 100.0
-        return if (rounded == Math.floor(rounded)) {
-            String.format(Locale.US, "%,.0f", rounded) + " ج.م"
-        } else {
-            String.format(Locale.US, "%,.2f", rounded) + " ج.م"
-        }
-    }
+    /**
+     * مبلغ بالجنيه — من نفس دالة العرض اللي `Money` بيستخدمها، مش حساب تاني.
+     * كان فيه اتنين: `Money.text` بيقرّب بالقروش (HALF_UP) وده `Math.round`، فـ١٫٠٠٥
+     * كان بيتعرض «١٫٠١ ج.م» في شاشة المدفوعات و«١ ج.م» في ملف المريض (M-13).
+     */
+    fun money(value: Double): String = com.drbadr.myclinic.core.Money.textOf(
+        com.drbadr.myclinic.core.Money.piastersOf(value)
+    )
 
     /**
      * نص الروشتة للواتساب — نفس `rxText` في الصفحة بالحرف:

@@ -32,7 +32,7 @@ import com.drbadr.myclinic.ui.LocalPalette
 import java.time.Instant
 import java.time.LocalDate
 
-private fun newId(prefix: String): String = prefix + "-" + System.currentTimeMillis()
+private fun newId(prefix: String): String = com.drbadr.myclinic.core.newId(prefix)
 
 /**
  * بوابة الفلوس جوه الحوار نفسه، مش في الشاشة بس (SPEC 3.2: «كل فعل بيتحقق

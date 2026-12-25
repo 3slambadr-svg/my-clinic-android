@@ -78,28 +78,13 @@ class Money(private val repo: ClinicRepo) {
 
     // ---------- التحويل والعرض ----------
 
-    fun piasters(value: Double): Long {
-        if (value.isNaN() || value.isInfinite()) return 0L
-        val scaled: BigDecimal = BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP)
-        val moved: BigDecimal = scaled.movePointRight(2)
-        return moved.toLong()
-    }
+    fun piasters(value: Double): Long = piastersOf(value)
 
     /** مبلغ بالجنيه، أرقام إنجليزية بفاصل آلاف، من غير كسور لو الكسر صفر (SPEC 5.1). */
-    fun text(piasters: Long): String {
-        val abs = if (piasters < 0L) -piasters else piasters
-        val pounds = String.format(Locale.US, "%,d", abs / 100L)
-        val cents = (abs % 100L).toInt()
-        return if (cents == 0) "$pounds ج.م" else String.format(Locale.US, "%s.%02d ج.م", pounds, cents)
-    }
+    fun text(piasters: Long): String = textOf(piasters)
 
     /** نفس المبلغ من غير «ج.م» — للحقول اللي بتتكتب (زي خانة الدفعة). */
-    fun plainText(piasters: Long): String {
-        val abs = if (piasters < 0L) -piasters else piasters
-        val pounds = (abs / 100L).toString()
-        val cents = (abs % 100L).toInt()
-        return if (cents == 0) pounds else String.format(Locale.US, "%s.%02d", pounds, cents)
-    }
+    fun plainText(piasters: Long): String = plainOf(piasters)
 
     /** «عليه X» / «له X» / «مسدد» — ممنوع «−X» في أي شاشة (SPEC 5.2). */
     fun owed(piasters: Long): String = when {
@@ -124,12 +109,14 @@ class Money(private val repo: ClinicRepo) {
      */
     fun visitDiscount(v: Visit): Long {
         if (v.services.isEmpty()) return 0L
+        val gross = visitGross(v)
         val override = v.priceOverride
-        if (override != null) {
-            val diff = visitGross(v) - piasters(override)
-            return if (diff > 0L) diff else 0L
-        }
-        return if (v.discount > 0.0) piasters(v.discount) else 0L
+        val raw = if (override != null) {
+            val diff = gross - piasters(override)
+            if (diff > 0L) diff else 0L
+        } else if (v.discount > 0.0) piasters(v.discount) else 0L
+        // SPEC 5.3: الزيارة تتسجل بخصم قد خدماتها — الزيادة مكانها `discounts` على الحساب.
+        return if (raw > gross) gross else raw
     }
 
     /** صافي الزيارة = اللي على المريض منها، وممنوع يبقى سالب. */
@@ -177,15 +164,37 @@ class Money(private val repo: ClinicRepo) {
 
     private fun paidByVisit(patientId: String): Map<String, Long> {
         val visits = repo.visitsOf(patientId).sortedWith(compareBy({ it.at }, { it.id }))
-        var pool = 0L
-        for (p in repo.paymentsOf(patientId)) pool += piasters(p.amount)
         val out = mutableMapOf<String, Long>()
+        if (visits.isEmpty()) return out
+        val known = visits.associateBy { it.id }
+        var pool = 0L
+        // ١) الدفعة اللي مربوطة بزيارة (`visitId`) بتتخصم من الزيارة دي بالظبط — مش من الأقدم.
+        for (p in repo.paymentsOf(patientId)) {
+            val amount = piasters(p.amount)
+            if (amount <= 0L) continue
+            val target = p.visitId
+            val visit = if (target.isNotBlank()) known[target] else null
+            if (visit == null) {
+                pool += amount
+                continue
+            }
+            val net = visitNet(visit)
+            val already = out[target] ?: 0L
+            val room = net - already
+            val give = if (room <= 0L) 0L else if (amount < room) amount else room
+            if (give > 0L) out[target] = already + give
+            pool += amount - give
+        }
+        // ٢) الباقي (دفعات على الحساب أو زيادة عن الزيارة) بيتوزّع على الأقدم أولًا.
         for (v in visits) {
             if (pool <= 0L) break
             val net = visitNet(v)
             if (net <= 0L) continue
-            val give = if (pool < net) pool else net
-            out[v.id] = give
+            val already = out[v.id] ?: 0L
+            val room = net - already
+            if (room <= 0L) continue
+            val give = if (pool < room) pool else room
+            out[v.id] = already + give
             pool -= give
         }
         return out
@@ -202,7 +211,11 @@ class Money(private val repo: ClinicRepo) {
 
     fun paid(patientId: String): Long {
         var sum = 0L
-        for (p in repo.paymentsOf(patientId)) sum += piasters(p.amount)
+        // المبلغ السالب مش دفعة: بيتجاهل في الحساب، والكتابة بترفضه (`isValidAmount`).
+        for (p in repo.paymentsOf(patientId)) {
+            val amount = piasters(p.amount)
+            if (amount > 0L) sum += amount
+        }
         return sum
     }
 
@@ -211,15 +224,13 @@ class Money(private val repo: ClinicRepo) {
      * من الخدمات (SPEC 5.3). خصم الزيارة نفسه داخل في صافي الزيارة، فمابيتخصمش تاني.
      */
     fun discountTotal(patientId: String): Long {
-        // خصومات الحساب الحقيقية من مجموعتها. لو المجموعة فيها سطور بنقراها هي بس،
-        // عشان الجزء اللي فوق سعر الزيارة مايتحسبش مرتين.
-        val rows = repo.discountsOf(patientId)
-        if (rows.isNotEmpty()) {
-            var fromCollection = 0L
-            for (d in rows) fromCollection += piasters(d.amount)
-            return fromCollection
-        }
+        // ١) سطور الخصم المسجلة على الحساب (`discounts`).
         var sum = 0L
+        for (d in repo.discountsOf(patientId)) sum += piasters(d.amount)
+        // ٢) الجزء اللي فوق سعر الزيارة في زيارة اتكتب عليها خصم أكبر من خدماتها.
+        // الكتابة الصح بتقص خصم الزيارة عند قيمة الخدمات وتحط الزيادة في `discounts`
+        // (`checkoutWrite`)، فالزيادة هنا = صفر ومفيش عدّ مرتين. لكن زيارة قديمة أو
+        // مكتوبة من بره ممكن تكون خصمها مش مقصوص — وده اللي بيتحسب هنا.
         for (v in repo.visitsOf(patientId)) {
             if (v.services.isEmpty() || v.priceOverride != null) continue
             if (v.discount <= 0.0) continue
@@ -237,13 +248,18 @@ class Money(private val repo: ClinicRepo) {
      * النموذج مابيسجّلش حالة للمتابعة، فالمتابعة بتتحسب مفتوحة لحد يوم استحقاقها.
      */
     fun debt(patientId: String, today: LocalDate = LocalDate.now()): Long {
-        if (openFollowUp(patientId, today)) return 0L
+        if (openFollowUp(patientId)) return 0L
         val bal = balance(patientId)
         return if (bal > 0L) bal else 0L
     }
 
+    /**
+     * «متابعة مفتوحة» = مش خلصت ومش ملغية — **ميعادها مابيفرقش** (SPEC 5.2).
+     * التعريف ده واحد للاتنين: `Money` والمستودع (`ClinicRepo.isInFollowUp`)، لأن
+     * التعريفين المختلفين كانوا بيخلوا المريض مديون في شاشة ومش مديون في التانية.
+     */
     fun openFollowUp(patientId: String, today: LocalDate = LocalDate.now()): Boolean =
-        repo.followUps().any { it.patientId == patientId && !it.done && !it.cancelled && !it.due.isBefore(today) }
+        repo.isInFollowUp(patientId)
 
     fun lastMovement(patientId: String): Instant? {
         var last: Instant? = null
@@ -254,8 +270,18 @@ class Money(private val repo: ClinicRepo) {
 
     /** عدد الأيام من آخر حركة لحد النهاردة (SPEC 5.6). */
     fun overdueDays(patientId: String, today: LocalDate = LocalDate.now()): Long {
-        val last = lastMovement(patientId) ?: return 0L
-        val start = last.atZone(zone).toLocalDate()
+        // SPEC 5.6: العدّاد من آخر حركة، أو من يوم قفل المتابعة لو ده بعدها.
+        val last = lastMovement(patientId)
+        val closed = repo.followUps()
+            .filter { it.patientId == patientId && it.closedAt.isNotBlank() }
+            .mapNotNull { runCatching { Instant.parse(it.closedAt) }.getOrNull() }
+            .maxOrNull()
+        val start: LocalDate = when {
+            last == null && closed == null -> return 0L
+            last == null -> closed!!.atZone(zone).toLocalDate()
+            closed == null -> last.atZone(zone).toLocalDate()
+            else -> (if (last.isAfter(closed)) last else closed).atZone(zone).toLocalDate()
+        }
         val days = ChronoUnit.DAYS.between(start, today)
         return if (days < 0L) 0L else days
     }
@@ -276,7 +302,7 @@ class Money(private val repo: ClinicRepo) {
                     patient = p,
                     balance = balance(p.id),
                     debt = debt(p.id, today),
-                    openFollowUp = openFollowUp(p.id, today),
+                    openFollowUp = openFollowUp(p.id),
                     lastMovement = lastMovement(p.id),
                     hasActivity = visits.isNotEmpty() || payments.isNotEmpty(),
                     overdueDays = overdueDays(p.id, today)
@@ -330,8 +356,11 @@ class Money(private val repo: ClinicRepo) {
         for (p in repo.paymentsOfEveryPatient()) {
             val d = p.at.atZone(zone).toLocalDate()
             if (!d.isBefore(from) && !d.isAfter(to)) {
-                collected += piasters(p.amount)
-                count++
+                val amount = piasters(p.amount)
+                if (amount > 0L) {
+                    collected += amount
+                    count++
+                }
             }
         }
         for (e in repo.expenses()) {
@@ -363,6 +392,12 @@ class Money(private val repo: ClinicRepo) {
         for (p in repo.paymentsOf(patientId)) {
             events.add(Triple(p.at, "دفعة " + p.method.label, piasters(p.amount) to false))
         }
+        // الخصومات سطور في الكشف كمان، وإلا آخر «الرصيد بعدها» مش هو رصيد الكارت (SPEC M12).
+        for (d in repo.discountsOf(patientId)) {
+            val at = discountInstant(d) ?: continue
+            val label = "خصم" + if (d.note.isBlank()) "" else " · " + d.note
+            events.add(Triple(at, label, piasters(d.amount) to false))
+        }
         events.sortWith(compareBy({ it.first }, { if (it.third.second) 0 else 1 }))
         var running = 0L
         val lines = mutableListOf<StatementLine>()
@@ -376,6 +411,49 @@ class Money(private val repo: ClinicRepo) {
 
     companion object {
         const val DEFAULT_OVERDUE_DAYS = 7L
+
+        /**
+         * سقف أي مبلغ في العيادة: **مليون جنيه**.
+         * أكبر بند في القايمة ١٥٠٠ ج.م، وأغلى علاج كامل في العيادة بيفضل آلاف مش ملايين،
+         * فمليون هو السقف اللي أي رقم فوقه أكيد غلطة إدخال (صفر زيادة، أو رقم في الخانة
+         * الغلط) مش فلوس حقيقية. السقف ده هو اللي بيمنع الـoverflow كمان: مليون جنيه =
+         * ١٠٠ مليون قرش، بعيد جدًا عن حد الـLong (٩٫٢ مليار مليار).
+         */
+        const val MAX_PIAASTERS: Long = 100_000_000L
+        const val MAX_POUNDS: Double = 1_000_000.0
+
+        /**
+         * جنيه → قروش، بتقريب HALF_UP مرة واحدة. مبلغ أكبر من السقف بيتقصّ عنده بدل ما
+         * يلفّ على Long سالب: `piasters(1e17)` كان بيرجّع −٨٫٤×١٠^١٨ ويقلب الرصيد (M-04).
+         */
+        fun piastersOf(value: Double): Long {
+            if (value.isNaN() || value.isInfinite()) return 0L
+            val moved: BigDecimal = BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).movePointRight(2)
+            val cap = BigDecimal.valueOf(MAX_PIAASTERS)
+            if (moved > cap) return MAX_PIAASTERS
+            if (moved < cap.negate()) return -MAX_PIAASTERS
+            return moved.toLong()
+        }
+
+        /** هل المبلغ ده دفعة/سعر مقبول؟ (أكبر من صفر، رقم حقيقي، وتحت السقف) */
+        fun isValidAmount(value: Double): Boolean =
+            !value.isNaN() && !value.isInfinite() && value > 0.0 && value <= MAX_POUNDS
+
+        /** عرض مبلغ — نفس الشكل في كل شاشة، ومن غير سالب. */
+        fun textOf(piasters: Long): String {
+            val abs = if (piasters < 0L) -piasters else piasters
+            val pounds = String.format(Locale.US, "%,d", abs / 100L)
+            val cents = (abs % 100L).toInt()
+            return if (cents == 0) "$pounds ج.م" else String.format(Locale.US, "%s.%02d ج.م", pounds, cents)
+        }
+
+        /** نفس المبلغ من غير «ج.م» — للحقول اللي بتتكتب. */
+        fun plainOf(piasters: Long): String {
+            val abs = if (piasters < 0L) -piasters else piasters
+            val pounds = (abs / 100L).toString()
+            val cents = (abs % 100L).toInt()
+            return if (cents == 0) pounds else String.format(Locale.US, "%s.%02d", pounds, cents)
+        }
     }
 }
 
@@ -389,6 +467,15 @@ fun ClinicRepo.isReady(): Boolean = when (this) {
 }
 
 fun ClinicRepo.loadError(): String? = (this as? FirestoreRepo)?.lastError
+
+/** تاريخ سطر الخصم: `date` نص ISO يوم أو وقت كامل، زي اللي الصفحة بتكتبه. */
+private fun discountInstant(d: Discount): Instant? {
+    if (d.date.isBlank()) return null
+    runCatching { Instant.parse(d.date) }.getOrNull()?.let { return it }
+    return runCatching {
+        LocalDate.parse(d.date.take(10)).atStartOfDay(ZoneId.systemDefault()).toInstant()
+    }.getOrNull()
+}
 
 private fun ClinicRepo.visitsOfEveryPatient(): List<Visit> {
     val out = mutableListOf<Visit>()
