@@ -40,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import com.drbadr.myclinic.ui.screenBottomInset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
@@ -268,22 +269,11 @@ fun BookingsPage(state: AppState) {
         message = text
     }
 
+    Box(Modifier.fillMaxSize()) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(bottom = 16.dp)
             .semantics { testTagsAsResourceId = true }
     ) {
-        if (message != null) {
-            ClinicCard {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(message ?: "", style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
-                    TextButton(onClick = { message = null }) { Text("تمام", style = TextStyle(fontSize = TS.secondary)) }
-                }
-            }
-        }
 
         // عنوان الصفحة + «+ حجز جديد» — زي هيدر التطبيق القديم.
         Row(
@@ -411,6 +401,25 @@ fun BookingsPage(state: AppState) {
                 }
             }
         }
+    }
+
+    // الرسالة فوق المحتوى مش جواه: لما كانت بتتحط في أول العمود، أي حفظ كان بيدز
+    // الليستة لتحت والسطر اللي الدكتور لسه لامسه يختفي من الشاشة — على 768x1280
+    // كان بيفضل منه «3:54» وبس. فوق المحتوى، مفيش حاجة بتتحرك.
+    if (message != null) {
+        ClinicCard(
+            Modifier.align(Alignment.TopCenter).padding(horizontal = 10.dp, vertical = 6.dp)
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(message ?: "", style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
+                TextButton(onClick = { message = null }) { Text("تمام", style = TextStyle(fontSize = TS.secondary)) }
+            }
+        }
+    }
     }
 
     if (formOpen) {
