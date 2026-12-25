@@ -89,6 +89,7 @@ import com.drbadr.myclinic.core.AuthGate
 import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.CloudAuth
 import com.drbadr.myclinic.core.IdentityReader
+import com.drbadr.myclinic.core.EventFeed
 import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.BackupSchedule
 import com.drbadr.myclinic.core.ReminderSchedule
@@ -373,7 +374,7 @@ class AppState(
                 repo = r
                 r.loadAll { _, _ -> }
             }
-            scheduleBackgroundWork()
+            scheduleBackgroundWork(id.uid)
             locked = true
             bumpRevision()
         }
@@ -388,7 +389,7 @@ class AppState(
         repo = r
         r.loadAll { _, _ -> }
         // بقى فيه حساب مفعّل: دلوقتي بس يبقى فيه حاجة تتزامن وتتنسخ وتتفكّر.
-        scheduleBackgroundWork()
+        scheduleBackgroundWork(ready.uid)
         locked = true
         route = Route.Home
         bumpRevision()
@@ -398,11 +399,24 @@ class AppState(
      * الشغل اللي بيشتغل والتطبيق مقفول — بيتجدول بعد ما الهوية تطلع `Ready` بس،
      * مش بعد ما الجلسة تبقى موجودة: عضوية موقوفة معناها مفيش قراية ولا رفع.
      */
-    private fun scheduleBackgroundWork() {
+    /**
+     * رجوع التطبيق للمقدمة: المستمع اللحظي بيرجع، وبرضه بعد `Ready` بس.
+     * `MainActivity` بتناديها من `onResume` وهي مش عارفة حاجة عن الصلاحيات.
+     */
+    fun resumeEventFeed() {
+        val ctx = appContext ?: return
+        val ready = identity as? IdentityState.Ready ?: return
+        EventFeed.start(ctx, ready.uid)
+    }
+
+    private fun scheduleBackgroundWork(uid: String) {
         val ctx = appContext ?: return
         SyncSchedule.ensure(ctx)
         ReminderSchedule.ensure(ctx)
         BackupSchedule.ensure(ctx)
+        // المستمع اللحظي كمان: `DeviceRegistry` بقى بيسجّل الجهاز بس، والبدء هنا
+        // عشان مايبدأش من جلسة من غير عضوية.
+        EventFeed.start(ctx, uid)
     }
 
     fun resolveIdentity(): IdentityState {

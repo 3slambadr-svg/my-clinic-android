@@ -33,15 +33,40 @@ object EventFeed {
 
     private val WATCHED = listOf("bookings", "payments")
     private val registrations = mutableListOf<ListenerRegistration>()
+    @Volatile
     private var running = false
 
+    /**
+     * آخر حساب اتأكدت عضويته في العملية دي. الفحص بيتكرر مرة لكل تشغيل، مش مع كل
+     * رجوع للمقدمة — `start` بتتنادى من `onResume`، وقراية مستند عضوية كل مرة
+     * بتبقى قراءات على الفاضي. ولما التطبيق يتقفل ويتفتح، الهوية بتتقرا من جديد
+     * فالفحص بيرجع معاها.
+     */
+    @Volatile
+    private var verifiedUid: String? = null
+
+    /**
+     * المستمع بيبدأ لعضوية مفعّلة، مش لجلسة.
+     *
+     * كان بيبدأ من `DeviceRegistry` لأي حساب داخل، فجهاز مساعد اتوقف كان بيفضل
+     * يفتح مستمعين على الحجوزات والدفعات، ويقرا اسم المريض من `EventPoster`،
+     * ويبعت إشعارات — من غير أي قراية للعضوية. الفحص بقى هنا عند الباب نفسه،
+     * فمش مهم مين بينادي.
+     */
     fun start(ctx: Context, uid: String) {
         if (running) return
         if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
         if (!Cloud.isReady() || uid.isBlank()) return
-        running = true
         val app = ctx.applicationContext ?: ctx
-        for (name in WATCHED) attach(app, uid, name)
+        CoroutineScope(Dispatchers.IO).launch {
+            if (verifiedUid != uid) {
+                if (!MembershipGate.active(uid)) return@launch
+                verifiedUid = uid
+            }
+            if (running) return@launch
+            running = true
+            for (name in WATCHED) attach(app, uid, name)
+        }
     }
 
     fun stop() {
