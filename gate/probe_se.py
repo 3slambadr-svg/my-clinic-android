@@ -365,7 +365,7 @@ def expenses_add_and_delete():
     if not type_into("المبلغ", "250"):
         return rec("P04", "expense_amount_typed", False, "the amount field was not found")
     shot("03_expense_filled.png")
-    tap_label("حفظ", exact=True)
+    tap_label("حفظ", exact=True, scroll=True)
     saved = wait_any(["المصروف اتسجل"], 8.0)
     shot("04_expense_saved.png")
     rec("P04", "expense_saved", saved,
@@ -373,7 +373,7 @@ def expenses_add_and_delete():
     if not saved:
         return False
     # الحذف: أيقونة السلة على أول سطر، وبعدها تأكيد
-    if not tap_label("مسح المصروف"):
+    if not tap_label("مسح المصروف", scroll=True):
         return rec("P05", "expense_delete", False, "the row's delete icon was not on the screen")
     shot("05_expense_confirm.png")
     tap_label("امسح", exact=True)
@@ -396,10 +396,13 @@ def supplies_screen():
     dump_tree("supplies.xml")
     ls = labels()
     print("probe: supplies labels: %s" % " | ".join(ls)[:1200], flush=True)
+    arrives_all, _ = has_any("الكل وصل")
     items_visible, _ = has_any("قفازات")
     rec("P12b", "store_items_render", items_visible,
         "the demo item «قفازات» is on the store card" if items_visible else
-        "the store card is empty: no «قفازات» in the tree either, so the row is not composed"
+        ("the store card is empty: no «قفازات» in the tree either, so the row is not composed"
+         + (" — yet «الكل وصل» is on screen, and that button only renders when the item list is not empty"
+            if arrives_all else ""))
         if "قفازات" not in " ".join(ls) else
         "«قفازات» IS in the tree but not drawn on the screenshot")
     money, _ = has_any("كان عليا")
@@ -421,7 +424,7 @@ def supplies_item_cycle():
     type_into("اسم الصنف", "Probe gloves")
     type_into("الكمية", "3")
     shot("12_supply_filled.png")
-    tap_label("حفظ", exact=True)
+    tap_label("حفظ", exact=True, scroll=True)
     added = wait_any(["اتضاف للنواقص"], 8.0)
     shot("13_supply_added.png")
     rec("P14", "supply_added", added,
@@ -431,7 +434,7 @@ def supplies_item_cycle():
     if not tap_label("تعديل الصنف", scroll=True):
         return rec("P15", "supply_edited", False, "the edit icon was not on the screen")
     type_into("الكمية", "5")
-    tap_label("حفظ", exact=True)
+    tap_label("حفظ", exact=True, scroll=True)
     edited = wait_any(["الصنف اتعدّل"], 8.0)
     shot("14_supply_edited.png")
     rec("P15", "supply_edited", edited, "«الصنف اتعدّل»" if edited else "no confirmation after edit")
