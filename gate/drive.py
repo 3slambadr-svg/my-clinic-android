@@ -1656,10 +1656,17 @@ def _prescription_walk():
     sel, sel_why = press(cfg.get("printerLabels", ["Select a printer", "اختار الطابعة"]),
                          max_swipes=1)
     if sel:
-        time.sleep(1.5)
+        # On ar-EG the printer control opens a DROPDOWN that carries «حفظ بتنسيق PDF» inside it,
+        # and a fixed 1.5 s was not enough: the destination press ran before the menu was there,
+        # then the save presses hit nothing and the sheet sat open with the menu still showing.
+        # So the menu is waited for, and its absence is reported with the sheet's own words.
+        dests = cfg.get("pdfDestinationLabels", ["Save as PDF", "حفظ كـ PDF"])
+        appeared, waited, _ = wait_text_any(dests, 8.0)
         shot(os.path.join(d, "shot_printer_list.png"))
-        dest, dest_why = press(cfg.get("pdfDestinationLabels", ["Save as PDF", "حفظ كـ PDF"]),
-                               max_swipes=2)
+        if not appeared:
+            note("print: no destination (%s) appeared %d ms after «%s» — the sheet says: %s"
+                 % (" | ".join(dests), waited, sel, " | ".join(texts(ui())[:12])[:240]))
+        dest, dest_why = press(dests, max_swipes=2)
         if dest:
             time.sleep(2.5)
             digest(cid + "b", stage="after destination", buttons=button_labels(20))
