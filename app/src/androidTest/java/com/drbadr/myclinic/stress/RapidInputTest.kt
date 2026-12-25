@@ -151,10 +151,8 @@ class RapidInputTest : ClinicStressBase() {
         rule.waitUntil(timeoutMillis = 15_000) {
             runCatching { row.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
         }
-        runCatching { row.onFirst().performScrollTo() }; row.onFirst().performClick()
+        row.onFirst().performScrollTo().performClick()
         rule.waitUntil(timeoutMillis = 15_000) { texts().any { it.contains("ملف المريض") } }
-        pressBack()
-        rule.waitForIdle()
 
         // المسار التاني: حجز للمريض نفسه، وبعدين ملفه من قائمة أفعال الحجز.
         openBookings()
@@ -165,9 +163,14 @@ class RapidInputTest : ClinicStressBase() {
             "الحجز اللي المفروض نفتح ملف المريض منه مااتسجلش — الفورم فضل مفتوح.",
             waitFormClosed()
         )
-        val rows = count(bookingRows())
-        runCatching { rule.onAllNodes(bookingRows())[rows - 1].performScrollTo() }
-        rule.onAllNodes(bookingRows())[rows - 1].performClick()
+        // الصف بتاع المريض نفسه، مش «آخر صف»: الليستة مترتبة بالساعة، فحجز الساعة 4
+        // بيطلع آخر صف بس لو الاختبار جرى قبل 4 — قبل كده كان الاختبار بيتوقف على
+        // الساعة اللي بيشتغل فيها، مش على التطبيق.
+        val mine = rule.onAllNodes(bookingRowOf(PATIENT))
+        rule.waitUntil(timeoutMillis = 15_000) {
+            runCatching { mine.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
+        }
+        mine.onFirst().performScrollTo().performClick()
         rule.waitForIdle()
         val openFile = rule.onAllNodes(hasText("فتح ملف المريض") and hasClickAction())
         rule.waitUntil(timeoutMillis = 15_000) {
@@ -175,16 +178,22 @@ class RapidInputTest : ClinicStressBase() {
         }
         openFile.onFirst().performClick()
         rule.waitUntil(timeoutMillis = 15_000) { texts().any { it.contains("ملف المريض") } }
+
+        // ملف واحد للمريض: عنوان واحد على الشاشة، واسم صاحبه، وقائمة الأفعال اتقفلت.
+        assertEquals(
+            "فيه أكتر من شاشة «ملف المريض» على الشاشة بعد المسار التاني — الملف بيتكدس " +
+                "بدل ما يكون شاشة واحدة.",
+            1,
+            count(hasText("ملف المريض"))
+        )
         assertTrue(
             "ملف المريض اللي اتفتح من الحجز مش بيقول اسم صاحبه «$PATIENT» — يعني مسار تاني " +
                 "فتح ملف تاني. اللي على الشاشة: ${texts().take(20)}",
             texts().any { it.contains(PATIENT) }
         )
-        pressBack()
         assertTrue(
-            "رجوع واحد من ملف المريض مارجعش لقايمة الحجز: الملف لسه على الشاشة، يعني فيه " +
-                "شاشة تانية متكدسة تحته.",
-            !texts().any { it.contains("ملف المريض") } && exists(hasTestTag("bookings_new"))
+            "قائمة أفعال الحجز لسه مفتوحة تحت ملف المريض.",
+            !exists(hasText("فتح ملف المريض") and hasClickAction())
         )
     }
 

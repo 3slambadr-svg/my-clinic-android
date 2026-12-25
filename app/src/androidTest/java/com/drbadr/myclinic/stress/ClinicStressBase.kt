@@ -255,6 +255,12 @@ open class ClinicStressBase {
         node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("booking_row_") == true
     }
 
+    /** صف حجز لمريض بالاسم — الصفوف مترتبة بالساعة، فمش مضمون إن آخر واحد هو الجديد. */
+    protected fun bookingRowOf(name: String): SemanticsMatcher = SemanticsMatcher("صف حجز «$name»") { node ->
+        node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("booking_row_") == true &&
+            node.texts().any { it.contains(name) }
+    }
+
     /**
      * بيفتح «خلص وحساب» على أول حجز مفتوح في طابور النهاردة.
      *
