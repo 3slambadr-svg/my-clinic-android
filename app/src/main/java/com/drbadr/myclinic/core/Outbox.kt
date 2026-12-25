@@ -57,10 +57,20 @@ object Outbox {
         // قبل كده الكتابة التانية كانت بتمسح الأولى، فالطابور كان ممكن يبعت حالة بلا
         // ميعاد (حجز «وصل» من غير اسم ولا سعر) أو دفعة بلا مريض.
         var carried = JSONObject()
+        var hadPrior = false
+        var carriedPatch = false
         for (i in 0 until old.length()) {
             val o = old.optJSONObject(i) ?: continue
             if (o.optString("collection") == collection && o.optString("id") == id) {
-                if (!o.optBoolean(DELETE)) carried = o.optJSONObject("fields") ?: JSONObject()
+                if (!o.optBoolean(DELETE)) {
+                    hadPrior = true
+                    carried = o.optJSONObject("fields") ?: JSONObject()
+                    // العَلم بيمشي مع البند: «تعديل» جزء من معناه، مش خاصية إن الخريطة فاضية.
+                    // قبل كده تعديلين ورا بعض والشبكة واقعة كانوا بيسقطوا العَلم، والبند
+                    // يرجع `set(merge)` — فسجل اتمسح على جهاز تاني كان بيتخلق من جديد
+                    // بحقول ناقصة. الشبح اللي اتشال، رجع من الباب ده.
+                    carriedPatch = o.optBoolean("patch")
+                }
                 continue
             }
             out.put(o)
@@ -71,10 +81,13 @@ object Outbox {
         obj.put("collection", collection)
         obj.put("id", id)
         obj.put("uid", uid)
+        obj.put("rev", nextRev(p))
         // «تعديل على سجل موجود» مش «إنشاء»: لما يتبعت لازم `update()` — `set(merge)`
         // بيعمل المستند لو اتمسح، فسجل اتمسح على الصفحة كان بيرجع من الطابور كسجل ناقص.
-        // لو فيه إنشاء في الطابور أصلاً، البند بيفضل إنشاء (الاتنين اندمجوا فوق).
-        if (patch && carried.length() == 0) obj.put("patch", true)
+        // البند يفضل تعديل لو **كل** اللي اندمج كان تعديل. لو فيه إنشاء واحد في النص،
+        // البند يفضل إنشاء — عشان السجل اللي لسه مااتعملش مايتسابش على `update()`.
+        val isPatch = if (hadPrior) carriedPatch && patch else patch
+        if (isPatch) obj.put("patch", true)
         obj.put("fields", merged)
         out.put(obj)
         p.edit().putString(KEY, out.toString()).apply()
@@ -102,6 +115,7 @@ object Outbox {
         obj.put("collection", collection)
         obj.put("id", id)
         obj.put("uid", uid)
+        obj.put("rev", nextRev(p))
         obj.put("fields", JSONObject().put(DELETE, true))
         out.put(obj)
         p.edit().putString(KEY, out.toString()).apply()
@@ -124,6 +138,46 @@ object Outbox {
     }
 
     @Synchronized
+    /**
+     * نسخة البند: رقم بيزيد مع كل كتابة على نفس المستند.
+     *
+     * الهوية كانت (collection, id) وبس — فالبند اللي اتبعت والعامل بيمسحه بعد النجاح
+     * مابيفرقش بينه وبين بند أحدث دخل في نفس اللحظة. النتيجة: تعديل أحدث يضيع، أو
+     * تومبستون مسح يتشال والسجل يفضل في السحابة. الرقم ده هو اللي بيخلي «امسح اللي
+     * بعتّه» مختلف عن «امسح اللي موجود».
+     */
+    private const val K_REV = "rev_counter"
+
+    private fun nextRev(p: android.content.SharedPreferences): Long {
+        val v = p.getLong(K_REV, 0L) + 1L
+        p.edit().putLong(K_REV, v).apply()
+        return v
+    }
+
+    /** رقم نسخة البند الحالي، أو -1 لو مفيش بند. */
+    fun revOf(collection: String, id: String): Long {
+        for (o in all()) {
+            if (o.optString("collection") == collection && o.optString("id") == id) return o.optLong("rev", -1L)
+        }
+        return -1L
+    }
+
+    /** بيمسح البند بس لو لسه هو نفسه اللي اتبعت. لو اتغيّر، بيسيبه للدورة الجاية. */
+    @Synchronized
+    fun removeIfUnchanged(collection: String, id: String, rev: Long) {
+        val p = prefs() ?: return
+        val old = JSONArray(p.getString(KEY, "[]"))
+        val out = JSONArray()
+        for (i in 0 until old.length()) {
+            val o = old.optJSONObject(i) ?: continue
+            if (o.optString("collection") == collection && o.optString("id") == id &&
+                o.optLong("rev", -1L) == rev
+            ) continue
+            out.put(o)
+        }
+        p.edit().putString(KEY, out.toString()).apply()
+    }
+
     fun remove(collection: String, id: String) {
         val p = prefs() ?: return
         val old = JSONArray(p.getString(KEY, "[]"))
@@ -189,12 +243,15 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             // سجل اتحفظ لحساب تاني: ممنوع يتبعت دلوقتي.
             if (item.optString("uid") != uid) continue
             val fields = item.optJSONObject("fields") ?: JSONObject()
+            // النسخة اللي بنبعتها. أي كتابة أحدث دخلت في الطابور في نفس اللحظة
+            // بتزوّد الرقم، فمابنمسحهاش مع النجاح بتاع النسخة القديمة.
+            val sentRev = item.optLong("rev", -1L)
             try {
                 if (fields.optBoolean(Outbox.DELETE)) {
                     // مسح مؤجّل: بيتنفذ على السحابة، وبعدها بس بيتشال من الطابور.
                     Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
                         .delete().await()
-                    Outbox.remove(collection, id)
+                    Outbox.removeIfUnchanged(collection, id, sentRev)
                     continue
                 }
                 // القيم بترجع من التخزين كـ JSONArray/JSONObject، وFirestore بيرفضهم:
@@ -209,18 +266,18 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     val upd = map.filterValues { it != null } as Map<String, Any>
                     try {
                         doc.update(upd).await()
-                        Outbox.remove(collection, id)
+                        Outbox.removeIfUnchanged(collection, id, sentRev)
                     } catch (e: Exception) {
                         val missing = e is com.google.firebase.firestore.FirebaseFirestoreException &&
                             e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.NOT_FOUND
                         // السجل اتمسح من مكان تاني: التعديل بيتشال من الطابور بدل ما يعيد
                         // المحاولة للأبد أو يخلق السجل من جديد بحقول ناقصة.
-                        if (missing) Outbox.remove(collection, id) else failed++
+                        if (missing) Outbox.removeIfUnchanged(collection, id, sentRev) else failed++
                     }
                     continue
                 }
                 doc.set(map, SetOptions.merge()).await()
-                Outbox.remove(collection, id)
+                Outbox.removeIfUnchanged(collection, id, sentRev)
             } catch (e: Exception) {
                 failed++
             }

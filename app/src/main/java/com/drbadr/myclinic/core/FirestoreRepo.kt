@@ -1200,11 +1200,15 @@ class FirestoreRepo(
         val clean = fields.entries.filter { it.value != null }.associate { it.key to it.value!! }
         pendingWrites.add(key)
         writeStates[key] = WriteState.QUEUED
+        // نسخة البند اللي بنكتب فوقها. لو كتابة أحدث دخلت الطابور قبل ما النجاح ده
+        // يرجع، البند الجديد بيسب مكانه — مش بيتشال مع نسخة قديمة.
+        val queuedRev = Outbox.revOf(collection, id)
         clinic.collection(collection).document(id).update(clean)
             .addOnSuccessListener {
                 pendingWrites.remove(key)
                 writeStates[key] = WriteState.ACKED
-                Outbox.remove(collection, id)
+                if (queuedRev >= 0) Outbox.removeIfUnchanged(collection, id, queuedRev)
+                else Outbox.remove(collection, id)
             }
             .addOnFailureListener { e ->
                 pendingWrites.remove(key)
