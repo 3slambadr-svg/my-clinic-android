@@ -1,7 +1,6 @@
 package com.drbadr.myclinic.layout
 
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -16,11 +15,19 @@ import org.junit.runner.RunWith
  * الاختبار ده بينزل لآخر الليستة وينادي: آخر سطر لازم يخلص **فوق** أول حرف في الشريط.
  * الحباية نفسها مش في شجرة الواجهة (خلفية مرسومة)، فالمقاس هنا هو أعلى حرف/أيقونة
  * من الخمس تابات — أقل من حدّها الأعلى بشوية، يعني الحكم متسامح في اتجاه واحد بس.
+ *
+ * أول تشغيل على الجهاز (run 51728856154) فشل في الأربعة، والسبب كان في الاختبار نفسه:
+ * الدرج بيفضل مفتوح بعد ما تختار شاشة منه، فرووس الدرج («اقفل الآن»، «خروج») هي اللي
+ * اتقاست على إنها آخر سطر — مش ليستة الإعدادات. دلوقتي الاختبار بيتأكد إن الدرج مقفول
+ * قبل ما يقيس، وبيسجّل «متقاسش» بدل ما يدّعي حاجة عن الشاشة اللي تحته.
  */
 @RunWith(AndroidJUnit4::class)
 class BottomBarInsetTest : LayoutTestBase() {
 
     private val tabs = listOf("الرئيسية", "الحجوزات", "المرضى", "التقارير", "المزيد")
+
+    /** صفوف موجودة في الدرج بس — مش محتوى الشاشة اللي بيتقاس. */
+    private val drawerOnly = listOf("اقفل الآن", "خروج", "الوضع الليلي", "الوضع النهاري")
 
     /** أعلى نقطة في الشريط: أيقونة أو تسمية لأي تاب. */
     private fun pillTopPx(): Float? {
@@ -29,6 +36,16 @@ class BottomBarInsetTest : LayoutTestBase() {
                 n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it in tabs } == true
         }
         return hits.minOfOrNull { it.boundsInRoot.top }
+    }
+
+    private fun drawerIsOpen(): Boolean = flatten().any { textOf(it) in drawerOnly }
+
+    /** الدرج بيتقفل بـ«رجوع» زي أي طبقة فوق الشاشة. */
+    private fun closeDrawerIfOpen() {
+        if (!drawerIsOpen()) return
+        pressBack()
+        rule.waitForIdle()
+        Thread.sleep(400)
     }
 
     private fun scrollToBottom(times: Int = 14) {
@@ -45,6 +62,11 @@ class BottomBarInsetTest : LayoutTestBase() {
             return
         }
         rule.waitForIdle()
+        closeDrawerIfOpen()
+        if (drawerIsOpen()) {
+            skippedStep(screen, "the drawer stayed open, so the screen under it was not measured")
+            return
+        }
         scrollToBottom()
         val pillTop = pillTopPx()
         if (pillTop == null) {
@@ -52,7 +74,9 @@ class BottomBarInsetTest : LayoutTestBase() {
             return
         }
         val density = config().densityDpi / 160f
-        val content = flatten().filter { textOf(it).isNotBlank() && textOf(it) !in tabs }
+        val content = flatten().filter {
+            textOf(it).isNotBlank() && textOf(it) !in tabs && textOf(it) !in drawerOnly
+        }
         val last = content.maxByOrNull { it.boundsInRoot.bottom }
         if (last == null) {
             skippedStep(screen, "no rows at all")

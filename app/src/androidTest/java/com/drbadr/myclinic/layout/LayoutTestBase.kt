@@ -418,6 +418,20 @@ abstract class LayoutTestBase {
         log("LABEL ok-checked $screen «$label» at font ${config().fontScale}")
     }
 
+    /**
+     * Like [checkLabel], but a label that is nowhere on the screen is a failure.
+     * On the patient's own file the name and the phone have to be somewhere: a
+     * label the lookup missed is a gap in the test, not a clean screen, and the
+     * first run showed how quietly that reads as a pass.
+     */
+    protected fun checkLabelStrict(screen: String, label: String) {
+        if (flatten().none { textOf(it) == label }) {
+            problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» is nowhere on the screen")
+            return
+        }
+        checkLabel(screen, label)
+    }
+
     /** Every text on this screen, judged; the cut ones are logged for the report. */
     protected fun recordClippedTexts(screen: String) {
         val texts = flatten().filter { textOf(it).isNotBlank() }
