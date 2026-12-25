@@ -576,6 +576,9 @@ fun crossFrontEnd(): Int {
     runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
     // اللي فضل في الطابور بيتطبع بالاسم: «queue=1» لوحدها مش بتقول أي بند.
     println("DEBUG leftover=" + Outbox.all().map { it.optString("collection") + "/" + it.optString("id") })
+    // الحجم بيتقري هنا، مش جوّه check: البنود اللي بعده (و/ز) بتحط بندها في الطابور،
+    // فالقراءة وقت الفحص كانت بتقرا بند حد تاني وتطبع queue=1 على شغل سليم.
+    val outQueueAfter = Outbox.size()
     val outDoc = FakeServer.docs["$CLINIC/payments/pay-out"]
     // (و) تصنيف التومبستون: المسح اللي في الطابور ممنوع يتحسب كتابة، وإلا السجل
     // الممسوح يرجع في الليستة قبل ما العامل يمشي.
@@ -596,7 +599,7 @@ fun crossFrontEnd(): Int {
 
     check("outbox.payment_survives_sign_out.replays_after_it",
         "before=$beforeSignOut|after=$afterSignOut|" + (if (outDoc == null) "missing" else
-            "${outDoc["patientId"]}|${(outDoc["amount"] as? Number)?.toInt()}|queue=${Outbox.size()}"),
+            "${outDoc["patientId"]}|${(outDoc["amount"] as? Number)?.toInt()}|queue=$outQueueAfter"),
         "before=1|after=1|p-out|150|queue=0")
 
     // (3) حجز اتعمل والشبكة واقعة، واتعلّم «حاضر»، وبعدين الشبكة رجعت.
