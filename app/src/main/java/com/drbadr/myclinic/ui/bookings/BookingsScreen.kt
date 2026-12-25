@@ -971,6 +971,12 @@ private fun CheckoutDialog(
     }
 }
 
+/** LocalDate مش من أنواع الـ Bundle، فالـ saver بيديها تلات أرقام ويرجّعها. */
+private val LocalDateSaver = androidx.compose.runtime.saveable.listSaver<LocalDate, Int>(
+    save = { listOf(it.year, it.monthValue, it.dayOfMonth) },
+    restore = { LocalDate.of(it[0], it[1], it[2]) }
+)
+
 /** طرق الدفع اللي شاشة «خلص» في التطبيق القديم بتعرضها (`BookingsTab.METHODS`). */
 private val CheckoutMethods = listOf(
     PayMethod.CASH,
@@ -1016,7 +1022,9 @@ private fun BookingFormDialog(
     var discountText by rememberSaveable {
         mutableStateOf(editing?.let { if (it.discount > 0) it.discount.toLong().toString() else "" } ?: "")
     }
-    var date by remember { mutableStateOf(editing?.date ?: day) }
+    // التاريخ بيتحفظ مع الدوران برضه: الدكتور بيختار يوم، والشاشة تتدوّر، فيرجع
+    // «النهاردة» من غير ما حاجة تقول إنه اتغير — ويأكد حجز في يوم تاني.
+    var date by rememberSaveable(stateSaver = LocalDateSaver) { mutableStateOf(editing?.date ?: day) }
     var hour by rememberSaveable { mutableStateOf(editing?.at?.atZone(zone())?.hour ?: 16) }
     var minute by rememberSaveable { mutableStateOf(editing?.at?.atZone(zone())?.minute ?: 0) }
     var error by remember { mutableStateOf<String?>(null) }
