@@ -40,15 +40,15 @@ jobs:
           test -d offline-harness/stubs
           test -d offline-harness/real
 
-      # real/ هي نسخ من core/ وقت b58200a. بنستبدلها بكود الفرع الحالي،
-      # عشان النتيجة تبقى عن النهارده. لو ماطابقش الـ stubs، الشغل بيفشل بقصد.
+      # real/ is the source list: refresh every tracked copy from core by basename.
       - name: Refresh the real sources from this branch
         run: |
           set -euo pipefail
           CORE=app/src/main/java/com/drbadr/myclinic/core
-          for f in Outbox FirestoreRepo Model Fmt Money Ar; do
-            cp "$CORE/$f.kt" "offline-harness/real/$f.kt"
-            echo "refreshed $f.kt"
+          for dest in offline-harness/real/*.kt; do
+            file=${dest##*/}
+            cp "$CORE/$file" "$dest"
+            echo "refreshed $file"
           done
           git --no-pager diff --stat -- offline-harness/real || true
 
@@ -60,6 +60,14 @@ jobs:
           curl -sSL -O https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
           curl -sSL -O https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.1/kotlinx-coroutines-core-jvm-1.8.1.jar
           ls -l kotlinc/bin/kotlinc json-20240303.jar kotlinx-coroutines-core-jvm-1.8.1.jar
+
+      - name: Compile real sources separately (diagnostic)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          CP=json-20240303.jar:kotlinx-coroutines-core-jvm-1.8.1.jar
+          JAVA_OPTS=-Xmx640m kotlinc/bin/kotlinc -nowarn -cp "$CP" \
+            -d /tmp/x.jar offline-harness/stubs/*.kt offline-harness/real/*.kt
 
       - name: Compile the harness against this branch's code
         run: |
