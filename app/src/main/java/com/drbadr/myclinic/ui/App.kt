@@ -682,9 +682,14 @@ fun MyClinicApp(state: AppState) {
             // وزرار الدخول محتاجينها (على 768x1280 الخانة كانت تحت الحباية)، وكمان
             // بيقول للي ماسك التليفون إيه اللي جوه التطبيق — وشاشة القفل شغلها إنها
             // ماتقولش حاجة.
-            if (!state.locked) ClinicBottomBar(
+            // الشريط بيتعرض تحت القفل: الضغط على تاب تحت القفل بيسجّل الشاشة
+            // المطلوبة وبعد الفتح بيروحلها (SPEC 3.3). الهيدر بس هو اللي
+            // بيفضل مخفي — هو اللي شايل الاسم والإيميل.
+            ClinicBottomBar(
                 state, state.route,
-                onMore = { state.moreOpen = true },
+                // «المزيد» مش Route فمش بتمر من open(): من غير الشرط ده كانت
+                // بتفتح ليستة الشاشات فوق شاشة القفل.
+                onMore = { if (!state.locked) state.moreOpen = true },
                 modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
             )
             }

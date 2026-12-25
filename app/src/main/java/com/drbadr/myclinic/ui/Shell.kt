@@ -430,8 +430,11 @@ fun ClinicBottomBar(
                                 1.dp,
                                 Brush.verticalGradient(
                                     listOf(
-                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.55f),
-                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f)
+                                        // حد المؤشر بينزل مع تعتيم القرص: أبيض 0.55
+                                        // على قرص غامق بيبان كخرم، والذهبي على الحد
+                                        // ده 1.46:1 — أضعف من الذهبي على القرص نفسه.
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.30f),
+                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.10f)
                                     )
                                 ),
                                 RoundedCornerShape(20.dp)
