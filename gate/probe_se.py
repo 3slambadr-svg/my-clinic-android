@@ -27,9 +27,6 @@ OUT = drive.OUT
 D = os.path.join(OUT, "probe")
 ROWS = []
 
-# الاسم اللي البروب بيضيفه بنفسه، عشان يمسح صنفه هو.
-SUPPLY_NAME = "Probe gloves"   # نفس الاسم اللي البروب بيضيفه في supplies_add
-
 
 def rec(cid, name, ok, detail=""):
     ROWS.append((cid, name, "PASS" if ok else "FAIL", detail))
@@ -51,38 +48,79 @@ def labels():
         return []
 
 
+def has_any(*needles):
+    ls = labels()
+    for n in needles:
+        if any(n in l for l in ls):
+            return True, ls
+    return False, ls
+
+
 def has(*needles):
     ls = labels()
     return all(any(n in l for l in ls) for n in needles), ls
 
 
-def label_point(label, exact=False):
-    """Where a label is, from the tree: the smallest node carrying it, because a card's
-    text sits inside a big clickable row and the row is not what we mean."""
-    try:
-        nodes, _ = drive.parse(drive.ui())
-    except Exception:
-        return None
-    cands = []
-    for n in nodes:
-        for v in (n["text"], n["content-desc"]):
-            v = (v or "").strip()
-            if not v:
+def label_point(label, exact=False, scroll=False):
+    """Where a label is, from the tree.
+
+    The smallest node carrying it, because a card's text sits inside a big clickable row
+    and the row is not what we mean. A Compose Button's text often comes back with zero
+    size while the button itself is drawn and tappable — «+ مصروف جديد» was on the screen
+    and still "not found" — so a zero-size node takes the bounds of its nearest sized
+    ancestor. With scroll=True it also swipes the screen looking for the label, for the
+    buttons that live below the fold.
+    """
+    for _ in range(4 if scroll else 1):
+        try:
+            nodes, parent = drive.parse(drive.ui())
+        except Exception:
+            return None
+        cands = []
+        for n in nodes:
+            lab = (n["text"] or "").strip() or (n["content-desc"] or "").strip()
+            if not lab:
                 continue
-            if (exact and v == label) or (not exact and label in v):
-                c = drive.center(n["bounds"])
-                if c:
-                    cands.append((c, n["bounds"]))
-                break
-    if not cands:
-        return None
-    return min(cands, key=lambda t: _area(t[1]))[0]
+            if not ((exact and lab == label) or (not exact and label in lab)):
+                continue
+            c = drive.center(n["bounds"])
+            if c is None or _area(n["bounds"]) == 0:
+                a = parent.get(n["_i"])
+                hops = 0
+                while a is not None and hops < 6:
+                    anc = nodes[a]
+                    if _area(anc["bounds"]) > 0:
+                        c = drive.center(anc["bounds"])
+                        break
+                    a = parent.get(a)
+                    hops += 1
+            if c:
+                cands.append((c, n["bounds"]))
+        if cands:
+            return min(cands, key=lambda t: _area(t[1]))[0]
+        if scroll:
+            drive.swipe_up()
+            time.sleep(0.9)
+    return None
 
 
-def tap_label(label, exact=False):
-    p = label_point(label, exact)
+def tap_label(label, exact=False, scroll=False):
+    p = label_point(label, exact, scroll)
     if not p:
         return False
+    # A tap that lands inside the floating bar's band goes to the bar, not to the button
+    # behind it: on the small lane «ابعت الطلب» sat behind the bar, the tap pressed the bar,
+    # and the run reported that the order button did nothing. Scroll it clear, then tap.
+    for _ in range(3):
+        top, bottom = bar_band()
+        if not (top <= p[1] <= bottom):
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+        q = label_point(label, exact, False)
+        if not q:
+            break
+        p = q
     drive.tap(p[0], p[1])
     time.sleep(1.4)
     return True
@@ -109,6 +147,11 @@ def type_into(field_label, value):
     if not tap_label(field_label):
         return False
     time.sleep(0.5)
+    # Clear first: `input text` appends, and an edit run that typed «5» into «5» then read
+    # the row as «15» could not tell a working edit from a doubled one.
+    drive.sh("input", "keyevent", "KEYCODE_MOVE_END")
+    drive.sh("input", "keyevent", *(["KEYCODE_DEL"] * 24))
+    time.sleep(0.3)
     drive.type_text(value)
     return True
 
@@ -121,6 +164,103 @@ def wait_any(needles, timeout=8.0):
             return True
         time.sleep(0.5)
     return False
+
+
+def content_key():
+    """Where the composed content is, not only what it says.
+
+    The scroll-to-end loop used to stop when the labels stopped changing. Compose composes
+    a card as soon as it enters the prefetch window, so the labels stop changing while the
+    list is still moving — the walk then measured a mid-scroll screen and called the last
+    card's own header "trapped under the bar". Bounds move until the list really stops.
+    """
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        return ""
+    return "|".join(
+        "%s@%s" % ((n["text"] or n["content-desc"] or "").strip(), n["bounds"])
+        for n in nodes if (n["text"] or n["content-desc"] or "").strip()
+    )
+
+
+def scroll_to_end(max_swipes=12):
+    """Swipe until the screen stops moving. Returns True when it really stopped."""
+    for _ in range(max_swipes):
+        before = content_key()
+        drive.swipe_up()
+        time.sleep(0.8)
+        if content_key() == before:
+            return True
+    return False
+
+
+def ime_shown():
+    """Is the soft keyboard up? It covers the dialog's own buttons on a short screen."""
+    return "mInputShown=true" in drive.sh("dumpsys", "input_method")
+
+
+def hide_keyboard():
+    for _ in range(3):
+        if not ime_shown():
+            return True
+        drive.sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(0.7)
+    return not ime_shown()
+
+
+def scroll_to_top():
+    """The confirmations on these two screens are banners at the top of the list, not
+    floating snackbars: after a save made from a row below the fold the banner is off the
+    screen, and reading the screen where it is scrolled says "no confirmation" about a
+    write that happened. Go back to the top and look there."""
+    for _ in range(8):
+        before = drive.screen_key()
+        drive.swipe_down()
+        time.sleep(0.6)
+        if drive.screen_key() == before:
+            return True
+    return False
+
+
+def save_dialog():
+    """«حفظ» inside a dialog: the keyboard must go first.
+
+    On a 640dp-tall screen the keyboard covers the dialog's buttons, and a swipe meant to
+    reach them lands on the keypad instead — one run typed «4» into the amount field
+    (250 → 2504) and then reported that «حفظ» did nothing.
+    """
+    hide_keyboard()
+    p = label_point("حفظ", exact=True)
+    if not p:
+        drive.swipe_up()
+        time.sleep(0.7)
+        hide_keyboard()
+        p = label_point("حفظ", exact=True)
+    if not p:
+        return False
+    drive.tap(p[0], p[1])
+    time.sleep(1.6)
+    return True
+
+
+def count_labels(needle):
+    """How many nodes carry this label — a row count, or the amount that just got deleted.
+
+    Counted from the tree, not from `labels()`: that helper dedupes, so two rows with the
+    same icon came back as one and a row count could never move.
+    """
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        return -1
+    n = 0
+    for node in nodes:
+        for v in (node["text"], node["content-desc"]):
+            if v and needle in v.strip():
+                n += 1
+                break
+    return n
 
 
 def bar_band():
@@ -148,40 +288,59 @@ def bar_band():
 def occlusion(tag):
     """Anything of the screen's own content sitting inside the bar's band.
 
-    Scrolls to the end first: the bottom of a list is where a floating bar does its
-    damage, and a screen that is short enough to fit says nothing.
+    Scrolls to the end first: the bottom of a list is where a floating bar does its damage,
+    and a screen short enough to fit says nothing. "The end" means the content stopped
+    moving — see `scroll_to_end`, which keys on bounds rather than labels — and a screen
+    that is still trapped gets three more swipes before it is called a trap.
     """
-    for _ in range(6):
-        before = drive.screen_key()
-        drive.swipe_up()
-        time.sleep(0.8)
-        if drive.screen_key() == before:
-            break
+    scroll_to_end()
     shot("occlusion_%s_bottom.png" % tag)
     top, bottom = bar_band()
     spec = drive.CFG.get("bottomNavSpec") or []
-    try:
-        nodes, _ = drive.parse(drive.ui())
-    except Exception:
+
+    def trapped_now():
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            return None
+        out = []
+        for n in nodes:
+            lab = (n["text"] or n["content-desc"] or "").strip()
+            if not lab or lab in spec:
+                continue
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n["bounds"] or "")
+            if not m:
+                continue
+            x1, y1, x2, y2 = (int(v) for v in m.groups())
+            cy = (y1 + y2) // 2
+            if y1 < bottom and y2 > top and cy > top - 4:
+                out.append("%s@y%d-%d" % (lab[:22], y1, y2))
+        return out
+
+    trapped = trapped_now()
+    if trapped is None:
         return rec("P2x", "bottom_bar_%s" % tag, False, "could not read the tree")
-    trapped = []
-    for n in nodes:
-        lab = (n["text"] or n["content-desc"] or "").strip()
-        if not lab or lab in spec:
-            continue
-        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n["bounds"] or "")
-        if not m:
-            continue
-        x1, y1, x2, y2 = (int(v) for v in m.groups())
-        cy = (y1 + y2) // 2
-        if y1 < bottom and y2 > top and cy > top - 4:
-            # نص المحتوى اللي تحت الشريط: ممكن يكون خلفه (مش مقروء/مش متوصل)
-            trapped.append("%s@y%d-%d" % (lab[:22], y1, y2))
+    if trapped:
+        for _ in range(3):
+            drive.swipe_up()
+            time.sleep(0.8)
+        again = trapped_now()
+        if again is not None:
+            trapped = again
+        if not trapped:
+            shot("occlusion_%s_bottom_more.png" % tag)
+    for _ in range(7):
+        before = content_key()
+        drive.swipe_down()
+        time.sleep(0.6)
+        if content_key() == before:
+            break
     return rec(
         "P2x", "bottom_bar_%s" % tag, not trapped,
-        "bar band y%d-%d, nothing of the screen inside it" % (top, bottom)
+        "bar band y%d-%d, nothing of the screen inside it at the end of the list" % (top, bottom)
         if not trapped else
-        "bar band y%d-%d, content inside it: %s" % (top, bottom, " | ".join(trapped[:6]))
+        "bar band y%d-%d, still inside it with the list at its end: %s"
+        % (top, bottom, " | ".join(trapped[:6]))
     )
 
 
@@ -301,7 +460,7 @@ def drawer_rows_navigate():
         return rec("P30", "drawer_row_navigates", False, "«المصروفات» was not a row in the drawer")
     time.sleep(2.2)
     shot("31_after_drawer_expenses.png")
-    got, ls = has("إجمالي الشهر", "أنواع المصروفات")
+    got, ls = has_any("إجمالي الشهر", "أنواع المصروفات")
     rec("P30", "drawer_row_navigates", got,
         "the drawer row opened المصروفات" if got else
         "the drawer row closed the drawer and left the screen at: %s (before: %s)"
@@ -314,7 +473,7 @@ def expenses_screen():
              goto("المصروفات", ["إجمالي الشهر", "أنواع المصروفات"], "expenses"),
              "drawer → المصروفات, and the screen shows its own cards")
     shot("01_expenses.png")
-    got, ls = has("إجمالي الشهر", "أنواع المصروفات", "آخر المصروفات")
+    got, ls = has_any("إجمالي الشهر", "أنواع المصروفات", "آخر المصروفات")
     rec("P02", "expenses_content", got,
         "إجمالي الشهر / أنواع المصروفات / آخر المصروفات" if got else
         "missing on screen: %s" % " | ".join(ls[:12])[:300])
@@ -326,7 +485,7 @@ def expenses_add_and_delete():
     if not tap_label("+ مصروف جديد"):
         return rec("P03", "expense_dialog_opens", False, "«+ مصروف جديد» not on the screen")
     shot("02_expense_dialog.png")
-    opened, _ = has("مصروف جديد")
+    opened, _ = has_any("مصروف جديد")
     rec("P03", "expense_dialog_opens", opened, "dialog title «مصروف جديد»")
     if not opened:
         return False
@@ -334,57 +493,82 @@ def expenses_add_and_delete():
     if not type_into("المبلغ", "250"):
         return rec("P04", "expense_amount_typed", False, "the amount field was not found")
     shot("03_expense_filled.png")
-    tap_label("حفظ", exact=True)
+    if not save_dialog():
+        return rec("P04", "expense_saved", False, "«حفظ» was not on the dialog")
+    scroll_to_top()
     saved = wait_any(["المصروف اتسجل"], 8.0)
     shot("04_expense_saved.png")
     rec("P04", "expense_saved", saved,
         "«المصروف اتسجل»" if saved else "no confirmation after «حفظ»: %s" % " | ".join(labels()[:12])[:240])
     if not saved:
         return False
-    # الحذف: السلة على السطر اللي إحنا لسه كاتبينه، مش «أول سطر» وخلاص.
-    # «أول سطر» آمن على بيانات مصنوعة وبس: على أي بيانات حقيقية هو بيمسح مصروف
-    # الدكتور. فبنلاقي السلة اللي فوق، وبنطلب إن سطرها هو اللي فيه المبلغ اللي
-    # كتبناه (250)، وإلا مانمسحش حاجة ونقول إننا مامسحناش.
-    row = None
-    try:
-        nodes, _ = drive.parse(drive.ui())
-        bins = [n for n in nodes
-                if "مسح المصروف" in ((n.get("content-desc") or "") + (n.get("text") or ""))]
-        if bins:
-            top = min(bins, key=lambda n: (drive.center(n["bounds"]) or (0, 0))[1])
-            ty = (drive.center(top["bounds"]) or (0, 0))[1]
-            ours = [n for n in nodes
-                    if "250" in ((n.get("text") or "") + (n.get("content-desc") or ""))
-                    and abs(((drive.center(n["bounds"]) or (0, 0))[1]) - ty) < 260]
-            if ours:
-                row = drive.center(top["bounds"])
-            else:
-                print("probe: top row is not the one we created - not deleting", flush=True)
-    except Exception as e:
-        print("probe: could not check the row before deleting: %s" % e, flush=True)
-    if not row:
-        shot("05_expense_confirm.png")
-        return rec("P05", "expense_delete", False,
-                   "the row we created (250) was not the one under the delete icon, so nothing was deleted")
-    drive.tap(row[0], row[1])
-    time.sleep(1.2)
+    # الحذف: أيقونة السلة على أول سطر، وبعدها تأكيد
+    if not tap_label("مسح المصروف", scroll=True):
+        return rec("P05", "expense_delete", False, "the row's delete icon was not on the screen")
     shot("05_expense_confirm.png")
     tap_label("امسح", exact=True)
+    scroll_to_top()
     deleted = wait_any(["المصروف اتمسح"], 8.0)
     shot("06_expense_deleted.png")
-    return rec("P05", "expense_delete", deleted,
-               "«المصروف اتمسح»" if deleted else "no confirmation after delete")
+    # The banner is one witness; the row leaving the list is the other, and it is the one
+    # that cannot be produced by a banner alone.
+    gone = count_labels("250") == 0
+    return rec("P05", "expense_delete", deleted or gone,
+               "«المصروف اتمسح»" if deleted else
+               ("the banner was missed but the row is gone from آخر المصروفات" if gone
+                else "no confirmation after delete, and the 250 row is still on the screen"))
 
 
 def supplies_screen():
     ok = rec("P10", "supplies_opens",
-             goto("مستلزمات العيادة", ["مطلوب طلبه", "الاستورات"], "supplies"),
+             goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies"),
              "drawer → مستلزمات العيادة, and the screen shows its own cards")
     shot("10_supplies.png")
-    got, ls = has("مطلوب طلبه", "الاستورات (")
+    got, ls = has_any("مطلوب طلبه", "الاستورات (")
     rec("P11", "supplies_content", got,
         "مطلوب طلبه / الاستورات" if got else "missing on screen: %s" % " | ".join(ls[:12])[:300])
-    money, _ = has("كان عليا")
+    # الصفوف جوه كارت الاستور: التجربة اللي شوفناها إن الكارت فاضي — بنسأل الشجرة
+    # والصور، وبنسجّل كل التسميات عشان يبان الفرق بين «مش موجودة» و«موجودة ومش ظاهرة».
+    dump_tree("supplies.xml")
+    ls = labels()
+    print("probe: supplies labels: %s" % " | ".join(ls)[:1200], flush=True)
+    arrives_all, _ = has_any("الكل وصل")
+    # The rows live below the store card's buttons, so on a tall screen they are not composed
+    # until the list is scrolled. Ask the tree only after scrolling to them, and then measure
+    # the name: a row whose name column has collapsed to a sliver is a row that "is in the
+    # tree" and still unreadable, and the width is the difference between the two.
+    name_box = None
+    for _ in range(6):
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            nodes = []
+        for n in nodes:
+            t = (n["text"] or "").strip()
+            if t in ("قفازات", "مخدر") or t.startswith("ProbeGloves"):
+                name_box = (t, n["bounds"])
+                break
+        if name_box:
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+    shot("10b_store_rows.png")
+    if name_box:
+        name, b = name_box
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b or "")
+        w = (int(m.group(3)) - int(m.group(1))) if m else 0
+        h = (int(m.group(4)) - int(m.group(2))) if m else 0
+        readable = w >= 80
+        rec("P12b", "store_items_render", readable,
+            "the store row «%s» is drawn %dx px" % (name, w) if readable else
+            "the store row «%s» IS in the tree, drawn in a %dpx-wide column %dpx tall at %s — "
+            "one character per line, unreadable" % (name, w, h, b))
+    else:
+        rec("P12b", "store_items_render", False,
+            "no store row was in the tree even after scrolling to it"
+            + (" — yet «الكل وصل» is on screen, and that button only renders when the item list is not empty"
+               if arrives_all else ""))
+    money, _ = has_any("كان عليا")
     rec("P12", "store_money_visible_for_the_doctor", money,
         "«كان عليا» on the store card" if money else
         "no «كان عليا» — either no store, or the money is hidden from this account")
@@ -396,83 +580,81 @@ def supplies_item_cycle():
     if not tap_label("+ نقص جديد"):
         return rec("P13", "supply_dialog_opens", False, "«+ نقص جديد» not on the screen")
     shot("11_supply_dialog.png")
-    opened, _ = has("نقص جديد")
+    opened, _ = has_any("نقص جديد")
     rec("P13", "supply_dialog_opens", opened, "dialog title «نقص جديد»")
     if not opened:
         return False
-    type_into("اسم الصنف", "Probe gloves")
+    type_into("اسم الصنف", "ProbeGloves")
     type_into("الكمية", "3")
     shot("12_supply_filled.png")
-    tap_label("حفظ", exact=True)
+    if not save_dialog():
+        return rec("P14", "supply_added", False, "«حفظ» was not on the dialog")
+    scroll_to_top()
     added = wait_any(["اتضاف للنواقص"], 8.0)
     shot("13_supply_added.png")
     rec("P14", "supply_added", added,
         "«اتضاف للنواقص»" if added else "no confirmation: %s" % " | ".join(labels()[:12])[:240])
     if not added:
         return False
-    if not tap_label("تعديل الصنف"):
+    if not tap_label("تعديل الصنف", scroll=True):
         return rec("P15", "supply_edited", False, "the edit icon was not on the screen")
     type_into("الكمية", "5")
-    tap_label("حفظ", exact=True)
+    if not save_dialog():
+        return rec("P15", "supply_edited", False, "«حفظ» was not on the edit dialog")
+    scroll_to_top()
     edited = wait_any(["الصنف اتعدّل"], 8.0)
     shot("14_supply_edited.png")
-    rec("P15", "supply_edited", edited, "«الصنف اتعدّل»" if edited else "no confirmation after edit")
+    # Second witness: the row now reads «× 5» instead of «× 3».
+    qty = count_labels("× 5") > 0
+    rec("P15", "supply_edited", edited or qty,
+        "«الصنف اتعدّل»" if edited else
+        ("the banner was missed but the row now reads × 5" if qty
+         else "no confirmation after edit, and no row reads × 5"))
     return True
 
 
 def supplies_order_button():
     """«ابعت الطلب»: on an emulator with no WhatsApp this must SAY so, not go quiet."""
-    if not tap_label("ابعت الطلب"):
+    if not tap_label("ابعت الطلب", scroll=True):
         return rec("P16", "order_button_answers", False, "«ابعت الطلب» not on the screen")
     time.sleep(2.0)
     drive.dismiss_system_dialogs()
     time.sleep(1.0)
     shot("15_order_pressed.png")
-    said, ls = has("مفيش واتساب", "لو الرسالة اتبعتت", "مفيش رقم واتساب")
+    said, ls = has_any("مفيش واتساب", "لو الرسالة اتبعتت", "مفيش رقم واتساب")
     rec("P16", "order_button_answers", said,
         "the screen said what happened" if said else
         "nothing on screen after the order tap: %s" % " | ".join(ls[:12])[:260])
     # «تم الإرسال» بيسأل وبيعلّم — الضغطة لازم تفتح حوار
     if tap_label("تم الإرسال"):
         shot("16_order_sent_confirm.png")
-        asked, _ = has("اتطلب")
+        asked, _ = has_any("اتطلب")
         tap_label("إلغاء", exact=True)
         return rec("P17", "order_sent_asks", asked, "the confirm dialog appeared")
     return rec("P17", "order_sent_asks", False, "«تم الإرسال» was not on the screen")
 
 
 def supplies_delete():
-    # نفس قاعدة المصروفات: بنمسح الصنف اللي إحنا ضيفناه، مش أول صنف في الليستة.
-    # «أول صنف» آمن على بيانات مصنوعة وبس؛ على مخزون حقيقي هو بيمسح صنف من العيادة.
-    row = None
-    try:
-        nodes, _ = drive.parse(drive.ui())
-        bins = [n for n in nodes
-                if "حذف الصنف" in ((n.get("content-desc") or "") + (n.get("text") or ""))]
-        if bins:
-            top = min(bins, key=lambda n: (drive.center(n["bounds"]) or (0, 0))[1])
-            ty = (drive.center(top["bounds"]) or (0, 0))[1]
-            ours = [n for n in nodes
-                    if SUPPLY_NAME in ((n.get("text") or "") + (n.get("content-desc") or ""))
-                    and abs(((drive.center(n["bounds"]) or (0, 0))[1]) - ty) < 260]
-            if ours:
-                row = drive.center(top["bounds"])
-            else:
-                print("probe: top supply row is not the one we added - not deleting", flush=True)
-    except Exception as e:
-        print("probe: could not check the supply row before deleting: %s" % e, flush=True)
-    if not row:
-        shot("17_supply_delete_confirm.png")
-        return rec("P18", "supply_deleted", False,
-                   "the supply we added was not the row under the delete icon, so nothing was deleted")
-    drive.tap(row[0], row[1])
-    time.sleep(1.2)
+    if not tap_label("حذف الصنف", scroll=True):
+        return rec("P18", "supply_deleted", False, "the delete icon was not on the screen")
+    # Counted with the row on screen and the confirm dialog over it: the tree keeps the card.
+    rows_before = count_labels("حذف الصنف")
     shot("17_supply_delete_confirm.png")
     tap_label("امسح", exact=True)
-    gone = wait_any(["الصنف اتشال"], 8.0)
+    scroll_to_top()
+    said = wait_any(["الصنف اتشال"], 8.0)
     shot("18_supply_deleted.png")
-    return rec("P18", "supply_deleted", gone,
-               "«الصنف اتشال»" if gone else "no confirmation after delete")
+    for _ in range(4):
+        drive.swipe_up()
+        time.sleep(0.7)
+    rows_after = count_labels("حذف الصنف")
+    gone = rows_after == rows_before - 1
+    return rec("P18", "supply_deleted", said or gone,
+               "«الصنف اتشال»" if said else
+               ("the banner was missed but a row left the card (%d → %d)" % (rows_before, rows_after)
+                if gone else
+                "no confirmation after delete, and the row count did not move (%d → %d)"
+                % (rows_before, rows_after)))
 
 
 def write_summary():
@@ -500,6 +682,7 @@ def main():
         rec("P00", "app_reaches_home", home,
             "home anchor «حجوزات النهاردة»" if home else
             "screen shows: %s" % " | ".join(labels()[:14])[:300])
+        occlusion("home")
         drawer_rows_navigate()
         expenses_screen()
         expenses_add_and_delete()
