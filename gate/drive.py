@@ -328,6 +328,7 @@ def find(xml, needle, field="any"):
             "clickable": bool(target["clickable"] == "true"),
             "class": target["class"],
             "hops": hops,
+            "synthetic": bool(target.get("_synthetic_nav")),
         })
     return hits
 
@@ -650,17 +651,33 @@ def go_tab(label, timeout=12.0):
     if not hits:
         return False, "label %s not on screen" % label
     before = screen_key()
-    for attempt in (1, 2):
+    h0 = max(find(ui(), label) or hits, key=lambda x: x["tap"][1])
+    # شريط التنقل على API 30 بيرجع بحجم صفر، فالمكان بيتحسب بالحساب. لو المكان غلط،
+    # الضغطة بتروح على المحتوى والشاشة مبتتغيرش — والفحص كان بيقول "مش شغال" من غير
+    # ما يقول ضرب فين. دلوقتي بنجرّب سلم راسي حوالين المكان، وبنكتب كل نقطة اتضربت.
+    hh = screen_height()
+    offsets = ((0, -int(hh * 0.02), int(hh * 0.02), -int(hh * 0.04), int(hh * 0.04))
+               if h0.get("synthetic") else (0, 0))
+    ime_before = ime_shown()
+    if ime_before:
+        close_ime()
+        time.sleep(0.6)
+    tried = []
+    for dy in offsets:
         h = max(find(ui(), label) or hits, key=lambda x: x["tap"][1])
-        tap(*h["tap"])
+        x, y = h["tap"][0], h["tap"][1] + dy
+        tried.append((x, y))
+        tap(x, y)
         ok, ms, _ = wait_text([label], timeout)
         time.sleep(0.9)
         if screen_key() != before:
-            return True, "tab %s tapped in %d ms (attempt %d)" % (label, ms, attempt)
+            return True, "tab %s tapped at (%d,%d) in %d ms" % (label, x, y, ms)
         dismiss_system_dialogs()
-    return False, ("tapping «%s» changed nothing on the screen — a silent click, so the tab was "
-                   "never reached. On screen: %s"
-                   % (label, " | ".join(texts(ui())[:10])[:300]))
+    return False, ("tapping «%s» changed nothing at %s (keyboard up before the tap: %s, placed by "
+                   "arithmetic: %s) — a silent click, so the tab was never reached. On screen: %s"
+                   % (label, ", ".join("(%d,%d)" % t for t in tried[:5]),
+                      "yes" if ime_before else "no", "yes" if h0.get("synthetic") else "no",
+                      " | ".join(texts(ui())[:10])[:300]))
 
 
 def open_app_from_launcher(label, tries=3):

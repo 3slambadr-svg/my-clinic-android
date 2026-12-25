@@ -10,6 +10,9 @@ import sys
 import time
 
 PKG = os.environ.get("GLASS_PKG", "com.drbadr.myclinic.demo")
+# النشاط باسم الحزمة الأصلي مش الـ applicationId: الـ manifest بيعرّف «.MainActivity»
+# نسبةً لـ namespace (com.drbadr.myclinic)، والـ demo بيزود ‎.demo‎ على الحزمة بس.
+ACT = os.environ.get("GLASS_ACT", "com.drbadr.myclinic.MainActivity")
 OUT = os.environ.get("GLASS_OUT", "glass")
 
 
@@ -61,21 +64,65 @@ def tap_label(label):
     return True
 
 
+_LAST = {"data": b""}
+
+
 def shot(name):
-    data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout
+    data = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout or b""
     path = os.path.join(OUT, name)
     with open(path, "wb") as f:
-        f.write(data or b"")
-    print("%s %d bytes" % (path, len(data or b"")))
+        f.write(data)
+    same = data == _LAST["data"] and len(data) > 1024
+    _LAST["data"] = data
+    print("%s %d bytes%s" % (path, len(data), "  (IDENTICAL to the previous shot)" if same else ""))
+
+
+def foreground():
+    out = adb("shell", "dumpsys", "window", "windows")
+    for line in (out or "").splitlines():
+        if "mCurrentFocus" in line:
+            return line.strip()
+    return ""
+
+
+def clear_anr():
+    """«التطبيق مش بيستجيب» بيقف فوق الشاشة وبيخلي كل صورة صورة اللانشر."""
+    hits = [n for n in nodes(ui()) if n["label"] in ("Wait", "انتظر", "Close app", "إغلاق التطبيق")]
+    if hits:
+        sh("input", "tap", str(hits[0]["cx"]), str(hits[0]["cy"]))
+        time.sleep(1.5)
+        return True
+    return False
+
+
+def start_app():
+    sh("input", "keyevent", "KEYCODE_WAKEUP")
+    sh("input", "keyevent", "KEYCODE_MENU")
+    sh("am", "force-stop", PKG)
+    time.sleep(1)
+    sh("am", "start", "-n", "%s/%s" % (PKG, ACT))
+    for _ in range(12):
+        time.sleep(1.5)
+        clear_anr()
+        if PKG in foreground():
+            return True
+    # الباب التاني: زرار التشغيل من اللانشر، زي ما الدكتور بيعمل
+    sh("monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    for _ in range(8):
+        time.sleep(1.5)
+        clear_anr()
+        if PKG in foreground():
+            return True
+    return False
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    sh("input", "keyevent", "KEYCODE_WAKEUP")
-    sh("am", "force-stop", PKG)
-    time.sleep(1)
-    sh("am", "start", "-n", "%s/.MainActivity" % PKG)
-    time.sleep(5)
+    if not start_app():
+        print("FATAL: the app never came to the foreground. Focus: %s" % foreground())
+        print(adb("shell", "pm", "list", "packages").strip()[:400])
+        return 2
+    time.sleep(2)
     shot("01_home_light.png")
 
     # فيديو للحركة: تبديل تابات، فتح الدرج، والوضع الليلي — كله في نفس التسجيل
