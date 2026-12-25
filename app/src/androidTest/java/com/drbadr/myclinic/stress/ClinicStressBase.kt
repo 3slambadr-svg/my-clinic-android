@@ -140,7 +140,33 @@ open class ClinicStressBase {
         rule.waitUntil(timeoutMillis = 20_000) { texts().any { it.contains("دفعة مسجلة") } }
     }
 
-    protected fun paymentsCount(): Int = counter("دفعة مسجلة")
+    /**
+     * «N دفعة مسجلة» مش الصيغة الوحيدة. التطبيق بيعدّ بالعربي الصح
+     * (`Ar.paymentsRecorded`): صفر «مفيش دفعات مسجلة»، واحد «دفعة واحدة مسجلة»،
+     * اتنين «دفعتين مسجلتين»، 3..10 «N دفعات مسجلة»، 11+ «N دفعة مسجلة».
+     * القارئ القديم كان بيدوّر على الصيغة الأخيرة بس — والبذرة فيها دفعتين، فكان
+     * بيرمي قبل ما الاختبار يلمس التطبيق أصلاً.
+     */
+    protected fun paymentsCount(): Int = countWithForms(
+        zero = "مفيش دفعات مسجلة",
+        one = "دفعة واحدة مسجلة",
+        two = "دفعتين مسجلتين",
+        few = "دفعات مسجلة",
+        many = "دفعة مسجلة"
+    )
+
+    /** عدّاد بأشكاله الخمسة، زي ما الشاشة بتكتبه بالظبط. */
+    protected fun countWithForms(zero: String, one: String, two: String, few: String, many: String): Int {
+        val all = texts().map { normaliseDigits(it).trim() }
+        if (all.any { it == zero }) return 0
+        if (all.any { it == one }) return 1
+        if (all.any { it == two }) return 2
+        for (t in all) {
+            Regex("""^(\d+)\s+""" + Regex.escape(few) + """$""").find(t)?.let { return it.groupValues[1].toInt() }
+            Regex("""^(\d+)\s+""" + Regex.escape(many) + """$""").find(t)?.let { return it.groupValues[1].toInt() }
+        }
+        throw AssertionError("مفيش عدّاد بأي صيغة من «$few». اللي موجود: ${all.take(40)}")
+    }
 
     // ---------------------------------------------------------------- the booking form
 
@@ -171,19 +197,45 @@ open class ClinicStressBase {
         config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty()
 
     protected fun saveBookingOnce() {
-        rule.onAllNodes(hasText("حفظ الحجز") and hasClickAction()).onFirst().performScrollTo().performClick()
+        // مفيش performScrollTo: زرار «حفظ الحجز» في صف مثبّت **برّه** العمود اللي بيتسحب،
+        // وperformScrollTo بترمي AssertionError لما مفيش أب بيتسحب.
+        rule.onAllNodes(hasText("حفظ الحجز") and hasClickAction()).onFirst().performClick()
         rule.waitForIdle()
     }
 
-    /** حوار الحجز بيقفل بعد الحفظ؛ الاختبار بيستنى اختفاء خانة البحث. */
+    /**
+     * حوار الحجز مفتوح؟ **خانة البحث لوحدها مش دليل**: بمجرد ما المريض يتختار الخانة
+     * بتتشال وبيتحل مكانها «المريض: …» (BookingsScreen.kt)، فغيابها كان بيقول «الفورم
+     * قفل» والفورم لسه مفتوح. الفورم بيبقى فيه اسم المريض الجديد في كل حالاته.
+     */
+    protected fun formOpen(): Boolean =
+        exists(hasTestTag("booking_new_name")) || exists(hasTestTag("booking_patient_search"))
+
+    /** حوار الحجز بيقفل بعد الحفظ؛ الاختبار بيستنى اختفاء الفورم نفسه. */
     protected fun waitFormClosed(timeoutMs: Long = 15_000): Boolean {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
-            if (!exists(hasTestTag("booking_patient_search"))) return true
+            if (!formOpen()) return true
             Thread.sleep(200)
             rule.waitForIdle()
         }
         return false
+    }
+
+    /**
+     * خروج من الفورم بمفتاح الرجوع زي المستخدم.
+     *
+     * الكيبورد بياخد أول رجوع لما خانة تكون في التركيز (زي أي تطبيق أندرويد)، فالمستخدم
+     * بيدوس تاني. ده مش تسهيل للاختبار: الشرط اللي بنقيسه (الفورم بيتقفل ومفيش حجز شبح)
+     * زي ما هو.
+     */
+    protected fun backOutOfForm(maxPresses: Int = 2) {
+        var presses = 0
+        while (presses < maxPresses && formOpen()) {
+            pressBack()
+            presses++
+            rule.waitForIdle()
+        }
     }
 
     // ---------------------------------------------------------------- the payment dialog
@@ -212,6 +264,12 @@ open class ClinicStressBase {
 
     protected fun bookingRows(): SemanticsMatcher = SemanticsMatcher("صف حجز") { node ->
         node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("booking_row_") == true
+    }
+
+    /** صف حجز لمريض بالاسم — الصفوف مترتبة بالساعة، فمش مضمون إن آخر واحد هو الجديد. */
+    protected fun bookingRowOf(name: String): SemanticsMatcher = SemanticsMatcher("صف حجز «$name»") { node ->
+        node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("booking_row_") == true &&
+            node.texts().any { it.contains(name) }
     }
 
     /**
