@@ -186,8 +186,12 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     Outbox.remove(collection, id)
                     continue
                 }
+                // القيم بترجع من التخزين كـ JSONArray/JSONObject، وFirestore بيرفضهم:
+                // زيارة ببنود كانت بتترفض للأبد والطابور بيعيد المحاولة بلا نهاية،
+                // والتطبيق يقول «مستني يتبعت» والصفحة تشوف حاجة تانية. بنحوّلهم لنوع
+                // Firestore بيفهمه (List/Map) قبل الإرسال.
                 val map = mutableMapOf<String, Any?>()
-                for (k in fields.keys()) map[k] = fields.get(k)
+                for (k in fields.keys()) map[k] = plain(fields.get(k))
                 Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
                     .set(map, SetOptions.merge()).await()
                 Outbox.remove(collection, id)
@@ -197,6 +201,18 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         }
         return if (failed > 0) Result.retry() else Result.success()
     }
+}
+
+/** JSON من التخزين → نوع Firestore بيفهمه (Map/List)، وباقي القيم زي ما هي. */
+internal fun plain(v: Any?): Any? = when (v) {
+    null, JSONObject.NULL -> null
+    is JSONObject -> {
+        val m = mutableMapOf<String, Any?>()
+        for (k in v.keys()) m[k] = plain(v.get(k))
+        m
+    }
+    is JSONArray -> (0 until v.length()).map { plain(v.get(it)) }
+    else -> v
 }
 
 /** بيستنى مهمة Firebase ويرجع نتيجتها، أو يرمي الاستثناء. */
