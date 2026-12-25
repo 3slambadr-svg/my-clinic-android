@@ -62,11 +62,15 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.AlertLog
@@ -293,6 +297,41 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     }
 }
 
+/**
+ * أصغر حجم مقروء للتسمية في الشريط السفلي.
+ *
+ * الأرضية دي مش بتتحقق على أي عرض بنشتغل عليه: 8sp على 2.0 = 16dp، وأطول
+ * تسمية (8 حروف) بتسع عندها في خلية 65.6dp على شاشة 393dp. لو يوم من الأيام
+ * وصلناها والتسمية لسه مش سايعة، الصح إن التسمية تتشال ويفضل الأيقون ووصفه —
+ * LineIcon بياخد التسمية كـcontent description أصلاً — مش إن الحرف يصغّر أكتر
+ * من كده ويبقى نقط مش كلام.
+ */
+private const val MIN_LABEL_SP = 8f
+
+/**
+ * أكبر حجم للتسمية بيسع خليتها، من غير ما يتقص حرف منها.
+ *
+ * على 1.0 «الرئيسية» بتتقاس حوالي 44dp في خلية 65.6dp، فالدالة بترجع 11sp زي
+ * ما هي بالحرف — الشريط اللي الدكتور وافق عليه ما بيتغيرش ولا بيكسل. على 2.0
+ * التسمية بتحتاج حوالي 88dp، فبترجع أصغر حجم بيسع الكلمة كلها.
+ */
+private fun fitLabelSize(
+    measurer: TextMeasurer,
+    label: String,
+    base: TextStyle,
+    cellPx: Float
+): TextUnit {
+    fun fits(size: TextUnit) =
+        measurer.measure(label, style = base.copy(fontSize = size), maxLines = 1).size.width <= cellPx
+    if (fits(base.fontSize)) return base.fontSize
+    var sp = base.fontSize.value
+    while (sp > MIN_LABEL_SP) {
+        sp -= 0.25f
+        if (fits(sp.sp)) return sp.sp
+    }
+    return MIN_LABEL_SP.sp
+}
+
 /** الشريط السفلي: 50dp، خمسة عناصر، الأيقونة 19 والتسمية 10.2، النشط غامق وملوّن. */
 @Composable
 fun ClinicBottomBar(
@@ -376,6 +415,10 @@ fun ClinicBottomBar(
         ) {
             BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
                 val cell = maxWidth / items.size
+                // عرض الخلية بالبكسل، والتسمية بتتقاس عليه وهي لسه بتترسم: بتاخد
+                // أكبر حجم بيسعها بدل ما تتقص بالـ«…».
+                val measurer = rememberTextMeasurer()
+                val cellPx = with(LocalDensity.current) { cell.toPx() }
                 if (activeIdx >= 0 && slide >= 0f) {
                     val indW = cell * 0.86f
                     val x0 = cell * slide + (cell - indW) / 2f
@@ -417,24 +460,31 @@ fun ClinicBottomBar(
                                 else p.iconInk,
                                 label
                             )
+                            val labelStyle = TextStyle(
+                                // 11sp بدل 10.2: القراية على 3.7:1 كانت متعبة في
+                                // آخر الشيفت. (TextUnit + TextUnit مالهاش جمع،
+                                // فالقيمة مكتوبة صريحة.)
+                                fontSize = 11.sp,
+                                // التسمية النشطة ذهبي غامق على الكبسولة البيضاء:
+                                // 5.08:1 على أسوأ قياس. وغير النشطة بحبر الثيم
+                                // نفسه — الجدار اللي بيضمن إن الخلفية مهما كانت
+                                // مش بتنزل بالتسمية تحت 5.47.
+                                color = if (active) androidx.compose.ui.graphics.Color(0xFF7F6119)
+                                else p.text,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
+                            )
+                            // الحجم بيتحسب للكلمة دي في الخلية دي: على 1.0 بيرجع
+                            // 11sp بالحرف (الشريط ما بيتغيرش)، وعلى 2.0 بينزل
+                            // لحد ما الكلمة كلها تسع — من غير ما حرف يتقص.
+                            val labelSize = fitLabelSize(measurer, label, labelStyle, cellPx)
                             Text(
                                 label,
-                                style = TextStyle(
-                                    // 11sp بدل 10.2: القراية على 3.7:1 كانت متعبة في
-                                    // آخر الشيفت. (TextUnit + TextUnit مالهاش جمع،
-                                    // فالقيمة مكتوبة صريحة.)
-                                    fontSize = 11.sp,
-                                    // التسمية النشطة ذهبي غامق على الكبسولة البيضاء:
-                                    // 5.08:1 على أسوأ قياس. وغير النشطة بحبر الثيم
-                                    // نفسه — الجدار اللي بيضمن إن الخلفية مهما كانت
-                                    // مش بتنزل بالتسمية تحت 5.47.
-                                    color = if (active) androidx.compose.ui.graphics.Color(0xFF7F6119)
-                                    else p.text,
-                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
-                                ),
+                                style = labelStyle.copy(fontSize = labelSize),
                                 maxLines = 1,
                                 // قص الحرف في نصه أسوأ من تصغيره: عند 1.8× كان
                                 // الحرف بيتقطع. النقط بتبان، والقطع لأ.
+                                // الطريق ده بقى بيشتغل عند الأرضية بس، بعد ما
+                                // التصغير ما لقيش حجم يسع الكلمة.
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
