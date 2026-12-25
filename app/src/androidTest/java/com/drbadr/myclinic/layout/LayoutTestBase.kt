@@ -64,13 +64,27 @@ abstract class LayoutTestBase {
             val f = logFile()
             f.parentFile?.mkdirs()
             f.appendText(line + "\n")
+        }.onFailure {
+            // آخر خط دفاع: لو الملف نفسه مااتكتبش، اللوجكات لازم تقول ليه وفين.
+            Log.e(TAG, "cannot write ${logFile().absolutePath}: ${it.message}")
         }
     }
 
-    private fun logFile(): File = File(
-        InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null),
-        "layout-report.log"
+    /**
+     * فين اللوج والصور: جوه مجلد التطبيق **الداخلي**، مش الخارجي.
+     *
+     * ليه: أول تشغيل وصّل الصور أخيراً (run 51739407978) وسحب `adb pull` رجع
+     * «failed to stat remote object .../files/layout-shots: No such file or directory»
+     * — المجلد الخارجي مكانش موجود أصلاً، فالتشغيل كله رجع بأسماء حمرا من غير رقم واحد.
+     * المجلد الداخلي موجود دايماً في نسخة debuggable، و`adb exec-out run-as` بيقدر يقراه.
+     */
+    private fun evidenceDir(): File = File(
+        InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "layout-evidence"
     )
+
+    private fun logFile(): File = File(evidenceDir(), "layout-report.log")
+
+    private fun shotsDir(): File = File(evidenceDir(), "layout-shots")
 
     protected fun problem(what: String) {
         problems += what
@@ -205,10 +219,7 @@ abstract class LayoutTestBase {
             log("SHOT $name FAILED: takeScreenshot returned null")
             null
         } else {
-            val dir = File(
-                InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null),
-                "layout-shots"
-            )
+            val dir = shotsDir()
             dir.mkdirs()
             val full = name + "-f" + config().fontScale + "-" + screenDp()
             val f = File(dir, full + ".png")
