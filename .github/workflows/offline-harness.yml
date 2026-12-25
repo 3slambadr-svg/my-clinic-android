@@ -1,0 +1,97 @@
+# فحص الأوفلاين: بيشغّل كود التطبيق الحقيقي (Outbox, FirestoreRepo, Model) على JVM
+# مع Firestore مزيّف — من غير إيميوليتور ومن غير أي اتصال بمشروع الدكتور.
+#
+# مشروع Gradle مش مطلوب: الهارنس بيتصرّف زي ما هو مكتوب في offline-harness/README.md —
+# kotlinc مباشرة على stubs/ + src/main.kt + real/.
+#
+# سيناريوهات A..N: كل واحد بيطبع بلوك. الشغل بيفشل لو أي سيناريو ماطبعش،
+# أو لو الكود الحالي للفرع ماطابقش الـ stubs — يعني الفحص بيقيس كود قديم.
+name: offline-harness
+
+on:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+      - 'fix/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  harness:
+    name: Offline scenarios on the JVM
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Harness is present
+        run: |
+          set -euo pipefail
+          test -f offline-harness/src/main.kt
+          test -d offline-harness/stubs
+          test -d offline-harness/real
+
+      # real/ هي نسخ من core/ وقت b58200a. بنستبدلها بكود الفرع الحالي،
+      # عشان النتيجة تبقى عن النهارده. لو ماطابقش الـ stubs، الشغل بيفشل بقصد.
+      - name: Refresh the real sources from this branch
+        run: |
+          set -euo pipefail
+          CORE=app/src/main/java/com/drbadr/myclinic/core
+          for f in Outbox FirestoreRepo Model Fmt; do
+            cp "$CORE/$f.kt" "offline-harness/real/$f.kt"
+            echo "refreshed $f.kt"
+          done
+          git --no-pager diff --stat -- offline-harness/real || true
+
+      - name: Fetch the compiler and the two jars
+        run: |
+          set -euo pipefail
+          curl -sSL -o kc.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+          unzip -q kc.zip
+          curl -sSL -O https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
+          curl -sSL -O https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.1/kotlinx-coroutines-core-jvm-1.8.1.jar
+          ls -l kotlinc/bin/kotlinc json-20240303.jar kotlinx-coroutines-core-jvm-1.8.1.jar
+
+      - name: Compile the harness against this branch's code
+        run: |
+          set -euo pipefail
+          CP=json-20240303.jar:kotlinx-coroutines-core-jvm-1.8.1.jar
+          JAVA_OPTS=-Xmx640m kotlinc/bin/kotlinc -nowarn -cp "$CP" \
+            -d out.jar offline-harness/stubs/*.kt offline-harness/src/main.kt offline-harness/real/*.kt
+
+      - name: Run the scenarios
+        run: |
+          set -euo pipefail
+          CP=out.jar:json-20240303.jar:kotlinx-coroutines-core-jvm-1.8.1.jar:kotlinc/lib/kotlin-stdlib.jar
+          java -cp "$CP" harness.MainKt 2>&1 | tee harness-out.log
+          echo "---- lines: $(wc -l < harness-out.log)"
+
+      - name: Every scenario A..N must have printed
+        run: |
+          set -euo pipefail
+          missing=""
+          for s in A B C D E F G H I J K L M N; do
+            grep -q "^===== $s: " harness-out.log || missing="$missing $s"
+          done
+          if [ -n "$missing" ]; then
+            echo "scenarios that never printed:$missing" >&2
+            exit 1
+          fi
+          echo "all 14 scenarios printed"
+
+      - name: Keep the output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-harness-out
+          path: harness-out.log
+          if-no-files-found: warn
