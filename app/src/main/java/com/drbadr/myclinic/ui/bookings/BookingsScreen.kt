@@ -839,7 +839,9 @@ private fun CheckoutDialog(
             val parts = line.split('\t')
             if (parts.size != 2) null
             else parts[0].trim().takeIf { it.isNotEmpty() }?.let { name ->
-                name to (parts[1].trim().toDoubleOrNull() ?: 0.0)
+                // amountOf مش toDoubleOrNull: الدكتور بيكتب ٢٥ بأرقام عربية على تليفون
+                // مصري، وtoDoubleOrNull بترجّع null عليها — الخدمة تبقى صفر في الحساب.
+                name to amountOf(parts[1])
             }
         }
     }
@@ -998,7 +1000,7 @@ private fun CheckoutDialog(
                                 error = "اكتب اسم الخدمة الأول"
                             } else {
                                 val wasWhole = paidText.trim() == totalDue.toLong().toString() || paidText.isBlank()
-                                val amount = round2(newServicePrice.trim().toDoubleOrNull() ?: 0.0)
+                                val amount = round2(amountOf(newServicePrice))
                                 extrasText = (extrasText.split('\n').filter { it.isNotBlank() } +
                                     (name + "\t" + amount.toLong())).joinToString("\n")
                                 newServiceName = ""

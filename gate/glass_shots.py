@@ -147,7 +147,18 @@ def close_drawer():
     """يقفل الدرج ويتأكد إنه اتقفل — «رجوع» من غير تأكيد كان بيخرج من التطبيق."""
     if not drawer_is_open():
         return True
-    for _ in range(3):
+    # الأول: ضغطة برّه الدرج (على الاسكريم الشمال) — مش «رجوع»، لأن «رجوع» على درج
+    # مقفول أصلاً بيقفل النشاط نفسه ويسيب الشاشة على اللانشر.
+    w, h = size()
+    for _ in range(2):
+        sh("input", "tap", str(int(w * 0.06)), str(int(h * 0.5)))
+        t0 = time.time()
+        while time.time() - t0 < 2.5:
+            time.sleep(0.3)
+            if not drawer_is_open():
+                settled()
+                return True
+    for _ in range(2):
         sh("input", "keyevent", "KEYCODE_BACK")
         t0 = time.time()
         while time.time() - t0 < 3.0:
@@ -155,6 +166,20 @@ def close_drawer():
             if not drawer_is_open():
                 settled()
                 return True
+    return False
+
+
+def ensure_app():
+    """التطبيق في المقدمة، ولو مش — يرجّعه. الكابتشر مابيسيبش صورة ناقصة بسبب ضغطة ضاعت."""
+    if app_in_front():
+        return True
+    sh("am", "start", "-n", PKG + "/" + ACT)
+    time.sleep(2.0)
+    for _ in range(6):
+        if app_in_front():
+            settled()
+            return True
+        time.sleep(0.5)
     return False
 
 
@@ -251,6 +276,7 @@ def main():
         # الرئيسية في الوضع الليلي لازم تكون من غير الدرج: القفل بيتأكد قبل التصوير.
         if not close_drawer():
             print("الدرج مابقفلش بعد تبديل الوضع")
+        ensure_app()
         shot("04_home_dark.png", require=lambda: not drawer_is_open(),
              why="الدرج لسه مفتوح — دي مش صورة رئيسية")
     else:
