@@ -146,13 +146,43 @@ class QuerySnapshot(val documents: List<DocumentSnapshot>)
 
 class WriteBatch {
     private val deletes = mutableListOf<String>()
+    private val updates = mutableListOf<Pair<String, Map<String, Any?>>>()
     fun delete(ref: DocumentReference): WriteBatch { deletes.add(ref.path); return this }
+
+    /**
+     * `update(ref, field, value, …)` على الدفعة — نفس الـSDK: تعديل مستند **موجود**،
+     * وNOT_FOUND لو المستند مش موجود. الـstub كان فيه `delete` بس، فالتطبيق اللي بيمسح
+     * زيارة وبيعدّل دفعاتها في نفس الدفعة مكنش بيتجمّع هنا أصلًا.
+     */
+    fun update(ref: DocumentReference, field: String, value: Any?, vararg more: Any?): WriteBatch {
+        val m = linkedMapOf<String, Any?>()
+        m[field] = value
+        var i = 0
+        while (i + 1 < more.size) { m[more[i].toString()] = more[i + 1]; i += 2 }
+        updates.add(ref.path to m)
+        return this
+    }
+
     fun commit(): Task<Void?> {
         val t = Task<Void?>()
         when (FakeServer.mode) {
             FakeServer.Mode.PENDING -> {}
             FakeServer.Mode.ERROR -> t.fail(FirebaseFirestoreException("UNAVAILABLE"))
-            FakeServer.Mode.ONLINE -> { deletes.forEach { FakeServer.docs.remove(it) }; t.succeed(null) }
+            FakeServer.Mode.ONLINE -> {
+                // الدفعة كلها أو مفيش حاجة منها: تعديل مستند مش موجود بيفشل الدفعة كلها،
+                // زي السحابة بالحرف — وده اللي بيمنع نص مسح
+                val missing = updates.map { it.first }.firstOrNull { !FakeServer.docs.containsKey(it) }
+                if (missing != null) {
+                    t.fail(FirebaseFirestoreException(
+                        "NOT_FOUND: no entity to update: $missing",
+                        FirebaseFirestoreException.Code.NOT_FOUND
+                    ))
+                } else {
+                    deletes.forEach { FakeServer.docs.remove(it) }
+                    updates.forEach { (path, fields) -> FakeServer.docs[path]?.putAll(fields) }
+                    t.succeed(null)
+                }
+            }
         }
         return t
     }
