@@ -3729,14 +3729,13 @@ def run_visit_money():
     note = cfg.get("noteText", "مراجعة حشو")
     # الحوار أطول من الشاشة: الملاحظات تحت السعر، فبتتكوّن بعد ما الحوار يتزحلق.
     # القراية مرة واحدة من غير سحب قال «مفيش خانة» على حوار فيه الخانة.
-    note_tag = cfg.get("noteTag", "visit_notes")
-    note_field = field_by_id(note_tag)
-    for _ in range(3):
-        if note_field is not None:
-            break
-        swipe_up()
-        time.sleep(0.9)
-        note_field = field_by_id(note_tag)
+    # الحوار مش بيفتح `testTagsAsResourceId`، فالتاج مش بيوصل لـuiautomator أصلًا —
+    # والخانة ظاهرة على الشاشة في صورة C31d. فبنلاقيها باللي مكتوب عليها، زي خانة
+    # الخصم في C29، بدل ما نغيّر التطبيق عشان التاج يبان.
+    note_label = cfg.get("noteLabel", "ملاحظات (اختياري)")
+    note_field = field_by_id(cfg.get("noteTag", "visit_notes"))
+    if note_field is None:
+        note_field, why_note = _bk_field_near(note_label)
     note_typed = False
     if note_field is not None:
         tap(*note_field)
