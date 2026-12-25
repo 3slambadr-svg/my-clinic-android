@@ -362,11 +362,17 @@ fun ClinicBottomBar(
             // هي اللي اتغيرت. وعلى 29/30 هو نفسه بالظبط، عشان مايبقاش عندنا تصميمين.
             Box(
                 Modifier.matchParentSize().background(
+                    // الأرقام دي مقاسة على إطار حقيقي: الأيقونات والتسميات على مادة
+                    // فاتحة كانت 3.7:1، والمطلوب 4.5. فالتغميض بيبدأ قبل الأيقونات
+                    // مش قبل التسميات — الأيقونات كانت في النص الشفاف ومستفادتش حاجة.
+                    // الشريط العلوي والحواف المدورة لسه شفافة تماماً: ده اللي بيخليه
+                    // زجاج مش لوح غامق.
                     Brush.verticalGradient(
                         0.00f to androidx.compose.ui.graphics.Color.Transparent,
-                        0.44f to androidx.compose.ui.graphics.Color.Transparent,
-                        0.72f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.46f),
-                        1.00f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.70f)
+                        0.34f to androidx.compose.ui.graphics.Color.Transparent,
+                        0.50f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.66f),
+                        0.86f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.66f),
+                        1.00f to androidx.compose.ui.graphics.Color(0xFF06231F).copy(alpha = 0.74f)
                     ), RoundedCornerShape(26.dp)
                 )
             )
@@ -426,14 +432,20 @@ fun ClinicBottomBar(
                             Text(
                                 label,
                                 style = TextStyle(
-                                    fontSize = TS.navLabel,
+                                    // 11sp بوزن أثقل: 10.2sp على 3.7:1 كانت قراية متعبة
+                                    // في آخر الشيفت، والوزن بيساعد أكتر من أي لون.
+                                    fontSize = TS.navLabel + 1.sp,
+                                    fontWeight = FontWeight.Medium,
                                     // التسمية النشطة بيضاء: الذهبي على التركواز 1.7:1 —
                                     // أضعف تسمية في الشريط وهي اللي بتقول إنت فين
                                     color = if (active) p.onFill
                                     else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
                                 ),
-                                maxLines = 1
+                                maxLines = 1,
+                                // قص الحرف في نصه أسوأ من تصغيره: عند 1.8× كان
+                                // الحرف بيتقطع. النقط بتبان، والقطع لأ.
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
                     }
