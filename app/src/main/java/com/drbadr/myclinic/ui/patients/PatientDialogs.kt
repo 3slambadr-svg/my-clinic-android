@@ -64,6 +64,7 @@ internal fun receiptLine(receipt: com.drbadr.myclinic.core.WriteReceipt): String
  * والسعر الإجمالي بعد الخصم. السعر المخزّن على الزيارة هو الصافي (`data-svc-net-input`)،
  * والخصم بيتحفظ في خانته — عشان كشف الحساب يطلع «الخدمات X − خصم Y».
  */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun AddVisitDialog(
     repo: ClinicRepo,
