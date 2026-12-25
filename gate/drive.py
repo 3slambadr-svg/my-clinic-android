@@ -2950,6 +2950,11 @@ def main():
         write_summary(sha, md5, ver)
         stop_logs()
         return 1
+    if TAP_ERRORS:
+        # ضغطة مش واصلة تفسّر فحص أحمر كاذب، فلازم تبان في اللوج مش في راس حد.
+        note("gate: %d tap(s) failed to inject and were retried — first: (%d,%d) %s"
+             % (len(TAP_ERRORS), TAP_ERRORS[0]["x"], TAP_ERRORS[0]["y"],
+                TAP_ERRORS[0]["second"] or TAP_ERRORS[0]["first"]))
     note("gate: %d checks, %d failed, %d not tested (%d of them unmeasurable here: %s), %d gaps"
          % (len(RESULTS), len(red), len(untested), len(env_limited),
             ", ".join(r["id"] for r in env_limited) or "none", len(gaps)))
