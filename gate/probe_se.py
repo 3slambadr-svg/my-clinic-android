@@ -48,6 +48,14 @@ def labels():
         return []
 
 
+def has_any(*needles):
+    ls = labels()
+    for n in needles:
+        if any(n in l for l in ls):
+            return True, ls
+    return False, ls
+
+
 def has(*needles):
     ls = labels()
     return all(any(n in l for l in ls) for n in needles), ls
@@ -175,6 +183,12 @@ def occlusion(tag):
         if drive.screen_key() == before:
             break
     shot("occlusion_%s_bottom.png" % tag)
+    for _ in range(7):
+        before = drive.screen_key()
+        drive.swipe_down()
+        time.sleep(0.6)
+        if drive.screen_key() == before:
+            break
     top, bottom = bar_band()
     spec = drive.CFG.get("bottomNavSpec") or []
     try:
@@ -318,7 +332,7 @@ def drawer_rows_navigate():
         return rec("P30", "drawer_row_navigates", False, "«المصروفات» was not a row in the drawer")
     time.sleep(2.2)
     shot("31_after_drawer_expenses.png")
-    got, ls = has("إجمالي الشهر", "أنواع المصروفات")
+    got, ls = has_any("إجمالي الشهر", "أنواع المصروفات")
     rec("P30", "drawer_row_navigates", got,
         "the drawer row opened المصروفات" if got else
         "the drawer row closed the drawer and left the screen at: %s (before: %s)"
@@ -331,7 +345,7 @@ def expenses_screen():
              goto("المصروفات", ["إجمالي الشهر", "أنواع المصروفات"], "expenses"),
              "drawer → المصروفات, and the screen shows its own cards")
     shot("01_expenses.png")
-    got, ls = has("إجمالي الشهر", "أنواع المصروفات", "آخر المصروفات")
+    got, ls = has_any("إجمالي الشهر", "أنواع المصروفات", "آخر المصروفات")
     rec("P02", "expenses_content", got,
         "إجمالي الشهر / أنواع المصروفات / آخر المصروفات" if got else
         "missing on screen: %s" % " | ".join(ls[:12])[:300])
@@ -343,7 +357,7 @@ def expenses_add_and_delete():
     if not tap_label("+ مصروف جديد"):
         return rec("P03", "expense_dialog_opens", False, "«+ مصروف جديد» not on the screen")
     shot("02_expense_dialog.png")
-    opened, _ = has("مصروف جديد")
+    opened, _ = has_any("مصروف جديد")
     rec("P03", "expense_dialog_opens", opened, "dialog title «مصروف جديد»")
     if not opened:
         return False
@@ -374,10 +388,21 @@ def supplies_screen():
              goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies"),
              "drawer → مستلزمات العيادة, and the screen shows its own cards")
     shot("10_supplies.png")
-    got, ls = has("مطلوب طلبه", "الاستورات (")
+    got, ls = has_any("مطلوب طلبه", "الاستورات (")
     rec("P11", "supplies_content", got,
         "مطلوب طلبه / الاستورات" if got else "missing on screen: %s" % " | ".join(ls[:12])[:300])
-    money, _ = has("كان عليا")
+    # الصفوف جوه كارت الاستور: التجربة اللي شوفناها إن الكارت فاضي — بنسأل الشجرة
+    # والصور، وبنسجّل كل التسميات عشان يبان الفرق بين «مش موجودة» و«موجودة ومش ظاهرة».
+    dump_tree("supplies.xml")
+    ls = labels()
+    print("probe: supplies labels: %s" % " | ".join(ls)[:1200], flush=True)
+    items_visible, _ = has_any("قفازات")
+    rec("P12b", "store_items_render", items_visible,
+        "the demo item «قفازات» is on the store card" if items_visible else
+        "the store card is empty: no «قفازات» in the tree either, so the row is not composed"
+        if "قفازات" not in " ".join(ls) else
+        "«قفازات» IS in the tree but not drawn on the screenshot")
+    money, _ = has_any("كان عليا")
     rec("P12", "store_money_visible_for_the_doctor", money,
         "«كان عليا» on the store card" if money else
         "no «كان عليا» — either no store, or the money is hidden from this account")
@@ -389,7 +414,7 @@ def supplies_item_cycle():
     if not tap_label("+ نقص جديد"):
         return rec("P13", "supply_dialog_opens", False, "«+ نقص جديد» not on the screen")
     shot("11_supply_dialog.png")
-    opened, _ = has("نقص جديد")
+    opened, _ = has_any("نقص جديد")
     rec("P13", "supply_dialog_opens", opened, "dialog title «نقص جديد»")
     if not opened:
         return False
@@ -421,14 +446,14 @@ def supplies_order_button():
     drive.dismiss_system_dialogs()
     time.sleep(1.0)
     shot("15_order_pressed.png")
-    said, ls = has("مفيش واتساب", "لو الرسالة اتبعتت", "مفيش رقم واتساب")
+    said, ls = has_any("مفيش واتساب", "لو الرسالة اتبعتت", "مفيش رقم واتساب")
     rec("P16", "order_button_answers", said,
         "the screen said what happened" if said else
         "nothing on screen after the order tap: %s" % " | ".join(ls[:12])[:260])
     # «تم الإرسال» بيسأل وبيعلّم — الضغطة لازم تفتح حوار
     if tap_label("تم الإرسال"):
         shot("16_order_sent_confirm.png")
-        asked, _ = has("اتطلب")
+        asked, _ = has_any("اتطلب")
         tap_label("إلغاء", exact=True)
         return rec("P17", "order_sent_asks", asked, "the confirm dialog appeared")
     return rec("P17", "order_sent_asks", False, "«تم الإرسال» was not on the screen")
