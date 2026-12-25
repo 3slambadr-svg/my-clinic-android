@@ -49,6 +49,7 @@ import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.isReady
+import com.drbadr.myclinic.core.loadError
 import com.drbadr.myclinic.core.refuse
 import java.time.LocalDate
 
@@ -70,9 +71,9 @@ private enum class AccountsFilter(val label: String) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AccountsScreen(state: AppState) {
+fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
     if (!state.identity.can("accounts")) {
-        MoneyRefusal(state, "الحسابات")
+        MoneyRefusal(state, "الحسابات والمديونيات")
         return
     }
 
@@ -86,6 +87,8 @@ fun AccountsScreen(state: AppState) {
     var allToday by remember { mutableStateOf(false) }
 
     val ready = state.repo.isReady()
+    val failed = state.repo.loadError()
+    var deleteToday by remember { mutableStateOf<String?>(null) }
     val rows = remember(state.revision, refresh, ready) { if (ready) money.rows(today) else emptyList() }
     val debts = remember(rows) { rows.filter { it.debt > 0L } }
     val overdue = remember(rows) { rows.filter { it.debt > 0L && it.overdueDays >= money.overdueThreshold() } }
@@ -115,15 +118,20 @@ fun AccountsScreen(state: AppState) {
             Button(onClick = { payingFor = "" }) { Text("+ تسجيل دفعة") }
         }
 
+        if (todayMode) {
         // مدفوعات النهاردة
         AccountsCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("مدفوعات النهاردة", style = MaterialTheme.typography.titleMedium)
                 if (todaysPayments.size > 3) {
-                    TextButton(onClick = { allToday = !allToday }) { Text(if (allToday) "أقل" else "عرض الكل") }
+                    TextButton(onClick = { allToday = !allToday }) { Text(if (allToday) "اعرض أقل" else "عرض الكل") }
                 }
             }
             when {
+                !ready && failed != null -> {
+                    Text("ما اتحمّلتش من السحابة.", style = MaterialTheme.typography.bodyMedium)
+                    TextButton(onClick = { refresh++ }) { Text("جرّب تاني") }
+                }
                 !ready -> Text("بيتم التحميل…", style = MaterialTheme.typography.bodyMedium)
                 todaysPayments.isEmpty() -> Text("مفيش مدفوعات النهاردة.", style = MaterialTheme.typography.bodyMedium)
                 else -> {
@@ -139,7 +147,14 @@ fun AccountsScreen(state: AppState) {
                                     if (pay.note.isBlank()) "" else " · ${pay.note}",
                                 style = MaterialTheme.typography.bodyMedium
                             )
-                            PaymentWriteLine(state, pay.id, onRetry = { state.bumpRevision(); refresh++ })
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                PaymentWriteLine(state, pay.id, onRetry = { state.bumpRevision(); refresh++ })
+                                if (state.identity.can("delete")) {
+                                    TextButton(onClick = { deleteToday = pay.id }) {
+                                        Text("احذف الدفعة", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                                    }
+                                }
+                            }
                         }
                     }
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -148,6 +163,8 @@ fun AccountsScreen(state: AppState) {
                     }
                 }
             }
+        }
+
         }
 
         // التلات أرقام في صف واحد، كل واحد بلونه ومعناه.
@@ -238,6 +255,7 @@ fun AccountsScreen(state: AppState) {
             }
         }
 
+        if (todayMode) {
         // الفلاتر — حاجة جديدة في التطبيق، وسايبينها بقراره.
         FlowRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
@@ -254,6 +272,8 @@ fun AccountsScreen(state: AppState) {
             }
         }
 
+        }
+
         val shown = when (filter) {
             AccountsFilter.ALL -> rows.filter { it.hasActivity && it.balance != 0L }
                 .sortedWith(compareByDescending<AccountRow> { it.balance })
@@ -267,7 +287,8 @@ fun AccountsScreen(state: AppState) {
         AccountsCard {
             Text("كل الأرصدة", style = MaterialTheme.typography.titleMedium)
             if (!ready) {
-                Text("بيتم التحميل…", style = MaterialTheme.typography.bodyLarge)
+                Text(if (failed != null) "الأرصدة ما اتحمّلتش من السحابة." else "بيتم التحميل…", style = MaterialTheme.typography.bodyLarge)
+                if (failed != null) TextButton(onClick = { refresh++ }) { Text("جرّب تاني") }
             } else if (shown.isEmpty()) {
                 Text(
                     if (filter == AccountsFilter.ALL) "مفيش أرصدة مفتوحة. كل المرضى مسددين."
@@ -283,11 +304,37 @@ fun AccountsScreen(state: AppState) {
 
         if (!ready) {
             Text(
-                "الأرقام هتظهر لما الزيارات والدفعات تنزل. مش بنكتب صفر مكان بيانات لسه ماجتش.",
+                "بيتم التحميل…",
                 Modifier.padding(horizontal = 16.dp),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
+    }
+
+    val pendingDelete = deleteToday
+    if (pendingDelete != null) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { deleteToday = null },
+            title = { Text("احذف الدفعة") },
+            text = { Text("الدفعة هتتشال من الحساب. متأكد؟", style = MaterialTheme.typography.bodyLarge) },
+            confirmButton = {
+                Button(onClick = {
+                    val receipt = state.repo.deletePayment(pendingDelete)
+                    deleteToday = null
+                    state.bumpRevision()
+                    refresh++
+                    val stillThere = state.repo.patients().any { p ->
+                        state.repo.paymentsOf(p.id).any { it.id == pendingDelete }
+                    }
+                    message = when {
+                        stillThere -> "الدفعة ماتمسحتش — المستودع مارجعش تأكيد المسح"
+                        receipt.state == com.drbadr.myclinic.core.WriteState.ACKED -> "الدفعة اتمسحت"
+                        else -> "اتمسحت من الجهاز — والمسح مستني يتبعت"
+                    }
+                }) { Text("احذف") }
+            },
+            dismissButton = { TextButton(onClick = { deleteToday = null }) { Text("إلغاء") } }
+        )
     }
 
     val target = payingFor
@@ -435,7 +482,7 @@ private fun WhatsAppButton(onClick: () -> Unit) {
     Button(
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-    ) { Text("واتساب") }
+    ) { Text("تذكير واتساب") }
 }
 
 @Composable
@@ -455,7 +502,7 @@ internal fun MoneyRefusal(state: AppState, screenName: String) {
     val refusal = remember(screenName) {
         refuse(
             Guards.PERMISSION,
-            "الحساب ده مش مسموح له بشاشة $screenName. الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
+            "الحساب ده مش مسموح له بـ $screenName. الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
             "روح للرئيسية",
             state.diag
         )

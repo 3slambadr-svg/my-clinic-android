@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -37,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -45,6 +48,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -62,6 +66,7 @@ import com.drbadr.myclinic.core.DemoRepo
 import com.drbadr.myclinic.core.Diagnostics
 import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Identity
+import com.drbadr.myclinic.core.IdentityCache
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.LastGoodState
 import com.drbadr.myclinic.core.Membership
@@ -73,6 +78,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -82,6 +90,11 @@ import com.drbadr.myclinic.core.CloudAuth
 import com.drbadr.myclinic.core.IdentityReader
 import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.FirestoreRepo
+import com.drbadr.myclinic.ui.expenses.ExpensesTab
+import com.drbadr.myclinic.ui.auth.SignInScreen
+import com.drbadr.myclinic.ui.settings.DiagnosticsPage
+import com.drbadr.myclinic.ui.settings.NotificationsPage
+import com.drbadr.myclinic.ui.settings.SettingsPage
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.FirebaseNetworkException
@@ -113,6 +126,14 @@ sealed interface Route {
     }
     data object Accounts : Route {
         override val id = "accounts"; override val title = "الحسابات"
+        override val pageHead = "الحسابات والمديونيات"
+    }
+    /**
+     * الحسابات في وضع «النهاردة» — اللي بيوصلها مربّع «محصّل النهاردة» في الرئيسية.
+     * نفس الشاشة، بس بالبطاقة والفلاتر اللي في الصفحة الأصلية لوضع النهاردة.
+     */
+    data object AccountsToday : Route {
+        override val id = "accounts-today"; override val title = "الحسابات"
         override val pageHead = "الحسابات والمديونيات"
     }
     data object Payments : Route {
@@ -169,6 +190,11 @@ class AppState(
     var identity by mutableStateOf<IdentityState>(IdentityState.Unknown)
     var route by mutableStateOf<Route>(Route.Home)
     var locked by mutableStateOf(false)
+    /**
+     * التطبيق فاتح على آخر هوية محفوظة لأن الشبكة وقعت. الشاشة بتقولها بصراحة بدل ما
+     * الدكتور يفتكر إن اللي شايفه هو آخر حاجة على السيرفر.
+     */
+    var offline by mutableStateOf(false)
     var pendingAfterUnlock by mutableStateOf<Route?>(null)
     // الوضع الليلي بيتحفظ على الجهاز (SharedPreferences "clinic"/"theme_dark")، زي
     // التطبيق القديم: من غير كده التطبيق بيرجع فاتح مع كل فتحة. والحفظ في الـ setter نفسه،
@@ -177,6 +203,100 @@ class AppState(
         appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
             ?.getBoolean("theme_dark", false) ?: false
     )
+    /**
+     * القفل التلقائي بعد كام دقيقة في الخلفية. صفر = مفيش قفل تلقائي.
+     *
+     * بيتحفظ على الجهاز زي الوضع الليلي: لو ضاع مع كل فتحة، الدكتور اللي ظبّطه الصبح
+     * هيلاقيه رجع تاني بعد الغدا. والقيمة بالدقايق عشان الفحص يقدر يجرّبها في دقيقة.
+     *
+     * الافتراضي **٥ دقايق** — ده اللي الدكتور قاله بنفسه، مش اختيار مننا. الشيبس
+     * (مفيش / ١ / ٥ / ١٥) لسه موجودة عشان يقدر يوقّفه أو يقرّبه.
+     */
+    private var lockAfterState by mutableStateOf(
+        appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+            ?.getInt("lock_after_minutes", 5) ?: 5
+    )
+    var lockAfterMinutes: Int
+        get() = lockAfterState
+        set(value) {
+            lockAfterState = value.coerceIn(0, 120)
+            appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+                ?.edit()?.putInt("lock_after_minutes", lockAfterState)?.apply()
+        }
+
+    /**
+     * البصمة أو الوش: مفتاح على الجهاز ده، شغال من الأول.
+     *
+     * اللي بيتقفل هو **عرض** الطلب مش التحقق نفسه: النظام هو اللي بيعرض اللي متسجل على
+     * الجهاز (صباع أو وش أو الاتنين)، فالسويتش ده معناه «من غير ما أسألني كل مرة».
+     */
+    private fun prefs() =
+        appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+
+    private var fingerState by mutableStateOf(prefs()?.getBoolean("bio_finger", true) ?: true)
+    private var faceState by mutableStateOf(prefs()?.getBoolean("bio_face", true) ?: true)
+
+    /** بصمة الصباع — مفتاح لوحده، زي ما الدكتور طلب. */
+    var bioFinger: Boolean
+        get() = fingerState
+        set(value) {
+            fingerState = value
+            prefs()?.edit()?.putBoolean("bio_finger", value)?.apply()
+            diag.record(Guards.LOCK, if (value) "اتشغّل الفتح ببصمة الصباع" else "اتقفل الفتح ببصمة الصباع",
+                "الوضع دلوقتي: ${bioMode ?: "الباسورد بس"}")
+        }
+
+    /** بصمة الوش — مفتاح لوحده. */
+    var bioFace: Boolean
+        get() = faceState
+        set(value) {
+            faceState = value
+            prefs()?.edit()?.putBoolean("bio_face", value)?.apply()
+            diag.record(Guards.LOCK, if (value) "اتشغّل الفتح ببصمة الوش" else "اتقفل الفتح ببصمة الوش",
+                "الوضع دلوقتي: ${bioMode ?: "الباسورد بس"}")
+        }
+
+    /**
+     * اللي هنطلبه من النظام، من المفتاحين. `null` يعني مفيش بصمة خالص — الباسورد بس.
+     *
+     * الصباع لوحده بيتطلب strong، فالوش (weak على معظم الأجهزة) بيتستبعد فعلاً. الوش لوحده
+     * بيتطلب weak، وده **مش بيمنع الصباع** على الأجهزة اللي بتسجّل الاتنين في نفس الدرجة —
+     * الواجهة بتقول ده، والكود مابيوعدش بيه.
+     */
+    val bioMode: BioMode?
+        get() = when {
+            bioFinger && bioFace -> BioMode.BOTH
+            bioFinger -> BioMode.FINGER_ONLY
+            bioFace -> BioMode.FACE_ONLY
+            else -> null
+        }
+
+    private var backgroundedAt = 0L
+
+    /** التطبيق راح للخلفية: بنسجّل الوقت بس. القفل نفسه بيحصل عند الرجوع. */
+    fun onBackground() {
+        backgroundedAt = System.currentTimeMillis()
+    }
+
+    /**
+     * رجع من الخلفية: لو عدّى الوقت المظبوط، بيتقفل.
+     *
+     * القفل مش بيتنفّذ وهو في الخلفية عن قصد — تطبيق في الخلفية مش قدام حد، واللي بيفرق
+     * إنه يلاقيه مقفول لما يرجع. ولو مفيش حساب داخل، مفيش حاجة تتقفل.
+     */
+    fun onForeground() {
+        val after = lockAfterMinutes
+        val since = backgroundedAt
+        backgroundedAt = 0L
+        if (after <= 0 || since <= 0L) return
+        val minutes = (System.currentTimeMillis() - since) / 60000.0
+        if (minutes >= after && identity is IdentityState.Ready && !locked) {
+            locked = true
+            diag.record(Guards.LOCK, "قفل تلقائي بعد %.1f دقيقة في الخلفية (الحد %d)"
+                .format(minutes, after), "اتقفل")
+        }
+    }
+
     var dark: Boolean
         get() = darkState
         set(value) {
@@ -226,7 +346,21 @@ class AppState(
     suspend fun restoreSession() {
         val a = AuthGate.current()
         if (a !is CloudAuth.SignedIn) return
-        val id = IdentityReader.load(a.uid, a.email)
+        val live = IdentityReader.load(a.uid, a.email)
+        var id = live
+        if (live is IdentityState.Ready) {
+            appContext?.let { IdentityCache.save(it, live) }
+            offline = false
+        } else if (live is IdentityState.Failed && IdentityCache.looksLikeNetwork(live.cause)) {
+            // الشبكة وقعت: بنفتح بآخر هوية معروفة بدل ما نقف بره العيادة. الرفض الحقيقي
+            // (حساب مش متفعّل، أو مش عضو) مابيستخدمش الكاش — ده لازم يتقفل.
+            val cached = appContext?.let { IdentityCache.load(it, a.uid) }
+            if (cached != null) {
+                id = cached
+                offline = true
+                diag.record(Guards.IDENTITY, "مفيش نت: فتحنا بآخر هوية محفوظة", "شغال على آخر نسخة")
+            }
+        }
         identity = id
         if (id is IdentityState.Ready) {
             session.signIn(id.uid)
@@ -355,9 +489,24 @@ fun MyClinicApp(state: AppState) {
         LaunchedEffect(Unit) {
             if (!state.demo) state.restoreSession()
         }
+        // القفل التلقائي بيتقاس من دورة حياة الشاشة، مش من مؤقّت شغال في الخلفية:
+        // التطبيق مابيصرفش بطارية وهو مقفول، ولسه بيعرف عدّى قد إيه.
+        val lifecycleOwner = LocalLifecycleOwner.current
+        DisposableEffect(lifecycleOwner) {
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_STOP -> state.onBackground()
+                    Lifecycle.Event.ON_START -> state.onForeground()
+                    else -> Unit
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        }
+
         val signedIn = state.identity is IdentityState.Ready
         if (!signedIn) {
-            LoginScreen(state)
+            SignInScreen(state)
             return@MyClinicTheme
         }
 
@@ -371,14 +520,64 @@ fun MyClinicApp(state: AppState) {
         ModalNavigationDrawer(
             drawerState = drawerState,
             drawerContent = {
+                // الدرج زي الفيديو: بيفتح من شريط أيقونات ضيق وبيتوسّع بنعومة، والتسميات
+                // بتظهر بعده — والعدّاد والعناوين بعد التسميات. القفل بيتم عكسي.
+                val open = drawerState.isOpen
+                val maxW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
+                val sheetW by androidx.compose.animation.core.animateDpAsState(
+                    targetValue = if (open) minOf(320.dp, maxW * 0.86f) else 78.dp,
+                    animationSpec = androidx.compose.animation.core.spring(
+                        dampingRatio = 0.86f,
+                        stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow
+                    ),
+                    label = "drawer-width"
+                )
+                val labels by androidx.compose.animation.core.animateFloatAsState(
+                    targetValue = if (open) 1f else 0f,
+                    animationSpec = androidx.compose.animation.core.tween(
+                        durationMillis = if (open) 260 else 120,
+                        delayMillis = if (open) 130 else 0
+                    ),
+                    label = "drawer-labels"
+                )
                 ModalDrawerSheet(
-                    modifier = Modifier.width(270.dp),
-                    drawerContainerColor = LocalPalette.current.surface
-                ) { DrawerBody(state) { scope.launch { drawerState.close() } } }
+                    modifier = Modifier.width(sheetW),
+                    // ٠.٧٨ مش ٠.٩٠: اللوح كان أبيض مصمت — الزجاج لازم يبان اللي وراه
+                    // مصنفر مش شفاف: ٠.٩٧ — على ٠.٩ كان الكلام اللي ورا اللوح بيتقرا
+                    // («أهلاً د. محمود» كانت بتتقرا من جوه الدرج) وده مش زجاج، ده شباك.
+                    // اللون لسه بيبان من ورا، والكلام لأ.
+                    drawerContainerColor = LocalPalette.current.surface.copy(alpha = 0.97f),
+                    drawerShape = androidx.compose.foundation.shape.RoundedCornerShape(
+                        topEnd = 26.dp, bottomEnd = 26.dp
+                    )
+                ) {
+                    Box(
+                        Modifier.fillMaxSize().border(
+                            1.dp,
+                            androidx.compose.ui.graphics.Brush.verticalGradient(
+                                listOf(
+                                    androidx.compose.ui.graphics.Color.White.copy(alpha = 0.80f),
+                                    androidx.compose.ui.graphics.Color.White.copy(alpha = 0.25f)
+                                )
+                            ),
+                            androidx.compose.foundation.shape.RoundedCornerShape(
+                                topEnd = 26.dp, bottomEnd = 26.dp
+                            )
+                        )
+                    ) {
+                        DrawerBody(state, labelsAlpha = labels) {
+                            scope.launch { drawerState.close() }
+                        }
+                    }
+                }
             }
         ) {
+            // الخلفية الناعمة بتحت الأعمدة كلها: من غيرها الشفافية بتقرا لون مسطح،
+            // والألواح الزجاجية مش هتلاقي حاجة تبان من وراها.
+            Box(Modifier.fillMaxSize()) {
+            GlassBackdrop {
             Column(
-                Modifier.fillMaxSize().background(LocalPalette.current.bg).navigationBarsPadding()
+                Modifier.fillMaxSize().navigationBarsPadding()
             ) {
                 // نسخة القراءة فقط: الشريط ده فوق كل شاشة، مش مخبّى في الإعدادات.
                 if (BuildConfig.READ_ONLY) Surface(color = LocalPalette.current.primaryWeak) {
@@ -391,6 +590,17 @@ fun MyClinicApp(state: AppState) {
                 // مفيش هيدر والقفل شغال: خانة البحث كانت بتفضل شغالة فوق شاشة القفل،
                 // وأي كتابة فيها بتفضل ظاهرة على الشاشة — الباسورد اتكتب فيها مرة.
                 if (!state.locked) ClinicHeader(state, onMenu = { scope.launch { drawerState.open() } })
+                // شريط رفيع لما التطبيق يبقى شغال على آخر نسخة محفوظة: الدكتور لازم يعرف
+                // إن اللي قدامه مش آخر حاجة على السيرفر، بدل ما يفتكره ويبني عليه.
+                if (state.offline && !state.locked) {
+                    Text(
+                        "مفيش نت — بتبص على آخر نسخة محفوظة على الجهاز",
+                        Modifier.fillMaxWidth()
+                            .background(LocalPalette.current.warnWeak)
+                            .padding(horizontal = 14.dp, vertical = 5.dp),
+                        style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.text)
+                    )
+                }
                 Column(Modifier.weight(1f)) {
                     // عنوان الصفحة لو الشاشة ليها واحد مختلف عن اسمها في القايمة.
                     state.route.pageHead?.let { head ->
@@ -415,6 +625,8 @@ fun MyClinicApp(state: AppState) {
                 // القائمة. الاتنين بيعملوا نفس الحاجة بس الليسته هي اللي الدكتور متعوّد عليها.
                 ClinicBottomBar(state, state.route, onMore = { state.moreOpen = true })
             }
+            }
+            }
         }
     }
 }
@@ -423,7 +635,7 @@ fun MyClinicApp(state: AppState) {
 @Composable
 fun MoreScreen(state: AppState) {
     val all = listOf(
-        Route.Home, Route.Bookings, Route.Patients, Route.Accounts, Route.Payments,
+        Route.Home, Route.Bookings, Route.Patients, Route.Accounts, Route.AccountsToday, Route.Payments,
         Route.Expenses, Route.Supplies, Route.Prescriptions, Route.Reports,
         Route.Notifications, Route.DiagnosticsScreen, Route.Settings
     )
@@ -456,22 +668,25 @@ fun Box2(state: AppState) {
             Route.Patients -> PatientsScreen(state)
             is Route.PatientFile -> PatientScreen(state, r.patientId)
             Route.Accounts -> AccountsScreen(state)
+            Route.AccountsToday -> AccountsScreen(state, todayMode = true)
             Route.Payments -> PaymentsScreen(state)
-            Route.Expenses -> ExpensesScreen(state)
+            Route.Expenses -> ExpensesTab(state)
             // الشاشة المبنية (استورات، رصيد كل استور، الطلب والوصول، رسالة الواتساب،
             // دفعات الاستور بمصروفها) هي اللي بتفتح — كانت ميتة والقايمة القديمة هي اللي بتظهر.
             Route.Supplies -> SuppliesTab(state)
             Route.Prescriptions -> PrescriptionsTab(state)
             is Route.PrescriptionsFor -> PrescriptionsTab(state)
             Route.Reports -> ReportsScreen(state)
-            Route.Settings -> SettingsScreen(state)
-            Route.Notifications -> NotificationsScreen(state)
-            Route.DiagnosticsScreen -> DiagnosticsScreen(state)
+            Route.Settings -> SettingsPage(state)
+            Route.Notifications -> NotificationsPage(state)
+            Route.DiagnosticsScreen -> DiagnosticsPage(state)
         }
     }
 }
 
 @Composable
+// مهجور: شاشة الدخول الحقيقية في ui/auth/SignInScreen.kt — MyClinicApp بيستخدمها.
+// السطر ده بيتشال بعد ما الشاشة تبقى خضرا على الأجهزة.
 fun LoginScreen(state: AppState) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -573,8 +788,9 @@ private fun AutoUnlock(state: AppState) {
     LaunchedEffect(state.locked, state.identity) {
         if (!state.locked || asked) return@LaunchedEffect
         if (activity == null) return@LaunchedEffect
-        if (!canUseBiometric(activity)) return@LaunchedEffect
+        val mode = state.bioMode ?: return@LaunchedEffect
+        if (!canUseBiometric(activity, mode)) return@LaunchedEffect
         asked = true
-        promptBiometric(activity, onOk = { state.locked = false }, onFail = { /* الباسورد زي ما هو */ })
+        promptBiometric(activity, mode, onOk = { state.locked = false }, onFail = { /* الباسورد زي ما هو */ })
     }
 }

@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Probe: the supplies and expenses screens, on a real emulator.
+
+Not a gate check and not a verdict on the app. It opens the two screens, does the
+things the doctor does on them, and records what happened with a screenshot at
+every step. It answers four questions the gate does not ask:
+
+  1. does the screen open, and does it show its own content;
+  2. does adding / editing / deleting actually change the screen;
+  3. does the WhatsApp order button leave a message instead of nothing;
+  4. is anything at the bottom of the screen trapped under the floating bar.
+
+It borrows drive.py's primitives (tree, taps, screenshots) so a tap is judged the
+same way the gate judges one. Writes $TRACE_OUT/probe/*.png and summary.md.
+"""
+import os
+import re
+import sys
+import time
+import traceback
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import drive  # noqa: E402
+
+OUT = drive.OUT
+D = os.path.join(OUT, "probe")
+ROWS = []
+
+
+def rec(cid, name, ok, detail=""):
+    ROWS.append((cid, name, "PASS" if ok else "FAIL", detail))
+    print("PROBE %s %s %s  %s" % (cid, name, "PASS" if ok else "FAIL", detail), flush=True)
+    return ok
+
+
+def shot(name):
+    try:
+        drive.shot(os.path.join(D, name))
+    except Exception as e:
+        print("probe: shot %s failed: %s" % (name, e), flush=True)
+
+
+def labels():
+    try:
+        return drive.texts(drive.ui())
+    except Exception:
+        return []
+
+
+def has(*needles):
+    ls = labels()
+    return all(any(n in l for l in ls) for n in needles), ls
+
+
+def tap_label(label, exact=False):
+    """Tap a label. Exact match first, then substring; smallest node wins, because a
+    card's text sits inside a big clickable row and the row is not what we mean."""
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        return False
+    cands = []
+    for n in nodes:
+        for v in (n["text"], n["content-desc"]):
+            v = (v or "").strip()
+            if not v:
+                continue
+            if (exact and v == label) or (not exact and label in v):
+                c = drive.center(n["bounds"])
+                if c:
+                    cands.append((c, n["bounds"]))
+                break
+    if not cands:
+        return False
+    c, _ = min(cands, key=lambda t: _area(t[1]))
+    drive.tap(c[0], c[1])
+    time.sleep(1.4)
+    return True
+
+
+def _area(b):
+    m = re.findall(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b or "")
+    if not m:
+        return 10 ** 12
+    x1, y1, x2, y2 = (int(v) for v in m[0])
+    return (x2 - x1) * (y2 - y1)
+
+
+def type_into(field_label, value):
+    if not tap_label(field_label):
+        return False
+    time.sleep(0.5)
+    drive.type_text(value)
+    return True
+
+
+def wait_any(needles, timeout=8.0):
+    end = time.time() + timeout
+    while time.time() < end:
+        ok, ls = has(*needles)
+        if ok:
+            return True
+        time.sleep(0.5)
+    return False
+
+
+def bar_band():
+    """Where the floating bar is, from the tree. Returns (top, bottom) or None."""
+    spec = drive.CFG.get("bottomNavSpec") or []
+    band = drive.CFG.get("navBand") or [0.88, 0.97]
+    h = drive.screen_height()
+    top, bottom = int(h * band[0]), int(h * band[1])
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        return (top, bottom)
+    ys = []
+    for n in nodes:
+        lab = (n["text"] or n["content-desc"] or "").strip()
+        if lab in spec:
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n["bounds"] or "")
+            if m:
+                ys.append((int(m.group(2)), int(m.group(4))))
+    if ys:
+        return (min(a for a, _ in ys), max(b for _, b in ys))
+    return (top, bottom)
+
+
+def occlusion(tag):
+    """Anything of the screen's own content sitting inside the bar's band.
+
+    Scrolls to the end first: the bottom of a list is where a floating bar does its
+    damage, and a screen that is short enough to fit says nothing.
+    """
+    for _ in range(6):
+        before = drive.screen_key()
+        drive.swipe_up()
+        time.sleep(0.8)
+        if drive.screen_key() == before:
+            break
+    shot("occlusion_%s_bottom.png" % tag)
+    top, bottom = bar_band()
+    spec = drive.CFG.get("bottomNavSpec") or []
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        return rec("P2x", "bottom_bar_%s" % tag, False, "could not read the tree")
+    trapped = []
+    for n in nodes:
+        lab = (n["text"] or n["content-desc"] or "").strip()
+        if not lab or lab in spec:
+            continue
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n["bounds"] or "")
+        if not m:
+            continue
+        x1, y1, x2, y2 = (int(v) for v in m.groups())
+        cy = (y1 + y2) // 2
+        if y1 < bottom and y2 > top and cy > top - 4:
+            # نص المحتوى اللي تحت الشريط: ممكن يكون خلفه (مش مقروء/مش متوصل)
+            trapped.append("%s@y%d-%d" % (lab[:22], y1, y2))
+    return rec(
+        "P2x", "bottom_bar_%s" % tag, not trapped,
+        "bar band y%d-%d, nothing of the screen inside it" % (top, bottom)
+        if not trapped else
+        "bar band y%d-%d, content inside it: %s" % (top, bottom, " | ".join(trapped[:6]))
+    )
+
+
+def login_if_needed():
+    if tap_label("دخول بالباسورد", exact=True):
+        time.sleep(1.0)
+        type_into("الباسورد", "test1234")
+        tap_label("دخول", exact=True)
+        time.sleep(2.5)
+
+
+def start():
+    drive.dismiss_system_dialogs()
+    if drive.ensure_home():
+        return True
+    login_if_needed()
+    drive.dismiss_system_dialogs()
+    return drive.ensure_home()
+
+
+def expenses_screen():
+    ok = rec("P01", "expenses_opens",
+             drive.open_nav(["القائمة", "المصروفات"], D, "expenses"),
+             "drawer → المصروفات")
+    shot("01_expenses.png")
+    got, ls = has("إجمالي الشهر", "أنواع المصروفات", "آخر المصروفات")
+    rec("P02", "expenses_content", got,
+        "إجمالي الشهر / أنواع المصروفات / آخر المصروفات" if got else
+        "missing on screen: %s" % " | ".join(ls[:12])[:300])
+    occlusion("expenses")
+    return ok
+
+
+def expenses_add_and_delete():
+    if not tap_label("+ مصروف جديد"):
+        return rec("P03", "expense_dialog_opens", False, "«+ مصروف جديد» not on the screen")
+    shot("02_expense_dialog.png")
+    opened, _ = has("مصروف جديد")
+    rec("P03", "expense_dialog_opens", opened, "dialog title «مصروف جديد»")
+    if not opened:
+        return False
+    tap_label("رواتب", exact=True)
+    if not type_into("المبلغ", "250"):
+        return rec("P04", "expense_amount_typed", False, "the amount field was not found")
+    shot("03_expense_filled.png")
+    tap_label("حفظ", exact=True)
+    saved = wait_any(["المصروف اتسجل"], 8.0)
+    shot("04_expense_saved.png")
+    rec("P04", "expense_saved", saved,
+        "«المصروف اتسجل»" if saved else "no confirmation after «حفظ»: %s" % " | ".join(labels()[:12])[:240])
+    if not saved:
+        return False
+    # الحذف: أيقونة السلة على أول سطر، وبعدها تأكيد
+    if not tap_label("مسح المصروف"):
+        return rec("P05", "expense_delete", False, "the row's delete icon was not on the screen")
+    shot("05_expense_confirm.png")
+    tap_label("امسح", exact=True)
+    deleted = wait_any(["المصروف اتمسح"], 8.0)
+    shot("06_expense_deleted.png")
+    return rec("P05", "expense_delete", deleted,
+               "«المصروف اتمسح»" if deleted else "no confirmation after delete")
+
+
+def supplies_screen():
+    ok = rec("P10", "supplies_opens",
+             drive.open_nav(["القائمة", "مستلزمات العيادة"], D, "supplies"),
+             "drawer → مستلزمات العيادة")
+    shot("10_supplies.png")
+    got, ls = has("مطلوب طلبه", "الاستورات (")
+    rec("P11", "supplies_content", got,
+        "مطلوب طلبه / الاستورات" if got else "missing on screen: %s" % " | ".join(ls[:12])[:300])
+    money, _ = has("كان عليا")
+    rec("P12", "store_money_visible_for_the_doctor", money,
+        "«كان عليا» on the store card" if money else
+        "no «كان عليا» — either no store, or the money is hidden from this account")
+    occlusion("supplies")
+    return ok
+
+
+def supplies_item_cycle():
+    if not tap_label("+ نقص جديد"):
+        return rec("P13", "supply_dialog_opens", False, "«+ نقص جديد» not on the screen")
+    shot("11_supply_dialog.png")
+    opened, _ = has("نقص جديد")
+    rec("P13", "supply_dialog_opens", opened, "dialog title «نقص جديد»")
+    if not opened:
+        return False
+    type_into("اسم الصنف", "Probe gloves")
+    type_into("الكمية", "3")
+    shot("12_supply_filled.png")
+    tap_label("حفظ", exact=True)
+    added = wait_any(["اتضاف للنواقص"], 8.0)
+    shot("13_supply_added.png")
+    rec("P14", "supply_added", added,
+        "«اتضاف للنواقص»" if added else "no confirmation: %s" % " | ".join(labels()[:12])[:240])
+    if not added:
+        return False
+    if not tap_label("تعديل الصنف"):
+        return rec("P15", "supply_edited", False, "the edit icon was not on the screen")
+    type_into("الكمية", "5")
+    tap_label("حفظ", exact=True)
+    edited = wait_any(["الصنف اتعدّل"], 8.0)
+    shot("14_supply_edited.png")
+    rec("P15", "supply_edited", edited, "«الصنف اتعدّل»" if edited else "no confirmation after edit")
+    return True
+
+
+def supplies_order_button():
+    """«ابعت الطلب»: on an emulator with no WhatsApp this must SAY so, not go quiet."""
+    if not tap_label("ابعت الطلب"):
+        return rec("P16", "order_button_answers", False, "«ابعت الطلب» not on the screen")
+    time.sleep(2.0)
+    drive.dismiss_system_dialogs()
+    time.sleep(1.0)
+    shot("15_order_pressed.png")
+    said, ls = has("مفيش واتساب", "لو الرسالة اتبعتت", "مفيش رقم واتساب")
+    rec("P16", "order_button_answers", said,
+        "the screen said what happened" if said else
+        "nothing on screen after the order tap: %s" % " | ".join(ls[:12])[:260])
+    # «تم الإرسال» بيسأل وبيعلّم — الضغطة لازم تفتح حوار
+    if tap_label("تم الإرسال"):
+        shot("16_order_sent_confirm.png")
+        asked, _ = has("اتطلب")
+        tap_label("إلغاء", exact=True)
+        return rec("P17", "order_sent_asks", asked, "the confirm dialog appeared")
+    return rec("P17", "order_sent_asks", False, "«تم الإرسال» was not on the screen")
+
+
+def supplies_delete():
+    if not tap_label("حذف الصنف"):
+        return rec("P18", "supply_deleted", False, "the delete icon was not on the screen")
+    shot("17_supply_delete_confirm.png")
+    tap_label("امسح", exact=True)
+    gone = wait_any(["الصنف اتشال"], 8.0)
+    shot("18_supply_deleted.png")
+    return rec("P18", "supply_deleted", gone,
+               "«الصنف اتشال»" if gone else "no confirmation after delete")
+
+
+def write_summary():
+    path = os.path.join(OUT, "summary.md")
+    red = [r for r in ROWS if r[2] == "FAIL"]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("# supplies + expenses probe — %s · %s\n\n" % (
+            os.environ.get("LANE_NAME", "?"), os.environ.get("GITHUB_SHA", "")[:12]))
+        f.write("Device: api %s · %s · locale %s · font %s\n\n" % (
+            os.environ.get("LANE_API", "?"), os.environ.get("LANE_PROFILE", "?"),
+            os.environ.get("LANE_LOCALE", "?"), os.environ.get("LANE_FONT", "?")))
+        f.write("| id | what | verdict | detail |\n|---|---|---|---|\n")
+        for cid, name, verdict, detail in ROWS:
+            f.write("| %s | %s | %s | %s |\n" % (cid, name, verdict, detail.replace("|", "/")))
+        f.write("\n%d checks, %d failed. Screenshots: probe/*.png\n" % (len(ROWS), len(red)))
+    print("probe: wrote %s (%d checks, %d failed)" % (path, len(ROWS), len(red)), flush=True)
+    return len(red)
+
+
+def main():
+    os.makedirs(D, exist_ok=True)
+    try:
+        rec("P00", "app_reaches_home", start(), "home anchor «حجوزات النهاردة»")
+        expenses_screen()
+        expenses_add_and_delete()
+        supplies_screen()
+        supplies_item_cycle()
+        supplies_order_button()
+        supplies_delete()
+    except Exception:
+        traceback.print_exc()
+        rec("P99", "probe_completed", False, "the probe aborted: see the log")
+    failed = write_summary()
+    return 0 if failed == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

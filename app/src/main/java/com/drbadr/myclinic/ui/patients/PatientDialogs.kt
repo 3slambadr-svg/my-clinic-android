@@ -28,6 +28,7 @@ import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.core.VisitLine
 import com.drbadr.myclinic.core.WriteState
+import com.drbadr.myclinic.ui.LocalPalette
 import java.time.Instant
 import java.time.LocalDate
 
@@ -40,7 +41,12 @@ internal fun receiptLine(receipt: com.drbadr.myclinic.core.WriteReceipt): String
     WriteState.FAILED -> "متحفظش — جرّب تاني"
 }
 
-/** «+ زيارة / خدمة»: خدمة من قايمة الأسعار بسعرها، زي القديم. */
+/**
+ * «+ زيارة / خدمة»: خدمات من قايمة الأسعار بسعرها، وخصم اختياري —
+ * نفس محرّر الخدمات في الصفحة (`svcEditorHTML` app.js:3556): الخدمات، خصم (اختياري)،
+ * والسعر الإجمالي بعد الخصم. السعر المخزّن على الزيارة هو الصافي (`data-svc-net-input`)،
+ * والخصم بيتحفظ في خانته — عشان كشف الحساب يطلع «الخدمات X − خصم Y».
+ */
 @Composable
 fun AddVisitDialog(
     repo: ClinicRepo,
@@ -50,7 +56,10 @@ fun AddVisitDialog(
 ) {
     val services = repo.services().filter { it.active }
     val picked = remember { mutableStateOf(setOf<String>()) }
-    val total = services.filter { it.id in picked.value }.sumOf { it.price }
+    var discText by remember { mutableStateOf("") }
+    val gross = services.filter { it.id in picked.value }.sumOf { it.price }
+    val disc = (numberOf(discText) ?: 0.0).coerceAtLeast(0.0)
+    val net = Math.round(Math.max(0.0, gross - disc) * 100.0) / 100.0
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("زيارة / خدمة") },
@@ -66,7 +75,31 @@ fun AddVisitDialog(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
                     ) { Text((if (on) "✓ " else "") + s.name + " · " + Fmt.money(s.price)) }
                 }
-                Text("الإجمالي: " + Fmt.money(total), Modifier.padding(top = 6.dp))
+                // الخدمات · خصم (اختياري) · السعر الإجمالي بعد الخصم — ترتيب الصفحة
+                Text("الخدمات: " + Fmt.money(gross), Modifier.padding(top = 6.dp))
+                OutlinedTextField(
+                    discText,
+                    { discText = it },
+                    label = { Text("خصم (اختياري)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                )
+                Text("السعر الإجمالي بعد الخصم: " + Fmt.money(net), Modifier.padding(top = 4.dp))
+                // نفس سطر التوضيح اللي تحت المحرّر في الصفحة (svcRecalc)
+                if (disc > 0.0) {
+                    Text(
+                        if (disc > gross)
+                            "الخصم " + Fmt.money(disc) + " — " + Fmt.money(gross) +
+                                " على الزيارة و" + Fmt.money(Math.round((disc - gross) * 100.0) / 100.0) +
+                                " هتتخصم من حساب المريض القديم."
+                        else
+                            "الخدمات " + Fmt.money(gross) + " − خصم " + Fmt.money(disc) +
+                                " = " + Fmt.money(net),
+                        Modifier.padding(top = 4.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = LocalPalette.current.muted
+                    )
+                }
             }
         },
         confirmButton = {
@@ -76,7 +109,13 @@ fun AddVisitDialog(
                 if (lines.isEmpty()) {
                     onDone("اختار خدمة واحدة على الأقل")
                 } else {
-                    repo.addVisit(Visit(newId("v"), patient.id, Instant.now(), lines))
+                    // الصافي هو اللي بيتخزّن كسعر الزيارة، والخصم في خانته
+                    repo.addVisit(
+                        Visit(
+                            newId("v"), patient.id, Instant.now(), lines,
+                            discount = disc, priceOverride = net
+                        )
+                    )
                     onDone("الزيارة اتسجلت")
                     onClose()
                 }
@@ -130,7 +169,7 @@ fun AddPaymentDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                val v = amount.trim().toDoubleOrNull()
+                val v = Fmt.amount(amount)
                 if (v == null || v <= 0.0) {
                     onDone("المبلغ لازم يبقى أكبر من صفر")
                 } else {
@@ -165,7 +204,7 @@ fun AddDiscountDialog(
         },
         confirmButton = {
             TextButton(onClick = {
-                val v = amount.trim().toDoubleOrNull()
+                val v = Fmt.amount(amount)
                 if (v == null || v <= 0.0) {
                     onDone("المبلغ لازم يبقى أكبر من صفر")
                 } else {
@@ -289,21 +328,10 @@ fun EditMoneyDialog(
 }
 
 /** رقم من نص مكتوب بالعربي أو اللاتيني، ومن غير «ج.م». */
-internal fun numberOf(text: String): Double? {
-    val map = "٠١٢٣٤٥٦٧٨٩"
-    val latin = text.map { ch -> if (ch in map) ('0' + map.indexOf(ch)) else ch }.joinToString("")
-    return latin.filter { it.isDigit() || it == '.' }.toDoubleOrNull()
-}
+internal fun numberOf(text: String): Double? = Fmt.amount(text)
 
-/** تاريخ يوم/شهر/سنة بالأرقام. */
-internal fun parseDay(text: String): LocalDate? {
-    val parts = text.trim().split("/")
-    if (parts.size != 3) return null
-    val d = parts[0].trim().toIntOrNull() ?: return null
-    val m = parts[1].trim().toIntOrNull() ?: return null
-    val y = parts[2].trim().toIntOrNull() ?: return null
-    return runCatching { LocalDate.of(y, m, d) }.getOrNull()
-}
+/** تاريخ يوم/شهر/سنة بالأرقام — عربية أو لاتينية. */
+internal fun parseDay(text: String): LocalDate? = Fmt.day(text)
 
 /** «تعديل البيانات»: الاسم والتليفون والعنوان والملاحظة — استبدال لملف المريض نفسه. */
 @Composable

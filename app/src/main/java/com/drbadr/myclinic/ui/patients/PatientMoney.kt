@@ -46,6 +46,19 @@ private fun recDiscount(v: Visit): Double {
 private fun r2(v: Double): Double = Math.round(v * 100.0) / 100.0
 
 /**
+ * بنود الزيارة زي `recItems` في الصفحة (app.js:3490): الاسم وسعره، من غير أي جمع.
+ * الاسم الفاضي بيطلع «خدمة» — نفس اللي `recItemsHTML` بيعمله.
+ */
+fun visitItems(v: Visit): List<Pair<String, Double>> =
+    v.services.map { (it.name.trim().ifBlank { "خدمة" }) to it.price }
+
+/** مجموع بنود الزيارة قبل خصمها — `recGross`. */
+fun visitGross(v: Visit): Double = recGross(v)
+
+/** خصم الزيارة — `recDiscount`: المسجّل، أو الفرق بين بنودها وسعرها المخزّن. */
+fun visitDiscount(v: Visit): Double = recDiscount(v)
+
+/**
  * charges = مجموع `price` المخزّن على كل زيارة (مش مجموع بنودها).
  * paid = مجموع المدفوعات. fileDisc = خصومات الملف (خصم الزيارة مش منها).
  * bal = charges − paid − fileDisc.

@@ -77,6 +77,10 @@ class FirestoreRepo(
     /** حالة كل سجل على حدة — الشاشة بتعرض حالة السطر بتاعها، مش حالة عامة. */
     private val writeStates = mutableMapOf<String, WriteState>()
     private var overdueDaysCache: Long = 7L
+    /** أنواع المصروفات اللي الدكتور ضافها — `expenseCats` على مستند العيادة. */
+    private var expenseCatsCache: List<String> = emptyList()
+    /** نص رسالة طلب المستلزمات — `supplyTemplate` على مستند العيادة. */
+    private var supplyTemplateCache: String = ""
     private var clinicNameCache: String = ""
     private var clinicSubtitleCache: String = ""
     private var clinicHoursCache: String = ""
@@ -104,6 +108,12 @@ class FirestoreRepo(
                 val v = (settings?.get("overdueDays") as? Number)?.toLong()
                     ?: (d.get("overdueDays") as? Number)?.toLong()
                 if (v != null && v > 0L) overdueDaysCache = v
+                val cats = d.get("expenseCats") as? List<*>
+                expenseCatsCache = cats?.mapNotNull { it as? String }?.filter { it.isNotBlank() }
+                    ?: emptyList()
+                supplyTemplateCache = str(d, "supplyTemplate").ifBlank {
+                    (settings?.get("supplyTemplate") as? String) ?: ""
+                }
             }
         var remaining = collections.size
         var failed: String? = null
@@ -162,11 +172,27 @@ class FirestoreRepo(
             "visits" -> {
                 visitList.clear()
                 docs.forEach { d ->
+                    // بنود الزيارة (`items` في SPEC 5.10) — من غيرها كشف الحساب بيفقد
+                    // سطور الخدمات وأسعارها، والزيارة بتبان رقم واحد بدل ورقة.
+                    val lines = mutableListOf<VisitLine>()
+                    (d.get("items") as? List<*>)?.forEach { row ->
+                        val m = row as? Map<*, *> ?: return@forEach
+                        val nm = (m["name"] as? String) ?: ""
+                        if (nm.isNotBlank()) lines.add(
+                            VisitLine(
+                                serviceId = (m["serviceId"] as? String) ?: "",
+                                name = nm,
+                                price = (m["price"] as? Number)?.toDouble() ?: 0.0,
+                                qty = (m["qty"] as? Number)?.toInt() ?: 1
+                            )
+                        )
+                    }
                     visitList.add(
                         Visit(
                             id = d.id,
                             patientId = str(d, "patientId"),
                             at = instant(str(d, "date")),
+                            services = lines,
                             discount = num(d, "discount"),
                             priceOverride = if (d.contains("price")) num(d, "price") else null,
                             isFollowUp = bool(d, "followUp"),
@@ -291,7 +317,7 @@ class FirestoreRepo(
     private fun instantOrTime(iso: String, time: String, date: String): Instant {
         if (iso.isNotBlank()) return instant(iso)
         val d = localDate(date)
-        val m = Regex("^(\\d{1,2}):(\\d{2})").find(time.trim())
+        val m = Regex("^(\\d{1,2}):(\\d{2})").find(com.drbadr.myclinic.core.Fmt.latinDigits(time.trim()))
         if (m != null) {
             val h = m.groupValues[1].toIntOrNull() ?: 0
             val mi = m.groupValues[2].toIntOrNull() ?: 0
@@ -305,7 +331,11 @@ class FirestoreRepo(
 
     private fun hhmm(i: Instant): String {
         val t = i.atZone(ZoneId.systemDefault()).toLocalTime()
-        return String.format("%02d:%02d", t.hour, t.minute)
+        // Locale.US is load-bearing, not cosmetic. java.util.Formatter localises digits, so on
+        // his ar-EG phone this wrote «٠٢:٣٠» into the `time` field of every booking — a field the
+        // web page shares, and one instantOrTime reads back with a \d regex that cannot match
+        // ٠-٩. The booking then came back at midnight, silently, for both apps.
+        return String.format(java.util.Locale.US, "%02d:%02d", t.hour, t.minute)
     }
 
     /**
@@ -446,6 +476,54 @@ class FirestoreRepo(
         return write("bookings", id, fields)
     }
 
+    override fun deleteExpense(id: String): WriteReceipt {
+        refuseWrite("مسح مصروف")
+        val existed = expenseList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("expenses", id, WriteState.FAILED)
+        val key = "expenses/$id"
+        writeStates[key] = WriteState.QUEUED
+        clinic.collection("expenses").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("expenses", id) }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "حذف مصروف $id فشل: ${e.message}"
+            }
+        return WriteReceipt("expenses", id, writeStates[key] ?: WriteState.QUEUED)
+    }
+
+    override fun expenseCats(): List<String> = expenseCatsCache
+
+    /**
+     * كتابة أنواع المصروفات على مستند العيادة — نفس `patchClinic({expenseCats})` في
+     * الصفحة: حقل واحد على `clinics/main2`، فبيوصل لكل الأجهزة زي باقي الإعدادات.
+     */
+    private fun writeExpenseCats(list: List<String>, action: String): WriteReceipt {
+        refuseWrite(action)
+        expenseCatsCache = list
+        val key = "clinic/expenseCats"
+        writeStates[key] = WriteState.QUEUED
+        clinic.set(mapOf("expenseCats" to list), com.google.firebase.firestore.SetOptions.merge())
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "$action فشل: ${e.message}"
+            }
+        return WriteReceipt("clinic", "expenseCats", writeStates[key] ?: WriteState.QUEUED)
+    }
+
+    override fun addExpenseCat(name: String): WriteReceipt {
+        val clean = name.trim()
+        if (clean.isBlank()) return WriteReceipt("clinic", "expenseCats", WriteState.FAILED)
+        if (expenseCatsCache.any { it == clean }) return WriteReceipt("clinic", "expenseCats", WriteState.ACKED)
+        return writeExpenseCats(expenseCatsCache + clean, "إضافة نوع مصروف")
+    }
+
+    override fun removeExpenseCat(name: String): WriteReceipt {
+        val clean = name.trim()
+        if (expenseCatsCache.none { it == clean }) return WriteReceipt("clinic", "expenseCats", WriteState.ACKED)
+        return writeExpenseCats(expenseCatsCache.filter { it != clean }, "شيل نوع مصروف")
+    }
+
     override fun addExpense(e: Expense): WriteReceipt {
         refuseWrite("تسجيل مصروف")
         expenseList.removeAll { it.id == e.id }
@@ -468,6 +546,25 @@ class FirestoreRepo(
             "price" to b.price, "serviceName" to b.serviceName, "discount" to b.discount,
             "notes" to b.note, "createdAt" to Instant.now().toString(),
             "followUp" to b.isFollowUp, "fromFollowup" to b.isFollowUp,
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
+    /**
+     * تعديل حجز: نفس حقول التعديل بس، و`createdAt` مابيتكتبش عشان التعديل مايمسحش
+     * تاريخ إنشاء الحجز. الـ`set(merge)` بيسيب أي حقل تاني في المستند (زي `items`)
+     * زي ما هو، فالتعديل مش بيمسح حاجة الصفحة كتبتها.
+     */
+    override fun updateBooking(b: Booking): WriteReceipt {
+        refuseWrite("تعديل حجز")
+        val idx = bookingList.indexOfFirst { it.id == b.id }
+        if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
+        bookingList[idx] = b
+        return write("bookings", b.id, mapOf(
+            "patientId" to b.patientId, "patientName" to b.patientName,
+            "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
+            "price" to b.price, "serviceName" to b.serviceName, "discount" to b.discount,
+            "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
@@ -512,6 +609,10 @@ class FirestoreRepo(
             "patientId" to v.patientId, "price" to v.total, "discount" to v.discount,
             "date" to dayOf(v.at), "createdAt" to v.at.toString(),
             "bookingId" to v.bookingId,
+            // `items` زي الصفحة بالحرف (SPEC 5.10): البنود قبل الخصم، و`price` الصافي.
+            "items" to v.services.map {
+                mapOf("serviceId" to it.serviceId, "name" to it.name, "price" to it.price, "qty" to it.qty)
+            },
             "followUp" to v.isFollowUp, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
@@ -750,6 +851,49 @@ class FirestoreRepo(
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
+
+    override fun saveSupply(s: Supply): WriteReceipt {
+        refuseWrite("حفظ صنف مستلزمات")
+        val idx = supplyList.indexOfFirst { it.id == s.id }
+        if (idx >= 0) supplyList[idx] = s else supplyList.add(s)
+        return write("supplies", s.id, mapOf(
+            "name" to s.name, "qty" to s.qty, "minQty" to s.minQty, "storeId" to s.storeId,
+            "status" to s.status, "orderedAt" to s.orderedAt,
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        ))
+    }
+
+    override fun deleteSupply(id: String): WriteReceipt {
+        refuseWrite("مسح صنف مستلزمات")
+        val existed = supplyList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("supplies", id, WriteState.FAILED)
+        val key = "supplies/$id"
+        writeStates[key] = WriteState.QUEUED
+        clinic.collection("supplies").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("supplies", id) }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "حذف صنف $id فشل: ${e.message}"
+            }
+        return WriteReceipt("supplies", id, writeStates[key] ?: WriteState.QUEUED)
+    }
+
+    override fun deleteStore(id: String): WriteReceipt {
+        refuseWrite("مسح استور")
+        val existed = storeList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("stores", id, WriteState.FAILED)
+        val key = "stores/$id"
+        writeStates[key] = WriteState.QUEUED
+        clinic.collection("stores").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.remove("stores", id) }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "حذف استور $id فشل: ${e.message}"
+            }
+        return WriteReceipt("stores", id, writeStates[key] ?: WriteState.QUEUED)
+    }
+
+    override fun supplyTemplate(): String = supplyTemplateCache
 
     override fun setSupplyStore(itemId: String, storeId: String): WriteReceipt {
         refuseWrite("نقل مستلزمات")

@@ -182,17 +182,14 @@ fun PrescriptionForm(
     }
 }
 
-/** يوم/شهر/سنة بالأرقام. أي صيغة تانية بترجع null والسبب بيتقال للدكتور. */
-internal fun parseInstant(text: String): Instant? {
-    val parts = text.trim().split("/")
-    if (parts.size != 3) return null
-    val d = parts[0].trim().toIntOrNull() ?: return null
-    val m = parts[1].trim().toIntOrNull() ?: return null
-    val y = parts[2].trim().toIntOrNull() ?: return null
-    return runCatching {
-        LocalDate.of(y, m, d).atStartOfDay(ZoneId.systemDefault()).toInstant()
-    }.getOrNull()
-}
+/**
+ * يوم/شهر/سنة بالأرقام — عربية (٠-٩) أو لاتينية، بمسار [Fmt.day] الواحد اللي كل
+ * الشاشات بتستعمله. قبل كده كان `toIntOrNull` هنا، فالجهاز اللي لغته عربي (جبورد
+ * عربي بيكتب ٢٤/١٢/٢٠٢٦) كان التاريخ بيترفض و«التاريخ مش مفهوم» تطلع لرقم صح.
+ * أي صيغة تانية بترجع null والسبب بيتقال للدكتور.
+ */
+internal fun parseInstant(text: String): Instant? =
+    Fmt.day(text)?.atStartOfDay(ZoneId.systemDefault())?.toInstant()
 
 /**
  * مكان الروشتات اللي اتكتبت من الشاشة.

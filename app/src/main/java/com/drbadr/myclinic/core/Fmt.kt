@@ -64,6 +64,49 @@ object Fmt {
         return sb.toString()
     }
 
+    // ---- أرقام وأيام مكتوبة بالعربي ----
+    //
+    // لوحة مفاتيح الجهاز لما لغته عربي بتبعت ٠١٢٣٤٥٦٧٨٩، و`toDoubleOrNull` مابيعرفهاش،
+    // فالمبلغ الصح بيترفض بـ«المبلغ لازم أكبر من صفر». و`String.format` من غير Locale
+    // بيكتب أرقام عربية على جهاز لغته عربي — يعني «٠٢/٠١» جوه نص التطبيق و«٠٢:٣٠» في
+    // خانة الوقت اللي بتتكتب على السحابة. الاتنين بيتصلحوا هنا مرة واحدة.
+
+    private val ARABIC_INDIC = '\u0660'..'\u0669'      // ٠-٩
+    private val EXTENDED_ARABIC = '\u06F0'..'\u06F9'   // ۰-۹ (فارسي/أوردو)
+
+    /** أي رقم مكتوب بالعربي → الرقم اللاتيني المقابل، والفاصلة العشرية العربية → نقطة. */
+    fun latinDigits(text: String): String = buildString(text.length) {
+        for (c in text) append(
+            when {
+                c in ARABIC_INDIC -> '0' + (c - '\u0660')
+                c in EXTENDED_ARABIC -> '0' + (c - '\u06F0')
+                c == '\u066B' -> '.'   // ٫
+                c == '\u066C' -> ','   // ٬
+                else -> c
+            }
+        )
+    }
+
+    /** مبلغ من نص مكتوب بأرقام عربية أو لاتينية، من غير «ج.م» ومن غير فواصل الآلاف. */
+    fun amount(text: String): Double? =
+        latinDigits(text).filter { it.isDigit() || it == '.' }.toDoubleOrNull()
+
+    /** تاريخ يوم/شهر/سنة بأرقام عربية أو لاتينية. */
+    fun day(text: String): LocalDate? {
+        val parts = latinDigits(text.trim()).split("/")
+        if (parts.size != 3) return null
+        val d = parts[0].trim().toIntOrNull() ?: return null
+        val m = parts[1].trim().toIntOrNull() ?: return null
+        val y = parts[2].trim().toIntOrNull() ?: return null
+        return runCatching { LocalDate.of(y, m, d) }.getOrNull()
+    }
+
+    /**
+     * رقمين بعلامة صفر لاتينية مهما كانت لغة الجهاز.
+     * «%02d».format(5) بيرجع «٠٥» على جهاز لغته عربي، وده اللي كان بيطلع في تواريخ المتابعة.
+     */
+    fun two(v: Int): String = if (v in 0..9) "0$v" else v.toString()
+
     fun daysBetween(from: LocalDate, to: LocalDate): Long =
         java.time.temporal.ChronoUnit.DAYS.between(from, to)
 

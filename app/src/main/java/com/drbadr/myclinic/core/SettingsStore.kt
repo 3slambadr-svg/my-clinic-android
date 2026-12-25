@@ -1,0 +1,322 @@
+package com.drbadr.myclinic.core
+
+import android.content.Context
+import com.drbadr.myclinic.BuildConfig
+import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.tasks.await
+import java.time.Instant
+
+/**
+ * SettingsStore — كل اللي شاشة الإعدادات بتكتبه، في مكان واحد.
+ *
+ * المصدر: التطبيق القديم `SettingsPage.java` (كل نص وكل حمولة منقولة منه بالحرف):
+ *   - بيانات العيادة  → مستند العيادة `clinics/main2` (name / phone / address / hours)
+ *   - المستخدمين      → `clinics/main2/users/{uid}` (active / perms / role)
+ *   - الخدمات         → `clinics/main2/services/{id}` (name / price / active)
+ *   - الموافقة على مساعد → active:true + العشرة مفاتيح، منها 4 بس true
+ *     (book, checkin, patients, prescribe) — نفس `approvalPayload()` في القديم.
+ *
+ * قاعدتان محفوظتان هنا حرفيًا من القديم:
+ *   1. مفيش كتابة من غير `Cloud.isReady()` — النسخة التجريبية مالهاش سحابة، والكتابة
+ *      عليها بترمي. الشاشة بتقول «السحابة مش مربوطة» بدل ما تكدب.
+ *   2. الكتابة اللي بتفشل بتروح للطابور (Outbox) وبترجع `QUEUED` مش `FAILED` —
+ *      الشاشة بتقول الحقيقة: «محفوظة على الجهاز وهتتبعت».
+ */
+object SettingsStore {
+
+    /** المفاتيح العشرة بترتيبها ونصوصها من `SettingsPage.PERMS` (app.js:232-245). */
+    val PERMS: List<Pair<String, String>> = listOf(
+        "book" to "الحجز وتعديل المواعيد",
+        "checkin" to "تسجيل الحضور والانتظار",
+        "patients" to "عرض المرضى وملفاتهم",
+        "accounts" to "الحسابات والمدفوعات والمديونيات",
+        "reports" to "التقارير والأرباح",
+        "prices" to "تعديل الخدمات والأسعار",
+        "expenses" to "المصروفات",
+        "prescribe" to "كتابة الروشتات",
+        "delete" to "حذف البيانات",
+        "settings" to "الإعدادات والمستخدمين"
+    )
+
+    /** المفاتيح اللي بتتحط true لما المدير يوافق على طلب انضمام (`ASSISTANT_TRUE`). */
+    private val ASSISTANT_TRUE = setOf("book", "checkin", "patients", "prescribe")
+
+    /** عضو واحد زي ما هو مكتوب في `users/{uid}`. */
+    data class Member(
+        val uid: String,
+        val email: String,
+        val name: String,
+        val role: String,
+        val active: Boolean,
+        val perms: Map<String, Boolean>
+    ) {
+        val isAdmin: Boolean get() = role == "admin"
+    }
+
+    // ------------------------------------------------------------------ إعدادات الجهاز
+
+    private const val PREFS = "clinic_settings"
+    private const val K_SYNC = "sync_enabled"      // لكل حساب: sync_enabled_<uid>
+    private const val K_LAST_SYNC = "last_sync_at" // لكل حساب
+
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** المزامنة شغالة افتراضيًا — الإيقاف قرار صريح من المدير، مش حالة مبدئية. */
+    fun syncEnabled(ctx: Context, uid: String?): Boolean =
+        prefs(ctx).getBoolean(K_SYNC + "_" + (uid ?: "—"), true)
+
+    fun setSyncEnabled(ctx: Context, uid: String?, on: Boolean) {
+        prefs(ctx).edit().putBoolean(K_SYNC + "_" + (uid ?: "—"), on).apply()
+        // الإيقاف بيوقف المزامنة الدورية فعلاً (WorkManager)، والتشغيل بيرجّعها.
+        if (on) SyncSchedule.ensure(ctx) else SyncSchedule.cancel(ctx)
+    }
+
+    fun lastSyncAt(ctx: Context, uid: String?): Long =
+        prefs(ctx).getLong(K_LAST_SYNC + "_" + (uid ?: "—"), 0L)
+
+    fun markSynced(ctx: Context, uid: String?) {
+        prefs(ctx).edit().putLong(K_LAST_SYNC + "_" + (uid ?: "—"), System.currentTimeMillis()).apply()
+    }
+
+    /**
+     * «مسح البيانات من الجهاز ده» — بتمسح النسخة المحلية والطابور والسجل، ومابتلمسش
+     * السحابة. النص ده مكتوب في الشاشة قبل الزرار: «البيانات على السحابة مش هتتمسح».
+     */
+    fun clearLocal(ctx: Context, state: com.drbadr.myclinic.ui.AppState) {
+        Outbox.clear()
+        state.diag.clear()
+        (state.repo as? FirestoreRepo)?.reset()
+        val p = prefs(ctx)
+        val uid = state.session.uid
+        val keepSync = uid?.let { p.getBoolean(K_SYNC + "_" + it, true) } ?: true
+        p.edit().clear().apply()
+        if (uid != null) p.edit().putBoolean(K_SYNC + "_" + uid, keepSync).apply()
+        state.bumpRevision()
+    }
+
+    // ------------------------------------------------------------------ قراءة المستخدمين
+
+    /**
+     * كل الأعضاء من `clinics/main2/users`. `null` + سبب = القراءة فشلت، والشاشة بتقول
+     * السبب — ممنوع تعرض «مفيش مستخدمين» لما اللي حصل إن القراءة فشلت.
+     */
+    fun loadMembers(onDone: (List<Member>?, String?) -> Unit) {
+        if (!Cloud.isReady()) {
+            onDone(null, "السحابة مش مربوطة في النسخة دي")
+            return
+        }
+        Cloud.db().document(Cloud.CLINIC_PATH).collection("users").get()
+            .addOnSuccessListener { snap ->
+                val list = snap.documents.map { d ->
+                    val raw = d.get("perms") as? Map<*, *>
+                    Member(
+                        uid = d.id,
+                        email = (d.getString("email") ?: "").trim(),
+                        name = (d.getString("name") ?: d.getString("label") ?: "").trim(),
+                        role = (d.getString("role") ?: "").trim(),
+                        active = d.getBoolean("active") ?: false,
+                        perms = raw?.entries
+                            ?.filter { it.key is String }
+                            ?.associate { (it.key as String) to (it.value == true) }
+                            ?: emptyMap()
+                    )
+                }.sortedWith(compareBy({ if (it.isAdmin) 0 else 1 }, { it.email }))
+                onDone(list, null)
+            }
+            .addOnFailureListener { e -> onDone(null, e.message ?: "القراءة فشلت") }
+    }
+
+    // ------------------------------------------------------------------ كتابة بيانات العيادة
+
+    fun saveClinic(
+        name: String,
+        phone: String,
+        address: String,
+        hours: String,
+        onDone: (WriteReceipt, String?) -> Unit
+    ) {
+        write(
+            Cloud.CLINIC_PATH,
+            "",
+            linkedMapOf(
+                "name" to name.trim(),
+                "phone" to phone.trim(),
+                "address" to address.trim(),
+                "hours" to hours.trim()
+            ),
+            onDone
+        )
+    }
+
+    // ------------------------------------------------------------------ الخدمات والأسعار
+
+    fun saveService(
+        id: String,
+        name: String,
+        price: Double,
+        active: Boolean,
+        onDone: (WriteReceipt, String?) -> Unit
+    ) {
+        val docId = id.ifBlank { "sv-" + System.currentTimeMillis() }
+        write(
+            "services",
+            docId,
+            linkedMapOf("name" to name.trim(), "price" to price, "active" to active),
+            onDone
+        )
+    }
+
+    fun deleteService(id: String, onDone: (Boolean, String?) -> Unit) = deleteDoc("services", id, onDone)
+
+    // ------------------------------------------------------------------ المستخدمين
+
+    fun setUserActive(uid: String, active: Boolean, onDone: (WriteReceipt, String?) -> Unit) {
+        write("users", uid, linkedMapOf("active" to active), onDone)
+    }
+
+    fun savePermissions(
+        uid: String,
+        perms: Map<String, Boolean>,
+        onDone: (WriteReceipt, String?) -> Unit
+    ) {
+        val full = linkedMapOf<String, Any?>()
+        for ((key, _) in PERMS) full[key] = perms[key] == true
+        write("users", uid, linkedMapOf("perms" to full), onDone)
+    }
+
+    /** الموافقة على طلب انضمام — نفس `approvalPayload()` في القديم بالحرف. */
+    fun approveUser(uid: String, onDone: (WriteReceipt, String?) -> Unit) {
+        val perms = linkedMapOf<String, Any?>()
+        for ((key, _) in PERMS) perms[key] = ASSISTANT_TRUE.contains(key)
+        write("users", uid, linkedMapOf("active" to true, "perms" to perms), onDone)
+    }
+
+    fun removeUser(uid: String, onDone: (Boolean, String?) -> Unit) = deleteDoc("users", uid, onDone)
+
+    /**
+     * مستند مساعد جديد — نفس حمولة القديم بالحرف: `role: assistant`، `active: false`،
+     * `perms: {}`. بيتكتب **قبل** الخروج، لأن قواعد Firestore بتربط الكتابة بالحساب
+     * اللي بيكتب: بعد الخروج مفيش صلاحية.
+     */
+    suspend fun createAssistantDoc(uid: String, email: String, name: String) {
+        if (!Cloud.isReady()) return
+        val body = linkedMapOf<String, Any?>(
+            "email" to email,
+            "name" to name,
+            "role" to "assistant",
+            "active" to false,
+            "perms" to emptyMap<String, Boolean>(),
+            "createdAt" to Instant.now().toString()
+        )
+        runCatching {
+            Cloud.db().document(Cloud.CLINIC_PATH).collection("users").document(uid)
+                .set(body, SetOptions.merge()).await()
+        }
+    }
+
+    // ------------------------------------------------------------------ كلمة السر
+
+    sealed interface PasswordResult {
+        data object Ok : PasswordResult
+        data class Failed(val message: String) : PasswordResult
+    }
+
+    /** تغيير كلمة السر: تأكيد بالباسورد الحالي الأول، وبعدها التغيير. */
+    suspend fun changePassword(current: String, next: String): PasswordResult {
+        val auth = try { Cloud.auth() } catch (e: Exception) {
+            return PasswordResult.Failed("السحابة مش مربوطة في النسخة دي")
+        }
+        val user = auth.currentUser
+            ?: return PasswordResult.Failed("مفيش حساب داخل — ادخل الأول")
+        val email = user.email ?: return PasswordResult.Failed("الحساب مالوش إيميل")
+        if (current.isBlank()) return PasswordResult.Failed("اكتب كلمة السر الحالية")
+        return try {
+            user.reauthenticate(EmailAuthProvider.getCredential(email, current)).await()
+            user.updatePassword(next).await()
+            PasswordResult.Ok
+        } catch (e: Exception) {
+            PasswordResult.Failed(passwordError(e.message ?: ""))
+        }
+    }
+
+    suspend fun sendResetLink(email: String): PasswordResult {
+        val auth = try { Cloud.auth() } catch (e: Exception) {
+            return PasswordResult.Failed("السحابة مش مربوطة في النسخة دي")
+        }
+        if (email.isBlank()) return PasswordResult.Failed("اكتب الإيميل الأول")
+        return try {
+            auth.sendPasswordResetEmail(email.trim()).await()
+            PasswordResult.Ok
+        } catch (e: Exception) {
+            PasswordResult.Failed(passwordError(e.message ?: ""))
+        }
+    }
+
+    /** كود Firebase → جملة عربية واحدة مفهومة، زي `authErrorMsg` في القديم. */
+    fun passwordError(raw: String): String = when {
+        raw.contains("wrong-password", true) || raw.contains("INVALID_LOGIN_CREDENTIALS", true) ->
+            "كلمة السر غلط"
+        raw.contains("user-not-found", true) -> "الإيميل ده مش مسجل"
+        raw.contains("invalid-email", true) -> "الإيميل مش صحيح"
+        raw.contains("weak-password", true) -> "كلمة السر ضعيفة (6 حروف على الأقل)"
+        raw.contains("network-request-failed", true) || raw.contains("network", true) -> "مفيش نت — جرب تاني"
+        raw.contains("too-many-requests", true) -> "محاولات كتير — استنى شوية"
+        raw.contains("requires-recent-login", true) ->
+            "محتاج تأكيد حديث — اقفل التطبيق وافتحه، وادخل بالباسورد، وبعدها غيّرها"
+        else -> if (raw.isBlank()) "حصل خطأ في تسجيل الدخول" else raw
+    }
+
+    // ------------------------------------------------------------------ المحرّك
+
+    /**
+     * كتابة واحدة: سحابة أولاً، ولو فشلت → الطابور. بترجع إيصال عشان الشاشة تقول
+     * الحقيقة («اتحفظت» أو «متحفظتش وهتتبعت»)، ومش بتقول «اتحفظت» قبل ما السحابة ترد.
+     */
+    private fun write(
+        collection: String,
+        id: String,
+        fields: Map<String, Any?>,
+        onDone: (WriteReceipt, String?) -> Unit
+    ) {
+        if (BuildConfig.READ_ONLY) {
+            onDone(WriteReceipt(collection, id, WriteState.FAILED), "نسخة قراءة فقط — الكتابة ممنوعة")
+            return
+        }
+        if (!Cloud.isReady()) {
+            onDone(WriteReceipt(collection, id, WriteState.FAILED), "السحابة مش مربوطة في النسخة دي")
+            return
+        }
+        val clean = fields.filterValues { it != null }
+        val now = Instant.now().toString()
+        val body = LinkedHashMap<String, Any?>(clean)
+        body["updatedAt"] = now
+        val doc = if (id.isBlank()) Cloud.db().document(Cloud.CLINIC_PATH)
+        else Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
+        doc.set(body, SetOptions.merge())
+            .addOnSuccessListener {
+                Outbox.remove(collection, id)
+                onDone(WriteReceipt(collection, id, WriteState.ACKED), null)
+            }
+            .addOnFailureListener { e ->
+                // الختم بـ uid الحساب الحالي: الطابور بيتبعت للحساب اللي كتبه بس.
+                val who = runCatching { Cloud.auth().currentUser?.uid }.getOrNull() ?: ""
+                Outbox.enqueue(collection, id, body, who)
+                Outbox.schedule()
+                onDone(
+                    WriteReceipt(collection, id, WriteState.QUEUED),
+                    "متحفظتش على السحابة — محفوظة على الجهاز وهتتبعت: ${e.message}"
+                )
+            }
+    }
+
+    private fun deleteDoc(collection: String, id: String, onDone: (Boolean, String?) -> Unit) {
+        if (BuildConfig.READ_ONLY) { onDone(false, "نسخة قراءة فقط — المسح ممنوع"); return }
+        if (!Cloud.isReady()) { onDone(false, "السحابة مش مربوطة في النسخة دي"); return }
+        if (id.isBlank()) { onDone(false, "مفيش معرّف"); return }
+        Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id).delete()
+            .addOnSuccessListener { onDone(true, null) }
+            .addOnFailureListener { e -> onDone(false, e.message ?: "المسح فشل") }
+    }
+}

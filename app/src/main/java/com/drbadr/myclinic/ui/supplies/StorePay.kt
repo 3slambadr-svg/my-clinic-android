@@ -61,7 +61,7 @@ fun StorePayDialog(local: SuppliesLocal, store: StoreDoc, money: Boolean, onClos
                     modifier = Modifier.fillMaxWidth()
                 )
                 TextButton(onClick = {
-                    val v = amount.trim().toDoubleOrNull()
+                    val v = Fmt.amount(amount)
                     when {
                         v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
                         else -> {

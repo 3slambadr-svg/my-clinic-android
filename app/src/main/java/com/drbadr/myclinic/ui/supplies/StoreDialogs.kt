@@ -1,21 +1,16 @@
 package com.drbadr.myclinic.ui
 
 import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,126 +22,113 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Supply
-
-/** رسالة الطلب للاستور: الأصناف والكميات. النص بيتقرا من نفس القايمة اللي على الشاشة. */
-fun orderText(items: List<Supply>): String = buildString {
-    appendLine("طلبات مستلزمات:")
-    items.forEach { appendLine("• ${it.name} — الكمية ${it.qty}") }
-}.trim()
+import com.drbadr.myclinic.core.Wa
 
 /**
  * إرسال الطلب للاستور على واتساب (SPEC ح7 و ن6).
  *
- * القاعدة معكوسة عن رسايل المرضى بالقصد: رسايل المرضى من واتساب بزنس (com.whatsapp.w4b)،
- * والمستلزمات من واتساب العادي (com.whatsapp). ممنوع حد «يصلّحها» ويرجّعها بزنس.
+ * القاعدة معكوسة عن رسايل المرضى بالقصد: رسايل المرضى من واتساب بزنس
+ * (`com.whatsapp.w4b`)، والمستلزمات من واتساب العادي (`com.whatsapp`).
+ * ممنوع حد «يصلّحها» ويرجّعها بزنس.
+ *
+ * النص من `supplyTemplate` بتاع العيادة، والأصناف اللي حالتها «مطلوب» بس —
+ * نفس `supplyMessage` في الصفحة.
  */
 @Composable
-fun StoreOrderButtons(state: AppState, local: SuppliesLocal, items: List<Supply>) {
+fun StoreOrderButtons(
+    local: SuppliesLocal,
+    store: StoreDoc,
+    items: List<Supply>,
+    onDone: (String) -> Unit
+) {
     val ctx = LocalContext.current
     var line by remember { mutableStateOf<String?>(null) }
-    var sent by remember { mutableStateOf(false) }
-    val store = local.stores.firstOrNull { it.whatsapp.isNotBlank() }
+    var confirmSent by remember { mutableStateOf(false) }
 
-    Column {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
-                if (store == null) {
-                    line = "مفيش رقم واتساب للاستور ده"
-                } else {
-                    val intl = international(store.whatsapp)
-                    if (intl == null) {
-                        line = "رقم الاستور مش صالح للإرسال"
-                    } else {
-                        val intent = Intent(
-                            Intent.ACTION_VIEW,
-                            Uri.parse("https://wa.me/$intl?text=${Uri.encode(orderText(items))}")
-                        ).setPackage("com.whatsapp")
-                        try {
-                            ctx.startActivity(intent)
-                            line = "لو الرسالة اتبعتت، دوس «تم الإرسال»"
-                        } catch (e: ActivityNotFoundException) {
-                            line = "مفيش واتساب على الجهاز"
-                        }
-                    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = {
+            val intent = Wa.intent(store.whatsapp, local.orderText(store.id, items), business = false)
+            if (intent == null) {
+                line = "مفيش رقم واتساب للاستور ده"
+            } else {
+                try {
+                    ctx.startActivity(intent)
+                    line = "لو الرسالة اتبعتت، دوس «تم الإرسال»"
+                } catch (e: ActivityNotFoundException) {
+                    // الرفض لازم يقول إن مفيش رسالة اتبعتت — مش يسكت (SPEC ح7).
+                    line = "مفيش واتساب على الجهاز — مفيش رسالة اتبعتت"
                 }
-            }) { Text("ابعت الطلب (${items.size})") }
-            if (!sent) {
-                OutlinedButton(onClick = {
-                    sent = true
-                    line = "تم الإرسال"
-                }) { Text("تم الإرسال") }
             }
-        }
-        line?.let {
-            Spacer(Modifier.height(6.dp))
-            Text(it, style = MaterialTheme.typography.bodyMedium)
-        }
+        }) { Text("ابعت الطلب (${items.size})") }
+        OutlinedButton(onClick = { confirmSent = true }) { Text("تم الإرسال") }
     }
-}
+    line?.let {
+        Spacer(Modifier.height(4.dp))
+        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 
-/** إضافة استور: اسم + رقم واتساب + رصيد افتتاحي «كان عليا» (SPEC ح2). */
-@Composable
-fun AddStoreButton(local: SuppliesLocal) {
-    var open by remember { mutableStateOf(false) }
-    var name by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
-    var opening by remember { mutableStateOf("") }
-    var line by remember { mutableStateOf<String?>(null) }
-
-    OutlinedButton(onClick = { open = true }) { Text("+ استور") }
-    line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-
-    if (open) {
+    if (confirmSent) {
         AlertDialog(
-            onDismissRequest = { open = false },
-            title = { Text("استور جديد") },
-            text = {
-                Column {
-                    OutlinedTextField(name, { name = it }, label = { Text("اسم الاستور") }, singleLine = true)
-                    OutlinedTextField(phone, { phone = it }, label = { Text("رقم واتساب") }, singleLine = true)
-                    OutlinedTextField(opening, { opening = it }, label = { Text("كان عليا كام") }, singleLine = true)
-                }
-            },
+            onDismissRequest = { confirmSent = false },
+            title = { Text("تم الإرسال") },
+            text = { Text("تحوّل ${items.size} صنف لـ «اتطلب»؟") },
             confirmButton = {
                 TextButton(onClick = {
-                    val amount = opening.trim().toDoubleOrNull() ?: 0.0
-                    if (name.isBlank()) {
-                        line = "اكتب اسم الاستور"
-                    } else {
-                        local.addStore(name.trim(), phone.trim(), amount)
-                        line = "الاستور اتضاف: ${name.trim()}"
-                        name = ""; phone = ""; opening = ""
-                        open = false
-                    }
-                }) { Text("حفظ") }
+                    local.requestAll(items)
+                    confirmSent = false
+                    onDone("${items.size} صنف بقوا «اتطلب»")
+                }) { Text("أيوه") }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { confirmSent = false }) { Text("إلغاء") } }
         )
     }
 }
 
-/** نقل صنف من استور لاستور (SPEC ح5): الصنف ليه استور واحد، والنقل بيتسجل حركة. */
+/**
+ * نقل صنف من استور لاستور (SPEC ح5): الصنف ليه استور واحد، والنقل بيرجّعه «مطلوب»
+ * وبيشيل تاريخ الإرسال — نفس `supplyMoveTo` في الصفحة (app.js:5091)، عشان الصنف
+ * مايفضلش «اتطلب» بتاريخ قديم عند استور تاني.
+ */
 @Composable
-fun MoveSupplyDialog(local: SuppliesLocal, item: Supply, onClose: () -> Unit) {
-    val options = listOf<StoreDoc?>(null) + local.stores
+fun MoveSupplyDialog(
+    local: SuppliesLocal,
+    item: Supply,
+    onClose: () -> Unit,
+    onMoved: (String) -> Unit
+) {
+    val options = local.stores.filter { it.id != item.storeId }
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("حوّله للتاني") },
+        title = { Text("تحويل الصنف") },
         text = {
             Column {
-                Text("هينقل من: " + (local.storeOf(item)?.let { id -> local.stores.firstOrNull { it.id == id }?.name } ?: "من غير استور"))
-                Spacer(Modifier.height(6.dp))
-                if (options.size == 1) Text("مفيش مخزن تاني")
+                Text(
+                    "تحوّل «${item.name}» لأنهي استور؟",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                Spacer(Modifier.height(8.dp))
+                if (options.isEmpty()) {
+                    Text("مفيش استور تاني — ضيف استور الأول", style = MaterialTheme.typography.bodyMedium)
+                }
                 options.forEach { s ->
+                    OutlinedButton(
+                        onClick = {
+                            local.setStore(item, s.id)
+                            local.back(item)
+                            onMoved("اتحوّل لـ ${s.name} — رجع مطلوب")
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(s.name) }
+                }
+                if (item.storeId.isNotBlank()) {
                     TextButton(onClick = {
-                        // النقل بقى كتابة على مستند المستلزم نفسه (`storeId`)،
-                        // مش سطر في ذاكرة الجلسة.
-                        local.setStore(item, s?.id)
-                        onClose()
-                    }) { Text(if (s == null) "من غير استور" else s.name) }
+                        local.setStore(item, "")
+                        local.back(item)
+                        onMoved("بقى من غير استور")
+                    }) { Text("من غير استور") }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text("إغلاق") } }
+        confirmButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
     )
 }

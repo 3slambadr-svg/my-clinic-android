@@ -268,6 +268,26 @@ interface ClinicRepo {
      */
     fun addExpense(e: Expense): WriteReceipt = WriteReceipt("expenses", e.id, WriteState.FAILED)
 
+    /**
+     * مسح مصروف — نفس مسار `delExpense` في الصفحة (app.js:5122): بيسأل الأول
+     * «تحذف المصروف ده؟» وبعدها بيتشال من السحابة. الافتراضي **بيفشل** مش بينجح:
+     * مستودع مابيمسحش لازم يقول «ماتمسحش»، مش يقول «اتمسح».
+     */
+    fun deleteExpense(id: String): WriteReceipt = WriteReceipt("expenses", id, WriteState.FAILED)
+
+    /**
+     * أنواع المصروفات اللي الدكتور ضافها بنفسه — `expenseCats` على مستند العيادة
+     * (`clinics/main2`)، مش مجموعة. الأنواع الثمانية الثابتة مش هنا: دي في الكود
+     * ومابتتشالش (SPEC 4.7).
+     */
+    fun expenseCats(): List<String> = emptyList()
+
+    fun addExpenseCat(name: String): WriteReceipt =
+        WriteReceipt("clinic", "expenseCats", WriteState.FAILED)
+
+    fun removeExpenseCat(name: String): WriteReceipt =
+        WriteReceipt("clinic", "expenseCats", WriteState.FAILED)
+
     fun addPatient(p: Patient): Patient
     /**
      * تغيير حالة حجز — وصل / دخل الكرسي / خلص / إلغاء (و«لم يحضر» بـ cancelKind).
@@ -277,6 +297,13 @@ interface ClinicRepo {
         WriteReceipt("bookings", id, WriteState.FAILED)
 
     fun addBooking(b: Booking)
+
+    /**
+     * تعديل حجز موجود — حقول التعديل بس (المريض، الميعاد، الخدمة، السعر، الخصم، الملاحظات).
+     * `createdAt` مابيتكتبش عشان التعديل مايمسحش تاريخ إنشاء الحجز، والحالة مابتتلمسش.
+     * الافتراضي فشل مش نجاح: مستودع مايعرفش يعدّل لازم يقول «ماتعدلش».
+     */
+    fun updateBooking(b: Booking): WriteReceipt = WriteReceipt("bookings", b.id, WriteState.FAILED)
     fun addPayment(p: Payment): WriteReceipt
     fun addVisit(v: Visit)
     fun deletePatient(id: String)
@@ -333,6 +360,24 @@ interface ClinicRepo {
     /** نقل بند لاستور تاني. */
     fun setSupplyStore(itemId: String, storeId: String): WriteReceipt =
         WriteReceipt("supplies", itemId, WriteState.FAILED)
+
+    /**
+     * إضافة أو تعديل صنف مستلزمات — نفس `supply` عند الصفحة (app.js:5081):
+     * استبدال بالمعرّف، والحالة بتتحفظ زي ما هي عند التعديل.
+     */
+    fun saveSupply(s: Supply): WriteReceipt = WriteReceipt("supplies", s.id, WriteState.FAILED)
+
+    /** مسح صنف — «تشيل «X» من النواقص؟» عند الصفحة (app.js:5085). */
+    fun deleteSupply(id: String): WriteReceipt = WriteReceipt("supplies", id, WriteState.FAILED)
+
+    /**
+     * مسح استور — الأصناف اللي عليه بتتنقل للاستور التاني قبل المسح
+     * (`delStore`، app.js:5097)، فتاريخها مايضيعش.
+     */
+    fun deleteStore(id: String): WriteReceipt = WriteReceipt("stores", id, WriteState.FAILED)
+
+    /** نص رسالة طلب المستلزمات من مستند العيادة — `supplyTemplate` (SPEC ح11). */
+    fun supplyTemplate(): String = ""
 
     /** حالة البند عند الصفحة: `need` / `ordered` / `arrived`. */
     fun setSupplyStatus(itemId: String, status: String): WriteReceipt =
@@ -449,10 +494,12 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         Expense("e1", "مستلزمات", 350.0, Instant.now().minusSeconds(86400), "قفازات"),
         Expense("e2", "كهربا", 600.0, Instant.now().minusSeconds(86400 * 5), "")
     )
+    // الأصناف موزّعة على الاستورات زي الواقع: من غير كده الشاشة التجريبية بتفتح
+    // كلها تحت «أصناف من غير استور» ومحدش يشوف كارت استور.
     private val supplyList = mutableListOf(
-        Supply("sup1", "قفازات", 2, 10),
-        Supply("sup2", "مخدر", 15, 5),
-        Supply("sup3", "حشو ضوء", 1, 4)
+        Supply("sup1", "قفازات", 2, 10, "st1"),
+        Supply("sup2", "مخدر", 15, 5, "st1", "ordered", Instant.now().minusSeconds(3600).toString()),
+        Supply("sup3", "حشو ضوء", 1, 4, "st2")
     )
     private val rxList = mutableListOf(
         Prescription(
@@ -552,6 +599,29 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         return WriteReceipt("stores", s.id, WriteState.QUEUED)
     }
 
+    override fun saveSupply(s: Supply): WriteReceipt {
+        supplyList.removeAll { it.id == s.id }
+        supplyList.add(s)
+        queue("supplies", s.id)
+        return WriteReceipt("supplies", s.id, WriteState.QUEUED)
+    }
+
+    override fun deleteSupply(id: String): WriteReceipt {
+        val existed = supplyList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("supplies", id, WriteState.FAILED)
+        queue("supplies", id)
+        return WriteReceipt("supplies", id, WriteState.QUEUED)
+    }
+
+    override fun deleteStore(id: String): WriteReceipt {
+        val existed = storeList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("stores", id, WriteState.FAILED)
+        queue("stores", id)
+        return WriteReceipt("stores", id, WriteState.QUEUED)
+    }
+
+    override fun supplyTemplate(): String = ""
+
     override fun addStorePay(storeId: String, amount: Double, date: String, note: String): WriteReceipt {
         val store = storeList.firstOrNull { it.id == storeId }
             ?: return WriteReceipt("storePays", "", WriteState.FAILED)
@@ -620,10 +690,44 @@ class DemoRepo(private val today: LocalDate = LocalDate.now()) : ClinicRepo, Cli
         return WriteReceipt("expenses", e.id, WriteState.QUEUED)
     }
 
+    /** الحذف في النسخة التجريبية بيحذف بجد، مش بيقول إنه حذف. */
+    override fun deleteExpense(id: String): WriteReceipt {
+        val existed = expenseList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("expenses", id, WriteState.FAILED)
+        queue("expenses", id)
+        return WriteReceipt("expenses", id, WriteState.QUEUED)
+    }
+
+    /** الأنواع المضافة — في النسخة التجريبية على الجهاز بس، زي باقي بياناتها. */
+    private val catList = mutableListOf("أدوات تعقيم")
+
+    override fun expenseCats(): List<String> = catList.toList()
+
+    override fun addExpenseCat(name: String): WriteReceipt {
+        val clean = name.trim()
+        if (clean.isBlank()) return WriteReceipt("clinic", "expenseCats", WriteState.FAILED)
+        if (catList.any { it == clean }) return WriteReceipt("clinic", "expenseCats", WriteState.ACKED)
+        catList.add(clean)
+        return WriteReceipt("clinic", "expenseCats", WriteState.ACKED)
+    }
+
+    override fun removeExpenseCat(name: String): WriteReceipt {
+        catList.removeAll { it == name.trim() }
+        return WriteReceipt("clinic", "expenseCats", WriteState.ACKED)
+    }
+
     override fun addBooking(b: Booking) {
         bookingList.removeAll { it.id == b.id }
         bookingList.add(b)
         queue("bookings", b.id)
+    }
+
+    override fun updateBooking(b: Booking): WriteReceipt {
+        val idx = bookingList.indexOfFirst { it.id == b.id }
+        if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
+        bookingList[idx] = b
+        queue("bookings", b.id)
+        return WriteReceipt("bookings", b.id, WriteState.QUEUED)
     }
 
     override fun setBookingStatus(id: String, status: String, cancelKind: String): WriteReceipt {
