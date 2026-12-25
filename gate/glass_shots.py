@@ -145,12 +145,62 @@ def app_in_front():
     return False
 
 
+def _raw_screen():
+    """شاشة خام RGBA — من غير PNG ومن غير أي مكتبة صور، عشان نقدر نقيس سطوع
+    منطقة. سطر الرأس ١٢ أو ١٦ بايت حسب إصدار أندرويد، فبنجرّب الاتنين
+    ونتأكد إن الطول مطابق."""
+    data = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True).stdout or b""
+    if len(data) < 16:
+        return None, 0, 0
+    w = int.from_bytes(data[0:4], "little")
+    h = int.from_bytes(data[4:8], "little")
+    for hdr in (12, 16):
+        if len(data) >= hdr + w * h * 4:
+            return data[hdr:hdr + w * h * 4], w, h
+    return None, 0, 0
+
+
+def _mean_band(x0, x1, step=8):
+    px, w, h = _raw_screen()
+    if not px or w == 0:
+        return None
+    total = 0
+    n = 0
+    for y in range(0, h, step):
+        row = y * w * 4
+        for x in range(x0, min(x1, w), step):
+            i = row + x * 4
+            total += (px[i] * 299 + px[i + 1] * 587 + px[i + 2] * 114) // 1000
+            n += 1
+    return (total / n) if n else None
+
+
 def drawer_is_open():
     for _ in range(2):
         labels = [n["label"] for n in nodes(ui())]
         if any(mark in label for label in labels for mark in DRAWER_MARKS):
             return True
         time.sleep(0.4)
+    # الفحص بالشجرة فشل مرتين — في #103 و#113 الدرج كان مفتوح في الصورة
+    # والأداة قالت مقفول، فالـdump مش شايف صفوف الدرج أصلاً. البكسل مابيكدبش:
+    # الدرج في RTL بيفتح من اليمين، والحجاب بيغمّق اللي تحته. لو الشريط
+    # الشمال بقي أغمق من اليمين بمقدار واضح، الدرج مفتوح.
+    px, w, h = _raw_screen()
+    if px and w:
+        def band(x0, x1):
+            total = 0
+            n = 0
+            for y in range(0, h, 8):
+                row = y * w * 4
+                for x in range(x0, min(x1, w), 8):
+                    i = row + x * 4
+                    total += (px[i] * 299 + px[i + 1] * 587 + px[i + 2] * 114) // 1000
+                    n += 1
+            return (total / n) if n else None
+        left = band(0, w // 8)
+        right = band(w * 7 // 8, w)
+        if left is not None and right is not None and right > 1 and left < right * 0.92:
+            return True
     return False
 
 
