@@ -438,10 +438,10 @@ fun ClinicBottomBar(
                             Text(
                                 label,
                                 style = TextStyle(
-                                    // 11sp بوزن أثقل: 10.2sp على 3.7:1 كانت قراية متعبة
-                                    // في آخر الشيفت، والوزن بيساعد أكتر من أي لون.
-                                    fontSize = TS.navLabel + 1.sp,
-                                    fontWeight = FontWeight.Medium,
+                                    // 11sp بدل 10.2: القراية على 3.7:1 كانت متعبة في
+                                    // آخر الشيفت. (TextUnit + TextUnit مالهاش جمع،
+                                    // فالقيمة مكتوبة صريحة.)
+                                    fontSize = 11.sp,
                                     // التسمية النشطة بيضاء: الذهبي على التركواز 1.7:1 —
                                     // أضعف تسمية في الشريط وهي اللي بتقول إنت فين
                                     color = if (active) p.onFill
