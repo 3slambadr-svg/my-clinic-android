@@ -442,6 +442,36 @@ abstract class LayoutTestBase {
         }
     }
 
+    /**
+     * The three numbers the bar argument needed and nobody had: the node's own
+     * bounds, the box the text was laid out in, and the width the paragraph
+     * actually wanted.
+     *
+     * `181x82` came back at font 1.0 and at font 2.0, and a label that scales with
+     * the font cannot have the same bounds at both. Either the node we read is the
+     * box, or the text is clamped before it is measured — and this line is what
+     * tells those two apart instead of guessing again.
+     */
+    protected fun labelBox(screen: String, n: SemanticsNode) {
+        val b = n.boundsInRoot
+        val layout = layoutOfNode(n)
+        val boxW = layout?.size?.width ?: -1
+        val boxH = layout?.size?.height ?: -1
+        val wantW = layout?.multiParagraph?.width?.toInt() ?: -1
+        val wantH = layout?.multiParagraph?.height?.toInt() ?: -1
+        val lines = layout?.lineCount ?: -1
+        val relation = when {
+            layout == null -> "no-layout"
+            b.width.toInt() == boxW && b.height.toInt() == boxH -> "node-eq-box"
+            else -> "node-ne-box"
+        }
+        log(
+            "LABELBOX screen=$screen font=${config().fontScale} ${screenDp()} \u00ab${textOf(n)}\u00bb " +
+                "node=${b.width.toInt()}x${b.height.toInt()} box=${boxW}x${boxH} " +
+                "wants=${wantW}x${wantH} lines=$lines $relation"
+        )
+    }
+
     /** A label drawn whole, inside the window. The label must be on this screen. */
     protected fun checkLabel(screen: String, label: String) {
         val hits = flatten().filter { textOf(it) == label }
@@ -455,6 +485,7 @@ abstract class LayoutTestBase {
             // غير للتسمية اللي الدكتور بيقراها.
             val b = n.boundsInRoot
             val where = "at ${b.left.toInt()},${b.top.toInt()}..${b.right.toInt()},${b.bottom.toInt()}px"
+            labelBox(screen, n)
             clipped(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $where $it") }
             offscreen(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $where $it") }
         }
