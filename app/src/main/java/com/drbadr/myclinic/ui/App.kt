@@ -62,6 +62,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.core.ClinicDoc
+import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.DemoRepo
 import com.drbadr.myclinic.core.Diagnostics

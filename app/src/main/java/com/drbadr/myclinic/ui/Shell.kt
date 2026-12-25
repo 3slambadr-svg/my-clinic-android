@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.AlertLog
+import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
 
