@@ -15,6 +15,9 @@ on:
       - main
       - 'feat/**'
       - 'lanes/**'
+    paths-ignore:
+      - '.github/**'
+      - 'offline-harness/**'
 
 permissions:
   contents: write
