@@ -393,11 +393,14 @@ class AppState(
 
     fun resolveIdentity(): IdentityState {
         // في النسخة التجريبية: الدكتور الحقيقي بمعرّفه الحقيقي، وبيانات مخترعة.
-        val ownerUid = "{ownerUid}"
+        // قيم نسخة العرض بس (resolveIdentity مابتتنادى غير جوه if (demo)).
+        // كانت أقواس مكانها فاضي، وبتظهر حرفياً في الإعدادات ← «مين داخل» في كل
+        // صورة بنبعتها. القيمة دي مقروءة وواضح إنها تجريبية.
+        val ownerUid = "demo-owner"
         val clinic = ClinicDoc(ownerUid)
         val member = Membership(
             uid = ownerUid,
-            email = "{owner email}",
+            email = "doctor@clinic.demo",
             role = Role.ADMIN,
             active = true,
             perms = emptyMap()
