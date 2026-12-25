@@ -27,6 +27,9 @@ OUT = drive.OUT
 D = os.path.join(OUT, "probe")
 ROWS = []
 
+# الاسم اللي البروب بيضيفه بنفسه، عشان يمسح صنفه هو.
+SUPPLY_NAME = "Probe gloves"   # نفس الاسم اللي البروب بيضيفه في supplies_add
+
 
 def rec(cid, name, ok, detail=""):
     ROWS.append((cid, name, "PASS" if ok else "FAIL", detail))
@@ -439,8 +442,31 @@ def supplies_order_button():
 
 
 def supplies_delete():
-    if not tap_label("حذف الصنف"):
-        return rec("P18", "supply_deleted", False, "the delete icon was not on the screen")
+    # نفس قاعدة المصروفات: بنمسح الصنف اللي إحنا ضيفناه، مش أول صنف في الليستة.
+    # «أول صنف» آمن على بيانات مصنوعة وبس؛ على مخزون حقيقي هو بيمسح صنف من العيادة.
+    row = None
+    try:
+        nodes, _ = drive.parse(drive.ui())
+        bins = [n for n in nodes
+                if "حذف الصنف" in ((n.get("content-desc") or "") + (n.get("text") or ""))]
+        if bins:
+            top = min(bins, key=lambda n: (drive.center(n["bounds"]) or (0, 0))[1])
+            ty = (drive.center(top["bounds"]) or (0, 0))[1]
+            ours = [n for n in nodes
+                    if SUPPLY_NAME in ((n.get("text") or "") + (n.get("content-desc") or ""))
+                    and abs(((drive.center(n["bounds"]) or (0, 0))[1]) - ty) < 260]
+            if ours:
+                row = drive.center(top["bounds"])
+            else:
+                print("probe: top supply row is not the one we added - not deleting", flush=True)
+    except Exception as e:
+        print("probe: could not check the supply row before deleting: %s" % e, flush=True)
+    if not row:
+        shot("17_supply_delete_confirm.png")
+        return rec("P18", "supply_deleted", False,
+                   "the supply we added was not the row under the delete icon, so nothing was deleted")
+    drive.tap(row[0], row[1])
+    time.sleep(1.2)
     shot("17_supply_delete_confirm.png")
     tap_label("امسح", exact=True)
     gone = wait_any(["الصنف اتشال"], 8.0)
