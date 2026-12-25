@@ -67,6 +67,10 @@ def find(label, field=None):
 
 
 def tap_label(label):
+    # الشجرة بتتقري **بعد** ما الحركة تسكن: الدرج بيتحرك بتحويل scale، والإحداثيات
+    # المقروءة في نص الحركة بتوصل على صف تاني. ده اللي خلّى ضغطة «المصروفات» تفتح
+    # الإشعارات مرة، وضغطة «الوضع الليلي» تضيع مرة.
+    settled()
     hits = find(label)
     if not hits:
         print("MISS %s" % label)
@@ -185,20 +189,31 @@ def theme_is_dark():
 
 
 def set_theme(dark):
-    """يبدّل الوضع من الدرج ويتأكد إنه اتبدّل فعلاً.
+    """يبدّل الوضع من الدرج ويتأكد إنه اتبدّل فعلاً — بمحاولات، مش ضغطة واحدة.
 
     الصورة اللي اسمها «نهار» وهي ليل أسوأ من صورة ناقصة: بتكدب على اللي بيبص.
     """
-    if not open_drawer():
-        return False
-    tap_label("الوضع النهاري" if dark else "الوضع الليلي")
-    time.sleep(1.8)
-    # القراءة الحقيقية من الدرج، والتخزين بعدها.
-    ok = drawer_offers_day_mode() == dark
-    _THEME["dark"] = dark if ok else _THEME["dark"]
+    for _ in range(3):
+        if not open_drawer():
+            ensure_app()
+            continue
+        if drawer_offers_day_mode() == dark:
+            _THEME["dark"] = dark          # أصلاً على الوضع المطلوب
+            close_drawer()
+            return True
+        tap_label("الوضع النهاري" if dark else "الوضع الليلي")
+        time.sleep(1.8)
+        # الضغطة على الصف ممكن تقفل الدرج — بنتأكد من جوه الدرج تاني.
+        if not drawer_is_open():
+            open_drawer()
+        if drawer_offers_day_mode() == dark:
+            _THEME["dark"] = dark
+            close_drawer()
+            ensure_app()
+            return True
     close_drawer()
     ensure_app()
-    return ok
+    return False
 
 
 def ensure_app():
