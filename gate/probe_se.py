@@ -175,6 +175,27 @@ def login_if_needed():
         time.sleep(2.5)
 
 
+def install():
+    """The harness does not install anything: lane.py used to do it inside drive.main().
+    This branch runs its own driver, so it installs the APK itself — and says so."""
+    if not drive.APK or not os.path.exists(drive.APK):
+        return rec("P0a", "apk_present", False, "TRACE_APK is %r" % drive.APK)
+    boot = (drive.sh("getprop", "sys.boot_completed") or "").strip()
+    for _ in range(10):
+        if boot == "1":
+            break
+        time.sleep(3)
+        boot = (drive.sh("getprop", "sys.boot_completed") or "").strip()
+    rec("P0a", "emulator_booted", boot == "1", "sys.boot_completed=%s" % (boot or "empty"))
+    drive.sh("am", "force-stop", drive.PKG)
+    drive.adb("uninstall", drive.PKG)
+    out = drive.adb("install", "-r", "-t", drive.APK) or ""
+    ok = "Success" in out
+    rec("P0b", "apk_installed", ok, " ".join(out.split())[:180] or "no output from adb install")
+    time.sleep(3)
+    return ok
+
+
 def start():
     drive.dismiss_system_dialogs()
     if drive.ensure_home():
@@ -323,7 +344,11 @@ def write_summary():
 def main():
     os.makedirs(D, exist_ok=True)
     try:
-        rec("P00", "app_reaches_home", start(), "home anchor «حجوزات النهاردة»")
+        install()
+        home = start()
+        rec("P00", "app_reaches_home", home,
+            "home anchor «حجوزات النهاردة»" if home else
+            "screen shows: %s" % " | ".join(labels()[:14])[:300])
         expenses_screen()
         expenses_add_and_delete()
         supplies_screen()
