@@ -62,7 +62,12 @@ object Outbox {
         for (i in 0 until old.length()) {
             val o = old.optJSONObject(i) ?: continue
             if (o.optString("collection") == collection && o.optString("id") == id) {
-                if (!o.optBoolean(DELETE)) {
+                // التومبستون بيتقري من مكانين: العَلم بقى على البند نفسه، والبنود القديمة
+                // لسه شايلاه جوّه fields. قبل كده الفحص كان على البند بس، فالبند القديم
+                // كان بيتحسب كتابة عادية، وحقوله بتتدمج فوق المسح — والكتابة الجديدة
+                // تتشال مع المسح من غير ما حد يعرف.
+                val wasDelete = o.optBoolean(DELETE) || o.optJSONObject("fields")?.optBoolean(DELETE) == true
+                if (!wasDelete) {
                     hadPrior = true
                     carried = o.optJSONObject("fields") ?: JSONObject()
                     // العَلم بيمشي مع البند: «تعديل» جزء من معناه، مش خاصية إن الخريطة فاضية.
@@ -70,6 +75,12 @@ object Outbox {
                     // يرجع `set(merge)` — فسجل اتمسح على جهاز تاني كان بيتخلق من جديد
                     // بحقول ناقصة. الشبح اللي اتشال، رجع من الباب ده.
                     carriedPatch = o.optBoolean("patch")
+                } else {
+                    // مسح في الطابور وبعده كتابة: الأحدث هو الكتابة، فالبند يتحول لإنشاء
+                    // بالحقول الجديدة بدل ما يفضل تومبستون ويبلع الكتابة.
+                    hadPrior = true
+                    carried = JSONObject()
+                    carriedPatch = false
                 }
                 continue
             }
@@ -116,7 +127,10 @@ object Outbox {
         obj.put("id", id)
         obj.put("uid", uid)
         obj.put("rev", nextRev(p))
-        obj.put("fields", JSONObject().put(DELETE, true))
+        // العَلم على البند نفسه. التحقق اللي بيقرا البند لازم يشوف نفس المكان اللي
+        // الكاتب كتب فيه — والا المسح يتحسب كتابة عادية.
+        obj.put(DELETE, true)
+        obj.put("fields", JSONObject())
         out.put(obj)
         p.edit().putString(KEY, out.toString()).apply()
     }
@@ -247,7 +261,7 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
             // بتزوّد الرقم، فمابنمسحهاش مع النجاح بتاع النسخة القديمة.
             val sentRev = item.optLong("rev", -1L)
             try {
-                if (fields.optBoolean(Outbox.DELETE)) {
+                if (item.optBoolean(Outbox.DELETE) || fields.optBoolean(Outbox.DELETE)) {
                     // مسح مؤجّل: بيتنفذ على السحابة، وبعدها بس بيتشال من الطابور.
                     Cloud.db().document(Cloud.CLINIC_PATH).collection(collection).document(id)
                         .delete().await()
