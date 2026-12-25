@@ -471,7 +471,8 @@ class FirestoreRepo(
 
     // ---------- القراءة ----------
     override fun patients(): List<Patient> =
-        if (canBrowsePatients) patientList.toList() else emptyList()
+        // فرع أحمر مقصود: البوابة متشالة، زي الكود قبل 2924ee3
+        patientList.toList()
 
     override fun patientsForLookup(): List<Patient> = patientList.toList()
     override fun patient(id: String): Patient? = patientList.firstOrNull { it.id == id }
