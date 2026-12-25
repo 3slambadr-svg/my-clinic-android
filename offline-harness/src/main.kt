@@ -575,6 +575,23 @@ fun crossFrontEnd(): Int {
     FakeServer.mode = FakeServer.Mode.ONLINE
     runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
     val outDoc = FakeServer.docs["$CLINIC/payments/pay-out"]
+    // (و) تصنيف التومبستون: المسح اللي في الطابور ممنوع يتحسب كتابة، وإلا السجل
+    // الممسوح يرجع في الليستة قبل ما العامل يمشي.
+    FakeServer.reset(); Outbox.clear()
+    Outbox.enqueueDelete("payments", "p-tomb", "uid-doctor")
+    val tombDel = Outbox.pendingDeletes("payments").contains("p-tomb")
+    val tombAsWrite = Outbox.pendingIds("payments").contains("p-tomb")
+    check("outbox.new_tombstone_is_a_delete_not_a_write",
+        "deletes=$tombDel|ids=$tombAsWrite", "deletes=true|ids=false")
+
+    // (ز) نفس الفحص للشكل القديم (العَلم جوّه fields): جهاز قافل من قبل التغيير.
+    FakeServer.reset(); Outbox.clear()
+    Outbox.enqueue("payments", "p-old", mapOf("__delete" to true), "uid-doctor")
+    val oldDel = Outbox.pendingDeletes("payments").contains("p-old")
+    val oldAsWrite = Outbox.pendingIds("payments").contains("p-old")
+    check("outbox.legacy_nested_tombstone_still_a_delete",
+        "deletes=$oldDel|ids=$oldAsWrite", "deletes=true|ids=false")
+
     check("outbox.payment_survives_sign_out.replays_after_it",
         "before=$beforeSignOut|after=$afterSignOut|" + (if (outDoc == null) "missing" else
             "${outDoc["patientId"]}|${(outDoc["amount"] as? Number)?.toInt()}|queue=${Outbox.size()}"),

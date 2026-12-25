@@ -145,7 +145,10 @@ object Outbox {
         val out = mutableSetOf<String>()
         for (o in all()) {
             if (o.optString("collection") != collection) continue
-            val isDel = o.optJSONObject("fields")?.optBoolean(DELETE) == true
+            // العَلم من المكانين: البنود الجديدة شايلاه على البند نفسه، والقديمة اللي
+            // لسه على أجهزة الدكتور شايلاه جوّه fields. قارئ بيعرف الجديد بس كان
+            // بيصنّف كل مسح قديم كأنه كتابة — فالسجل الممسوح يرجع في الليستة.
+            val isDel = o.optBoolean(DELETE) || o.optJSONObject("fields")?.optBoolean(DELETE) == true
             if (isDel == delete) out.add(o.optString("id"))
         }
         return out
