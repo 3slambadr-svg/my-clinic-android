@@ -1850,7 +1850,9 @@ def open_nav(path, d, tag):
         # estimate: on API 30 the tap at the estimated centre landed on the Home content and
         # nothing happened. It tries a small vertical sweep around the estimate — still
         # requiring the screen to change before it believes the tab opened.
-        offsets = (0, -int(screen_height() * 0.02), int(screen_height() * 0.02))             if h.get("_synthetic_nav") else (0,)
+        hh = screen_height()
+        offsets = ((0, -int(hh * 0.02), int(hh * 0.02), -int(hh * 0.04), int(hh * 0.04))
+                   if h.get("_synthetic_nav") else (0,))
         for attempt in range(1, 2 + len(offsets)):
             dy = offsets[(attempt - 1) % len(offsets)]
             tap(h["tap"][0], h["tap"][1] + dy)
@@ -1865,8 +1867,11 @@ def open_nav(path, d, tag):
                 break
         if not tapped:
             shot(os.path.join(d, "shot_%s_stuck_%s.png" % (tag, label[:6])))
-            note("nav: tapping «%s» changed nothing — on screen: %s"
-                 % (label, " | ".join(texts(ui())[:8])[:200]))
+            # المكان اللي اتضرب فيه مكتوب: المرة الجاية نقدر نحطه على الاسكرين شوت
+            # ونشوف هو وقع فوق الشريط ولا تحته، بدل ما نخمّن تاني.
+            note("nav: tapping «%s» at (%d,%d) changed nothing — on screen: %s"
+                 % (label, h["tap"][0], h["tap"][1],
+                    " | ".join(texts(ui())[:8])[:200]))
             return False
     return True
 
