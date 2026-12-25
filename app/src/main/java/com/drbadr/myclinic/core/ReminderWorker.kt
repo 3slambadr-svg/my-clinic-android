@@ -55,6 +55,10 @@ object ReminderSchedule {
     }
 
     fun cancel(ctx: Context) {
+        // نفس الحارس اللي في SyncSchedule.cancel: في الديمو/القراءة-فقط مفيش
+        // WorkManager متظبط، والنداء عليه بيرمي IllegalStateException جوه
+        // الاختبار — ده كان سبب فشل SettingsLogicTest.signOutClearsSessionAndIdentity.
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
         WorkManager.getInstance(ctx).cancelUniqueWork(MORNING)
         WorkManager.getInstance(ctx).cancelUniqueWork(EVENING)
     }

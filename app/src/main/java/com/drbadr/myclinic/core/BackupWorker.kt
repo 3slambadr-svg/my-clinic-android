@@ -101,6 +101,8 @@ object BackupSchedule {
 
     /** الخروج بيلغي الباكب: مفيش حساب مفيش رفع لبيانات عيادة. */
     fun cancel(ctx: Context) {
+        // نفس حارس SyncSchedule.cancel — راجع التعليق هناك.
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
         WorkManager.getInstance(ctx).cancelUniqueWork(NAME)
     }
 }
