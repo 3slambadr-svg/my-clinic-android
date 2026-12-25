@@ -1815,8 +1815,15 @@ def open_nav(path, d, tag):
             return False
         before = screen_key()
         tapped = False
-        for attempt in (1, 2):
-            tap(*max(hits, key=lambda h: h["tap"][1])["tap"])
+        h = max(hits, key=lambda h: h["tap"][1])
+        # A synthetic nav item is placed by arithmetic, not by the tree, so its exact y is an
+        # estimate: on API 30 the tap at the estimated centre landed on the Home content and
+        # nothing happened. It tries a small vertical sweep around the estimate — still
+        # requiring the screen to change before it believes the tab opened.
+        offsets = (0, -int(screen_height() * 0.02), int(screen_height() * 0.02))             if h.get("_synthetic_nav") else (0,)
+        for attempt in range(1, 2 + len(offsets)):
+            dy = offsets[(attempt - 1) % len(offsets)]
+            tap(h["tap"][0], h["tap"][1] + dy)
             time.sleep(2.0)
             if screen_key() != before:
                 tapped = True
