@@ -1,0 +1,39 @@
+# offline harness — my-clinic-android (feat/glass-skin)
+
+Runs the app's REAL offline code (core/Outbox.kt, core/FirestoreRepo.kt, core/Model.kt,
+unmodified copies in real/) on the JVM, with a fake Firestore you control.
+
+    real/    copies of the three app sources at commit b58200a (feat/glass-skin)
+    stubs/   android.content / androidx.work / firebase / BuildConfig stand-ins
+             (FakeServer.set() validates value types the way Firestore does and
+              throws on org.json.JSONArray, which is what the real SDK does)
+    src/     main.kt — scenarios A..N, one printed block each
+
+## Run
+
+    curl -sSLO https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+    unzip -q kotlin-compiler-2.0.21.zip
+    curl -sSLO https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
+    curl -sSLO https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.1/kotlinx-coroutines-core-jvm-1.8.1.jar
+    JAVA_OPTS=-Xmx640m kotlinc/bin/kotlinc -nowarn -cp json-20240303.jar:kotlinx-coroutines-core-jvm-1.8.1.jar \
+        -d out.jar stubs/*.kt src/main.kt real/*.kt
+    java -cp out.jar:json-20240303.jar:kotlinx-coroutines-core-jvm-1.8.1.jar:kotlinc/lib/kotlin-stdlib.jar harness.MainKt
+
+## What each scenario shows
+
+A  two writes to one document collapse in the queue (earlier payload lost)
+B  booking created offline + status change online  -> cloud doc keeps only the status fields
+C  payment deleted offline                           -> nothing queued, record comes back
+D  visit with items queued                            -> payload is a JSONArray, replay retries forever
+E  entry sealed to another uid                        -> skipped forever
+F  queued write + app restart                         -> row reads ACKED while the queue still holds it
+G  cold start, no net, cold cache                     -> loadAll fails, all lists empty, no UI reads isLoaded/lastError
+H  write while Firestore keeps it pending             -> app queue stays 0
+I  online write                                       -> receipt says QUEUED, row says ACKED
+J  patient-file delete offline                        -> screen clears, cloud intact, queue 0
+K  booking deleted on the web + offline status change -> ghost doc {status,doneAt,updatedBy,updatedAt}
+L  queued payment + loadAll online                    -> record disappears from the screen, queue keeps it
+M  replay order + second replay                       -> order kept, no duplicates
+N  readonly build                                     -> every write throws ReadOnlyWriteRefused, queue 0
+
+Not covered (needs a device): screens, lock screen, boot UI.
