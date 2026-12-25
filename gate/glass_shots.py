@@ -410,7 +410,9 @@ def main():
         # و«فورم الحجز» طلع الدرج — صورة باسم غلط أسوأ من صورة ناقصة.
         want = path[-1]
         shot("%s.png" % name,
-             require=lambda: (not drawer_is_open()) and any(want in n["label"] for n in nodes(ui())),
+             # مطابقة تامة مش «فيها الكلمة»: «الإشعارات» موجودة في نص البانر على
+             # الرئيسية، فالمطابقة الجزئية عدّت صورة الرئيسية باسم الإشعارات.
+             require=lambda: (not drawer_is_open()) and any(n["label"] == want for n in nodes(ui())),
              why="الشاشة مش اللي اسمها (%s)" % want)
     tap_label("الرئيسية")
     time.sleep(1.0)
