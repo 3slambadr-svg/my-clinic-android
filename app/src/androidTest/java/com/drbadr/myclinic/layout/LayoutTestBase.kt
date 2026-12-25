@@ -333,7 +333,7 @@ abstract class LayoutTestBase {
             skippedStep("tap the row containing «$part»", "not on the screen")
             return false
         }
-        val i = candidates.minByOrNull { nodes[it].boundsInRoot.height() }!!
+        val i = candidates.minByOrNull { nodes[it].boundsInRoot.height }!!
         all[i].performClick()
         rule.waitForIdle()
         return true
@@ -420,7 +420,7 @@ abstract class LayoutTestBase {
             textOf(it).isNotBlank() && it.children.none { c -> textOf(c).isNotBlank() }
         }.filter {
             val b = it.boundsInRoot
-            b.width() > 1f && b.height() > 1f && b.bottom < bottomBand && b.top > topBand
+            b.width > 1f && b.height > 1f && b.bottom < bottomBand && b.top > topBand
         }
         var overlaps = 0
         for (i in leaves.indices) {
@@ -592,7 +592,7 @@ abstract class LayoutTestBase {
         }
         val (w, h) = windowPx()
         val b = nodes[0].boundsInRoot
-        val visibleBefore = b.top >= 0f && b.bottom <= h && b.height() > 1f
+        val visibleBefore = b.top >= 0f && b.bottom <= h && b.height > 1f
         log("DRAWERROW «$label» before scroll bounds=${b} window=${w}x$h visible=$visibleBefore")
         if (visibleBefore) return true
         val scrolled = runCatching { all[0].performScrollTo(); true }.getOrElse {
@@ -605,7 +605,7 @@ abstract class LayoutTestBase {
             return false
         }
         val after = all[0].fetchSemanticsNode().boundsInRoot
-        val ok = after.top >= 0f && after.bottom <= h && after.height() > 1f
+        val ok = after.top >= 0f && after.bottom <= h && after.height > 1f
         log("DRAWERROW «$label» after scroll bounds=$after visible=$ok")
         if (!ok) problem("«$label» is still outside the window after scrolling: $after in ${w}x$h")
         return ok

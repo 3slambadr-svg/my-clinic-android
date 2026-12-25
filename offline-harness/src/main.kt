@@ -271,16 +271,23 @@ private fun pounds(piasters: Long): String = String.format(java.util.Locale.US, 
 fun crossFrontEnd(): Int {
     crossFails = 0
 
-    // real/ is refreshed from core/ by CI for four files; Money.kt is the fifth and the
-    // workflow does not copy it yet. Prove the copy is today's code instead of trusting it.
-    val moneySrc = File("app/src/main/java/com/drbadr/myclinic/core/Money.kt")
-    val moneyCopy = File("offline-harness/real/Money.kt")
+    // real/ is refreshed from core/ by CI for the files in its loop. Any core file the harness
+    // compiles that the loop does not copy has to be proved to be today's code here — otherwise
+    // the check runs against an older copy and reports PASS about code that is not in the app.
+    // Ar.kt is the second such file: Fmt.relativeDay() calls into it, and a stale copy would
+    // change every «متأخرة ٣ أيام» the checks read.
+    fun copyState(name: String): String {
+        val src = File("app/src/main/java/com/drbadr/myclinic/core/$name")
+        val copy = File("offline-harness/real/$name")
+        return when {
+            !src.exists() || !copy.exists() -> "missing:$name"
+            src.readText() == copy.readText() -> "same"
+            else -> "stale:$name"
+        }
+    }
+    val copies = listOf("Money.kt", "Ar.kt").map { copyState(it) }
     check("harness.money_is_todays_code",
-        when {
-            !moneySrc.exists() || !moneyCopy.exists() -> "missing"
-            moneySrc.readText() == moneyCopy.readText() -> "same"
-            else -> "stale"
-        }, "same")
+        if (copies.all { it == "same" }) "same" else copies.first { it != "same" }, "same")
     val today = LocalDate.now()
     val zone = ZoneId.systemDefault()
 
