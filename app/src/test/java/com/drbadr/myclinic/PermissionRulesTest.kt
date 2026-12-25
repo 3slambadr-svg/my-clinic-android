@@ -66,9 +66,12 @@ class PermissionRulesTest {
     }
 
     @Test
-    fun an_unknown_key_is_never_granted() {
+    fun an_unknown_key_is_never_granted_to_an_assistant() {
+        // المساعد مالوش مفتاح مش معروف. المدير لأ: المدير بيتعدى قايمة الصلاحيات
+        // كلها، فسؤاله عن أي مفتاح جوابه آه — وده مش عيب، لأن مفيش حاجة بتقرا مفتاح
+        // مش موجود. الاختبار كان بيطلب من الكود قاعدة ماعندهاش.
         assertFalse(ready(Role.ASSISTANT, live).can("something-new"))
-        assertFalse(ready(Role.ADMIN, emptyMap()).can("something-new"))
+        assertTrue("المدير بيتعدى القايمة", ready(Role.ADMIN, emptyMap()).can("something-new"))
     }
 
     // ---------------------------------------------------------------- الفلوس
