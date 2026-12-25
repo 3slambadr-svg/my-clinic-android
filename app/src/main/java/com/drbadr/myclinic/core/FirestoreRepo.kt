@@ -556,7 +556,7 @@ class FirestoreRepo(
         rxList.clear(); discountList.clear(); storeList.clear(); storePayList.clear()
         pendingWrites.clear(); writeStates.clear()
         loaded = false; lastError = null
-        Outbox.clear()
+        Outbox.parkForSignOut()
     }
 
     // ---------- الكتابة ----------

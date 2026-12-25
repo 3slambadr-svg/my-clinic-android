@@ -104,7 +104,7 @@ object SettingsStore {
      * السحابة. النص ده مكتوب في الشاشة قبل الزرار: «البيانات على السحابة مش هتتمسح».
      */
     fun clearLocal(ctx: Context, state: com.drbadr.myclinic.ui.AppState) {
-        Outbox.clear()
+        Outbox.parkForSignOut()
         state.diag.clear()
         // الزر بيقول «امسح البيانات من الجهاز ده»، وسجل التنبيهات على الجهاز ده.
         // من غير السطر ده شارة الدرج بتفضل بعد المسح، والوعد يبقى ناقص.

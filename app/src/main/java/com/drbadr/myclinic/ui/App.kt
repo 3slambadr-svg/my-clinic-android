@@ -442,7 +442,7 @@ class AppState(
         diag.clear()
         // المرآة والطابور بيتفضّوا: حساب خارج مابيسيبش كتاباته ولا بياناته لحساب تاني.
         (repo as? FirestoreRepo)?.reset()
-        Outbox.clear()
+        Outbox.parkForSignOut()
         repo = DemoRepo()
         identity = IdentityState.SignedOut
         route = Route.Home

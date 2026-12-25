@@ -192,6 +192,23 @@ object Outbox {
         p.edit().putString(KEY, out.toString()).apply()
     }
 
+    /**
+     * خروج أو مسح محلي: الطابور بيتحفظ، مش بيتشال.
+     *
+     * قبل كده `clear()` كانت بتتندى من خمس شاشات ومن `reset()` ومن `clearLocal()`،
+     * فدفعة اتسجلت والشبكة واقعة كانت بتضيع بالكامل عند الخروج — السيرفر مابيعرفش
+     * حاجة، والشاشة مابتقولش حاجة. البنود معلمة بالـ uid أصلاً، فاللي بيتحفظ بيتعاد
+     * إرساله أول ما نفس الحساب يدخل تاني، واللي لحساب تاني بيتخطى في العامل.
+     */
+    @Synchronized
+    fun parkForSignOut() {
+        if (pendingCount() == 0) clear()
+    }
+
+    /** عدد الكتابات اللي لسه مابعتتش — بيتقال للدكتور قبل أي مسح. */
+    fun pendingCount(): Int = all().size
+
+    @Synchronized
     fun remove(collection: String, id: String) {
         val p = prefs() ?: return
         val old = JSONArray(p.getString(KEY, "[]"))
@@ -228,7 +245,7 @@ object Outbox {
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
-        WorkManager.getInstance(c).enqueueUniqueWork(WORK, ExistingWorkPolicy.KEEP, req)
+        WorkManager.getInstance(c).enqueueUniqueWork(WORK, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 }
 
@@ -296,6 +313,8 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 failed++
             }
         }
+        // بند دخل الطابور والشغل شغال: من غير المسحة دي بيفضل مستني حاجة تانية تصحّيه.
+        if (failed == 0 && pendingCount() > 0) schedule()
         return if (failed > 0) Result.retry() else Result.success()
     }
 }
