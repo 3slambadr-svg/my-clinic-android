@@ -1780,13 +1780,36 @@ def _prescription_walk():
 # ---------------------------------------------------------------- money
 
 def open_nav(path, d, tag):
+    """Follow a navigation path and prove each step moved the screen.
+
+    On API 30 the nav bar is drawn but its items come back at zero size, and a tap placed by
+    eye landed on the Home content instead: the money lane then read «no line on the screen
+    carries رصيد» while its own screenshot showed Home. A step that changes nothing is a
+    refusal here, with the screen's own text, not a silent success.
+    """
     for label in path:
         hits, _ = find_scroll(label)
         if not hits:
             shot(os.path.join(d, "shot_%s_missing_%s.png" % (tag, label[:6])))
             return False
-        tap(*max(hits, key=lambda h: h["tap"][1])["tap"])
-        time.sleep(2.0)
+        before = screen_key()
+        tapped = False
+        for attempt in (1, 2):
+            tap(*max(hits, key=lambda h: h["tap"][1])["tap"])
+            time.sleep(2.0)
+            if screen_key() != before:
+                tapped = True
+                break
+            if ime_shown():
+                close_ime()
+            hits, _ = find_scroll(label)
+            if not hits:
+                break
+        if not tapped:
+            shot(os.path.join(d, "shot_%s_stuck_%s.png" % (tag, label[:6])))
+            note("nav: tapping «%s» changed nothing — on screen: %s"
+                 % (label, " | ".join(texts(ui())[:8])[:200]))
+            return False
     return True
 
 
@@ -2814,6 +2837,16 @@ def main():
     # ignore red. Every other NOT-TESTED is a gap in the build and still fails the run.
     env_limited = [r for r in untested if r.get("env")]
     gaps = [r for r in untested if not r.get("env")]
+    # Instrument rule: a lane that ends with no PASS at all did not measure anything. The real
+    # lane once reported success while its own artifact said "nothing could be installed" — a
+    # green job that measured nothing is worse than a red one, because someone relies on it.
+    passed = [r for r in RESULTS if r["status"] == "PASS"]
+    if not passed:
+        note("gate: this lane produced no PASS verdict at all — it measured nothing, so it fails "
+             "whatever its exit code was going to be")
+        write_summary(sha, md5, ver)
+        stop_logs()
+        return 1
     note("gate: %d checks, %d failed, %d not tested (%d of them unmeasurable here: %s), %d gaps"
          % (len(RESULTS), len(red), len(untested), len(env_limited),
             ", ".join(r["id"] for r in env_limited) or "none", len(gaps)))
