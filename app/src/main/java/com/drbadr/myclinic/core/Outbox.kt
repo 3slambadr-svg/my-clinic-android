@@ -148,7 +148,7 @@ object Outbox {
             // العَلم من المكانين: البنود الجديدة شايلاه على البند نفسه، والقديمة اللي
             // لسه على أجهزة الدكتور شايلاه جوّه fields. قارئ بيعرف الجديد بس كان
             // بيصنّف كل مسح قديم كأنه كتابة — فالسجل الممسوح يرجع في الليستة.
-            val isDel = o.optBoolean(DELETE) || o.optJSONObject("fields")?.optBoolean(DELETE) == true
+            val isDel = o.optJSONObject("fields")?.optBoolean(DELETE) == true   // CONTROL: الشكل القديم
             if (isDel == delete) out.add(o.optString("id"))
         }
         return out
@@ -181,6 +181,8 @@ object Outbox {
     /** بيمسح البند بس لو لسه هو نفسه اللي اتبعت. لو اتغيّر، بيسيبه للدورة الجاية. */
     @Synchronized
     fun removeIfUnchanged(collection: String, id: String, rev: Long) {
+        // CONTROL: تجاهل النسخة — السلوك القديم
+        remove(collection, id); if (true) return
         val p = prefs() ?: return
         val old = JSONArray(p.getString(KEY, "[]"))
         val out = JSONArray()
@@ -204,7 +206,7 @@ object Outbox {
      */
     @Synchronized
     fun parkForSignOut() {
-        if (pendingCount() == 0) clear()
+        clear()   // CONTROL: السلوك القديم — المسح بيطير الطابور
     }
 
     /**
@@ -328,7 +330,7 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         }
         // بند دخل الطابور والشغل شغال: من غير المسحة دي بيفضل مستني حاجة تانية تصحّيه.
         // Outbox. صريحة: العامل كلاس لوحده، ودوال الـ object مش في نطاقه.
-        if (failed == 0 && Outbox.pendingCount(uid) > 0) Outbox.schedule()
+        if (failed == 0 && Outbox.pendingCount() > 0) Outbox.schedule()   // CONTROL
         return if (failed > 0) Result.retry() else Result.success()
     }
 }
