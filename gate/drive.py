@@ -3147,6 +3147,331 @@ def run_bookings():
          % (before_new, after_new, B["newNameText"]))
 
 
+# ---------------------------------------------------------------- bookings, part two
+# C27 «ملغي» and C28 the permanent patient-file delete.
+#
+# Both stages create their own booking for a brand-new patient, so they do not depend on
+# what C26 left behind: a stage that reads state another stage changed is a stage that
+# reports the other stage's bugs.
+
+def _bk_join(t):
+    return " | ".join(t)
+
+
+def _bk_counter_sum():
+    """The day's counters added up — the app's own state, not a sentence it printed."""
+    total = 0
+    for x in texts(ui()):
+        m = re.match(r"^\s*(\d+)\s+(محجوز|في الانتظار|خلص|لم يحضر|ملغي)\s*$", x or "")
+        if m:
+            total += int(m.group(1))
+    return total
+
+
+def _bk_counter(label):
+    """One named counter's number, or None when the counter is not on screen at all."""
+    for x in texts(ui()):
+        m = re.match(r"^\s*(\d+)\s+" + label + r"\s*$", x or "")
+        if m:
+            return int(m.group(1))
+    return None
+
+
+def _bk_dismiss(B, d, tag):
+    nodes, _ = parse(ui())
+    for n in nodes:
+        if (n["text"] or "").strip() == B["bannerOk"]:
+            c = center(n["bounds"])
+            if c is not None:
+                tap(*c)
+                time.sleep(1.6)
+                shot(os.path.join(d, "shot_%s.png" % tag))
+                return True
+    return False
+
+
+def _bk_on_queue(B, d, tag):
+    ensure_home()
+    go_tab(B["tab"])
+    time.sleep(1.8)
+    shot(os.path.join(d, "shot_%s.png" % tag))
+    return texts(ui())
+
+
+def _bk_open_row(name, d, tag):
+    hits, _ = find_scroll(name, max_swipes=3)
+    if not hits:
+        return None
+    tap(*hits[0]["tap"])
+    time.sleep(1.8)
+    shot(os.path.join(d, "shot_%s.png" % tag))
+    return texts(ui())
+
+
+def _bk_press_exact(label, d, tag, swipes=2):
+    """Press the node whose whole text is the label.
+
+    Contains-matching is what turned «لم يحضر» into a tap on the dialog's hint sentence
+    and reported a screen that had never changed. Only an exact node counts.
+    """
+    for _ in range(swipes + 1):
+        nodes, _ = parse(ui())
+        for n in nodes:
+            if (n["text"] or "").strip() == label:
+                c = center(n["bounds"])
+                if c is not None:
+                    tap(*c)
+                    time.sleep(2.5)
+                    shot(os.path.join(d, "shot_%s.png" % tag))
+                    return True, "exact node «%s»" % label
+        swipe_up()
+        time.sleep(1.0)
+    shot(os.path.join(d, "shot_%s.png" % tag))
+    return False, ("no node whose whole text is «%s»; on screen: %s"
+                   % (label, _bk_join(texts(ui())[:14]) or "nothing"))
+
+
+def _bk_new_booking(B, name, d, tag):
+    """Save a booking for a brand-new patient with no service. Returns (ok, why)."""
+    control = field_by_id(B["newTag"])
+    if control is None:
+        return False, "no control tagged %s on the bookings screen" % B["newTag"]
+    tap(*control)
+    time.sleep(2.0)
+    shot(os.path.join(d, "shot_form_%s.png" % tag))
+    if B["formMarker"] not in _bk_join(texts(ui())):
+        return False, "«%s» did not open. The screen says: %s" % (
+            B["formMarker"], _bk_join(texts(ui())[:14]))
+    f = field_by_id(B["nameTag"])
+    if f is None:
+        return False, "the form has no field tagged %s" % B["nameTag"]
+    tap(*f)
+    time.sleep(0.5)
+    sh("input", "text", name)
+    time.sleep(0.6)
+    shot(os.path.join(d, "shot_form_filled_%s.png" % tag))
+    sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.0)
+    panel = ime_top()
+    if panel is not None:
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.0)
+        panel = ime_top()
+    pressed, why = press([B["saveBooking"]], max_swipes=2, above=panel)
+    time.sleep(3.0)
+    shot(os.path.join(d, "shot_saved_%s.png" % tag))
+    if not pressed:
+        return False, "«%s» was not pressed: %s" % (B["saveBooking"], why)
+    _bk_dismiss(B, d, "banner_%s" % tag)
+    return True, "saved"
+
+
+def run_cancel_kind():
+    """«ملغي»: the cancel dialog's other branch.
+
+    «لم يحضر» keeps its row and its counter. Whether «ملغي» does the same is a separate
+    question about the same dialog, and the day's counters are the answer that matters —
+    a cancelled booking that vanishes from the counters changes the day's money.
+    """
+    B = CFG.get("bookings", {})
+    cid = "C27"
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    ids = {k: cid + k for k in "abcd"}
+    names = {"a": "new_booking_lands", "b": "cancel_dialog_offers_both",
+             "c": "cancelled_keeps_the_row", "d": "cancelled_has_its_own_counter"}
+    order = "abcd"
+
+    def stop_at(k, detail):
+        check(ids[k], names[k], "FAIL", detail, d)
+        for later in order[order.index(k) + 1:]:
+            check(ids[later], names[later], "NOT-TESTED",
+                  "stopped at %s: %s" % (names[k], detail), d)
+
+    def good(k, detail):
+        check(ids[k], names[k], "PASS", detail, d)
+
+    name = B.get("cancelName", "ProbeCancel")
+
+    # a) a booking of its own, so the counters start from something known
+    _bk_on_queue(B, d, "queue_before")
+    before = _bk_counter_sum()
+    no_show_before = _bk_counter(B["noShow"]) or 0
+    ok, why = _bk_new_booking(B, name, d, "new")
+    if not ok:
+        stop_at("a", "the new booking was not saved: %s" % why)
+        return
+    after_new = _bk_counter_sum()
+    if after_new != before + 1:
+        stop_at("a", "the day's counters went %d -> %d after saving «%s» (expected one more). "
+                     "The screen says: %s"
+                % (before, after_new, name, _bk_join(texts(ui())[:16])))
+        return
+    good("a", "the day's counters went %d -> %d when «%s» was saved" % (before, after_new, name))
+
+    # b) the dialog offers both branches
+    s = _bk_open_row(name, d, "sheet_cancel")
+    if s is None:
+        stop_at("b", "no row carrying «%s» on the queue" % name)
+        return
+    pressed, why = press([B["cancel"]], max_swipes=2)
+    time.sleep(2.5)
+    shot(os.path.join(d, "shot_cancel_dialog.png"))
+    j = _bk_join(texts(ui()))
+    if not pressed:
+        stop_at("b", "«%s» was not pressed: %s" % (B["cancel"], why))
+        return
+    if B["noShow"] not in j or B["cancelKind"] not in j:
+        stop_at("b", "the cancel dialog does not offer both «%s» and «%s». It says: %s"
+                % (B["noShow"], B["cancelKind"], j[:400]))
+        return
+    good("b", "the cancel dialog offers «%s» and «%s»" % (B["noShow"], B["cancelKind"]))
+
+    # c) «ملغي» itself: the row must stay, and so must its number in the counters
+    pressed, why = _bk_press_exact(B["cancelKind"], d, "after_cancelled")
+    if not pressed:
+        stop_at("c", "«%s» was not pressed: %s" % (B["cancelKind"], why))
+        return
+    dismissed = _bk_dismiss(B, d, "banner_after_cancelled")
+    t = texts(ui())
+    j = _bk_join(t)
+    after_cancel = _bk_counter_sum()
+    if name not in j:
+        swipe_up()
+        time.sleep(1.2)
+        shot(os.path.join(d, "shot_after_cancelled_scrolled.png"))
+        j = _bk_join(texts(ui()))
+    if name not in j or after_cancel != after_new:
+        stop_at("c", "after «%s» the day's counters went %d -> %d (a cancelled booking that "
+                     "keeps its row must keep its number) and «%s» is %s on the list "
+                     "(banner dismissed=%s). The screen says: %s"
+                % (B["cancelKind"], after_new, after_cancel,
+                   "still" if name in j else "no longer", dismissed, j[:400]))
+        return
+    good("c", "with the banner dismissed the day's counters still read %d and «%s» is still "
+              "on the list" % (after_cancel, name))
+
+    # d) and it has its own counter, separate from «لم يحضر»
+    cancelled_n = _bk_counter(B["cancelKind"])
+    no_show_after = _bk_counter(B["noShow"]) or 0
+    if not cancelled_n:
+        stop_at("d", "there is no «%s» counter on the day even though a booking was cancelled "
+                     "with it. The screen says: %s" % (B["cancelKind"], _bk_join(texts(ui())[:16])))
+        return
+    if no_show_after != no_show_before:
+        stop_at("d", "the «%s» counter moved from %d to %d when a booking was cancelled as "
+                     "«%s» — the two branches are counted together. The screen says: %s"
+                % (B["noShow"], no_show_before, no_show_after, B["cancelKind"],
+                   _bk_join(texts(ui())[:16])))
+        return
+    good("d", "the day carries a «%d %s» counter and the «%s» counter stayed at %d"
+         % (cancelled_n, B["cancelKind"], B["noShow"], no_show_after))
+
+
+def run_patient_file_delete():
+    """Deleting the patient file from the queue: the file goes, and so must the booking.
+
+    The old page's deletePatientFull removed the patient with their bookings; a file that
+    disappears while its booking keeps a place in the day's queue is a queue entry with
+    nobody behind it, and the counters would still count it.
+    """
+    B = CFG.get("bookings", {})
+    cid = "C28"
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    ids = {k: cid + k for k in "abcde"}
+    names = {"a": "new_booking_lands", "b": "file_opens_from_the_row",
+             "c": "file_delete_dialog_offers_delete", "d": "patient_gone_from_the_list",
+             "e": "booking_gone_from_the_queue"}
+    order = "abcde"
+
+    def stop_at(k, detail):
+        check(ids[k], names[k], "FAIL", detail, d)
+        for later in order[order.index(k) + 1:]:
+            check(ids[later], names[later], "NOT-TESTED",
+                  "stopped at %s: %s" % (names[k], detail), d)
+
+    def good(k, detail):
+        check(ids[k], names[k], "PASS", detail, d)
+
+    name = B.get("filePatient", "ProbeFile")
+
+    _bk_on_queue(B, d, "queue_before")
+    before = _bk_counter_sum()
+    ok, why = _bk_new_booking(B, name, d, "new")
+    if not ok:
+        stop_at("a", "the new booking was not saved: %s" % why)
+        return
+    after_new = _bk_counter_sum()
+    if after_new != before + 1:
+        stop_at("a", "the day's counters went %d -> %d after saving «%s» (expected one more). "
+                     "The screen says: %s" % (before, after_new, name, _bk_join(texts(ui())[:16])))
+        return
+    good("a", "the day's counters went %d -> %d when «%s» was saved" % (before, after_new, name))
+
+    # b) the row opens the patient's file
+    s = _bk_open_row(name, d, "sheet_file")
+    if s is None:
+        stop_at("b", "no row carrying «%s» on the queue" % name)
+        return
+    pressed, why = press([B["openFile"]], max_swipes=2)
+    time.sleep(2.5)
+    shot(os.path.join(d, "shot_patient_file.png"))
+    j = _bk_join(texts(ui()))
+    if not pressed:
+        stop_at("b", "«%s» was not pressed: %s" % (B["openFile"], why))
+        return
+    if B["fileMarker"] not in j or name not in j:
+        stop_at("b", "the file of «%s» did not open: «%s» is not on screen. It says: %s"
+                % (name, B["fileMarker"], j[:400]))
+        return
+    good("b", "the row opened the file of «%s» («%s» is on it)" % (name, B["fileMarker"]))
+
+    # c) the delete control and its dialog
+    pressed, why = _bk_press_exact(B["patientDelete"], d, "file_delete_dialog", swipes=2)
+    if not pressed:
+        stop_at("c", "the file carries no «%s» control: %s" % (B["patientDelete"], why))
+        return
+    j = _bk_join(texts(ui()))
+    if B["patientDeleteConfirm"] not in j:
+        stop_at("c", "the delete dialog has no «%s». It says: %s"
+                % (B["patientDeleteConfirm"], j[:400]))
+        return
+    good("c", "«%s» opened a dialog carrying «%s»"
+         % (B["patientDelete"], B["patientDeleteConfirm"]))
+
+    # d) confirm: the file goes
+    pressed, why = _bk_press_exact(B["patientDeleteConfirm"], d, "after_file_delete")
+    if not pressed:
+        stop_at("d", "«%s» was not pressed: %s" % (B["patientDeleteConfirm"], why))
+        return
+    time.sleep(2.0)
+    j = _bk_join(texts(ui()))
+    if name in j:
+        stop_at("d", "after «%s» the name «%s» is still on screen. The screen says: %s"
+                % (B["patientDeleteConfirm"], name, j[:400]))
+        return
+    good("d", "after «%s» the file of «%s» is gone from the patients list"
+         % (B["patientDeleteConfirm"], name))
+
+    # e) and the booking went with it
+    _bk_on_queue(B, d, "queue_after")
+    after = _bk_counter_sum()
+    j = _bk_join(texts(ui()))
+    if name in j:
+        swipe_up()
+        time.sleep(1.2)
+        shot(os.path.join(d, "shot_queue_after_scrolled.png"))
+        j = _bk_join(texts(ui()))
+    if name in j or after != before:
+        stop_at("e", "the file was deleted but the day's queue still carries «%s» and the "
+                     "counters read %d (they were %d before the booking was made). The screen "
+                     "says: %s" % (name, after, before, j[:400]))
+        return
+    good("e", "the day's counters went back to %d and «%s» is off the queue after the file "
+              "was deleted" % (after, name))
+
+
 # ---------------------------------------------------------------- whole-run checks
 
 def check_crash_scan():
@@ -3391,6 +3716,8 @@ def main():
         guarded(run_money, CFG.get("money", {}).get("id", "C20"), "payment_flow")
     if want("bookings"):
         guarded(run_bookings, CFG.get("bookings", {}).get("id", "C26"), "bookings_flows")
+        guarded(run_cancel_kind, "C27", "booking_cancelled_kind")
+        guarded(run_patient_file_delete, "C28", "patient_file_delete")
         guarded(run_visit_items, CFG.get("visits", {}).get("id", "C21"), "visit_items")
     if want("lock"):
         guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
