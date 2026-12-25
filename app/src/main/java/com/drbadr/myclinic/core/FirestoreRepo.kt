@@ -356,7 +356,10 @@ class FirestoreRepo(
                             d.id, str(d, "name"), num(d, "qty").toInt(),
                             if (d.contains("minQty")) num(d, "minQty").toInt() else 0,
                             str(d, "storeId"), str(d, "status").ifBlank { "pending" },
-                            str(d, "orderedAt")
+                            str(d, "orderedAt"),
+                            // الاسم زي الصفحة: `note` (app.js:5635). صف قديم مالوش
+                            // الحقل بيقرا فاضي، مش بيرمي.
+                            note = str(d, "note")
                         )
                     )
                 }
@@ -669,6 +672,26 @@ class FirestoreRepo(
         val clean = name.trim()
         if (expenseCatsCache.none { it == clean }) return WriteReceipt("clinic", "expenseCats", WriteState.ACKED)
         return writeExpenseCats(expenseCatsCache.filter { it != clean }, "شيل نوع مصروف")
+    }
+
+    /**
+     * نص رسالة المستلزمات على مستند العيادة — نفس `patchClinic({supplyTemplate})` عند
+     * الصفحة (app.js:5665): حقل واحد، فبيوصل لكل الأجهزة، والاسم واحد فالصفحة والتطبيق
+     * بيقروا نص بعض.
+     */
+    override fun saveSupplyTemplate(text: String): WriteReceipt {
+        refuseWrite("حفظ نص رسالة المستلزمات")
+        val clean = text.trim()
+        supplyTemplateCache = clean
+        val key = "clinic/supplyTemplate"
+        writeStates[key] = WriteState.QUEUED
+        clinic.set(mapOf("supplyTemplate" to clean), com.google.firebase.firestore.SetOptions.merge())
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "حفظ نص رسالة المستلزمات فشل: ${e.message}"
+            }
+        return WriteReceipt("clinic", "supplyTemplate", writeStates[key] ?: WriteState.QUEUED)
     }
 
     override fun addExpense(e: Expense): WriteReceipt {
@@ -1064,7 +1087,7 @@ class FirestoreRepo(
         if (idx >= 0) supplyList[idx] = s else supplyList.add(s)
         val supplyFields = mapOf(
             "name" to s.name, "qty" to s.qty, "minQty" to s.minQty, "storeId" to s.storeId,
-            "status" to s.status, "orderedAt" to s.orderedAt,
+            "status" to s.status, "orderedAt" to s.orderedAt, "note" to s.note,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )
         return if (idx >= 0) patchExisting("supplies", s.id, supplyFields) { supplyList.removeAll { it.id == s.id } }
