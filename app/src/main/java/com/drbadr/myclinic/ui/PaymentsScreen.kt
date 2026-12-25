@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.IdentityState
@@ -141,7 +142,7 @@ fun PaymentsScreen(state: AppState) {
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary
             )
-            Text(if (ready) "${todayTotals.payments} دفعة" else "…", style = MaterialTheme.typography.bodyMedium)
+            Text(if (ready) Ar.payments(todayTotals.payments) else "…", style = MaterialTheme.typography.bodyMedium)
         }
         PaymentBox {
             Text("تحصيل الشهر", style = MaterialTheme.typography.titleMedium)
@@ -149,11 +150,11 @@ fun PaymentsScreen(state: AppState) {
                 if (ready) money.text(monthTotals.collected) else "…",
                 style = MaterialTheme.typography.titleLarge
             )
-            Text(if (ready) "${monthTotals.payments} دفعة" else "…", style = MaterialTheme.typography.bodyMedium)
+            Text(if (ready) Ar.payments(monthTotals.payments) else "…", style = MaterialTheme.typography.bodyMedium)
         }
 
         PaymentBox {
-            Text("${rows.size} دفعة مسجلة", style = MaterialTheme.typography.titleMedium)
+            Text(Ar.paymentsRecorded(rows.size), style = MaterialTheme.typography.titleMedium)
             if (!ready) {
                 Text(
                     if (failed != null) "البيانات ما اتحمّلتش من السحابة.\nاتأكد من النت وجرّب تاني."

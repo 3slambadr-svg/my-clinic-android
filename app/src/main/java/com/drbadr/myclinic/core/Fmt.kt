@@ -110,15 +110,14 @@ object Fmt {
     fun daysBetween(from: LocalDate, to: LocalDate): Long =
         java.time.temporal.ChronoUnit.DAYS.between(from, to)
 
-    /** «متأخرة 3 أيام» / «النهاردة» / «بعد 5 أيام» */
+    /** «متأخرة 3 أيام» / «النهاردة» / «بعد 5 أيام» — الصيغ كلها من [Ar]. */
     fun relativeDay(target: LocalDate, today: LocalDate): String {
         val d = daysBetween(today, target)
         return when {
             d == 0L -> "النهاردة"
             d == 1L -> "بكرة"
-            d == -1L -> "متأخرة يوم"
-            d > 1 -> "بعد $d أيام"
-            else -> "متأخرة ${-d} أيام"
+            d < 0L -> Ar.lateByDays((-d).toInt())
+            else -> Ar.afterDays(d.toInt())
         }
     }
 }

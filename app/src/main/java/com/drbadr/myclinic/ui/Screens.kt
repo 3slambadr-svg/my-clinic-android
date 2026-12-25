@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.drbadr.myclinic.BuildConfig
+import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.Booking
 import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.R
@@ -180,7 +181,7 @@ fun HomeScreen(state: AppState) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
             HomeTile(
                 Modifier.weight(1f), "حجوزات النهاردة", bookings.size.toString(),
-                hint = if (bookings.isEmpty()) "مفيش حجز لسه" else "${bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.DONE }} خلصوا",
+                hint = if (bookings.isEmpty()) "مفيش حجز لسه" else Ar.finished(bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.DONE }),
                 tint = null, stroke = p.line, onClick = { state.open(Route.Bookings) }
             )
             HomeTile(
@@ -195,12 +196,12 @@ fun HomeScreen(state: AppState) {
             // محصّل النهاردة دايمًا OK_WEAK بإطار OK — حتى لو صفر — زي الصفحة.
             if (canMoney) HomeTile(
                 Modifier.weight(1f), "محصّل النهاردة", money.text(income),
-                hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else "${paymentsToday.size} دفعة",
+                hint = if (paymentsToday.isEmpty()) "مفيش تحصيل لسه" else Ar.payments(paymentsToday.size),
                 tint = p.okWeak, stroke = p.ok, onClick = { state.open(Route.AccountsToday) }
             )
             if (canSeeMoney) HomeTile(
                 Modifier.weight(1f), "إجمالي المديونيات", money.text(debts),
-                hint = if (debts > 0L) "${money.rows(today).count { it.debt > 0L }} مريض عليهم فلوس" else null,
+                hint = if (debts > 0L) Ar.debtors(money.rows(today).count { it.debt > 0L }) else null,
                 tint = if (debts > 0L) p.dangerWeak else null,
                 stroke = if (debts > 0L) p.danger else p.line,
                 onClick = { state.open(Route.Accounts) }
@@ -318,7 +319,8 @@ fun HomeScreen(state: AppState) {
                     }
                 val doneToday = bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.DONE }
                 if (doneToday > 0) Text(
-                    "$doneToday خلصوا النهاردة وخرجوا من الطابور — موجودين في «كل الحجوزات» وفي سجل المريض.",
+                    if (doneToday == 1) "واحد خلص النهاردة وخرج من الطابور — موجود في «كل الحجوزات» وفي سجل المريض."
+                    else "$doneToday خلصوا النهاردة وخرجوا من الطابور — موجودين في «كل الحجوزات» وفي سجل المريض.",
                     style = TextStyle(fontSize = TS.meta, color = p.muted)
                 )
             }
@@ -354,11 +356,11 @@ fun HomeScreen(state: AppState) {
                                 if (f.note.isNotBlank()) add(f.note)
                                 val bal = Money(state.repo).balance(f.patientId)
                                 if (canSeeMoney && bal > 0L) add("عليه " + Money(state.repo).text(bal))
-                                if (f.everyDays > 0) add(everyLabel(f.everyDays))
-                                if (f.missedCount > 0) add("غاب ${f.missedCount} مرة")
+                                if (f.everyDays > 0) add(Ar.every(f.everyDays))
+                                if (f.missedCount > 0) add("غاب " + Ar.times(f.missedCount))
                                 if (f.rollCount > 0) add(
                                     "متحوّل من " + (f.origDate?.let { Fmt.date(it) } ?: "") +
-                                        (if (f.rollCount > 1) " · اتأجل ${f.rollCount} مرات" else "")
+                                        (if (f.rollCount > 1) " · اتأجل " + Ar.times(f.rollCount) else "")
                                 )
                             }
                             if (bits.isNotEmpty()) Text(
@@ -466,7 +468,12 @@ fun HomeScreen(state: AppState) {
                         if (pointing.isNotEmpty()) {
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "ومعاه " + (if (pointing.size == 1) "متابعة واحدة" else "${pointing.size} متابعات") + " اتعملوا من الحجز ده.",
+                                "ومعاه " + (when {
+                                    pointing.size == 1 -> "متابعة واحدة اتعملت"
+                                    pointing.size == 2 -> "متابعتين اتعملوا"
+                                    pointing.size in 3..10 -> "${pointing.size} متابعات اتعملوا"
+                                    else -> "${pointing.size} متابعة اتعملوا"
+                                }) + " من الحجز ده.",
                                 style = TextStyle(fontSize = TS.meta, color = p.muted)
                             )
                         }
@@ -475,7 +482,7 @@ fun HomeScreen(state: AppState) {
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "الزيارة اللي اتسجلت منه بتفضل في سجل المريض — هي حساب، مش ميعاد." +
-                                (if (paysOnThem > 0) " وفيه $paysOnThem دفعة متسجلة عليها، مش هتتمسح." else ""),
+                                (if (paysOnThem > 0) " وفيه " + Ar.count(paysOnThem, "مفيش دفعات", "دفعة واحدة متسجلة", "دفعتين متسجلتين", "دفعات متسجلة", "دفعة متسجلة") + " عليها، مش هتتمسح." else ""),
                             style = TextStyle(fontSize = TS.meta, color = p.muted)
                         )
                     }
@@ -495,16 +502,6 @@ fun HomeScreen(state: AppState) {
             }
         )
     }
-}
-
-/** «كل يوم / كل يومين / كل أسبوع / كل 15 يوم / كل شهر» — نفس fuEveryLabel في الصفحة (app.js:1671). */
-private fun everyLabel(n: Int): String = when (n) {
-    1 -> "كل يوم"
-    2 -> "كل يومين"
-    7 -> "كل أسبوع"
-    15 -> "كل 15 يوم"
-    30 -> "كل شهر"
-    else -> "كل $n أيام"
 }
 
 /** مربع رقم في الصفحة الرئيسية: عنوان صغير، رقم كبير، وشرح اختياري. */

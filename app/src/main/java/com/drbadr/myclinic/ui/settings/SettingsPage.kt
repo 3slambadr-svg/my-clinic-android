@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.BuildConfig
+import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.AlertLog
 import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.Fmt
@@ -399,7 +400,7 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
         // بيحصل من غير ما الدكتور يختاره.
         Line("القفل التلقائي",
             if (state.lockAfterMinutes <= 0) "مفيش"
-            else "بعد ${state.lockAfterMinutes} دقيقة في الخلفية")
+            else "بعد ${Ar.minutes(state.lockAfterMinutes)} في الخلفية")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SegBtn("مفيش", state.lockAfterMinutes <= 0) { state.lockAfterMinutes = 0 }
             SegBtn("١", state.lockAfterMinutes == 1) { state.lockAfterMinutes = 1 }

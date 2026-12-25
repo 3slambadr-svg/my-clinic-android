@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
@@ -119,7 +120,7 @@ fun PatientTabs(state: AppState, patient: Patient, tab: String, onTab: (String) 
                     mid = when {
                         f.cancelled -> "ملغية"
                         f.done -> "خلصت"
-                        f.everyDays > 0 -> "كل ${f.everyDays} يوم"
+                        f.everyDays > 0 -> Ar.every(f.everyDays)
                         else -> "متابعة"
                     },
                     right = f.note
