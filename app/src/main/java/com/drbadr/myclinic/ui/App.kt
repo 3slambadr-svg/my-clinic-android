@@ -541,7 +541,11 @@ fun MyClinicApp(state: AppState) {
                 )
                 ModalDrawerSheet(
                     modifier = Modifier.width(sheetW),
-                    drawerContainerColor = LocalPalette.current.surface.copy(alpha = 0.90f)
+                    // ٠.٧٨ مش ٠.٩٠: اللوح كان أبيض مصمت — الزجاج لازم يبان اللي وراه
+                    drawerContainerColor = LocalPalette.current.surface.copy(alpha = 0.78f),
+                    drawerShape = androidx.compose.foundation.shape.RoundedCornerShape(
+                        topEnd = 26.dp, bottomEnd = 26.dp
+                    )
                 ) { DrawerBody(state, labelsAlpha = labels) { scope.launch { drawerState.close() } } }
             }
         ) {
