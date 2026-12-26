@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
@@ -142,7 +143,7 @@ class PermissionMatrixTest {
         val s = assistantNoMoney()
         val before = s.repo.paymentsOf("p1").size
         render { PatientFileScreen(s, "p1") }
-        rule.onNodeWithText("+ دفعة").performClick()
+        rule.onNodeWithText("+ دفعة").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals("مفيش دفعة اتسجلت", before, s.repo.paymentsOf("p1").size)
         assertEquals("حوار الدفعة مفتحش", 0, nodesWith("حفظ"))
@@ -154,7 +155,7 @@ class PermissionMatrixTest {
         val s = assistantNoMoney()
         val before = s.repo.discountsOf("p1").size
         render { PatientFileScreen(s, "p1") }
-        rule.onNodeWithText("+ خصم").performClick()
+        rule.onNodeWithText("+ خصم").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals("مفيش خصم اتسجل", before, s.repo.discountsOf("p1").size)
         assertEquals("حوار الخصم مفتحش", 0, nodesWith("حفظ"))
@@ -165,7 +166,7 @@ class PermissionMatrixTest {
     fun assistant_cannot_edit_money() {
         val s = assistantNoMoney()
         render { PatientFileScreen(s, "p1") }
-        rule.onNodeWithText("تعديل الفلوس").performClick()
+        rule.onNodeWithText("تعديل الفلوس").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals("حوار تعديل الفلوس مفتحش", 0, nodesWith("السعر بعد الخصم"))
         assertTrue("لازم يبان سبب الرفض", nodesWith("محتاج حاجة كمان") > 0)
@@ -176,7 +177,7 @@ class PermissionMatrixTest {
         val s = assistantNoMoney()
         val before = s.repo.visitsOf("p1").size
         render { PatientFileScreen(s, "p1") }
-        rule.onNodeWithText("+ زيارة / خدمة").performClick()
+        rule.onNodeWithText("+ زيارة / خدمة").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals("مفيش زيارة بسعر اتسجلت", before, s.repo.visitsOf("p1").size)
         assertEquals("حوار الزيارة مفتحش", 0, nodesWith("حفظ"))
@@ -187,7 +188,7 @@ class PermissionMatrixTest {
     fun doctor_can_record_a_payment() {
         val s = doctor()
         render { PatientFileScreen(s, "p1") }
-        rule.onNodeWithText("+ دفعة").performClick()
+        rule.onNodeWithText("+ دفعة").performScrollTo().performClick()
         rule.waitForIdle()
         assertTrue("حوار الدفعة لازم يفتح للدكتور", nodesWith("حفظ") > 0)
     }

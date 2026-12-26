@@ -15,13 +15,13 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.MainActivity
+import com.drbadr.myclinic.TapInWindow
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -369,8 +369,9 @@ abstract class LayoutTestBase {
             return false
         }
         return runCatching {
-            all[0].performClick()
-            rule.waitForIdle()
+            // اللي بندوس عليه ممكن يكون صف في الدرج، والدرج بيتسحب (Shell.kt:581). الحارس
+            // المشترك بيسحب الأول ويتأكد إن نقطة الدوس جوه روت قبل ما يدوس.
+            TapInWindow.tap(rule, "tap «$label»", all[0])
             true
         }.getOrElse {
             // a label behind the keyboard or behind another window is not a click
@@ -428,20 +429,16 @@ abstract class LayoutTestBase {
         // الصف اتلقى، والدوسة مشيت، والثيم مابدّلش.
         runCatching { all[i].performScrollTo() }
         rule.waitForIdle()
-        // الدوسة على عقدة برّه الشاشة بترجع نجاح وهي مش دايسة حاجة. الحارس هنا مش
-        // للصف ده بس: أي صف درج يقع تحت الشاشة كان هيعدّي بصمت، والاختبار يفتكر
-        // إنه داس ووصل. بنقرا الحدود بعد الزحف وبنقارنها بحدود الروت.
-        val root = rule.onRoot().fetchSemanticsNode().boundsInRoot
-        val b = all[i].fetchSemanticsNode().boundsInRoot
-        val inside = b.left >= root.left - 0.5f && b.right <= root.right + 0.5f &&
-            b.top >= root.top - 0.5f && b.bottom <= root.bottom + 0.5f
-        if (!inside) {
-            problem("drawer row «$label» is outside the window after scrolling: row=$b window=$root")
-            return false
+        // الحارس بقى في `TapInWindow`: بيسحب، وبيتأكد إن نقطة الدوس جوه روت، وبعدها
+        // بيدوس. الحارس هنا مش للصف ده بس: أي صف درج يقع تحت الشاشة كان هيعدّي بصمت،
+        // والاختبار يفتكر إنه داس ووصل.
+        return runCatching {
+            TapInWindow.tap(rule, "drawer row «$label»", all[i])
+            true
+        }.getOrElse {
+            problem(it.message ?: "drawer row «$label»: the tap did not land")
+            false
         }
-        all[i].performClick()
-        rule.waitForIdle()
-        return true
     }
 
     protected fun fromDrawer(row: String): Boolean {
@@ -461,9 +458,14 @@ abstract class LayoutTestBase {
             return false
         }
         val i = candidates.minByOrNull { nodes[it].boundsInRoot.height }!!
-        all[i].performClick()
-        rule.waitForIdle()
-        return true
+        // نفس السبب: الصف ممكن يكون جوه حاجة بتتسحب.
+        return runCatching {
+            TapInWindow.tap(rule, "tap the row containing «$part»", all[i])
+            true
+        }.getOrElse {
+            log("TAP row «$part» failed: ${it.message}")
+            false
+        }
     }
 
     protected fun pressBack() {

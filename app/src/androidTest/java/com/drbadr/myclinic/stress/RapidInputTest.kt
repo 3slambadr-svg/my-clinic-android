@@ -124,6 +124,12 @@ class RapidInputTest : ClinicStressBase() {
             Thread.sleep(250)
             rule.waitForIdle()
         }
+        // الحكم السلبي لوحده مش حكم: exists() بترجّع false لما قراءة الشجرة نفسها تفشل،
+        // فـ«مفيش حوار» بيعدّي على شاشة مش مقروءة. بنثبت الأول إن الليستة اتقرت.
+        assertTrue(
+            "شاشة الحجوزات مش مقروءة بعد «خلص»، فمش ممكن نحكم إن الحوار قفل.",
+            exists(hasTestTag("bookings_new"))
+        )
         assertTrue("حوار «خلص» ماقفلش بعد دوسة مزدوجة على «حفظ».", !exists(hasTestTag("checkout_paid")))
 
         openBookings()

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
@@ -140,7 +141,7 @@ class AssistantBookCheckinTest {
         val before = s.repo.paymentsOf("p1").size
         render { PatientFileScreen(s, "p1") }
         assertTrue("الزرار مرسوم للي بيفتح الملف", nodes("+ دفعة") > 0)
-        rule.onNodeWithText("+ دفعة").performClick()
+        rule.onNodeWithText("+ دفعة").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals("مفيش دفعة اتسجلت", before, s.repo.paymentsOf("p1").size)
         assertEquals("حوار الدفعة مفتحش", 0, nodes("حفظ"))
@@ -153,7 +154,7 @@ class AssistantBookCheckinTest {
         val before = s.repo.discountsOf("p1").size
         render { PatientFileScreen(s, "p1") }
         assertTrue("الزرار مرسوم للي بيفتح الملف", nodes("+ خصم") > 0)
-        rule.onNodeWithText("+ خصم").performClick()
+        rule.onNodeWithText("+ خصم").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals("مفيش خصم اتسجل", before, s.repo.discountsOf("p1").size)
         assertEquals("حوار الخصم مفتحش", 0, nodes("حفظ"))
@@ -165,7 +166,7 @@ class AssistantBookCheckinTest {
         val s = fileWithoutMoney()
         render { PatientFileScreen(s, "p1") }
         assertTrue("الزرار مرسوم للي بيفتح الملف", nodes("تعديل الفلوس") > 0)
-        rule.onNodeWithText("تعديل الفلوس").performClick()
+        rule.onNodeWithText("تعديل الفلوس").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals("حوار تعديل الفلوس مفتحش", 0, nodes("السعر بعد الخصم"))
         assertTrue("والرفض اتسجل بسبب", s.refusal != null)

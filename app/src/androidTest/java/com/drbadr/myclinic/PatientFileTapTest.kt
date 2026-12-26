@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.doubleClick
@@ -55,7 +56,7 @@ class PatientFileTapTest {
         val before = s.repo.paymentsOf("p1").size
         rule.setContent { MaterialTheme { PatientFileScreen(s, "p1") } }
 
-        rule.onNodeWithText("+ دفعة").performClick()
+        rule.onNodeWithText("+ دفعة").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("50")
         rule.waitForIdle()
@@ -76,7 +77,7 @@ class PatientFileTapTest {
         val before = s.repo.visitsOf("p1").size
         rule.setContent { MaterialTheme { PatientFileScreen(s, "p1") } }
 
-        rule.onNodeWithText("+ زيارة / خدمة").performClick()
+        rule.onNodeWithText("+ زيارة / خدمة").performScrollTo().performClick()
         rule.waitForIdle()
         // أول خدمة في قايمة الأسعار — الضغط عليها بيختارها.
         rule.onAllNodes(hasText("كشف", substring = true) and hasClickAction()).onFirst().performClick()
@@ -98,7 +99,7 @@ class PatientFileTapTest {
         val before = s.repo.discountsOf("p1").size
         rule.setContent { MaterialTheme { PatientFileScreen(s, "p1") } }
 
-        rule.onNodeWithText("+ خصم").performClick()
+        rule.onNodeWithText("+ خصم").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("25")
         rule.waitForIdle()
