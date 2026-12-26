@@ -124,10 +124,10 @@ jobs:
             adb shell wm density | sed 's/^/effective_wm_density=/' | tee -a results/layout/lane-profile.txt;
             adb shell settings get system font_scale | sed 's/^/effective_font_scale=/' | tee -a results/layout/lane-profile.txt;
             adb shell am force-stop com.drbadr.myclinic.demo || true;
-            bash gate/biometric-enroll.sh results/biometric/enroll.txt || true;
+            bash gate/biometric-enroll.sh results/biometric/enroll.txt;
             set +e;
             gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true > results/layout/gradle-connected.log 2>&1; rc=$?;
-            tail -n 30 results/layout/gradle-connected.log || true;
+            tail -n 30 results/layout/gradle-connected.log;
             if grep -qE 'compileDemoAndroidTestKotlin FAILED|> Task :app:compile[^ ]* FAILED|^e: file' results/layout/gradle-connected.log; then printf 'LANE %s NOT-COMPILED — the tests never ran, so this is not a test result\n' "$LANE_NAME" | tee -a results/layout/NOT-COMPILED.txt; fi;
             if [ "$LANE_NAME" = "api34-small" ]; then Q_RUNNER=com.drbadr.myclinic.demo.test/androidx.test.runner.AndroidJUnitRunner;
             Q_CLASS=com.drbadr.myclinic.QueuedPaymentRestartTest;
