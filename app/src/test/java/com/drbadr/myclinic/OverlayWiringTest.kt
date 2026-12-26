@@ -62,13 +62,31 @@ class OverlayWiringTest {
         assertTrue("السحابة الأول وبعدها الطابور", cloud < overlay)
     }
 
+    /**
+     * الفحص ده كان بيثبّت السطر بالحرف:
+     * `if (failed != null) PENDING_COLLECTIONS.forEach { overlayPending(it) }`.
+     *
+     * وده كان بيخلي أي توسيع للشرط يفشل وهو صح: الشرط بقى
+     * `failed != null || fromCacheOnly`، لأن قراية كلها من الكاش المحلي ممكن تكون
+     * ناقصة من غير ما ترمي استثناء — والحالة دي بالظبط اللي كانت بتعرض عيادة فاضية.
+     * الفحص اللي بيثبّت نص مش بيثبّت نية؛ بيثبّت تهجئة.
+     *
+     * فاللي بيتقاس دلوقتي هو النية: النداء موجود، والشرط اللي قبله لسه بيسأل عن
+     * `failed` — يعني فشل التحميل لسه بيعرض الطابور. لو حد شال شرط الفشل، بيسقط.
+     */
     @Test
     fun aFailedLoadRunsTheOverlayForEveryPendingCollection() {
         val loadAll = flat(bodyOf(source(), "fun loadAll(onDone:"))
+        val call = "PENDING_COLLECTIONS.forEach { overlayPending(it) }"
+        val at = loadAll.indexOf(call)
         assertTrue(
-            "loadAll لازم تعرض اللي في الطابور لما التحميل يفشل: " +
-                "if (failed != null) PENDING_COLLECTIONS.forEach { overlayPending(it) }",
-            loadAll.contains("if (failed != null) PENDING_COLLECTIONS.forEach { overlayPending(it) }")
+            "loadAll لازم تعرض اللي في الطابور: $call",
+            at >= 0
+        )
+        val guard = loadAll.substring(maxOf(0, at - 200), at)
+        assertTrue(
+            "النداء بقى مش محكوم بفشل التحميل — الشرط اللي قبله مافيهوش `failed`: …$guard",
+            guard.contains("failed != null")
         )
     }
 
