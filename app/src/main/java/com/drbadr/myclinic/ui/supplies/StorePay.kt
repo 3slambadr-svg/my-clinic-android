@@ -36,14 +36,18 @@ fun StorePayDialog(local: SuppliesLocal, store: StoreDoc, money: Boolean, onClos
     // (`storePayModal` app.js:4583 → `addStorePay(..., d.note)`).
     var note by remember { mutableStateOf("") }
     var line by remember { mutableStateOf<String?>(null) }
-    val pays = local.pays.filter { it.storeId == store.id }.sortedByDescending { it.at }
-    val paid = pays.sumOf { it.amount }
-    val left = store.opening - paid
-
+    // الأرقام بتتحسب جوه `text` مش فوقه. اللي فوق بيتحسب مرة عند تركيب الحوار،
+    // وبعد الدفع الحوار بيعيد تركيب الـ`text` بس (عشان `line` اللي جواه) — فكان
+    // بيفضل يقول «دفعت: 0» و«مفيش دفعات» وهو لسه مكتوب فيه «الدفعة اتسجلت في
+    // المصروفات». الدكتور يشوف الدفعة اتدفعت والرصيد زي ما هو، ويدفع تاني.
+    // الفحص P22 شافها على الجهاز في لانز 51941695327.
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(store.name) },
         text = {
+            val pays = local.pays.filter { it.storeId == store.id }.sortedByDescending { it.at }
+            val paid = pays.sumOf { it.amount }
+            val left = store.opening - paid
             Column {
                 if (money) {
                     Text("كان عليا: ${Fmt.money(store.opening)}", style = MaterialTheme.typography.bodyLarge)
