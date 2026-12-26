@@ -105,7 +105,9 @@ jobs:
       - name: Compile the device tests
         run: |
           set -o pipefail
-          gradle :app:compileDemoAndroidTestKotlin --no-daemon --stacktrace
+          # --rerun-tasks مقصودة: التشغيل الأول طلع UP-TO-DATE، وUP-TO-DATE مش كومبايل.
+          # الخطوة دي لازم ترجّم فعلاً في كل مرة، وإلا بتبقى خطوة بتقول PASS على بناء ماعملتوش.
+          gradle :app:compileDemoAndroidTestKotlin --no-daemon --stacktrace --rerun-tasks
 
       - name: Read the Robolectric version
         id: roboversion
