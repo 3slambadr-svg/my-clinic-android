@@ -26,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
@@ -252,39 +251,24 @@ private fun HeadRow(
             )
             TextButton(onClick = onEditData) { Text("تعديل البيانات", maxLines = 1, softWrap = false) }
         }
-        // فوق ~1.5× الاسم والأزرار بيتخانقوا على نفس السطر: الاسم الطويل بياخد 278px
-        // بس ويتقص بالـ«…» (مقاس على 2.0: 757,343..1035)، والأزرار واخدة الباقي.
-        // فوق الحد ده الأزرار بتنزل سطر لوحدها والاسم بياخد العرض كله سطرين — وعلى
-        // 1.0 مفيش أي تغيير: نفس الصف، نفس maxLines، نفس المسافات بالحرف.
+        // الاسم بياخد سطر كامل بعرض الشاشة وبيلفّ على قد ما يحتاج: الصف بيكبر،
+        // والاسم مابيتقصّش. قبل كده كان بيلفّ مع الأزرار في سطر واحد ويتقصّ بالـ«…»
+        // («أحمد محمود عبد الرحمن السيد إبر…») — وده عيب حقيقي في ملف المريض على
+        // المقاس العادي، مش على 2.0 بس. الحاوية اللي بتقصّ نص مالهاش عرض ثابت هنا،
+        // فالحل إن السطر يطول، مش إن الخط يصغر ولا الاسم يتقصّ.
         val actions: @Composable () -> Unit = {
             TextButton(onClick = onWhatsapp) { Text("واتساب", maxLines = 1, softWrap = false) }
             if (canMoney) {
                 TextButton(onClick = onEditMoney) { Text("تعديل الفلوس", maxLines = 1, softWrap = false) }
             }
         }
-        if (LocalDensity.current.fontScale > 1.5f) {
-            Text(
-                p.name,
-                Modifier.fillMaxWidth().padding(horizontal = 6.dp),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-            )
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { actions() }
-        } else {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    p.name,
-                    Modifier.weight(1f).padding(horizontal = 6.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                )
-                actions()
-            }
-        }
+        Text(
+            p.name,
+            Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold
+        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { actions() }
         if (canDelete) {
             TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
                 Text("مسح الملف بالكامل", color = pal.danger, maxLines = 1, softWrap = false)
