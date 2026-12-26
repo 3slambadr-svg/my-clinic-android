@@ -42,8 +42,11 @@ class AttendBookingDeleteTest {
                 status = BookingStatus.ARRIVED, followUpId = "f1"
             )
         )
+        // «حضر» بيقدّم الميعاد وبيسيب وراه تاريخه الأصلي (`origDate`) — من غيره مفيش
+        // حاجة تقول المتابعة كانت مستحقة إمتى، والوعد «ترجع زي ما كانت» يبقى بلا معنى.
         repo.addFollowUp(
-            repo.followUps().first { it.id == "f1" }.copy(due = today.plusDays(30), missedCount = 0)
+            repo.followUps().first { it.id == "f1" }
+                .copy(due = today.plusDays(30), missedCount = 0, origDate = originalDue)
         )
 
         repo.deleteBooking("b1")

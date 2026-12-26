@@ -125,7 +125,17 @@ data class Booking(
      * يرجّع المتابعة. التطبيق كان بيكتب boolean في نفس الحقل، فالصفحة مكانتش تعرف
      * إن الحجز جاي من متابعة.
      */
-    val followUpId: String = ""
+    val followUpId: String = "",
+    /**
+     * النقل التلقائي (`rolloverDue`): التاريخ الأصلي بيتحفظ مرة واحدة، و`rollFrom` هو
+     * التاريخ اللي كان قبل النقل الأخير، و`rollCount` عدد مرات النقل، و`rolledAt` وقت آخر
+     * نقل. الصفحة بتكتب الأربعة (`app.js:1796-1806`)، واللي بيتحوّل بيتحوّل من غير غياب
+     * ومن غير أي فلوس.
+     */
+    val origDate: LocalDate? = null,
+    val rollFrom: LocalDate? = null,
+    val rollCount: Int = 0,
+    val rolledAt: Instant? = null
 )
 
 /** قيم حالة الحجز زي ما الصفحة بتكتبها بالظبط. */
@@ -171,6 +181,9 @@ data class FollowUp(
     val rollCount: Int = 0,
     /** التاريخ الأصلي قبل التحويل — بيتقرا في نفس السطر. */
     val origDate: java.time.LocalDate? = null,
+    /** التاريخ اللي كان قبل النقل الأخير، ووقته — نفس اللي بتكتبه الصفحة في النقل التلقائي. */
+    val rollFrom: java.time.LocalDate? = null,
+    val rolledAt: java.time.Instant? = null,
     /**
      * وقت ما المتابعة اتقفلت (خلصت أو اتلغت) — `closedAt` في المستند.
      * من غيره عدّاد التأخير بيبدأ من تاريخ الزيارة، والمواصفة بتقول من يوم القفل (SPEC 5.6/M6).
@@ -200,8 +213,15 @@ data class Supply(
     val minQty: Int,
     /** الاستور اللي البند بيتطلب منه — `storeId` عند الصفحة. */
     val storeId: String = "",
-    /** `pending` أو `ordered` — زي `status` عند الصفحة. */
-    val status: String = "pending",
+    /**
+     * حالة الصنف: `need` / `ordered` / `arrived` — زي `status` عند الصفحة بالحرف.
+     *
+     * الافتراضي `need` مش `pending`: الصفحة مالهاش حالة اسمها `pending` خالص، وهي بتقرا
+     * الصنف من غير `status` على إنه **مطلوب** (`(it.status || 'need')`). التطبيق كان بيبدأ
+     * بـ`pending`، فالصنف اللي بيتعمل من الصفحة كان بيتعدّ في شارة النواقص وبيتوه من
+     * تذكير المستلزمات — نفس الصنف، حكمين مختلفين.
+     */
+    val status: String = "need",
     /** وقت ما الطلب اتبعت للاستور (`orderedAt`). */
     val orderedAt: String = "",
     /**
@@ -951,15 +971,11 @@ class DemoRepo(
     override fun deleteBooking(id: String): WriteReceipt {
         val b = bookingList.firstOrNull { it.id == id }
             ?: return WriteReceipt("bookings", id, WriteState.FAILED)
-        // الحجز جاي من متابعة: المتابعة ترجع مستحقة زي ما كانت، مش بتتمسح
-        // الرابط الجاي من «حضر» (`fromFollowup` = معرّف المتابعة) بيتقرا الأول،
-        // و`bookingId` بيفضل احتياطي للسجلات القديمة اللي اتعملت قبل الرابط.
-        val fromFollowUp = followUpList.firstOrNull { it.id == b.followUpId && b.followUpId.isNotBlank() }
-            ?: followUpList.firstOrNull { it.bookingId == id }
+        // الحجز جاي من متابعة: المتابعة ترجع مستحقة زي ما كانت، مش بتتمسح.
+        // القاعدة في `core/BookingDelete.kt` — نفسها اللي `FirestoreRepo` بينادي عليها.
+        val fromFollowUp = followUpToRestore(id, b.followUpId, followUpList)
         if (fromFollowUp != null) {
-            followUpList[followUpList.indexOf(fromFollowUp)] = fromFollowUp.copy(
-                due = b.date, done = false, cancelled = false, bookingId = ""
-            )
+            followUpList[followUpList.indexOf(fromFollowUp)] = restoredFollowUp(fromFollowUp, b.date)
         } else {
             followUpList.removeAll { it.bookingId == id }
         }

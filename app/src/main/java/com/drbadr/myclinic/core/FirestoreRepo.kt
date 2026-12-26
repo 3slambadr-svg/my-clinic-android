@@ -568,20 +568,7 @@ class FirestoreRepo(
         refuseWrite("حجز جديد")
         bookingList.removeAll { it.id == b.id }
         bookingList.add(b)
-        write("bookings", b.id, mapOf(
-            "patientId" to b.patientId, "patientName" to b.patientName,
-            "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
-            "status" to b.status, "phone" to (patient(b.patientId)?.phone ?: ""),
-            "price" to b.price, "serviceName" to b.serviceName, "serviceId" to b.serviceId,
-            "discount" to b.discount,
-            "serviceGross" to b.serviceGross,
-            "notes" to b.note, "createdAt" to Instant.now().toString(),
-            "followUp" to b.isFollowUp,
-            // معرّف المتابعة زي الصفحة بالحرف؛ لو مفيش رابط بنكتب boolean زي الأول
-            // عشان أي حجز قديم يفضل مقروء.
-            "fromFollowup" to (if (b.followUpId.isNotBlank()) b.followUpId else b.isFollowUp),
-            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        write("bookings", b.id, bookingFields(b, patient(b.patientId)?.phone ?: "", hhmm(b.at), uid, Instant.now()))
     }
 
     /**
@@ -717,12 +704,11 @@ class FirestoreRepo(
         refuseWrite("مسح حجز")
         val b = bookingList.firstOrNull { it.id == id }
             ?: return WriteReceipt("bookings", id, WriteState.FAILED)
-        // الرابط الجاي من «حضر» (`fromFollowup` = معرّف المتابعة) بيتقرا الأول،
-        // و`bookingId` بيفضل احتياطي للسجلات القديمة اللي اتعملت قبل الرابط.
-        val fromFollowUp = followUpList.firstOrNull { it.id == b.followUpId && b.followUpId.isNotBlank() }
-            ?: followUpList.firstOrNull { it.bookingId == id }
+        // القاعدة نفسها في `core/BookingDelete.kt` — نفس الدالتين اللي `DemoRepo` بينادي عليهم،
+        // عشان مسار المسح مايبقاش ليه نسختين يقدروا يختلفوا.
+        val fromFollowUp = followUpToRestore(id, b.followUpId, followUpList)
         if (fromFollowUp != null) {
-            val back = fromFollowUp.copy(due = b.date, done = false, cancelled = false, bookingId = "")
+            val back = restoredFollowUp(fromFollowUp, b.date)
             followUpList[followUpList.indexOf(fromFollowUp)] = back
             patchExisting("followups", back.id, mapOf(
                 "date" to back.due.toString(), "done" to false, "cancelled" to false,
@@ -859,6 +845,8 @@ class FirestoreRepo(
             "everyDays" to f.everyDays, "done" to f.done, "cancelled" to f.cancelled,
             "missedCount" to f.missedCount, "rollCount" to f.rollCount,
             "origDate" to (f.origDate?.toString() ?: ""),
+            "rollFrom" to (f.rollFrom?.toString() ?: ""),
+            "rolledAt" to (f.rolledAt?.toString() ?: ""),
             "bookingId" to f.bookingId, "closedAt" to f.closedAt,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )
@@ -1417,7 +1405,11 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         discount = f.num("discount"),
         serviceGross = f.num("serviceGross"),
         status = f.str("status").ifBlank { BookingStatus.BOOKED },
-        cancelKind = f.str("cancelKind")
+        cancelKind = f.str("cancelKind"),
+        origDate = f.str("origDate").takeIf { it.isNotBlank() }?.let { localDate(it) },
+        rollFrom = f.str("rollFrom").takeIf { it.isNotBlank() }?.let { localDate(it) },
+        rollCount = f.num("rollCount").toInt(),
+        rolledAt = f.str("rolledAt").takeIf { it.isNotBlank() }?.let { instant(it) }
     )
     "visits" -> {
         // بنود الزيارة (`items` في SPEC 5.10) — من غيرها كشف الحساب بيفقد سطور الخدمات.
@@ -1467,6 +1459,8 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         missedCount = f.num("missedCount").toInt(),
         rollCount = f.num("rollCount").toInt(),
         origDate = f.str("origDate").takeIf { it.isNotBlank() }?.let { localDate(it) },
+        rollFrom = f.str("rollFrom").takeIf { it.isNotBlank() }?.let { localDate(it) },
+        rolledAt = f.str("rolledAt").takeIf { it.isNotBlank() }?.let { instant(it) },
         bookingId = f.str("bookingId"),
         closedAt = f.str("closedAt")
     )
@@ -1480,7 +1474,7 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
     "supplies" -> Supply(
         id, f.str("name"), f.num("qty").toInt(),
         if (f.has("minQty")) f.num("minQty").toInt() else 0,
-        f.str("storeId"), f.str("status").ifBlank { "pending" }, f.str("orderedAt"),
+        f.str("storeId"), Reminders.supplyStatusOf(f.str("status")), f.str("orderedAt"),
         // الاسم زي الصفحة: `note` (app.js:5635). صف قديم مالوش الحقل بيقرا فاضي، مش بيرمي.
         note = f.str("note")
     )
@@ -1529,4 +1523,48 @@ internal fun outboxRows(
     val id = item.optString("id")
     if (id.isBlank()) return@mapNotNull null
     rowOf(collection, id, QueuedOverDoc(cloud[id], fields))
+}
+
+
+/**
+ * مستند الحجز زي ما بيتكتب في `bookings/{id}` — في مكان واحد.
+ *
+ * ليه دالة لوحدها: الحجز كان بيتكتب مرتين بقايمتين مختلفتين (إنشاء وتعديل)، والإنشاء
+ * كان ناسي `items`. والصفحة بتحسب إجمالي الحجز من `items` (`recGross`)، وبعدين بتخصم
+ * `discount` تاني (`recNet`). التطبيق بيخزّن `price` **صافي بعد الخصم**، فمستند من غير
+ * `items` إجماليه = الصافي، والخصم بيتخصم مرتين: خدمة بـ500 وخصم 100 كانت بتتحصّل 300
+ * على الصفحة بدل 400. الرقم ده متأكد منه بتشغيل `app.js` نفسه (web-oracle).
+ *
+ * `items[].price` لازم يكون **قبل** الخصم (`serviceGross`)، و`price` يفضل الصافي.
+ */
+internal fun bookingFields(
+    b: Booking,
+    phone: String,
+    time: String,
+    by: String,
+    now: java.time.Instant
+): Map<String, Any?> {
+    val gross = if (b.serviceGross > 0.0) b.serviceGross else b.price + b.discount
+    val items: List<Map<String, Any?>> =
+        if (gross > 0.0 || b.serviceName.isNotBlank()) {
+            listOf(mapOf("serviceId" to b.serviceId, "name" to b.serviceName, "price" to gross, "qty" to 1))
+        } else emptyList()
+    return mapOf(
+        "patientId" to b.patientId, "patientName" to b.patientName,
+        "date" to b.date.toString(), "time" to time, "at" to b.at.toString(),
+        "status" to b.status, "phone" to phone,
+        "price" to b.price, "serviceName" to b.serviceName, "serviceId" to b.serviceId,
+        "discount" to b.discount,
+        "serviceGross" to gross,
+        "items" to items,
+        "notes" to b.note, "createdAt" to now.toString(),
+        "followUp" to b.isFollowUp,
+        // معرّف المتابعة زي الصفحة بالحرف؛ لو مفيش رابط بنكتب boolean زي الأول.
+        "fromFollowup" to (if (b.followUpId.isNotBlank()) b.followUpId else b.isFollowUp),
+        "origDate" to (b.origDate?.toString() ?: ""),
+        "rollFrom" to (b.rollFrom?.toString() ?: ""),
+        "rollCount" to b.rollCount,
+        "rolledAt" to (b.rolledAt?.toString() ?: ""),
+        "updatedBy" to by, "updatedAt" to now.toString()
+    )
 }

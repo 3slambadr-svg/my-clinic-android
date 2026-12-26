@@ -431,7 +431,11 @@ fun HomeScreen(state: AppState) {
                                         f.copy(
                                             due = today.plusDays(every.toLong()),
                                             everyDays = every,
-                                            missedCount = 0
+                                            missedCount = 0,
+                                            // «المتابعة ترجع زي ما كانت» لازم يكون فيه حاجة
+                                            // متسجلة تقول كانت إمتى: بنحفظ تاريخها الأصلي مرة
+                                            // واحدة قبل أول تقديم، ومسح الحجز بيرجّعها عليه.
+                                            origDate = f.origDate ?: f.due
                                         )
                                     )
                                     state.bumpRevision()
