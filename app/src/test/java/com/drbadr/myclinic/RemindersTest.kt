@@ -58,12 +58,25 @@ class RemindersTest {
 
     // ---------- المستلزمات ----------
 
+    /**
+     * القاعدة: الحالة «need» = مطلوب، أو تحت الحد الأدنى اللي **التطبيق** حدده.
+     *
+     * الاختبار ده كان بيعتمد على إن الحالة الافتراضية «مش مطلوب» — والافتراضي بقى «need»
+     * بقصد (الصفحة بتقرا الصنف من غير `status` على إنه مطلوب، `Model.kt:216-223`).
+     * فالحالتين اللي بيقيسوا فرع `minQty > 0 && low` لازم يدّوا حالة **مش** «need»،
+     * وإلا الاختبار يبقى بيعيد الافتراضي بدل ما يقيس الفرع.
+     */
     @Test
     fun supply_needed_covers_both_statuses() {
         assertTrue(Reminders.supplyNeeded(Supply("s1", "مؤقت", 1, 2)))
         assertFalse(Reminders.supplyNeeded(Supply("s2", "مؤقت", 1, 2, status = "ordered")))
         assertTrue(Reminders.supplyNeeded(Supply("s3", "كولجن", 10, 2, status = "need")))
-        assertFalse(Reminders.supplyNeeded(Supply("s4", "كولجن", 10, 2)))
+        // تحت الحد ومحدد: مطلوب — والفرق هنا إن الحالة مش «need».
+        assertTrue(Reminders.supplyNeeded(Supply("s4", "كولجن", 1, 2, status = "stocked")))
+        // فوق الحد: مش مطلوب، وده اللي بيمنع الشارة من إنها تنور على كل صنف.
+        assertFalse(Reminders.supplyNeeded(Supply("s5", "كولجن", 10, 2, status = "stocked")))
+        // ومفيش حد أدنى محدد (صنف جاي من الصفحة): الحالة وحدها هي اللي بتحكم.
+        assertFalse(Reminders.supplyNeeded(Supply("s6", "كولجن", 1, 0, status = "stocked")))
     }
 
     @Test

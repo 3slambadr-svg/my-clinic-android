@@ -73,6 +73,12 @@ class OutboxDurabilityTest {
         )
     }
 
+    /**
+     * ملاحظة على التست ده تحديدًا: **مابيقيسش** إن الكتابة متزامنة. `apply()` في
+     * Robolectric بتخلص قبل ما الدالة ترجع، فالقراءة بتنجح على الكود المكسور كمان.
+     * اللي بيفرق هو `lastPersistSync` فوق. السطر ده هنا عشان اللي يقرا الملف ما يفترضش
+     * إن القراءة هي الفحص.
+     */
     @Test
     fun theQueueIsReadableFromAFreshPreferencesInstance() {
         Outbox.enqueue("payments", "pay3", fields(75.0), "uid1")
