@@ -17,6 +17,26 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ExtremeDataLayoutTest : LayoutTestBase() {
 
+    /**
+     * الصفوف اللي بتتقاس (طابور النهاردة، ليستة المرضى) تحت الطية: العقدة بتفضل
+     * في الشجرة بحدود 0x0 لحد ما تتسحب، و`checkLabel` بقت ترفض القياس على 0x0.
+     * فالسحب بيحصل قبل كل تسمية، والقياس بعدها — لكل اسم لوحده، لأن سحب واحد
+     * للاسم التاني بيطلّع الأول من الشاشة تاني.
+     */
+    private fun checkQueueRows(screen: String) {
+        listOf(Extreme.LONG_AR, Extreme.MIXED).forEach { name ->
+            if (flatten().none { textOf(it) == name }) {
+                problem("$screen at font ${config().fontScale}: «$name» is nowhere on the screen — the row was not created, or the screen does not draw it")
+                return@forEach
+            }
+            if (!revealText(name)) {
+                problem("$screen at font ${config().fontScale}: «$name» is in the tree but could not be brought on screen, so nothing about it was measured")
+                return@forEach
+            }
+            checkLabel(screen, name)
+        }
+    }
+
     private fun seedTwoPatients(): Boolean {
         val a = newBooking(Extreme.LONG_AR, Extreme.PHONE15)
         val b = newBooking(Extreme.MIXED, "")
@@ -36,8 +56,7 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
         }
         tapTab("الرئيسية")
         waitForText("طابور النهاردة", 8_000)
-        checkLabel(screen, Extreme.LONG_AR)
-        checkLabel(screen, Extreme.MIXED)
+        checkQueueRows(screen)
         shot("extreme-home-f1.0")
         finish("$screen at font 1.0")
     }
@@ -53,8 +72,7 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
         }
         tapTab("الرئيسية")
         waitForText("طابور النهاردة", 8_000)
-        checkLabel(screen, Extreme.LONG_AR)
-        checkLabel(screen, Extreme.MIXED)
+        checkQueueRows(screen)
         sweepScreen("home at font 2.0")
         finish("$screen at font 2.0")
     }
@@ -70,8 +88,7 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
         }
         tapTab("المرضى")
         rule.waitForIdle()
-        checkLabel(screen, Extreme.LONG_AR)
-        checkLabel(screen, Extreme.MIXED)
+        checkQueueRows(screen)
         sweepScreen("patients at font 2.0")
         finish("$screen at font 2.0")
     }
@@ -102,6 +119,18 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
             }
             tapTab("المرضى")
             rule.waitForIdle()
+            // الصف في LazyColumn: اللي تحت الڤيوبورت بيرجع 0x0 من الكومبوزر
+            // (`boundsInRoot` بتتقصّ على حدود الـclip)، فبيتسحب لحد ما يبان
+            // وبعدها بيتقاس. من غير السحب ده الاسم كان بيتلقى والرصيد لأ،
+            // والاختبار يقول «صف غلط» وهو ماقاسش صف.
+            if (flatten().none { textOf(it) == Extreme.LONG_AR }) {
+                problem("$screen at font $scale: the long-named patient is nowhere in the list, so there is no row to measure")
+                return@forEach
+            }
+            if (!revealText(Extreme.LONG_AR)) {
+                problem("$screen at font $scale: the patient row is in the list but could not be brought on screen, so the row was not measured")
+                return@forEach
+            }
             logBounds(screen, Extreme.LONG_AR)
             logBounds(screen, Extreme.PHONE15)
             logBounds(screen, "\u062c.\u0645", contains = true)
@@ -208,6 +237,8 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
         }
         checkLabel(screen, Extreme.SEVEN_DIGITS_MONEY)
         checkCurrencyLeftOfNumber(screen, Extreme.SEVEN_DIGITS_MONEY)
+        // الاسم في نفس الصف اللي فوق: بيتسحب لو الليستة طويلة، وبعدها بيتقاس.
+        revealText(Extreme.LONG_AR)
         checkLabel(screen, Extreme.LONG_AR)
         shot("extreme-payment-f1.0")
         finish(screen)

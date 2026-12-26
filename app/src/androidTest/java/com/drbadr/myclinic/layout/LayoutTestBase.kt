@@ -7,16 +7,21 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.platform.app.InstrumentationRegistry
@@ -217,11 +222,28 @@ abstract class LayoutTestBase {
         return true
     }
 
-    /** A screen size in dp, forced with `wm size` + `wm density`, so the check does
-     *  not depend on which device profile the lane happens to boot. */
+    /**
+     * Forces an app area of [widthDp] x [heightDp] dp, and says plainly whether it
+     * was applied.
+     *
+     * `wm size` sets the DISPLAY; `Configuration.screenHeightDp` is the area left
+     * to the app after the status and navigation bars. Asking for 384x640dp used
+     * to mean "a 640dp display", and the lane answered 384x592dp — the 48dp of
+     * system bars — so the check failed with a number that read like a layout
+     * defect. The bars are measured first (display height minus the app area,
+     * both in the current configuration) and added to the request, so 640dp here
+     * means 640dp of app area. A request the device will not take is reported as
+     * exactly that, not as a broken screen.
+     */
     protected fun setScreenDp(widthDp: Int, heightDp: Int, densityDpi: Int = 320): Boolean {
         touchedDevice = true
-        shell("wm size ${widthDp * densityDpi / 160}x${heightDp * densityDpi / 160}").onFailure {
+        val dm = rule.activity.resources.displayMetrics
+        val curDensity = if (dm.density > 0f) dm.density else 1f
+        val barsDp = ((dm.heightPixels - config().screenHeightDp * curDensity) / curDensity).coerceAtLeast(0f)
+        val target = densityDpi / 160f
+        val wantWpx = Math.round(widthDp * target)
+        val wantHpx = Math.round((heightDp + barsDp) * target)
+        shell("wm size ${wantWpx}x${wantHpx}").onFailure {
             problem("screen ${widthDp}x${heightDp}dp: `wm size` failed (${it.message})")
         }
         shell("wm density $densityDpi").onFailure {
@@ -230,9 +252,20 @@ abstract class LayoutTestBase {
         Thread.sleep(2500)
         runCatching { rule.activityRule.scenario.recreate() }
         rule.waitForIdle()
-        log("SCREEN requested=${widthDp}x${heightDp}dp@${densityDpi} applied=${screenDp()} density=${config().densityDpi} font=${config().fontScale} window=${window()}")
-        if (config().screenWidthDp != widthDp || config().screenHeightDp != heightDp) {
-            skippedStep("screen ${widthDp}x${heightDp}dp", "the device reports ${screenDp()}")
+        val gotW = config().screenWidthDp
+        val gotH = config().screenHeightDp
+        log(
+            "SCREEN requested=${widthDp}x${heightDp}dp app area @${densityDpi}dpi " +
+                "display=${wantWpx}x${wantHpx}px bars=${barsDp.toInt()}dp applied=${gotW}x${gotH}dp " +
+                "density=${config().densityDpi} font=${config().fontScale} window=${window()}"
+        )
+        if (gotW != widthDp || gotH != heightDp) {
+            skippedStep(
+                "screen ${widthDp}x${heightDp}dp",
+                "the size was never applied: the device reports ${gotW}x${gotH}dp of app area for a " +
+                    "${wantWpx}x${wantHpx}px display at $densityDpi dpi (${barsDp.toInt()}dp of system " +
+                    "bars), so nothing on this screen has a verdict"
+            )
             return false
         }
         return true
@@ -362,6 +395,55 @@ abstract class LayoutTestBase {
         }
     }.isSuccess
 
+    /**
+     * Scrolls the label into the visible area, and says whether it got there.
+     *
+     * A node below the fold — in a `LazyColumn`, or in a `Column(verticalScroll)`
+     * that has not been scrolled — is still in the semantics tree, but
+     * `boundsInRoot` is clipped to the viewport, so it comes back as 0x0. Reading
+     * that as "the label is on screen and fine" is how a whole queue row passed
+     * without being looked at once. This scrolls first; the caller measures after.
+     */
+    protected fun revealText(label: String): Boolean {
+        val all = rule.onAllNodesWithText(label)
+        val n = all.fetchSemanticsNodes().size
+        if (n == 0) return false
+        for (i in 0 until n) bringOnScreen(all[i], hasText(label))
+        rule.waitForIdle()
+        val visible = all.fetchSemanticsNodes().any { it.boundsInRoot.width > 1f && it.boundsInRoot.height > 1f }
+        log("REVEAL «$label» nodes=$n visible=$visible")
+        return visible
+    }
+
+    /** Does the node have area on the screen right now? */
+    protected fun hasArea(node: SemanticsNodeInteraction): Boolean = runCatching {
+        val b = node.fetchSemanticsNode().boundsInRoot
+        b.width > 1f && b.height > 1f
+    }.getOrDefault(false)
+
+    /**
+     * Scrolls until the node has area on the screen.
+     *
+     * `performScrollTo` asks the closest scrollable parent; when that leaves the
+     * node at 0x0 (a lazy list that has not composed the row yet, a drawer taller
+     * than the window) every scrollable container is asked directly with
+     * `performScrollToNode`. The difference matters: without it the caller either
+     * measures a node with no area or taps at (0,0).
+     */
+    protected fun bringOnScreen(node: SemanticsNodeInteraction, matcher: SemanticsMatcher): Boolean {
+        runCatching { node.performScrollTo() }
+        rule.waitForIdle()
+        if (hasArea(node)) return true
+        val scrollers = rule.onAllNodes(hasScrollAction())
+        val count = scrollers.fetchSemanticsNodes().size
+        for (k in 0 until count) {
+            runCatching { scrollers[k].performScrollToNode(matcher) }
+            rule.waitForIdle()
+            if (hasArea(node)) return true
+        }
+        return hasArea(node)
+    }
+
     protected fun clickText(label: String): Boolean {
         val all = rule.onAllNodesWithText(label)
         if (all.fetchSemanticsNodes().isEmpty()) {
@@ -381,22 +463,42 @@ abstract class LayoutTestBase {
     }
 
     /**
-     * A bottom-bar tab. The bar sits lowest on the screen, and the drawer (which
-     * carries the same words) only composes its labels while it is open, so "the
-     * lowest node with this text" is the tab.
+     * A bottom-bar tab.
+     *
+     * At 1.0 and 1.3 the bar draws all five words, so the lowest node with the
+     * text is the tab (the drawer, which carries the same words, only composes
+     * its labels while it is open).
+     *
+     * At 2.0 on a narrow screen the bar goes to its degraded shape and only the
+     * active item keeps its word; the other four are icons with the word as their
+     * `contentDescription` (Shell.kt: `LineIcon(..., label)`). That description is
+     * the only handle a screen reader has, and it is the handle used here. Before
+     * this, every seeding step at 2.0 died on "no node with that text" and the
+     * test reported it as a prerequisite failure — i.e. as nothing at all.
      */
     protected fun tapTab(label: String): Boolean {
         val all = rule.onAllNodesWithText(label)
         val nodes = all.fetchSemanticsNodes()
-        if (nodes.isEmpty()) {
-            skippedStep("tab «$label»", "no node with that text", required = false)
+        if (nodes.isNotEmpty()) {
+            val i = nodes.indices.maxByOrNull { nodes[it].boundsInRoot.bottom }!!
+            log("TAP tab «$label» #$i/${nodes.size} bounds=${nodes[i].boundsInRoot}")
+            all[i].performClick()
+            rule.waitForIdle()
+            return true
+        }
+        val byDesc = rule.onAllNodesWithContentDescription(label)
+        val desc = byDesc.fetchSemanticsNodes()
+        if (desc.isNotEmpty()) {
+            val i = desc.indices.maxByOrNull { desc[it].boundsInRoot.bottom }!!
+            log("TAP tab «$label» by contentDescription #$i/${desc.size} bounds=${desc[i].boundsInRoot}")
+            val ok = runCatching { byDesc[i].performClick() }.isSuccess
+            rule.waitForIdle()
+            if (ok) return true
+            problem("tab «$label» is drawn as an icon only and the tap on it did not land")
             return false
         }
-        val i = nodes.indices.maxByOrNull { nodes[it].boundsInRoot.bottom }!!
-        log("TAP tab «$label» #$i/${nodes.size} bounds=${nodes[i].boundsInRoot}")
-        all[i].performClick()
-        rule.waitForIdle()
-        return true
+        skippedStep("tab «$label»", "no node with that text or content description", required = false)
+        return false
     }
 
     /** The drawer opens from the hamburger; in RTL it hangs off the right edge. */
@@ -427,11 +529,21 @@ abstract class LayoutTestBase {
         // الصف ممكن يكون تحت الشاشة في درج بيتزحلق. الدوسة على عقدة برّه الشاشة بتضيع
         // بصمت، والاختبار يفتكر إنه داس — وده بالظبط اللي حصل مع «الوضع الليلي»:
         // الصف اتلقى، والدوسة مشيت، والثيم مابدّلش.
-        runCatching { all[i].performScrollTo() }
+        bringOnScreen(all[i], hasText(label))
         rule.waitForIdle()
-        // الحارس بقى في `TapInWindow`: بيسحب، وبيتأكد إن نقطة الدوس جوه روت، وبعدها
-        // بيدوس. الحارس هنا مش للصف ده بس: أي صف درج يقع تحت الشاشة كان هيعدّي بصمت،
-        // والاختبار يفتكر إنه داس ووصل.
+        // وبعد السحب فيه قياس. صف فضل 0x0 (برّه الڤيوبورت، أو درج مش بيتسحب) مش «صف
+        // اتلقى»: الدوسة عليه بتضيع، والاختبار بيقيس الشاشة اللي قبله ويطبع أرقامها
+        // على إنها عيب في الشاشة اللي بعديه — وده اللي طلع «🌙 بره النافذة» على
+        // شاشة الإشعارات وهي أصلًا مافتحتش.
+        val b = all[i].fetchSemanticsNode().boundsInRoot
+        if (b.width < 1f || b.height < 1f) {
+            problem(
+                "drawer row «$label» is outside the window at ${screenDp()} font ${config().fontScale} " +
+                    "and the drawer does not scroll it in (bounds $b) — the row cannot be reached, " +
+                    "so nothing behind it was measured"
+            )
+            return false
+        }
         return runCatching {
             TapInWindow.tap(rule, "drawer row «$label»", all[i])
             true
@@ -548,13 +660,13 @@ abstract class LayoutTestBase {
             if (contains) t.contains(label) else t == label
         }
         if (hits.isEmpty()) {
-            log("BOUNDS $screen \u00ab$label\u00bb at font ${config().fontScale} ${screenDp()}: NOT ON THE SCREEN")
+            log("BOUNDS $screen «$label» at font ${config().fontScale} ${screenDp()}: NOT ON THE SCREEN")
             return
         }
         hits.forEach { n ->
             val b = n.boundsInRoot
             log(
-                "BOUNDS $screen \u00ab${textOf(n)}\u00bb at font ${config().fontScale} ${screenDp()}: " +
+                "BOUNDS $screen «${textOf(n)}» at font ${config().fontScale} ${screenDp()}: " +
                     "${b.left.toInt()},${b.top.toInt()}..${b.right.toInt()},${b.bottom.toInt()}px " +
                     "w=${b.width.toInt()} h=${b.height.toInt()}"
             )
@@ -585,7 +697,7 @@ abstract class LayoutTestBase {
             else -> "node-ne-box"
         }
         log(
-            "LABELBOX screen=$screen font=${config().fontScale} ${screenDp()} \u00ab${textOf(n)}\u00bb " +
+            "LABELBOX screen=$screen font=${config().fontScale} ${screenDp()} «${textOf(n)}» " +
                 "node=${b.width.toInt()}x${b.height.toInt()} box=${boxW}x${boxH} " +
                 "wants=${wantW}x${wantH} lines=$lines $relation"
         )
@@ -600,17 +712,31 @@ abstract class LayoutTestBase {
             return
         }
         val win = windowPxOrFail("«$label» on $screen") ?: return
+        var judged = 0
         hits.forEach { n ->
             // الإحداثيات في الرسالة: «الرئيسية» اللي في البار و«الرئيسية» اللي عنوان
             // صفحة بيطبعوا نفس السطر، والرقم اللي ورا «أطول من صندوقها» مالوش معنى
             // غير للتسمية اللي الدكتور بيقراها.
             val b = n.boundsInRoot
             val where = "at ${b.left.toInt()},${b.top.toInt()}..${b.right.toInt()},${b.bottom.toInt()}px"
+            // عقدة مساحتها صفر = النص في الشجرة ومش ظاهر: `boundsInRoot` بتتقصّ على
+            // حدود الـclip، فاللي تحت الطية أو برّه الڤيوبورت بيرجع 0x0. قبل كده
+            // `clipped` و`offscreen` كانوا بيرجعوا null عليها، والسطر كان بيقول
+            // «ok-checked» من غير ما يقيس حاجة — وصف المريض الطويل في طابور النهاردة
+            // عدّى كده وهو مش على الشاشة أصلًا.
+            if (b.width < 1f || b.height < 1f) {
+                problem(
+                    "$screen at ${screenDp()} font ${config().fontScale}: «$label» $where has no " +
+                        "area on screen (scrolled out of view or clipped), so nothing about it was measured"
+                )
+                return@forEach
+            }
+            judged++
             labelBox(screen, n)
             clipped(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $where $it") }
             offscreen(n, win)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $where $it") }
         }
-        log("LABEL ok-checked $screen «$label» at font ${config().fontScale}")
+        if (judged > 0) log("LABEL ok-checked $screen «$label» at font ${config().fontScale}")
     }
 
     /**
@@ -693,9 +819,20 @@ abstract class LayoutTestBase {
     }
 
     /**
-     * «1,234,567 ج.م» in a right-to-left line: the currency must sit to the LEFT
+     * «1,000,000 ج.م» in a right-to-left line: the currency must sit to the LEFT
      * of the digits, and the digits themselves must stay left-to-right. Both are
-     * read off the drawn paragraph's per-character boxes.
+     * read off the drawn layout, not off the string.
+     *
+     * The app draws money in one of two shapes, and both are judged:
+     *  - one node holding the number and «ج.م» (a single `Text` with
+     *    `money.text(...)`): the per-character boxes of that paragraph are read;
+     *  - two nodes, `Text(amount)` + `Text(" ج.م")` (`MoneyText`,
+     *    AccountsScreen.kt:456): the currency node has to sit entirely to the left
+     *    of the digits node on the same line, and the digits' own boxes still have
+     *    to increase left to right.
+     * Only the first shape was handled, so on the payments list — which uses the
+     * second — the check found no «ج» inside the amount node and reported it as a
+     * missing prerequisite instead of measuring anything.
      */
     protected fun checkCurrencyLeftOfNumber(screen: String, amount: String) {
         val hits = flatten().filter { textOf(it) == amount }
@@ -704,25 +841,19 @@ abstract class LayoutTestBase {
             return
         }
         val node = hits[0]
+        val text = textOf(node)
+        val firstDigit = text.indexOfFirst { it.isDigit() }
+        val lastDigit = text.indexOfLast { it.isDigit() }
+        if (firstDigit < 0) {
+            skippedStep("«$amount» on $screen", "no digit in that label")
+            return
+        }
         val layout = layoutOfNode(node)
         if (layout == null) {
             skippedStep("«$amount» on $screen", "no text layout to read")
             return
         }
-        val text = textOf(node)
-        val cur = text.indexOf('ج')
-        val firstDigit = text.indexOfFirst { it.isDigit() }
-        val lastDigit = text.indexOfLast { it.isDigit() }
-        if (cur < 0 || firstDigit < 0) {
-            skippedStep("«$amount» on $screen", "no currency mark or digit to place")
-            return
-        }
-        val cx = layout.getBoundingBox(cur).center.x
-        val dx = layout.getBoundingBox(firstDigit).center.x
-        log("BIDI $screen «$text» currencyX=$cx firstDigitX=$dx")
-        if (cx >= dx) {
-            problem("$screen: the currency sits to the right of the amount (ج.م x=$cx, first digit x=$dx); in RTL it belongs on the left")
-        }
+        // ١) الأرقام نفسها من الشمال لليمين — في الحالتين.
         var prev = -1f
         for (i in firstDigit..lastDigit) {
             if (!text[i].isDigit()) continue
@@ -733,35 +864,125 @@ abstract class LayoutTestBase {
             }
             prev = x
         }
+        // ٢) العملة شمال الأرقام.
+        val cur = text.indexOf('ج')
+        if (cur >= 0) {
+            val cx = layout.getBoundingBox(cur).center.x
+            val dx = layout.getBoundingBox(firstDigit).center.x
+            log("BIDI $screen «$text» one-node currencyX=$cx firstDigitX=$dx")
+            if (cx >= dx) {
+                problem("$screen: the currency sits to the right of the amount (ج.م x=$cx, first digit x=$dx); in RTL it belongs on the left")
+            }
+            return
+        }
+        // ٣) العملة عقدة تانية على نفس السطر.
+        val band = node.boundsInRoot
+        if (band.width < 1f || band.height < 1f) {
+            problem("$screen: «$amount» has no area on screen, so the currency has no position to judge")
+            return
+        }
+        val currency = flatten()
+            .filter {
+                val b = it.boundsInRoot
+                b.width > 1f && textOf(it).contains("ج.م") && b.bottom > band.top && b.top < band.bottom
+            }
+            .minByOrNull { kotlin.math.abs(it.boundsInRoot.left - band.left) }
+        if (currency == null) {
+            problem("$screen: «$amount» is drawn without its «ج.م» on the same line, so the currency has no position to judge")
+            return
+        }
+        val c = currency.boundsInRoot
+        log(
+            "BIDI $screen «$text» two-node currency=${c.left.toInt()}..${c.right.toInt()} " +
+                "digits=${band.left.toInt()}..${band.right.toInt()}"
+        )
+        if (c.right > band.left + 1f) {
+            problem(
+                "$screen: the currency is not to the left of the amount — currency " +
+                    "x=${c.left.toInt()}..${c.right.toInt()}px, amount x=${band.left.toInt()}..${band.right.toInt()}px"
+            )
+        }
     }
 
     // ------------------------------------------------------------- app flows
 
-    /** «+ حجز جديد» with a brand-new patient: the only way extreme data gets into
-     *  the demo build without editing it. */
+    /**
+     * «+ حجز جديد» with a brand-new patient: the only way extreme data gets into
+     * the demo build without editing it.
+     *
+     * Two things that are not the form can block the dialog: the message card a
+     * previous save leaves at the top of the screen («الحجز اتسجل» + «تمام») sits
+     * over the «+ حجز جديد» button and eats the tap, and a form left open by a
+     * refused save swallows the next tap as well. Both are cleared, the tap is
+     * retried once, and a dialog that still does not open is reported with what
+     * the screen actually reads — instead of an eight-second wait that ends in
+     * "prerequisite not met".
+     */
     protected fun newBooking(name: String, phone: String): Boolean {
         if (!tapTab("الحجوزات")) return false
-        if (!waitForTag("bookings_new", 8_000)) {
-            skippedStep("new booking", "«+ حجز جديد» never appeared")
-            return false
-        }
-        rule.onNodeWithTag("bookings_new").performClick()
-        rule.waitForIdle()
-        if (!waitForTag("booking_new_name", 8_000)) {
-            skippedStep("new booking", "the booking dialog never opened")
-            return false
-        }
+        if (!openBookingForm()) return false
         runCatching {
             rule.onNodeWithTag("booking_new_name").performClick()
             rule.onNodeWithTag("booking_new_name").performTextInput(name)
         }.onFailure { skippedStep("type the name", it.message ?: "failed") }
         rule.waitForIdle()
         if (phone.isNotEmpty()) typeIntoFieldBelow("booking_new_name", phone)
-        val saved = clickText("حفظ الحجز")
-        if (!saved) skippedStep("save the booking", "«حفظ الحجز» was not on the dialog")
+        if (!clickText("حفظ الحجز")) {
+            skippedStep("save the booking", "«حفظ الحجز» was not on the dialog")
+            return false
+        }
         rule.waitForIdle()
-        return saved
+        // الحوار بيقفل نفسه لما الحفظ ينجح (BookingsScreen: onSaved). لو فضل مفتوح
+        // يبقى التطبيق رفض الحفظ، وسبب الرفض — بنص التطبيق — بيتكتب هنا بدل ما
+        // الاختبار يقول «الحجز مااتسجلش» من غير سبب.
+        if (!waitGone("booking_new_name", 6_000)) {
+            problem("the booking was not saved: the dialog stayed open and reads: " + dialogReads())
+            return false
+        }
+        return true
     }
+
+    /** The booking form, opened from a clean screen. One retry, then the reason. */
+    private fun openBookingForm(): Boolean {
+        repeat(2) { attempt ->
+            // كارت الرسالة اللي حفظ قبله بيسيبه فوق زرار «+ حجز جديد» بياكل الدوسة،
+            // فبيتشال قبل كل محاولة (ومابيعملش حاجة لو مش موجود).
+            if (dismissMessageCard() || attempt > 0) {
+                Thread.sleep(300)
+                rule.waitForIdle()
+            }
+            if (!waitForTag("bookings_new", 8_000)) {
+                skippedStep("new booking", "«+ حجز جديد» never appeared")
+                return false
+            }
+            runCatching { rule.onNodeWithTag("bookings_new").performClick() }
+                .onFailure {
+                    skippedStep("new booking", "the tap on «+ حجز جديد» failed (${it.message})")
+                    return false
+                }
+            rule.waitForIdle()
+            if (waitForTag("booking_new_name", 5_000)) return true
+            log("SEED the booking dialog did not open (attempt ${attempt + 1}); the screen reads: " + allTexts().take(25))
+        }
+        problem("the booking dialog never opened on «+ حجز جديد», and the screen reads: " + dialogReads())
+        return false
+    }
+
+    /** The «تمام» card a save leaves over the top of the screen, where the buttons are. */
+    protected fun dismissMessageCard(): Boolean {
+        if (rule.onAllNodesWithText("تمام").fetchSemanticsNodes().isEmpty()) return false
+        val ok = clickText("تمام")
+        rule.waitForIdle()
+        log("DISMISS the message card («تمام») tapped=$ok")
+        return ok
+    }
+
+    /** Waits for a tagged node to leave the tree: a dialog that closed itself. */
+    protected fun waitGone(tag: String, timeoutMs: Long): Boolean = runCatching {
+        rule.waitUntil(timeoutMs) { rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isEmpty() }
+    }.isSuccess
+
+    private fun dialogReads(): String = allTexts().take(25).joinToString(" | ")
 
     /** Types into the first text field below an anchor field: the phone sits right
      *  under the name in the booking dialog and carries no test tag of its own. */
@@ -793,15 +1014,11 @@ abstract class LayoutTestBase {
     protected fun addPayment(patientName: String, amount: String): Boolean {
         if (!tapTab("المزيد")) return false
         if (!clickText("المدفوعات")) return false
-        if (!waitForTag("payment_amount", 8_000) && !waitForText("تحصيل النهاردة", 8_000)) {
+        if (!waitForText("تحصيل النهاردة", 8_000)) {
             skippedStep("open payments", "the screen never came up")
             return false
         }
-        if (!clickText("+ دفعة")) return false
-        if (!waitForTag("payment_patient", 8_000)) {
-            skippedStep("new payment", "the dialog never opened")
-            return false
-        }
+        if (!openPaymentDialog()) return false
         runCatching {
             rule.onNodeWithTag("payment_patient").performClick()
             rule.onNodeWithTag("payment_patient").performTextInput(patientName)
@@ -820,10 +1037,39 @@ abstract class LayoutTestBase {
             rule.onNodeWithTag("payment_amount").performTextInput(amount)
         }.onFailure { skippedStep("type the amount", it.message ?: "failed") }
         rule.waitForIdle()
-        val saved = clickText("احفظ")
-        if (!saved) skippedStep("save the payment", "«احفظ» was not on the dialog")
+        if (!clickText("احفظ")) {
+            skippedStep("save the payment", "«احفظ» was not on the dialog")
+            return false
+        }
         rule.waitForIdle()
-        return saved
+        // نفس قاعدة الحجز: الحوار بيقفل لما الحفظ ينجح. لو فضل مفتوح، سبب الرفض
+        // (سقف المبلغ مثلًا) هو اللي بيتكتب — مش «الدفعة مش في الليستة».
+        if (!waitGone("payment_amount", 6_000)) {
+            problem("the payment was not saved: the dialog stayed open and reads: " + dialogReads())
+            return false
+        }
+        return true
+    }
+
+    /** The payment dialog, opened from a clean screen. One retry, then the reason. */
+    private fun openPaymentDialog(): Boolean {
+        repeat(2) { attempt ->
+            // كارت الرسالة اللي حفظ قبله بيسيبه فوق زرار «+ حجز جديد» بياكل الدوسة،
+            // فبيتشال قبل كل محاولة (ومابيعملش حاجة لو مش موجود).
+            if (dismissMessageCard() || attempt > 0) {
+                Thread.sleep(300)
+                rule.waitForIdle()
+            }
+            if (!clickText("+ دفعة")) {
+                skippedStep("new payment", "«+ دفعة» is not on the payments screen")
+                return false
+            }
+            rule.waitForIdle()
+            if (waitForTag("payment_patient", 5_000)) return true
+            log("SEED the payment dialog did not open (attempt ${attempt + 1}); the screen reads: " + allTexts().take(25))
+        }
+        problem("the payment dialog never opened on «+ دفعة», and the screen reads: " + dialogReads())
+        return false
     }
 
     /** Scrolls a drawer row into view, or says it cannot be reached. */
@@ -863,6 +1109,16 @@ object Extreme {
     const val LONG_AR = "أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل"
     const val MIXED = "Mariam Ali مريم علي حسن 2026 😀"
     const val PHONE15 = "010123456789012"
-    const val SEVEN_DIGITS = "1234567"
-    const val SEVEN_DIGITS_MONEY = "1,234,567 ج.م"
+    /** مبلغ من سبع خانات، **وسقف التطبيق نفسه**: `Money.MAX_POUNDS` = 1,000,000،
+     *  وأي مبلغ أكبر بيرجع «المبلغ لازم يكون أكبر من صفر وأقل من 1,000,000 ج.م»
+     *  (PaymentsScreen.recordPayment ← Money.isValidAmount). الرقم القديم
+     *  1,234,567 كان فوق السقف، فالدفعة كانت بتترفض والدليل كان سطر
+     *  «المبلغ مش في الليستة» — أي إن الاختبار كان بيطالب التطبيق بحاجة
+     *  التطبيق بيمنعها بنصّها. */
+    const val SEVEN_DIGITS = "1000000"
+
+    /** المبلغ زي ما التطبيق بيرسمه. `MoneyText` بيرسم الرقم و«ج.م» عقدتين
+     *  منفصلتين (AccountsScreen.kt:456)، فالمكتوب هنا هو عقدة الرقم، والعملة
+     *  بتتدوّر في نفس السطر في `checkCurrencyLeftOfNumber`. */
+    const val SEVEN_DIGITS_MONEY = "1,000,000"
 }

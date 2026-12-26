@@ -15,9 +15,13 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.firestore.FirebaseFirestore
 import org.junit.Assert.assertTrue
+import org.junit.Assume
+import org.junit.Before
 import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.time.LocalDate
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -60,6 +64,21 @@ class LiveRefreshTest {
         private const val UID = "uid-live-refresh"
         private const val PEER_APP = "peer-client"
 
+        /**
+         * One peer client for the whole class.
+         *
+         * `useEmulator()` throws when the instance already exists — "Cannot call useEmulator()
+         * after instance has already been initialized" — so building the peer per call made the
+         * second test fail on the first test's leftovers, which is an order-dependent failure in
+         * the harness and not a word about the app.
+         */
+        @Volatile
+        private var peerDb: FirebaseFirestore? = null
+
+        /** Whatever stopped the default instance being pointed at the emulator, for the skip text. */
+        @Volatile
+        private var emulatorProblem: String? = null
+
         @BeforeClass
         @JvmStatic
         fun pointAtTheEmulator() {
@@ -72,8 +91,39 @@ class LiveRefreshTest {
             // The default app is what Cloud.db() hands to FirestoreRepo. Nothing here points at
             // a real project: the id is a demo id and every call is redirected to the emulator.
             if (FirebaseApp.getApps(ctx).isEmpty()) FirebaseApp.initializeApp(ctx, options)
-            FirebaseFirestore.getInstance().useEmulator(HOST, PORT)
+            emulatorProblem = runCatching { FirebaseFirestore.getInstance().useEmulator(HOST, PORT) }
+                .exceptionOrNull()
+                ?.let { "the default instance could not be pointed at the emulator: ${it.message}" }
         }
+
+        /** Is anything listening on the emulator port? This is the whole prerequisite. */
+        private fun emulatorListening(): Boolean = runCatching {
+            Socket().use { it.connect(InetSocketAddress(HOST, PORT), 800) }
+            true
+        }.getOrDefault(false)
+    }
+
+    /**
+     * No emulator on this lane means this check cannot run — and that is a skip with a reason,
+     * not a failure.
+     *
+     * The class comment lists what the lane has to provide. Until the runner starts
+     * `firebase emulators:start --only firestore`, the honest verdict is "not measured here".
+     * Before this, the first test waited 45 seconds for a load that could never happen and the
+     * second died on `useEmulator()` — two failures that looked like the app's fault and were
+     * the lane's.
+     */
+    @Before
+    fun requireTheEmulator() {
+        val why = if (emulatorListening()) {
+            ""
+        } else {
+            "no Firestore emulator on this lane: nothing is listening on $HOST:$PORT, so this " +
+                "check is excluded from the verdict instead of failing. What the lane needs: " +
+                "`firebase emulators:start --only firestore --project $PROJECT` on the runner " +
+                "(see the class comment)."
+        }
+        Assume.assumeTrue(why, why.isEmpty())
     }
 
     @get:Rule
@@ -81,7 +131,10 @@ class LiveRefreshTest {
 
     private val today: LocalDate = LocalDate.now()
 
+    /** The peer client, built once. Instrumentation runs one test at a time, so the cache is enough. */
     private fun peer(): FirebaseFirestore {
+        val cached = peerDb
+        if (cached != null) return cached
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val options = FirebaseOptions.Builder()
             .setApplicationId("1:000000000000:android:peer")
@@ -90,7 +143,10 @@ class LiveRefreshTest {
             .build()
         val app = FirebaseApp.getApps(ctx).firstOrNull { it.name == PEER_APP }
             ?: FirebaseApp.initializeApp(ctx, options, PEER_APP)!!
-        return FirebaseFirestore.getInstance(app).also { it.useEmulator(HOST, PORT) }
+        val db = FirebaseFirestore.getInstance(app)
+        runCatching { db.useEmulator(HOST, PORT) }
+        peerDb = db
+        return db
     }
 
     private fun FirestoreRepo.loadOrFail() {
@@ -98,9 +154,9 @@ class LiveRefreshTest {
         var loaded = false
         loadAll { ok, _ -> loaded = ok; latch.countDown() }
         assertTrue(
-            "the Firestore emulator is not reachable at $HOST:$PORT — this lane cannot host " +
-                "LiveRefreshTest, and it must say so rather than pass. See the class comment " +
-                "for what the lane needs.",
+            "the Firestore emulator is listening on $HOST:$PORT but the repository did not load " +
+                "from it within 45s. That is a real failure: the emulator is there and the app " +
+                "still could not read." + (emulatorProblem?.let { " ($it)" } ?: ""),
             latch.await(45, TimeUnit.SECONDS) && loaded
         )
     }

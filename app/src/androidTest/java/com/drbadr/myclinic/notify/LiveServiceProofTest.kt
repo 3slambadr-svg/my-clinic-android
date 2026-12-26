@@ -4,8 +4,11 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.core.ClinicLiveService
 import org.junit.Assert.assertTrue
+import org.junit.Assume
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -19,6 +22,28 @@ import org.junit.runner.RunWith
 class LiveServiceProofTest {
 
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    /**
+     * الخدمة مش «واقعة» على اللانز ده — هي **مطفية في البناء ده بالقصد**.
+     *
+     * `ClinicLiveService.start()` بيرجع من غير ما يعمل حاجة لو `BuildConfig.DEMO_MODE`
+     * (ClinicLiveService.kt:50)، واللانز بيبني وبيشغّل الـdemo
+     * (`assembleDemo` / `connectedDemoAndroidTest`). يعني الإشعار الدايم مستحيل
+     * يوجد هنا، والفشل اللي بيطلع مش بيقول حاجة عن التطبيق.
+     *
+     * الاستثناء (assumption) بيخليها **متخطاة بسبب مكتوب** — لا حمرا بتدّعي عيب،
+     * ولا خضرا بتدّعي قياس. الحكم الحقيقي بيتاخد على بناء مش demo.
+     */
+    @Before
+    fun theDemoBuildHasNoLiveService() {
+        Assume.assumeFalse(
+            "the demo build never starts the live service: ClinicLiveService.start() returns " +
+                "early when BuildConfig.DEMO_MODE, and this lane runs connectedDemoAndroidTest. " +
+                "The permanent notification cannot exist here, so this check is excluded from " +
+                "the verdict instead of failing; it needs a non-demo build to mean anything.",
+            BuildConfig.DEMO_MODE
+        )
+    }
 
     @Test
     fun thePermanentNotificationSaysOnlyThatTheClinicIsRunning() {
