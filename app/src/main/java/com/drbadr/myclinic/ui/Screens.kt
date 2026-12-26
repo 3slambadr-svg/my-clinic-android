@@ -113,6 +113,9 @@ fun HomeScreen(state: AppState) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // الحجز المفتوح على نافذة المسح — null يعني مفيش نافذة
     var bookingToDelete by remember { mutableStateOf<com.drbadr.myclinic.core.Booking?>(null) }
+    // سطر الرد على فعل اترفض — زي توست الصفحة (`app.js:5053`). الرئيسية مكانش فيها
+    // قناة كلام، فالفعل المرفوض كان بيعدّي من غير ما الدكتور يعرف ليه.
+    var notice by remember { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         // ---- الإشعارات: لو مطفية على الجهاز، الكارت بيقولها ويفتح إعدادات التطبيق
@@ -336,6 +339,11 @@ fun HomeScreen(state: AppState) {
         // النهارده الأول، وبعده اللي فات (الأحدث الأول) وعليه «· متأخرة»، وبعده الجاي.
         ClinicCard {
             Text("متابعات قريبة (${followUps.size})", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
+            if (notice.isNotBlank()) Text(
+                notice,
+                Modifier.padding(top = 4.dp),
+                style = TextStyle(fontSize = TS.meta, color = p.warn)
+            )
             if (followUps.isEmpty()) {
                 Text("مفيش متابعات مسجلة.", style = TextStyle(fontSize = TS.body, color = p.muted))
             } else {
@@ -429,12 +437,21 @@ fun HomeScreen(state: AppState) {
                                     state.bumpRevision()
                                 }) { Text("حضر", style = TextStyle(fontSize = TS.pill)) }
                                 TextButton(onClick = {
-                                    // «لم يحضر»: الميعاد ينقل لبكره، وعدّاد الغياب بيزيد — نفس
-                                    // fuMissed في الصفحة (app.js:5046-5056).
-                                    state.repo.addFollowUp(
-                                        f.copy(due = today.plusDays(1), missedCount = f.missedCount + 1)
-                                    )
-                                    state.bumpRevision()
+                                    // «لم يحضر» زي fuMissed في الصفحة (`app.js:5046-5056`):
+                                    // الميعاد لسه ما جاءش ← مفيش غياب ومفيش نقل، والرد بيقول
+                                    // الميعاد امتى. التطبيق كان بينقل أي ميعاد لبكره، فميعاد
+                                    // بعد أسبوع كان بيرجع بكره — الصفحة بترفض ده صراحةً.
+                                    if (f.due.isAfter(today)) {
+                                        notice = "الميعاد لسه " + Fmt.two(f.due.dayOfMonth) + "/" +
+                                            Fmt.two(f.due.monthValue) +
+                                            " — الغياب بيتسجل يوم الميعاد"
+                                    } else {
+                                        notice = ""
+                                        state.repo.addFollowUp(
+                                            f.copy(due = today.plusDays(1), missedCount = f.missedCount + 1)
+                                        )
+                                        state.bumpRevision()
+                                    }
                                 }) { Text("لم يحضر", style = TextStyle(fontSize = TS.pill)) }
                                 TextButton(onClick = {
                                     state.repo.addFollowUp(f.copy(cancelled = true))
