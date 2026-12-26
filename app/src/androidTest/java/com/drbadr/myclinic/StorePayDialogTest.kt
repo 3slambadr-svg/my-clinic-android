@@ -1,0 +1,151 @@
+package com.drbadr.myclinic
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Store
+import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.supplies.StoreDoc
+import com.drbadr.myclinic.ui.supplies.StorePayDialog
+import com.drbadr.myclinic.ui.supplies.SuppliesLocal
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * حوار دفع الاستور: الرقم اللي على الشاشة لازم يبقى هو الرقم اللي في المستودع.
+ *
+ * الحوار بيحسب `paid`/`left` فوق، والـ`text` slot بيرسمهم. يعني الرقم اللي الدكتور
+ * شايفه مش بيتغيّر لما المستودع يتغيّر — بيتغيّر بس لما حاجة تانية في نفس
+ * الـcomposable تعمل recomposition. الاختبار بيقيس الحالتين اللي بيبان فيهم الفرق:
+ *
+ * ١) يقفل الحوار ويفتحه تاني بعد ما دفع ٣٠٠ — إعادة التركيب بتقرا المستودع من
+ *    جديد، فالمفروض الأرقام تبقى صح.
+ * ٢) يمسح الدفعة من جوّه الحوار وهو مفتوح — مفيش أي state بيتغيّر في المسار ده،
+ *    فلو الأرقام فضلت زي ما هي، دي «قراية قديمة» في نفس الملف اللي طلّع عيب
+ *    الحوار القديم.
+ *
+ * الأرقام بتتقارن بـ`Fmt.money` نفسه، مش بنص مكتوب هنا. والمقارنة **كاملة** مش
+ * جزئية: «دفعت: 30» مش هتعدّي على «دفعت: 300».
+ */
+@RunWith(AndroidJUnit4::class)
+class StorePayDialogTest {
+
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val storeId = "st-test-1"
+    private val opening = 1000.0
+    private val paidAmount = 300.0
+
+    private fun stateWithStore(): AppState = AppState(demo = true).apply {
+        repo.addStore(Store(storeId, "استور النور", "01000000000", opening))
+    }
+
+    /** مطابقة كاملة — عشان «دفعت: 30» ماعدّيش على «دفعت: 300». */
+    private fun shownExactly(text: String): Boolean =
+        rule.onAllNodesWithText(text, substring = false).fetchSemanticsNodes().isNotEmpty()
+
+    private fun labelsOnScreen(): String =
+        "«دفعت:» x" + rule.onAllNodesWithText("دفعت:", substring = true).fetchSemanticsNodes().size +
+            " · «يتبقى:» x" + rule.onAllNodesWithText("يتبقى:", substring = true).fetchSemanticsNodes().size
+
+    private fun pay(local: SuppliesLocal) {
+        rule.waitForIdle()
+        val fields = rule.onAllNodes(hasSetTextAction())
+        fields[0].performClick()
+        fields[0].performTextInput(paidAmount.toInt().toString())
+        rule.waitForIdle()
+        rule.onNodeWithText("سجّل دفعة").performClick()
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun theNumbersAreRightAfterClosingAndReopeningTheDialog() {
+        val s = stateWithStore()
+        val local = SuppliesLocal(s.repo)
+        val store = StoreDoc(storeId, "استور النور", "01000000000", opening)
+        var open by mutableStateOf(true)
+        rule.setContent {
+            MaterialTheme {
+                if (open) StorePayDialog(local, store, true, onClose = { open = false })
+            }
+        }
+        rule.waitForIdle()
+
+        assertTrue(
+            "قبل الدفع «دفعت: " + Fmt.money(0.0) + "» مش على الشاشة (" + labelsOnScreen() + ")",
+            shownExactly("دفعت: " + Fmt.money(0.0))
+        )
+        assertTrue(
+            "قبل الدفع «يتبقى: " + Fmt.money(opening) + "» مش على الشاشة (" + labelsOnScreen() + ")",
+            shownExactly("يتبقى: " + Fmt.money(opening))
+        )
+
+        pay(local)
+        assertTrue(
+            "الدفعة ماتسجلتش — مفيش سطر النجاح (" + labelsOnScreen() + ")",
+            rule.onAllNodesWithText("الدفعة اتسجلت في المصروفات", substring = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        )
+
+        // قفل، وافتح تاني.
+        rule.onNodeWithText("إغلاق").performClick()
+        rule.waitForIdle()
+        open = true
+        rule.waitForIdle()
+
+        assertTrue(
+            "بعد ما دفع " + paidAmount.toInt() + " وقفل وفتح، «دفعت: " + Fmt.money(paidAmount) +
+                "» مش على الشاشة (" + labelsOnScreen() + ")",
+            shownExactly("دفعت: " + Fmt.money(paidAmount))
+        )
+        assertTrue(
+            "و«يتبقى: " + Fmt.money(opening - paidAmount) + "» مش على الشاشة (" + labelsOnScreen() + ")",
+            shownExactly("يتبقى: " + Fmt.money(opening - paidAmount))
+        )
+    }
+
+    @Test
+    fun deletingAPaymentWhileTheDialogIsOpenMovesTheNumbers() {
+        val s = stateWithStore()
+        val local = SuppliesLocal(s.repo)
+        val store = StoreDoc(storeId, "استور النور", "01000000000", opening)
+        rule.setContent {
+            MaterialTheme {
+                StorePayDialog(local, store, true, onClose = { })
+            }
+        }
+        rule.waitForIdle()
+        pay(local)
+        assertTrue(
+            "الدفعة ماتسجلتش (" + labelsOnScreen() + ")",
+            shownExactly("دفعت: " + Fmt.money(paidAmount))
+        )
+
+        // امسح الدفعة من جوّه الحوار، وهو مفتوح. مفيش أي state بيتغيّر في المسار ده.
+        rule.onNodeWithContentDescription("مسح الدفعة").performClick()
+        rule.waitForIdle()
+
+        assertTrue(
+            "بعد مسح الدفعة والحوار مفتوح، «دفعت:» لسه " + Fmt.money(paidAmount) +
+                " — قراية قديمة فوق الـdialog (" + labelsOnScreen() + ")",
+            shownExactly("دفعت: " + Fmt.money(0.0))
+        )
+        assertTrue(
+            "و«يتبقى: " + Fmt.money(opening) + "» مرجعش على الشاشة (" + labelsOnScreen() + ")",
+            shownExactly("يتبقى: " + Fmt.money(opening))
+        )
+    }
+}
