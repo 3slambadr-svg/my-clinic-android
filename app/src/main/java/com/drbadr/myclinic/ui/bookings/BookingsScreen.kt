@@ -5,6 +5,7 @@ import android.app.TimePickerDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import com.drbadr.myclinic.core.patientMatches
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -101,95 +102,9 @@ import java.time.ZoneId
 
 // ---------------------------------------------------------------- البحث
 
-/** تطبيع النص زي Search.norm في التطبيق القديم: أ/إ/آ = ا، ى/ئ = ي، ة = ه، وأرقام عربية = لاتينية. */
-private fun bnorm(text: String): String {
-    val out = StringBuilder(text.length + 4)
-    var lastSpace = false
-    for (raw in text) {
-        var c = raw
-        if (c in '\u064B'..'\u065F' || c == '\u0670' || c == '\u0640') continue
-        if (c == '\u200B' || c == '\u200C' || c == '\u200D' || c == '\u200E' || c == '\u200F' || c == '\uFEFF') continue
-        if (c == '\u0621') continue
-        when (c) {
-            '\u0623', '\u0625', '\u0622', '\u0671' -> c = '\u0627'
-            '\u0649', '\u0626', '\u06CC' -> c = '\u064A'
-            '\u0624' -> c = '\u0648'
-            '\u0629' -> c = '\u0647'
-            '\u06A9' -> c = '\u0643'
-        }
-        if (c in '\u0660'..'\u0669') c = '0' + (c - '\u0660')
-        else if (c in '\u06F0'..'\u06F9') c = '0' + (c - '\u06F0')
-        if (c.isWhitespace() || c == '\u00A0') {
-            if (out.isNotEmpty() && !lastSpace) {
-                out.append(' ')
-                lastSpace = true
-            }
-            continue
-        }
-        out.append(c)
-        lastSpace = false
-    }
-    return out.toString().trim().lowercase()
-}
+// تطبيع النص العربي ومطابقة الاسم/الرقم انتقلوا لـ`core/ArabicSearch.kt`: نفس المنطق
+// كان هنا وبس، فبحث الهيدر (Shell.kt) كان بيقارن بالحرف ومابيعرفش «احمد» = «أحمد».
 
-private fun bkey(text: String): String = bnorm(text).filter { it.isLetterOrDigit() }
-
-private fun bdigits(text: String): String {
-    val out = StringBuilder()
-    for (raw in text) {
-        var c = raw
-        if (c in '\u0660'..'\u0669') c = '0' + (c - '\u0660')
-        else if (c in '\u06F0'..'\u06F9') c = '0' + (c - '\u06F0')
-        if (c in '0'..'9') out.append(c)
-    }
-    return out.toString()
-}
-
-/** الرقم المصري: من غير الصفر الأول ومن غير كود الدولة. */
-private fun bphoneKey(text: String): String {
-    var d = bdigits(text)
-    if (d.startsWith("00")) d = d.substring(2)
-    if (d.startsWith("20") && d.length > 10) d = d.substring(2)
-    var i = 0
-    while (i < d.length - 1 && d[i] == '0') i++
-    return d.substring(i)
-}
-
-private fun nameHit(query: String, name: String): Boolean {
-    val q = bnorm(query)
-    if (q.isEmpty()) return true
-    val n = bnorm(name)
-    if (n.isEmpty()) return false
-    if (n.contains(q)) return true
-    val qk = bkey(query)
-    if (qk.isNotEmpty() && bkey(name).contains(qk)) return true
-    val parts = q.split(' ')
-    if (parts.size > 1) {
-        var all = true
-        for (part in parts) {
-            if (part.isEmpty()) continue
-            if (!n.contains(part)) {
-                all = false
-                break
-            }
-        }
-        if (all) return true
-    }
-    return false
-}
-
-private fun phoneHit(query: String, phone: String): Boolean {
-    val qd = bdigits(query)
-    if (qd.length < 3) return false
-    val qk = bphoneKey(qd)
-    val pk = bphoneKey(phone)
-    if (qk.isEmpty() || pk.isEmpty()) return false
-    if (pk.contains(qk)) return true
-    return pk.length >= 7 && qk.contains(pk)
-}
-
-private fun bmatch(query: String, name: String, phone: String): Boolean =
-    nameHit(query, name) || phoneHit(query, phone)
 
 // ---------------------------------------------------------------- أدوات صغيرة
 
@@ -257,7 +172,7 @@ fun BookingsPage(state: AppState) {
         else state.repo.bookings()
             .filter { b ->
                 val patient = state.repo.patient(b.patientId)
-                bmatch(q, b.patientName.ifBlank { patient?.name ?: "" }, patient?.phone ?: "")
+                patientMatches(q, b.patientName.ifBlank { patient?.name ?: "" }, patient?.phone ?: "")
             }
             .sortedWith(compareByDescending<Booking> { it.date }.thenBy { it.at })
     }
@@ -1260,7 +1175,7 @@ private fun BookingFormDialog(
                             // اختيار مريض للحجز: مش تصفح. اللي عنده «الحجز» بيحتاج
                             // يلاقي المريض بالاسم حتى لو معندوش «عرض المرضى».
                             val matches = state.repo.patientsForLookup()
-                                .filter { bmatch(q, it.name, it.phone) }
+                                .filter { patientMatches(q, it.name, it.phone) }
                                 .take(5)
                             if (matches.isEmpty()) {
                                 Text("مفيش مريض بالاسم ده — اكتبه تحت كمريض جديد", style = TextStyle(fontSize = TS.meta, color = p.muted))

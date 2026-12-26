@@ -73,6 +73,7 @@ import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.AlertLog
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.IdentityState
+import com.drbadr.myclinic.core.PatientSearch
 import com.drbadr.myclinic.core.Role
 
 /**
@@ -177,10 +178,11 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     var q by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
-    val results = if (q.isBlank() || !state.identity.can("patients")) emptyList()
-    else state.repo.patients()
-        .filter { it.name.contains(q, true) || it.phone.contains(q) }
-        .take(6)
+    // البحث بيتطبع عربي في `core/ArabicSearch.kt` عن طريق `PatientSearch` — نفس اللي
+    // شاشة الحجوزات بتستخدمه، بدل ما كل شاشة تعمل مطابقة لوحدها.
+    val canSearch = state.identity.can("patients")
+    val results = if (q.isBlank() || !canSearch) emptyList()
+    else PatientSearch.patients(state.repo.patients(), q)
     Column {
         Surface(color = p.surface.copy(alpha = 0.58f), shadowElevation = 0.dp) {
             Row(
@@ -260,7 +262,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                 Box(Modifier.weight(1f)) {
                                     if (q.isEmpty()) {
                                         Text(
-                                            "ابحث عن مريض، رقم، حجز، دين، دواء…",
+                                            "ابحث عن مريض بالاسم أو الرقم…",
                                             style = TextStyle(fontSize = 17.sp, color = p.muted),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -295,6 +297,23 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         Text("✕", style = TextStyle(fontSize = 16.sp, color = p.muted))
                     }
                 }
+            }
+        }
+        // نتيجة فاضية مش نفس حاجة إن مفيش نتيجة: لو فيه كلام مكتوب ومفيش مطابقة،
+        // لازم نقولها — خانة بحث ساكتة بتبان كأنها بايظة.
+        if (q.isNotBlank() && canSearch && results.isEmpty()) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = p.surface,
+                border = BorderStroke(1.dp, p.line),
+                shadowElevation = 6.dp
+            ) {
+                Text(
+                    "مفيش مريض بالاسم ده",
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    style = TextStyle(fontSize = 14.sp, color = p.muted)
+                )
             }
         }
         // نتايج البحث تحت الهيدر، كارت عريض.
