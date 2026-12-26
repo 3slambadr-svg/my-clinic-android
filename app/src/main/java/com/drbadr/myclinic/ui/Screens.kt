@@ -82,7 +82,12 @@ private fun CardBox(content: @Composable () -> Unit) {
 @Composable
 fun HomeScreen(state: AppState) {
     val today = LocalDate.now()
-    val bookings = state.repo.bookingsOn(today)
+    // «حجوزات النهاردة» وطابور النهاردة زي `todayBookings()` في الصفحة (`app.js:1694`):
+    // حجوزات النهاردة اللي مش ملغية. الكارت والطابور كانوا بيعدّوا الملغي وبيعرضوه
+    // بشارة «ملغي» في الطابور، والصفحة بتشيله من الاتنين.
+    val bookings = state.repo.bookingsOn(today).filter {
+        it.status != com.drbadr.myclinic.core.BookingStatus.CANCELLED
+    }
     val followUps = state.repo.followUps().filter { !it.done && !it.cancelled }
     // نفس رقم «إجمالي المديونيات» في الحسابات، من نفس الدالة.
     val money = Money(state.repo)
@@ -352,7 +357,13 @@ fun HomeScreen(state: AppState) {
                     Text("$head (${items.size})", style = TextStyle(fontSize = TS.meta, fontWeight = FontWeight.Bold, color = p.muted))
                     items.forEach { f ->
                         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                            Text(f.patientName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text))
+                            // الصفحة مابتكتبش `patientName` على مستند المتابعة (`app.js:6029`)،
+                            // فالمتابعة اللي جاية من الصفحة كانت بتطلع في التطبيق من غير اسم.
+                            // الاسم بيتقرا من سجل المريض زي ما الصفحة بتعمله.
+                            val fuName = f.patientName.ifBlank {
+                                state.repo.patient(f.patientId)?.name ?: ""
+                            }
+                            Text(fuName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text))
                             val bits = buildList {
                                 if (f.note.isNotBlank()) add(f.note)
                                 val bal = Money(state.repo).balance(f.patientId)
@@ -376,20 +387,45 @@ fun HomeScreen(state: AppState) {
                                 // لبكره. «إلغاء المتابعة»: خلاص. نفس التلات أفعال في الصفحة
                                 // (app.js:1726-1729، 5002-5034).
                                 TextButton(onClick = {
-                                    state.repo.addFollowUp(f.copy(done = true))
-                                    if (f.everyDays > 0) {
-                                        val nextDue = f.due.plusDays(f.everyDays.toLong())
-                                        state.repo.addFollowUp(
-                                            com.drbadr.myclinic.core.FollowUp(
-                                                id = f.id + "-next-" + nextDue,
+                                    // «حضر» زي الصفحة (`app.js:5002-5034`): المريض يدخل طابور
+                                    // النهاردة على طول بحجز «وصل» جاي من المتابعة، **ونفس** مستند
+                                    // المتابعة بيتقدّم للميعاد الجاي (تاريخ + المدة، والغياب بيتصفّر).
+                                    // التطبيق كان بيقفل المتابعة ويكتب مستند جديد، فالمريض ماكانش
+                                    // بيوصل الطابور أصلًا، وقايمة المتابعات كانت بتزيد سطر «خلصت»
+                                    // مع كل زيارة.
+                                    val repo = state.repo
+                                    val live = repo.bookingsOn(today).firstOrNull {
+                                        it.patientId == f.patientId &&
+                                            it.status != com.drbadr.myclinic.core.BookingStatus.DONE &&
+                                            it.status != com.drbadr.myclinic.core.BookingStatus.CANCELLED
+                                    }
+                                    if (live == null) {
+                                        val fuService = repo.services().firstOrNull { it.name == "متابعة" }
+                                        repo.addBooking(
+                                            com.drbadr.myclinic.core.Booking(
+                                                id = com.drbadr.myclinic.core.newId("bk"),
                                                 patientId = f.patientId,
-                                                patientName = f.patientName,
-                                                due = nextDue,
+                                                patientName = fuName,
+                                                date = today,
+                                                at = Instant.now(),
+                                                isFollowUp = true,
                                                 note = f.note,
-                                                everyDays = f.everyDays
+                                                serviceName = "متابعة",
+                                                price = fuService?.price ?: 0.0,
+                                                status = com.drbadr.myclinic.core.BookingStatus.ARRIVED
                                             )
                                         )
+                                    } else if (live.status == com.drbadr.myclinic.core.BookingStatus.BOOKED) {
+                                        repo.setBookingStatus(live.id, com.drbadr.myclinic.core.BookingStatus.ARRIVED)
                                     }
+                                    val every = if (f.everyDays > 0) f.everyDays else 0
+                                    repo.addFollowUp(
+                                        f.copy(
+                                            due = today.plusDays(every.toLong()),
+                                            everyDays = every,
+                                            missedCount = 0
+                                        )
+                                    )
                                     state.bumpRevision()
                                 }) { Text("حضر", style = TextStyle(fontSize = TS.pill)) }
                                 TextButton(onClick = {
