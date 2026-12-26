@@ -1,0 +1,216 @@
+12-26 13:20:12.661  4684  4716 I TestRunner: started: aCancelledBookingLeavesTodaysQueue(com.drbadr.myclinic.CrossFrontEndTest)
+12-26 13:20:12.733  1836  2256 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 13:20:12.741  4684  4716 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@f82ce4d]
+12-26 13:20:12.759   550   576 W system_server: Long monitor contention with owner binder:550_1F (2692) at android.app.ContentProviderHolder com.android.server.am.ContentProviderHelper.getContentProviderImpl(android.app.IApplicationThread, java.lang.String, android.os.IBinder, int, java.lang.String, java.lang.String, boolean, int)(ContentProviderHelper.java:614) waiters=2 in void com.android.server.am.ContentProviderHelper.handleProviderRemoval(com.android.server.am.ContentProviderConnection, boolean, boolean) for 149ms
+12-26 13:20:12.763   550  2024 W system_server: Long monitor contention with owner binder:550_1F (2692) at android.app.ContentProviderHolder com.android.server.am.ContentProviderHelper.getContentProviderImpl(android.app.IApplicationThread, java.lang.String, android.os.IBinder, int, java.lang.String, java.lang.String, boolean, int)(ContentProviderHelper.java:614) waiters=3 in int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int) for 149ms
+12-26 13:20:12.765  1904  1904 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 13:20:12.779  4684  4716 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 13:20:12.799   359   387 I netd    : tetherGetStats() -> {[]} <1.70ms>
+12-26 13:20:12.835  1904  2532 W A       : GetSuggestions failed
+12-26 13:20:12.835  1904  2532 W A       : java.util.concurrent.CancellationException
+12-26 13:20:12.835  1904  2532 W A       : 	at kotlinx.coroutines.d.b.c(PG:2)
+12-26 13:20:12.835  1904  2532 W A       : 	at kotlinx.coroutines.d.b.get(PG:1)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 13:20:12.835  1904  2532 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 13:20:12.835  1904  2532 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 13:20:12.835  1904  2532 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 13:20:12.835  1904  2532 W A       : Caused by: java.util.concurrent.CancellationException: Continuation CancellableContinuation(DispatchedContinuation[com.google.apps.tiktok.coroutines.j@460a316, Continuation at com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.provider.OneSearchSuggestionsProvider.getSuggestionsInternal(OneSearchSuggestionsProvider.kt)@63df037]){Active}@91a39a4 was cancelled normally
+12-26 13:20:12.835  1904  2532 W A       : 	at kotlinx.coroutines.u.<init>(PG:1)
+12-26 13:20:12.835  1904  2532 W A       : 	at kotlinx.coroutines.r.h(PG:2)
+12-26 13:20:12.835  1904  2532 W A       : 	at kotlinx.coroutines.d.j.run(PG:2)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.common.util.concurrent.d.i(PG:1)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.common.util.concurrent.d.l(PG:12)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.common.util.concurrent.d.p(PG:4)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.common.util.concurrent.du.run(PG:10)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.common.util.concurrent.d.i(PG:1)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.common.util.concurrent.d.l(PG:12)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.common.util.concurrent.d.p(PG:4)
+12-26 13:20:12.835  1904  2532 W A       : 	at com.google.common.util.concurrent.j.run(PG:3)
+12-26 13:20:12.835  1904  2532 W A       : 	... 6 more
+12-26 13:20:12.856  1187  6141 E OneSearchSuggestProvider: Unable to get suggestions from AGA
+12-26 13:20:12.856  1187  6141 E OneSearchSuggestProvider: io.grpc.StatusRuntimeException: UNKNOWN
+12-26 13:20:12.856  1187  6141 E OneSearchSuggestProvider: 	at S2.d.a(Unknown Source:68)
+12-26 13:20:12.856  1187  6141 E OneSearchSuggestProvider: 	at io.grpc.internal.p.b(Unknown Source:32)
+12-26 13:20:12.856  1187  6141 E OneSearchSuggestProvider: 	at io.grpc.internal.p.a(Unknown Source:14)
+12-26 13:20:12.856  1187  6141 E OneSearchSuggestProvider: 	at io.grpc.internal.C.run(Unknown Source:6)
+12-26 13:20:12.856  1187  6141 E OneSearchSuggestProvider: 	at io.grpc.internal.y2.run(Unknown Source:18)
+12-26 13:20:12.856  1187  6141 E OneSearchSuggestProvider: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 13:20:12.856  1187  6141 E OneSearchSuggestProvider: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 13:20:12.856  1187  6141 E OneSearchSuggestProvider: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 13:20:12.939   913   963 D SplashScreenView: Build android.window.SplashScreenView{9760392 V.E...... ......ID 0,0-0,0}
+12-26 13:20:12.939   913   963 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 13:20:12.939   913   963 D SplashScreenView: Branding: view: android.view.View{1423163 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 13:20:12.941   550  2692 I ImeTracker: com.google.android.apps.nexuslauncher:68b92: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 13:20:12.942   550  2692 I ImeTracker: com.google.android.apps.nexuslauncher:68b92: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 13:20:12.944  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 13:20:12.944  4684  4684 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bbb181 in: PRE_ON_CREATE
+12-26 13:20:12.944  4684  4684 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 13:20:12.952  1187  1187 D SearchTargetUtil:  query= size=0
+12-26 13:20:12.967  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 13:20:12.967  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 13:20:12.968  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 13:20:12.968   913  1005 D EGL_emulation: app_time_stats: avg=171.68ms min=9.56ms max=965.35ms count=11
+12-26 13:20:12.985  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 13:20:13.062  1844  1844 I GsaVoiceInteractionSrv: Handling ACTION_STOP_HOTWORD
+12-26 13:20:13.063  1844  2237 E HwDetectorWithState: a: 3
+12-26 13:20:13.068   550   563 W system_server: Long monitor contention with owner binder:550_1F (2692) at com.android.internal.inputmethod.InputBindResult com.android.server.inputmethod.InputMethodManagerService.startInputOrWindowGainedFocus(int, com.android.internal.inputmethod.IInputMethodClient, android.os.IBinder, int, int, int, android.view.inputmethod.EditorInfo, com.android.internal.inputmethod.IRemoteInputConnection, com.android.internal.inputmethod.IRemoteAccessibilityInputConnection, int, int, android.window.ImeOnBackInvokedDispatcher)(InputMethodManagerService.java:3708) waiters=0 in void com.android.server.inputmethod.InputMethodManagerService.reportFullscreenMode(android.os.IBinder, boolean) for 125ms
+12-26 13:20:13.091  4684  4684 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bbb181 in: CREATED
+12-26 13:20:13.091  4684  4684 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@9bbb181
+12-26 13:20:13.093  4684  4684 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bbb181 in: STARTED
+12-26 13:20:13.093  4684  4684 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@9bbb181
+12-26 13:20:13.112  4684  4684 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bbb181 in: RESUMED
+12-26 13:20:13.115  4684  4684 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@9bbb181
+12-26 13:20:13.175  5076  5177 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/multitask_experiment/smartreply_only_20200301_control_tfmobile.pb_1591622697782
+12-26 13:20:13.175  5076  5177 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/multitask_experiment/smartreply_only_20200301_control_tfmobile.pb_1591622697782)
+12-26 13:20:13.226  5076  5177 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798291157323_bbb626669e3a164d27de7b986e506921386635e0
+12-26 13:20:13.294   359   387 I netd    : bandwidthSetGlobalAlert(2097152) <0.10ms>
+12-26 13:20:13.336  5076  5186 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/multitask_experiment/smartreply_only_20200301_con0038_div025_emp_neg035.pb_1591622697782
+12-26 13:20:13.336  5076  5186 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/multitask_experiment/smartreply_only_20200301_con0038_div025_emp_neg035.pb_1591622697782)
+12-26 13:20:13.426   913   913 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 13:20:13.436   913  1005 D EGL_emulation: app_time_stats: avg=114.97ms min=3.98ms max=263.28ms count=9
+12-26 13:20:13.453  5076  5186 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798291157324_bb9bee380c8d4cc4725e60df7b630a83e4e4af87
+12-26 13:20:13.459  5076  5177 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/multitask_experiment/photo_intent_suggest_20201118_th060.pb_1605907326457
+12-26 13:20:13.459  5076  5177 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/multitask_experiment/photo_intent_suggest_20201118_th060.pb_1605907326457)
+12-26 13:20:13.507  4735  4735 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@6daea3
+12-26 13:20:13.511   550   988 W InputManager-JNI: Input channel object 'fe396a9 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 13:20:13.527  5076  5177 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798291157325_0daf57a7b816d6ecb9890344e6cebdd2167195bf
+12-26 13:20:13.548   913   962 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@cb74193
+12-26 13:20:13.575   550   988 W InputManager-JNI: Input channel object 'a13bd2c Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 13:20:13.578   913   962 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-26 13:20:13.583  5076  5186 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/multitask_experiment/multi_lite_9heads_plus_photo_suggest_20201118.tflite_1605907326457
+12-26 13:20:13.583  5076  5186 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/multitask_experiment/multi_lite_9heads_plus_photo_suggest_20201118.tflite_1605907326457)
+12-26 13:20:13.706  5076  5186 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798291157326_cf1a394a13465c081c706d81a5c8bcba48e1b8e5
+12-26 13:20:13.814   550   567 W ziparchive: Unable to open '/data/app/~~RENnIA-T3YrRaavTTrX4Ug==/com.drbadr.myclinic.demo-o_4q9Z6LVff6HbS1_2hUGA==/base.dm': No such file or directory
+12-26 13:20:13.846   550   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +710ms
+12-26 13:20:13.936   550   988 I ImeTracker: com.drbadr.myclinic.demo:530aa4fc: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 13:20:13.941   550   988 I ImeTracker: com.drbadr.myclinic.demo:530aa4fc: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 13:20:13.942  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 13:20:13.945  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 13:20:13.946  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 13:20:13.946  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 13:20:13.947  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 13:20:13.983   913  1005 D EGL_emulation: app_time_stats: avg=202.98ms min=32.42ms max=452.21ms count=5
+12-26 13:20:14.174  1116  1432 D BtGatt.ScanManager: uid 10126 isForeground true scanMode -1
+12-26 13:20:14.174  1116  1432 D BtGatt.ScanManager: uid 10126 isForeground true scanMode -1
+12-26 13:20:14.228  1187  2781 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 13:20:14.240  1187  4138 I IPCThreadState: oneway function results for code 2 on binder at 0x7c7dd77f9ca0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 13:20:14.291  1187  1235 I ImeTracker: com.google.android.apps.nexuslauncher:4c2eae25: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 13:20:14.291  1187  1235 I ImeTracker: com.google.android.apps.nexuslauncher:4c2eae25: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 13:20:14.318  4684  4684 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 13:20:14.411   913   962 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@49c80bf
+12-26 13:20:14.435   550  2658 W InputManager-JNI: Input channel object 'eff5408 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 13:20:14.490   913  1005 D EGL_emulation: app_time_stats: avg=78.44ms min=15.59ms max=268.28ms count=13
+12-26 13:20:14.875   359   387 I netd    : tetherGetStats() -> {[]} <0.42ms>
+12-26 13:20:14.880   359   387 I netd    : bandwidthSetGlobalAlert(2097152) <0.07ms>
+12-26 13:20:14.895   359   387 I netd    : bandwidthRemoveInterfaceQuota(eth0) <1.71ms>
+12-26 13:20:14.898   359   387 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <1.94ms>
+12-26 13:20:14.914   359   387 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.68ms>
+12-26 13:20:14.946   359   387 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <3.07ms>
+12-26 13:20:14.965   550   912 D NetworkStatsObservers: Unregistering RequestInfo from pid/uid:550/1000(android) for DataUsageRequest [ requestId=13, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3424994 ] accessLevel:3
+12-26 13:20:14.967   550   830 D NetworkStatsObservers: Registering observer for RequestInfo from pid/uid:550/1000(android) for DataUsageRequest [ requestId=14, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3421762 ] accessLevel:3
+12-26 13:20:15.019   359   387 I netd    : tetherGetStats() -> {[]} <0.58ms>
+12-26 13:20:15.026   913   963 D SplashScreenView: Build android.window.SplashScreenView{f850fc0 V.E...... ......ID 0,0-0,0}
+12-26 13:20:15.026   913   963 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 13:20:15.026   913   963 D SplashScreenView: Branding: view: android.view.View{4f464f9 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 13:20:15.040  4684  4684 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bbb181 in: PAUSED
+12-26 13:20:15.040  4684  4684 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@9bbb181
+12-26 13:20:15.049   426   426 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 13:20:15.293  4735  4763 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 13:20:15.305   913  1005 D EGL_emulation: app_time_stats: avg=440.62ms min=70.05ms max=902.60ms count=3
+12-26 13:20:15.440  5076  5177 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/multitask_experiment/photo_intent_suggest_20201118_th040.pb_1605907326457
+12-26 13:20:15.440  5076  5177 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/multitask_experiment/photo_intent_suggest_20201118_th040.pb_1605907326457)
+12-26 13:20:15.533   550  2342 D WifiNl80211Manager: Scan result ready event
+12-26 13:20:15.533   550  2342 D WifiNative: Scan result ready event
+12-26 13:20:15.632  5076  5177 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798291157327_1173abb21be62f8870648d86c8a32327313a57e5
+12-26 13:20:15.668  5076  5176 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/multitask_experiment/photo_suggest_model_fa_templates.pb_1607108012639
+12-26 13:20:15.668  5076  5176 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/multitask_experiment/photo_suggest_model_fa_templates.pb_1607108012639)
+12-26 13:20:15.713   426   442 W TransactionTracing: Could not find layer id 559
+12-26 13:20:15.713   426   442 W TransactionTracing: Could not find layer id 560
+12-26 13:20:15.721  5076  5176 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798291157328
+12-26 13:20:15.729   913  1005 D EGL_emulation: app_time_stats: avg=60.38ms min=3.85ms max=363.45ms count=20
+12-26 13:20:15.747   550   567 W ziparchive: Unable to open '/data/app/~~KXoKyqDikzOUcuC6q64ZnQ==/com.drbadr.myclinic.demo.test-Wj88HB4MqnEiFtS3o7dlcQ==/base.dm': No such file or directory
+12-26 13:20:15.752  4735  4735 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-26 13:20:15.774  5076  5177 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/FindRestaurants_android.far_1565913559556
+12-26 13:20:15.774  5076  5177 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/FindRestaurants_android.far_1565913559556)
+12-26 13:20:15.785   426   426 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 13:20:15.794   550   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +730ms
+12-26 13:20:15.818  5076  5177 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798291156874
+12-26 13:20:15.831  5076  5176 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_no_about_movie_grammar_2019060600.pb_1565913559556
+12-26 13:20:15.831  5076  5176 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_no_about_movie_grammar_2019060600.pb_1565913559556)
+12-26 13:20:15.841  1116  1432 D BtGatt.ScanManager: uid 10126 isForeground true scanMode -1
+12-26 13:20:15.841  1116  1432 D BtGatt.ScanManager: uid 10126 isForeground true scanMode -1
+12-26 13:20:15.844  4684  4684 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bbb181 in: STOPPED
+12-26 13:20:15.880  5076  5176 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798291156875
+12-26 13:20:15.882  4684  4684 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@9bbb181
+12-26 13:20:15.887  1844  1844 I GsaVoiceInteractionSrv: Handling ACTION_START_HOTWORD
+12-26 13:20:15.887  1844  2213 I GsaVoiceInteractionSrv: disregardVoiceMatch: false
+12-26 13:20:15.887  1844  2213 I GsaVoiceInteractionSrv: Cannot start hotword, hotword has been explicitly disabled.
+12-26 13:20:15.895   550  1842 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 13:20:15.896  1187  2781 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=97, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@5f2d46f
+12-26 13:20:15.922  4684  4684 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bbb181 in: DESTROYED
+12-26 13:20:15.922  4684  4684 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 13:20:15.938  5076  5177 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_provider_configs_pumpkin_model_config_no_about_movie_or_location_share_grammar_2019060600.pb_1565913559556
+12-26 13:20:15.938  5076  5177 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_provider_configs_pumpkin_model_config_no_about_movie_or_location_share_grammar_2019060600.pb_1565913559556)
+12-26 13:20:15.941  1904  1904 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 13:20:15.943  4684  4684 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c94ee75
+12-26 13:20:15.975  1904  2532 W A       : GetSuggestions failed
+12-26 13:20:15.975  1904  2532 W A       : java.util.concurrent.CancellationException
+12-26 13:20:15.975  1904  2532 W A       : 	at kotlinx.coroutines.d.b.c(PG:2)
+12-26 13:20:15.975  1904  2532 W A       : 	at kotlinx.coroutines.d.b.get(PG:1)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 13:20:15.975  1904  2532 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 13:20:15.975  1904  2532 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 13:20:15.975  1904  2532 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 13:20:15.975  1904  2532 W A       : Caused by: java.util.concurrent.CancellationException: Continuation CancellableContinuation(DispatchedContinuation[com.google.apps.tiktok.coroutines.j@460a316, Continuation at com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.provider.OneSearchSuggestionsProvider.getSuggestionsInternal(OneSearchSuggestionsProvider.kt)@7424cf4]){Active}@3654c1d was cancelled normally
+12-26 13:20:15.975  1904  2532 W A       : 	at kotlinx.coroutines.u.<init>(PG:1)
+12-26 13:20:15.975  1904  2532 W A       : 	at kotlinx.coroutines.r.h(PG:2)
+12-26 13:20:15.975  1904  2532 W A       : 	at kotlinx.coroutines.d.j.run(PG:2)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.common.util.concurrent.d.i(PG:1)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.common.util.concurrent.d.l(PG:12)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.common.util.concurrent.d.p(PG:4)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.common.util.concurrent.du.run(PG:10)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.common.util.concurrent.d.i(PG:1)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.common.util.concurrent.d.l(PG:12)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.common.util.concurrent.d.p(PG:4)
+12-26 13:20:15.975  1904  2532 W A       : 	at com.google.common.util.concurrent.j.run(PG:3)
+12-26 13:20:15.975  1904  2532 W A       : 	... 6 more
+12-26 13:20:15.977  1187  6153 E OneSearchSuggestProvider: Unable to get suggestions from AGA
+12-26 13:20:15.977  1187  6153 E OneSearchSuggestProvider: io.grpc.StatusRuntimeException: UNKNOWN
+12-26 13:20:15.977  1187  6153 E OneSearchSuggestProvider: 	at S2.d.a(Unknown Source:68)
+12-26 13:20:15.977  1187  6153 E OneSearchSuggestProvider: 	at io.grpc.internal.p.b(Unknown Source:32)
+12-26 13:20:15.977  1187  6153 E OneSearchSuggestProvider: 	at io.grpc.internal.p.a(Unknown Source:14)
+12-26 13:20:15.977  1187  6153 E OneSearchSuggestProvider: 	at io.grpc.internal.C.run(Unknown Source:6)
+12-26 13:20:15.977  1187  6153 E OneSearchSuggestProvider: 	at io.grpc.internal.y2.run(Unknown Source:18)
+12-26 13:20:15.977  1187  6153 E OneSearchSuggestProvider: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 13:20:15.977  1187  6153 E OneSearchSuggestProvider: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 13:20:15.977  1187  6153 E OneSearchSuggestProvider: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 13:20:15.978  1187  1187 D SearchTargetUtil:  query= size=0
+12-26 13:20:15.979  5076  5177 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798291156876
+12-26 13:20:16.012  5076  5176 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/AboutEntity_android.far_1565913559556
+12-26 13:20:16.012  5076  5176 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/AboutEntity_android.far_1565913559556)
+12-26 13:20:16.030  1836  2256 I AiAiEcho: Predicting[0]:
+12-26 13:20:16.030  1836  2256 I AiAiEcho: EchoTargets:
+12-26 13:20:16.030  1836  2256 I AiAiEcho: Filtered by AiAi flag check:
+12-26 13:20:16.030  1836  2256 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 13:20:16.034  1836  2256 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 13:20:16.035   550   900 W InputManager-JNI: Input channel object '9163aa2 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 13:20:16.049  5076  5176 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798291156877
+12-26 13:20:16.123   550   559 I system_server: Background young concurrent copying GC freed 970269(20MB) AllocSpace objects, 3(60KB) LOS objects, 37% free, 32MB/51MB, paused 224us,74us total 347.477ms
+12-26 13:20:16.145  5076  5177 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Weather_android.far_1565913559556
+12-26 13:20:16.146  5076  5177 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Weather_android.far_1565913559556)
+12-26 13:20:16.169  4684  4716 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@f82ce4d]
+12-26 13:20:16.190  4684  4716 I TestRunner: finished: aCancelledBookingLeavesTodaysQueue(com.drbadr.myclinic.CrossFrontEndTest)
