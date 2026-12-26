@@ -1344,7 +1344,16 @@ def password_route(cfg, password, d, tag):
     if left:
         return None, [], ("the password field still holds %d characters after clearing it, so "
                           "typing would append to a stale attempt" % len(left))
-    sh("input", "text", password)
+    # One character at a time, with a pause between them.
+    # `adb shell input text <string>` fires the whole string back to back; a Compose field that
+    # recomposes between characters can drop some, and a field holding 5 of 8 characters looks
+    # exactly like a correct password being refused. api29-pixel2 and api34-small both reported
+    # «الباسورد غلط» with five masked characters where the password has eight, while api30-pixel4
+    # and api35-pixel7 unlocked with the same code. Typing slowly separates the app losing input
+    # from the driver outrunning the field, and the length is read back before submitting.
+    for ch in password:
+        sh("input", "text", ch)
+        time.sleep(0.25)
     time.sleep(0.5)
     typed = _edit_text()
     # advisory, not a gate: a password field may report its content masked or empty, and the
