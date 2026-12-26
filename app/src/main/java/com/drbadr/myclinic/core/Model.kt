@@ -609,7 +609,10 @@ class DemoRepo(
         Patient("p1", "أحمد محمود", "01000000001", "ابودره", ""),
         Patient("p2", "منى سعيد", "01000000002", "دمنهور", ""),
         Patient("p3", "كريم عبد الله", "01000000003", "ابودره", ""),
-        Patient("p4", "هدى فتحي", "01000000004", "شبرا", "")
+        Patient("p4", "هدى فتحي", "01000000004", "شبرا", ""),
+        // مريض تجربة دافع زيادة: عليه دفعة ومفيش زيارة، فرصيده سالب («له»). موجود
+        // عشان الحالة دي تتشاف على جهاز — مش عشان حد يفتكره ملف حقيقي.
+        Patient("p5", "تجربة — دافع زيادة", "01000000005", "تجربة", "")
     )
     private val serviceList = mutableListOf(
         Service("s1", "كشف", 50.0),
@@ -624,7 +627,8 @@ class DemoRepo(
     )
     private val paymentList = mutableListOf(
         Payment("pay1", "p1", 200.0, PayMethod.CASH, Instant.now().minusSeconds(86400 * 2), "د. محمود"),
-        Payment("pay2", "p2", 250.0, PayMethod.INSTAPAY, Instant.now().minusSeconds(86400 * 9), "منى (مساعد)")
+        Payment("pay2", "p2", 250.0, PayMethod.INSTAPAY, Instant.now().minusSeconds(86400 * 9), "منى (مساعد)"),
+        Payment("pay5", "p5", 150.0, PayMethod.CASH, Instant.now().minusSeconds(86400 * 4), "دفعة مقدمة")
     )
     private val bookingList = mutableListOf(
         Booking("b1", "p3", "كريم عبد الله", today, Instant.now(), false, ""),

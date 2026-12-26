@@ -489,4 +489,22 @@ class MoneyRulesTest {
                 m.discountTotal("p1") - m.visitCredit("p1")
         )
     }
+
+    /**
+     * رصيد سالب — مريض دفع أكتر من اللي عليه — لازم يتكتب «له X»، مش رقم من غير إشارة.
+     *
+     * `Fmt.money` بياخد abs (زي كل أرقام التطبيق)، فشاشة تستخدمه على رصيد سالب بتطبع
+     * «200» لنفس الرقم اللي بيطبع «200» لمريض عليه 200. الاختبار بيثبّت التلاتة:
+     * الرصيد بيتحسب سالب، و`owed` بيسميه «له»، و`Fmt.money` بيدّي نفس الرقم من غير
+     * إشارة — عشان الفخ يفضل مكتوب ومحدش يرجع له.
+     */
+    @Test
+    fun aCreditBalanceReadsAsCreditAndNeverAsAnUnsignedNumber() {
+        val r = repo("p1").visit("v1", "p1", 1, 300.0).pay("pay1", "p1", 500.0, 1, visitId = "v1")
+        val rows = com.drbadr.myclinic.ui.patients.statementRows(r, "p1")
+        val after = rows.last().after
+        assertTrue("الرصيد بعد آخر حركة لازم يبقى سالب (دفع زيادة)", after < 0.0)
+        assertEquals("له 200 ج.م", Money.owed(Money.piastersOf(after)))
+        assertEquals("200 ج.م", Fmt.money(after))
+    }
 }
