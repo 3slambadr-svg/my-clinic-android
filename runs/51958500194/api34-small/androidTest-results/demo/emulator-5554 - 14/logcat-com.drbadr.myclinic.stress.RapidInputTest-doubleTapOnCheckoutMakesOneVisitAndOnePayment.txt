@@ -1,0 +1,511 @@
+12-26 14:23:20.761  5027  5049 I TestRunner: started: doubleTapOnCheckoutMakesOneVisitAndOnePayment(com.drbadr.myclinic.stress.RapidInputTest)
+12-26 14:23:20.763  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 14:23:20.768  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 14:23:20.768  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 14:23:20.768  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 14:23:20.768  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 14:23:20.773  5027  5049 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@311c38f]
+12-26 14:23:20.786  5027  5049 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 14:23:20.933  1177  1177 D SearchTargetUtil:  query= size=15
+12-26 14:23:20.933  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=plane maker insolvency,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=plane maker insolvency searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f0e82f97-1d37-4fab-ba61-39f1ba5f8f83
+12-26 14:23:20.938  1177  1177 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=irandu vaanam movie,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder
+12-26 14:23:20.939  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=kingdom hearts anniversary collectibles,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=kingdom hearts anniversary collectibles searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 662021b2-3d34-411a-99f0-f51a255382f2
+12-26 14:23:20.939  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=buffalo ny snowfall,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=buffalo ny snowfall searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ec238639-2720-4007-b053-90953f523fa7
+12-26 14:23:20.939  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=bengals vs colts prediction,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=bengals vs colts prediction searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 26def52e-26cb-4952-9759-40aa1b599516
+12-26 14:23:20.939  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=full moon supermoon,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=full moon supermoon searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2f5266ee-f5bc-464e-80f7-6191e5d947d7
+12-26 14:23:20.939  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=reality movie tickets,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=reality movie tickets searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 87760431-5c06-411c-b268-dc44b94a311a
+12-26 14:23:20.939  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=australian snowfall,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=australian snowfall searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 76e80b77-fe34-4ce1-9c14-18e554f11ed2
+12-26 14:23:20.939  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nasa sr 71,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=nasa sr 71 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: bef851f8-f007-40fc-94f9-bc140ff89554
+12-26 14:23:20.939  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=tennessee football transfers 2026 2027,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=tennessee football transfers 2026 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f6b981f3-3eaa-421c-aefa-94331b43f718
+12-26 14:23:20.939  1177  1177 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=star wars old republic remake,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=Star Wars: Knights of the Old Republic Remake searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 81c9b079-8767-4be1-8a65-e7c4017c6c9b
+12-26 14:23:20.939  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=abbott pardons,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=abbott pardons searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 540b958b-0f39-49f7-9d64-8a675dc39e8f
+12-26 14:23:20.939  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=one piece chapter 1203 spoilers,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=one piece chapter 1203 spoilers searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 4fe04e6a-8c90-4192-aa97-8dcf3da8c5b2
+12-26 14:23:20.939  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=schd vs treasury yields,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=schd vs treasury yields searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 4c0e32d4-60d4-49a8-8621-0362d91185c1
+12-26 14:23:20.939  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=alabama football transfer portal,group_id=web733764,response_id=e4a09a3e-9bf4-487e-8d1d-d740e97f671a,support_query_builder=false,} searchAction=alabama football transfer portal searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 47e0558c-e804-4ae0-aa2d-2d1611999e62
+12-26 14:23:20.991  5027  5027 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@23b0323 in: PRE_ON_CREATE
+12-26 14:23:20.991  5027  5027 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 14:23:21.066  1177  1195 I s.nexuslauncher: NativeAlloc concurrent copying GC freed 167598(10MB) AllocSpace objects, 5(80KB) LOS objects, 49% free, 11MB/22MB, paused 28us,33us total 458.945ms
+12-26 14:23:21.083  5027  5027 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@23b0323 in: CREATED
+12-26 14:23:21.083  5027  5027 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@23b0323
+12-26 14:23:21.086  5027  5027 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@23b0323 in: STARTED
+12-26 14:23:21.087  5027  5027 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@23b0323
+12-26 14:23:21.087  5027  5027 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@23b0323 in: RESUMED
+12-26 14:23:21.088  5027  5027 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@23b0323
+12-26 14:23:21.117  5027  5027 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 14:23:21.119   907   957 D SplashScreenView: Build android.window.SplashScreenView{706eebe V.E...... ......ID 0,0-0,0}
+12-26 14:23:21.119   907   957 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 14:23:21.119   907   957 D SplashScreenView: Branding: view: android.view.View{fa5bb1f G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.153  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.154  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.154  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.154  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.154  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.163  1177  1197 W System  : A resource failed to call release.
+12-26 14:23:21.186  1883  1953 I earchbox:search: Background concurrent copying GC freed 566750(26MB) AllocSpace objects, 0(0B) LOS objects, 50% free, 21MB/43MB, paused 31us,27us total 585.345ms
+12-26 14:23:21.222  1177  1177 W FrameTracker: Missed App frame:UNKNOWN: 328, 229469, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 14:23:21.222  1177  1177 W FrameTracker: Missing HWUI jank callback for vsyncId: 229469, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 14:23:21.222  1177  1177 W FrameTracker: Missed SF frame:UNKNOWN: 66, 229483, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 14:23:21.222  1177  1177 W FrameTracker: Missing HWUI jank callback for vsyncId: 229483, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 14:23:21.222  1177  1177 W FrameTracker: Missed App frame:UNKNOWN: 74, 229490, 169929084, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 14:23:21.222  1177  1177 W FrameTracker: Missed SF frame:UNKNOWN: 74, 229490, 169929084, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 14:23:21.222  1177  1177 W FrameTracker: Missed App frame:UNKNOWN: 74, 229551, 121521558, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 14:23:21.222  1177  1177 W FrameTracker: Missed SF frame:UNKNOWN: 74, 229551, 121521558, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 14:23:21.222  1177  1177 W FrameTracker: Missed App frame:UNKNOWN: 74, 229604, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 14:23:21.222  1177  1177 W FrameTracker: Missed SF frame:UNKNOWN: 74, 229604, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 14:23:21.222  1177  1177 W FrameTracker: Missing HWUI jank callback for vsyncId: 229604, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 14:23:21.222  1177  1177 W FrameTracker: Missed SF frame:UNKNOWN: 66, 229629, 127457194, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 14:23:21.222  1177  1177 W FrameTracker: Missed App frame:UNKNOWN: 328, 229651, 167778838, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 14:23:21.305   907   956 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@77578ae
+12-26 14:23:21.315   546   563 W ziparchive: Unable to open '/data/app/~~k5sUED_qiwB-6Cdi3upsIg==/com.drbadr.myclinic.demo-pwbSMPMWaIZZ5HBCpHH9gg==/base.dm': No such file or directory
+12-26 14:23:21.318   546   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity for user 0: +395ms
+12-26 14:23:21.329   546   559 W InputManager-JNI: Input channel object '6407cb5 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 14:23:21.334  5067  5067 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@9acac8
+12-26 14:23:21.337   907   983 D EGL_emulation: app_time_stats: avg=78.04ms min=10.93ms max=190.93ms count=13
+12-26 14:23:21.360   546   665 W InputManager-JNI: Input channel object 'bab7d1c com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 14:23:21.427   546   665 I ImeTracker: com.drbadr.myclinic.demo:b8660697: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 14:23:21.427   546   665 I ImeTracker: com.drbadr.myclinic.demo:b8660697: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 14:23:21.436   546   555 I system_server: NativeAlloc concurrent copying GC freed 492072(14MB) AllocSpace objects, 33(660KB) LOS objects, 48% free, 25MB/49MB, paused 285us,51us total 262.237ms
+12-26 14:23:21.448  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 14:23:21.449  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 14:23:21.449  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 14:23:21.449  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 14:23:21.450  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 14:23:21.573  5027  5433 W Firestore: (25.1.1) [WriteStream]: (5e1edb1) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 36206): connect failed: ECONNREFUSED (Connection refused)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:23:21.573  5027  5433 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 14:23:21.573  5027  5433 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 14:23:21.573  5027  5433 W Firestore: 	... 15 more
+12-26 14:23:21.573  5027  5433 W Firestore: }.
+12-26 14:23:21.649  1109  1424 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 14:23:21.649  1109  1424 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 14:23:21.696  1177  2552 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 14:23:21.696  1177  2552 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 14:23:21.697  1177  2552 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 14:23:21.702  1883  3301 I PBSessionCacheImpl: Deleted sessionId[8283319874634257] from persistence.
+12-26 14:23:21.702  1177  1547 I IPCThreadState: oneway function results for code 2 on binder at 0x712a9e8a8f10 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 14:23:21.706  1177  1227 I ImeTracker: com.google.android.apps.nexuslauncher:231bd7ac: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 14:23:21.706  1177  1227 I ImeTracker: com.google.android.apps.nexuslauncher:231bd7ac: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 14:23:21.715  1883  2461 W SearchServiceCore: Abort, client detached.
+12-26 14:23:21.768   907   956 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@abf38ca
+12-26 14:23:21.769   546   559 W InputManager-JNI: Input channel object '1f841f3 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 14:23:21.790   907   983 D EGL_emulation: app_time_stats: avg=163.62ms min=51.94ms max=271.75ms count=7
+12-26 14:23:22.213   426   442 W TransactionTracing: Could not find layer id 2940
+12-26 14:23:22.213   426   442 W TransactionTracing: Could not find layer id 2937
+12-26 14:23:22.257   426   442 W TransactionTracing: Could not find layer id 2937
+12-26 14:23:22.624  5027  5036 I r.myclinic.demo: Background concurrent copying GC freed 231661(9142KB) AllocSpace objects, 8(236KB) LOS objects, 49% free, 11MB/22MB, paused 350us,20us total 150.862ms
+12-26 14:23:22.791   907   983 D EGL_emulation: app_time_stats: avg=29.15ms min=1.92ms max=92.87ms count=25
+12-26 14:23:24.394  1648  1802 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdownVoiceInternal():95 shutdownVoiceInternal()
+12-26 14:23:25.189  1648  1802 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdownVoiceInternal():95 shutdownVoiceInternal()
+12-26 14:23:25.292  1648  1802 I ProtoXDBBufferWrapper: ProtoXDBBufferWrapper.flushToStorage():153 Flushed 6 data item(s) to storage.
+12-26 14:23:25.680  5027  5027 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@0@com.drbadr.myclinic.demo>
+12-26 14:23:25.875  5027  5027 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.drbadr.myclinic.demo>
+12-26 14:23:26.608  5722  5722 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 14:23:26.936   907   907 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 14:23:27.086  1648  1802 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdownVoiceInternal():95 shutdownVoiceInternal()
+12-26 14:23:27.604  1648  1802 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdownVoiceInternal():95 shutdownVoiceInternal()
+12-26 14:23:31.696  1883  2461 I WorkerManager: dispose()
+12-26 14:23:31.697  1883  2461 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 14:23:35.273  1648  1802 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdownVoiceInternal():95 shutdownVoiceInternal()
+12-26 14:23:36.207  5027  5433 W Firestore: (25.1.1) [WriteStream]: (5e1edb1) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 36206): connect failed: ECONNREFUSED (Connection refused)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:23:36.207  5027  5433 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 14:23:36.207  5027  5433 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 14:23:36.207  5027  5433 W Firestore: 	... 15 more
+12-26 14:23:36.207  5027  5433 W Firestore: }.
+12-26 14:23:36.936   907   907 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 14:23:42.160   546  2865 D WifiNl80211Manager: Scan result ready event
+12-26 14:23:42.160   546  2865 D WifiNative: Scan result ready event
+12-26 14:23:42.422  5027  5433 W Firestore: (25.1.1) [WriteStream]: (5e1edb1) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 36206): connect failed: ECONNREFUSED (Connection refused)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:23:42.422  5027  5433 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 14:23:42.422  5027  5433 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 14:23:42.422  5027  5433 W Firestore: 	... 15 more
+12-26 14:23:42.422  5027  5433 W Firestore: }.
+12-26 14:23:42.598   907   957 D SplashScreenView: Build android.window.SplashScreenView{142e42a V.E...... ......ID 0,0-0,0}
+12-26 14:23:42.598   907   957 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 14:23:42.598   907   957 D SplashScreenView: Branding: view: android.view.View{d7c221b G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 14:23:42.601  5027  5027 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@23b0323 in: PAUSED
+12-26 14:23:42.601  5027  5027 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@23b0323
+12-26 14:23:42.613   426   442 W TransactionTracing: Could not find layer id 2876
+12-26 14:23:42.613   426   426 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 14:23:42.724   907   983 D EGL_emulation: app_time_stats: avg=4277.10ms min=38.90ms max=20972.56ms count=5
+12-26 14:23:42.729  5067  5085 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 14:23:42.935   546   563 W ziparchive: Unable to open '/data/app/~~L-K44459p49mKlOe4iN0vA==/com.drbadr.myclinic.demo.test-Bx9MMwM9qP1E9Yb89NlvKg==/base.dm': No such file or directory
+12-26 14:23:42.938   546   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +338ms
+12-26 14:23:42.972   546  1792 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 14:23:42.975  1177  2552 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=333, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@655b448
+12-26 14:23:42.985  1725  2117 I AiAiEcho: Predicting[0]:
+12-26 14:23:42.985  1725  2117 I AiAiEcho: EchoTargets:
+12-26 14:23:42.985  1725  2117 I AiAiEcho: Filtered by AiAi flag check:
+12-26 14:23:42.985  1725  2117 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 14:23:42.986  1725  2117 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 14:23:42.991  1883  1883 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=48, right=0, bottom=48}
+12-26 14:23:42.991  1883  1883 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=48, right=0, bottom=48}
+12-26 14:23:43.036  1883  2467 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.<init>(PG:5)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.features.n.a.c.<init>(PG:16)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.b.a(PG:14)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.x.<init>(PG:7)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.akd.b(PG:15)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at dagger.a.e.b(PG:1)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.a.a.a(PG:3)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.f(Unknown Source:2541)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.b(PG:1)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.service.g.a.c.a(PG:2)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dx.a(PG:1)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.common.util.concurrent.cv.run(PG:4)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 14:23:43.050  1883  2467 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:23:43.057  1883  2461 I A       : Using proto config with mendel
+12-26 14:23:43.058  1883  2461 I A       : Using proto config with mendel
+12-26 14:23:43.059  1109  1424 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 14:23:43.059  1109  1424 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 14:23:43.100  1883  2461 I A       : Using proto config with mendel
+12-26 14:23:43.100  1883  2461 I A       : Using proto config with mendel
+12-26 14:23:43.100  1883  2461 I A       : Using proto config with mendel
+12-26 14:23:43.100  1883  2461 I A       : Merging legacy hotword config map with new proto.
+12-26 14:23:43.100  1883  2461 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 14:23:43.100  1883  2461 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 14:23:43.100  1883  2461 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 14:23:43.100  1883  2461 I A       : Skipping. Expected model: 2 Found: 1
+12-26 14:23:43.100  1883  2461 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 14:23:43.102  1883  2461 I A       : Using proto config with mendel
+12-26 14:23:43.102  1883  2461 I A       : Using proto config with mendel
+12-26 14:23:43.102  1883  2461 I A       : Using proto config with mendel
+12-26 14:23:43.116  5791  5858 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=null serviceId=36
+12-26 14:23:43.138  5722  5722 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 14:23:43.138  5722  5722 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 14:23:43.144  1883  2460 I A       : group apa_head_suggest present without account in *
+12-26 14:23:43.147  1883  2460 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.017S, appVersion = 13.17.16.23, status = OK, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT13M20.32S] (TEN_MINUTES_OR_LONGER), timeSinceDataDownloadInit = PT12M33.505S (TEN_MINUTES_OR_LONGER))
+12-26 14:23:43.180  5791  5858 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-26 14:23:43.183  5791  6250 I Icing   : Usage reports ok 2, Failed Usage reports 0, indexed 0, rejected 0
+12-26 14:23:43.195   907   983 D EGL_emulation: app_time_stats: avg=3390.63ms min=43.32ms max=19914.47ms count=6
+12-26 14:23:43.208  5791  6250 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-26 14:23:43.232   546  2906 I ImeTracker: com.google.android.apps.nexuslauncher:7d4cda0c: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 14:23:43.232   546  2906 I ImeTracker: com.google.android.apps.nexuslauncher:7d4cda0c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 14:23:43.234  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 14:23:43.236  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 14:23:43.241  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 14:23:43.241  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 14:23:43.244  1883  2461 I MicroDetectionState: Should stop hotword detection immediately - true
+12-26 14:23:43.246  1648  1648 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 14:23:43.272  1883  2461 I MicroDetectionState: Should stop hotword detection immediately - true
+12-26 14:23:43.272  1883  2461 I A       : Using proto config with mendel
+12-26 14:23:43.273  5027  5027 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@23b0323 in: STOPPED
+12-26 14:23:43.274  5027  5027 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@23b0323
+12-26 14:23:43.279  1883  1883 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=48, right=0, bottom=48}
+12-26 14:23:43.279  1883  1883 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=48, right=0, bottom=48}
+12-26 14:23:43.280  1883  2461 I A       : Using proto config with mendel
+12-26 14:23:43.335  5027  5027 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@23b0323 in: DESTROYED
+12-26 14:23:43.335  5027  5027 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 14:23:43.343  5027  5049 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@311c38f]
+12-26 14:23:43.344  5027  5027 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@353cb4e
+12-26 14:23:43.368   546  2906 W InputManager-JNI: Input channel object '654e8d6 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 14:23:43.377  5027  5049 E TestRunner: failed: doubleTapOnCheckoutMakesOneVisitAndOnePayment(com.drbadr.myclinic.stress.RapidInputTest)
+12-26 14:23:43.377  5027  5049 E TestRunner: ----- begin exception -----
+12-26 14:23:43.381  1177  1177 D SearchTargetUtil:  query= size=15
+12-26 14:23:43.381  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=plane maker insolvency,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=plane maker insolvency searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2badbc29-cad7-4b78-a33a-6e03ee2246b0
+12-26 14:23:43.382  1177  1177 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=irandu vaanam movie,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder
+12-26 14:23:43.382  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=kingdom hearts anniversary collectibles,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=kingdom hearts anniversary collectibles searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b75cef36-454b-41e4-8051-eb0ac6b13a02
+12-26 14:23:43.382  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=buffalo ny snowfall,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=buffalo ny snowfall searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 86c23142-1f69-4934-af7c-af685a133109
+12-26 14:23:43.382  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=bengals vs colts prediction,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=bengals vs colts prediction searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 0ff1433f-0b2a-4826-a0d7-80ccf1b1d220
+12-26 14:23:43.382  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=full moon supermoon,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=full moon supermoon searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 441bcb5c-f616-4c18-8fd0-d0ef915d411a
+12-26 14:23:43.382  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=reality movie tickets,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=reality movie tickets searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d8b23f04-6cfa-4afc-b18c-92a97cc0d001
+12-26 14:23:43.382  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=australian snowfall,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=australian snowfall searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d0baa443-2185-4884-b092-74cc9865fe8c
+12-26 14:23:43.383  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nasa sr 71,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=nasa sr 71 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 84194487-4254-42dd-885e-3703adb210ee
+12-26 14:23:43.383  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=tennessee football transfers 2026 2027,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=tennessee football transfers 2026 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7197448f-6e09-4584-b433-9aa4d860a062
+12-26 14:23:43.383  1177  1177 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=star wars old republic remake,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=Star Wars: Knights of the Old Republic Remake searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: bdce3f31-ce82-42c9-b5fa-da6a383abda2
+12-26 14:23:43.384  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=abbott pardons,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=abbott pardons searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3a0711d7-407c-4309-a714-4948b8e7db39
+12-26 14:23:43.384  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=one piece chapter 1203 spoilers,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=one piece chapter 1203 spoilers searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: deaead84-a84f-4c97-8702-2e0bdd1969c7
+12-26 14:23:43.385  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=schd vs treasury yields,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=schd vs treasury yields searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a80e352e-aa42-45b6-b81e-daecfb1e3f00
+12-26 14:23:43.385  1177  1177 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=alabama football transfer portal,group_id=web733764,response_id=da408f75-71fd-4d66-835e-f2cfc3e39624,support_query_builder=false,} searchAction=alabama football transfer portal searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: fae481f9-18f7-456d-92c3-a996949be697
+12-26 14:23:43.386  5027  5049 E TestRunner: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at com.drbadr.myclinic.stress.ClinicStressBase.openPayments(ClinicStressBase.kt:140)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnCheckoutMakesOneVisitAndOnePayment(RapidInputTest.kt:109)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 14:23:43.386  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-26 14:23:43.387  5027  5049 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-26 14:23:43.387  5027  5049 E TestRunner: ----- end exception -----
+12-26 14:23:43.393  5027  5049 I TestRunner: finished: doubleTapOnCheckoutMakesOneVisitAndOnePayment(com.drbadr.myclinic.stress.RapidInputTest)
