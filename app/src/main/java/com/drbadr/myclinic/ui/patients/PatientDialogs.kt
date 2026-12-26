@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -76,6 +77,9 @@ fun AddVisitDialog(
     val services = repo.services().filter { it.active }
     val picked = remember { mutableStateOf(setOf<String>()) }
     var discText by remember { mutableStateOf("") }
+    // الحارس: الضغطة التانية على «حفظ» والكتابة الأولى شغالة بتترفض — والحوار مش
+    // بيقفل على كتابة لسه مخلصتش. rememberSaveable عشان الدوران مايمسحش الحارس في نص الكتابة.
+    var saving by rememberSaveable { mutableStateOf(false) }
     val gross = services.filter { it.id in picked.value }.sumOf { it.price }
     val disc = (numberOf(discText) ?: 0.0).coerceAtLeast(0.0)
     val net = Math.round(Math.max(0.0, gross - disc) * 100.0) / 100.0
@@ -122,23 +126,33 @@ fun AddVisitDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                val lines = services.filter { it.id in picked.value }
-                    .map { VisitLine(it.id, it.name, it.price) }
-                if (lines.isEmpty()) {
-                    onDone("اختار خدمة واحدة على الأقل")
-                } else {
-                    // الصافي هو اللي بيتخزّن كسعر الزيارة، والخصم في خانته
-                    repo.addVisit(
-                        Visit(
-                            newId("v"), patient.id, Instant.now(), lines,
-                            discount = disc, priceOverride = net
+            TextButton(
+                enabled = !saving,
+                onClick = {
+                    if (saving) return@TextButton
+                    val lines = services.filter { it.id in picked.value }
+                        .map { VisitLine(it.id, it.name, it.price) }
+                    if (lines.isEmpty()) {
+                        onDone("اختار خدمة واحدة على الأقل")
+                    } else {
+                        saving = true
+                        // الصافي هو اللي بيتخزّن كسعر الزيارة، والخصم في خانته
+                        val r = repo.addVisit(
+                            Visit(
+                                newId("v"), patient.id, Instant.now(), lines,
+                                discount = disc, priceOverride = net
+                            )
                         )
-                    )
-                    onDone("الزيارة اتسجلت")
-                    onClose()
+                        if (r.state == WriteState.FAILED) {
+                            saving = false
+                            onDone("الزيارة ماتسجلتش — " + (repo.lastError ?: "جرّب تاني"))
+                        } else {
+                            onDone("الزيارة اتسجلت")
+                            onClose()
+                        }
+                    }
                 }
-            }) { Text("حفظ") }
+            ) { Text(if (saving) "بيتحفظ…" else "حفظ") }
         },
         dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
     )
@@ -160,6 +174,9 @@ fun AddPaymentDialog(
     }
     var amount by remember { mutableStateOf("") }
     var method by remember { mutableStateOf(PayMethod.CASH) }
+    // الحارس: الضغطة التانية على «حفظ» والكتابة الأولى شغالة بتترفض — والحوار مش
+    // بيقفل على كتابة لسه مخلصتش. rememberSaveable عشان الدوران مايمسحش الحارس في نص الكتابة.
+    var saving by rememberSaveable { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("دفعة") },
@@ -192,16 +209,26 @@ fun AddPaymentDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                val v = Fmt.amount(amount)
-                if (v == null || v <= 0.0) {
-                    onDone("المبلغ لازم يبقى أكبر من صفر")
-                } else {
-                    val r = repo.addPayment(Payment(newId("pay"), patient.id, v, method, Instant.now(), recordedBy))
-                    onDone("الدفعة: " + receiptLine(r))
-                    onClose()
+            TextButton(
+                enabled = !saving,
+                onClick = {
+                    if (saving) return@TextButton
+                    val v = Fmt.amount(amount)
+                    if (v == null || v <= 0.0) {
+                        onDone("المبلغ لازم يبقى أكبر من صفر")
+                    } else {
+                        saving = true
+                        val r = repo.addPayment(Payment(newId("pay"), patient.id, v, method, Instant.now(), recordedBy))
+                        if (r.state == WriteState.FAILED) {
+                            saving = false
+                            onDone("الدفعة ماتسجلتش — " + (repo.lastError ?: "جرّب تاني"))
+                        } else {
+                            onDone("الدفعة: " + receiptLine(r))
+                            onClose()
+                        }
+                    }
                 }
-            }) { Text("حفظ") }
+            ) { Text(if (saving) "بيتحفظ…" else "حفظ") }
         },
         dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
     )
@@ -222,6 +249,9 @@ fun AddDiscountDialog(
     }
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
+    // الحارس: الضغطة التانية على «حفظ» والكتابة الأولى شغالة بتترفض — والحوار مش
+    // بيقفل على كتابة لسه مخلصتش. rememberSaveable عشان الدوران مايمسحش الحارس في نص الكتابة.
+    var saving by rememberSaveable { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("خصم") },
@@ -232,12 +262,16 @@ fun AddDiscountDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                val v = Fmt.amount(amount)
-                if (v == null || v <= 0.0) {
-                    onDone("المبلغ لازم يبقى أكبر من صفر")
-                } else {
-                    val now = Instant.now()
+            TextButton(
+                enabled = !saving,
+                onClick = {
+                    if (saving) return@TextButton
+                    val v = Fmt.amount(amount)
+                    if (v == null || v <= 0.0) {
+                        onDone("المبلغ لازم يبقى أكبر من صفر")
+                    } else {
+                        saving = true
+                        val now = Instant.now()
                     val r = repo.addDiscount(
                         Discount(
                             id = newId("disc"),
@@ -248,10 +282,16 @@ fun AddDiscountDialog(
                             createdAt = now.toString()
                         )
                     )
-                    onDone("الخصم: " + receiptLine(r))
-                    onClose()
+                    if (r.state == WriteState.FAILED) {
+                        saving = false
+                        onDone("الخصم ماتسجلش — " + (repo.lastError ?: "جرّب تاني"))
+                    } else {
+                        onDone("الخصم: " + receiptLine(r))
+                        onClose()
+                    }
                 }
-            }) { Text("حفظ") }
+                }
+            ) { Text(if (saving) "بيتحفظ…" else "حفظ") }
         },
         dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
     )
