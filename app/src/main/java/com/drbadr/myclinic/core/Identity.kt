@@ -124,17 +124,25 @@ object IdentityReader {
      */
     const val DENIED_PREFIX = "السحابة رفضت الصلاحية"
 
+    /**
+     * الأكواد اللي معناها «السحابة قالت لأ» - بالاسم، مش بالـenum.
+     *
+     * السبب إن الدالة دي بتتقاس على JVM عادي: بناء `FirebaseFirestoreException`
+     * في تست وحدة بيفشل بـ`ExceptionInInitializerError` (شوف
+     * acceptance#641: خمس فشلات، كلها من السطر اللي كان بيبني الاستثناء).
+     * فالقاعدة نفسها (أنهي كود = رفض) بتتقال بالاسم، وبتتقاس؛ والتحويل من
+     * الاستثناء للكود سطر واحد بيتجمّع مع التطبيق.
+     */
+    internal fun isDeniedCode(name: String?): Boolean =
+        name == "PERMISSION_DENIED" || name == "UNAUTHENTICATED"
+
     /** الرد اللي مالوش علاقة بالشبكة بيتقال صريح، والباقي انقطاع. */
     fun causePrefix(e: Throwable): String {
         var t: Throwable? = e
         var depth = 0
         while (t != null && depth < 6) {
             val code = (t as? FirebaseFirestoreException)?.code
-            when (code) {
-                FirebaseFirestoreException.Code.PERMISSION_DENIED,
-                FirebaseFirestoreException.Code.UNAUTHENTICATED -> return DENIED_PREFIX
-                else -> Unit
-            }
+            if (isDeniedCode(code?.name)) return DENIED_PREFIX
             t = t.cause
             depth++
         }
