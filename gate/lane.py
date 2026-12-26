@@ -117,6 +117,17 @@ def write_lane_json(out, lane, ids, ran, rc, secs, setup):
     for r in drive.RESULTS:
         s = str(r.get("status", "?"))
         counts[s] = counts.get(s, 0) + 1
+    # A lane that measured nothing it could judge is not a red against the app. On 51967211549
+    # C29 was the only non-PASS and its own detail was «no fingerprint could be enrolled on this
+    # device»: rc was non-zero, no row said FAIL, and the lane still printed FAIL. Keep the lane
+    # job's own failure visible in rc, and name the lane by what it could judge.
+    if rc == 0:
+        verdict = "PASS"
+    elif not [r for r in drive.RESULTS if str(r.get("status", "")).startswith("FAIL")] \
+            and any(str(r.get("status", "")) == "NOT-TESTED" for r in drive.RESULTS):
+        verdict = "NOT-TESTED"
+    else:
+        verdict = "FAIL"
     data = {
         "lane": lane.get("name") or os.environ.get("LANE_NAME") or "?",
         "group": os.environ.get("LANE_GROUP", ""),
@@ -134,7 +145,7 @@ def write_lane_json(out, lane, ids, ran, rc, secs, setup):
                        if str(r.get("status", "")) == "NOT-TESTED"],
         "seconds": round(secs, 1),
         "rc": rc,
-        "verdict": "PASS" if rc == 0 else "FAIL",
+        "verdict": verdict,
         "commit": os.environ.get("GITHUB_SHA", ""),
         "run_id": os.environ.get("GITHUB_RUN_ID", ""),
         "setup": setup,

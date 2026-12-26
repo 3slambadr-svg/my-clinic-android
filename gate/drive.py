@@ -1241,16 +1241,19 @@ def dismiss_keyguard(pin="1234"):
 def enroll_fingerprint(d):
     """Enrol a print on the emulator, by the shortest route that can be verified.
 
-    Android 14's «Face & Fingerprint Unlock» entry opens FACE setup first on this image, and
-    the face intro leads to a camera the emulator does not have, so that path was a dead end
-    three runs in a row. The print is asked for by its own intent, then by its own component,
-    the intro is agreed to, and the sensor is touched with the emulator's finger console
-    command. The only proof accepted is the sensor's own count from dumpsys fingerprint.
+    This flow is a state machine, not a script. Android 14's Settings raises the device keyguard
+    the moment the PIN is set, then shows «Set up Pixel Imprint» with its agree button hidden
+    behind a «MORE», then asks for the PIN again to confirm it, and only then reaches the sensor.
+    Driving it as a fixed sequence failed twice: first because the PIN is asked for twice, then
+    because the intro's agree button is behind «MORE». So: look at the screen, do the one thing it
+    is asking for, repeat, and touch the sensor only when the sensor screen is actually up.
+
+    The only proof accepted is the sensor's own count from `dumpsys fingerprint`.
     """
     ev = os.path.join(d, "enroll")
     os.makedirs(ev, exist_ok=True)
     log = []
-    deadline = time.time() + 75.0
+    deadline = time.time() + 150.0
     sh("svc", "power", "stayon", "true")
 
     def enrolled_count():
@@ -1261,11 +1264,15 @@ def enroll_fingerprint(d):
     def on_sensor():
         here = " | ".join(labels_now(16))
         return any(k in here for k in ("Touch the sensor", "Touch the fingerprint",
-                                       "Move your finger", "بصمة", "Fingerprint enrolment"))
+                                       "Move your finger", "Lift your finger",
+                                       "Keep your finger on the sensor"))
 
     def snap(tag):
         shot(os.path.join(ev, "%s.png" % tag))
         log.append("%s -> on screen: %s" % (tag, " | ".join(labels_now(14))[:300]))
+
+    def left():
+        return deadline - time.time()
 
     for cmd in (("cmd", "lock_settings", "set-pin", "1234"),
                 ("locksettings", "set-pin", "1234")):
@@ -1275,94 +1282,59 @@ def enroll_fingerprint(d):
     dismiss_keyguard()
     time.sleep(1)
 
-    # 1. the enrolment screen by its own intent, then by its own component
     sh("am", "start", "-a", "android.settings.FINGERPRINT_ENROLL")
     time.sleep(3)
     snap("00_enroll_intent")
-    if not on_sensor():
+    if not on_sensor() and "Pixel Imprint" not in " | ".join(labels_now(16)):
         sh("am", "start", "-n",
            "com.android.settings/.biometrics.fingerprint.FingerprintEnrollIntroduction")
         time.sleep(3)
         snap("01_enroll_component")
 
-    def budget_left():
-        return deadline - time.time()
-
-    def tap_budget(labels, wait=2.0, swipes=1):
-        """Tap one of these labels, but never spend the whole budget looking for it."""
-        for lab in labels:
-            if budget_left() < 6:
-                log.append("no time left to look for «%s»" % lab)
-                return None
-            hits, _ = find_scroll(lab, max_swipes=swipes)
+    agree = ("MORE", "More", "I AGREE", "I agree", "NEXT", "Next", "CONTINUE", "Continue",
+             "Get started", "Add fingerprint", "ADD FINGERPRINT", "متابعة", "أوافق")
+    for step in range(1, 12):
+        if on_sensor() or left() < 12:
+            break
+        edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
+        if edits:
+            tap(*center(edits[0]["bounds"]))
+            time.sleep(0.4)
+            type_text("1234")
+            time.sleep(0.6)
+            sh("input", "keyevent", "KEYCODE_ENTER")
+            time.sleep(1.2)
+            log.append("step %d -> typed the PIN, on sensor now: %s" % (step, on_sensor()))
+            snap("02_pin_%d" % step)
+            continue
+        got = None
+        for lab in agree:
+            hits, _ = find_scroll(lab, max_swipes=1)
             if hits:
                 tap(*hits[0]["tap"])
-                time.sleep(wait)
-                return lab
-        return None
-
-    # 2. agree to the intro until the sensor is on screen. Two labels and one swipe each: the
-    # first version asked eleven labels with two swipes and burned two minutes not finding them.
-    for i in range(2):
-        if on_sensor():
-            break
-        if budget_left() < 8:
-            log.append("enrolment stopped at its ceiling during the intro")
-            sh("input", "keyevent", "KEYCODE_HOME")
-            return False, log
-        got = tap_budget(["I AGREE", "Add fingerprint"], wait=2.0, swipes=1)
-        log.append("intro %d -> %s" % (i, got or "not found"))
+                got = lab
+                break
+        time.sleep(2.0)
+        log.append("step %d -> tapped %s, on sensor now: %s"
+                   % (step, got or "nothing: no agree button found", on_sensor()))
+        snap("03_step_%d" % step)
         if not got:
             break
 
-    # 3. the settings flow asks for the device PIN before it will talk to the sensor. Type it,
-    # then submit, then prove the screen actually moved on: a filled field that nobody
-    # submitted looks exactly like a failed enrolment.
-    # The settings flow asks for the device PIN, then asks again to confirm it, and only then
-    # reaches the sensor. The first version submitted once, looked for a «Continue» button that
-    # does not exist on the confirm screen, and stopped — which is why C12b reported
-    # «enrolment stopped at its ceiling before the sensor stage» on a device that can enrol
-    # perfectly well. Fill whatever PIN field is in front of us, submit it, and repeat.
-    for pin_round in range(1, 4):
-        if on_sensor() or budget_left() < 10:
-            break
-        edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
-        if not edits:
-            log.append("pin round %d: no field on screen, so nothing to type" % pin_round)
-            break
-        before_texts = set(texts(ui()))
-        tap(*center(edits[0]["bounds"]))
-        time.sleep(0.5)
-        type_text("1234")
-        time.sleep(0.8)
-        sh("input", "keyevent", "KEYCODE_ENTER")
-        time.sleep(1.2)
-        got = tap_budget(["Continue", "Next", "OK", "Done", "Confirm", "متابعة", "تأكيد"],
-                         wait=2.0, swipes=1)
-        snap("03_pin_round_%d" % pin_round)
-        log.append("pin round %d -> submitted, button %s, on sensor now: %s, screen changed: %s"
-                   % (pin_round, got or "none", on_sensor(),
-                      "yes" if set(texts(ui())) != before_texts else "no"))
-
-    # 4. touch the sensor, but only when a sensor screen is actually up: fourteen blind touches
-    # on the wrong screen cost twenty seconds and prove nothing.
-    if budget_left() < 10:
-        log.append("enrolment stopped at its ceiling before the sensor stage")
-        sh("input", "keyevent", "KEYCODE_HOME")
-        return False, log
     if not on_sensor():
-        log.append("no sensor screen after the intro and the PIN step: not touching blind. "
-                   "On screen: %s" % " | ".join(labels_now(10))[:200])
-        snap("04_no_sensor")
+        log.append("the sensor screen never came up; on screen: %s"
+                   % " | ".join(labels_now(12))[:300])
         sh("input", "keyevent", "KEYCODE_HOME")
         return False, log
     snap("04_sensor")
-    for _ in range(12):
-        adb("emu", "finger", "touch", "1")
-        time.sleep(0.7)
-        if enrolled_count() > 0 or budget_left() < 4:
+    # the sensor screen wants the same finger several times to build a template, so touch, check,
+    # and touch again until the sensor itself says it has a print.
+    for _ in range(24):
+        if enrolled_count() > 0 or left() < 4:
             break
-    tap_budget(["Done", "Finish"], wait=1.5, swipes=1)
+        adb("emu", "finger", "touch", "1")
+        time.sleep(0.8)
+    tap_first(["Done", "DONE", "Finish", "NEXT", "Next"], wait=1.5, swipes=1)
     snap("05_done")
     count = enrolled_count()
     log.append("enrolled prints: %d" % count)
