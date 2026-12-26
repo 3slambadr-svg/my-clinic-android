@@ -119,6 +119,45 @@ def main():
     m, ooo, _ = drive.nav_compare(["b", "a", "c", "d", "e"], spec)
     ok("nav_out_of_order_fails", m == [] and ooo)
 
+    # C26: the bar over the content. Two synthetic screens: one where the submit control has
+    # nothing to scroll it clear, one where the covered row is inside a scrolling list.
+    def _n(cls, b, txt="", click="false", scroll="false"):
+        return ('<node class="%s" bounds="%s" text="%s" content-desc="" clickable="%s" '
+                'scrollable="%s" resource-id=""/>' % (cls, b, txt, click, scroll))
+
+    def _bar(top):
+        out = ""
+        for i, lab in enumerate(drive.CFG["bottomNavSpec"]):
+            x1 = 712 - i * 131
+            out += _n("android.view.View", "[%d,%d][%d,%d]" % (x1 - 131, top, x1, top + 96),
+                      "", "true")
+            out += _n("android.widget.TextView", "[%d,%d][%d,%d]" % (x1 - 92, top + 52,
+                                                                     x1 - 34, top + 82), lab)
+        return out
+
+    stuck = ('<hierarchy>' + _n("android.widget.FrameLayout", "[0,0][768,1280]")
+             + _n("android.widget.EditText", "[232,424][716,478]", "", "true")
+             + _n("android.view.View", "[56,430][212,545]", "دخول", "true")
+             + _bar(523) + '</hierarchy>')
+    drive.REACH[:] = []
+    drive._SCREEN_CACHE.update({"w": 768, "h": 1280})
+    drive._DENS_CACHE["d"] = 2.0
+    s = drive.reach_scan(stuck, "selftest lock")
+    ok("reach_stuck_control_is_covered",
+       bool(s) and s["bar"][1] < 545 and any(c["overlap"] > 0 for c in s["covered"]),
+       str(s["bar"]) if s else "no bar read")
+
+    # the row lives inside the scroll container: the ancestor walk needs the real nesting
+    scrolling = ('<hierarchy>' + _n("android.widget.FrameLayout", "[0,0][768,1280]")
+                 + '<node class="android.widget.FrameLayout" bounds="[0,300][768,1050]" text="" '
+                   'content-desc="" clickable="false" scrollable="true" resource-id="">'
+                 + _n("android.view.View", "[56,900][712,1120]", "row", "true")
+                 + '</node>' + _bar(1050) + '</hierarchy>')
+    s = drive.reach_scan(scrolling, "selftest list")
+    ok("reach_scrollable_row_is_named_not_red",
+       bool(s) and s["covered"] and all(c["scrollable"] for c in s["covered"]),
+       str(s["covered"])[:120] if s else "no bar read")
+
     total = sum(1 for l in _LINES if l.startswith("SELFTEST"))
     print("::notice::selftest: %d checks, %d failed" % (total, len(FAILED)))
     return 0 if not FAILED else 1

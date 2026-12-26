@@ -164,12 +164,18 @@ jobs:
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
           script: |
+            # driver.log is this lane's own stdout, written here and nowhere else. It used to
+            # arrive in the artifact from the branch instead (results/ is committed on some
+            # branches), so every lane shipped another lane's log: the big-font lane's
+            # driver.log said C12d PASS while that lane's own summary.md and verdict.json said
+            # FAIL. A log that reports someone else's run is worse than no log.
+            set -o pipefail
             adb wait-for-device
             mkdir -p results
             adb logcat -G 16M
             bash gate/lane_setup.sh
             adb logcat -c
-            python3 gate/lane.py
+            python3 gate/lane.py 2>&1 | tee results/driver.log
 
       - name: Lane summary on the run page
         if: always()

@@ -31,9 +31,9 @@ GROUPS = CAT["groups"]
 
 # Stages main() runs outside the paths list. A requested id that starts with one
 # of these switches that stage on (C19b -> C19, C20f -> C20, C12c -> C12).
-STAGES = ("C17", "C19", "C20", "C12")
+STAGES = ("C17", "C19", "C20", "C21", "C12")
 
-GATE_CHECK_COUNT = 28   # every check a full walk reports, for the honesty line
+GATE_CHECK_COUNT = 29   # every check a full walk reports, for the honesty line
 
 
 def resolve(spec):
@@ -158,15 +158,37 @@ def main():
                   % (os.environ.get("TRACE_ONLY"), ", ".join(STAGES)), flush=True)
             return 2
         drive.CFG["paths"] = [p for p in drive.CFG["paths"] if p["id"] in ids]
+        # The driver's own slices, not the group name. A lane asked for "home" used to arrive at
+        # the driver as TRACE_ONLY=home, which matched no slice, so it ran C05/C06 and the three
+        # housekeeping checks and reported SUCCESS with none of the requested screens measured.
+        # That is the shard bug: a green job that measured nothing. The group is resolved to ids
+        # above, and the ids choose the slices here.
+        slices = set()
+        if selected:
+            slices.add("paths")
+        if stage_on("C17", ids):
+            slices.add("nav")
+        if stage_on("C19", ids):
+            slices.add("rx")
+        if stage_on("C20", ids) or stage_on("C21", ids):
+            slices.add("money")
+        if stage_on("C12", ids):
+            slices.add("lock")
+        if "C30" in ids:
+            slices.add("real")
+        drive.ONLY[:] = sorted(slices)
         if not stage_on("C17", ids):
             drive.check_nav = lambda: None
         if not stage_on("C19", ids):
             drive.run_prescription = lambda: None
         if not stage_on("C20", ids):
             drive.run_money = lambda: None
+        if not stage_on("C21", ids):
+            drive.run_visit_items = lambda: None
         if not stage_on("C12", ids):
             drive.run_lock = lambda: None
     else:
+        drive.ONLY[:] = []
         selected = [p["id"] for p in drive.CFG["paths"]] + list(STAGES)
 
     print("lane: %s  api %s  profile %s  locale %s  font %s  checks %s"

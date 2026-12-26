@@ -183,7 +183,8 @@ def parse(xml):
     def walk(e, pi):
         idx = len(nodes)
         d = {k: e.get(k, "") for k in
-             ("text", "content-desc", "class", "bounds", "clickable", "resource-id")}
+             ("text", "content-desc", "class", "bounds", "clickable", "resource-id",
+              "scrollable")}
         d["_i"] = idx
         nodes.append(d)
         parent[idx] = pi
@@ -1053,8 +1054,219 @@ def run_path(cfg, phase, round_no):
         detail += "; refusal text on screen: %s" % ", ".join(forb)
     if rec.get("start_lines"):
         detail += "; START lines: %d" % len(rec["start_lines"])
+    # C26 reads this screen too: the tree the verdict was built on is the one to measure
+    reach_sample(cid, xml_after)
     check(cid, cfg["name"] + ("" if round_no == 1 else " (round 2)"),
           "PASS" if passed else "FAIL", detail, d)
+
+
+# ---------------------------------------------------------------- reachability
+# The bar over the content is a class, not two bugs. The app draws its own floating bottom
+# bar on top of whatever screen is up, so on a short screen the last control of a screen
+# can sit under it: the tree still reports it, the screen still draws it, and a thumb cannot
+# reach it. C12d on the big-font lane is exactly that (right password typed, the tap landing
+# on the bar, the app still locked). C26 measures every screen the walk lands on, so the next
+# one is caught here and not by him.
+
+REACH = []
+
+_IME_IDS = ("inputmethod", "keyboard", "com.google.android.inputmethod")
+_DENS_CACHE = {}
+
+
+def _box(b):
+    m = re.findall(r"\[(\d+),(\d+)\]", b or "")
+    if len(m) < 2:
+        return None
+    (x1, y1), (x2, y2) = [(int(a), int(c)) for a, c in m[:2]]
+    return (x1, y1, x2, y2)
+
+
+def _inside(inner, outer, tol=4):
+    return (inner[0] >= outer[0] - tol and inner[1] >= outer[1] - tol
+            and inner[2] <= outer[2] + tol and inner[3] <= outer[3] + tol)
+
+
+def _root_box(nodes):
+    """The screen's own box, so a sample can tell "under the bar" from "below the fold"."""
+    for n in nodes:
+        b = _box(n["bounds"])
+        if b and (b[2] - b[0]) > 0 and (b[3] - b[1]) > 0:
+            return b
+    return None
+
+
+def _density():
+    """The screen's density, read once. The bar's own padding is in dp, so a bar top in pixels
+    needs it: the pill's padding is what covers the last few pixels of a control, and a check
+    that used the nav icons' own top would call a half-covered button clear."""
+    if not _DENS_CACHE:
+        out = sh("wm", "density")
+        m = re.search(r"(\d+)", out or "")
+        _DENS_CACHE["d"] = (int(m.group(1)) / 160.0) if m else 2.0
+    return _DENS_CACHE["d"]
+
+
+def bar_box(nodes):
+    """The floating bottom bar's box, read from the tree.
+
+    The five nav labels sit inside the pill, so the bar starts above them: the topmost nav
+    element minus the pill's own padding (18 dp, which is what the frames show). A container
+    node is used when Compose gives one that is actually the pill; on these dumps it does not,
+    the smallest node holding all five labels is the whole content frame, so the label union
+    with its padding is the honest answer.
+    """
+    spec = CFG.get("bottomNavSpec") or []
+    labs = []
+    for n in nodes:
+        lab = (n["text"] or "").strip() or (n["content-desc"] or "").strip()
+        if lab in spec:
+            b = _box(n["bounds"])
+            if b and (b[2] - b[0]) > 0:
+                labs.append(b)
+    if len(labs) < 3:
+        return None
+    union = (min(b[0] for b in labs), min(b[1] for b in labs),
+             max(b[2] for b in labs), max(b[3] for b in labs))
+    root = _root_box(nodes)
+    pad = int(round(18 * _density()))
+    best = None
+    for n in nodes:
+        b = _box(n["bounds"])
+        if not b or (b[2] - b[0]) <= 0 or (b[3] - b[1]) <= 0:
+            continue
+        if not _inside(union, b):
+            continue
+        if root and ((b[2] - b[0]) > 0.95 * (root[2] - root[0])
+                     or (b[3] - b[1]) > 0.5 * (root[3] - root[1])):
+            continue          # the whole content frame is not the pill
+        area = (b[2] - b[0]) * (b[3] - b[1])
+        if best is None or area < best[0]:
+            best = (area, b)
+    if best:
+        return best[1]
+    return (max(0, union[0] - pad), max(0, union[1] - pad), union[2] + pad, union[3] + pad)
+
+
+def reach_scan(xml, tag, ime=False):
+    """Every control on this screen against the top of the bar. One sample per screen.
+
+    A control counts when it is on screen and its top is above the bar's bottom: that is a
+    control the bar is drawn over. Content that starts below the fold is not this check's
+    business, and the fold class already has its own checks. The keyboard's own keys are
+    excluded, or a screen with the keyboard up would report thirty covered controls that
+    belong to the input method and not to the app.
+    """
+    nodes, parent = parse(xml)
+    bar = bar_box(nodes)
+    if not bar:
+        return None
+    root = _root_box(nodes)
+    screen_h = root[3] if root else bar[3]
+    # A bar item is recognised by the label it carries: its clickable box holds a nav label.
+    # The pill's items are a few pixels wider than the pill on these dumps, so a plain
+    # containment test against the bar box reported the last tab as covered content on every
+    # single screen, which would have made C26 a red on every lane and worthless.
+    spec = CFG.get("bottomNavSpec") or []
+    nav_boxes = [_box(n["bounds"]) for n in nodes
+                 if (((n["text"] or "").strip() or (n["content-desc"] or "").strip()) in spec)]
+    nav_boxes = [b for b in nav_boxes if b]
+    sample = {"screen": tag, "ime": bool(ime), "bar": list(bar), "controls": 0,
+              "covered": []}
+    for n in nodes:
+        cls = n["class"] or ""
+        rid = (n["resource-id"] or "").lower()
+        if any(k in rid for k in _IME_IDS) or "keyboard" in cls.lower():
+            continue
+        b = _box(n["bounds"])
+        if not b or (b[3] - b[1]) <= 0:
+            continue
+        if _inside(b, bar):        # the bar's own items are not content
+            continue
+        if any(_inside(nb, b) for nb in nav_boxes):   # a tab, by the label it carries
+            continue
+        if _inside(bar, b):        # a container that holds the bar is not a control
+            continue
+        if b[1] >= bar[3]:         # starts below the bar: the fold's business, not this check
+            continue
+        if b[1] >= screen_h:
+            continue
+        if not (n["clickable"] == "true" or "EditText" in cls):
+            continue
+        sample["controls"] += 1
+        if b[3] <= bar[1]:
+            continue
+        scrollable, a, hops = False, parent.get(n["_i"]), 0
+        while a is not None and hops < 12:
+            if nodes[a].get("scrollable") == "true":
+                scrollable = True
+                break
+            a = parent.get(a)
+            hops += 1
+        sample["covered"].append({
+            "control": ((n["text"] or n["content-desc"] or cls).strip())[:60],
+            "bottom": b[3], "bar_top": bar[1], "overlap": b[3] - bar[1],
+            "scrollable": scrollable})
+    REACH.append(sample)
+    return sample
+
+
+def reach_sample(tag, xml=None, ime=False):
+    """Take one reachability sample. Never raises: a broken sample must not cost a verdict."""
+    try:
+        return reach_scan(xml if xml is not None else ui(), tag, ime=ime)
+    except Exception as e:
+        print("EVIDENCE reach sample failed for %s: %s" % (tag, e), flush=True)
+        return None
+
+
+def check_reach():
+    """C26: the last control on every screen the walk landed on, measured against the bar.
+
+    A screen whose lowest control is drawn under the bar is a screen a thumb cannot finish.
+    The detail names the control, how far under it ends, and whether a scroll could bring it
+    clear, because "reachable after a swipe" and "stuck" are different defects for him.
+    """
+    cid = "C26"
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    if not REACH:
+        note("C26 not recorded: this lane sampled no screen")
+        return
+    with open(os.path.join(d, "reach.json"), "w", encoding="utf-8") as f:
+        json.dump(REACH, f, ensure_ascii=False, indent=1)
+    covered = [(s, c) for s in REACH for c in s["covered"]]
+    stuck = [(s, c) for s, c in covered if not c["scrollable"]]
+    scrolls = [(s, c) for s, c in covered if c["scrollable"]]
+    if not covered:
+        check(cid, "controls_clear_of_the_bar", "PASS",
+              "%d screen(s) sampled, the lowest control on every one ends above the bar"
+              % len(REACH), d)
+        return
+
+    def line(s, c):
+        return ("%s%s: «%s» ends %d px under the bar"
+                % (s["screen"], " (keyboard up)" if s["ime"] else "",
+                   c["control"], c["overlap"]))
+
+    if not stuck:
+        # A floating bar over a scrolling list always covers the last visible row; a swipe
+        # brings it clear. That is what a floating bar does, and a gate that reddens on it
+        # on every lane teaches everyone to ignore red. So it is named and not reddened.
+        # A control with no scroll above it is a different thing: nothing brings it clear.
+        check(cid, "controls_clear_of_the_bar", "PASS",
+              ("%d screen(s) sampled, no control is stuck under the bar; %d scroll under it "
+               "and clear with a swipe: %s")
+              % (len(REACH), len(scrolls), " | ".join(line(s, c) for s, c in scrolls[:6])), d)
+        return
+    parts = [line(s, c) + (", and nothing above it scrolls" if not c["scrollable"] else "")
+             for s, c in (stuck + scrolls)[:8]]
+    more = "" if len(covered) <= 8 else "; and %d more" % (len(covered) - 8)
+    screens = sorted({s["screen"] for s, _ in stuck})
+    check(cid, "controls_clear_of_the_bar", "FAIL",
+          "%d of %d sampled screen(s) draw a control under the bar with nothing to scroll it "
+          "clear (%s): %s%s"
+          % (len(screens), len(REACH), ", ".join(screens[:6]), " | ".join(parts), more), d)
 
 
 # ---------------------------------------------------------------- nav bar vs spec
@@ -1428,6 +1640,9 @@ def password_route(cfg, password, d, tag):
     typed_note = ("the field read %d characters after typing %d"
                   % (len(typed or ""), len(password)))
     shot(os.path.join(d, "shot_%s_filled.png" % tag))
+    # the state the parent asked about by name: the password typed, the keyboard up, and the
+    # submit control either above the bar or under it. C26 measures it here, not later.
+    reach_sample("lock screen (%s)" % tag, ime=True)
     if not tap_first(cfg["submitLabels"], wait=2.5, swipes=1, exclude=cfg["passwordRoute"]):
         sh("input", "keyevent", "KEYCODE_ENTER")
         time.sleep(2.5)
@@ -3261,6 +3476,7 @@ def main():
     check_crash_scan()
     check_consistency()
     check_evidence()
+    check_reach()
     write_summary(sha, md5, ver)
     stop_logs()
 

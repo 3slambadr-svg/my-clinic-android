@@ -32,6 +32,23 @@ Check groups split the walk by screen:
 | `prescription` | C19 C19b | the prescription screen and its real A4 print |
 | `money` | C20a-C20h | a payment is saved, moves the balance, shows in accounts, deletes back |
 | `lock` | C12 C12b C12c C12d | the lock holds, refuses a wrong password, opens the tapped screen |
+| `screens` | C08 C09 C10 C11 C22 C23 C24 C25 | every screen that is a screen: home, file, booking, reports, expenses, supplies, settings, booking row |
+| `visits` | C21a-C21f | a visit with two services and a discount, and what every surface says about it |
+
+`C26` runs on every lane that walks a screen and is not part of any group: it is the
+reachability check. For every screen the walk lands on, it reads the floating bottom bar
+out of the tree and measures the controls against it. A control drawn under the bar is a
+control a thumb cannot reach, and the bar is drawn over the content on every screen.
+
+- A control with **no scroll above it** under the bar is a `FAIL`: nothing brings it clear.
+  This is the lock screen's «دخول» at font 1.3, where the right password leaves the app
+  locked because the tap lands on the bar.
+- A control inside a **scrolling list** under the bar is named in the `PASS` detail and not
+  reddened: a floating bar over a list always covers the last visible row, a swipe clears
+  it, and a gate that reddens on that on every lane teaches everyone to ignore red.
+- The sample is taken from the tree the screen's own verdict was built on, plus one extra
+  sample on the lock screen with the keyboard up. Evidence: `results/C26/reach.json`, one
+  record per screen with the bar box, the control's bottom and the overlap in pixels.
 
 ## How to ask for a run
 
