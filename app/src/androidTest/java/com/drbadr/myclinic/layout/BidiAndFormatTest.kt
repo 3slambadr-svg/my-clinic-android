@@ -3,8 +3,9 @@ package com.drbadr.myclinic.layout
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.drbadr.myclinic.core.Fmt
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import java.time.ZoneId
 
 /**
  * صحّة الاتجاه من اليمين للشمال، مقروءة من السطر المرسوم نفسه مش من النص:
@@ -51,19 +52,50 @@ class BidiAndFormatTest : LayoutTestBase() {
             return
         }
         val texts = allTexts()
-        val today = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+        // المتوقع بيتبني بنفس الدوال اللي التطبيق بيبني بيها السطرين — مش بنص مكتوب
+        // هنا تاني. الفرق مش شكلي: `DateTimeFormatter.ofPattern` من غير Locale بيطلع
+        // أرقام عربية على موبايله (`Fmt` بيحمي منها بـ Locale.US)، و`Fmt.time` بيحط
+        // مسافة غير قابلة للكسر (U+00A0) قبل ص/م (SPEC 107) — فـ regex مكتوب بمسافة
+        // عادية كان بيفشل على وقت التطبيق الصح ويقول إن التطبيق هو الغلط.
+        val today = Fmt.date(LocalDate.now())
         val dateLine = texts.firstOrNull { it.startsWith("التاريخ:") }
         val timeLine = texts.firstOrNull { it.startsWith("الوقت:") }
         log("FORMAT $screen dateLine=«$dateLine» timeLine=«$timeLine» expectedDate=$today")
         if (dateLine == null) {
             problem("$screen: there is no «التاريخ:» line at all")
         } else if (dateLine != "التاريخ: $today") {
-            problem("$screen: the date reads «$dateLine»; the rule is dd/MM/yyyy, so today must read «التاريخ: $today»")
+            problem("$screen: the date reads «$dateLine»; the app's own Fmt.date(today) is «$today»")
         }
         if (timeLine == null) {
             problem("$screen: there is no «الوقت:» line at all")
-        } else if (!Regex("""^الوقت: \d{1,2}:\d{2} (ص|م)$""").matches(timeLine)) {
-            problem("$screen: the time reads «$timeLine»; the rule is a 12-hour clock with ص/م, like «4:00 م»")
+        } else {
+            // اللي بنقيسه هو الشكل اللي في العنوان: ساعة 1-12، دقيقتين، وبعدها ص أو م.
+            // المسافة قبل ص/م مسموح فيها U+00A0/U+2007/U+202F لأن Fmt.time بيستخدمها.
+            val m = Regex("^الوقت: (\\d{1,2}):(\\d{2})[\\s\\u00A0\\u2007\\u202F]*(ص|م)$").find(timeLine)
+            val h = m?.groupValues?.get(1)?.toIntOrNull()
+            val mi = m?.groupValues?.get(2)?.toIntOrNull()
+            val pm = m?.groupValues?.get(3) == "م"
+            if (m == null || h == null || mi == null) {
+                problem(
+                    "$screen: the time reads «$timeLine»; the rule is a 12-hour clock: " +
+                        "hour 1-12, two minute digits, then ص or م"
+                )
+            } else if (h !in 1..12 || mi !in 0..59) {
+                problem("$screen: the time reads «$timeLine»; $h:$mi is not a time on a 12-hour clock")
+            } else {
+                // نفس الساعة اللي على الشاشة، بتمرّ على `Fmt.time` نفسه، والمقارنة
+                // نص بنص: لو التطبيق بيطبع الوقت بشكل تاني، دي هي اللي هتفشل.
+                val hour24 = (h % 12) + if (pm) 12 else 0
+                val expected = "الوقت: " + Fmt.time(
+                    LocalDate.now().atTime(hour24, mi).atZone(ZoneId.systemDefault()).toInstant()
+                )
+                if (timeLine != expected) {
+                    problem(
+                        "$screen: the time reads «$timeLine», but the app's own Fmt.time " +
+                            "for $h:$mi ${if (pm) "م" else "ص"} is «$expected»"
+                    )
+                }
+            }
         }
         shot("format-booking-dialog")
         finish(screen)
