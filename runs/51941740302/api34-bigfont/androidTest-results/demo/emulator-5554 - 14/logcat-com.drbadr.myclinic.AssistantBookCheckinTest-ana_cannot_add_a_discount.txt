@@ -1,0 +1,479 @@
+12-26 11:41:26.998  5033  5062 I TestRunner: started: ana_cannot_add_a_discount(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-26 11:41:27.013   911   999 D EGL_emulation: app_time_stats: avg=308.92ms min=7.42ms max=840.78ms count=4
+12-26 11:41:27.014  5033  5062 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@9055de5]
+12-26 11:41:27.022  5033  5062 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 11:41:27.100  1563  5616 I AlarmManager: setExactAndAllowWhileIdle [name: RemindersNSREFRESH_TIME_REMINDERS_ALARM type: 0 triggerAtMillis: 1798329600000]
+12-26 11:41:27.254  1635  1927 I SP      : Sync for emoji succeeded in 23589 ms: {added: [60932fe37d5f6d7a3e60488d8a1755c4], metadata: false
+12-26 11:41:27.266  1537  1546 I .gms.persistent: Background young concurrent copying GC freed 446195(18MB) AllocSpace objects, 12(516KB) LOS objects, 38% free, 25MB/41MB, paused 5.711ms,23us total 1.559s
+12-26 11:41:27.290   547   547 W system_server: Long monitor contention with owner binder:547_11 (2018) at void com.android.server.alarm.AlarmManagerService.setImpl(int, long, long, long, android.app.PendingIntent, android.app.IAlarmListener, java.lang.String, int, android.os.WorkSource, android.app.AlarmManager$AlarmClockInfo, int, java.lang.String, android.os.Bundle, int)(AlarmManagerService.java:2373) waiters=0 in void com.android.server.alarm.AlarmManagerService$AlarmHandler.handleMessage(android.os.Message) for 386ms
+12-26 11:41:27.292   547   635 W system_server: Long monitor contention with owner binder:547_11 (2018) at void com.android.server.alarm.AlarmManagerService.setImpl(int, long, long, long, android.app.PendingIntent, android.app.IAlarmListener, java.lang.String, int, android.os.WorkSource, android.app.AlarmManager$AlarmClockInfo, int, java.lang.String, android.os.Bundle, int)(AlarmManagerService.java:2373) waiters=1 in void com.android.server.alarm.AlarmManagerService$9.handleUidCachedChanged(int, boolean) for 334ms
+12-26 11:41:27.338   547   569 W system_server: Long monitor contention with owner binder:547_19 (2136) at android.window.TaskSnapshot com.android.server.wm.SnapshotCache.getSnapshot(java.lang.Integer)(SnapshotCache.java:53) waiters=0 in void com.android.server.wm.RootWindowContainer$RankTaskLayersRunnable.run() for 192ms
+12-26 11:41:27.341   547   570 W system_server: Long monitor contention with owner binder:547_19 (2136) at android.window.TaskSnapshot com.android.server.wm.SnapshotCache.getSnapshot(java.lang.Integer)(SnapshotCache.java:53) waiters=1 in void com.android.server.wm.WindowAnimator.lambda$new$1(long) for 190ms
+12-26 11:41:27.393  1537  2602 W .gms.persistent: Long monitor contention with owner netscheduler-queue-handler (2305) at void bytk.e()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void bytk.b(byps) for 493ms
+12-26 11:41:27.410  1537  5417 W .gms.persistent: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.PersistentIntentOperationChimeraService-Executor] processing com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener for action com.google.android.gms.phenotype.UPDATE (5418) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 738ms
+12-26 11:41:27.504   547  2002 I RemoteProvisionSysSvc: getRegistration(android.hardware.security.keymint.IRemotelyProvisionedComponent/default)
+12-26 11:41:27.584   912  5435 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-26 11:41:27.604  1191  1191 W BcSmartspaceCard: No title view to update
+12-26 11:41:27.604  1191  1191 I BcSmartspaceCard: setFormattedContentDescription: text=null, iconDescription=null, contentDescription=null
+12-26 11:41:27.619   911   966 D SplashScreenView: Build android.window.SplashScreenView{1840cf4 V.E...... ......ID 0,0-0,0}
+12-26 11:41:27.619   911   966 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 11:41:27.619   911   966 D SplashScreenView: Branding: view: android.view.View{9e40c1d G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 11:41:27.632   911   965 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@d8e6091
+12-26 11:41:27.633   547  2136 W InputManager-JNI: Input channel object 'ba1ba1a Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 11:41:27.651   912  5435 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-26 11:41:27.651   912  5435 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-26 11:41:27.654  1635  1927 I SP      : GC for 'content_cache' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 11:41:27.654  1635  1927 I SP      : GC for 'transformer_concept' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 11:41:27.655  1635  1927 I SP      : GC for 'dynamic_art' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 11:41:27.655  1635  1927 I SP      : GC for 'emoji' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 11:41:27.659   912  5435 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-26 11:41:27.661  1635  4263 I Environment: Environment.isPackageInstalled():237 com.bitstrips.imoji is not installed
+12-26 11:41:27.669  1635  4263 I EmojiSuperpacksManager: EmojiSuperpacksManager.processPackSet():498 processPackSet() : isBundled = false
+12-26 11:41:27.711  1635  1928 I EmojiShortcutsLoader: EmojiShortcutsLoader.call():63 0 emoji shortcut maps loaded.
+12-26 11:41:27.740   547   547 I RegistrationProxy: onServiceConnected: com.android.rkpdapp.service.RemoteProvisioningService
+12-26 11:41:27.780  1635  1928 I EmojiShortcutsLoader: EmojiShortcutsLoader.call():72 Finished loading emoji shortcuts
+12-26 11:41:27.784  1537  5411 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 11:41:27.786  1537  5411 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 11:41:27.787  1537  5411 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 11:41:27.787  1537  5411 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 11:41:27.787  1537  5411 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-26 11:41:27.809  1537  5411 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 11:41:27.809  1537  5411 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 11:41:27.823  1537  5411 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 11:41:27.842  1831  2363 I AiAiStatsd: Successfully logged feature usage for VISUAL_CORTEX.
+12-26 11:41:27.857  1563  5589 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.geller.GellerCleanupService.GellerCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 11:41:27.897   911   999 D EGL_emulation: app_time_stats: avg=103.27ms min=11.16ms max=370.92ms count=12
+12-26 11:41:28.040   547   644 I RoleService: Granting default roles...
+12-26 11:41:28.048   911   965 W FrameTracker: Missed App frame:UNKNOWN: 10, 22394, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 11:41:28.048   911   965 W FrameTracker: Missed SF frame:UNKNOWN: 10, 22394, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 11:41:28.048   911   965 W FrameTracker: Missing HWUI jank callback for vsyncId: 22394, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 11:41:28.048   911   965 W FrameTracker: Missing SF jank callback for vsyncId: 22409, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 11:41:28.062  1191  1191 D TISBindHelper: TIS service connected
+12-26 11:41:28.062  1191  1191 D b/254119092: Set mActivity=com.google.android.apps.nexuslauncher.NexusLauncherActivity@6a227b1
+12-26 11:41:28.062  1191  1191 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-26 11:41:28.079  1146  1146 D CarrierSvcBindHelper: onPackageModified: com.google.android.gms
+12-26 11:41:28.082  1146  1146 D CarrierSvcBindHelper: No carrier app for: 0
+12-26 11:41:28.111  2066  2477 I A       : NGA Sync: MDD Task: MDD.MAINTENANCE.PERIODIC.GCM.TASK done.
+12-26 11:41:28.112  2066  2477 I A       : NGA Sync: isNgaSyncEnabled: false; enableFileGroupPopulator: false; requiresMddAssets: false
+12-26 11:41:28.115  2066  2392 I A       : Refresh account policy.
+12-26 11:41:28.123  1146  1146 D CarrierSvcBindHelper: onPackageModified: com.google.android.gms
+12-26 11:41:28.124  1146  1146 D CarrierSvcBindHelper: No carrier app for: 0
+12-26 11:41:28.130   912  3059 I PermissionControllerServiceImpl: Updating user sensitive for uid 10127
+12-26 11:41:28.139  1191  1191 D MainContentCaptureSession: handleScheduleFlush(act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=1 (WAITING_FOR_SERVER), disabled=false], reason=FORCE_FLUSH): not a timeout reason because mDirectServiceInterface is not ready yet
+12-26 11:41:28.148   547   657 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 11:41:28.158  1191  1191 I Choreographer: Skipped 82 frames!  The application may be doing too much work on its main thread.
+12-26 11:41:28.159  1146  1426 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-26 11:41:28.168   547   657 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 11:41:28.179   547   986 I RegistrationProxy: IGetRegistrationCallback.onSuccess
+12-26 11:41:28.191  2066  5533 D PhFileGroupPop: Added file groups assistant_appintegration_appactions_config
+12-26 11:41:28.241   912  3059 I PermissionControllerServiceImpl: Updating user sensitive for uid 10127
+12-26 11:41:28.248  1537  1762 W .gms.persistent: Long monitor contention with owner netscheduler-queue-handler (2305) at void bytb.o(int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4) waiters=0 in int bytb.r(byps) for 283ms
+12-26 11:41:28.264  2066  5540 I A       : Scheduled one-off task for batch; batchId=1 taskId=-1000006 corpora=[1004,1008,1014,1015]
+12-26 11:41:28.264  2066  5540 I A       : Pending callbacks: 1
+12-26 11:41:28.265   547  2038 I RemoteProvisionSysSvc: Fetching key 10127 for client 171258864
+12-26 11:41:28.265   547  2038 I RegistrationProxy: getKeyAsync operation started with callback 169504105
+12-26 11:41:28.278  3684  3774 I RkpdRegistrationBinder: Key requested for : android.hardware.security.keymint.IRemotelyProvisionedComponent/default, clientUid: 1017, keyId: 10127, callback: 225430352
+12-26 11:41:28.279  3684  3774 I RkpdRegistrationBinder: Key successfully assigned to client
+12-26 11:41:28.296   547   547 I RemoteProvisionSysSvc: Successfully fetched key for client 171258864
+12-26 11:41:28.299   547   569 W system_server: Long monitor contention with owner android.anim (570) at void com.android.server.wm.WindowAnimator.lambda$new$1(long)(WindowAnimator.java:103) waiters=1 in void com.android.server.wm.ActivityTaskSupervisor$ActivityTaskSupervisorHandler.handleMessage(android.os.Message) for 101ms
+12-26 11:41:28.307  5033  5033 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1edad99 in: PRE_ON_CREATE
+12-26 11:41:28.309   911   996 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-26 11:41:28.310   911   996 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-26 11:41:28.310   911   996 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-26 11:41:28.310   911   996 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-26 11:41:28.310   911   996 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-26 11:41:28.311  5033  5033 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 11:41:28.311   911   996 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-26 11:41:28.311   911   996 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-26 11:41:28.311   911   996 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-26 11:41:28.312   911   996 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-26 11:41:28.312   911   996 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-26 11:41:28.312   911   996 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-26 11:41:28.319   911   999 D EGL_emulation: app_time_stats: avg=316.62ms min=159.79ms max=603.65ms count=4
+12-26 11:41:28.342  1563  1563 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 11:41:28.355  5033  5033 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1edad99 in: CREATED
+12-26 11:41:28.356  5033  5033 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@1edad99
+12-26 11:41:28.358  5033  5033 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1edad99 in: STARTED
+12-26 11:41:28.359  5033  5033 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@1edad99
+12-26 11:41:28.360  1537  5595 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 11:41:28.360  1537  5595 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 11:41:28.377  5033  5033 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1edad99 in: RESUMED
+12-26 11:41:28.380  5033  5033 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@1edad99
+12-26 11:41:28.384  2066  5533 D PhFileGroupPop: Added file groups fedass_policy_config_group
+12-26 11:41:28.399  2066  5533 D PhFileGroupPop: Added file groups assistant_appintegration_appactions_config
+12-26 11:41:28.420  1537  5595 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 11:41:28.420  1537  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 11:41:28.531  5174  5174 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@bf55095
+12-26 11:41:28.532   547   561 W InputManager-JNI: Input channel object '7a7092a com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 11:41:28.596  1191  1214 I OpenGLRenderer: Davey! duration=1771ms; Flags=1, FrameTimelineVsyncId=22291, IntendedVsync=140364840161, Vsync=141731506773, InputEventId=0, HandleInputStart=141745534446, AnimationStart=141745535228, PerformTraversalsStart=141745762031, DrawStart=142008492486, FrameDeadline=140381506827, FrameInterval=141740512262, FrameStartTime=16666666, SyncQueued=142009500907, SyncStart=142014094728, IssueDrawCommandsStart=142014232185, SwapBuffers=142060095820, FrameCompleted=142141392822, DequeueBufferDuration=57035700, QueueBufferDuration=122509, GpuCompleted=142139378101, SwapBuffersCompleted=142141392822, DisplayPresentTime=0, CommandSubmissionCompleted=142060095820,
+12-26 11:41:28.652  1146  1426 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-26 11:41:28.663  2066  2066 I Choreographer: Skipped 101 frames!  The application may be doing too much work on its main thread.
+12-26 11:41:28.680  1537  5595 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-26 11:41:28.741  1537  5595 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 11:41:28.805  1537  5595 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 11:41:28.812  1537  5595 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 11:41:28.957   911   999 D EGL_emulation: app_time_stats: avg=195.46ms min=4.32ms max=423.89ms count=5
+12-26 11:41:28.974  1563  1563 D BoundBrokerSvc: onBind: Intent { act=com.google.android.mdd.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 11:41:28.974  1563  1563 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.mdd.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 11:41:29.027  2066  5533 D PhFileGroupPop: Added file groups fedass_policy_config_group
+12-26 11:41:29.122  1117  1391 D BtGatt.ScanManager: uid 10127 isForeground true scanMode -1
+12-26 11:41:29.124  1117  1391 D BtGatt.ScanManager: uid 10127 isForeground true scanMode -1
+12-26 11:41:29.143   547   566 W ziparchive: Unable to open '/data/app/~~bl163djqNKm8w-rm79v0fQ==/com.drbadr.myclinic.demo-r_QTGwILxBjqYHcD47KakQ==/base.dm': No such file or directory
+12-26 11:41:29.169  1191  2456 I OpenGLRenderer: Davey! duration=777ms; Flags=0, FrameTimelineVsyncId=22647, IntendedVsync=141764840105, Vsync=142198173421, InputEventId=0, HandleInputStart=142204319555, AnimationStart=142204319865, PerformTraversalsStart=142204562307, DrawStart=142204693382, FrameDeadline=142164840089, FrameInterval=142200706631, FrameStartTime=16666666, SyncQueued=142205074193, SyncStart=142206124966, IssueDrawCommandsStart=142206361638, SwapBuffers=142414338441, FrameCompleted=142543681123, DequeueBufferDuration=16541134, QueueBufferDuration=352678, GpuCompleted=142538050474, SwapBuffersCompleted=142543681123, DisplayPresentTime=0, CommandSubmissionCompleted=142414338441,
+12-26 11:41:29.194   547   894 I ImeTracker: com.drbadr.myclinic.demo:11a91b20: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 11:41:29.195   547   894 I ImeTracker: com.drbadr.myclinic.demo:11a91b20: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 11:41:29.196  2066  5533 D PhFileGroupPop: Added file groups assistant_appintegration_appactions_config
+12-26 11:41:29.200  1635  1635 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 11:41:29.201  2066  5533 D PhFileGroupPop: Added file groups fedass_policy_config_group
+12-26 11:41:29.209  1635  1635 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 11:41:29.217  1635  1635 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 11:41:29.222  1635  1635 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 11:41:29.228  1635  1635 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 11:41:29.259  5033  5033 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-26 11:41:29.351   547   644 I RoleService: Granting default roles...
+12-26 11:41:29.364   547   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +1s971ms
+12-26 11:41:29.491  2066  2066 I ContentCaptureHelper: Setting logging level to DEBUG
+12-26 11:41:29.491  2066  2066 D ContentCaptureManager: setFlushViewTreeAppearingEventDisabled(): setting to false
+12-26 11:41:29.513  2066  2066 I ContentCaptureHelper: Setting logging level to DEBUG
+12-26 11:41:29.513  2066  2066 D ContentCaptureManager: setFlushViewTreeAppearingEventDisabled(): setting to false
+12-26 11:41:29.513  2066  2066 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@44914a8
+12-26 11:41:29.514   547  2136 W InputManager-JNI: Input channel object 'e6e04b7 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-26 11:41:29.574  1191  1235 I ImeTracker: com.google.android.apps.nexuslauncher:27250452: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 11:41:29.578  1191  1235 I ImeTracker: com.google.android.apps.nexuslauncher:27250452: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 11:41:29.604  1831  1831 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-26 11:41:29.607  1831  3263 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-26 11:41:29.607  1831  3263 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-26 11:41:29.663  2066  2066 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e8fb898
+12-26 11:41:29.665   547   894 W InputManager-JNI: Input channel object 'a47d801 Acetone (client)' was disposed without first being removed with the input manager!
+12-26 11:41:29.692  1563  3677 E WakeLock: IntentOp:.chimera.container.InitConfigOperation ** IS FORCE-RELEASED ON TIMEOUT **
+12-26 11:41:29.756   911   999 D EGL_emulation: app_time_stats: avg=287.34ms min=64.24ms max=894.84ms count=5
+12-26 11:41:29.774  1563  5589 V SmartDevice: [ModuleInitializer] ModuleInitializer got intent Intent { act=com.google.android.chimera.IntentOperation.NEW_MODULE (has extras) } with flag 12
+12-26 11:41:29.774  1563  5589 W ChimeraUtils: Module com.google.android.gms.smartdevice missing resource null(0)
+12-26 11:41:29.778  1563  5589 D SmartDevice: [ModuleInitializer] Module init - scheduling buffered logs cleanup task
+12-26 11:41:29.779  1563  5589 I SmartDevice: [CleanBufferedLogsService] Periodic task upload_buffered_logs_periodic scheduled!
+12-26 11:41:29.809  1831  1831 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-26 11:41:29.816  1831  3425 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-26 11:41:29.816  1831  3425 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-26 11:41:29.829  1146  1146 D CarrierSvcBindHelper: onPackageModified: com.google.android.contacts
+12-26 11:41:29.830  1146  1146 D CarrierSvcBindHelper: No carrier app for: 0
+12-26 11:41:29.937   547   657 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 11:41:30.000  2066  2066 I A       : Constructor was called
+12-26 11:41:30.001   911   996 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-26 11:41:30.002  2066  2066 I A       : No savedInstanceState.
+12-26 11:41:30.002  2066  2066 I A       : makeRequest: subscribing to new source
+12-26 11:41:30.007  2066  2066 I A       : OnCreate Was Called
+12-26 11:41:30.007  2066  2066 I A       : getMinusOnePromotion
+12-26 11:41:30.011  2066  5533 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.googlequicksearchbox/shared_prefs/gms_icing_mdd_shared_file_manager_metadata.xml: [<1: 0, <2: 1, <4: 1, <8: 0, <16: 0, <32: 2, <64: 0, <128: 0, <256: 0, <512: 1, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-26 11:41:30.013   912  3059 I PermissionControllerServiceImpl: Updating user sensitive for uid 10154
+12-26 11:41:30.013   911   965 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@84f0460
+12-26 11:41:30.014   426   426 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 11:41:30.015   547   894 W InputManager-JNI: Input channel object '7b27db1 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 11:41:30.020   911   996 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-26 11:41:30.022  5033  5033 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1edad99 in: PAUSED
+12-26 11:41:30.022  5033  5033 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@1edad99
+12-26 11:41:30.030   547   644 I RoleService: Granting default roles...
+12-26 11:41:30.032   911   966 D SplashScreenView: Build android.window.SplashScreenView{254e8b0 V.E...... ......ID 0,0-0,0}
+12-26 11:41:30.032   911   966 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 11:41:30.032   911   966 D SplashScreenView: Branding: view: android.view.View{52ce329 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 11:41:30.069   911   996 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-26 11:41:30.077   911   996 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-26 11:41:30.105  2875  4352 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-26 11:41:30.113  2875  4352 W libc    : Access denied finding property "service.adb.tls.port"
+12-26 11:41:30.102  2875  2875 W binder:2875_6: type=1400 audit(0.0:123): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-26 11:41:30.110  2875  2875 W binder:2875_6: type=1400 audit(0.0:124): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-26 11:41:30.195   911   996 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-26 11:41:30.200   911   996 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-26 11:41:30.204   911   996 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-26 11:41:30.207   911   996 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-26 11:41:30.208   547   577 E system_server: No package ID 7f found for resource ID 0x7f080107.
+12-26 11:41:30.213   547   577 E system_server: No package ID 7f found for resource ID 0x7f150560.
+12-26 11:41:30.230  1831  1831 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.contacts.
+12-26 11:41:30.233  1831  3268 I AiAiEcho: AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+12-26 11:41:30.233  1831  3268 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-26 11:41:30.249  5174  5207 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 11:41:30.252  1537  2602 I SemanticLocation: [MDD] ModelBundleMetadata: File not found [CONTEXT service_id=173 ]
+12-26 11:41:30.252  1537  2602 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at android.app.ContextImpl.openFileInput(ContextImpl.java:745)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at bzxt.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at bzxd.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at bzxd.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at cadn.j(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at cadn.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):36)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at cadn.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at com.google.android.gms.semanticlocation.service.SemanticLocationChimeraService.k(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at com.google.android.gms.semanticlocation.service.SemanticLocationChimeraService.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at cacs.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):68)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8063)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-26 11:41:30.252  1537  2602 I SemanticLocation: 	... 22 more
+12-26 11:41:30.355   911  3498 I OpenGLRenderer: Davey! duration=718ms; Flags=0, FrameTimelineVsyncId=23200, IntendedVsync=142981506723, Vsync=143381506707, InputEventId=0, HandleInputStart=143423008111, AnimationStart=143423009063, PerformTraversalsStart=143423375347, DrawStart=143519378682, FrameDeadline=143364840041, FrameInterval=143383221360, FrameStartTime=16666666, SyncQueued=143519614502, SyncStart=143654117556, IssueDrawCommandsStart=143721198928, SwapBuffers=143787041323, FrameCompleted=143834691297, DequeueBufferDuration=3366, QueueBufferDuration=248253, GpuCompleted=143834691297, SwapBuffersCompleted=143833594007, DisplayPresentTime=0, CommandSubmissionCompleted=143787041323,
+12-26 11:41:30.396   911   999 D EGL_emulation: app_time_stats: avg=203.47ms min=20.38ms max=539.69ms count=6
+12-26 11:41:30.520  1635  1927 I SuperDelight: SuperDelightMergingStrategy.merge():55 SuperDelightMergingStrategy#merge(): selected[[main_en_us_2022101700_1]] synced[[main_en_840_2022102600_1]]
+12-26 11:41:30.521  1635  1927 I SP      : Sync for delight succeeded in 25690 ms: {added: [main_en_840_2022102600_1], metadata: false
+12-26 11:41:30.556  1537  1593 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 11:41:30.571  1537  1593 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 11:41:30.610   547  2136 W system_server: Long monitor contention with owner binder:547_1 (560) at void com.android.server.pm.permission.PermissionManagerServiceImpl.updatePermissionFlagsInternal(java.lang.String, java.lang.String, int, int, int, int, boolean, com.android.server.pm.permission.PermissionManagerServiceImpl$PermissionCallback)(PermissionManagerServiceImpl.java:879) waiters=0 in int com.android.server.pm.permission.PermissionManagerServiceImpl.checkPermissionInternal(com.android.server.pm.pkg.AndroidPackage, boolean, java.lang.String, int) for 316ms
+12-26 11:41:30.611   911   996 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-26 11:41:30.612   547   561 W system_server: Long monitor contention with owner binder:547_1 (560) at void com.android.server.pm.permission.PermissionManagerServiceImpl.updatePermissionFlagsInternal(java.lang.String, java.lang.String, int, int, int, int, boolean, com.android.server.pm.permission.PermissionManagerServiceImpl$PermissionCallback)(PermissionManagerServiceImpl.java:879) waiters=1 in int com.android.server.pm.permission.PermissionManagerServiceImpl.checkPermissionInternal(com.android.server.pm.pkg.AndroidPackage, boolean, java.lang.String, int) for 296ms
+12-26 11:41:30.613   547   622 W system_server: Long monitor contention with owner binder:547_1 (560) at void com.android.server.pm.permission.PermissionManagerServiceImpl.updatePermissionFlagsInternal(java.lang.String, java.lang.String, int, int, int, int, boolean, com.android.server.pm.permission.PermissionManagerServiceImpl$PermissionCallback)(PermissionManagerServiceImpl.java:879) waiters=2 in int com.android.server.pm.permission.PermissionManagerServiceImpl.checkPermissionInternal(com.android.server.pm.pkg.AndroidPackage, boolean, java.lang.String, int) for 222ms
+12-26 11:41:30.614   547  2038 W system_server: Long monitor contention with owner binder:547_1 (560) at void com.android.server.pm.permission.PermissionManagerServiceImpl.updatePermissionFlagsInternal(java.lang.String, java.lang.String, int, int, int, int, boolean, com.android.server.pm.permission.PermissionManagerServiceImpl$PermissionCallback)(PermissionManagerServiceImpl.java:879) waiters=3 in int com.android.server.pm.permission.PermissionManagerServiceImpl.checkPermissionInternal(com.android.server.pm.pkg.AndroidPackage, boolean, java.lang.String, int) for 219ms
+12-26 11:41:30.617   547   875 W system_server: Long monitor contention with owner binder:547_1 (560) at void com.android.server.pm.permission.PermissionManagerServiceImpl.updatePermissionFlagsInternal(java.lang.String, java.lang.String, int, int, int, int, boolean, com.android.server.pm.permission.PermissionManagerServiceImpl$PermissionCallback)(PermissionManagerServiceImpl.java:879) waiters=4 in int com.android.server.pm.permission.PermissionManagerServiceImpl.checkPermissionInternal(com.android.server.pm.pkg.AndroidPackage, boolean, java.lang.String, int) for 201ms
+12-26 11:41:30.622   911   996 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-26 11:41:30.632   911   996 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-26 11:41:30.633  1146  1426 D ImsResolver: maybeAddedImsService, packageName: com.google.android.contacts
+12-26 11:41:30.636  2066  2484 I A       : loading data on surface MinusOne.
+12-26 11:41:30.637  2066  2477 I A       : #enqueuePeriodicJob: running = false
+12-26 11:41:30.638  2066  2477 I A       : #scheduledRefresh: enable_prod_refresh is true but we have no valid refresh schedule
+12-26 11:41:30.650  1635  1927 I SP      : GC for 'delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 11:41:30.651  1635  1672 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight sync success, adding to data file manager
+12-26 11:41:30.652  1635  1672 I DataFileManager: DataFileManager.addDataWithoutNotify():166 adding data en-840 delight
+12-26 11:41:30.652  1635  1672 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-26 11:41:30.674  2066  2066 I BgTaskExecutorImpl: Starting PERIODIC background task UPDATE_LANGUAGE_PACKS.
+12-26 11:41:30.677  1537  2602 I SemanticLocation: [MDD] ModelBundleMetadata: File not found [CONTEXT service_id=173 ]
+12-26 11:41:30.677  1537  2602 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at android.app.ContextImpl.openFileInput(ContextImpl.java:745)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at bzxt.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at bzxd.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at cadb.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8063)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-26 11:41:30.677  1537  2602 I SemanticLocation: 	... 14 more
+12-26 11:41:30.710  2066  2066 I Choreographer: Skipped 71 frames!  The application may be doing too much work on its main thread.
+12-26 11:41:30.721  2066  2394 W A       : Didn't find the session (MAIN_FEED, true)
+12-26 11:41:30.721  2066  2394 W A       : Didn't find the session (MAIN_FEED, false)
+12-26 11:41:30.726  2066  2066 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=136, right=0, bottom=66}
+12-26 11:41:30.726  2066  2066 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=136, right=0, bottom=66}
+12-26 11:41:30.728  1563  5589 I TelephonySpamInit: onModuleUpdated TelephonySpam module initialized [CONTEXT service_id=150 ]
+12-26 11:41:30.728  1563  5589 I SpamListSync: scheduleSyncTasks [CONTEXT service_id=150 ]
+12-26 11:41:30.728  1563  5589 I SpamListSync: schedulePeriodicTask [CONTEXT service_id=150 ]
+12-26 11:41:30.755  1537  5566 I TapAndPay: Disabling TapAndPay HCE service [CONTEXT service_id=79 ]
+12-26 11:41:30.775  1563  5589 I SpamListSync: scheduleOneTimeTask [CONTEXT service_id=150 ]
+12-26 11:41:30.776  1563  5589 I ThreadNetworkModuleInit: Initializing runtime states: 12 [CONTEXT service_id=305 ]
+12-26 11:41:30.778  2066  2484 W A       : RenderableStreamDataSource#loadData - failed precheck
+12-26 11:41:30.778  2066  2484 W A       : DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@3aa238d)
+12-26 11:41:30.778  2066  2484 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-26 11:41:30.778  2066  2484 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ap.invokeSuspend(PG:5)
+12-26 11:41:30.778  2066  2484 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ap.invoke(PG:1)
+12-26 11:41:30.778  2066  2484 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-26 11:41:30.778  2066  2484 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-26 11:41:30.778  2066  2484 W A       : 	at com.google.android.apps.search.googleapp.discover.v.bb.f(PG:2)
+12-26 11:41:30.778  2066  2484 W A       : 	at com.google.android.apps.search.googleapp.discover.v.bb.d(PG:15)
+12-26 11:41:30.778  2066  2484 W A       : 	at com.google.android.apps.search.googleapp.discover.v.an.invokeSuspend(PG:1)
+12-26 11:41:30.778  2066  2484 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+12-26 11:41:30.778  2066  2484 W A       : 	at kotlinx.coroutines.ea.mn(PG:6)
+12-26 11:41:30.778  2066  2484 W A       : 	at kotlinx.coroutines.a.resumeWith(PG:3)
+12-26 11:41:30.778  2066  2484 W A       : 	at i.c.b.a.a.resumeWith(PG:9)
+12-26 11:41:30.778  2066  2484 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+12-26 11:41:30.778  2066  2484 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-26 11:41:30.778  2066  2484 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 11:41:30.778  2066  2484 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 11:41:30.778  2066  2484 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 11:41:30.778  2066  2484 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-26 11:41:30.778  2066  2484 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 11:41:30.778  2066  2484 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 11:41:30.780  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:30.781  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:30.781  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:30.783  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:30.783  1563  5589 I ThreadNetworkModuleInit: Enabled component com.google.android.gms.threadnetwork.ui.ShareCredentialsActivity [CONTEXT service_id=305 ]
+12-26 11:41:30.790   547   566 W ziparchive: Unable to open '/data/app/~~8g65quRnuvFr0rxJ9UyzYw==/com.drbadr.myclinic.demo.test-RKVv9DmGCWHb9NCx5jqSGQ==/base.dm': No such file or directory
+12-26 11:41:30.812   911   999 D EGL_emulation: app_time_stats: avg=351.86ms min=103.95ms max=495.20ms count=3
+12-26 11:41:30.814  2066  2095 I earchbox:search: JIT allocated 64KB for compiled code of java.lang.Object com.google.android.apps.gsa.binaries.velvet.app.ala.e()
+12-26 11:41:30.832  1563  5589 I ThreadBrSynchronizer: Scheduled periodic Border Router sync task: PeriodicBrSync [CONTEXT service_id=305 ]
+12-26 11:41:30.843   547   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +798ms
+12-26 11:41:30.866   547   560 I ImeTracker: com.drbadr.myclinic.demo.test:9218fa2d: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 11:41:30.867   547   560 I ImeTracker: com.drbadr.myclinic.demo.test:9218fa2d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 11:41:30.869  1635  1635 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 11:41:30.872  1635  1635 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 11:41:30.872  1635  1635 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo.test fieldId=0 fieldName=null extras=null}, false)
+12-26 11:41:30.872  1635  1635 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 11:41:30.873  1635  1635 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 11:41:30.888  2066  2095 I earchbox:search: JIT allocated 50KB for compiled code of java.lang.Object com.google.android.apps.gsa.binaries.velvet.app.mw.a()
+12-26 11:41:30.896  1563  5589 I TrustedTime: Skip initializing when trusted time feature disabled. [CONTEXT service_id=326 ]
+12-26 11:41:30.912  2066  2095 I earchbox:search: JIT allocated 65KB for compiled code of java.lang.Object com.google.android.apps.gsa.binaries.velvet.app.ala.d()
+12-26 11:41:30.921  1563  3860 W ActiveUnlock: Tried to set empty triggers [CONTEXT service_id=327 ]
+12-26 11:41:30.922  1563  3860 W ChimeraUtils: Module com.google.android.gms.activeunlock_primary missing resource null(0)
+12-26 11:41:30.924  2066  2096 I earchbox:search: Background young concurrent copying GC freed 334945(12MB) AllocSpace objects, 34(1792KB) LOS objects, 41% free, 20MB/35MB, paused 7.581ms,29us total 200.672ms
+12-26 11:41:30.954  1563  3860 I SnapshotHandler: Unable to retrieve flag snapshot for com.google.android.gms.trustlet_place, using defaults.
+12-26 11:41:30.979   547   556 I system_server: Background concurrent copying GC freed 679366(25MB) AllocSpace objects, 58(1356KB) LOS objects, 45% free, 28MB/52MB, paused 61us,869us total 1.211s
+12-26 11:41:30.984   547   557 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.wm.ActivityRecord$$ExternalSyntheticLambda0
+12-26 11:41:30.984   547   557 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 11:41:31.004  2066  5533 D PhFileGroupPop: Added file groups tapas_cortex
+12-26 11:41:31.006  2066  5533 D PhFileGroupPop: Added file groups tapas_cortex
+12-26 11:41:31.027  2066  2066 I BgTaskExecutorImpl: Starting PERIODIC background task UPDATE_LAUNCHER_SHORTCUT.
+12-26 11:41:31.048  2066  5533 D PhFileGroupPop: Added file groups tapas_cortex
+12-26 11:41:31.055  2066  2066 I BgTaskExecutorImpl: Starting PERIODIC background task UPLOAD_HOTWORD_SETTINGS.
+12-26 11:41:31.065  2066  5540 I A       : Skip LanguagePack auto-update because controller is uninitialized.
+12-26 11:41:31.075  2875  4352 W SystemServiceRegistry: No service published for: persistent_data_block
+12-26 11:41:31.097  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:31.104  1537  3454 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 11:41:31.105  1537  3454 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 11:41:31.105  1537  3454 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 11:41:31.115  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:31.119  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:31.122  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:31.123  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:31.123  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:31.123  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:31.139  1563  5589 I SystemUpdate: [Installation,ReceiverIntentOperation] Received intent: Intent { act=com.google.android.gms.update.BASE_MODULE_INIT cat=[targeted_intent_op_prefix:.update.control.ReceiverIntentOperation] cmp=com.google.android.gms/.chimera.GmsIntentOperationService }.
+12-26 11:41:31.144  2066  2393 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798285245011]
+12-26 11:41:31.145  2066  2394 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798285245011]
+12-26 11:41:31.145  2066  2392 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798285245011]
+12-26 11:41:31.183  2066  2393 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 11:41:31.184  2066  2393 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798285245011]
+12-26 11:41:31.184  2066  2393 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 11:41:31.184  2066  2393 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798285245011]
+12-26 11:41:31.185  2066  2392 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 11:41:31.185  2066  2392 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798285245011]
+12-26 11:41:31.188  2066  2394 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 11:41:31.188  2066  2394 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798285245011]
+12-26 11:41:31.188  2066  2392 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 11:41:31.188  2066  2392 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798285245011]
+12-26 11:41:31.189  2066  2392 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 11:41:31.189  2066  2394 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 11:41:31.190  2066  2393 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 11:41:31.204  2066  2392 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798285245011]
+12-26 11:41:31.205  2066  2392 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 11:41:31.219  1563  3860 I Wear_Controller: Wearable module requires a companion app to be installed.
+12-26 11:41:31.220  1563  3860 I Wear_Controller: onStartup - Wear is not available on this device.
+12-26 11:41:31.288  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:31.289  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:31.290  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:31.291  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:31.295  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:31.295  2066  2653 W SearchServiceCore: Abort, client detached.
+12-26 11:41:31.304   912  5435 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-26 11:41:31.306   912  5435 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-26 11:41:31.307   912  5435 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-26 11:41:31.307   912  5435 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-26 11:41:31.328  5033  5033 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1edad99 in: STOPPED
+12-26 11:41:31.329  5033  5033 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@1edad99
+12-26 11:41:31.393   911   965 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@9093fba
+12-26 11:41:31.396   547  2167 W InputManager-JNI: Input channel object 'f2379fd Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 11:41:31.457   911   999 D EGL_emulation: app_time_stats: avg=176.76ms min=88.02ms max=357.11ms count=6
+12-26 11:41:31.560   912  3059 I PermissionControllerServiceImpl: Updating user sensitive for uid 10127
+12-26 11:41:31.567  1146  1146 D CarrierSvcBindHelper: onPackageModified: com.google.android.gms
+12-26 11:41:31.569  1146  1146 D CarrierSvcBindHelper: No carrier app for: 0
+12-26 11:41:31.573   547   644 I RoleService: Granting default roles...
+12-26 11:41:31.605  1146  1426 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-26 11:41:31.646   547   657 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 11:41:31.659   911   996 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-26 11:41:31.676   911   996 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-26 11:41:31.677   911   996 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-26 11:41:31.683   911   996 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-26 11:41:31.683   911   996 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-26 11:41:31.688   911   996 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-26 11:41:31.688   911   996 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-26 11:41:31.688   911   996 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-26 11:41:31.688   911   996 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-26 11:41:31.689   911   996 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-26 11:41:31.689   911   996 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-26 11:41:31.706  5033  5033 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1edad99 in: DESTROYED
+12-26 11:41:31.707  5033  5033 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 11:41:31.707  5033  5033 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@632af0d
+12-26 11:41:31.746   547  2039 W InputManager-JNI: Input channel object '16b8828 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 11:41:31.749  1563  3860 I SystemUpdate: [Execution,InstallationEventIntentOperation] Handling event of type 1.
+12-26 11:41:31.753  2066  2392 I LanguagePackUpdateContr: Queuing language pack download for: en-US
+12-26 11:41:31.762  5033  5062 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@9055de5]
+12-26 11:41:31.765  5033  5062 E TestRunner: failed: ana_cannot_add_a_discount(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-26 11:41:31.765  5033  5062 E TestRunner: ----- begin exception -----
+12-26 11:41:31.773  5033  5062 E TestRunner: java.lang.AssertionError: Failed to inject touch input.
+12-26 11:41:31.773  5033  5062 E TestRunner: Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains '+ خصم' (ignoreCase: false))
+12-26 11:41:31.773  5033  5062 E TestRunner:
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_add_a_discount(AssistantBookCheckinTest.kt:138)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-26 11:41:31.773  5033  5062 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-26 11:41:31.773  5033  5062 E TestRunner: ----- end exception -----
+12-26 11:41:31.778  5033  5062 I TestRunner: finished: ana_cannot_add_a_discount(com.drbadr.myclinic.AssistantBookCheckinTest)
