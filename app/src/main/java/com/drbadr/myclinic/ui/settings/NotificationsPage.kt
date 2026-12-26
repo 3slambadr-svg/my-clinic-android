@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.AlertLog
+import com.drbadr.myclinic.core.ClinicLiveService
 import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
@@ -151,6 +153,45 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
 
     SettingsCard {
         SectionTitle("حالة الإشعارات والإعدادات")
+
+        // مفتاحين، كل واحد لطريق مختلف — الدكتور طلب الاتنين وكل واحد يتشغّل لوحده.
+        RowDivider()
+        var liveOn by remember(rev) { mutableStateOf(ClinicLiveService.enabled(ctx)) }
+        Row(
+            Modifier.fillMaxWidth().clickable {
+                liveOn = !liveOn
+                ClinicLiveService.setEnabled(ctx, liveOn)
+                note = if (liveOn) "الخدمة الدايمة شغالة — إشعار «العيادة شغالة» هيفضل في الشريط"
+                else "الخدمة الدايمة وقفت — الإشعارات بترجع كل ربع ساعة"
+                onChanged(); state.bumpRevision()
+            }.padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("فوري طول ما التطبيق مقفول", style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
+                CardHint(
+                    if (liveOn) "شغال. إشعار دايم في الشريط مكتوب فيه «العيادة شغالة» وبس. أندرويد بيديه ٦ ساعات، وكل مرة تفتح التطبيق العدّاد يرجع."
+                    else "مقفول. الإشعارات بتوصل كل ربع ساعة."
+                )
+            }
+            Switch(checked = liveOn, onCheckedChange = { v ->
+                liveOn = v
+                ClinicLiveService.setEnabled(ctx, v)
+                onChanged(); state.bumpRevision()
+            })
+        }
+        RowDivider()
+        // السيرفر: بيتبني لما السكربت يتظبط. المفتاح بيقول الحقيقة بدل ما يبان شغال.
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("إشعارات السيرفر", style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
+                CardHint("محتاج إعداد: السكربت لازم يبعت لجهازك (مفتاح خدمة في جوجل كلاود). مش متظبط دلوقتي.")
+            }
+            Text("محتاج إعداد", style = TextStyle(fontSize = TS.meta, color = p.muted))
+        }
 
         if (perm == 1) {
             CardBody("الإشعارات شغالة على الجهاز ده. هتوصلك لوحدها: حجز جديد ودفعة جديدة، ويوم المستلزمات، وتذكير الديون، وتقرير اليوم.")

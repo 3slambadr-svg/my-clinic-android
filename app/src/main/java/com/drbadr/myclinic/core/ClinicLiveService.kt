@@ -32,9 +32,23 @@ class ClinicLiveService : Service() {
         const val NOTIF_ID = 7001
         private const val TEXT = "العيادة شغالة"
 
+        private const val PREFS = "clinic_live"
+        private const val K_ON = "enabled"
+
+        /** المفتاح في صفحة الإشعارات. مفتوح افتراضياً لأنه هو اللي وافق عليه. */
+        fun enabled(ctx: Context): Boolean =
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(K_ON, true)
+
+        /** من صفحة الإشعارات: بيشغّل أو بيوقف الخدمة، وبيحفظ الاختيار. */
+        fun setEnabled(ctx: Context, on: Boolean) {
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(K_ON, on).apply()
+            if (on) start(ctx) else stop(ctx)
+        }
+
         /** تبدأ من التطبيق نفسه لما الحساب يبقى جاهز. */
         fun start(ctx: Context) {
             if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
+            if (!enabled(ctx)) return
             runCatching {
                 val i = Intent(ctx, ClinicLiveService::class.java)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(i)
