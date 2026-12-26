@@ -1,0 +1,201 @@
+12-26 04:51:25.763  5279  5307 I TestRunner: started: theAppOpensAndShowsTheFirstTab(com.drbadr.myclinic.SmokeTest)
+12-26 04:51:25.799  5279  5307 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@c74720]
+12-26 04:51:25.889  5279  5307 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 04:51:25.996   547   556 I system_server: NativeAlloc concurrent copying GC freed 210465(6510KB) AllocSpace objects, 18(360KB) LOS objects, 47% free, 26MB/50MB, paused 41.749ms,80us total 774.954ms
+12-26 04:51:26.229  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@bd0564d in: PRE_ON_CREATE
+12-26 04:51:26.229  5279  5279 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 04:51:26.279  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@bd0564d in: CREATED
+12-26 04:51:26.279  5279  5279 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@bd0564d
+12-26 04:51:26.283   910   964 D SplashScreenView: Build android.window.SplashScreenView{4880c63 V.E...... ......ID 0,0-0,0}
+12-26 04:51:26.283   910   964 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 04:51:26.283   910   964 D SplashScreenView: Branding: view: android.view.View{945a060 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 04:51:26.288  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@bd0564d in: STARTED
+12-26 04:51:26.288  5279  5279 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@bd0564d
+12-26 04:51:26.297   910   963 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@f287c01
+12-26 04:51:26.297   547   996 W InputManager-JNI: Input channel object '1270ac2 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 04:51:26.300  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@bd0564d in: RESUMED
+12-26 04:51:26.300  5279  5279 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@bd0564d
+12-26 04:51:26.314  5279  5783 W Firestore: (25.1.1) [WriteStream]: (f8607a6) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 43056): connect failed: ECONNREFUSED (Connection refused)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 04:51:26.314  5279  5783 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 04:51:26.314  5279  5783 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 04:51:26.314  5279  5783 W Firestore: 	... 15 more
+12-26 04:51:26.314  5279  5783 W Firestore: }.
+12-26 04:51:26.322  5322  5322 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@813631a
+12-26 04:51:26.329  5279  5279 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 04:51:26.329   547   998 W InputManager-JNI: Input channel object '15ba872 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 04:51:26.431   910   910 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 04:51:26.947  5279  5279 I Choreographer: Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-26 04:51:26.951   547   564 W ziparchive: Unable to open '/data/app/~~BuuckQ_XrvxPRgl1GbHNFw==/com.drbadr.myclinic.demo-1oAuKrp56dlUxz_oVCkUlg==/base.dm': No such file or directory
+12-26 04:51:26.952   547   564 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity for user 0: +1s36ms
+12-26 04:51:26.975  1203  1250 I ImeTracker: com.google.android.apps.nexuslauncher:bca15ab: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 04:51:26.975  1203  1250 I ImeTracker: com.google.android.apps.nexuslauncher:bca15ab: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 04:51:26.975  1203  2615 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 04:51:26.976  1203  4045 I IPCThreadState: oneway function results for code 2 on binder at 0x7a25c6393ba0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 04:51:26.998  1905  2487 W SearchServiceCore: Abort, client detached.
+12-26 04:51:27.030  1905  3313 I PBSessionCacheImpl: Deleted sessionId[8380076864109616] from persistence.
+12-26 04:51:27.030  1124  1468 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 04:51:27.030  1124  1468 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 04:51:27.455   910   963 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@5e50bbf
+12-26 04:51:27.456   547   996 W InputManager-JNI: Input channel object '443c25d Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 04:51:27.919   910   964 D SplashScreenView: Build android.window.SplashScreenView{208cec0 V.E...... ......ID 0,0-0,0}
+12-26 04:51:27.919   910   964 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 04:51:27.919   910   964 D SplashScreenView: Branding: view: android.view.View{53eb7f9 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 04:51:27.931  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@bd0564d in: PAUSED
+12-26 04:51:27.931  5279  5279 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@bd0564d
+12-26 04:51:28.007   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 04:51:28.080  5322  5340 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 04:51:28.494  1124  1468 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 04:51:28.494  1124  1468 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 04:51:28.688  1905  2487 I A       : Using proto config with mendel
+12-26 04:51:28.692  1905  2487 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 04:51:28.704  1905  2487 I A       : Using proto config with mendel
+12-26 04:51:28.713  5322  5322 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-26 04:51:28.795  1830  2261 I AiAiEcho: Predicting[0]:
+12-26 04:51:28.795  1830  2261 I AiAiEcho: EchoTargets:
+12-26 04:51:28.795  1830  2261 I AiAiEcho: Filtered by AiAi flag check:
+12-26 04:51:28.795  1830  2261 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 04:51:28.808   547  1868 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 04:51:28.809  1203  2615 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=137, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@f850659
+12-26 04:51:28.816  1905  1905 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 04:51:28.869  1830  2261 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 04:51:28.930  1203  1203 D SearchTargetUtil:  query= size=0
+12-26 04:51:29.433   910   910 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 04:51:29.447   910   910 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 04:51:29.480   910   963 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c16ec
+12-26 04:51:29.482   547  1099 W InputManager-JNI: Input channel object 'c13c8fb Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 04:51:29.577   547  2156 D ConnectivityService: requestNetwork for uid/pid:10130/3076 activeRequest: null callbackRequest: 161 [NetworkRequest [ REQUEST id=162, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10130 RequestorUid: 10130 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-26 04:51:29.582   547   839 D ConnectivityService: NetReassign [162 : null → 100] [c 0] [a 1] [i 3]
+12-26 04:51:29.585   547   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=162, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10130 RequestorUid: 10130 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-26 04:51:29.585   547   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=162, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10130 RequestorUid: 10130 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-26 04:51:29.585   547   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=162, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10130 RequestorUid: 10130 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-26 04:51:29.585   547   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=162, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10130 RequestorUid: 10130 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-26 04:51:29.609  3076  3076 I DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.startWork:66 starting work
+12-26 04:51:29.610  3076  3204 I DialerCountryCodeProvider: com.android.dialer.businessvoice.verifiedcall.impl.i18n.CountryCodeProvider.getSimCountryCodeInternal:85 returning Redacted-2-chars
+12-26 04:51:29.611  3076  3204 I DialerCachedVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.CachedVerifiedNumberProvider.refreshConstellationInfo:190 Retrieving constellation info and refreshing the cache.
+12-26 04:51:29.624  6035  6035 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.constellation.service.START pkg=com.google.android.gms }
+12-26 04:51:29.624  6035  6035 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.constellation.service.START pkg=com.google.android.gms }
+12-26 04:51:29.695  5322  5322 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@634603b
+12-26 04:51:29.760  6035  6035 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 04:51:29.760  6035  6035 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 04:51:29.777  6035  6035 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 04:51:29.780  6035  6133 E constellation: [api_verify_phone_operation] Failed to generate Client Signature
+12-26 04:51:29.780  6035  6133 E constellation: acwp: Stored private key deleted
+12-26 04:51:29.780  6035  6133 E constellation: 	at acos.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 04:51:29.780  6035  6133 E constellation: 	at acos.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 04:51:29.780  6035  6133 E constellation: 	at acoa.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-26 04:51:29.780  6035  6133 E constellation: 	at acoa.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
+12-26 04:51:29.780  6035  6133 E constellation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 04:51:29.780  6035  6133 E constellation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-26 04:51:29.780  6035  6133 E constellation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 04:51:29.780  6035  6133 E constellation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 04:51:29.780  6035  6133 E constellation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 04:51:29.780  6035  6133 E constellation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 04:51:29.780  6035  6133 E constellation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 04:51:29.780  6035  6133 E constellation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 04:51:29.780  6035  6133 E constellation: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 04:51:29.787  3076  3171 W DialerVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.VerifiedNumberProvider.lambda$getConstellationResponse$1:155 Failed to get constellation token.
+12-26 04:51:29.787  3076  3171 W DialerVerifiedNumberProvider: nkq: 5004:
+12-26 04:51:29.787  3076  3171 W DialerVerifiedNumberProvider: 	at nov.au(PG:1)
+12-26 04:51:29.787  3076  3171 W DialerVerifiedNumberProvider: 	at nnf.g(PG:2)
+12-26 04:51:29.787  3076  3171 W DialerVerifiedNumberProvider: 	at npo.a(Unknown Source:2)
+12-26 04:51:29.787  3076  3171 W DialerVerifiedNumberProvider: 	at npy.dm(PG:9)
+12-26 04:51:29.787  3076  3171 W DialerVerifiedNumberProvider: 	at ncz.onTransact(PG:4)
+12-26 04:51:29.787  3076  3171 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-26 04:51:29.787  3076  3171 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-26 04:51:29.791   547   998 W InputManager-JNI: Input channel object 'cacf92e com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 04:51:29.896  3076  3204 W DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.lambda$syncConstellation$2:110 Constellation api request failed, status code: 5004
+12-26 04:51:29.897  3076  3165 I WM-WorkerWrapper: Worker result RETRY for Work [ id=42dc3bbc-55ee-445b-b7e4-ee732e839214, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker, TikTokWorker#com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker } ]
+12-26 04:51:30.140  1203  2161 D EGL_emulation: app_time_stats: avg=342.97ms min=111.29ms max=550.96ms count=4
+12-26 04:51:30.141   424  1228 W VsyncModulator: setTransactionSchedule: Unexpected EarlyEnd
+12-26 04:51:30.282  1203  1547 I OpenGLRenderer: Davey! duration=939ms; Flags=0, FrameTimelineVsyncId=55336, IntendedVsync=277722387513, Vsync=278089054165, InputEventId=0, HandleInputStart=278099857121, AnimationStart=278099857542, PerformTraversalsStart=278103740721, DrawStart=278103806524, FrameDeadline=278305720823, FrameInterval=278099714759, FrameStartTime=16666666, SyncQueued=278103905486, SyncStart=278265023440, IssueDrawCommandsStart=278265250474, SwapBuffers=278711037332, FrameCompleted=278823455327, DequeueBufferDuration=5787, QueueBufferDuration=514098, GpuCompleted=278823455327, SwapBuffersCompleted=278816052007, DisplayPresentTime=0, CommandSubmissionCompleted=278711037332,
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: Could not register for notifications with InnerTube:
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: abqx: zvm: Precondition check failed.
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at yyi.r(PG:5)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at yyi.b(PG:2)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at abqp.d(PG:4)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at agsb.c(PG:63)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at agsb.j(PG:38)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at agsb.d(PG:3)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at smg.run(PG:2)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at snu.run(PG:5)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at abpb.e(PG:5)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at zhp.f(PG:1)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at zhp.e(PG:1)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at zgl.run(PG:19)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at aosb.run(PG:3)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at yxr.run(PG:11)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: Caused by: efc
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	at zgl.run(PG:13)
+12-26 04:51:30.314  1893  2468 W YouTubeMusic: 	... 5 more
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: Could not register for notifications with InnerTube:
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: abqx: zvm: Precondition check failed.
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at yyi.r(PG:5)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at yyi.b(PG:2)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at abqp.d(PG:4)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at agsb.c(PG:63)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at agsb.i(PG:4)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at agsb.c(PG:92)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at agsb.j(PG:38)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at agsb.d(PG:3)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at smg.run(PG:2)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at snu.run(PG:5)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at abpb.e(PG:5)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at zhp.f(PG:1)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at zhp.e(PG:1)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at zgl.run(PG:19)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at aosb.run(PG:3)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at yxr.run(PG:11)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: Caused by: efc
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	at zgl.run(PG:13)
+12-26 04:51:30.405  1893  2468 W YouTubeMusic: 	... 5 more
+12-26 04:51:30.709  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@bd0564d in: STOPPED
+12-26 04:51:30.710  5279  5279 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@bd0564d
+12-26 04:51:30.753  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@bd0564d in: DESTROYED
+12-26 04:51:30.753  5279  5279 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 04:51:30.754  5279  5279 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@95bb3bd
+12-26 04:51:30.757   547  1094 W InputManager-JNI: Input channel object '84555cc com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 04:51:30.760  5279  5307 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@c74720]
+12-26 04:51:30.763  5279  5307 I TestRunner: finished: theAppOpensAndShowsTheFirstTab(com.drbadr.myclinic.SmokeTest)
