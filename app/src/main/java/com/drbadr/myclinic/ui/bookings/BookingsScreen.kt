@@ -1187,7 +1187,11 @@ private fun BookingFormDialog(
             cancelKind = editing?.cancelKind ?: ""
         )
         if (editing != null) {
-            val receipt = state.repo.updateBooking(booking)
+            // البنود بتتبعت بس لو الخدمة أو السعر اتغيّروا في الفورم ده.
+            val itemsTouched = editing == null || editing.serviceId != booking.serviceId ||
+                editing.price != booking.price || editing.discount != booking.discount ||
+                editing.serviceGross != booking.serviceGross
+            val receipt = state.repo.updateBooking(booking, writeItems = itemsTouched)
             if (receipt.state == WriteState.FAILED) {
                 error = "التعديل متحفظش — جرّب تاني"
                 saving = false

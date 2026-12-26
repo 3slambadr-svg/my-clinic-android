@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -569,6 +570,22 @@ fun MyClinicApp(state: AppState) {
 
         val drawerState = rememberDrawerState(DrawerValue.Closed)
         val scope = rememberCoroutineScope()
+
+        // الرجوع: من تاب بيرجّعه الرئيسية، ومن الرئيسية بيخرج من التطبيق — زي أي تطبيق
+        // أندرويد. من غير السطرين دول، الرجوع على «الحجوزات» كان بيقفل النشاط، يعني
+        // المستخدم بيدوس رجوع مرة واحدة على شاشة عادية ويلاقي نفسه برّه التطبيق.
+        // الحوارات مش داخلة هنا: كل حوار نافذة لوحده، والرجوع بيوصلها الأول قبل النشاط.
+        // الترتيب مقصود: اللي بيتسجل الآخر بياخد الرجوع، فالشرطين متقاطعين مش متراكبين.
+        BackHandler(enabled = !state.locked && drawerState.isOpen) {
+            scope.launch { drawerState.close() }
+        }
+        BackHandler(
+            enabled = !state.locked && !drawerState.isOpen &&
+                (state.route.id != Route.Home.id || state.moreOpen)
+        ) {
+            state.open(Route.Home)
+        }
+
         ModalNavigationDrawer(
             drawerState = drawerState,
             drawerContent = {

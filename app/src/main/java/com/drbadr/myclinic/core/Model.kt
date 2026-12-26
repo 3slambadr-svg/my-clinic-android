@@ -355,7 +355,14 @@ interface ClinicRepo {
      * `createdAt` مابيتكتبش عشان التعديل مايمسحش تاريخ إنشاء الحجز، والحالة مابتتلمسش.
      * الافتراضي فشل مش نجاح: مستودع مايعرفش يعدّل لازم يقول «ماتعدلش».
      */
-    fun updateBooking(b: Booking): WriteReceipt = WriteReceipt("bookings", b.id, WriteState.FAILED)
+    /**
+     * تعديل حجز. `writeItems = false` يعني المستخدم مالمسش الخدمة ولا السعر: البنود
+     * بتتساب زي ما هي في المستند. الصفحة بتحسب الإجمالي من `items`، والقاعدة بتقارنها
+     * بالمخزّن — فكتابة البنود في تعديل مالمسهاش هي اللي كانت بترفض تعديل المساعد
+     * وتخليه يقعد في الطابور من غير سبب ظاهر.
+     */
+    fun updateBooking(b: Booking, writeItems: Boolean = true): WriteReceipt =
+        WriteReceipt("bookings", b.id, WriteState.FAILED)
     fun addPayment(p: Payment): WriteReceipt
 
     /**
@@ -870,7 +877,7 @@ class DemoRepo(
         queue("bookings", b.id)
     }
 
-    override fun updateBooking(b: Booking): WriteReceipt {
+    override fun updateBooking(b: Booking, writeItems: Boolean): WriteReceipt {
         val idx = bookingList.indexOfFirst { it.id == b.id }
         if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
         bookingList[idx] = b

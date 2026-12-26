@@ -1,5 +1,5 @@
 {
   "lanes": "api29-pixel2,api34-small,api34-bigfont",
   "checks": "all",
-  "why": "read-below-fold walk (gate-read-below-fold.patch, sha256 c7f7301d, off 89f6098, self-test 18/18 offline): acceptance is api34-small C20 rows 0 -> 1 like api29, plus C21e on api29 and bigfont and C24 on small judged across the whole page with the swipe count in the verdict."
+  "why": "head b39eedb (fitLabelSize bottom bar, drawer badge 10.5sp in 18dp, the two BackHandlers) under the device-lab harness: the two label tests BottomBarLabelsTest.theFiveLabelsAtFontTwoAreNotCut and FontScaleSweepTest.bottomBarLabelsAreWholeAtFontScale2 are the verdict, and api34-bigfont is where they fail."
 }

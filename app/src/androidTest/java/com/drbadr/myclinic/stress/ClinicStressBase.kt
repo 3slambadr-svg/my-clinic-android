@@ -3,6 +3,7 @@ package com.drbadr.myclinic.stress
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
@@ -14,7 +15,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.lifecycle.Lifecycle
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.MainActivity
@@ -138,18 +138,16 @@ open class ClinicStressBase {
 
     protected fun openPayments() {
         openMoreRow("المدفوعات")
-        // المهلة دي كانت بتفشل برسالة واحدة: «Condition still not satisfied after 20000 ms»،
-        // ومحدش يعرف الشاشة كانت فين ساعتها — الحوار لسه مفتوح؟ شاشة فاضية؟ لسه على القائمة؟
-        // الرسالة نفسها كانت بتخلي الحكم على التطبيق مستحيل، فبقت تطلع اللي على الشاشة معاها.
-        //
-        // وسبب الفشل نفسه كان حاجة تانية خالص: الاستنى كان على «دفعة مسجلة» بالنص،
-        // والتطبيق بيكتب العربي صح — «دفعة واحدة مسجلة»، «دفعتين مسجلتين»، «3 دفعات مسجلة».
-        // يعني لما يكون فيه دفعتين (حالة البذرة) الاستنى كان بيستنى نص مش موجود في اللغة،
-        // وكان بيقعد ٢٠ ثانية والشاشة مفتوحة ومليانة صفوف. الماركر دلوقتي حاجة مش بتتغير
-        // بالعدد: «تحصيل الشهر». والعدّاد بيتقري بالصيغ التلاتة في paymentsCount().
+        // علامة الشاشة «تحصيل النهاردة» — نص ثابت. عنوان عدد الدفعات بيتغيّر صيغته مع
+        // العدد (core/Ar.kt)، فمينفعش يكون هو البوابة: أول نسخة كانت بتستنى
+        // «دفعة مسجلة» حرفيًا، والبذرة فيها دفعتين يعني «دفعتين مسجلتين» — فالاختبارين
+        // بتوع الدفع كانوا بيموتوا قبل أي دوسة.
         try {
-            rule.waitUntil(timeoutMillis = 20_000) { texts().any { it.contains("تحصيل الشهر") } }
+            rule.waitUntil(timeoutMillis = 20_000) { texts().any { it.contains("تحصيل النهاردة") } }
         } catch (e: ComposeTimeoutException) {
+            // المهلة لما تفشل لازم تقول الشاشة كانت فين، مش بس إنها عدّت: الحوار لسه مفتوح؟
+            // شاشة فاضية؟ لسه على القائمة؟ الرسالة دي هي اللي كشفت إن الغلط كان في النص اللي
+            // بنستناه والشاشة كانت مفتوحة ومليانة صفوف.
             val onScreen = runCatching { texts().take(40) }.getOrElse { listOf("<no compose hierarchy: ${it.message}>") }
             throw AssertionError(
                 "شاشة المدفوعات مافتحتش في 20 ثانية — اللي على الشاشة: $onScreen", e
@@ -158,19 +156,24 @@ open class ClinicStressBase {
     }
 
     /**
-     * عدّاد «الدفعات المسجلة» بصيغه التلاتة، لأن العربي بيعرّب العدد مش بيحط رقم:
-     * ٠ → «مفيش دفعات»، ١ → «دفعة واحدة مسجلة»، ٢ → «دفعتين مسجلتين»، ٣+ → «3 دفعات مسجلة».
-     * النسخة القديمة كانت بتقري الصيغة التالتة بس، فكانت بتفشل على دفعتين.
+     * عدد الدفعات المسجلة، من عنوان الصندوق.
+     *
+     * التطبيق بيعدّ بالعربي بخمس حالات (`core/Ar.kt` → `paymentsRecorded`):
+     *   «مفيش دفعات مسجلة» · «دفعة واحدة مسجلة» · «دفعتين مسجلتين» ·
+     *   «3 دفعات مسجلة» · «11 دفعة مسجلة».
+     * القارئ القديم كان بيدور على «N دفعة مسجلة» بس، يعني الحالة اللي فوق ١١ —
+     * وكان بيرمي على أي عدد تاني. الغلط كان في القارئ مش في التطبيق.
      */
     protected fun paymentsCount(): Int {
         val all = texts().map { normaliseDigits(it).trim() }
         for (t in all) {
-            Regex("""^(\d+)\s*دفعات مسجلة$""").find(t)?.let { return it.groupValues[1].toInt() }
+            if (t.contains("مفيش دفعات مسجلة")) return 0
+            if (t.contains("دفعة واحدة مسجلة")) return 1
+            if (t.contains("دفعتين مسجلتين")) return 2
+            Regex("""^(\d+)\s+دفعات مسجلة$""").find(t)?.let { return it.groupValues[1].toInt() }
+            Regex("""^(\d+)\s+دفعة مسجلة$""").find(t)?.let { return it.groupValues[1].toInt() }
         }
-        if (all.any { it == "دفعتين مسجلتين" }) return 2
-        if (all.any { it == "دفعة واحدة مسجلة" }) return 1
-        if (all.any { it.contains("مفيش دفعات") }) return 0
-        throw AssertionError("مفيش عدّاد دفعات على الشاشة بأي صيغة. اللي موجود: ${all.take(40)}")
+        throw AssertionError("مفيش عدّاد دفعات على الشاشة. اللي موجود: ${all.take(30)}")
     }
 
     // ---------------------------------------------------------------- the booking form
@@ -201,8 +204,26 @@ open class ClinicStressBase {
     protected fun SemanticsNode.texts(): List<String> =
         config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty()
 
+    /**
+     * تدوس على عنصر، وبتحاول تودّيه للشاشة الأول لو هو جوه ليستة بتتسحب.
+     *
+     * `performScrollTo()` بترمي استثناء لو العنصر مش جوه حاوية بتتسحب — وأزرار
+     * «حفظ الحجز» و«احفظ» و«حفظ» قاعدين في صف مثبّت تحت الحوار، برّه الـ scrollable.
+     * أول نسخة كانت بتناديها على كل عنصر، فالاختبارات اللي بتنادي عليها كانت بتفشل
+     * قبل ما تدوس أصلاً. الغلط كان في القارئ مش في التطبيق.
+     */
+    protected fun tapControl(m: SemanticsMatcher, last: Boolean = false) {
+        val nodes = rule.onAllNodes(m)
+        rule.waitUntil(timeoutMillis = 15_000) {
+            runCatching { nodes.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
+        }
+        val target = if (last) nodes.onLast() else nodes.onFirst()
+        runCatching { target.performScrollTo() }
+        target.performClick()
+    }
+
     protected fun saveBookingOnce() {
-        rule.onAllNodes(hasText("حفظ الحجز") and hasClickAction()).onFirst().performScrollTo().performClick()
+        tapControl(hasText("حفظ الحجز") and hasClickAction())
         rule.waitForIdle()
     }
 
@@ -220,7 +241,7 @@ open class ClinicStressBase {
     // ---------------------------------------------------------------- the payment dialog
 
     protected fun openPaymentDialog() {
-        rule.onAllNodes(hasText("+ دفعة") and hasClickAction()).onFirst().performScrollTo().performClick()
+        tapControl(hasText("+ دفعة") and hasClickAction())
         rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("payment_amount")) }
     }
 
@@ -256,7 +277,9 @@ open class ClinicStressBase {
         val rows = count(bookingRows())
         if (rows == 0) return false
         for (i in 0 until minOf(rows, 6)) {
-            rule.onAllNodes(bookingRows())[i].performScrollTo().performClick()
+            val row = rule.onAllNodes(bookingRows())[i]
+            runCatching { row.performScrollTo() }
+            row.performClick()
             rule.waitForIdle()
             val item = rule.onAllNodes(hasText("خلص وحساب") and hasClickAction())
             if (runCatching { item.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)) {

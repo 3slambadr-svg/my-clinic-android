@@ -151,7 +151,7 @@ class RapidInputTest : ClinicStressBase() {
         rule.waitUntil(timeoutMillis = 15_000) {
             runCatching { row.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
         }
-        row.onFirst().performScrollTo().performClick()
+        runCatching { row.onFirst().performScrollTo() }; row.onFirst().performClick()
         rule.waitUntil(timeoutMillis = 15_000) { texts().any { it.contains("ملف المريض") } }
         pressBack()
         rule.waitForIdle()
@@ -166,7 +166,8 @@ class RapidInputTest : ClinicStressBase() {
             waitFormClosed()
         )
         val rows = count(bookingRows())
-        rule.onAllNodes(bookingRows())[rows - 1].performScrollTo().performClick()
+        runCatching { rule.onAllNodes(bookingRows())[rows - 1].performScrollTo() }
+        rule.onAllNodes(bookingRows())[rows - 1].performClick()
         rule.waitForIdle()
         val openFile = rule.onAllNodes(hasText("فتح ملف المريض") and hasClickAction())
         rule.waitUntil(timeoutMillis = 15_000) {

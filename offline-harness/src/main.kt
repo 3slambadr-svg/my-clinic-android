@@ -1210,11 +1210,17 @@ fun crossFrontEnd(): Int {
         web["visit.v-seq.paid"] ?: "MISSING")
 
     oracleFailure?.let { why ->
-        check(
-            "cross.oracle_loaded",
-            "oracle did not load: $why | not evaluated (" + oracleSkipped.size + "): " + oracleSkipped.joinToString(","),
-            "oracle loaded"
-        )
+        val detail = "oracle did not load: $why | not evaluated (" +
+            oracleSkipped.size + "): " + oracleSkipped.joinToString(",")
+        // لو السبب إن الملف مااتجابش (شبكة)، الحكم بيقول UNAVAILABLE مش FAIL: «الفحص فشل»
+        // و«الفحص ماقدرش يشتغل» حاجتين مختلفتين، وأول واحدة بس هي اللي تتحسب على التطبيق.
+        // الـexit code بيفضل أحمر في الحالتين — مفيش تخفيف للبوابة، بس الحكم بيقول نوعه.
+        if (why.contains("UNAVAILABLE")) {
+            crossFails++
+            println("CROSS|cross.oracle_loaded|app=$detail|web=oracle loaded|UNAVAILABLE")
+        } else {
+            check("cross.oracle_loaded", detail, "oracle loaded")
+        }
     }
     return crossFails
 }
