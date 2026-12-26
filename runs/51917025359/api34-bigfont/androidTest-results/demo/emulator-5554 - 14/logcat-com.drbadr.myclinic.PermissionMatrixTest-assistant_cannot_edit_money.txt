@@ -1,0 +1,321 @@
+12-26 07:49:15.090  5469  5499 I TestRunner: started: assistant_cannot_edit_money(com.drbadr.myclinic.PermissionMatrixTest)
+12-26 07:49:15.097  5469  5499 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@2cd85fc]
+12-26 07:49:15.117  5469  5499 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 07:49:15.342   905   958 D SplashScreenView: Build android.window.SplashScreenView{e7683d V.E...... ......ID 0,0-0,0}
+12-26 07:49:15.342   905   958 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 07:49:15.342   905   958 D SplashScreenView: Branding: view: android.view.View{782832 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 07:49:15.406  5469  5469 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d56aa00 in: PRE_ON_CREATE
+12-26 07:49:15.407  5469  5469 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 07:49:15.423  5469  5469 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d56aa00 in: CREATED
+12-26 07:49:15.423  5469  5469 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@d56aa00
+12-26 07:49:15.424  5469  5469 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d56aa00 in: STARTED
+12-26 07:49:15.427  5469  5469 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@d56aa00
+12-26 07:49:15.427  5469  5469 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d56aa00 in: RESUMED
+12-26 07:49:15.428  5469  5469 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@d56aa00
+12-26 07:49:15.515  5693  5693 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mdd.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 07:49:15.542  5469  6069 W Firestore: (25.1.1) [WriteStream]: (385e42c) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 41052): connect failed: ECONNREFUSED (Connection refused)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 07:49:15.542  5469  6069 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 07:49:15.542  5469  6069 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 07:49:15.542  5469  6069 W Firestore: 	... 15 more
+12-26 07:49:15.542  5469  6069 W Firestore: }.
+12-26 07:49:15.657  5519  5519 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8599054
+12-26 07:49:15.684   547   564 W ziparchive: Unable to open '/data/app/~~wzrRtHNr2L0Omq8tdkaEcg==/com.drbadr.myclinic.demo-RMk-Y5qoWL6hJpIhWYElMQ==/base.dm': No such file or directory
+12-26 07:49:15.687   547   564 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +505ms
+12-26 07:49:15.691   547  2013 W InputManager-JNI: Input channel object '3502e1c com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 07:49:15.696   547   568 W InputManager-JNI: Input channel object '4ca24b4 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 07:49:15.694   905   957 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@5bf6195
+12-26 07:49:16.043  5469  5499 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-26 07:49:16.054  1101  1439 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 07:49:16.054  1101  1439 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 07:49:16.057  5469  5469 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 07:49:16.108  1173  2413 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 07:49:16.110  1173  3956 I IPCThreadState: oneway function results for code 2 on binder at 0x7adc3ba6bc80 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 07:49:16.111  1909  3677 I PBSessionCacheImpl: Deleted sessionId[8397669060910687] from persistence.
+12-26 07:49:16.124  1173  1218 I ImeTracker: com.google.android.apps.nexuslauncher:880cd51: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 07:49:16.131   547  2014 I ImeTracker: com.google.android.apps.nexuslauncher:880cd51: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 07:49:16.136  1909  2691 W SearchServiceCore: Abort, client detached.
+12-26 07:49:16.136  1909  2691 W SearchServiceCore: Abort, client detached.
+12-26 07:49:16.136  1909  2691 W SearchServiceCore: Abort, client detached.
+12-26 07:49:16.136  1909  2691 W SearchServiceCore: Abort, client detached.
+12-26 07:49:16.136  1909  2691 W SearchServiceCore: Abort, client detached.
+12-26 07:49:16.170  1909  2620 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-26 07:49:16.174  1909  1909 E A       : Task 255 failed or timed out. Client 8397669060910573 disconnecting from SearchService!
+12-26 07:49:16.174  1909  1909 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-26 07:49:16.174  1909  1909 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-26 07:49:16.174  1909  1909 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-26 07:49:16.174  1909  1909 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-26 07:49:16.174  1909  1909 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-26 07:49:16.174  1909  1909 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-26 07:49:16.174  1909  1909 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-26 07:49:16.174  1909  1909 E A       : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 07:49:16.174  1909  1909 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 07:49:16.174  1909  1909 E A       : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 07:49:16.174  1909  1909 E A       : 	at android.os.Looper.loop(Looper.java:294)
+12-26 07:49:16.174  1909  1909 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-26 07:49:16.174  1909  1909 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 07:49:16.174  1909  1909 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-26 07:49:16.174  1909  1909 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-26 07:49:16.174  1909  6284 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-26 07:49:16.179  1909  2691 W SearchServiceCore: Abort, client detached.
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: PERIODIC background task MDD_CELLULAR_CHARGING_TASK was cancelled.
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 07:49:16.185  1909  6294 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 07:49:16.200  1909  2434 W A       : Corpus: GDD_APA_LIGHTWEIGHT_TOKENS is disabled
+12-26 07:49:16.201  1909  2449 I A       : Starting batch sync for corpora: [1014]
+12-26 07:49:16.242  1909  1909 I BgTaskExecutorImpl: Starting EXCLUSIVE background task INTERNAL_PERIODIC_TASK_SYNC.
+12-26 07:49:16.301  1909  2691 W SearchServiceCore: Abort, client detached.
+12-26 07:49:16.301  1909  2691 W SearchServiceCore: Abort, client detached.
+12-26 07:49:16.323  1909  2438 I A       : Starting batch sync for corpora: [1004]
+12-26 07:49:16.329  1909  2449 I A       : Setting isLegacySQLite mode to false.
+12-26 07:49:16.335  1909  2441 I A       : Starting batch sync for corpora: [1015]
+12-26 07:49:16.374  5469  5469 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-26 07:49:16.374  5469  5469 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-26 07:49:16.453  1909  2620 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-26 07:49:16.454  1909  1909 E A       : Task 255 failed or timed out. Client 8397669060910623 disconnecting from SearchService!
+12-26 07:49:16.454  1909  1909 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-26 07:49:16.454  1909  1909 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-26 07:49:16.454  1909  1909 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-26 07:49:16.454  1909  1909 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-26 07:49:16.454  1909  1909 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-26 07:49:16.454  1909  1909 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-26 07:49:16.454  1909  1909 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-26 07:49:16.454  1909  1909 E A       : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 07:49:16.454  1909  1909 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 07:49:16.454  1909  1909 E A       : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 07:49:16.454  1909  1909 E A       : 	at android.os.Looper.loop(Looper.java:294)
+12-26 07:49:16.454  1909  1909 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-26 07:49:16.454  1909  1909 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 07:49:16.454  1909  1909 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-26 07:49:16.454  1909  1909 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-26 07:49:16.460  1909  2691 W SearchServiceCore: Abort, client detached.
+12-26 07:49:16.481   905   957 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@77c957e
+12-26 07:49:16.482   547  2014 W InputManager-JNI: Input channel object '5c5eaac Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 07:49:16.491  5693  6646 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-26 07:49:16.513  5693  6646 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-26 07:49:16.532  5693  6646 I GmsDebugLogger: [73] 1801
+12-26 07:49:16.533  5693  6646 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-26 07:49:16.534  5693  6646 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-26 07:49:16.545  5693  6646 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 07:49:16.545  5693  6646 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-26 07:49:16.546  5693  6645 W Vision  : Request for optional module download of ocr failed. Request again.
+12-26 07:49:16.546  5693  6645 W Vision  : Would have logged:
+12-26 07:49:16.546  5693  6645 W Vision  : # dsae@37884fe7
+12-26 07:49:16.546  5693  6645 I Vision  : Schedule retrying download ocr at 172822 with backoff 20 seconds
+12-26 07:49:16.562   905   957 W FrameTracker: Missed App frame:UNKNOWN: 10, 39143, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 07:49:16.562   905   957 W FrameTracker: Missed SF frame:UNKNOWN: 10, 39143, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 07:49:16.562   905   957 W FrameTracker: Missing HWUI jank callback for vsyncId: 39143, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 07:49:16.562   905   957 W FrameTracker: Missed App frame:UNKNOWN: 74, 39172, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 07:49:16.562   905   957 W FrameTracker: Missed SF frame:UNKNOWN: 74, 39172, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 07:49:16.562   905   957 W FrameTracker: Missing HWUI jank callback for vsyncId: 39172, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 07:49:16.563   905   957 W FrameTracker: Missing SF jank callback for vsyncId: 39207, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: PERIODIC background task MDD_WIFI_CHARGING_TASK was cancelled.
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 07:49:16.570  1909  3409 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 07:49:16.606  1909  3409 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-26 07:49:16.607  1909  6293 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-26 07:49:16.608  1909  6284 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-26 07:49:16.773  1909  3409 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-26 07:49:16.773  1909  3409 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_SMART_ACTION_MODELS to true.
+12-26 07:49:16.773  1909  2620 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-26 07:49:16.773  1909  2620 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-26 07:49:16.773  1909  2620 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-26 07:49:16.773  1909  2620 I A       : There are 0 elements to delete from the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-26 07:49:16.774  1909  6284 I A       : No previous syncToken for corpus GDD_APA_SMART_ACTION_MODELS found.
+12-26 07:49:16.775  1909  6284 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_HEAD_SUGGEST to true.
+12-26 07:49:16.775  1909  2620 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_HEAD_SUGGEST.
+12-26 07:49:16.775  1909  2620 I A       : There are 0 elements to delete from the server for corpus GDD_APA_HEAD_SUGGEST.
+12-26 07:49:16.775  1909  6284 I A       : No previous syncToken for corpus GDD_APA_HEAD_SUGGEST found.
+12-26 07:49:16.775  1909  3409 I A       : No previous syncToken for corpus GDD_APA_BISTO found.
+12-26 07:49:16.784   359  6665 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10132 0}
+12-26 07:49:16.785   359  6668 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 07:49:16.787   359  6671 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10132 0}
+12-26 07:49:16.787   359  6669 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 07:49:16.787   359  6673 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 07:49:16.787   359  6673 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-26 07:49:16.789   359  6670 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10132 0}
+12-26 07:49:16.791   359  6674 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 07:49:16.792   359  6674 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-26 07:49:16.792   359  6675 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 07:49:16.792   359  6675 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-26 07:49:16.792   359  6672 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 07:49:16.792   359  6672 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-26 07:49:16.810   359  6668 I resolv  : res_nsend: used send_dg 266 terrno: 0
+12-26 07:49:16.810   359  6674 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7d0751f96010
+12-26 07:49:16.810   359  6674 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-26 07:49:16.810   359  6668 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-26 07:49:16.814   359  6672 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7d0751f96010
+12-26 07:49:16.814   359  6672 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-26 07:49:16.824   359  6669 I resolv  : res_nsend: used send_dg 170 terrno: 0
+12-26 07:49:16.824   359  6669 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-26 07:49:16.824   359  6673 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7d0581f9a3d0
+12-26 07:49:16.824   359  6673 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-26 07:49:16.824   359  6675 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7d0581f9a3d0
+12-26 07:49:16.824   359  6675 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-26 07:49:16.832  1909  3409 D TrafficStats: tagSocket(153) with statsTag=0x0, statsUid=-1
+12-26 07:49:16.832  1909  6284 D TrafficStats: tagSocket(158) with statsTag=0x0, statsUid=-1
+12-26 07:49:16.839  1909  6293 D TrafficStats: tagSocket(156) with statsTag=0x0, statsUid=-1
+12-26 07:49:17.009  1909  6275 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_BISTO
+12-26 07:49:17.010  1909  6275 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_BISTO
+12-26 07:49:17.088  1909  6275 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_SMART_ACTION_MODELS
+12-26 07:49:17.088  1909  6275 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_SMART_ACTION_MODELS
+12-26 07:49:17.121  1909  6294 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_HEAD_SUGGEST
+12-26 07:49:17.121  1909  6294 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_HEAD_SUGGEST
+12-26 07:49:17.122  1909  2620 W A       : onTaskDone() callback not found; batchId=1
+12-26 07:49:17.123  1909  6284 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-26 07:49:17.130  1909  2441 I A       : Scheduling a pending sync for corpus: GDD_APA_HEAD_SUGGEST
+12-26 07:49:17.130  1909  2620 I A       : Starting batch sync for corpora: [1014]
+12-26 07:49:17.133  1909  2438 I A       : Scheduling a pending sync for corpus: GDD_APA_SMART_ACTION_MODELS
+12-26 07:49:17.135  1909  2626 I A       : Starting batch sync for corpora: [1015]
+12-26 07:49:17.158  1909  2434 W A       : Corpus: GDD_APA_LIGHTWEIGHT_TOKENS is disabled
+12-26 07:49:17.168  1909  2434 I A       : Scheduling a pending sync for corpus: GDD_APA_BISTO
+12-26 07:49:17.176  1909  2620 I A       : Starting batch sync for corpora: [1004]
+12-26 07:49:17.206  1909  6287 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-26 07:49:17.246  1909  6284 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-26 07:49:17.252  1909  6287 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_SMART_ACTION_MODELS to true.
+12-26 07:49:17.252  1909  2626 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-26 07:49:17.252  1909  2626 I A       : There are 0 elements to delete from the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-26 07:49:17.253  1909  6284 I A       : The syncToken for corpus GDD_APA_SMART_ACTION_MODELS is EgkIr9HP68rwmAM=.
+12-26 07:49:17.254  1909  6294 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-26 07:49:17.258  1909  6284 D TrafficStats: tagSocket(153) with statsTag=0x0, statsUid=-1
+12-26 07:49:17.259  1909  6287 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-26 07:49:17.259  1909  2620 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-26 07:49:17.259  1909  2620 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-26 07:49:17.259  1909  6287 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_HEAD_SUGGEST to true.
+12-26 07:49:17.259  1909  2626 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_HEAD_SUGGEST.
+12-26 07:49:17.259  1909  2626 I A       : There are 0 elements to delete from the server for corpus GDD_APA_HEAD_SUGGEST.
+12-26 07:49:17.260  1909  6294 I A       : The syncToken for corpus GDD_APA_BISTO is Ei4It9/P68rwmAPiPiIKIDZjNWQ2YjJjODVjZWJmOTFiZGRjMTViN2MzYTY1Njc5.
+12-26 07:49:17.260  1909  6275 I A       : The syncToken for corpus GDD_APA_HEAD_SUGGEST is EgkIrvjP68rwmAM=.
+12-26 07:49:17.266  1909  6275 D TrafficStats: tagSocket(156) with statsTag=0x0, statsUid=-1
+12-26 07:49:17.266  1909  6294 D TrafficStats: tagSocket(158) with statsTag=0x0, statsUid=-1
+12-26 07:49:17.329   905   958 D SplashScreenView: Build android.window.SplashScreenView{6e1c91d V.E...... ......ID 0,0-0,0}
+12-26 07:49:17.329   905   958 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 07:49:17.329   905   958 D SplashScreenView: Branding: view: android.view.View{2d7a792 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 07:49:17.331   426   426 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 07:49:17.336  5469  5469 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d56aa00 in: PAUSED
+12-26 07:49:17.336  5469  5469 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@d56aa00
+12-26 07:49:17.371  1909  6293 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_BISTO
+12-26 07:49:17.371  1909  6293 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_BISTO
+12-26 07:49:17.386  1909  3409 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_SMART_ACTION_MODELS
+12-26 07:49:17.387  1909  3409 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_SMART_ACTION_MODELS
+12-26 07:49:17.468  5469  5502 D EGL_emulation: app_time_stats: avg=162.78ms min=48.21ms max=735.56ms count=11
+12-26 07:49:17.487  5519  5539 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 07:49:17.503  1909  6294 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_HEAD_SUGGEST
+12-26 07:49:17.507  1909  6294 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_HEAD_SUGGEST
+12-26 07:49:17.509  1909  2620 I A       : Batch succeeded; batchId=2 taskId=-1000008
+12-26 07:49:17.517  1909  6287 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-26 07:49:17.537  1909  2449 I A       : Scheduling a pending sync for corpus: GDD_APA_HEAD_SUGGEST
+12-26 07:49:17.538  1909  2441 W A       : Corpus: GDD_APA_LIGHTWEIGHT_TOKENS is disabled
+12-26 07:49:17.539  1909  2626 I A       : Starting batch sync for corpora: [1014]
+12-26 07:49:17.551  1909  2441 I A       : Scheduling a pending sync for corpus: GDD_APA_SMART_ACTION_MODELS
+12-26 07:49:17.555  1909  2438 I A       : Scheduling a pending sync for corpus: GDD_APA_BISTO
+12-26 07:49:17.555  1909  2626 I A       : Starting batch sync for corpora: [1015]
+12-26 07:49:17.556  1909  2626 I A       : Starting batch sync for corpora: [1004]
+12-26 07:49:17.588  1909  6287 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-26 07:49:17.596  1909  6287 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-26 07:49:17.607  1909  6287 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-26 07:49:17.612  1909  3409 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-26 07:49:17.614  1909  2626 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-26 07:49:17.614  1909  2626 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-26 07:49:17.616  1909  6294 I A       : The syncToken for corpus GDD_APA_BISTO is Ei4It9/P68rwmAPiPiIKIDZjNWQ2YjJjODVjZWJmOTFiZGRjMTViN2MzYTY1Njc5.
+12-26 07:49:17.620  1909  6294 D TrafficStats: tagSocket(157) with statsTag=0x0, statsUid=-1
+12-26 07:49:17.631  1909  6287 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_HEAD_SUGGEST to true.
+12-26 07:49:17.634  1909  2620 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_HEAD_SUGGEST.
+12-26 07:49:17.635  1909  2620 I A       : There are 0 elements to delete from the server for corpus GDD_APA_HEAD_SUGGEST.
+12-26 07:49:17.636  1909  6275 I A       : The syncToken for corpus GDD_APA_HEAD_SUGGEST is EgkIt7Pt68rwmAM=.
+12-26 07:49:17.638  1909  6275 D TrafficStats: tagSocket(161) with statsTag=0x0, statsUid=-1
+12-26 07:49:17.659  1909  6294 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_SMART_ACTION_MODELS to true.
+12-26 07:49:17.660  1909  2626 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-26 07:49:17.660  1909  2626 I A       : There are 0 elements to delete from the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-26 07:49:17.664  1909  6294 I A       : The syncToken for corpus GDD_APA_SMART_ACTION_MODELS is EgkIkOjp68rwmAM=.
+12-26 07:49:17.670  1909  6275 D TrafficStats: tagSocket(177) with statsTag=0x0, statsUid=-1
+12-26 07:49:17.722  1909  3409 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_BISTO
+12-26 07:49:17.722  1909  3409 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_BISTO
+12-26 07:49:17.747  1909  6284 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_HEAD_SUGGEST
+12-26 07:49:17.747  1909  6284 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_HEAD_SUGGEST
+12-26 07:49:17.748  1909  6293 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/ed0f96777a389bea5994e7465ec7caca366d904a
+12-26 07:49:17.748  1909  6293 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/ed0f96777a389bea5994e7465ec7caca366d904a)
+12-26 07:49:17.753  1909  6275 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/0fad69316d6cfdbe6a541a278d2f18c3560eb959
+12-26 07:49:17.753  1909  6275 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/0fad69316d6cfdbe6a541a278d2f18c3560eb959)
+12-26 07:49:17.797  1909  6293 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798271250357
+12-26 07:49:17.801  1909  2780 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-head-suggest/13542/dfb5745be590c6efdf8b1e940029c546de380954
+12-26 07:49:17.801  1909  2780 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-head-suggest/13542/dfb5745be590c6efdf8b1e940029c546de380954)
+12-26 07:49:17.802  1909  6294 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_SMART_ACTION_MODELS
+12-26 07:49:17.803  1909  6294 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_SMART_ACTION_MODELS
+12-26 07:49:17.804  1909  2626 I A       : Batch succeeded; batchId=3 taskId=-1000009
+12-26 07:49:17.902   547   564 W ziparchive: Unable to open '/data/app/~~zPcpNIAPCbkYb5fn6a2FMQ==/com.drbadr.myclinic.demo.test-MYrzq-QyyPVog1s3a57PZQ==/base.dm': No such file or directory
+12-26 07:49:17.903   547   564 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +588ms
+12-26 07:49:17.921   547  1818 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 07:49:17.922  1173  2413 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=105, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@9242759
+12-26 07:49:17.928  1745  2075 I AiAiEcho: Predicting[0]:
+12-26 07:49:17.929  1745  2075 I AiAiEcho: EchoTargets:
+12-26 07:49:17.929  1745  2075 I AiAiEcho: Filtered by AiAi flag check:
+12-26 07:49:17.929  1745  2075 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 07:49:17.930  1745  2075 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 07:49:17.942  1101  1439 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 07:49:17.942  1101  1439 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 07:49:17.954  1909  6275 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798271250358
+12-26 07:49:17.957  1909  2780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798271250363
+12-26 07:49:18.002  1909  6275 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/093578cccafa7554c592b1756ecd6d0176942a9f
+12-26 07:49:18.002  1909  6275 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/093578cccafa7554c592b1756ecd6d0176942a9f)
+12-26 07:49:18.031  1909  2691 I A       : Using proto config with mendel
+12-26 07:49:18.031  1909  2691 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 07:49:18.056  1909  2620 I A       : group apa_head_suggest not present without account in *
+12-26 07:49:18.057  1909  2620 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.035S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT2M28.309S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M47.454S (ONE_TO_FIVE_MINUTES))
+12-26 07:49:18.069  1909  6275 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798271250359
+12-26 07:49:18.078  1909  2691 I A       : Using proto config with mendel
+12-26 07:49:18.176  5469  5469 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d56aa00 in: STOPPED
+12-26 07:49:18.176  5469  5469 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@d56aa00
+12-26 07:49:18.238  5469  5469 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e75021a
+12-26 07:49:18.353   547  2019 W InputManager-JNI: Input channel object 'e44721a com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 07:49:18.388  5469  5469 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d56aa00 in: DESTROYED
+12-26 07:49:18.389  5469  5469 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 07:49:18.389  5469  5469 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@5234ec4
+12-26 07:49:18.457  1173  1185 I s.nexuslauncher: NativeAlloc concurrent copying GC freed 19884(1601KB) AllocSpace objects, 12(428KB) LOS objects, 49% free, 5938KB/11MB, paused 138us,17us total 298.056ms
+12-26 07:49:18.459   547  2013 W InputManager-JNI: Input channel object 'a45637b com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 07:49:18.481  5469  5499 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@2cd85fc]
+12-26 07:49:18.484  5469  5499 I TestRunner: finished: assistant_cannot_edit_money(com.drbadr.myclinic.PermissionMatrixTest)
