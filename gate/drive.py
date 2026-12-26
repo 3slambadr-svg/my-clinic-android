@@ -2161,6 +2161,9 @@ def field_text(tag):
     return None
 
 
+LAST_PRESS = {"swipes": 0}
+
+
 def press(labels, max_swipes=1, above=None, exclude=None):
     """Press a control, or refuse and say what was there.
 
@@ -2178,8 +2181,10 @@ def press(labels, max_swipes=1, above=None, exclude=None):
         close_ime()
     before_key = screen_key()
     seen = []
+    LAST_PRESS["swipes"] = 0
     for lab in labels:
-        hits, _ = find_scroll(lab, max_swipes=max_swipes)
+        hits, used = find_scroll(lab, max_swipes=max_swipes)
+        LAST_PRESS["swipes"] = max(LAST_PRESS["swipes"], used)
         for h in hits:
             if exclude and h["label"].strip() == exclude:
                 continue
@@ -2882,13 +2887,20 @@ def run_visit_items():
     # the visits tab: two service lines with their own prices, the discount line, the gross,
     # and the net the row carries.
     save_tree(os.path.join(d, "ui_before_visits.xml"))
-    got, why = press([cfg["visitsTab"]])
+    # التاب آخر ولد في العمود اللي بيتسحب: تحت الهيدر ومربعات الفلوس وكارت الأزرار وكشف
+    # الحساب. press بيدوّر بسحبة واحدة افتراضيًا، وسحبة واحدة مابتوصلوش على أي جهاز من
+    # التلاتة — فالحكم «مفيش تاب» كان بيقيس ميزانية السحب مش الصفحة. أربع سحبات، والعدد
+    # بيتكتب في الحكم عشان اللي يقراه يعرف الصفحة اتسحبت قد إيه.
+    got, why = press([cfg["visitsTab"]], max_swipes=4)
+    tab_swipes = LAST_PRESS["swipes"]
+    rec({"stage": "visits_tab", "visit_tab_swipes": tab_swipes})
     if not got:
         # the tree is saved before this verdict: on api29 this stage stopped here and left a
         # screenshot and a find result, so «no tab» was an absence of evidence and read as one
         save_tree(os.path.join(d, "ui_visits.xml"))
-        stop_at("e", "no «%s» tab on the patient file: %s (the tree at the moment of this "
-                     "verdict is ui_visits.xml)" % (cfg["visitsTab"], why))
+        stop_at("e", "no «%s» tab on the patient file after %d swipe(s) of it: %s (the tree at "
+                     "the moment of this verdict is ui_visits.xml)"
+                 % (cfg["visitsTab"], tab_swipes, why))
         return
     exp = cfg["expect"]
 
@@ -2948,9 +2960,10 @@ def run_visit_items():
 
     # the statement: one row for the visit, both services named, the arithmetic under it, and
     # the net in the amount column.
-    got, why = press([cfg["statementTab"]])
+    got, why = press([cfg["statementTab"]], max_swipes=4)
     if not got:
-        stop_at("f", "no «%s» tab on the patient file: %s" % (cfg["statementTab"], why))
+        stop_at("f", "no «%s» tab on the patient file after %d swipe(s): %s"
+                 % (cfg["statementTab"], LAST_PRESS["swipes"], why))
         return
     needles = (exp["statementServices"], exp["statementMath"], exp["statementNet"])
     # الصفحة القديمة بتطبع «الخدمات 650 ج.م − خصم 50 ج.م» (money() بتحط العملة)،
