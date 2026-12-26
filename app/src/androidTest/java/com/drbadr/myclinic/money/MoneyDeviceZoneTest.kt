@@ -24,8 +24,13 @@ import java.time.ZoneId
  *
  * من غير @RunWith: AndroidJUnitRunner (المعلن في build.gradle) بيشغّل JUnit4 العادي،
  * فالملف محتاج junit وبس — مش محتاج androidx.test.ext عشان يتربط.
+ *
+ * **الاسم:** كان `MoneyOnDeviceTest` وده كان بيوعد بأكتر من اللي بيعمله. اللي بيثبته
+ * هنا إن `Money` بيحسب بالمنطقة الزمنية بتاعة الجهاز — مفيش ولا شاشة بتتلمس، ومفيش
+ * رقم بيتقرا من شاشة. اللي بيقرا الأرقام من الشاشة بعد الحفظ هو الفحص P22 (دفعة
+ * استور) وP23 (مصروف) في `gate/probe_se.py` على نفس الأجهزة.
  */
-class MoneyOnDeviceTest {
+class MoneyDeviceZoneTest {
 
     private class MemRepo : ClinicRepo {
         val patients = mutableListOf<Patient>()

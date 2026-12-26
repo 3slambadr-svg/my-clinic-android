@@ -977,6 +977,71 @@ def supplies_store_payment():
     return rec("P22", "store_payment_posts_expense", ok, detail)
 
 
+def _dialog_texts():
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        return []
+    return [(n["text"] or "").strip() for n in nodes if (n["text"] or "").strip()]
+
+
+def supplies_delete_store_payment():
+    """P24 مسح دفعة من نفس الحوار: الرصيد لازم يرجع، والمصروف يمشي معاها.
+
+    الدفعة اللي سجلها P22 (300) بتتمسح من الحوار اللي فيه الأرقام. نفس غلطة الدفع
+    ممكن تتكرر هنا بصورة تانية: الصف يفضل معروض والرصيد زي ما هو بعد المسح.
+    الفحص بيقرا «دفعت» و«مفيش دفعات» من الحوار، وبعدين يسأل المصروفات إذا كان
+    صف «دفعة لاستور» مشي معاها.
+    """
+    goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies_due")
+    if not tap_label("الدفعات (", scroll=True):
+        return rec("P24", "store_payment_delete_moves_back", False,
+                   "no «الدفعات (» button on the store card")
+    time.sleep(1.3)
+    opened, _ = has_any("مبلغ الدفعة")
+    if not opened:
+        return rec("P24", "store_payment_delete_moves_back", False,
+                   "the payments button opened no «مبلغ الدفعة» dialog")
+    before = _dialog_texts()
+    paid_before = any("دفعت" in t and "300" in t for t in before)
+    shot("24a_before_delete.png")
+    if not tap_label("مسح الدفعة"):
+        return rec("P24", "store_payment_delete_moves_back", False,
+                   "«مسح الدفعة» was not in the dialog (dialog read: %s)" % " | ".join(before[:8])[:200])
+    time.sleep(1.5)
+    after = _dialog_texts()
+    paid_after = any("دفعت" in t and "0" in t for t in after)
+    empty = any("مفيش دفعات" in t for t in after)
+    shot("24b_after_delete.png")
+    tap_label("إغلاق", exact=True)
+    time.sleep(1.2)
+    # المصروف لازم يمشي مع الدفعة
+    goto("المصروفات", ["إجمالي الشهر", "أنواع المصروفات"], "expenses")
+    leftover = None
+    for _ in range(6):
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            nodes = []
+        leftover = next(((n["text"] or "").strip() for n in nodes
+                         if "دفعة لاستور" in (n["text"] or "")), None)
+        if leftover:
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+    shot("24c_expense_after_delete.png")
+    ok = bool(paid_before and paid_after and empty and not leftover)
+    if ok:
+        detail = ("the dialog read «دفعت: 300» before and «دفعت: 0» with «مفيش دفعات» after the delete, "
+                  "and no «دفعة لاستور» row is left in المصروفات")
+    else:
+        detail = ("before_delete_paid_300=%s · after_delete_paid_0=%s · «مفيش دفعات»=%s · "
+                  "«دفعة لاستور» still on screen=%s | dialog after: %s"
+                  % (paid_before, paid_after, empty, leftover,
+                     " | ".join(after[:8])[:180]))
+    return rec("P24", "store_payment_delete_moves_back", ok, detail)
+
+
 def supplies_order_day():
     """P21 كارت يوم الطلب وشارة الدرج — والاتنين مش بيظهروا غير يوم أربع أو سبت بعد ٩.
 
@@ -1068,6 +1133,7 @@ def main():
             supplies_delete()
             supplies_note_and_gear()
             supplies_store_payment()
+            supplies_delete_store_payment()
             supplies_order_day()
     except Exception:
         traceback.print_exc()
