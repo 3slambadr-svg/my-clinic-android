@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   classes:
@@ -40,6 +41,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p results
+          {
+            echo "queue at start of this job ($(date -u +%FT%TZ)):"
+            curl -s -H "Authorization: Bearer ${{ github.token }}" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/runs?per_page=40" \
+              | python3 -c "import json,sys; d=json.load(sys.stdin); rs=d.get('workflow_runs',[]); print('runs_in_progress=%d runs_queued=%d' % (sum(1 for r in rs if r['status']=='in_progress'), sum(1 for r in rs if r['status']=='queued')))" \
+              || echo "queue unreadable from this job"
+          } | tee results/queue-at-start.txt
           {
             echo "sha=$(git rev-parse HEAD)"
             echo "parent=$(git rev-parse HEAD^)"
@@ -111,6 +119,45 @@ jobs:
             grep -acE "FAILED " results/tests.txt | sed 's/^/failed_lines=/' | tee -a results/summary.txt;
             cat results/summary.txt;
             exit $rc
+
+      - name: Per test, how long it took
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
+          # The threshold is half of the smallest doubled wait (30 s -> 15 s). A test that passes
+          # at 16 s did not pass: it crawled past a timeout we raised, and the same coroutine will
+          # stall on his phone when the clinic is busy. PASS and SLOW are reported separately.
+          SLOW = 15.0
+          rows = []
+          for p in glob.glob("app/build/outputs/androidTest-results/**/*.xml", recursive=True):
+              try:
+                  root = ET.parse(p).getroot()
+              except Exception:
+                  continue
+              for tc in root.iter("testcase"):
+                  t = float(tc.get("time") or 0)
+                  bad = list(tc.iter("failure")) + list(tc.iter("error"))
+                  why = ""
+                  if bad:
+                      why = (bad[0].get("message") or bad[0].text or "").strip().replace("\n", " ")[:200]
+                  rows.append((tc.get("classname", "?"), tc.get("name", "?"), t,
+                               "FAIL" if bad else "PASS", why))
+          rows.sort(key=lambda r: -r[2])
+          out = ["%s.%s  %.1fs  %s%s" % (c, n, t, v, ("  " + w) if w else "") for c, n, t, v, w in rows]
+          slow = [r for r in rows if r[3] == "PASS" and r[2] > SLOW]
+          out.append("")
+          out.append("tests=%d fail=%d pass=%d slow_over_%.0fs=%d"
+                     % (len(rows), sum(1 for r in rows if r[3] == "FAIL"),
+                        sum(1 for r in rows if r[3] == "PASS"), SLOW, len(slow)))
+          for c, n, t, v, w in slow:
+              out.append("SLOW %s.%s %.1fs (over %.0fs, and its waits are now 30-60s)" % (c, n, t, SLOW))
+          text = "\n".join(out)
+          print(text)
+          os.makedirs("results", exist_ok=True)
+          open("results/per-test.txt", "w", encoding="utf-8").write(text + "\n")
+          PY
 
       - name: Keep the evidence
         if: always()
