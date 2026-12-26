@@ -1264,14 +1264,20 @@ def check_reach():
     # A covered control is stuck when nothing above it scrolls, or when one swipe did not clear
     # it. The swipe answer wins where it exists: it is what a thumb would find.
     def stuck_now(s, c):
+        # A control a swipe clears is NOT a pass. It is SCROLL-COVERED: covered where the app
+        # puts it, reachable only if the person thinks to scroll, and a tap on sight lands on
+        # the bar. The login screen's «دخول» is exactly that, and recording it as a pass wrote
+        # the defect down as fine. So the swipe answer never overrides the static rule; it is a
+        # separate category named next to the verdict.
         if s.get("one_swipe") == "still covered":
             return True
-        if s.get("one_swipe") == "clear":
-            return False
         return not c["scrollable"]
 
     stuck = [(s, c) for s, c in covered if stuck_now(s, c)]
-    scrolls = [(s, c) for s, c in covered if not stuck_now(s, c)]
+    scroll_covered = [(s, c) for s, c in covered
+                      if not stuck_now(s, c) and s.get("one_swipe") == "clear"]
+    scrolls = [(s, c) for s, c in covered
+               if not stuck_now(s, c) and s.get("one_swipe") != "clear"]
     if not covered:
         check(cid, "controls_clear_of_the_bar", "PASS",
               "%d screen(s) sampled, the lowest control on every one ends above the bar"
@@ -1288,10 +1294,17 @@ def check_reach():
         # brings it clear. That is what a floating bar does, and a gate that reddens on it
         # on every lane teaches everyone to ignore red. So it is named and not reddened.
         # A control with no scroll above it is a different thing: nothing brings it clear.
+        parts = []
+        if scroll_covered:
+            parts.append("SCROLL-COVERED (covered where the app puts it, clear only after a "
+                         "swipe, a tap on sight hits the bar): %s"
+                         % " | ".join(line(s, c) for s, c in scroll_covered[:6]))
+        if scrolls:
+            parts.append("%d more scroll under the bar inside a list and clear with a swipe: %s"
+                         % (len(scrolls), " | ".join(line(s, c) for s, c in scrolls[:4])))
         check(cid, "controls_clear_of_the_bar", "PASS",
-              ("%d screen(s) sampled, no control is stuck under the bar; %d scroll under it "
-               "and clear with a swipe: %s")
-              % (len(REACH), len(scrolls), " | ".join(line(s, c) for s, c in scrolls[:6])), d)
+              ("%d screen(s) sampled, no control is stuck under the bar. %s")
+              % (len(REACH), ". ".join(parts) if parts else "Nothing sits under the bar."), d)
         return
     parts = [line(s, c) + (", and nothing above it scrolls" if not c["scrollable"]
                            else ", and one swipe did not clear it")

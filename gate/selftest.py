@@ -183,8 +183,24 @@ def main():
                       "scrollable": True}]}]
     drive.RESULTS[:] = []
     drive.check_reach()
-    ok("reach_cleared_by_one_swipe_passes", drive.RESULTS[-1]["status"] == "PASS",
-       drive.RESULTS[-1]["detail"][:110])
+    last = drive.RESULTS[-1]
+    # A swipe that clears the control does not turn it into a clean screen: it is SCROLL-COVERED
+    # and it is named, because a tap on sight still lands on the bar.
+    ok("reach_swipe_cleared_is_named_scroll_covered",
+       last["status"] == "PASS" and "SCROLL-COVERED" in last["detail"],
+       last["status"] + ": " + last["detail"][:120])
+
+    # and the swipe answer must never rescue a control with nothing to scroll: that was the
+    # defect this check exists for, and a probe that greens it is worse than no probe
+    drive.REACH[:] = [
+        {"screen": "login", "ime": True, "bar": [0, 1000, 768, 1200], "controls": 2,
+         "one_swipe": "clear",
+         "covered": [{"control": "دخول", "bottom": 1060, "bar_top": 1000, "overlap": 60,
+                      "scrollable": False}]}]
+    drive.RESULTS[:] = []
+    drive.check_reach()
+    ok("reach_swipe_never_rescues_an_unscrollable_control",
+       drive.RESULTS[-1]["status"] == "FAIL", drive.RESULTS[-1]["status"])
 
     total = sum(1 for l in _LINES if l.startswith("SELFTEST"))
     print("::notice::selftest: %d checks, %d failed" % (total, len(FAILED)))

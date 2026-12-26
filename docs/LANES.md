@@ -42,14 +42,18 @@ control a thumb cannot reach, and the bar is drawn over the content on every scr
 
 - When a covered control is found, the sample is followed by **one swipe and a re-measure**,
   taken only after that screen's verdict is already recorded (a check that moves the screen
-  and then judges it measures its own interference). A control the swipe clears is reachable
-  and is named in the `PASS` detail. A control that is **still covered after one swipe**, or
-  that has nothing scrollable above it, is a `FAIL`, because nothing a thumb can do brings it
-  clear. This is the lock screen's «دخول» at font 1.3, where the right password leaves the app
-  locked because the tap lands on the bar.
-- The swipe answer wins wherever it exists. The static rule ("is there a scrollable above
-  it") is only the fallback, and it is exactly the shape that hid this bug: the login card
-  sits in a `verticalScroll`, so the static rule could name «دخول» and never redden it.
+  and then judges it measures its own interference). The swipe answer **never overrides the
+  static rule**: it only sorts the covered controls into two named categories.
+  - **`SCROLL-COVERED`**: covered where the app puts it, clear only after a swipe. It is named
+    with its screen and its control in the detail, and it does **not** make the screen clean.
+    A tap on sight still lands on the bar.
+  - A control that is **still covered after one swipe**, or that has nothing scrollable above
+    it, is a `FAIL`, because nothing a thumb can do brings it clear.
+- **`C26` green does not mean the login screen is fine.** The lock screen's «دخول» sits inside
+  a `verticalScroll`, so one swipe brings it clear and C26 can only name it, never redden it.
+  The check that reddens that defect is `C12d`, which types the right password, taps the submit
+  control where the app put it, and requires the app to unlock. C26 is the class sweep; C12d is
+  the guard for this instance. Do not read one as the other.
 
   That is the same line as "the reader could not see the whole screen" versus "the screen was
   the one next door": the check fails on what no action of the reader's can fix, and names
