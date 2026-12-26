@@ -396,19 +396,52 @@ fun ClinicBottomBar(
                 // وفي الليل اللون مرفوع (1C2126) مش أسود: الأسود على صفحة سودا
                 // بيبان خرم مش لوح — الشريط لازم يبان سطح فوق الصفحة.
                 .background(
-                    Brush.verticalGradient(
+                    // في النهار: حجاب أبيض شفاف على محتوى فاتح = صقيع باين.
+                    // في الليل: نفس الحجاب الغامق (1C2126) على صفحة غامقة = مفيش فرق
+                    // في السطوع، فالعين مابتقراش زجاج — بتبان لوح غامق. الدكتور قالها:
+                    // «في الوضع الليلي ما يبانش عليه زجاجي». فالسطح الغامق بقى ليه
+                    // مادة تانية: قاعدة أفتح شوية من الصفحة، وفوقها لمعة بيضاء بتخفت
+                    // لتحت (الضوء اللي بيقع على وش الزجاج)، والحد الشعري بيلمع من فوق.
+                    // الزيادة في الألفا لوحدها بتدي حليب مش زجاج، وبتغسل الأيقونات.
+                    if (dark) Brush.verticalGradient(
                         listOf(
-                            p.glassVeil.copy(alpha = if (dark) 0.66f else 0.50f),
-                            p.glassVeil.copy(alpha = if (dark) 0.72f else 0.62f)
+                            androidx.compose.ui.graphics.Color(0xFF2C333B).copy(alpha = 0.84f),
+                            androidx.compose.ui.graphics.Color(0xFF1D2329).copy(alpha = 0.90f)
+                        )
+                    ) else Brush.verticalGradient(
+                        listOf(
+                            p.glassVeil.copy(alpha = 0.50f),
+                            p.glassVeil.copy(alpha = 0.62f)
                         )
                     )
                 )
+                .then(
+                    // اللمعة: بتقع على النص العلوي للزجاج وبتختفي قبل النص التحتاني —
+                    // ده اللي بيخلي الحاجة تتحس سطح لامع مش تعبئة لون.
+                    if (dark) Modifier.background(
+                        Brush.verticalGradient(
+                            0f to androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f),
+                            0.45f to androidx.compose.ui.graphics.Color.White.copy(alpha = 0.04f),
+                            1f to androidx.compose.ui.graphics.Color.Transparent
+                        )
+                    ) else Modifier
+                )
                 .border(
                     1.2.dp,
-                    androidx.compose.ui.graphics.Color.White.copy(alpha = if (dark) 0.59f else 0.75f),
+                    androidx.compose.ui.graphics.Color.White.copy(alpha = if (dark) 0.70f else 0.75f),
                     RoundedCornerShape(26.dp)
                 )
         ) {
+            // وش الزجاج من فوق: خط ضوء رفيع على الحرف العلوي — في الليل بس، لأن
+            // في النهار الحجاب الأبيض بيعمل الشغل ده لوحده.
+            if (dark) Box(
+                Modifier.matchParentSize().background(
+                    Brush.verticalGradient(
+                        0f to androidx.compose.ui.graphics.Color.White.copy(alpha = 0.22f),
+                        0.12f to androidx.compose.ui.graphics.Color.Transparent
+                    )
+                )
+            )
             BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
                 val cell = maxWidth / items.size
                 // ---- E: بيتقاس قبل ما يتقرر ----------------------------------
