@@ -81,6 +81,17 @@ class FirestoreRepo(
 
     /** حالة كل سجل على حدة — الشاشة بتعرض حالة السطر بتاعها، مش حالة عامة. */
     private val writeStates = mutableMapOf<String, WriteState>()
+
+    /**
+     * اللي السحابة نفسها قالت عنه إنه لسه معلّق، لكل مستند شوفناه في تحميل.
+     *
+     * `true` = المستند جه من الكاش ومعاه كتابة محلية لسه ما وصلتش السحابة
+     * (`SnapshotMetadata.hasPendingWrites`). الكتابة دي مش في طابور التطبيق: التطبيق
+     * ما شافش استثناء، فما عملش `Outbox.enqueue` — فبعد موت العملية الذاكرة بتموت
+     * والطابور فاضي، والسطر كان بيقرا ACKED ويكتب «اتحفظ» على حاجة السحابة نفسها
+     * بتقول إنها لسه ما وصلتهاش. ده اللي بيخلي الخريطة دي موجودة.
+     */
+    private val cloudPending = mutableMapOf<String, Boolean>()
     private var overdueDaysCache: Long = 7L
     /** أنواع المصروفات اللي الدكتور ضافها — `expenseCats` على مستند العيادة. */
     private var expenseCatsCache: List<String> = emptyList()
@@ -149,6 +160,12 @@ class FirestoreRepo(
      * بيتشال منها. مهما قال السحابة.
      */
     private fun fill(name: String, docs: List<DocumentSnapshot>) {
+        // قبل أي حاجة: السحابة بتقول رأيها في كل مستند — معلّق ولا متأكد. الرأي ده
+        // بيعيش في `cloudPending` عشان يفضل صح بعد ما الذاكرة تموت.
+        docs.forEach { d ->
+            val key = "$name/${d.id}"
+            cloudPending[key] = d.metadata.hasPendingWrites()
+        }
         fillFromCloud(name, docs)
         overlayPending(name)
     }
@@ -374,10 +391,18 @@ class FirestoreRepo(
      * الطابور = QUEUED برضه، والباقي من الذاكرة.
      */
     override fun writeState(collection: String, id: String): WriteState {
+        val key = "$collection/$id"
         if (Outbox.pendingIds(collection).contains(id)) return WriteState.QUEUED
         if (Outbox.pendingDeletes(collection).contains(id)) return WriteState.QUEUED
-        if (pendingWrites.contains("$collection/$id")) return WriteState.QUEUED
-        return writeStates["$collection/$id"] ?: WriteState.ACKED
+        if (pendingWrites.contains(key)) return WriteState.QUEUED
+        // حالة الجلسة دي أولاً: هي الأدق، لأنها من نتيجة الكتابة نفسها.
+        writeStates[key]?.let { return it }
+        // بعد إعادة التشغيل: السحابة قالت إن الكتابة لسه معلّقة → QUEUED.
+        if (cloudPending[key] == true) return WriteState.QUEUED
+        // شوفناه في تحميل ومكانش معلّق → السحابة أكدته.
+        if (cloudPending[key] == false) return WriteState.ACKED
+        // مش عارفين حاجة عنه. «اتحفظ» ادعاء، و«مستنية تتبعت» مش ادعاء — بنقول التانية.
+        return WriteState.QUEUED
     }
 
     override fun retryWrite(collection: String, id: String) {
