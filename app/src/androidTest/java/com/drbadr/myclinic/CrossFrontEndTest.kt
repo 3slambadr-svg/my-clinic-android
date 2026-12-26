@@ -147,12 +147,18 @@ class CrossFrontEndTest {
 
     // ------------------------------------------------------------------ follow-up attended
     /**
-     * app.js:5046-5075 — «حضر» puts the patient into today's queue as «وصل» (a booking with
-     * fromFollowup), so the visit and its payment are recorded from the queue. That is what he
-     * asked for on 16/12: «حضر» creates a booking in the queue so payment is recorded from it.
+     * app.js:5046-5075 — «حضر» puts the patient into today's queue as «وصل» (a booking whose
+     * `fromFollowup` is the follow-up's id), so the visit and its payment are recorded from the
+     * queue. That is what he asked for on 16/12.
      *
-     * In the app, Screens.kt's «حضر» only marks the follow-up done and writes the next one; the
-     * patient never appears in the queue, so there is no way to take the payment from there.
+     * The app's own «حضر» does the same at Screens.kt:394-435 (as of 42300fd): it creates that
+     * booking (status ARRIVED, isFollowUp, service «متابعة», price from the «متابعة» service)
+     * or, when the patient already has a live booking today, moves that one to ARRIVED — then
+     * advances the same follow-up document to today + everyDays with missedCount = 0.
+     *
+     * A comment here used to say the app only marked the follow-up done and never queued the
+     * patient. That was false at 42300fd, and it sent one fix after a booking that already
+     * existed. Read the whole handler — `onClick = {` at 394 to its brace at 435 — not its tail.
      */
     @Test
     fun attendingAFollowUpPutsThePatientInTodaysQueue() {
@@ -172,8 +178,9 @@ class CrossFrontEndTest {
         )
         // and the same follow-up rolls forward: the web patches the one document
         // (date = today + everyDays, missedCount = 0, lastAction = attended, app.js:5072).
-        // The app marks this one done and writes a second document, so the web's follow-up
-        // list grows a «خلصت» row on every attended visit and its counters inflate.
+        // The app does the same: it calls addFollowUp(f.copy(due = ...)) with the same id, and
+        // addFollowUp upserts by id (FirestoreRepo.kt:846), so it updates the one document
+        // instead of writing a second. This assertion is what notices if that ever changes.
         val rows = repo.followUps().filter { it.patientId == "p1" }
         assertTrue(
             "the web page rolls one follow-up forward (app.js:5072); the app left $rows",
@@ -186,7 +193,9 @@ class CrossFrontEndTest {
      * app.js:5090-5095 — «لم يحضر» refuses to record a miss before the appointment's day:
      * "الميعاد لسه … — الغياب بيتسجل يوم الميعاد".
      *
-     * The app moves a future follow-up to tomorrow, i.e. backwards.
+     * The app refuses the same way: «لم يحضر» calls followupMissAllowed(f.due, today) first and
+     * only moves the follow-up when the appointment is today or already past; before that it
+     * shows a toast and writes nothing (Screens.kt:439-457, core/FollowupMiss.kt).
      */
     @Test
     fun missingAFutureFollowUpDoesNotMoveItEarlier() {

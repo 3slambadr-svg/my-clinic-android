@@ -1441,12 +1441,7 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
             services = lines,
             discount = f.num("discount"),
             priceOverride = if (f.has("price")) f.num("price") else null,
-            isFollowUp = f.bool("followUp") || f.str("fromFollowup").isNotBlank(),
-        // معرّف المتابعة من المستند: الصفحة بتكتبه في `fromFollowup`، والتطبيق
-        // القديم كان بيكتب boolean في نفس الحقل — «true»/«false» مش معرّف.
-        followUpId = f.str("fromFollowup").let { v ->
-            if (v == "true" || v == "false") "" else v
-        },
+            isFollowUp = f.bool("followUp"),
             bookingId = f.str("bookingId")
         )
     }
