@@ -184,7 +184,14 @@ class DocumentSnapshot(val id: String, private val data: Map<String, Any?>?, val
     fun contains(k: String): Boolean = data?.containsKey(k) == true
 }
 
-class QuerySnapshot(val documents: List<DocumentSnapshot>) {
+class QuerySnapshot(val documents: List<DocumentSnapshot>, val fromCache: Boolean = false) {
+    /**
+     * الستب بيقول «جت من السيرفر» دايمًا: الـFakeServer مابيمثّلش كاش محلي، فمفيش
+     * سيناريو هنا بيعدّي على مسار «كله من الكاش» (`FirestoreRepo.fromCacheOnly`).
+     * يعني الحالة دي — تليفون من غير نت وكاش فاضي — **مابتتقاسش في الهارنس**،
+     * واللي بيقيسها الجهاز. مكتوب هنا عشان مايبانش إنها مغطّاة.
+     */
+    val metadata: SnapshotMetadata get() = SnapshotMetadata(fromCache = fromCache)
     fun size(): Int = documents.size
     val documentChanges: List<DocumentChange> get() = emptyList()
 }

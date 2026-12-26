@@ -51,6 +51,7 @@ import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.isReady
 import com.drbadr.myclinic.core.loadError
+import com.drbadr.myclinic.core.couldNotRead
 import com.drbadr.myclinic.core.refuse
 import java.time.LocalDate
 
@@ -89,6 +90,7 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
 
     val ready = state.repo.isReady()
     val failed = state.repo.loadError()
+    val couldNotRead = state.repo.couldNotRead()
     var deleteToday by remember { mutableStateOf<String?>(null) }
     val rows = remember(state.revision, refresh, ready) { if (ready) money.rows(today) else emptyList() }
     val debts = remember(rows) { rows.filter { it.debt > 0L } }
@@ -128,7 +130,7 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
                 }
             }
             when {
-                !ready && failed != null -> {
+                (!ready && failed != null) || couldNotRead -> {
                     Text("ما اتحمّلتش من السحابة.", style = MaterialTheme.typography.bodyMedium)
                     TextButton(onClick = { refresh++ }) { Text("جرّب تاني") }
                 }
@@ -289,9 +291,16 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
 
         AccountsCard {
             Text("كل الأرصدة", style = MaterialTheme.typography.titleMedium)
-            if (!ready) {
-                Text(if (failed != null) "الأرصدة ما اتحمّلتش من السحابة." else "بيتم التحميل…", style = MaterialTheme.typography.bodyLarge)
-                if (failed != null) TextButton(onClick = { refresh++ }) { Text("جرّب تاني") }
+            if (!ready || couldNotRead) {
+                Text(
+                    when {
+                        failed != null -> "الأرصدة ما اتحمّلتش من السحابة."
+                        couldNotRead -> "مفيش نت ومفيش حاجة محفوظة على التليفون."
+                        else -> "بيتم التحميل…"
+                    },
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                if (failed != null || couldNotRead) TextButton(onClick = { refresh++ }) { Text("جرّب تاني") }
             } else if (shown.isEmpty()) {
                 Text(
                     if (filter == AccountsFilter.ALL) "مفيش أرصدة مفتوحة. كل المرضى مسددين."

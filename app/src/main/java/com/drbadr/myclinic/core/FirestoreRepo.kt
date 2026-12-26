@@ -125,6 +125,26 @@ class FirestoreRepo(
 
     fun isLoaded(): Boolean = loaded
 
+    /**
+     * القراية دي جت من الكاش المحلي كله — يعني ممكن تكون ناقصة.
+     *
+     * `loaded` بيقول «مفيش قراية رمت استثناء»، وده مش نفس السؤال اللي الشاشة بتسأله.
+     * فايرستور بيرد على `get()` من الكاش المحلي بنجاح من غير ما يوصل سيرفر، فمن غير
+     * العلم ده: تليفون من غير نت وكاش فاضي = `loaded = true` و`failed = null` وقوايم
+     * فاضية — والدكتور يقراها «عيادتي فاضية» مش «مش قادر أقرا».
+     *
+     * ومابتغيّرش `loaded` بقصد: `MainActivity` بيقف على `isLoaded()`، وتحويلها لـfalse
+     * هنا كان بيحوّل القايمة الفاضية لشاشة تحميل مابتنتهيش — أسوأ من العيب.
+     */
+    @Volatile
+    var fromCacheOnly: Boolean = false
+        private set
+
+    /** عدد الصفوف اللي رجعت من السحابة/الكاش في آخر `loadAll` — من غير اللي في الطابور. */
+    @Volatile
+    var readRows: Int = 0
+        private set
+
     /** تحميل كل المجموعات. بترجع عدد اللي اتحمّل، أو -1 لو فشلت. */
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
         val collections = PENDING_COLLECTIONS
@@ -150,19 +170,30 @@ class FirestoreRepo(
             }
         var remaining = collections.size
         var failed: String? = null
+        // السؤال اللي الشاشات محتاجاه مش «فيه استثناء؟» بس: «القراية دي ممكن تكون ناقصة؟»
+        var anyFromServer = false
+        var rows = 0
         for (name in collections) {
             clinic.collection(name).limit(2000).get()
-                .addOnSuccessListener { snap -> fill(name, snap.documents) }
+                .addOnSuccessListener { snap ->
+                    if (!snap.metadata.isFromCache) anyFromServer = true
+                    rows += snap.documents.size
+                    fill(name, snap.documents)
+                }
                 .addOnFailureListener { e -> if (failed == null) failed = "$name: ${e.message}" }
                 .addOnCompleteListener {
                     remaining--
                     if (remaining == 0) {
                         loaded = failed == null
+                        readRows = rows
+                        // كله من الكاش = ممكن يكون ناقص، حتى لو مفيش استثناء واحد.
+                        fromCacheOnly = failed == null && !anyFromServer
                         lastError = failed
                         // مفيش نت ومفيش كاش: قبل كده كل الشاشات كانت تفضل فاضية والدفعة
                         // اللي في الطابور مش باينة — الدكتور يشوف عيادة فاضية ويسجل تاني.
-                        // اللي في الطابور هو العيادة دلوقتي، فبيتحط على الشاشة.
-                        if (failed != null) PENDING_COLLECTIONS.forEach { overlayPending(it) }
+                        // اللي في الطابور هو العيادة دلوقتي، فبيتحط على الشاشة. والشرط
+                        // بقى «القراية ممكن تكون ناقصة» مش «فيه استثناء» بس.
+                        if (failed != null || fromCacheOnly) PENDING_COLLECTIONS.forEach { overlayPending(it) }
                         onDone(failed == null, failed)
                     }
                 }

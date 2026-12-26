@@ -20,6 +20,7 @@ import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.isReady
+import com.drbadr.myclinic.core.couldNotRead
 
 /**
  * كشف حساب المريض — SPEC 4.4.3 و5.2.
@@ -46,6 +47,15 @@ fun PatientStatement(state: AppState, patientId: String, modifier: Modifier = Mo
             }
             if (!state.repo.isReady()) {
                 Text("بيتحمّل", style = MaterialTheme.typography.bodyLarge)
+                return@Column
+            }
+            // ملف مريض فاضي بسبب إننا ماقرأناش مش بسبب إنه مفيش حركة — الفرق ده
+            // هو اللي بيمنع الدكتور إنه يسجل دفعة تاني على حساب شايفه صفر.
+            if (state.repo.couldNotRead()) {
+                Text(
+                    "مفيش نت ومفيش حاجة محفوظة على التليفون — مش قادر أقرا الملف.",
+                    style = MaterialTheme.typography.bodyLarge
+                )
                 return@Column
             }
 

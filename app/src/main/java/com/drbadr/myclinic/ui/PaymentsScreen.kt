@@ -56,6 +56,7 @@ import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.isReady
 import com.drbadr.myclinic.core.loadError
+import com.drbadr.myclinic.core.couldNotRead
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -101,6 +102,9 @@ fun PaymentsScreen(state: AppState) {
 
     val ready = state.repo.isReady()
     val failed = state.repo.loadError()
+    // «مفيش نت ومفيش حاجة محفوظة» مش «بيتم التحميل»: القايمة الفاضية في الحالة دي
+    // معناها إننا ماقرأناش، مش إن العيادة فاضية.
+    val couldNotRead = state.repo.couldNotRead()
     val todayTotals = remember(state.revision, refresh) { money.collectedOn(today) }
     val monthTotals = remember(state.revision, refresh) { money.collectedThisMonth(today) }
     val rows = remember(state.revision, refresh) {
@@ -156,13 +160,16 @@ fun PaymentsScreen(state: AppState) {
 
         PaymentBox {
             Text(Ar.paymentsRecorded(rows.size), style = MaterialTheme.typography.titleMedium)
-            if (!ready) {
+            if (!ready || couldNotRead) {
                 Text(
-                    if (failed != null) "البيانات ما اتحمّلتش من السحابة.\nاتأكد من النت وجرّب تاني."
-                    else "بيتم التحميل…",
+                    when {
+                        failed != null -> "البيانات ما اتحمّلتش من السحابة.\nاتأكد من النت وجرّب تاني."
+                        couldNotRead -> "مفيش نت ومفيش حاجة محفوظة على التليفون.\nاتأكد من النت وجرّب تاني."
+                        else -> "بيتم التحميل…"
+                    },
                     style = MaterialTheme.typography.bodyLarge
                 )
-                if (failed != null) TextButton(onClick = { refresh++ }) { Text("جرّب تاني") }
+                if (failed != null || couldNotRead) TextButton(onClick = { refresh++ }) { Text("جرّب تاني") }
                 // الشغل اللي في الطابور بيتعرض **تحت** سطر الخطأ، مش بدله: السطر بيقول
                 // الحقيقة الكاملة (الباقي ما وصلش)، والسطور هي اللي هو عمله فعلاً ولسه
                 // على تليفونه. قبل كده التحميل الفاشل كان بيمسح الشاشة كلها، والدفعة

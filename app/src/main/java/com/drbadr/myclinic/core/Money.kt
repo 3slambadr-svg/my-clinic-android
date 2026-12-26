@@ -477,6 +477,16 @@ fun ClinicRepo.isReady(): Boolean = when (this) {
 
 fun ClinicRepo.loadError(): String? = (this as? FirestoreRepo)?.lastError
 
+/**
+ * «مش قادر أقرا» — وده مش نفس «مفيش بيانات».
+ *
+ * لما كل القراية تيجي من الكاش المحلي **ومافيش ولا صف**، الشاشة اللي بتعرض قايمة
+ * فاضية بتقول للدكتور إن عيادته فاضية. الحقيقة إنها ماقرأتش. الحالة دي بس هي اللي
+ * بتحتاج سطر؛ كاش فيه صفوف حالة سليمة وبتتعرض زي ما هي.
+ */
+fun ClinicRepo.couldNotRead(): Boolean =
+    this is FirestoreRepo && fromCacheOnly && readRows == 0
+
 /** تاريخ سطر الخصم: `date` نص ISO يوم أو وقت كامل، زي اللي الصفحة بتكتبه. */
 private fun discountInstant(d: Discount): Instant? {
     if (d.date.isBlank()) return null
