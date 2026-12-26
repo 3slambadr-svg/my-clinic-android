@@ -1,5 +1,5 @@
 {
-  "lanes": "api34-small-bigfont",
-  "checks": "C28",
-  "why": "the lock fix proof: 384x640 at font 1.3, the lane that failed C12d on 40b9e8e. C28 asks the four things the fix must deliver, with a frame of each state."
+  "lanes": "api34-small",
+  "checks": "C29",
+  "why": "the doctor asked whether the lock screen should offer his fingerprint before the password. C29 enrols a print on the emulator first (PIN, real Settings enrolment screen, confirm, add print, touch the sensor), proves it from the sensor's own count, and only then locks the app and reads the lock screen. A lock screen with no print enrolled cannot answer the question, so the check refuses to judge it."
 }

@@ -1318,26 +1318,31 @@ def enroll_fingerprint(d):
     # 3. the settings flow asks for the device PIN before it will talk to the sensor. Type it,
     # then submit, then prove the screen actually moved on: a filled field that nobody
     # submitted looks exactly like a failed enrolment.
-    before_texts = set(texts(ui()))
-    edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
-    if not on_sensor() and edits:
+    # The settings flow asks for the device PIN, then asks again to confirm it, and only then
+    # reaches the sensor. The first version submitted once, looked for a «Continue» button that
+    # does not exist on the confirm screen, and stopped — which is why C12b reported
+    # «enrolment stopped at its ceiling before the sensor stage» on a device that can enrol
+    # perfectly well. Fill whatever PIN field is in front of us, submit it, and repeat.
+    for pin_round in range(1, 4):
+        if on_sensor() or budget_left() < 10:
+            break
+        edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
+        if not edits:
+            log.append("pin round %d: no field on screen, so nothing to type" % pin_round)
+            break
+        before_texts = set(texts(ui()))
         tap(*center(edits[0]["bounds"]))
         time.sleep(0.5)
         type_text("1234")
         time.sleep(0.8)
         sh("input", "keyevent", "KEYCODE_ENTER")
-        time.sleep(1.0)
-        got = tap_budget(["Continue", "Next", "OK", "Done"], wait=2.0, swipes=1)
-        after_texts = set(texts(ui()))
-        log.append("pin submit -> %s; screen changed: %s"
-                   % (got or "no button matched", "yes" if after_texts != before_texts else "no"))
-        snap("03_after_pin")
-        if after_texts == before_texts:
-            # the keyboard can cover the button; try the IME action, then look again
-            sh("input", "keyevent", "KEYCODE_ENTER")
-            time.sleep(1.5)
-            log.append("pin enter -> screen changed: %s"
-                       % ("yes" if set(texts(ui())) != before_texts else "no"))
+        time.sleep(1.2)
+        got = tap_budget(["Continue", "Next", "OK", "Done", "Confirm", "متابعة", "تأكيد"],
+                         wait=2.0, swipes=1)
+        snap("03_pin_round_%d" % pin_round)
+        log.append("pin round %d -> submitted, button %s, on sensor now: %s, screen changed: %s"
+                   % (pin_round, got or "none", on_sensor(),
+                      "yes" if set(texts(ui())) != before_texts else "no"))
 
     # 4. touch the sensor, but only when a sensor screen is actually up: fourteen blind touches
     # on the wrong screen cost twenty seconds and prove nothing.
@@ -3501,6 +3506,61 @@ def run_lock_fix():
              "active in it)" % cfg["expectedTitleAfterUnlock"]), d)
 
 
+def run_biometric_lock():
+    """C29: the lock screen with a fingerprint enrolled — is the print offered before the password?
+
+    The doctor was shown a lock screen that asked for a password and asked whether it should
+    offer his fingerprint first. That question can only be answered on a device that HAS a print:
+    with none enrolled the app correctly falls back to the password route, and a green there
+    would say nothing about the screen he will see. So the check enrols first, proves the
+    enrolment from the sensor's own count, and only then locks the app and reads the lock screen.
+    """
+    cfg = CFG["lock"]
+    cid = "C29"
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    enrolled, elog = enroll_fingerprint(d)
+    rec = {"enrolment": elog, "enrolled": enrolled}
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump(rec, f, ensure_ascii=False, indent=1)
+    if not enrolled:
+        check(cid, "biometric_prompt_before_password", "NOT-TESTED",
+              "ENV: no fingerprint could be enrolled on this device, so the lock screen cannot be "
+              "judged on whether it offers one. Last steps: %s"
+              % " || ".join(elog[-4:])[:400], d)
+        return
+
+    ensure_home()
+    ok, why = lock_app(cfg)
+    if ok is None:
+        check(cid, "biometric_prompt_before_password", "NOT-TESTED",
+              "a print is enrolled but the app has no lock control in this build: %s" % why, d)
+        return
+    if not ok:
+        check(cid, "biometric_prompt_before_password", "NOT-TESTED",
+              "a print is enrolled but the app did not lock: %s" % why, d)
+        return
+    time.sleep(2.0)
+    shot(os.path.join(d, "lock_with_print.png"))
+    t = texts(ui())
+    prompt = [x for x in t if any(p in x for p in cfg["promptTexts"])]
+    password_route = [x for x in t if cfg["passwordRoute"] in x]
+    system_prompt = [x for x in t if any(k in x for k in
+                                         ("Touch the sensor", "Fingerprint", "بصمة"))]
+    rec.update({"lock_texts": t[:30], "prompt": prompt,
+                "password_route": password_route, "system_prompt": system_prompt})
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump(rec, f, ensure_ascii=False, indent=1)
+    if prompt or system_prompt:
+        check(cid, "biometric_prompt_before_password", "PASS",
+              "a print is enrolled (the sensor reports it) and the lock screen offers it before the "
+              "password: %s" % " | ".join((prompt or system_prompt)[:4]), d)
+    else:
+        check(cid, "biometric_prompt_before_password", "FAIL",
+              "a print is enrolled and the lock screen does not offer it: the screen says %s"
+              % " | ".join(t[:14]), d)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     if not APK or not os.path.exists(APK):
@@ -3597,6 +3657,8 @@ def main():
         guarded(run_lock_button, CFG["lock"]["id"] + "e", "lock_button_tap_unlocks_at_font_13")
     if want("lockfix"):
         guarded(run_lock_fix, "C28", "lock_screen_usable")
+    if want("bio"):
+        guarded(run_biometric_lock, "C29", "biometric_prompt_before_password")
     # C30 asks whether the build he would install reaches its first screen. On the demo package
     # there is no sign-in to reach, so running it there is a red that says nothing about the app
     # — and a red that always burns teaches everyone to ignore red.

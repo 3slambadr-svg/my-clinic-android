@@ -31,7 +31,7 @@ GROUPS = CAT["groups"]
 
 # Stages main() runs outside the paths list. A requested id that starts with one
 # of these switches that stage on (C19b -> C19, C20f -> C20, C12c -> C12).
-STAGES = ("C17", "C19", "C20", "C21", "C12", "C28")
+STAGES = ("C17", "C19", "C20", "C21", "C12", "C28", "C29")
 
 GATE_CHECK_COUNT = 29   # every check a full walk reports, for the honesty line
 
@@ -176,6 +176,8 @@ def main():
             slices.add("lock")
         if stage_on("C28", ids):
             slices.add("lockfix")
+        if stage_on("C29", ids):
+            slices.add("bio")
         if "C30" in ids:
             slices.add("real")
         drive.ONLY[:] = sorted(slices)
@@ -191,6 +193,8 @@ def main():
             drive.run_lock = lambda: None
         if not stage_on("C28", ids):
             drive.run_lock_fix = lambda: None
+        if not stage_on("C29", ids):
+            drive.run_biometric_lock = lambda: None
     else:
         drive.ONLY[:] = []
         selected = [p["id"] for p in drive.CFG["paths"]] + list(STAGES)
