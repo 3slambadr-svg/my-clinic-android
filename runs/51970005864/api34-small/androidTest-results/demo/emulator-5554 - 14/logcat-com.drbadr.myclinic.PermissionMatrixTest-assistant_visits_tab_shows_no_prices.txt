@@ -1,0 +1,171 @@
+12-26 15:53:15.679  4890  5003 I TestRunner: started: assistant_visits_tab_shows_no_prices(com.drbadr.myclinic.PermissionMatrixTest)
+12-26 15:53:15.692  4890  5003 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@762af93]
+12-26 15:53:15.701  4890  5003 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 15:53:15.723   909   977 D SplashScreenView: Build android.window.SplashScreenView{5028305 V.E...... ......ID 0,0-0,0}
+12-26 15:53:15.723   909   977 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 15:53:15.723   909   977 D SplashScreenView: Branding: view: android.view.View{db7f5a G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 15:53:15.728   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 15:53:15.743  4890  4890 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6c4efe7 in: PRE_ON_CREATE
+12-26 15:53:15.744  4890  4890 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 15:53:15.757  4890  4890 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6c4efe7 in: CREATED
+12-26 15:53:15.758  4890  4890 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@6c4efe7
+12-26 15:53:15.760  4890  4890 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6c4efe7 in: STARTED
+12-26 15:53:15.761  4890  4890 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@6c4efe7
+12-26 15:53:15.763  4890  4890 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6c4efe7 in: RESUMED
+12-26 15:53:15.764  4890  4890 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@6c4efe7
+12-26 15:53:15.772   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 15:53:15.829   909  1001 D EGL_emulation: app_time_stats: avg=418.50ms min=8.92ms max=2148.98ms count=6
+12-26 15:53:15.858  4890  6539 W Firestore: (25.1.1) [WriteStream]: (57cef10) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 44000): connect failed: ECONNREFUSED (Connection refused)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 15:53:15.858  4890  6539 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 15:53:15.858  4890  6539 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 15:53:15.858  4890  6539 W Firestore: 	... 15 more
+12-26 15:53:15.858  4890  6539 W Firestore: }.
+12-26 15:53:15.889   547   566 W ziparchive: Unable to open '/data/app/~~31eBWLuVfH3KO8hG-OZP3A==/com.drbadr.myclinic.demo-YuX4unBzuP4N6X5SgYqdAA==/base.dm': No such file or directory
+12-26 15:53:15.891   547   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +179ms
+12-26 15:53:15.917   547  1977 I ImeTracker: com.drbadr.myclinic.demo:d6905512: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 15:53:15.917   547  1977 I ImeTracker: com.drbadr.myclinic.demo:d6905512: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 15:53:15.933  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 15:53:15.934  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 15:53:15.934  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 15:53:15.934  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 15:53:15.936  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 15:53:16.025   909   909 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 15:53:16.151  4890  5003 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-26 15:53:16.185  4890  4890 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 15:53:16.193  1184  2662 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 15:53:16.195  1184  5408 I IPCThreadState: oneway function results for code 2 on binder at 0x710544101830 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 15:53:16.226  1184  1233 I ImeTracker: com.google.android.apps.nexuslauncher:482811a8: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 15:53:16.226  1184  1233 I ImeTracker: com.google.android.apps.nexuslauncher:482811a8: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 15:53:16.234  2040  3459 I PBSessionCacheImpl: Deleted sessionId[8973813182821788] from persistence.
+12-26 15:53:16.263  2040  2687 W SearchServiceCore: Abort, client detached.
+12-26 15:53:16.268   909   975 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@2ad4a81
+12-26 15:53:16.269   547  1980 W InputManager-JNI: Input channel object 'e81bee8 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 15:53:16.300  4890  4890 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6c4efe7 in: PAUSED
+12-26 15:53:16.300  4890  4890 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@6c4efe7
+12-26 15:53:16.302   909   977 D SplashScreenView: Build android.window.SplashScreenView{4f4a9ae V.E...... ......ID 0,0-0,0}
+12-26 15:53:16.302   909   977 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 15:53:16.302   909   977 D SplashScreenView: Branding: view: android.view.View{273734f G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 15:53:16.319   359  6979 I resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10156 0}
+12-26 15:53:16.319   359  6980 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 15:53:16.319   359  6980 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7dfa5e4b3510
+12-26 15:53:16.319   359  6980 I resolv  : doQuery: rcode=0, ancount=8, return value=265
+12-26 15:53:16.323   909  1001 D EGL_emulation: app_time_stats: avg=164.87ms min=3.97ms max=965.94ms count=9
+12-26 15:53:16.327   359  6981 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 15:53:16.327   359  6981 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7dfb2e4bf850
+12-26 15:53:16.327   359  6981 I resolv  : doQuery: rcode=0, ancount=8, return value=169
+12-26 15:53:16.349   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: Could not register for notifications with InnerTube:
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: abqx: zvm: Precondition check failed.
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at yyi.r(PG:5)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at yyi.b(PG:2)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at abqp.d(PG:4)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at agsb.c(PG:63)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at agsb.i(PG:4)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at agsb.c(PG:92)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at agsb.j(PG:38)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at agsb.d(PG:3)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at smg.run(PG:2)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at snu.run(PG:5)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at abpb.e(PG:5)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at zhp.f(PG:1)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at zhp.e(PG:1)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at zgl.run(PG:19)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at aosb.run(PG:3)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at yxr.run(PG:11)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: Caused by: efc
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	at zgl.run(PG:13)
+12-26 15:53:16.412  2003  2668 W YouTubeMusic: 	... 5 more
+12-26 15:53:16.444  5048  5069 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 15:53:16.493  1658  1758 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdownVoiceInternal():95 shutdownVoiceInternal()
+12-26 15:53:16.675  1859  2184 I AiAiEcho: Predicting[0]:
+12-26 15:53:16.675  1859  2184 I AiAiEcho: EchoTargets:
+12-26 15:53:16.675  1859  2184 I AiAiEcho: Filtered by AiAi flag check:
+12-26 15:53:16.675  1859  2184 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 15:53:16.675   547  1912 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 15:53:16.680  1184  2662 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=189, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@d8f624b
+12-26 15:53:16.706  1859  2184 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 15:53:16.711  2040  2040 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 15:53:16.722  2040  2687 I A       : Using proto config with mendel
+12-26 15:53:16.722  2040  2687 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 15:53:16.727  2040  2687 I A       : Using proto config with mendel
+12-26 15:53:16.795  1184  1184 D SearchTargetUtil:  query= size=15
+12-26 15:53:16.795  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=toyota celica rally reveal,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=toyota celica rally reveal searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: fc691fa6-7099-4c24-8142-1749ee81b900
+12-26 15:53:16.795  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=matteo paz nasa ai discovery,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=matteo paz nasa ai discovery searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 58608009-8c2e-4ea7-bd8d-dd77bff961b7
+12-26 15:53:16.795  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=android auto youtube workaround,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=android auto youtube workaround searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 30095048-bbd2-4ddb-99c4-2b01a052562b
+12-26 15:53:16.795  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nick cannons baby mamas,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=nick cannons baby mamas searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 8af2d7aa-8a37-4a68-82ee-ad17171c44d3
+12-26 15:53:16.796  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=elon musk jimmy panetta dispute,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=elon musk jimmy panetta dispute searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 094c9173-7fa4-4af0-bb22-d391e2ae7d92
+12-26 15:53:16.796  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=miami heat dancer collapsed,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=miami heat dancer collapsed searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 9008f68b-c4f1-4905-a949-38ad70c8ed67
+12-26 15:53:16.796  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=dry dock,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=dry dock searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 15099b0e-a311-46b0-9d76-42613b41003a
+12-26 15:53:16.796  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=merry christmas blessings,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=merry christmas blessings searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5a2a3fa8-e4ac-4649-b185-fdf8d3797d09
+12-26 15:53:16.796  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cuba navy warship,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=cuba navy warship searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: dd599160-252e-4bed-8f94-7498fd358622
+12-26 15:53:16.796  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=jalen coker injury,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=jalen coker injury searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b8c61b4d-8a56-400c-ba4a-3c752055290b
+12-26 15:53:16.796  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=keke palmer son leo christmas,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=keke palmer son leo christmas searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ef9de865-492a-4614-b098-f916f9e1a7c0
+12-26 15:53:16.796  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=warren buffett successor cash signal,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=warren buffett successor cash signal searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 56157f19-d2f8-425e-82f6-8722d461ec96
+12-26 15:53:16.796  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=lukas tomka hockey,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=lukas tomka hockey searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 73ef6fa7-09b7-4ecc-85ef-b37f76e99f12
+12-26 15:53:16.796  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=doj epstein files,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=doj epstein files searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 9c62535f-239c-4968-b71f-9a997c243151
+12-26 15:53:16.796  1184  1184 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=full moon supermoon,group_id=web119244,response_id=cf816a5c-1577-4507-bee4-90b733ebfa28,support_query_builder=false,} searchAction=full moon supermoon searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f898beaa-e826-4412-9b28-19b2da36e3d9
+12-26 15:53:16.907   547  1980 I ImeTracker: com.google.android.apps.nexuslauncher:bec45e67: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 15:53:16.908   547  1980 I ImeTracker: com.google.android.apps.nexuslauncher:bec45e67: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 15:53:16.910  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 15:53:16.915  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 15:53:16.915  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 15:53:16.915  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 15:53:16.918  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 15:53:17.177   425   437 W VsyncModulator: setTransactionSchedule: Unexpected EarlyEnd
+12-26 15:53:17.198   909   975 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ba47d47
+12-26 15:53:17.200   547   896 W InputManager-JNI: Input channel object '8e9d953 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 15:53:17.249   909   975 W FrameTracker: Missed App frame:UNKNOWN: 12, 108448, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 15:53:17.249   909   975 W FrameTracker: Missed SF frame:UNKNOWN: 12, 108448, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 15:53:17.249   909   975 W FrameTracker: Missing HWUI jank callback for vsyncId: 108448, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 15:53:17.249   909   975 W FrameTracker: Missed App frame:UNKNOWN: 76, 108477, 121627290, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 15:53:17.249   909   975 W FrameTracker: Missed SF frame:UNKNOWN: 76, 108477, 121627290, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 15:53:17.250   909   975 W FrameTracker: Missed App frame:UNKNOWN: 76, 108512, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 15:53:17.250   909   975 W FrameTracker: Missed SF frame:UNKNOWN: 76, 108512, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 15:53:17.250   909   975 W FrameTracker: Missing HWUI jank callback for vsyncId: 108512, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 15:53:17.250   909   975 W FrameTracker: Missed App frame:UNKNOWN: 76, 108571, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 15:53:17.250   909   975 W FrameTracker: Missed SF frame:UNKNOWN: 76, 108571, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 15:53:17.250   909   975 W FrameTracker: Missing HWUI jank callback for vsyncId: 108571, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 15:53:17.250   909   975 W FrameTracker: Missed App frame:UNKNOWN: 74, 108594, 171116511, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 15:53:17.250   909   975 W FrameTracker: Missed SF frame:UNKNOWN: 74, 108594, 171116511, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 15:53:17.411  5048  5048 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ef50635
+12-26 15:53:17.431   547  1977 W InputManager-JNI: Input channel object 'ff105fd com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 15:53:17.435  4890  4890 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6c4efe7 in: STOPPED
+12-26 15:53:17.435  4890  4890 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@6c4efe7
+12-26 15:53:17.453  4890  4890 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6c4efe7 in: DESTROYED
+12-26 15:53:17.453  4890  4890 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 15:53:17.454  4890  4890 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@55efffb
+12-26 15:53:17.459   547   896 W InputManager-JNI: Input channel object 'cb0f739 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 15:53:17.474  4890  5003 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@762af93]
+12-26 15:53:17.474  4890  5003 I TestRunner: finished: assistant_visits_tab_shows_no_prices(com.drbadr.myclinic.PermissionMatrixTest)
