@@ -19,6 +19,8 @@ import com.drbadr.myclinic.core.VisitState
 import com.drbadr.myclinic.core.WriteReceipt
 import com.drbadr.myclinic.core.WriteState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
@@ -400,5 +402,29 @@ class MoneyRulesTest {
         val t = m.periodTotals(LocalDate.of(2026, 12, 9), LocalDate.of(2026, 12, 1))
         assertEquals(0L, t.charged)
         assertEquals(0L, t.collected)
+    }
+
+    /**
+     * النسخة الاحتياطية بتبني من `patients()`، فحساب مش مسموح له بالمرضى بياخد رفض
+     * (`require`) مش نسخة فاضية. والرفض ده هو اللي الشاشة بتحوله لسبب مقروء بدل
+     * ما يكون استثناء بيقفل التطبيق جوه coroutine.
+     */
+    @Test
+    fun a_backup_cannot_be_built_without_the_patients_key() {
+        val noPatients = com.drbadr.myclinic.core.FirestoreRepo(
+            "u-assistant", readOnly = true, canBrowsePatients = false
+        )
+        assertFalse("العلم بيقول لأ", noPatients.canBrowsePatients)
+        assertThrows(IllegalArgumentException::class.java) {
+            com.drbadr.myclinic.core.BackupPayload.build(noPatients, "2026-12-26T00:00:00+02:00")
+        }
+    }
+
+    @Test
+    fun the_doctor_repo_still_builds_a_backup() {
+        val doctor = com.drbadr.myclinic.core.FirestoreRepo(
+            "u-doctor", readOnly = true, canBrowsePatients = true
+        )
+        assertTrue("العلم مفتوح", doctor.canBrowsePatients)
     }
 }

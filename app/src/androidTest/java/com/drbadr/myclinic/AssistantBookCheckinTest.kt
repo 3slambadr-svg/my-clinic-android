@@ -218,6 +218,24 @@ class AssistantBookCheckinTest {
         assertEquals("قايمة الأدوية للقراية بس", 0, nodes("+ دوا"))
     }
 
+    /**
+     * الحالة اللي كانت بتقفل التطبيق: مساعد عنده «الإعدادات» بس من غير «المرضى».
+     * الكارت كان بينادي `BackupPayload.build` جوه coroutine، والـ`require` بيرمي،
+     * والاستثناء من غير معالج بيقفل التطبيق. دلوقتي بيقول السبب وبيقفل الكارت.
+     */
+    @Test
+    fun settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app() {
+        val s = AppState(demo = true).apply {
+            identity = IdentityState.Ready(
+                "u-ana-settings", "ana2@clinic.test", Role.ASSISTANT,
+                mapOf("settings" to true, "patients" to false, "accounts" to false)
+            )
+        }
+        render { SettingsPage(s) }
+        assertTrue("بيقول السبب", nodes("مش مسموح له بقراية المرضى") > 0)
+        assertEquals("ومفيش زرار نسخة دلوقتي", 0, nodes("نسخة دلوقتي"))
+    }
+
     // ------------------------------------------------------------ ٧) ملف المريض
 
     /** «انا» معندهاش «المرضى»، فملف المريض مقفول — واختيار المريض للحجز لسه شغال. */
