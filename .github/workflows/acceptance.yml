@@ -95,8 +95,32 @@ jobs:
           path: app/build/outputs/apk/readonly/*.apk
           if-no-files-found: warn
 
+      # Robolectric بيجيب `android-all` من Maven في وقت التشغيل. تلات مرات في ليلة واحدة
+      # الجلب ده فشل (MavenArtifactFetcher → HttpURLConnection) وC02 طلع أحمر على كود
+      # سليم. الكاش بيخلي الجلب يحصل مرة، والـretry بيغطي أول تشغيل أو كاش بايظ.
+      - name: Cache Robolectric's android-all
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository/org/robolectric
+            ~/.cache/robolectric
+          key: robolectric-android-all-${{ runner.os }}-${{ hashFiles('app/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            robolectric-android-all-${{ runner.os }}-
+
       - name: Unit tests
-        run: gradle :app:testDemoUnitTest --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          if gradle :app:testDemoUnitTest --no-daemon --stacktrace; then
+            exit 0
+          fi
+          # فشل جلب مش فشل تيست: لو الأثر في النتايج، جرّب مرة واحدة تانية بنفس المهمة.
+          if grep -rqs MavenArtifactFetcher app/build/test-results/; then
+            echo "::warning::the first attempt hit a Maven fetch failure (MavenArtifactFetcher); retrying once"
+            gradle :app:testDemoUnitTest --no-daemon --stacktrace
+          else
+            exit 1
+          fi
 
       - name: Locate the APK
         id: apk
