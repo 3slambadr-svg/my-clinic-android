@@ -244,6 +244,36 @@ fun main() {
     pcheck("queued_payment.state_after_replay",
         q2.writeState("payments", "pay-9").toString(), "ACKED")
 
+    // الفرع التاني من حكم السحابة: السحابة نفسها بتقول «الكتابة دي لسه معلّقة».
+    // الحالة QUEUED هنا من غير أي بند في الطابور — الدليل من المستند مش من Outbox —
+    // وبعد ما السحابة تأكّدها وبنقرا تاني، بترجع ACKED.
+    seed("payments/pay-cloud", "patientId" to "p-queue", "amount" to 80.0, "method" to "كاش",
+        "date" to day.toString())
+    FakeServer.pendingDocs.add("$CLINIC/payments/pay-cloud")
+    val cp = FirestoreRepo("uid-doctor", readOnly = false)
+    cp.loadAll { _, _ -> }
+    println("cloud pending: queue=${Outbox.size()} | state=${cp.writeState("payments", "pay-cloud")}")
+    pcheck("cloud_pending.reads_queued", cp.writeState("payments", "pay-cloud").toString(), "QUEUED")
+    FakeServer.pendingDocs.remove("$CLINIC/payments/pay-cloud")
+    val cp2 = FirestoreRepo("uid-doctor", readOnly = false)
+    cp2.loadAll { _, _ -> }
+    pcheck("cloud_pending.reads_acked_after_cleared", cp2.writeState("payments", "pay-cloud").toString(), "ACKED")
+
+    // مين يكسب لما التطبيق نفسه كتب الدفعة، والسحابة بعدها قالت إن الكتابة لسه معلّقة؟
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val sess = FirestoreRepo("uid-doctor", readOnly = false)
+    sess.loadAll { _, _ -> }
+    sess.addPayment(Payment("pay-sess", "p-queue", 60.0, PayMethod.CASH, at, "د/ إسلام"))
+    val sessAcked = sess.writeState("payments", "pay-sess")
+    FakeServer.pendingDocs.add("$CLINIC/payments/pay-sess")
+    sess.loadAll { _, _ -> }
+    println("session vs cloud: after write=$sessAcked | same instance reload=${sess.writeState("payments", "pay-sess")} | cloud says pending=true")
+    pcheck("cloud_pending.session_result_wins", sess.writeState("payments", "pay-sess").toString(), "ACKED")
+    val sess2 = FirestoreRepo("uid-doctor", readOnly = false)
+    sess2.loadAll { _, _ -> }
+    pcheck("cloud_pending.fresh_instance_says_queued", sess2.writeState("payments", "pay-sess").toString(), "QUEUED")
+    FakeServer.pendingDocs.remove("$CLINIC/payments/pay-sess")
+
     // تعديل حالة اتسجل والشبكة واقعة، وبعدها تحميل ناجح: الصف لازم يفضل كامل
     // (اسم وسعر من السحابة) وحالته الجديدة من الطابور — مش حجز من غير اسم.
     seed("bookings/bk-q", "patientId" to "p-queue", "patientName" to "سارة",
@@ -328,7 +358,22 @@ private fun pcheck(name: String, app: String, want: String) {
     println("P|$name|app=$app|want=$want|" + if (ok) "PASS" else "FAIL")
 }
 
+/**
+ * أوراكل مامتحملش ≠ خلاف بين الطرفين.
+ *
+ * لو الصفحة نفسها ماقرتش (fetch فشل، الصفحة فاضية، timeout)، كل فحص بيقارن معاها بيطلع
+ * web=MISSING — وده بيتحسب «خلاف» وبيطلع عشرات الفحوص الحمرا على كود سليم. الفرق:
+ * app=X|web=Y خلاف حقيقي، وweb=MISSING والأوراكل واقع يعني الفحص ماتقاش.
+ */
+private var oracleFailure: String? = null
+private val oracleSkipped = mutableListOf<String>()
+
 private fun check(name: String, app: String, web: String) {
+    if (web == "MISSING" && oracleFailure != null) {
+        oracleSkipped.add(name)
+        println("CROSS|$name|app=$app|web=NOT_EVALUATED|SKIP")
+        return
+    }
     val ok = app == web
     if (!ok) crossFails++
     println("CROSS|$name|app=$app|web=$web|" + if (ok) "PASS" else "FAIL")
@@ -393,6 +438,16 @@ private fun oracle(pid: String): Map<String, String> {
         out["__exit"] = p.exitValue().toString()
     } finally {
         f.delete()
+    }
+    val why = when {
+        out["__error"] != null -> out["__error"]
+        out["__exit"] != "0" -> "web-oracle exit=" + out["__exit"] +
+            (out["__noise"]?.let { " — " + it.take(200) } ?: "")
+        else -> null
+    }
+    if (why != null) {
+        oracleFailure = why
+        println("ORACLE|failed|$why")
     }
     return out
 }
@@ -1075,5 +1130,12 @@ fun crossFrontEnd(): Int {
     check("sequence.4.visit_paid", pounds(Money(repo).visitPaid(repo.visitsOf(pid).first())),
         web["visit.v-seq.paid"] ?: "MISSING")
 
+    oracleFailure?.let { why ->
+        check(
+            "cross.oracle_loaded",
+            "oracle did not load: $why | not evaluated (" + oracleSkipped.size + "): " + oracleSkipped.joinToString(","),
+            "oracle loaded"
+        )
+    }
     return crossFails
 }

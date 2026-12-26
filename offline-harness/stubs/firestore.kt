@@ -14,8 +14,11 @@ object FakeServer {
     val docs = linkedMapOf<String, MutableMap<String, Any?>>()
     /** المستمعين اللي اتفتحوا — الفحص بيسأل «اتفتح مستمع ولا لأ»، مش «وصل حدث ولا لأ». */
     val listeners = mutableListOf<ListenerRegistration>()
+    /** المستندات اللي السحابة لسه شايفة كتابتها معلّقة (بالمسار الكامل). الفحص بيحط فيها
+     *  مستند بعينه عشان `metadata.hasPendingWrites()` تقدر تقول true ليه و false لغيره. */
+    val pendingDocs = mutableSetOf<String>()
     val log = mutableListOf<String>()
-    fun reset() { docs.clear(); log.clear(); listeners.clear(); mode = Mode.ONLINE }
+    fun reset() { docs.clear(); log.clear(); listeners.clear(); pendingDocs.clear(); mode = Mode.ONLINE }
 
     private fun check(v: Any?) {
         when (v) {
@@ -164,7 +167,7 @@ class SnapshotMetadata(val pendingWrites: Boolean = false, val fromCache: Boolea
 }
 
 class DocumentSnapshot(val id: String, private val data: Map<String, Any?>?, val reference: DocumentReference) {
-    val metadata: SnapshotMetadata get() = SnapshotMetadata()
+    val metadata: SnapshotMetadata get() = SnapshotMetadata(pendingWrites = FakeServer.pendingDocs.contains(reference.path))
     fun exists(): Boolean = data != null
     fun get(k: String): Any? = data?.get(k)
     fun getString(k: String): String? = data?.get(k) as? String
