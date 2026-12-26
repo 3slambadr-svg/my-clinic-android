@@ -837,8 +837,23 @@ def supplies_store_payment():
     if not tap_label("إغلاق", exact=True):
         drive.sh("input", "keyevent", "KEYCODE_BACK")
     time.sleep(1.4)
-    scroll_to_top()
-    counted, ls = has_any("الدفعات (1)")
+    # الكارت ممكن يكون تحت الشاشة (شاشة صغيرة أو خط كبير)، فبننزل لحد ما زرار
+    # «الدفعات (n)» يتركّب وبنقرا الرقم اللي عليه — مش بندوّر على النص الثابت،
+    # وإلا الفحص بيقول أحمر على جهاز شاشته أقصر وهو سليم.
+    card_label = None
+    ls = []
+    for _ in range(8):
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            nodes = []
+        ls = [(n["text"] or "").strip() for n in nodes if (n["text"] or "").strip()]
+        card_label = next((t for t in ls if t.startswith("الدفعات (")), None)
+        if card_label:
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+    counted = bool(card_label and "(1)" in card_label)
     shot("22d_card_after_pay.png")
     # الحوار اللي اتدفع فيه فضل يقول «دفعت: 0» و«مفيش دفعات» بعد ما الدفعة اتسجلت.
     # السؤال اللي بيفرق: التركيب الجديد شايفها ولا لأ؟ فبنفتح الحوار تاني ونقرا.
@@ -875,13 +890,13 @@ def supplies_store_payment():
     ok = bool(said and moved and counted and found)
     if ok:
         detail = ("the dialog said «الدفعة اتسجلت في المصروفات» and «دفعت: 300», the card reads "
-                  "«الدفعات (1)», المصروفات holds «%s», and a reopened dialog reads %s"
-                  % (found[:100], (reopened or "not reopened")[:80]))
+                  "«%s», المصروفات holds «%s», and a reopened dialog reads %s"
+                  % (card_label or "الدفعات (1)", found[:100], (reopened or "not reopened")[:80]))
     else:
         detail = ("said=%s · «دفعت: 300» in the dialog that paid=%s · «الدفعات (1)» on the card=%s · "
-                  "«دفعة لاستور» row=%s · dialog reopened reads=%s | on screen: %s"
-                  % (said, moved, counted, (found or "none")[:60], (reopened or "not reopened")[:80],
-                     " | ".join(ls[:8])[:120]))
+                  "«دفعة لاستور» row=%s · dialog reopened reads=%s · card label=%s | on screen: %s"
+                  % (said, moved, counted, (found or "none")[:60], (reopened or "not reopened")[:60],
+                     card_label or "no «الدفعات (» label found", " | ".join(ls[:8])[:120]))
     return rec("P22", "store_payment_posts_expense", ok, detail)
 
 
