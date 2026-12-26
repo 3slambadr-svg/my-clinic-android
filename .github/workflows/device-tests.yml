@@ -124,6 +124,7 @@ jobs:
             adb shell wm density | sed 's/^/effective_wm_density=/' | tee -a results/layout/lane-profile.txt;
             adb shell settings get system font_scale | sed 's/^/effective_font_scale=/' | tee -a results/layout/lane-profile.txt;
             adb shell am force-stop com.drbadr.myclinic.demo || true;
+            bash gate/biometric-enroll.sh results/biometric/enroll.txt || true;
             set +e;
             gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; rc=$?;
             if [ "$LANE_NAME" = "api34-small" ]; then Q_RUNNER=com.drbadr.myclinic.demo.test/androidx.test.runner.AndroidJUnitRunner;
