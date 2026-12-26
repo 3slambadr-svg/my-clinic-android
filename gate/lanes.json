@@ -1,0 +1,176 @@
+{
+ "_comment": "Device lanes for the my-clinic-android acceptance gate. One lane = one AVD = one runner = one job. gate/lane.py reads this file, .github/workflows/lanes.yml builds its matrix from it, so adding a device is a line here and nothing else.",
+ "_rules": [
+  "A lane is a device profile, not a check: the same walk runs on every lane, which is the only way two lanes can be compared.",
+  "groups split the walk by screen. 'all' is the whole gate. Keep group ids to checks the driver really runs.",
+  "cores/ram are per emulator. One emulator per runner gets all 4 vCPU; that is the whole point of a lane.",
+  "A lane must add a shape, not a copy: api29-pixel2 is the oldest API, api35-pixel7 the newest, api34-small the smallest screen, api34-small-bigfont that screen at font 1.3, api34-font2 the largest font, api34-arabic the RTL locale, api34-pixel5 the reference. Two lanes on the same AVD with the same locale and font are one lane, and the second one costs a runner for nothing."
+ ],
+ "applicationId": "com.drbadr.myclinic.demo",
+ "_policy": [
+  "Capacity: one emulator per branch lane, three on the head. Six lanes on every branch run is what put the screenshots forty minutes behind; three emulators on one branch is a fifth of the account's runners.",
+  "A lane costs one runner for up to an hour, so the count is the whole budget. A branch run is a smoke check: one small device, which is where Arabic rows and five tabs overflow first.",
+  "The head gets three because that is the tree a ship decision is read from: the control device, the small device, and the small device at font 1.3, which is the configuration that found the bar covering «دخول».",
+  "An explicit lanes= input still wins: ask for api34-small-bigfont and you get exactly that."
+ ],
+ "policy": {
+  "head_ref": "fix/integration",
+  "head_lanes": [
+   "api34-small",
+   "api34-small-bigfont",
+   "api34-arabic",
+   "api35-pixel7",
+   "api29-pixel2",
+   "api34-pixel5"
+  ],
+  "branch_lanes": [
+   "api34-small",
+   "api34-small-bigfont",
+   "api34-arabic"
+  ]
+ },
+ "groups": {
+  "all": [],
+  "home": [
+   "C08",
+   "C09",
+   "C10",
+   "C11",
+   "C17"
+  ],
+  "prescription": [
+   "C19",
+   "C19b"
+  ],
+  "money": [
+   "C20a",
+   "C20b",
+   "C20c",
+   "C20d",
+   "C20e",
+   "C20f",
+   "C20g",
+   "C20h"
+  ],
+  "lock": [
+   "C12",
+   "C12b",
+   "C12c",
+   "C12d"
+  ],
+  "screens": [
+   "C08",
+   "C09",
+   "C10",
+   "C11",
+   "C22",
+   "C23",
+   "C24",
+   "C25"
+  ],
+  "visits": [
+   "C21"
+  ]
+ },
+ "lanes": [
+  {
+   "name": "api34-pixel5",
+   "api": 34,
+   "target": "google_apis",
+   "profile": "pixel_5",
+   "cores": 4,
+   "ram": "3072M",
+   "locale": "en-US",
+   "font_scale": "1.0",
+   "why": "the control: exactly the device the gate has used since it started, so a lane result can be read against the old numbers"
+  },
+  {
+   "name": "api29-pixel2",
+   "api": 29,
+   "target": "google_apis",
+   "profile": "pixel_2",
+   "cores": 4,
+   "ram": "2048M",
+   "locale": "en-US",
+   "font_scale": "1.0",
+   "why": "oldest Android the clinic phones run: API 29, 1080x1920 @420dpi. Edge-to-edge, notification channels and the print sheet all differ here"
+  },
+  {
+   "name": "api35-pixel7",
+   "api": 35,
+   "target": "google_apis",
+   "profile": "pixel_7",
+   "cores": 4,
+   "ram": "2048M",
+   "locale": "en-US",
+   "font_scale": "1.0",
+   "why": "newest Android: API 35, 1080x2400 @420dpi, forced edge-to-edge and the stricter background/notification rules"
+  },
+  {
+   "name": "api34-small",
+   "api": 34,
+   "target": "google_apis",
+   "profile": "Nexus 4",
+   "cores": 4,
+   "ram": "2048M",
+   "locale": "en-US",
+   "font_scale": "1.0",
+   "why": "small screen 768x1280 @320dpi: Arabic rows, the today card and the five-tab bar overflow here first"
+  },
+  {
+   "name": "api34-arabic",
+   "api": 34,
+   "target": "google_apis",
+   "profile": "pixel_5",
+   "cores": 4,
+   "ram": "3072M",
+   "locale": "ar-EG",
+   "font_scale": "1.0",
+   "why": "Arabic system locale: RTL system dialogs, Arabic dates in the print and file sheets, Arabic number formatting"
+  },
+  {
+   "name": "api34-bigfont",
+   "api": 34,
+   "target": "google_apis",
+   "profile": "pixel_5",
+   "cores": 4,
+   "ram": "3072M",
+   "locale": "en-US",
+   "font_scale": "1.3",
+   "why": "font scale 1.3, the accessibility setting a doctor with bad eyesight turns on: clips Arabic labels that fit at 1.0"
+  },
+  {
+   "name": "api30-pixel4",
+   "api": 30,
+   "target": "google_apis",
+   "profile": "pixel_4",
+   "cores": 4,
+   "ram": "2048M",
+   "locale": "en-US",
+   "font_scale": "1.0",
+   "why": "API 30 pixel_4: the version where the nav pill hands back zero-size items, which is exactly the case the lock flow has to survive"
+  },
+  {
+   "name": "api34-small-bigfont",
+   "api": 34,
+   "target": "google_apis",
+   "profile": "Nexus 4",
+   "cores": 4,
+   "ram": "2048M",
+   "locale": "en-US",
+   "font_scale": "1.3",
+   "why": "384x640 dp at font scale 1.3: the smallest viewport at the largest accessibility text, where a screen that fits at 1.0 has to overflow"
+  },
+  {
+   "name": "api34-font2",
+   "api": 34,
+   "target": "google_apis",
+   "profile": "pixel_5",
+   "cores": 4,
+   "ram": "3072M",
+   "locale": "en-US",
+   "font_scale": 2.0,
+   "why": "the largest font the system offers: every fixed-height row and every bar that sits over a label breaks here first"
+  }
+ ]
+}
