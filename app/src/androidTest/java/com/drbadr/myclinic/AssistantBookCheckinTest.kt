@@ -38,9 +38,12 @@ import org.junit.runner.RunWith
  * كل حاجة، والمساعد `perms[key] == true` بس. فالمصفوفة هنا مابتختبرش الشاشة،
  * بتختبر إن الشاشة سألت.
  *
- * ثلاث اختبارات في الملف ده **أحمر عن قصد** لحد ما تتصلح، وهي اللي بيقيسها:
- * ملف المريض بيتفتح من غير مفتاح «المرضى»، وكارت النسخ الاحتياطي مفتوح،
- * وقايمة الأدوية بتتعدّل. كل واحد مكتوب عليه «متوقع أحمر».
+ * وملاحظة على الحارس نفسه: «انا» مالوش مفتاح «المرضى»، فملف المريض **مش بيتفتح**
+ * أصلاً — الشاشة بترجع كارت «مش مسموح» قبل ما ترسم أي زرار فلوس. فاختبار كان
+ * بيدوس على «+ دفعة» لـ«انا» كان بيدوس على زرار التطبيق مش بيرسمه أصلاً،
+ * ويرمي «could not find any node» قبل ما يقيس حاجة. اللي بيتقاس دلوقتي:
+ * الملف مقفول لـ«انا» بسبب، والحارس التاني (يفتح الملف ومفتاح الفلوس مقفول)
+ * بيتقاس على حساب بيفتح الملف فعلاً — وده اللي بيشغّل `refuseMoney`.
  */
 @RunWith(AndroidJUnit4::class)
 class AssistantBookCheckinTest {
@@ -116,38 +119,56 @@ class AssistantBookCheckinTest {
 
     // ------------------------------------------------------------ ٢) المدفوعات
 
+    // ------------------------------------------------------------ ٣) الخصومات
+
+    /**
+     * الحارس التاني: حساب بيفتح ملف المريض (عنده «المرضى») ومفتاح الفلوس مقفول.
+     * هنا الأزرار بتترسم وبتضغط، والضغط لازم يرفض ويقول السبب — من غير ما يفتح حوار.
+     */
+    private fun fileWithoutMoney(): AppState = AppState(demo = true).apply {
+        identity = IdentityState.Ready(
+            uid = "u-file",
+            email = "file@clinic.test",
+            role = Role.ASSISTANT,
+            perms = mapOf("patients" to true, "checkin" to true)
+        )
+    }
+
     @Test
-    fun ana_cannot_record_a_payment_from_the_patient_file() {
-        val s = ana()
+    fun without_the_money_key_a_payment_from_the_file_is_refused() {
+        val s = fileWithoutMoney()
         val before = s.repo.paymentsOf("p1").size
         render { PatientFileScreen(s, "p1") }
+        assertTrue("الزرار مرسوم للي بيفتح الملف", nodes("+ دفعة") > 0)
         rule.onNodeWithText("+ دفعة").performClick()
         rule.waitForIdle()
         assertEquals("مفيش دفعة اتسجلت", before, s.repo.paymentsOf("p1").size)
         assertEquals("حوار الدفعة مفتحش", 0, nodes("حفظ"))
-        assertTrue("وبيقول السبب", nodes("محتاج حاجة كمان") > 0)
+        assertTrue("والرفض اتسجل بسبب", s.refusal != null)
     }
 
-    // ------------------------------------------------------------ ٣) الخصومات
-
     @Test
-    fun ana_cannot_add_a_discount() {
-        val s = ana()
+    fun without_the_money_key_a_discount_is_refused() {
+        val s = fileWithoutMoney()
         val before = s.repo.discountsOf("p1").size
         render { PatientFileScreen(s, "p1") }
+        assertTrue("الزرار مرسوم للي بيفتح الملف", nodes("+ خصم") > 0)
         rule.onNodeWithText("+ خصم").performClick()
         rule.waitForIdle()
         assertEquals("مفيش خصم اتسجل", before, s.repo.discountsOf("p1").size)
         assertEquals("حوار الخصم مفتحش", 0, nodes("حفظ"))
-        assertTrue("وبيقول السبب", nodes("محتاج حاجة كمان") > 0)
+        assertTrue("والرفض اتسجل بسبب", s.refusal != null)
     }
 
     @Test
-    fun ana_cannot_edit_money() {
-        render { PatientFileScreen(ana(), "p1") }
+    fun without_the_money_key_editing_money_is_refused() {
+        val s = fileWithoutMoney()
+        render { PatientFileScreen(s, "p1") }
+        assertTrue("الزرار مرسوم للي بيفتح الملف", nodes("تعديل الفلوس") > 0)
         rule.onNodeWithText("تعديل الفلوس").performClick()
         rule.waitForIdle()
         assertEquals("حوار تعديل الفلوس مفتحش", 0, nodes("السعر بعد الخصم"))
+        assertTrue("والرفض اتسجل بسبب", s.refusal != null)
     }
 
     @Test
@@ -278,6 +299,10 @@ class AssistantBookCheckinTest {
     fun ana_cannot_open_a_patient_file_without_the_patients_key() {
         render { PatientFileScreen(ana(), "p1") }
         assertEquals("ملف المريض مقفول من غير مفتاح المرضى", 0, nodes("أحمد محمود"))
+        assertTrue("وبيقول السبب", nodes("مش مسموح") > 0)
+        assertEquals("ومفيش زرار دفعة", 0, nodes("+ دفعة"))
+        assertEquals("ومفيش زرار خصم", 0, nodes("+ خصم"))
+        assertEquals("ومفيش تعديل فلوس", 0, nodes("تعديل الفلوس"))
     }
 
     // ------------------------------------------------------------ ٨) اللي مسموح له

@@ -9,11 +9,24 @@
 name: device-tests
 
 on:
+  # Dispatch بيسأل سؤال واحد (كلاس معيّن، وخط معيّن) فبياخد إيموليتور واحد.
   workflow_dispatch:
+    inputs:
+      test_classes:
+        description: 'كلاس أو أكتر بالفواصل (فاضي = السويت كلها)'
+        required: false
+        default: ''
+      font_scale:
+        description: 'خط غير خط اللين (فاضي = خط اللين)'
+        required: false
+        default: ''
   push:
     branches:
       - main
       - 'feat/**'
+      # الفرع اللي بيتشحن هو fix/integration، وكان مش في الليستة دي — فكل رقم
+      # جهاز كنا بنقوله بيوصف شجرة متأخرة عنه. الفرع اللي بيتشحن لازم يتقاس.
+      - 'fix/**'
       - 'lanes/**'
     paths-ignore:
       - '.github/**'
@@ -27,6 +40,13 @@ jobs:
     name: androidTest · ${{ matrix.lane.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # إيموليتور واحد لكل فرع، وتلاتة على الليد اللي بيتشحن بس: الصغير هو اللي
+    # بيوريك المشكلة الأول، فمش محتاج تلات أجهزة على كل فرع عشان تعرف.
+    # ولو حد عمل dispatch، سؤاله واحد فبياخد لين واحد.
+    if: >-
+      ${{ (github.event_name == 'workflow_dispatch' && matrix.lane.name == 'api34-small')
+          || (github.event_name != 'workflow_dispatch' && (matrix.lane.name == 'api34-small'
+              || github.ref == 'refs/heads/fix/integration' || github.ref == 'refs/heads/main')) }}
     concurrency:
       group: device-tests-${{ matrix.lane.name }}-${{ github.ref }}
       cancel-in-progress: false
@@ -84,9 +104,10 @@ jobs:
       - name: Boot the emulator and run the tests
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          LANE_FONT: ${{ matrix.lane.font }}
+          LANE_FONT: ${{ github.event.inputs.font_scale || matrix.lane.font }}
           LANE_NAME: ${{ matrix.lane.name }}
           LANE_PROFILE: ${{ matrix.lane.profile }}
+          TEST_CLASSES: ${{ github.event.inputs.test_classes }}
         with:
           api-level: ${{ matrix.lane.api }}
           target: google_apis
@@ -114,7 +135,7 @@ jobs:
             adb shell settings get system font_scale | sed 's/^/effective_font_scale=/' | tee -a results/layout/lane-profile.txt;
             adb shell am force-stop com.drbadr.myclinic.demo || true;
             set +e;
-            gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; rc=$?;
+            TEST_FLAG=""; if [ -n "$TEST_CLASSES" ]; then TEST_FLAG="-Pandroid.testInstrumentationRunnerArguments.class=$TEST_CLASSES"; fi; printf 'test_classes=%s flag=%s\n' "$TEST_CLASSES" "$TEST_FLAG" | tee results/layout/class-filter.txt; gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true $TEST_FLAG; rc=$?;
             if [ "$LANE_NAME" = "api34-small" ]; then Q_RUNNER=com.drbadr.myclinic.demo.test/androidx.test.runner.AndroidJUnitRunner;
             Q_CLASS=com.drbadr.myclinic.QueuedPaymentRestartTest;
             Q_PKG=com.drbadr.myclinic.demo;
@@ -187,7 +208,7 @@ jobs:
             pull_request*) echo "Refusing evidence push from pull-request event" >&2; exit 1 ;;
           esac
           case "$GITHUB_REF_NAME" in
-            main|feat/*|lanes/*) ;;
+            main|feat/*|lanes/*|fix/*) ;;
             *) echo "Refusing evidence push from unsupported source branch" >&2; exit 1 ;;
           esac
           mkdir -p "/tmp/evidence-run/$GITHUB_RUN_ID"
