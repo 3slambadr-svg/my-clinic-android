@@ -1,0 +1,407 @@
+12-26 14:09:38.472  5279  5316 I TestRunner: started: sevenDigitMoneyKeepsItsCurrencyOnTheLeft(com.drbadr.myclinic.layout.BidiAndFormatTest)
+12-26 14:09:38.489  5279  5316 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@aa9e711]
+12-26 14:09:38.512  5279  5316 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 14:09:38.531  1966  2452 I A       : Using proto config with mendel
+12-26 14:09:38.532  1966  2452 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 14:09:38.533   910   960 D SplashScreenView: Build android.window.SplashScreenView{f23d372 V.E...... ......ID 0,0-0,0}
+12-26 14:09:38.533   910   960 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 14:09:38.533   910   960 D SplashScreenView: Branding: view: android.view.View{8d9f3c3 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 14:09:38.540  1966  2452 I A       : Using proto config with mendel
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil:  query= size=15
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=disney oswald the lucky rabbit,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=disney oswald the lucky rabbit searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7294c76c-d5c3-4214-bb46-c194b9dd1e7d
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=polar bear seal reindeer hunt,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=polar bear seal reindeer hunt searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c4c42474-e224-4f08-8083-6d6e9994555d
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=spacex stock,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=spacex stock searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 0ab1d299-39a6-46b1-a409-c70fae0e624d
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pokemon winds waves leaks,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=pokemon winds waves leaks searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d8fd59cd-0e08-4355-b79e-10988e563538
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=alabama football transfer portal,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=alabama football transfer portal searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2f7b58eb-3b65-4798-abaa-3a197e2f9d29
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=matteo paz nasa ai discovery,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=matteo paz nasa ai discovery searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: fa022808-4085-4d50-9297-77b3ddf42a57
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cerebras systems,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=cerebras systems searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 522d1c56-89df-4d0b-9260-94cabe47744e
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=james stewart christmas movie,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=james stewart christmas movie searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 38514cd9-2856-430f-8afe-98d3a08a460a
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=humanities cuts china universities,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=humanities cuts china universities searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3d477000-04f3-45bc-879e-b3962c0075d6
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=kingdom hearts anniversary collectibles,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=kingdom hearts anniversary collectibles searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b86d305e-ac9a-4862-803f-27cec604959f
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=storm flooding,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=storm flooding searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d463f37e-92cc-40b3-a075-53e4ebec3617
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=kia mvp ladder,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=kia mvp ladder searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 6f8764cf-1384-4c09-bbba-ec64a6d60bfe
+12-26 14:09:38.735  1189  1189 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=plane maker insolvency,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=plane maker insolvency searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 254b359d-4a02-40d5-8f2d-d63c63ab8a73
+12-26 14:09:38.736  1189  1189 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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
+12-26 14:09:38.736  1189  1189 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=abbott pardons,group_id=web422896,response_id=38b7081c-1d18-468c-a5be-e0b4e09a86f8,support_query_builder=false,} searchAction=abbott pardons searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5482d11e-1365-439f-bc0f-91ab6edf95fd
+12-26 14:09:38.754  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@fe82f05 in: PRE_ON_CREATE
+12-26 14:09:38.754  5279  5279 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 14:09:38.792  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@fe82f05 in: CREATED
+12-26 14:09:38.793  5279  5279 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@fe82f05
+12-26 14:09:38.796  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@fe82f05 in: STARTED
+12-26 14:09:38.796  5279  5279 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@fe82f05
+12-26 14:09:38.800  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@fe82f05 in: RESUMED
+12-26 14:09:38.800  5279  5279 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@fe82f05
+12-26 14:09:38.823  5279  5279 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 14:09:38.877  1189  1203 W System  : A resource failed to call release.
+12-26 14:09:38.877  1189  1203 W System  : A resource failed to call release.
+12-26 14:09:38.877  1189  1203 W System  : A resource failed to call release.
+12-26 14:09:38.877  1189  1203 W System  : A resource failed to call release.
+12-26 14:09:38.878  1189  1203 W System  : A resource failed to call release.
+12-26 14:09:38.879  1189  1203 W System  : A resource failed to call release.
+12-26 14:09:38.882  1189  1203 W System  : A resource failed to call release.
+12-26 14:09:38.886  1189  1203 W System  : A resource failed to call release.
+12-26 14:09:39.180   910   910 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 14:09:39.272   357  7899 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10127 0}
+12-26 14:09:39.277   357  7900 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 14:09:39.283   357  7901 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 14:09:39.298   549   568 W ziparchive: Unable to open '/data/app/~~y7CLkzF0gdLJBrqLT5Mh8w==/com.drbadr.myclinic.demo-v_pfeJUhHNq0-9FSsopfzw==/base.dm': No such file or directory
+12-26 14:09:39.316   549   568 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity for user 0: +780ms
+12-26 14:09:39.324   357  7900 I resolv  : res_nsend: used send_dg 269 terrno: 0
+12-26 14:09:39.324   357  7900 I resolv  : doQuery: rcode=0, ancount=8, return value=269
+12-26 14:09:39.324   357  7901 I resolv  : res_nsend: used send_dg 173 terrno: 0
+12-26 14:09:39.324   357  7901 I resolv  : doQuery: rcode=0, ancount=8, return value=173
+12-26 14:09:39.362  1115  1433 D BtGatt.ScanManager: uid 10127 isForeground true scanMode -1
+12-26 14:09:39.362  1115  1433 D BtGatt.ScanManager: uid 10127 isForeground true scanMode 1
+12-26 14:09:39.362  1115  1433 D BtGatt.ScanManager: uid 10127 isForeground true scanMode -1
+12-26 14:09:39.362  5279  5316 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-26 14:09:39.367   910   959 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@7b5ad55
+12-26 14:09:39.368   549  2088 W InputManager-JNI: Input channel object '6b2c499 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 14:09:39.441  1189  2440 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 14:09:39.441  1189  2440 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 14:09:39.442  1189  3204 I IPCThreadState: oneway function results for code 2 on binder at 0x7db367fd2c30 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 14:09:39.452  1189  1227 I ImeTracker: com.google.android.apps.nexuslauncher:3733008e: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 14:09:39.452  1189  1227 I ImeTracker: com.google.android.apps.nexuslauncher:3733008e: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 14:09:39.455  1966  3291 I PBSessionCacheImpl: Deleted sessionId[8648357734616436] from persistence.
+12-26 14:09:39.461  1966  2452 W SearchServiceCore: Abort, client detached.
+12-26 14:09:39.553  5454  5454 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@6e4a476
+12-26 14:09:39.576   549  2356 W InputManager-JNI: Input channel object 'fef3d3 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 14:09:39.752   910   959 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e57b4be
+12-26 14:09:39.754   549  2088 W InputManager-JNI: Input channel object '3917196 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 14:09:41.426  5279  5279 I ActivityThread: Schedule relaunch activity: com.drbadr.myclinic.MainActivity
+12-26 14:09:41.427  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@fe82f05 in: PAUSED
+12-26 14:09:41.427  5279  5279 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@fe82f05
+12-26 14:09:41.428  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@fe82f05 in: STOPPED
+12-26 14:09:41.429  5279  5279 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@fe82f05
+12-26 14:09:41.440  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@fe82f05 in: DESTROYED
+12-26 14:09:41.440  5279  5279 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 14:09:41.443  5279  5279 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ceb8644
+12-26 14:09:41.444  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@550e7e1 in: PRE_ON_CREATE
+12-26 14:09:41.445  5279  5279 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was DESTROYED
+12-26 14:09:41.452  5279  5279 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 14:09:41.477  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@550e7e1 in: CREATED
+12-26 14:09:41.477  5279  5279 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@550e7e1
+12-26 14:09:41.479  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@550e7e1 in: STARTED
+12-26 14:09:41.479  5279  5279 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@550e7e1
+12-26 14:09:41.481  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@550e7e1 in: RESUMED
+12-26 14:09:41.481  5279  5279 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@550e7e1
+12-26 14:09:41.508  5279  5386 D EGL_emulation: app_time_stats: avg=1116.86ms min=996.86ms max=1236.85ms count=2
+12-26 14:09:41.708  5279  5316 I layout-test: FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+12-26 14:09:41.728  5279  5316 I layout-test: TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 1938.0, 810.0, 2031.0)
+12-26 14:09:42.514  5279  5386 D EGL_emulation: app_time_stats: avg=123.00ms min=78.52ms max=278.57ms count=8
+12-26 14:09:42.833  5279  5279 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-26 14:09:42.833  5279  5279 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-26 14:09:43.546  5279  5386 D EGL_emulation: app_time_stats: avg=125.02ms min=82.76ms max=155.66ms count=8
+12-26 14:09:43.849  5279  5845 I OpenGLRenderer: Davey! duration=976ms; Flags=1, FrameTimelineVsyncId=125004, IntendedVsync=435688991401, Vsync=435988991389, InputEventId=0, HandleInputStart=435997277833, AnimationStart=435997282231, PerformTraversalsStart=435997315192, DrawStart=436572747620, FrameDeadline=435705658067, FrameInterval=435997169531, FrameStartTime=16666666, SyncQueued=436632165508, SyncStart=436706411405, IssueDrawCommandsStart=436706817692, SwapBuffers=436716428101, FrameCompleted=436740124573, DequeueBufferDuration=3005, QueueBufferDuration=152855, GpuCompleted=436740124573, SwapBuffersCompleted=436727455696, DisplayPresentTime=1, CommandSubmissionCompleted=436716428101,
+12-26 14:09:43.852  5279  5279 I Choreographer: Skipped 52 frames!  The application may be doing too much work on its main thread.
+12-26 14:09:44.140  5279  7408 I OpenGLRenderer: Davey! duration=912ms; Flags=0, FrameTimelineVsyncId=125058, IntendedVsync=436005658055, Vsync=436872324687, InputEventId=0, HandleInputStart=436876248234, AnimationStart=436876251851, PerformTraversalsStart=436876457234, DrawStart=436884550233, FrameDeadline=436772324691, FrameInterval=436873214087, FrameStartTime=16666666, SyncQueued=436884821338, SyncStart=436889139440, IssueDrawCommandsStart=436889266737, SwapBuffers=436894747586, FrameCompleted=436922545705, DequeueBufferDuration=3045, QueueBufferDuration=139049, GpuCompleted=436922545705, SwapBuffersCompleted=436907875873, DisplayPresentTime=0, CommandSubmissionCompleted=436894747586,
+12-26 14:09:44.145  5279  7408 I OpenGLRenderer: Davey! duration=1132ms; Flags=0, FrameTimelineVsyncId=125058, IntendedVsync=436005658055, Vsync=436872324687, InputEventId=0, HandleInputStart=436876248234, AnimationStart=436876251851, PerformTraversalsStart=436876457234, DrawStart=436889378074, FrameDeadline=436905658019, FrameInterval=436873214087, FrameStartTime=16666666, SyncQueued=436892857973, SyncStart=436913168762, IssueDrawCommandsStart=436913266654, SwapBuffers=436918484493, FrameCompleted=437158925423, DequeueBufferDuration=4357, QueueBufferDuration=465989, GpuCompleted=437158925423, SwapBuffersCompleted=437016421465, DisplayPresentTime=55044300865536, CommandSubmissionCompleted=436918484493,
+12-26 14:09:44.688  5279  5386 D EGL_emulation: app_time_stats: avg=159.10ms min=113.59ms max=261.87ms count=7
+12-26 14:09:44.838  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:9ba37cb1: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 14:09:44.838  5279  5279 D InsetsController: show(ime(), fromIme=false)
+12-26 14:09:44.839  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:9ba37cb1: onFailed at PHASE_CLIENT_REQUEST_IME_SHOW
+12-26 14:09:45.035  5279  5386 D EGL_emulation: app_time_stats: avg=332.07ms min=151.92ms max=579.45ms count=4
+12-26 14:09:45.180   910   910 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 14:09:45.182  5279  7754 D TrafficStats: tagSocket(172) with statsTag=0xffffffff, statsUid=-1
+12-26 14:09:45.225   910   910 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 14:09:45.306  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:3c57838e: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 14:09:45.306  5279  5279 D InsetsController: show(ime(), fromIme=false)
+12-26 14:09:45.306  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:3c57838e: onFailed at PHASE_CLIENT_REQUEST_IME_SHOW
+12-26 14:09:45.496  5279  5279 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@a237f72
+12-26 14:09:45.530  5279  5386 D OpenGLRenderer: endAllActiveAnimators on 0x7db498067980 (UnprojectedRipple) with handle 0x7db368005960
+12-26 14:09:45.532   549  2088 W InputManager-JNI: Input channel object 'f3680e8 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 14:09:45.583  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:27cba915: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 14:09:45.583  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:27cba915: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 14:09:45.727  5279  5316 I layout-test: TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(90.0, 1938.0, 270.0, 2031.0)
+12-26 14:09:45.930  5279  5386 D EGL_emulation: app_time_stats: avg=620.90ms min=159.60ms max=1082.19ms count=2
+12-26 14:09:46.992  5279  5386 D EGL_emulation: app_time_stats: avg=105.14ms min=62.14ms max=159.44ms count=10
+12-26 14:09:48.181   910   910 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 14:09:49.443  1966  2452 I WorkerManager: dispose()
+12-26 14:09:49.444  1966  2452 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 14:09:51.185   910   910 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 14:09:52.521  5279  6880 W Firestore: (25.1.1) [WriteStream]: (1271cb7) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 54386): connect failed: ECONNREFUSED (Connection refused)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:09:52.521  5279  6880 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 14:09:52.521  5279  6880 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 14:09:52.521  5279  6880 W Firestore: 	... 15 more
+12-26 14:09:52.521  5279  6880 W Firestore: }.
+12-26 14:09:55.143  5279  5279 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-26 14:09:55.143  5279  5279 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-26 14:09:55.176  5279  5386 D EGL_emulation: app_time_stats: avg=2722.06ms min=72.63ms max=7993.53ms count=3
+12-26 14:09:55.231   910   910 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 14:09:55.791  5279  5279 I Choreographer: Skipped 36 frames!  The application may be doing too much work on its main thread.
+12-26 14:09:56.111  5279  7408 I OpenGLRenderer: Davey! duration=758ms; Flags=0, FrameTimelineVsyncId=128599, IntendedVsync=448205657567, Vsync=448805657543, InputEventId=0, HandleInputStart=448812038595, AnimationStart=448812041941, PerformTraversalsStart=448812231595, DrawStart=448818915606, FrameDeadline=448855657541, FrameInterval=448811512363, FrameStartTime=16666666, SyncQueued=448819560790, SyncStart=448861406707, IssueDrawCommandsStart=448862972186, SwapBuffers=448871097359, FrameCompleted=449006135152, DequeueBufferDuration=3286, QueueBufferDuration=122287, GpuCompleted=449006135152, SwapBuffersCompleted=448999965679, DisplayPresentTime=55044300865536, CommandSubmissionCompleted=448871097359,
+12-26 14:09:56.229  5279  5386 D EGL_emulation: app_time_stats: avg=128.02ms min=108.58ms max=195.65ms count=8
+12-26 14:09:56.644  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:510c7c29: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 14:09:56.644  5279  5279 D InsetsController: show(ime(), fromIme=false)
+12-26 14:09:56.644  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:510c7c29: onFailed at PHASE_CLIENT_REQUEST_IME_SHOW
+12-26 14:09:56.875  5279  5386 D EGL_emulation: app_time_stats: avg=299.22ms min=157.94ms max=564.05ms count=4
+12-26 14:09:56.997  5279  5287 I r.myclinic.demo: JIT allocated 50KB for compiled code of void com.drbadr.myclinic.ui.PaymentsScreenKt$PaymentDialog$4$1.invoke(androidx.compose.runtime.Composer, int)
+12-26 14:09:56.997  5279  5287 I r.myclinic.demo: Compiler allocated 7876KB to compile void com.drbadr.myclinic.ui.PaymentsScreenKt$PaymentDialog$4$1.invoke(androidx.compose.runtime.Composer, int)
+12-26 14:09:57.116  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:ed5ac75c: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 14:09:57.117  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:ed5ac75c: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 14:09:57.117  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:6d0c694a: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-26 14:09:57.117  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:6d0c694a: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 14:09:57.117  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:6d0c694a: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-26 14:09:57.123   549  2356 I ImeTracker: com.drbadr.myclinic.demo:6d0c694a: setFinished on previously finished token at PHASE_CLIENT_APPLY_ANIMATION with STATUS_CANCEL
+12-26 14:09:57.194   910   910 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 14:09:57.210  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:f8964296: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 14:09:57.210  5279  5279 D InsetsController: show(ime(), fromIme=false)
+12-26 14:09:57.211  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:f8964296: onFailed at PHASE_CLIENT_REQUEST_IME_SHOW
+12-26 14:09:57.958  5279  5386 D EGL_emulation: app_time_stats: avg=71.40ms min=20.88ms max=139.47ms count=14
+12-26 14:09:59.017  5279  5386 D EGL_emulation: app_time_stats: avg=69.86ms min=55.33ms max=102.97ms count=13
+12-26 14:10:00.007  1807  2127 I AiAiEcho: Predicting[0]:
+12-26 14:10:00.007  1807  2127 I AiAiEcho: EchoTargets:
+12-26 14:10:00.007  1807  2127 I AiAiEcho: Filtered by AiAi flag check:
+12-26 14:10:00.007  1807  2127 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 14:10:00.007  1807  2127 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-26 14:10:00.008   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-26 14:10:00.044  5279  5386 D EGL_emulation: app_time_stats: avg=74.53ms min=59.00ms max=99.94ms count=12
+12-26 14:10:00.197   910   910 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 14:10:00.206   910   987 D EGL_emulation: app_time_stats: avg=3698.63ms min=34.72ms max=29107.49ms count=8
+12-26 14:10:00.339   910   929 I ndroid.systemui: Background concurrent copying GC freed 416789(19MB) AllocSpace objects, 4(80KB) LOS objects, 50% free, 20MB/40MB, paused 38us,35us total 290.823ms
+12-26 14:10:01.052  5279  5386 D EGL_emulation: app_time_stats: avg=74.88ms min=50.33ms max=112.31ms count=11
+12-26 14:10:02.077  5279  5386 D EGL_emulation: app_time_stats: avg=84.10ms min=66.34ms max=106.87ms count=11
+12-26 14:10:03.115  5279  5386 D EGL_emulation: app_time_stats: avg=75.70ms min=63.59ms max=86.19ms count=12
+12-26 14:10:04.146  5279  5386 D EGL_emulation: app_time_stats: avg=69.84ms min=43.06ms max=99.27ms count=13
+12-26 14:10:05.224   910   910 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 14:10:06.206   910   910 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 14:10:07.127  5279  6880 W Firestore: (25.1.1) [WriteStream]: (1271cb7) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 54386): connect failed: ECONNREFUSED (Connection refused)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:10:07.127  5279  6880 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 14:10:07.127  5279  6880 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 14:10:07.127  5279  6880 W Firestore: 	... 15 more
+12-26 14:10:07.127  5279  6880 W Firestore: }.
+12-26 14:10:07.882  5279  5316 I layout-test: PAYMENTS the screen reads: [د. محمود, مدير, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 24/12/2026, أحمد محمود, 200,  ج.م, 24/12/2026 2:09 م · كاش · سجّلها: د. محمود, اتحفظ, مسح, 17/12/2026, منى سعيد, 250,  ج.م, 17/12/2026 2:09 م · إنستاباي · سجّلها: منى (مساعد), اتحفظ, مسح, الرئيسية, الحجوزات, المرضى, التقارير]
+12-26 14:10:07.882  5279  5316 I layout-test: LAYOUTCHECK SKIP payments — «1,234,567 ج.م» is not on the list
+12-26 14:10:07.883  5279  5316 I layout-test: LAYOUTCHECK PASS payments (skipped: payments — «1,234,567 ج.م» is not on the list)
+12-26 14:10:09.210   910   910 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 14:10:09.423  5279  5279 I ActivityThread: Schedule relaunch activity: com.drbadr.myclinic.MainActivity
+12-26 14:10:09.425  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@550e7e1 in: PAUSED
+12-26 14:10:09.425  5279  5279 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@550e7e1
+12-26 14:10:09.426  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@550e7e1 in: STOPPED
+12-26 14:10:09.426  5279  5279 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@550e7e1
+12-26 14:10:09.447  5279  5279 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@6f6bde3
+12-26 14:10:09.451   549   984 W InputManager-JNI: Input channel object 'eb90fcf com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 14:10:09.464  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@550e7e1 in: DESTROYED
+12-26 14:10:09.464  5279  5279 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 14:10:09.485  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@65727c3 in: PRE_ON_CREATE
+12-26 14:10:09.486  5279  5279 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was DESTROYED
+12-26 14:10:09.502  5279  5279 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 14:10:09.565  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@65727c3 in: CREATED
+12-26 14:10:09.565  5279  5279 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@65727c3
+12-26 14:10:09.567  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@65727c3 in: STARTED
+12-26 14:10:09.570  5279  5279 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@65727c3
+12-26 14:10:09.573  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@65727c3 in: RESUMED
+12-26 14:10:09.574  5279  5279 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@65727c3
+12-26 14:10:09.580  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:d754394: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 14:10:09.583  5279  5279 I ImeTracker: com.drbadr.myclinic.demo:d754394: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 14:10:09.714  5279  5386 D EGL_emulation: app_time_stats: avg=3370.65ms min=126.13ms max=13039.32ms count=4
+12-26 14:10:09.739   910   960 D SplashScreenView: Build android.window.SplashScreenView{a05774d V.E...... ......ID 0,0-0,0}
+12-26 14:10:09.739   910   960 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 14:10:09.739   910   960 D SplashScreenView: Branding: view: android.view.View{13b7202 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 14:10:09.750  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@65727c3 in: PAUSED
+12-26 14:10:09.750  5279  5279 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@65727c3
+12-26 14:10:09.761   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 14:10:10.069  5454  5477 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 14:10:10.515  5454  5454 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-26 14:10:10.547  1807  2127 I AiAiEcho: Predicting[0]:
+12-26 14:10:10.547  1807  2127 I AiAiEcho: EchoTargets:
+12-26 14:10:10.547  1807  2127 I AiAiEcho: Filtered by AiAi flag check:
+12-26 14:10:10.547  1807  2127 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 14:10:10.547  1807  2127 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 14:10:10.552   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 14:10:10.554  1115  1433 D BtGatt.ScanManager: uid 10127 isForeground true scanMode -1
+12-26 14:10:10.554  1115  1433 D BtGatt.ScanManager: uid 10127 isForeground true scanMode 1
+12-26 14:10:10.554  1115  1433 D BtGatt.ScanManager: uid 10127 isForeground true scanMode -1
+12-26 14:10:10.564  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@65727c3 in: STOPPED
+12-26 14:10:10.565  5279  5279 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@65727c3
+12-26 14:10:10.567   549  1852 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 14:10:10.568  1189  2440 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=341, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@7c707ec
+12-26 14:10:10.578  5279  5279 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@65727c3 in: DESTROYED
+12-26 14:10:10.579  5279  5279 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 14:10:10.585   549  1221 W InputManager-JNI: Input channel object 'edcbea5 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 14:10:10.594  5279  5316 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@aa9e711]
+12-26 14:10:10.607  5279  5316 I TestRunner: finished: sevenDigitMoneyKeepsItsCurrencyOnTheLeft(com.drbadr.myclinic.layout.BidiAndFormatTest)
