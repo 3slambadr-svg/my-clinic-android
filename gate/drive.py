@@ -2609,14 +2609,18 @@ def run_money():
         else:
             confirmed = "no confirm dialog appeared among %s" % labels
     shot(os.path.join(d, "shot_after_delete.png"))
+    # قاعدة: أي نص بيتحاكم لازم يتقري **قبل** أي حاجة بتسحب الشاشة. الترتيب القديم كان
+    # بيسحب الليستة (method_rows) وبعدين يقرا البانر وكارت الشهر — فالاتنين كانوا طلعوا
+    # برّه الشاشة، والحكم قال «العلامة مش موجودة» و«الكارت None» والصورة اللي قبلها
+    # ثانية بتوريهم الاتنين. الصورة والقراءة لازم يوصفوا نفس الشاشة.
+    tomb = any(m in t for t in texts(ui()) for m in DELETED_MARKS)
+    month_after = month_card()
     rows_after_delete = len(method_rows(cfg))
     after = patient_balance(name, d, "deleted")
     # الحذف مش «الصف اختفى»: التطبيق بيسيب الصف وعليه «اتمسح» لحد ما الحذف يتبعت، وده
     # نفس مبدأ «المسح مستني يتبعت» في الشاشة. اللي بيتقاس: الفلوس رجعت زي ما كانت،
     # والصف عليه علامة مسح. صف حي بدل الممسوح بيفضل أحمر، فالحكم ده مش أضعف من العدّ.
-    tomb = any(m in t for t in texts(ui()) for m in DELETED_MARKS)
     money_back = after is not None and abs(after - before) < 0.01
-    month_after = month_card()
     month_same = (month_before is not None and month_after == month_before)
     check(ids["g"], names["g"],
           "PASS" if (money_back and tomb and month_same) else "FAIL",
