@@ -405,7 +405,8 @@ interface ClinicRepo {
      */
     fun editDiscount(id: String, amount: Double): WriteReceipt =
         WriteReceipt("discounts", id, WriteState.FAILED)
-    fun addVisit(v: Visit)
+    /** تسجيل زيارة. بيرجع إيصال عشان الحوار يعرف يقول «ماتسجلتش» بدل ما يقفل على كتابة فشلت. */
+    fun addVisit(v: Visit): WriteReceipt = WriteReceipt("visits", v.id, WriteState.FAILED)
     fun deletePatient(id: String)
 
     /**
@@ -936,8 +937,9 @@ class DemoRepo(
         return WriteReceipt("payments", id, WriteState.QUEUED)
     }
 
-    override fun addVisit(v: Visit) {
+    override fun addVisit(v: Visit): WriteReceipt {
         visitList.add(v)
+        return WriteReceipt("visits", v.id, WriteState.QUEUED)
     }
 
     override fun deleteVisit(id: String, withPayments: Boolean): WriteReceipt {

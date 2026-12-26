@@ -153,16 +153,20 @@ fun AddVisitDialog(
                     } else {
                         saving = true
                         // الصافي هو اللي بيتخزّن كسعر الزيارة، والخصم في خانته
-                        // `addVisit` مابترجعش إيصال (الواجهة بترجع Unit)، فالحارس هنا
-                        // بيمنع الكتابة التانية بس — والحوار بيقفل زي ما كان.
-                        repo.addVisit(
+                        val r = repo.addVisit(
                             Visit(
                                 newId("v"), patient.id, Instant.now(), lines,
                                 discount = disc, priceOverride = net, notes = notesText.trim()
                             )
                         )
-                        onDone("الزيارة اتسجلت")
-                        onClose()
+                        if (r.state == WriteState.FAILED) {
+                            // زي الدفعة والخصم: الحوار بيفضل مفتوح وبقول السبب.
+                            saving = false
+                            onDone("الزيارة ماتسجلتش — جرّب تاني")
+                        } else {
+                            onDone("الزيارة اتسجلت")
+                            onClose()
+                        }
                     }
                 }
             ) { Text(if (saving) "بيتحفظ…" else "حفظ") }

@@ -765,11 +765,11 @@ class FirestoreRepo(
         return WriteReceipt("visits", id, writeStates[key] ?: WriteState.QUEUED)
     }
 
-    override fun addVisit(v: Visit) {
+    override fun addVisit(v: Visit): WriteReceipt {
         refuseWrite("تسجيل زيارة")
         visitList.removeAll { it.id == v.id }
         visitList.add(v)
-        write("visits", v.id, mapOf(
+        return write("visits", v.id, mapOf(
             "patientId" to v.patientId, "price" to v.total, "discount" to v.discount,
             "date" to dayOf(v.at), "createdAt" to v.at.toString(),
             "bookingId" to v.bookingId,
