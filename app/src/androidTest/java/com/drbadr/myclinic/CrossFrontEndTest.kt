@@ -1,11 +1,13 @@
 package com.drbadr.myclinic
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.drbadr.myclinic.core.Booking
 import com.drbadr.myclinic.core.BookingStatus
 import com.drbadr.myclinic.core.ClinicRepo
@@ -150,8 +152,11 @@ class CrossFrontEndTest {
      * fromFollowup), so the visit and its payment are recorded from the queue. That is what he
      * asked for on 16/12: «حضر» creates a booking in the queue so payment is recorded from it.
      *
-     * In the app, Screens.kt's «حضر» only marks the follow-up done and writes the next one; the
-     * patient never appears in the queue, so there is no way to take the payment from there.
+     * The app already does this (Screens.kt, the «حضر» button in متابعات قريبة): it adds a
+     * booking today with isFollowUp = true and status arrived, and rolls the SAME follow-up
+     * document to today + everyDays. What was red was the click: the button sits below the
+     * queue in a scrolling column, and a click on a node that is not on screen is injected at
+     * its coordinates anyway, so it landed nowhere and the repo never changed.
      */
     @Test
     fun attendingAFollowUpPutsThePatientInTodaysQueue() {
@@ -160,13 +165,21 @@ class CrossFrontEndTest {
         repo.addFollowUp(FollowUp("fu1", "p1", "نور", today, note = "", everyDays = 7))
         showHome(repo)
 
-        rule.onAllNodesWithText("حضر")[0].performClick()
+        // «متابعات قريبة» تحت الطابور في عمود بيتسحب. الضغطة على عنصر مش ظاهر بتتحسب على
+        // إحداثياته في الشجرة، مش على الشاشة — يعني الضغطة بتروح في الفراغ والتست بيقيس
+        // مكان الزرار مش اللي بيعمله. وده هو اللي كان بيخلي الاختبار أحمر والتطبيق سليم.
+        // كل اختبار تاني في الشجرة بيسحب للعنصر الأول (MoneyTapTest:117، ClinicStressBase:288).
+        val attend = rule.onAllNodesWithText("حضر")[0]
+        attend.performScrollTo()
+        attend.assertIsDisplayed()
+        attend.performClick()
         rule.waitForIdle()
 
         val queued = repo.bookings().filter { it.patientId == "p1" && it.date == today }
         assertTrue(
             "«حضر» on the web page puts the patient in today's queue (app.js:5055). " +
-                "In the app the queue stayed empty: bookings today = ${repo.bookings()}",
+                "The button was found, scrolled to, displayed and clicked; the queue is still " +
+                "empty: bookings = ${repo.bookings()}, follow-ups = ${repo.followUps()}",
             queued.isNotEmpty()
         )
         // and the same follow-up rolls forward: the web patches the one document

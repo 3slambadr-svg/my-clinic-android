@@ -62,12 +62,35 @@ class BidiAndFormatTest : LayoutTestBase() {
         }
         if (timeLine == null) {
             problem("$screen: there is no «الوقت:» line at all")
-        } else if (!Regex("""^الوقت: \d{1,2}:\d{2} (ص|م)$""").matches(timeLine)) {
-            problem("$screen: the time reads «$timeLine»; the rule is a 12-hour clock with ص/م, like «4:00 م»")
+        } else {
+            // المسافة قبل ص/م **غير قابلة للكسر** (U+00A0): `Fmt.time` بتكتبها بقصد
+            // (SPEC 107: «4:30 م» مايتقسمش على سطرين)، والصفحة نفسها بتكتبها كده في
+            // `fmtTime` — فالوقتين متطابقين حرف بحرف. النمط اللي كان هنا كان بيدوّر على
+            // مسافة عادية، فكان بيقول «الوقت مش 12 ساعة» على «4:00 م» وهو 12 ساعة صح.
+            //
+            // وكان سايبلها كمان: \d{1,2} بتقبل «16:00»، يعني الوقت الـ24 ساعة اللي
+            // الاختبار ده بيدّعي إنه بيقيسه كان هيعدّي. الساعة هنا 1..12 بالنص.
+            val shown = show(timeLine)
+            val m = Regex("""^الوقت: (\d{1,2}):(\d{2})[ \u00A0](ص|م)$""").find(timeLine)
+            val hour = m?.groupValues?.get(1)?.toIntOrNull()
+            val minute = m?.groupValues?.get(2)?.toIntOrNull()
+            if (m == null) {
+                problem("$screen: the time reads «$shown»; the rule is a 12-hour clock with ص/م, like «4:00 م»")
+            } else if (hour == null || hour !in 1..12 || minute == null || minute !in 0..59) {
+                problem("$screen: the time reads «$shown» — hour $hour is not on a 12-hour clock (1..12) with ص/م")
+            }
         }
         shot("format-booking-dialog")
         finish(screen)
     }
+
+    /**
+     * النص زي ما هو، والحرف اللي مش مطبوع بيتكتب <U+XXXX>.
+     * من غيرها «4:00 م» بمشاهدة العين هي «4:00 م»، والفشل بيقول حاجة مالهاش معنى.
+     */
+    private fun show(s: String): String = s.map { c ->
+        if (c.isWhitespace() && c != ' ') "<U+%04X>".format(c.code) else c.toString()
+    }.joinToString("")
 
     @Test
     fun theFiveTabsStartAtTheRightEdge() {
