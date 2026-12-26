@@ -40,12 +40,17 @@ reachability check. For every screen the walk lands on, it reads the floating bo
 out of the tree and measures the controls against it. A control drawn under the bar is a
 control a thumb cannot reach, and the bar is drawn over the content on every screen.
 
-- A control with **no scroll above it** under the bar is a `FAIL`: nothing brings it clear.
-  This is the lock screen's «دخول» at font 1.3, where the right password leaves the app
-  locked because the tap lands on the bar.
+- A control with **no scroll above it** under the bar is a `FAIL`, because nothing brings it
+  clear. This is the lock screen's «دخول» at font 1.3, where the right password leaves the
+  app locked because the tap lands on the bar.
 - A control inside a **scrolling list** under the bar is named in the `PASS` detail and not
-  reddened: a floating bar over a list always covers the last visible row, a swipe clears
-  it, and a gate that reddens on that on every lane teaches everyone to ignore red.
+  reddened, because a floating bar over a list always covers the last visible row and a swipe
+  clears it. A gate that reddens on that on every lane teaches everyone to ignore red.
+
+  That is the same line as "the reader could not see the whole screen" versus "the screen was
+  the one next door": the check fails on what no action of the reader's can fix, and names
+  what one swipe fixes. It is also the line the rest of this gate uses for the fold class,
+  where a text judged after something scrolled reports content missing that is on screen.
 - The sample is taken from the tree the screen's own verdict was built on, plus one extra
   sample on the lock screen with the keyboard up. Evidence: `results/C26/reach.json`, one
   record per screen with the bar box, the control's bottom and the overlap in pixels.
