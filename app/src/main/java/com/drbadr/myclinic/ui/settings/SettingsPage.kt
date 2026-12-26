@@ -155,11 +155,18 @@ fun SettingsPage(state: AppState) {
         if (isAdmin || canPrices) ServicesCard(state, ctx, rev, say)
         else AdminSectionReason(state, "الخدمات والأسعار")
 
-        // ---------- 9) قائمة الأدوية ----------
-        MedicinesCard(state, say)
+        // قايمة الأدوية قايمة مشتركة لكل العيادة، فمفتاحها هو نفس مفتاح الخدمات
+        // والأسعار — مش مفتوح لكل حساب زي الأول.
+        if (isAdmin || canPrices) MedicinesCard(state, say)
+        else AdminSectionReason(state, "قائمة الأدوية")
+
+        // ---------- 9) قائمة الأدوية (فوق، مع الخدمات والأسعار) ----------
 
         // ---------- 10) النسخ الاحتياطي والاسترجاع ----------
-        BackupCard(state)
+        // النسخ الاحتياطي والاسترجاع: الكارت ده بيقرا العيادة كلها ويرفعها، والاسترجاع
+        // بيكتب على المرضى والحجوزات والدفعات والمصروفات. مش لكل حساب.
+        if (isAdmin || canSettings) BackupCard(state)
+        else AdminSectionReason(state, "النسخ الاحتياطي والاسترجاع")
 
         // ---------- 11) سجل الأخطاء ----------
         DiagnosticsCard(state, ctx, say)

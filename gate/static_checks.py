@@ -400,9 +400,20 @@ def main():
             reach.append("PatientScreen.kt: opens a patient file without can(\"patients\")")
     settings = "app/src/main/java/com/drbadr/myclinic/ui/settings/SettingsPage.kt"
     for n, line in lines_of(settings):
-        for card in ("BackupCard(", "MedicinesCard("):
-            if card in line and "fun " not in line and "isAdmin" not in line and "canPrices" not in line:
-                reach.append("SettingsPage.kt:%d %s is composed for every account" % (n, card.rstrip("(")))
+        if "BackupCard(" in line and "fun " not in line:
+            if "isAdmin" not in line and "canSettings" not in line:
+                reach.append("SettingsPage.kt:%d BackupCard is composed for every account" % n)
+        if "MedicinesCard(" in line and "fun " not in line:
+            if "isAdmin" not in line and "canPrices" not in line:
+                reach.append("SettingsPage.kt:%d MedicinesCard is composed for every account" % n)
+    # the patient file is reachable from the booking sheet as well as from the list
+    bookings = "app/src/main/java/com/drbadr/myclinic/ui/bookings/BookingsScreen.kt"
+    rows = lines_of(bookings)
+    for i, (n, line) in enumerate(rows):
+        if "فتح ملف المريض" in line:
+            window = " ".join(l for _, l in rows[i:i + 4])
+            if 'can("patients")' not in window:
+                reach.append("BookingsScreen.kt:%d the booking sheet opens a patient file without can(\"patients\")" % n)
     check("S17", "assistant_reach_is_gated", "PASS" if not reach else "FAIL",
           "the patient file and the shared-data settings cards ask for a permission"
           if not reach else "; ".join(reach[:6]))

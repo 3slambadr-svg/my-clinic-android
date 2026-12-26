@@ -204,14 +204,14 @@ class AssistantBookCheckinTest {
         assertTrue("مفتاح المزامنة مش ليه، وبيسيب نص الدكتور", nodes("الدكتور يقدر يشغّلها أو يوقفها") > 0)
     }
 
-    /** متوقع أحمر: كارت الاسترجاع بيكتب على المرضى والفلوس، فمش من حق «انا». */
+    /** كارت الاسترجاع بيكتب على المرضى والفلوس، فمش من حق «انا» — بيتقفل وبيقول السبب. */
     @Test
     fun ana_cannot_restore_or_export_a_backup() {
         render { SettingsPage(ana()) }
         assertEquals("النسخ الاحتياطي والاسترجاع مقفول", 0, nodes("النسخ الاحتياطي والاسترجاع"))
     }
 
-    /** متوقع أحمر: قايمة الأدوية بتعدّل بيانات مشتركة لكل العيادة. */
+    /** قايمة الأدوية بيانات مشتركة، ومفتاحها مفتاح الخدمات والأسعار. */
     @Test
     fun ana_cannot_edit_the_medicine_list() {
         render { SettingsPage(ana()) }
@@ -220,7 +220,7 @@ class AssistantBookCheckinTest {
 
     // ------------------------------------------------------------ ٧) ملف المريض
 
-    /** متوقع أحمر: «انا» معندهاش «المرضى»، وملف المريض بيتفتح من الحجز ومن الإشعار. */
+    /** «انا» معندهاش «المرضى»، فملف المريض مقفول — واختيار المريض للحجز لسه شغال. */
     @Test
     fun ana_cannot_open_a_patient_file_without_the_patients_key() {
         render { PatientFileScreen(ana(), "p1") }
@@ -233,6 +233,22 @@ class AssistantBookCheckinTest {
     fun ana_can_still_work_the_queue() {
         render { BookingsPage(ana()) }
         assertTrue("«حجز جديد» شغال", nodes("+ حجز جديد") > 0)
+    }
+
+    /**
+     * الاختيار مش القراية: المساعد لازم يقدر يختار مريض موجود عشان يحجزه،
+     * وده `patientsForLookup` مش `patients()`. لو البوابة اتوسّعت للملف ده كمان،
+     * الحجز بيتقفل في وش المساعد وده يكسر شغله.
+     */
+    @Test
+    fun ana_can_still_pick_a_patient_to_book() {
+        render { BookingsPage(ana()) }
+        rule.onNodeWithText("+ حجز جديد").performClick()
+        rule.waitForIdle()
+        assertTrue(
+            "اختيار المريض لسه شغال في فورم الحجز",
+            nodes("اسم المريض") + nodes("اختار مريض موجود") + nodes("ابحث") > 0
+        )
     }
 
     @Test
