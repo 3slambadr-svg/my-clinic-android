@@ -49,6 +49,25 @@ import com.drbadr.myclinic.ui.international
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PatientFileScreen(state: AppState, patientId: String) {
+    // «عرض المرضى وملفاتهم»: الملف نفسه مش الليستة بس. المساعد اللي مفتاحه مقفول
+    // بيقدر يختار مريض عشان يحجزله (`patientsForLookup`)، ومايقدرش يقرا ملفه:
+    // الاسم والتليفون والعنوان والزيارات والروشتات. الشاشة بتفتح وتقول السبب.
+    if (!state.identity.can("patients")) {
+        val refusal = refuse(
+            Guards.PERMISSION,
+            "الحساب ده مش مسموح له بملف المريض. الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
+            "روح للرئيسية",
+            state.diag
+        )
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            ClinicCard {
+                Text("مش مسموح", style = MaterialTheme.typography.titleMedium)
+                Text(refusal.cause, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge)
+                TextButton(onClick = { state.open(Route.Home) }) { Text(refusal.fixLabel) }
+            }
+        }
+        return
+    }
     val p = state.repo.patient(patientId)
     if (p == null) {
         Text("المريض مش موجود", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge)

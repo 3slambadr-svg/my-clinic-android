@@ -681,9 +681,21 @@ private fun BookingActionSheet(
                 }
                 if (canCheckin && open) SheetItem("خلص" + if (canMoney) " وحساب" else "") { onCheckout() }
                 if (canBook) SheetItem("تعديل الحجز") { onEdit() }
+                // ملف المريض ورا مفتاح «المرضى»: اختيار المريض للحجز مسموح لكل عضو،
+                // وقراية ملفه لأ. البند بيفضل ظاهر وبيقول السبب (SPEC 3.2).
                 SheetItem("فتح ملف المريض") {
-                    onClose()
-                    state.open(Route.PatientFile(booking.patientId))
+                    if (state.identity.can("patients")) {
+                        onClose()
+                        state.open(Route.PatientFile(booking.patientId))
+                    } else {
+                        onClose()
+                        state.refusal = refuse(
+                            Guards.PERMISSION,
+                            "الحساب ده مش مسموح له بملف المريض. الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
+                            "تمام",
+                            state.diag
+                        )
+                    }
                 }
                 if (canCheckin && open) SheetItem("إلغاء الحجز") { onCancel() }
                 if (canDelete) SheetItem("حذف", danger = true) { onDelete() }

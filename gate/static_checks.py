@@ -382,6 +382,49 @@ def main():
                % ", ".join(ungated)) if ungated else "",
           ] if x))
 
+    # S17 an assistant's reach is closed where the data is, not only in the menu
+    #
+    # Three doors the matrix does not walk: the patient file opens from the booking sheet and
+    # from a notification without asking for the `patients` key; and two settings cards that
+    # change shared clinic data (restore/export the whole clinic, edit the medicine list) are
+    # composed for every account because the settings tab itself is meant to open for everyone.
+    reach = []
+
+    def lines_of(rel):
+        p = os.path.join(root, rel)
+        return list(enumerate(strip_comments(read(p)).splitlines(), 1)) if os.path.exists(p) else []
+
+    patient_screen = "app/src/main/java/com/drbadr/myclinic/ui/patients/PatientScreen.kt"
+    if os.path.exists(os.path.join(root, patient_screen)):
+        if 'can("patients")' not in strip_comments(read(os.path.join(root, patient_screen))):
+            reach.append("PatientScreen.kt: opens a patient file without can(\"patients\")")
+    settings = "app/src/main/java/com/drbadr/myclinic/ui/settings/SettingsPage.kt"
+    for n, line in lines_of(settings):
+        if "BackupCard(" in line and "fun " not in line:
+            if "isAdmin" not in line and "canSettings" not in line:
+                reach.append("SettingsPage.kt:%d BackupCard is composed for every account" % n)
+        if "MedicinesCard(" in line and "fun " not in line:
+            if "isAdmin" not in line and "canPrices" not in line:
+                reach.append("SettingsPage.kt:%d MedicinesCard is composed for every account" % n)
+    # the backup card is the doctor's, like the worker that does the same job
+    backup = "app/src/main/java/com/drbadr/myclinic/ui/settings/BackupPage.kt"
+    if os.path.exists(os.path.join(root, backup)):
+        body = strip_comments(read(os.path.join(root, backup)))
+        head = body[:body.find("val ctx = LocalContext.current")] if "val ctx = LocalContext.current" in body else body
+        if "Role.ADMIN" not in head:
+            reach.append("BackupPage.kt: the backup card is not limited to the admin, unlike BackupWorker")
+    # the patient file is reachable from the booking sheet as well as from the list
+    bookings = "app/src/main/java/com/drbadr/myclinic/ui/bookings/BookingsScreen.kt"
+    rows = lines_of(bookings)
+    for i, (n, line) in enumerate(rows):
+        if "فتح ملف المريض" in line:
+            window = " ".join(l for _, l in rows[i:i + 4])
+            if 'can("patients")' not in window:
+                reach.append("BookingsScreen.kt:%d the booking sheet opens a patient file without can(\"patients\")" % n)
+    check("S17", "assistant_reach_is_gated", "PASS" if not reach else "FAIL",
+          "the patient file and the shared-data settings cards ask for a permission"
+          if not reach else "; ".join(reach[:6]))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
