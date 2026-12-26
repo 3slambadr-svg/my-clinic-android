@@ -334,7 +334,7 @@ fun ClinicBottomBar(
     // الشريط السفلي في الصفحة بيتفلتر بنفس الصلاحيات (app.js:1437: navItems = ROUTES
     // .filter(can)) — تاب «التقارير» مش بيظهر للي مالوش «reports».
     val items = listOf(
-        Item(Route.Home, "الرئيسية", R.drawable.ic_home),
+        Item(Route.Home, "رئيسية", R.drawable.ic_home),
         Item(Route.Bookings, "حجز", R.drawable.ic_bookings, "book"),
         Item(Route.Patients, "المرضى", R.drawable.ic_patients, "patients"),
         Item(Route.Reports, "التقارير", R.drawable.ic_chart, "reports"),
