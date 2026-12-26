@@ -125,56 +125,7 @@ jobs:
           # على الرصيف قبل الرفع. نفس فخ الـ if/then/fi اللي في acceptance.yml.
           # سطر واحد + exit $rc = نفس نتيجة الفشل، ومعاها الدليل.
           script: >-
-            adb wait-for-device;
-            mkdir -p results/layout;
-            adb shell settings put system font_scale "$LANE_FONT" || true;
-            printf 'lane=%s configured_profile=%s configured_font_scale=%s\n' "$LANE_NAME" "$LANE_PROFILE" "$LANE_FONT" | tee results/layout/lane-profile.txt;
-            adb shell wm size | sed 's/^/effective_wm_size=/' | tee -a results/layout/lane-profile.txt;
-            adb shell wm density | sed 's/^/effective_wm_density=/' | tee -a results/layout/lane-profile.txt;
-            adb shell settings get system font_scale | sed 's/^/effective_font_scale=/' | tee -a results/layout/lane-profile.txt;
-            adb shell am force-stop com.drbadr.myclinic.demo || true;
-            bash gate/biometric-enroll.sh results/biometric/enroll.txt;
-            set +e;
-            gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true > results/layout/gradle-connected.log 2>&1; rc=$?;
-            tail -n 30 results/layout/gradle-connected.log;
-            if grep -qE 'compileDemoAndroidTestKotlin FAILED|> Task :app:compile[^ ]* FAILED|^e: file' results/layout/gradle-connected.log; then printf 'LANE %s NOT-COMPILED — the tests never ran, so this is not a test result\n' "$LANE_NAME" | tee -a results/layout/NOT-COMPILED.txt; fi;
-            if [ "$LANE_NAME" = "api34-small" ]; then Q_RUNNER=com.drbadr.myclinic.demo.test/androidx.test.runner.AndroidJUnitRunner;
-            Q_CLASS=com.drbadr.myclinic.QueuedPaymentRestartTest;
-            Q_PKG=com.drbadr.myclinic.demo;
-            mkdir -p results/queued;
-            adb shell am instrument -w -r -e phase seed -e class "$Q_CLASS" "$Q_RUNNER" > results/queued/phase-seed.txt 2>&1; q_seed_rc=$?;
-            adb shell pidof "$Q_PKG" > results/queued/pid-before-kill.txt 2>&1; q_pid_before_rc=$?;
-            adb shell am force-stop "$Q_PKG"; q_kill_rc=$?;
-            adb shell pidof "$Q_PKG" > results/queued/pid-after-kill.txt 2>&1; q_pid_rc=$?;
-            adb shell am instrument -w -r -e phase read -e class "$Q_CLASS" "$Q_RUNNER" > results/queued/phase-read.txt 2>&1; q_read_rc=$?;
-            q_fail=0;
-            for q_phase in seed read; do q_file="results/queued/phase-$q_phase.txt"; if grep -q 'FAILURES!!!' "$q_file" || grep -q 'INSTRUMENTATION_FAILED' "$q_file" || grep -q 'INSTRUMENTATION_STATUS_CODE: -2' "$q_file" || grep -q 'OK (0' "$q_file" || ! grep -q 'OK (' "$q_file"; then q_fail=1; fi; done;
-            if [ "$q_seed_rc" -ne 0 ] || [ "$q_read_rc" -ne 0 ]; then q_fail=1; fi;
-            if [ "$q_pid_before_rc" -ne 0 ] || [ ! -s results/queued/pid-before-kill.txt ]; then
-              echo "KILL-MEASURED-NOTHING: the app process was not running when the kill ran, so 'the queue survived' proves nothing" | tee results/queued/kill-not-measured.txt;
-              q_fail=1;
-            fi;
-            if [ "$q_pid_rc" -eq 0 ]; then
-              echo "SURVIVED-FORCE-STOP: the process is still alive after am force-stop" | tee results/queued/kill-not-measured.txt;
-              q_fail=1;
-            fi;
-            printf 'queued seed_rc=%s kill_rc=%s pid_before_rc=%s pid_rc=%s read_rc=%s verdict=%s\n' "$q_seed_rc" "$q_kill_rc" "$q_pid_before_rc" "$q_pid_rc" "$q_read_rc" "$q_fail" | tee results/queued/verdict.txt;
-            if [ "$q_fail" -ne 0 ]; then rc=1; fi;
-            fi;
-            if [ "${{ matrix.lane.name }}" = "api34-pixel5" ]; then TRACE_OUT="$GITHUB_WORKSPACE/results" python3 gate/probe_se.py || true; fi;
-            adb exec-out run-as com.drbadr.myclinic.demo sh -c 'cd files && tar -cf - layout-evidence' > /tmp/le.tar;
-            tar_bytes=$(wc -c < /tmp/le.tar);
-            printf 'layout tar bytes=%s\n' "$tar_bytes";
-            printf 'layout tar first 300 bytes (NULs removed):\n';
-            head -c 300 /tmp/le.tar | tr -d '\000' || true;
-            printf '\n';
-            if tar -tf /tmp/le.tar > /tmp/le-tar-list.txt 2>/tmp/le-tar-error.txt; then tar -xf /tmp/le.tar -C results/layout; else echo "ERROR: layout evidence stream is not a tar archive" >&2; cat /tmp/le-tar-error.txt >&2 || true; rc=1; fi;
-            if [ ! -f results/layout/layout-evidence/layout-report.log ]; then echo "layout-report.log NOT FOUND" >&2; rc=1; fi;
-            find results/layout -type f;
-            adb exec-out screencap -p > "results/layout/final-$LANE_FONT.png" || true;
-            printf '\nrun=%s lane=%s font=%s sha=%s\n' "$GITHUB_RUN_ID" "${{ matrix.lane.name }}" "$LANE_FONT" "$GITHUB_SHA" >> results/layout/layout-report.log || true;
-            exit $rc
-
+            sh gate/device-lane.sh
       # A lane that never got to the queued-payment phases used to look like a lane
       # that ran them and passed, because nothing asserted the verdict file existed.
       # NOT-MEASURED is a third outcome: not a pass, not a test failure.
@@ -234,6 +185,12 @@ jobs:
           path: /tmp/lane-artifacts
           merge-multiple: false
 
+      # التلات أسئلة بتتسأل قبل الحكم، مش بعده. الشوط اللي مبيوصلش
+      # للتطبيق كان بيطلع «فشل تست» على صفحة الجرعة، وده مش نفس الحكاية.
+      - name: Ask the three questions before any verdict
+        if: always()
+        run: sh gate/publish-check.sh /tmp/lane-artifacts /tmp/verdicts.txt
+
       - name: Assemble and publish this run
         run: |
           set -euo pipefail
@@ -262,7 +219,16 @@ jobs:
             find "$target" -type f -print
             found=1
           done
-          if [ "$found" -eq 0 ]; then echo "No lane artifacts were downloaded; nothing to publish" >&2; exit 1; fi
+          if [ "$found" -eq 0 ]; then echo "NOT-MEASURED: no lane artifacts were downloaded; nothing to publish, and this is not a test result" >&2; exit 1; fi
+          # رقمين مختلفين، جملتين مختلفتين: شوط مفيش له حكم، وشوط مامقاسش حاجة.
+          if [ -f /tmp/verdicts.txt ]; then
+            cp /tmp/verdicts.txt "/tmp/evidence-run/$GITHUB_RUN_ID/VERDICTS.txt"
+            echo "--- verdicts ---"; cat /tmp/verdicts.txt
+            no_verdict=$(sed -n "s/.*with_no_verdict=\([0-9]*\).*/\1/p" /tmp/verdicts.txt)
+            never=$(sed -n "s/.*never_measured=\([0-9]*\).*/\1/p" /tmp/verdicts.txt)
+            echo "${no_verdict:-0} with no verdict"
+            echo "${never:-0} that never measured anything"
+          fi
           git config user.name "device-tests"
           git config user.email "device-tests@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin evidence-layout; then
