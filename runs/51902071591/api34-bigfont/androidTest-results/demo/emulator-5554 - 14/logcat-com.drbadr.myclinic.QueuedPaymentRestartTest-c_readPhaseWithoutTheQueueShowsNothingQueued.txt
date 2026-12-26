@@ -1,0 +1,160 @@
+12-26 05:27:45.457  5188  5302 I TestRunner: started: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+12-26 05:27:45.462  5188  5302 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@7856d6d]
+12-26 05:27:45.469  5188  5302 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 05:27:45.485   904   975 D SplashScreenView: Build android.window.SplashScreenView{e70b299 V.E...... ......ID 0,0-0,0}
+12-26 05:27:45.485   904   975 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 05:27:45.485   904   975 D SplashScreenView: Branding: view: android.view.View{7bcd95e G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 05:27:45.502  5188  5188 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@37226a1 in: PRE_ON_CREATE
+12-26 05:27:45.502  5188  5188 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 05:27:45.508  1101  1361 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 05:27:45.508   419   419 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 05:27:45.515  1101  1361 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 05:27:45.518  5188  5188 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@37226a1 in: CREATED
+12-26 05:27:45.518  5188  5188 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@37226a1
+12-26 05:27:45.519  5188  5188 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@37226a1 in: STARTED
+12-26 05:27:45.519  5188  5188 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@37226a1
+12-26 05:27:45.520  5188  5188 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@37226a1 in: RESUMED
+12-26 05:27:45.520  5188  5188 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@37226a1
+12-26 05:27:45.545  1607  1625 D StrictMode: StrictMode policy violation: android.os.strictmode.SqliteObjectLeakedViolation: Finalizing a Cursor that has not been deactivated or closed. database = /data/user/0/com.android.providers.contacts/databases/contacts2.db, table = raw_contacts, query = SELECT contacts_view._id AS _id, contacts_view.display_name AS display_name, contacts_view.photo_thumb_uri AS photo_thumb_uri, data1 AS number, data2 AS type, data3 AS label, contacts_view.lookup AS lookup FROM raw_contacts JOIN view_contacts as contacts_view ON (contacts_view._id = raw_contacts.contact_id) JOIN (SELECT data_id,normalized_number FROM phone_lookup WHERE (phone_lookup.min_match = '7654321')) AS lookup ON lookup.data_id=data._id JOIN data ON data.raw_contact_id=raw_contacts._id WHERE (PHONE_NUMBERS_EQUAL(data.data1, '+15551234567', 0, 7)) ORDER BY  length(lookup.normalized_number) DESC
+12-26 05:27:45.545  1607  1625 D StrictMode: 	at android.os.StrictMode.onSqliteObjectLeaked(StrictMode.java:2222)
+12-26 05:27:45.545  1607  1625 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:282)
+12-26 05:27:45.545  1607  1625 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-26 05:27:45.545  1607  1625 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-26 05:27:45.545  1607  1625 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-26 05:27:45.545  1607  1625 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-26 05:27:45.545  1607  1625 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 05:27:45.558  1607  1625 D StrictMode: StrictMode policy violation: android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1994)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.database.AbstractCursor.finalize(AbstractCursor.java:531)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:291)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 05:27:45.558  1607  1625 D StrictMode: Caused by: java.lang.Throwable: Explicit termination method 'AbstractCursor.close' not called
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.database.AbstractCursor.<init>(AbstractCursor.java:227)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.database.AbstractWindowedCursor.<init>(AbstractWindowedCursor.java:39)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.database.sqlite.SQLiteCursor.<init>(SQLiteCursor.java:98)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:52)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1714)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:592)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.doQuery(ContactsProvider2.java:7543)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7249)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryCorpLookupIfNecessary(ContactsProvider2.java:7728)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLookupEnterprise(ContactsProvider2.java:7867)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryPhoneLookupEnterprise(ContactsProvider2.java:7838)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7172)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryDirectoryIfNecessary(ContactsProvider2.java:5883)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryInternal(ContactsProvider2.java:5728)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.query(ContactsProvider2.java:5673)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.content.ContentProvider.query(ContentProvider.java:1692)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.content.ContentProvider$Transport.query(ContentProvider.java:292)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:107)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-26 05:27:45.558  1607  1625 D StrictMode: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-26 05:27:45.734   904   904 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 05:27:45.738   547   566 W ziparchive: Unable to open '/data/app/~~Ir_r5_iiaBrHOPw5yuBO2w==/com.drbadr.myclinic.demo-6qsX8BSIadDTeE2hh3uxGw==/base.dm': No such file or directory
+12-26 05:27:45.743   547   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +260ms
+12-26 05:27:46.135  1937  2583 W SearchServiceCore: Abort, client detached.
+12-26 05:27:46.137  1169  2494 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 05:27:46.137  1169  2384 I IPCThreadState: oneway function results for code 2 on binder at 0x79685a931d80 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 05:27:46.138  1169  1209 I ImeTracker: com.google.android.apps.nexuslauncher:1b75da73: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 05:27:46.138   547   964 I ImeTracker: com.google.android.apps.nexuslauncher:1b75da73: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 05:27:46.141  1937  2603 I PBSessionCacheImpl: Deleted sessionId[8520814354649232] from persistence.
+12-26 05:27:46.169  5188  5188 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@37226a1 in: PAUSED
+12-26 05:27:46.169  5188  5188 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@37226a1
+12-26 05:27:46.182   419   419 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 05:27:46.253  1101  1361 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 05:27:46.259  1101  1361 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 05:27:46.345   904   975 D SplashScreenView: Build android.window.SplashScreenView{ef835c3 V.E...... ......ID 0,0-0,0}
+12-26 05:27:46.345   904   975 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 05:27:46.345   904   975 D SplashScreenView: Branding: view: android.view.View{7e27e40 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 05:27:46.370   904   974 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@d757af8
+12-26 05:27:46.371   547  1995 W InputManager-JNI: Input channel object '6af86ff Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 05:27:46.506  5372  5398 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 05:27:46.729   547   566 W ziparchive: Unable to open '/data/app/~~MyqlRBcflCdyXEWqWzrEPA==/com.drbadr.myclinic.demo.test-hNxjlWlrg0L8kDwZiSB22w==/base.dm': No such file or directory
+12-26 05:27:46.735   547   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +564ms
+12-26 05:27:46.739   547  1778 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 05:27:46.740  1169  2494 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=221, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@4d59bf6
+12-26 05:27:46.826  1777  2190 I AiAiEcho: Predicting[0]:
+12-26 05:27:46.826  1777  2190 I AiAiEcho: EchoTargets:
+12-26 05:27:46.826  1777  2190 I AiAiEcho: Filtered by AiAi flag check:
+12-26 05:27:46.826  1777  2190 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 05:27:46.838  1777  2190 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 05:27:46.928  1937  1937 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 05:27:46.961  1937  2583 I A       : Using proto config with mendel
+12-26 05:27:46.963  1937  2583 I A       : Using proto config with mendel
+12-26 05:27:47.002  1169  1169 D SearchTargetUtil:  query= size=0
+12-26 05:27:47.219  5188  5188 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@37226a1 in: STOPPED
+12-26 05:27:47.220  5188  5188 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@37226a1
+12-26 05:27:47.221  5188  5188 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@37226a1 in: DESTROYED
+12-26 05:27:47.221  5188  5188 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 05:27:47.224  5188  5302 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@7856d6d]
+12-26 05:27:47.224  5188  5188 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@3d75995
+12-26 05:27:47.260   547  1987 W InputManager-JNI: Input channel object 'ed479b8 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 05:27:47.262  5188  5302 E TestRunner: assumption failed: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+12-26 05:27:47.262  5188  5302 E TestRunner: ----- begin exception -----
+12-26 05:27:47.267  5188  5302 E TestRunner: org.junit.AssumptionViolatedException: مش مرحلة read — اللانة لازم تشغّلها بـ -e phase read
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.Assume.assumeTrue(Assume.java:68)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at com.drbadr.myclinic.QueuedPaymentRestartTest.c_readPhaseWithoutTheQueueShowsNothingQueued(QueuedPaymentRestartTest.kt:191)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-26 05:27:47.267  5188  5302 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-26 05:27:47.267  5188  5302 E TestRunner: ----- end exception -----
+12-26 05:27:47.277  5188  5302 I TestRunner: finished: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
