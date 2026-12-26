@@ -41,7 +41,7 @@ jobs:
           - name: api34-small
             api: 34
             profile: 'Nexus 4'
-            font: '1.0'
+            font: '2.0'
           - name: api34-bigfont
             api: 34
             profile: pixel_5
@@ -142,6 +142,20 @@ jobs:
             adb exec-out screencap -p > "results/layout/final-$LANE_FONT.png" || true;
             printf '\nrun=%s lane=%s font=%s sha=%s\n' "$GITHUB_RUN_ID" "${{ matrix.lane.name }}" "$LANE_FONT" "$GITHUB_SHA" >> results/layout/layout-report.log || true;
             exit $rc
+
+      # صورة البار السفلي للدكتور: قبل/بعد تغيير كلمة «الحجوزات». بتتصور على
+      # لين الخط الكبير (384x640 عند 1.3) عشان الفرق يبان — عند 1.0 الاتنين حلوين
+      # والصورة مابتثبتش حاجة.
+      - name: Capture the home screen at this lane's font
+        if: always() && matrix.lane.name == 'api34-small'
+        run: |
+          set -uo pipefail
+          mkdir -p results/layout
+          adb shell am force-stop com.drbadr.myclinic.demo
+          adb shell monkey -p com.drbadr.myclinic.demo -c android.intent.category.LAUNCHER 1 > results/layout/home-launch.txt 2>&1
+          sleep 8
+          adb exec-out screencap -p > results/layout/home-font2.0.png
+          ls -la results/layout/home-font2.0.png || echo "::error::the home screenshot was not written"
 
       - name: Keep the evidence as an artifact
         if: always()

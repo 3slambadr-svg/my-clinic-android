@@ -335,7 +335,7 @@ fun ClinicBottomBar(
     // .filter(can)) — تاب «التقارير» مش بيظهر للي مالوش «reports».
     val items = listOf(
         Item(Route.Home, "الرئيسية", R.drawable.ic_home),
-        Item(Route.Bookings, "الحجوزات", R.drawable.ic_bookings, "book"),
+        Item(Route.Bookings, "حجز", R.drawable.ic_bookings, "book"),
         Item(Route.Patients, "المرضى", R.drawable.ic_patients, "patients"),
         Item(Route.Reports, "التقارير", R.drawable.ic_chart, "reports"),
         Item(null, "المزيد", R.drawable.ic_menu)
