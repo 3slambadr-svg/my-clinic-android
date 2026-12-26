@@ -1,0 +1,153 @@
+12-26 13:00:08.586  5127  5185 I TestRunner: started: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+12-26 13:00:08.597  5127  5185 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@50b1d61]
+12-26 13:00:08.599  5127  6476 W Firestore: (25.1.1) [WriteStream]: (b95cee3) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 34888): connect failed: ECONNREFUSED (Connection refused)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 13:00:08.599  5127  6476 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 13:00:08.599  5127  6476 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 13:00:08.599  5127  6476 W Firestore: 	... 15 more
+12-26 13:00:08.599  5127  6476 W Firestore: }.
+12-26 13:00:08.606   904   993 D EGL_emulation: app_time_stats: avg=22.71ms min=1.34ms max=104.45ms count=31
+12-26 13:00:08.637  5127  5185 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 13:00:08.647   904   973 D SplashScreenView: Build android.window.SplashScreenView{7bd6c59 V.E...... ......ID 0,0-0,0}
+12-26 13:00:08.647   904   973 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 13:00:08.647   904   973 D SplashScreenView: Branding: view: android.view.View{880701e G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 13:00:08.675   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 13:00:08.682  5127  5127 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@8a29455 in: PRE_ON_CREATE
+12-26 13:00:08.682  5127  5127 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 13:00:08.697  5127  5127 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@8a29455 in: CREATED
+12-26 13:00:08.698  5127  5127 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@8a29455
+12-26 13:00:08.702  5127  5127 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@8a29455 in: STARTED
+12-26 13:00:08.702  5127  5127 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@8a29455
+12-26 13:00:08.703  5127  5127 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@8a29455 in: RESUMED
+12-26 13:00:08.703  5127  5127 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@8a29455
+12-26 13:00:08.823   904   993 D EGL_emulation: app_time_stats: avg=768.38ms min=51.59ms max=1485.18ms count=2
+12-26 13:00:08.858   549   566 W ziparchive: Unable to open '/data/app/~~SDz4RlD6D-9ryLuSo922yw==/com.drbadr.myclinic.demo-a0-6PFqB4t4FL6bjuMDrPg==/base.dm': No such file or directory
+12-26 13:00:08.860   549   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +216ms
+12-26 13:00:08.877   549  2453 I ImeTracker: com.drbadr.myclinic.demo:1abcd702: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 13:00:08.877   549  2453 I ImeTracker: com.drbadr.myclinic.demo:1abcd702: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 13:00:08.881  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 13:00:08.882  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 13:00:08.882  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 13:00:08.882  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 13:00:08.883  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 13:00:09.152  5127  5127 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@8a29455 in: PAUSED
+12-26 13:00:09.152  5127  5127 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@8a29455
+12-26 13:00:09.156  1179  2301 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 13:00:09.158  1179  1214 I IPCThreadState: oneway function results for code 2 on binder at 0x7b71a10512a0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 13:00:09.175  1179  1223 I ImeTracker: com.google.android.apps.nexuslauncher:dfb69ee6: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 13:00:09.175  1179  1223 I ImeTracker: com.google.android.apps.nexuslauncher:dfb69ee6: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 13:00:09.187  1906  3044 I PBSessionCacheImpl: Deleted sessionId[8384474939965642] from persistence.
+12-26 13:00:09.195  1906  2924 W SearchServiceCore: Abort, client detached.
+12-26 13:00:09.200   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 13:00:09.232  1107  1474 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 13:00:09.232  1107  1474 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 13:00:09.236   904   973 D SplashScreenView: Build android.window.SplashScreenView{3b19656 V.E...... ......ID 0,0-0,0}
+12-26 13:00:09.236   904   973 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 13:00:09.236   904   973 D SplashScreenView: Branding: view: android.view.View{aef66d7 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 13:00:09.250   904   972 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ee5bb8
+12-26 13:00:09.253   549   969 W InputManager-JNI: Input channel object '1b3c0eb Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 13:00:09.267  5285  5309 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 13:00:09.486   549   566 W ziparchive: Unable to open '/data/app/~~R7N-BpO2Yi8ZHAAUKfOlrQ==/com.drbadr.myclinic.demo.test-x02lb4FWehwBDegv2Wq6OA==/base.dm': No such file or directory
+12-26 13:00:09.486   549   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +346ms
+12-26 13:00:09.500  1107  1474 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 13:00:09.500  1107  1474 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 13:00:09.504   549  1797 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 13:00:09.505  1179  2301 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=225, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@57e6329
+12-26 13:00:09.511  1737  2129 I AiAiEcho: Predicting[0]:
+12-26 13:00:09.511  1737  2129 I AiAiEcho: EchoTargets:
+12-26 13:00:09.511  1737  2129 I AiAiEcho: Filtered by AiAi flag check:
+12-26 13:00:09.513  1737  2129 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 13:00:09.514  1737  2129 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 13:00:09.567  1906  1906 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 13:00:09.584  1906  2924 I A       : Using proto config with mendel
+12-26 13:00:09.597  1906  2924 I A       : Using proto config with mendel
+12-26 13:00:09.659  1179  1179 D SearchTargetUtil:  query= size=0
+12-26 13:00:09.705  5127  5127 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@8a29455 in: STOPPED
+12-26 13:00:09.705  5127  5127 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@8a29455
+12-26 13:00:09.706  5127  5127 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@8a29455 in: DESTROYED
+12-26 13:00:09.707  5127  5127 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 13:00:09.707  5127  5127 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@18a1909
+12-26 13:00:09.744  5127  5185 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@50b1d61]
+12-26 13:00:09.767   549  2446 W InputManager-JNI: Input channel object 'f8b80c7 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 13:00:09.774  5127  5185 E TestRunner: assumption failed: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+12-26 13:00:09.774  5127  5185 E TestRunner: ----- begin exception -----
+12-26 13:00:09.781  5127  5185 E TestRunner: org.junit.AssumptionViolatedException: مش مرحلة read — اللانة لازم تشغّلها بـ -e phase read
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.Assume.assumeTrue(Assume.java:68)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at com.drbadr.myclinic.QueuedPaymentRestartTest.c_readPhaseWithoutTheQueueShowsNothingQueued(QueuedPaymentRestartTest.kt:191)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-26 13:00:09.781  5127  5185 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-26 13:00:09.781  5127  5185 E TestRunner: ----- end exception -----
+12-26 13:00:09.784  5127  5185 I TestRunner: finished: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)

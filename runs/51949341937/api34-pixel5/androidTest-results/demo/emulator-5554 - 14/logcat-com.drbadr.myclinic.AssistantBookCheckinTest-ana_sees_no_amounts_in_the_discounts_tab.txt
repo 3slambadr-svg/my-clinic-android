@@ -1,0 +1,810 @@
+12-26 12:55:29.710  5116  5173 I TestRunner: started: ana_sees_no_amounts_in_the_discounts_tab(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-26 12:55:29.711  4823  4920 I BugleRcsProvisioning: RcsProvisioningTrigger: Schedule provisioning on system binding.
+12-26 12:55:29.711  4823  4920 I BugleRcsProvisioning: scheduleProvisioning using legacy code path
+12-26 12:55:29.711  4823  4920 W BugleRcsEngine: [46] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-26 12:55:29.712  4823  4920 I BugleRcsProvisioning: RcsProvisioningTrigger: DR is active, initializing DR provisioning. DUAL_REG
+12-26 12:55:29.712  4823  4939 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of com.google.android.apps.messaging.rcsprovisioning.RcsProvisioningBroadcastReceiver@79fc91
+12-26 12:55:29.714  4823  4945 W BugleRcsEngine: [56] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-26 12:55:29.714  4823  4945 I BugleRcsEngine: [56] zzm.run: Skipping provisioning scheduling since RCS is disabled
+12-26 12:55:29.718   357   357 D Zygote  : Forked child process 5586
+12-26 12:55:29.720   543   829 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 1]
+12-26 12:55:29.726  5116  5173 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@25ee53f]
+12-26 12:55:29.726   543   616 D ConnectivityService: requestNetwork for uid/pid:10131/4823 activeRequest: null callbackRequest: 131 [NetworkRequest [ REQUEST id=132, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-26 12:55:29.732   543   829 D ConnectivityService: NetReassign [132 : null → 101] [c 0] [a 4] [i 1]
+12-26 12:55:29.732   543   822 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=132, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]
+12-26 12:55:29.732   543   822 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=132, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]
+12-26 12:55:29.732   543   822 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=132, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]
+12-26 12:55:29.732   543   822 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=132, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]
+12-26 12:55:29.743  5586  5586 I .android.gms.ui: Using CollectorTypeCC GC.
+12-26 12:55:29.752  5116  5173 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 12:55:29.754  5586  5586 W .android.gms.ui: Unexpected CPU variant for x86: x86_64.
+12-26 12:55:29.754  5586  5586 W .android.gms.ui: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 12:55:29.756  4823  4941 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-26 12:55:29.764  4823  4823 D MddPeriodicWorker: PeriodicWorker: startWork
+12-26 12:55:29.770  4823  4941 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-26 12:55:29.771  4823  4823 D MddPeriodicWorker: PeriodicWorker: startWork
+12-26 12:55:29.774  2257  5556 D TrafficStats: tagSocket(82) with statsTag=0xffffff01, statsUid=10129
+12-26 12:55:29.777  5586  5586 E .android.gms.ui: Not starting debugger since process cannot load the jdwp agent.
+12-26 12:55:29.792   899   953 D SplashScreenView: Build android.window.SplashScreenView{f1a1179 V.E...... ......ID 0,0-0,0}
+12-26 12:55:29.792   899   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 12:55:29.792   899   953 D SplashScreenView: Branding: view: android.view.View{c027ebe G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 12:55:29.809  5338  5496 W gle.android.gms: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] processing com.google.android.gms.chimera.container.FileApkIntentOperation for action com.google.android.chimera.FileApkManager.DELETE_UNUSED_FILEAPKS (5489) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 466ms
+12-26 12:55:29.832  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.837  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.837  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.837  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.839   543   572 I AppBindingService: Connected: com.google.android.apps.messaging/com.google.android.ims.binding.SystemBindingService u0
+12-26 12:55:29.841  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.841  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.841  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.842  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.842  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.842  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.842  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.842  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.842  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.842  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.842  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.842  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.842  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.843  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.843  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.843  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.843  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.843  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.843  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.843  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.843  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.843  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.844  4823  4945 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@970ede8} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.844  4823  4945 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cbeo.g(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.844  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.844  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.844  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.844  4823  4945 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@f1b3aa6} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.844  4823  4945 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cbeo.g(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.844  4823  4945 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@5b0094} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.844  4823  4945 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cbeo.g(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.844  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.844  4823  4945 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@d305b32} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.844  4823  4945 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cbeo.g(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.844  4823  4945 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.844  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.844  4823  4920 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@d319200} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.844  4823  4920 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at cbeo.g(PG:1)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.844  4823  4920 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.844  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.845  4823  4920 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@304f87e} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.845  4823  4920 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.g(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.845  4823  4945 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@a1dce2c} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.845  4823  4945 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cbeo.g(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.845  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.845  4823  4920 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@7f41e8a} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.845  4823  4920 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.g(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.845  4823  4945 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@8afa118} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.845  4823  4945 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cbeo.g(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.845  4823  4920 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@bfd9956} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.845  4823  4920 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.g(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.845  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.845  4823  4945 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@189b6c4} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.845  4823  4945 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cbeo.g(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.845  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.845  4823  4945 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@d4e5073} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.845  4823  4945 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cbeo.g(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.845  4823  4945 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.845  4823  4945 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.845  4823  4920 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@2cd7b30} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.845  4823  4920 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.g(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.845  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.845  4823  4920 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@a9e7d2e} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.845  4823  4920 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.g(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.845  4823  4920 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@9471a5c} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.845  4823  4920 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.g(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.845  4823  4920 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@e193e3a} with executor MoreExecutors.directExecutor()
+12-26 12:55:29.845  4823  4920 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdw.b(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpz.b(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdz.run(PG:6)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.o(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctbc.b(PG:5)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cteg.r(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnsl.k(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccdy.a(PG:15)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at atyv.a(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.o(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.s(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cbeo.g(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ccfb.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at cnpm.a(PG:3)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfv.a(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctet.run(PG:4)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at ctfx.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfd.run(PG:1)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxef.run(PG:2)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:29.845  4823  4920 E ctbc    : 	at bxfj.run(PG:5)
+12-26 12:55:29.845  4823  4920 E PhFileGroupPop: Failed to add file group
+12-26 12:55:29.901  5586  5586 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10125; state: ENABLED
+12-26 12:55:29.901  5586  5586 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10125; state: DISABLED
+12-26 12:55:29.906  1184  1206 I s.nexuslauncher: NativeAlloc concurrent copying GC freed 53315(2178KB) AllocSpace objects, 11(1176KB) LOS objects, 49% free, 7389KB/14MB, paused 2.385ms,15us total 281.407ms
+12-26 12:55:29.913  1184  1208 W System  : A resource failed to call release.
+12-26 12:55:29.913  1184  1208 W System  : A resource failed to call release.
+12-26 12:55:29.913  1184  1208 W System  : A resource failed to call release.
+12-26 12:55:29.933  5586  5586 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-26 12:55:29.935  4823  4921 W MDD     : MDDManager Clearing MDD since FilesMetadata failed or needs migration.
+12-26 12:55:29.960  5586  5586 D nativeloader: Configuring clns-7 for other apk /system/framework/com.android.media.remotedisplay.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-26 12:55:29.961  5586  5586 D nativeloader: Configuring clns-8 for other apk /system/framework/com.android.location.provider.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-26 12:55:29.961  5586  5586 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-26 12:55:29.961  5586  5586 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-26 12:55:29.972  5586  5586 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-26 12:55:29.972  5586  5586 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib64:/system/product/lib64
+12-26 12:55:29.972  5586  5586 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-26 12:55:30.012  5338  5496 W gle.android.gms: Long monitor contention with owner lowpool[0] (5403) at cvdh cvdh.a(android.content.ContentResolver, android.net.Uri, java.lang.Runnable)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in cvdh cvdh.a(android.content.ContentResolver, android.net.Uri, java.lang.Runnable) for 203ms
+12-26 12:55:30.020  5338  5338 W gle.android.gms: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] processing com.google.android.gms.chimera.container.InitConfigOperation for action com.google.android.chimera.container.REQUESTED_FEATURES_CHANGED (5498) at hhf hkv.c(android.content.Context, hlm, hln, java.lang.String, hey)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):20) waiters=0 in hhf hkv.c(android.content.Context, hlm, hln, java.lang.String, hey) for 484ms
+12-26 12:55:30.028  5586  5586 V GraphicsEnvironment: Currently set values for:
+12-26 12:55:30.028  5586  5586 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-26 12:55:30.028  5586  5586 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-26 12:55:30.030  5586  5586 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.gms: false
+12-26 12:55:30.030  5586  5586 V GraphicsEnvironment: com.google.android.gms is not listed in per-application setting
+12-26 12:55:30.030  5586  5586 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-26 12:55:30.070   900  4248 I PermissionControllerServiceImpl: Updating user sensitive for user 0
+12-26 12:55:30.088  5116  5116 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c5f75d3 in: PRE_ON_CREATE
+12-26 12:55:30.088  5116  5116 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 12:55:30.099  4823  4921 E MDD     : FileGroupManager: Trying to add expired group webref-model-local-index.
+12-26 12:55:30.099  4823  4921 W MDD     : MDDManager class cbkc
+12-26 12:55:30.099  4823  4921 E PhFileGroupPop: Failed to add file group
+12-26 12:55:30.099  4823  4921 E PhFileGroupPop: cbkc
+12-26 12:55:30.099  4823  4921 E PhFileGroupPop: 	at cbqx.a(PG:90)
+12-26 12:55:30.099  4823  4921 E PhFileGroupPop: 	at cnpq.a(PG:3)
+12-26 12:55:30.099  4823  4921 E PhFileGroupPop: 	at ctbg.d(PG:2)
+12-26 12:55:30.099  4823  4921 E PhFileGroupPop: 	at ctbi.run(PG:9)
+12-26 12:55:30.099  4823  4921 E PhFileGroupPop: 	at ctfm.run(PG:4)
+12-26 12:55:30.099  4823  4921 E PhFileGroupPop: 	at bxfd.run(PG:1)
+12-26 12:55:30.099  4823  4921 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:30.099  4823  4921 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:30.099  4823  4921 E PhFileGroupPop: 	at bxef.run(PG:2)
+12-26 12:55:30.099  4823  4921 E PhFileGroupPop: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:30.099  4823  4921 E PhFileGroupPop: 	at bxfj.run(PG:5)
+12-26 12:55:30.104  4823  4920 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=6ac207fc-beb8-4d94-bb31-3b168ea1b2eb, tags={ com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker, MDD.MAINTENANCE.PERIODIC.GCM.TASK } ]
+12-26 12:55:30.157  5116  5116 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c5f75d3 in: CREATED
+12-26 12:55:30.187  5086  5284 V ClearcutMetricXmitter: Transmission is done.
+12-26 12:55:30.190  5338  5498 I GmsDebugLogger: [73] 1801
+12-26 12:55:30.195   356  5615 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10131 0}
+12-26 12:55:30.195   356  5617 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 12:55:30.195   356  5617 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7541084853d0
+12-26 12:55:30.195   356  5617 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-26 12:55:30.197  5116  5116 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@c5f75d3
+12-26 12:55:30.201  5116  5116 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c5f75d3 in: STARTED
+12-26 12:55:30.201  5116  5116 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@c5f75d3
+12-26 12:55:30.203   356  5616 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 12:55:30.203   356  5616 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x754268478890
+12-26 12:55:30.203   356  5616 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-26 12:55:30.204  4823  5612 D TrafficStats: tagSocket(102) with statsTag=0xffffffff, statsUid=-1
+12-26 12:55:30.205  5116  5116 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c5f75d3 in: RESUMED
+12-26 12:55:30.205  5116  5116 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@c5f75d3
+12-26 12:55:30.242  5338  5498 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-26 12:55:30.242  5338  5498 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-26 12:55:30.300   356  5621 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10125 0}
+12-26 12:55:30.301   356  5622 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 12:55:30.312   356  5623 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 12:55:30.312   356  5623 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x754278484e10
+12-26 12:55:30.312   356  5623 I resolv  : doQuery: rcode=0, ancount=2, return value=79
+12-26 12:55:30.331  5338  5498 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 12:55:30.331  5338  5498 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-26 12:55:30.352  5586  5586 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10125; state: ENABLED
+12-26 12:55:30.363  5586  5586 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-26 12:55:30.364  5586  5586 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-26 12:55:30.364  5586  5586 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-26 12:55:30.366  5586  5586 V NativeCrypto: Registering com/google/android/gms/org/conscrypt/NativeCrypto's 295 native methods...
+12-26 12:55:30.371  5586  5586 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
+12-26 12:55:30.373  4823  4921 D PhFileGroupPop: Added file groups smart_actions_grammars
+12-26 12:55:30.389  5338  5403 I GmscoreIpa: Using regular flags by method 2 [CONTEXT service_id=255 ]
+12-26 12:55:30.389  5338  5499 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10125; state: DISABLED
+12-26 12:55:30.411  5586  5633 I GMS_MM_Logger: Start time: 131231
+12-26 12:55:30.411  5586  5633 I GMS_MM_Logger: Started.
+12-26 12:55:30.413  5586  5586 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10125; state: ENABLED
+12-26 12:55:30.413  5586  5586 I GmsApplication: [gms_startup_benchmark] Static start time (ms): 79655, Startup latency (ms): 377, Is system user: true
+12-26 12:55:30.414  5586  5586 I cuir    : Primes not initialized, returning default (no-op) Primes instance which will ignore all calls. Please call Primes.initialize(...) before using any Primes API.
+12-26 12:55:30.428  5304  5304 W SystemServiceRegistry: No service published for: persistent_data_block
+12-26 12:55:30.453   356  5622 I resolv  : res_nsend: used send_dg 107 terrno: 0
+12-26 12:55:30.455  5338  5338 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.checkin.START pkg=com.google.android.gms }
+12-26 12:55:30.455  5338  5338 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.checkin.START pkg=com.google.android.gms }
+12-26 12:55:30.468  5338  5498 E IPCThreadState: Binder transaction failure: 439418/29189/-22
+12-26 12:55:30.481  5338  5498 E ChimeraUPLUtils: Failed to invoke updateComplete: android.os.DeadObjectException
+12-26 12:55:30.487  5338  5491 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-26 12:55:30.515   356  5622 I resolv  : doQuery: rcode=0, ancount=2, return value=107
+12-26 12:55:30.532   543   563 W ziparchive: Unable to open '/data/app/~~gG6OwWHTM9xIK0igtOogkQ==/com.drbadr.myclinic.demo-CauP1jTN2KYh4GBCmYFtFg==/base.dm': No such file or directory
+12-26 12:55:30.549  5338  5527 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=32
+12-26 12:55:30.549  5338  5526 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36
+12-26 12:55:30.566  5116  5116 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-26 12:55:30.648   543   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +772ms
+12-26 12:55:30.651  5207  5207 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@33976a2
+12-26 12:55:30.682  1184  2511 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 12:55:30.682  1184  1228 I ImeTracker: com.google.android.apps.nexuslauncher:dfdbac83: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 12:55:30.682  5338  5395 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=ContactsIndexer serviceId=33
+12-26 12:55:30.682  1184  1228 I ImeTracker: com.google.android.apps.nexuslauncher:dfdbac83: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 12:55:30.704  1946  3507 I PBSessionCacheImpl: Deleted sessionId[8560396800286731] from persistence.
+12-26 12:55:30.706  5338  5491 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-26 12:55:30.737  5338  5491 I GmsDebugLogger: [73] 1801
+12-26 12:55:30.740  1946  2860 W SearchServiceCore: Abort, client detached.
+12-26 12:55:30.740  1946  2860 W SearchServiceCore: Abort, client detached.
+12-26 12:55:30.740  1946  2860 W SearchServiceCore: Abort, client detached.
+12-26 12:55:30.740  1946  2860 W SearchServiceCore: Abort, client detached.
+12-26 12:55:30.740  1946  2860 W SearchServiceCore: Abort, client detached.
+12-26 12:55:30.744  5338  5491 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-26 12:55:30.745  5338  5491 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-26 12:55:30.745   543  1060 W InputManager-JNI: Input channel object 'db8aa97 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:55:30.751  5338  5491 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 12:55:30.751  5338  5491 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-26 12:55:30.768  2257  5525 D DownloadManager: [10] Finished with status SUCCESS
+12-26 12:55:30.770  5338  5497 W Vision  : Request for optional module download of ocr failed. Request again.
+12-26 12:55:30.771  5338  5497 W Vision  : Would have logged:
+12-26 12:55:30.771  5338  5497 W Vision  : # dsae@37884fe7
+12-26 12:55:30.772  5338  5497 I Vision  : Schedule retrying download ocr at 80391 with backoff 10 seconds
+12-26 12:55:30.777  5338  5574 I native  : I0000 00:00:1798289730.777541    5574 permission-checker.cc:82] Creating PermissionChecker based on ACL with config_version 1 having 12 permissions defined.
+12-26 12:55:30.789  5304  5452 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-26 12:55:30.831  5338  5574 W native  : W0000 00:00:1798289730.831881    5574 words-map.cc:36] INVALID_ARGUMENT: Empty URI
+12-26 12:55:30.831  5338  5574 W native  : W0000 00:00:1798289730.831922    5574 words-map.cc:40] WordsMap was not properly initialized
+12-26 12:55:30.852  5304  5304 W ChimeraUtils: Module com.google.android.gms.nearby missing resource null(0)
+12-26 12:55:30.853  5304  5304 W ChimeraUtils: Module com.google.android.gms.nearby missing resource null(0)
+12-26 12:55:30.855  5304  5452 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-26 12:55:30.855  5304  5452 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-26 12:55:30.873  5304  5304 I NearbySharing: ReceiveSurfaceService created [CONTEXT service_id=194 ]
+12-26 12:55:30.873  5304  5304 I NearbySharing: ReceiveSurfaceService started [CONTEXT service_id=194 ]
+12-26 12:55:30.891  5304  5452 D TrafficStats: tagSocket(-1) with statsTag=0x30000407, statsUid=-1
+12-26 12:55:30.891  5304  5452 I TrafficStats: tagSocketFd(-1, 805307399, -1) failed with errno-9
+12-26 12:55:30.894  4823  4921 D PhFileGroupPop: Added file groups smart_actions_ml_models
+12-26 12:55:30.907  5304  5452 D TrafficStats: tagSocket(157) with statsTag=0x30000407, statsUid=-1
+12-26 12:55:30.928  4823  4920 D cevx    : Starting download: https://www.gstatic.com/compose/manifest_configs/manifest_20230622.pb
+12-26 12:55:30.928  4823  4920 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/compose/manifest_configs/manifest_20230622.pb)
+12-26 12:55:30.931  4823  5651 D TrafficStats: tagSocket(105) with statsTag=0xffffffff, statsUid=-1
+12-26 12:55:30.947  4823  4921 D PhFileGroupPop: Added file groups text_classifier
+12-26 12:55:30.947  4823  4921 E MDD     : FileGroupManager: Trying to add expired group webref-model-local-index.
+12-26 12:55:30.949   543  1266 I RemoteProvisionSysSvc: getRegistration(android.hardware.security.keymint.IRemotelyProvisionedComponent/default)
+12-26 12:55:30.955  4823  4921 W MDD     : MDDManager class cbkc
+12-26 12:55:30.955  4823  4921 E PhFileGroupPop: Failed to add file group
+12-26 12:55:30.955  4823  4921 E PhFileGroupPop: cbkc
+12-26 12:55:30.955  4823  4921 E PhFileGroupPop: 	at cbqx.a(PG:90)
+12-26 12:55:30.955  4823  4921 E PhFileGroupPop: 	at cnpq.a(PG:3)
+12-26 12:55:30.955  4823  4921 E PhFileGroupPop: 	at ctbg.d(PG:2)
+12-26 12:55:30.955  4823  4921 E PhFileGroupPop: 	at ctbi.run(PG:9)
+12-26 12:55:30.955  4823  4921 E PhFileGroupPop: 	at ctfm.run(PG:4)
+12-26 12:55:30.955  4823  4921 E PhFileGroupPop: 	at bxfd.run(PG:1)
+12-26 12:55:30.955  4823  4921 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:30.955  4823  4921 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:30.955  4823  4921 E PhFileGroupPop: 	at bxef.run(PG:2)
+12-26 12:55:30.955  4823  4921 E PhFileGroupPop: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:30.955  4823  4921 E PhFileGroupPop: 	at bxfj.run(PG:5)
+12-26 12:55:30.958  4823  4921 D PhFileGroupPop: Added file groups smart_actions_grammars
+12-26 12:55:30.967  4823  4921 D PhFileGroupPop: Added file groups smart_actions_ml_models
+12-26 12:55:30.996   543   543 I RegistrationProxy: onServiceConnected: com.android.rkpdapp.service.RemoteProvisioningService
+12-26 12:55:31.011   543  1266 I RegistrationProxy: IGetRegistrationCallback.onSuccess
+12-26 12:55:31.012   543  2122 I RemoteProvisionSysSvc: Fetching key 10125 for client 117465109
+12-26 12:55:31.012   543  2122 I RegistrationProxy: getKeyAsync operation started with callback 229474090
+12-26 12:55:31.018  3892  3954 I RkpdRegistrationBinder: Key requested for : android.hardware.security.keymint.IRemotelyProvisionedComponent/default, clientUid: 1017, keyId: 10125, callback: 85195370
+12-26 12:55:31.019  3892  3954 I RkpdRegistrationBinder: Key successfully assigned to client
+12-26 12:55:31.019   543   543 I RemoteProvisionSysSvc: Successfully fetched key for client 117465109
+12-26 12:55:31.020  5304  5434 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_HB_ALARM type: 2 triggerAtMillis: 610639]
+12-26 12:55:31.024  5338  5489 W gle.android.gms: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService] processing (5439) at void hjw.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13) waiters=0 in void hjy.i(int) for 136ms
+12-26 12:55:31.045  5116  5116 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c5f75d3 in: PAUSED
+12-26 12:55:31.046  5116  5116 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@c5f75d3
+12-26 12:55:31.077  5304  5304 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.instantapps.START pkg=com.google.android.gms }
+12-26 12:55:31.077  5304  5304 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.instantapps.START pkg=com.google.android.gms }
+12-26 12:55:31.103   414   414 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 12:55:31.187  5304  5304 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.semanticlocation.service.START_ODLH pkg=com.google.android.gms }
+12-26 12:55:31.194  5304  5304 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.pseudonymous.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:55:31.194  5304  5304 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.pseudonymous.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:55:31.198  5304  5304 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.tapandpay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:55:31.198  5304  5304 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.tapandpay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:55:31.199  5304  5304 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:55:31.199  5304  5304 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:55:31.200  5304  5304 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:55:31.200  5304  5304 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:55:31.201  5304  5304 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.clearcut.bootcount.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-26 12:55:31.201  5304  5304 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.clearcut.bootcount.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-26 12:55:31.207  5304  5304 W ctxmgr  : [ContextManagerPersistentService]Unable to start system_memory_cache. [CONTEXT service_id=47 ]
+12-26 12:55:31.230  4823  5656 D TrafficStats: tagSocket(108) with statsTag=0xffffffff, statsUid=-1
+12-26 12:55:31.235   543  1061 W system_server: Long monitor contention with owner binder:543_C (1060) at int com.android.server.wm.WindowManagerService.relayoutWindow(com.android.server.wm.Session, android.view.IWindow, android.view.WindowManager$LayoutParams, int, int, int, int, int, int, android.window.ClientWindowFrames, android.util.MergedConfiguration, android.view.SurfaceControl, android.view.InsetsState, android.view.InsetsSourceControl$Array, android.os.Bundle)(WindowManagerService.java:2557) waiters=0 in void com.android.server.wm.ActivityClientController.activityResumed(android.os.IBinder, boolean) for 120ms
+12-26 12:55:31.252   899   953 D SplashScreenView: Build android.window.SplashScreenView{74384ff V.E...... ......ID 0,0-0,0}
+12-26 12:55:31.252   899   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 12:55:31.252   899   953 D SplashScreenView: Branding: view: android.view.View{67f82cc G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 12:55:31.253  5304  5363 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 12:55:31.285   543   616 W system_server: Long monitor contention with owner binder:543_C (1060) at int com.android.server.wm.WindowManagerService.relayoutWindow(com.android.server.wm.Session, android.view.IWindow, android.view.WindowManager$LayoutParams, int, int, int, int, int, int, android.window.ClientWindowFrames, android.util.MergedConfiguration, android.view.SurfaceControl, android.view.InsetsState, android.view.InsetsSourceControl$Array, android.os.Bundle)(WindowManagerService.java:2557) waiters=2 in int com.android.server.wm.WindowManagerService.relayoutWindow(com.android.server.wm.Session, android.view.IWindow, android.view.WindowManager$LayoutParams, int, int, int, int, int, int, android.window.ClientWindowFrames, android.util.MergedConfiguration, android.view.SurfaceControl, android.view.InsetsState, android.view.InsetsSourceControl$Array, android.os.Bundle) for 169ms
+12-26 12:55:31.328   899   952 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ca14c35
+12-26 12:55:31.336   543   976 W InputManager-JNI: Input channel object '5e250dd Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 12:55:31.343  5338  5574 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-26 12:55:31.373  1946  2660 W A       : GetSuggestions failed
+12-26 12:55:31.373  1946  2660 W A       : com.google.common.util.concurrent.dv: Timed out (timeout delayed by 16 ms after scheduled time): h@cfe9d22[status=PENDING, setFuture=[h@69573b3[status=PENDING, setFuture=[h@654fd70[status=PENDING, info=[inputFuture=[h@c0838e9[status=PENDING, info=[inputFuture=[kotlinx.coroutines.d.b@e0d696e[status=PENDING, delegate=[SettableFuture@ae9980f[status=PENDING]]]], function=[propagating=[com.google.android.apps.search.googleapp.search.suggest.sources.a.aj@c64809c]]]]], function=[propagating=[com.google.android.apps.search.googleapp.search.suggest.sources.a.be@aa27aa5]]]]]]]]
+12-26 12:55:31.374  1184  5577 E OneSearchSuggestProvider: Unable to get suggestions from AGA
+12-26 12:55:31.374  1184  5577 E OneSearchSuggestProvider: io.grpc.StatusRuntimeException: UNKNOWN
+12-26 12:55:31.374  1184  5577 E OneSearchSuggestProvider: 	at S2.d.a(Unknown Source:68)
+12-26 12:55:31.374  1184  5577 E OneSearchSuggestProvider: 	at io.grpc.internal.p.b(Unknown Source:32)
+12-26 12:55:31.374  1184  5577 E OneSearchSuggestProvider: 	at io.grpc.internal.p.a(Unknown Source:14)
+12-26 12:55:31.374  1184  5577 E OneSearchSuggestProvider: 	at io.grpc.internal.C.run(Unknown Source:6)
+12-26 12:55:31.374  1184  5577 E OneSearchSuggestProvider: 	at io.grpc.internal.y2.run(Unknown Source:18)
+12-26 12:55:31.374  1184  5577 E OneSearchSuggestProvider: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:55:31.374  1184  5577 E OneSearchSuggestProvider: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:55:31.374  1184  5577 E OneSearchSuggestProvider: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:55:31.378  1184  5267 I IPCThreadState: oneway function results for code 2 on binder at 0x75d5685306a0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 12:55:31.379  1184  1184 D SearchTargetUtil:  query= size=0
+12-26 12:55:31.387  5304  5434 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_HB_ALARM type: 2 triggerAtMillis: 611006]
+12-26 12:55:31.397  5304  5363 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 12:55:31.407  5304  5434 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_HB_ALARM type: 2 triggerAtMillis: 611025]
+12-26 12:55:31.408  5304  5363 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 12:55:31.410  5207  5232 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 12:55:31.452  5304  5304 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.instantapps.START pkg=com.google.android.gms }
+12-26 12:55:31.456  5304  5304 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.tapandpay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:55:31.456  5304  5304 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:55:31.478  5304  5361 I GoogleLocationManager: loading FLP PI cache [CONTEXT service_id=6 ]
+12-26 12:55:31.515  2257  5556 D DownloadManager: [11] Finished with status SUCCESS
+12-26 12:55:31.559  1946  2659 I A       : GMSCore Auth returned 0 accounts.
+12-26 12:55:31.559  1946  2659 I A       : GoogleOwnersProvider returned 0 accounts.
+12-26 12:55:31.575  5304  5304 I Wear_Controller: Wearable module requires a companion app to be installed.
+12-26 12:55:31.575  5304  5304 I WearableService: onCreate: Wearable Services not starting. Wear is not available on this device.
+12-26 12:55:31.585  5304  5304 D CompatibilityChangeReporter: Compat change id reported: 148180766; UID 10125; state: ENABLED
+12-26 12:55:31.595  5304  5304 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.bootcount.service.START pkg=com.google.android.gms }
+12-26 12:55:31.602  5304  5426 W WearableService: onGetService: Wear is not available on this device.
+12-26 12:55:31.639  5304  5444 W NetworkScheduler.Filter: Ignored malformed rule:
+12-26 12:55:31.649  4823  4833 I .apps.messaging: Background concurrent copying GC freed 17803(781KB) AllocSpace objects, 124(6396KB) LOS objects, 49% free, 9327KB/18MB, paused 27us,19us total 113.309ms
+12-26 12:55:31.753  5304  5304 D BoundBrokerSvc: onBind: Intent { act=com.google.android.contextmanager.service.ContextManagerService.START pkg=com.google.android.gms }
+12-26 12:55:31.753  5304  5304 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.contextmanager.service.ContextManagerService.START pkg=com.google.android.gms }
+12-26 12:55:31.765   543   563 I ServiceWatcher: [GeocoderProxy] connected to {com.google.android.gms/com.google.android.gms.location.geocode.GeocodeService}
+12-26 12:55:31.765   543   563 I ServiceWatcher: [HardwareActivityRecognitionProxy] connected to {com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService}
+12-26 12:55:31.765   543   563 I ServiceWatcher: [RealLocationTimeZoneProviderProxy] connected to {com.google.android.gms/com.google.android.gms.geotimezone.GeoTimeZoneService}
+12-26 12:55:31.767  5304  5434 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_CONN_ALARM type: 2 triggerAtMillis: 84912]
+12-26 12:55:31.768  5304  5304 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.nearby.sharing.START_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+12-26 12:55:31.768  5304  5304 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.nearby.sharing.START_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+12-26 12:55:31.780   543   563 W ziparchive: Unable to open '/data/app/~~boM7CwMPO7iMuUNzKVAAhg==/com.drbadr.myclinic.demo.test-U_cIPdXJt3IFerhbRy5hgA==/base.dm': No such file or directory
+12-26 12:55:31.781   543   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +818ms
+12-26 12:55:31.789  5207  5227 I OpenGLRenderer: Davey! duration=704ms; Flags=1, FrameTimelineVsyncId=11619, IntendedVsync=80699720651, Vsync=80716387317, InputEventId=0, HandleInputStart=80724476527, AnimationStart=80724478810, PerformTraversalsStart=80724480172, DrawStart=81171366090, FrameDeadline=80716387317, FrameInterval=80724460633, FrameStartTime=16666666, SyncQueued=81171879355, SyncStart=81172555243, IssueDrawCommandsStart=81172639639, SwapBuffers=81211024741, FrameCompleted=81404655289, DequeueBufferDuration=2874, QueueBufferDuration=239527, GpuCompleted=81404655289, SwapBuffersCompleted=81391118348, DisplayPresentTime=0, CommandSubmissionCompleted=81211024741,
+12-26 12:55:31.793  5304  5304 I NearbySharing: NearbySharingService onCreate [CONTEXT service_id=194 ]
+12-26 12:55:31.797  4594  4594 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10118; state: ENABLED
+12-26 12:55:31.803  1150  1168 D SettingsSliceProvider: onSlicePinned: content://com.android.settings.slices/action/gesture_double_tap_power
+12-26 12:55:31.804  1150  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-26 12:55:31.809  1150  4726 D SettingsSliceProvider: content://com.android.settings.slices/action/gesture_double_tap_power loaded from cache
+12-26 12:55:31.828  1826  2046 I AiAiEcho: Predicting[0]:
+12-26 12:55:31.828  1826  2046 I AiAiEcho: EchoTargets:
+12-26 12:55:31.828  1826  2046 I AiAiEcho: Filtered by AiAi flag check:
+12-26 12:55:31.829  1826  2046 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 12:55:31.829  1826  2046 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 12:55:31.830  1150  1168 D SliceBuilder: Creating slice for: com.android.settings.gestures.DoubleTapPowerPreferenceController
+12-26 12:55:31.830   543  1889 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 12:55:31.833  1184  2511 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=17, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@c78c0b0
+12-26 12:55:31.854  1150  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-26 12:55:31.855  1150  2740 D SettingsSliceProvider: content://com.android.settings.slices/action/notification_volume loaded from cache
+12-26 12:55:31.856  1150  1169 D SliceBuilder: Creating slice for: com.android.settings.notification.NotificationVolumePreferenceController
+12-26 12:55:31.865  1150  1169 D VolumeSliceHelper: Unregistering uri broadcast relay: content://com.android.settings.slices/action/notification_volume
+12-26 12:55:31.868  1150  1169 D SliceBuilder: Creating slice for: com.android.settings.notification.MediaVolumePreferenceController
+12-26 12:55:31.869  1150  1169 D MediaVolumePreCtrl: The slice doesn't support end item
+12-26 12:55:31.870  1150  4790 D SlicesIndexer: Slices already indexed - returning.
+12-26 12:55:31.885  1150  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-26 12:55:31.885  1150  4789 D SettingsSliceProvider: content://com.android.settings.slices/action/gesture_double_tap_power loaded from cache
+12-26 12:55:31.885  1150  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-26 12:55:31.885  1150  1168 D VolumeSliceHelper: Unregistering uri broadcast relay: content://com.android.settings.slices/action/media_volume
+12-26 12:55:31.892  1150  4726 D SlicesIndexer: Slices already indexed - returning.
+12-26 12:55:31.893  1150  4726 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/media_volume
+12-26 12:55:31.893  1150  1150 D SettingsSliceProvider: Stopping background worker for: content://com.android.settings.slices/action/media_volume
+12-26 12:55:31.927  1150  4726 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/media_volume) in: 35
+12-26 12:55:31.938  1150  4790 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/gesture_double_tap_power) in: 68
+12-26 12:55:31.973  1150  1169 D SliceBuilder: Creating slice for: com.android.settings.notification.MediaVolumePreferenceController
+12-26 12:55:31.973  1150  1169 D MediaVolumePreCtrl: The slice doesn't support end item
+12-26 12:55:31.982  1150  1169 D SliceBuilder: Creating slice for: com.android.settings.notification.CallVolumePreferenceController
+12-26 12:55:31.987  1150  1150 D SettingsSliceProvider: Starting background worker for: content://com.android.settings.slices/action/media_volume
+12-26 12:55:32.005  1946  2660 I A       : group apa_head_suggest not present without account in *
+12-26 12:55:32.006  1946  2659 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.003S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT56.972S] (THIRTY_SECONDS_TO_ONE_MINUTE), timeSinceDataDownloadInit = PT24.884S (TEN_SECONDS_TO_THIRTY_SECONDS))
+12-26 12:55:32.016  1150  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-26 12:55:32.020  1150  4789 D SettingsSliceProvider: content://com.android.settings.slices/action/call_volume loaded from cache
+12-26 12:55:32.021  1946  2659 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-26 12:55:32.021  1946  1946 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 12:55:32.067  5304  5304 I NearbySharing: NearbySharingService created [CONTEXT service_id=194 ]
+12-26 12:55:32.103  3997  5042 I ConfigUpdater: Update downloaded, starting installation
+12-26 12:55:32.131   543  2077 W system_server: Long monitor contention with owner binder:543_1F (2355) at java.util.Set com.android.server.audio.AudioService.getDeviceSetForStream(int)(AudioService.java:7194) waiters=0 in java.util.Set com.android.server.audio.AudioService.getDeviceSetForStream(int) for 141ms
+12-26 12:55:32.132  5304  5543 I NearbySharing: Removed active account [CONTEXT service_id=194 ]
+12-26 12:55:32.133  1150  2740 W LocalMediaManager: BluetoothAdapter is null or muting expected device not exist
+12-26 12:55:32.133  5304  5543 I NearbySharing: Broadcasting NearbySharing state change. [CONTEXT service_id=194 ]
+12-26 12:55:32.139  5304  5304 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:55:32.139  5304  5304 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:55:32.145  1150  1169 D SliceBuilder: Creating slice for: com.android.settings.notification.CallVolumePreferenceController
+12-26 12:55:32.152  1946  2860 I A       : Using proto config with mendel
+12-26 12:55:32.152  1946  2860 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 12:55:32.169  1150  1168 D VolumeSliceHelper: Unregistering uri broadcast relay: content://com.android.settings.slices/action/call_volume
+12-26 12:55:32.175  1150  4726 D SlicesIndexer: Slices already indexed - returning.
+12-26 12:55:32.176  1150  4726 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/notification_volume
+12-26 12:55:32.176  1150  4726 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/notification_volume) in: 1
+12-26 12:55:32.176  1150  1169 D SliceBuilder: Creating slice for: com.android.settings.notification.SeparateRingVolumePreferenceController
+12-26 12:55:32.181  1946  2860 I A       : Using proto config with mendel
+12-26 12:55:32.188  1150  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-26 12:55:32.189  1150  4790 D SettingsSliceProvider: content://com.android.settings.slices/action/notification_volume loaded from cache
+12-26 12:55:32.189  1150  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-26 12:55:32.191  1150  4789 D SettingsSliceProvider: content://com.android.settings.slices/action/separate_ring_volume loaded from cache
+12-26 12:55:32.231  1150  1169 D SliceBuilder: Creating slice for: com.android.settings.notification.SeparateRingVolumePreferenceController
+12-26 12:55:32.238  2257  5677 D DownloadManager: [12] Starting
+12-26 12:55:32.240  4823  4921 D PhFileGroupPop: Added file groups smart_actions_emotive_models
+12-26 12:55:32.240  4823  4921 D PhFileGroupPop: Added file groups text_classifier
+12-26 12:55:32.262  1150  1169 D SliceBuilder: Creating slice for: com.android.settings.deviceinfo.firmwareversion.FirmwareVersionDetailPreferenceController
+12-26 12:55:32.266  1150  1169 D SliceBuilder: Creating slice for: com.android.settings.deviceinfo.firmwareversion.FirmwareVersionDetailPreferenceController
+12-26 12:55:32.267  1150  1169 D SliceBuilder: Creating slice for: com.android.settings.notification.AlarmVolumePreferenceController
+12-26 12:55:32.272  3997  5042 I ConfigUpdater: doneInstall
+12-26 12:55:32.285  1150  1169 D SliceBuilder: Creating slice for: com.android.settings.notification.AlarmVolumePreferenceController
+12-26 12:55:32.289  1150  1169 D SliceBuilder: Creating slice for: com.android.settings.accessibility.MagnificationGesturesPreferenceController
+12-26 12:55:32.291  5304  5543 W Nearby  : Failed to open content://com.android.contacts/profile because the Cursor was empty [CONTEXT service_id=49 ]
+12-26 12:55:32.305  1150  1168 D VolumeSliceHelper: Unregistering uri broadcast relay: content://com.android.settings.slices/action/separate_ring_volume
+12-26 12:55:32.306  1150  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-26 12:55:32.306  1150  2740 D SettingsSliceProvider: content://com.android.settings.slices/action/os_firmware_version loaded from cache
+12-26 12:55:32.306  1150  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-26 12:55:32.310  1150  4726 D SettingsSliceProvider: content://com.android.settings.slices/action/alarm_volume loaded from cache
+12-26 12:55:32.319  5116  5116 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c5f75d3 in: STOPPED
+12-26 12:55:32.321  5116  5116 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@c5f75d3
+12-26 12:55:32.351  5116  5116 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c5f75d3 in: DESTROYED
+12-26 12:55:32.351  5116  5116 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 12:55:32.352  5116  5116 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@637ef1f
+12-26 12:55:32.387   899   952 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@d5721b
+12-26 12:55:32.390   543   971 W InputManager-JNI: Input channel object 'f34aae1 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 12:55:32.391  1150  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-26 12:55:32.396  1150  4790 D SettingsSliceProvider: content://com.android.settings.slices/action/screen_magnification_gestures_preference_screen loaded from cache
+12-26 12:55:32.397  1150  1168 D VolumeSliceHelper: Unregistering uri broadcast relay: content://com.android.settings.slices/action/alarm_volume
+12-26 12:55:32.416   543  1963 W InputManager-JNI: Input channel object '866f1ba com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:55:32.426  5304  5448 W SystemServiceRegistry: No service published for: wifirtt
+12-26 12:55:32.453  5116  5173 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@25ee53f]
+12-26 12:55:32.457   356  5704 I resolv  : GetAddrInfoHandler::run: {101 983141 101 983141 10086 0}
+12-26 12:55:32.458  5116  5173 I TestRunner: finished: ana_sees_no_amounts_in_the_discounts_tab(com.drbadr.myclinic.AssistantBookCheckinTest)
