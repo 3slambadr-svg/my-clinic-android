@@ -1,0 +1,142 @@
+12-26 12:07:24.184  4844  4938 I TestRunner: started: homeShowsTodaysBooking(com.drbadr.myclinic.CrossFrontEndTest)
+12-26 12:07:24.201  4844  4938 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@1e3e4cb]
+12-26 12:07:24.205  1927  1927 E A       : Task 255 failed or timed out. Client 8476833913668195 disconnecting from SearchService!
+12-26 12:07:24.205  1927  1927 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-26 12:07:24.205  1927  1927 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-26 12:07:24.205  1927  1927 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-26 12:07:24.205  1927  1927 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-26 12:07:24.205  1927  1927 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-26 12:07:24.205  1927  1927 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-26 12:07:24.205  1927  1927 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-26 12:07:24.205  1927  1927 E A       : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 12:07:24.205  1927  1927 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 12:07:24.205  1927  1927 E A       : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 12:07:24.205  1927  1927 E A       : 	at android.os.Looper.loop(Looper.java:294)
+12-26 12:07:24.205  1927  1927 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-26 12:07:24.205  1927  1927 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 12:07:24.205  1927  1927 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-26 12:07:24.205  1927  1927 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-26 12:07:24.210  1927  2509 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-26 12:07:24.222  1927  2937 W SearchServiceCore: Abort, client detached.
+12-26 12:07:24.222  1927  2687 I BgTaskExecutorImpl: Starting EXCLUSIVE background task SEND_GSA_HOME_REQUEST.
+12-26 12:07:24.260  4844  4938 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 12:07:24.320   545   570 I ImeTracker: com.google.android.apps.nexuslauncher:dc6af3fa: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:07:24.320   545   570 I ImeTracker: com.google.android.apps.nexuslauncher:dc6af3fa: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:07:24.378  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 12:07:24.392  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:07:24.392  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 12:07:24.392  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:07:24.396  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: EXCLUSIVE background task SEND_GSA_HOME_REQUEST was cancelled.
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 12:07:24.420  1927  2741 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:07:24.611  4844  4844 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@da29f9f in: PRE_ON_CREATE
+12-26 12:07:24.611  4844  4844 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 12:07:24.635  4844  4844 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@da29f9f in: CREATED
+12-26 12:07:24.635  4844  4844 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@da29f9f
+12-26 12:07:24.643  4844  4844 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@da29f9f in: STARTED
+12-26 12:07:24.643  4844  4844 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@da29f9f
+12-26 12:07:24.653  4844  4844 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@da29f9f in: RESUMED
+12-26 12:07:24.654  4844  4844 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@da29f9f
+12-26 12:07:24.665   916   971 D SplashScreenView: Build android.window.SplashScreenView{3735322 V.E...... ......ID 0,0-0,0}
+12-26 12:07:24.665   916   971 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 12:07:24.665   916   971 D SplashScreenView: Branding: view: android.view.View{9baf1b3 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 12:07:24.696  5063  5063 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@dad8d76
+12-26 12:07:24.749  1821  1821 I GsaVoiceInteractionSrv: Handling ACTION_STOP_HOTWORD
+12-26 12:07:24.836  1203  1203 W FrameTracker: Missed App frame:UNKNOWN: 74, 12446, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 12:07:24.837  1203  1203 W FrameTracker: Missed SF frame:UNKNOWN: 74, 12446, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 12:07:24.837  1203  1203 W FrameTracker: Missing HWUI jank callback for vsyncId: 12446, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 12:07:24.837  1203  1203 W FrameTracker: Missed App frame:UNKNOWN: 328, 12475, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 12:07:24.837  1203  1203 W FrameTracker: Missing HWUI jank callback for vsyncId: 12475, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 12:07:24.837  1203  1203 W FrameTracker: Missed App frame:UNKNOWN: 74, 12527, 514205811, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 12:07:24.837  1203  1203 W FrameTracker: Missed SF frame:UNKNOWN: 74, 12527, 514205811, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 12:07:24.850  1203  2732 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-9 - not enough time since last trigger
+12-26 12:07:24.880   545  2351 W InputManager-JNI: Input channel object 'a44de1f com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:07:24.947   916   970 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-26 12:07:25.088   916   996 D EGL_emulation: app_time_stats: avg=207.30ms min=9.42ms max=538.65ms count=7
+12-26 12:07:25.202  1203  2039 D EGL_emulation: app_time_stats: avg=161.57ms min=89.14ms max=298.94ms count=8
+12-26 12:07:25.284  1524  1524 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.gmscompliance.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-26 12:07:25.603   545   573 W ziparchive: Unable to open '/data/app/~~RWpl9pKlAhSGfreForHvig==/com.drbadr.myclinic.demo-9L3oqwWkJ66q4zTUiZFyTw==/base.dm': No such file or directory
+12-26 12:07:25.619   545   573 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +738ms
+12-26 12:07:25.672  1579  4704 E WorkSourceUtil: Could not find package: com.google.android.gms.westworld
+12-26 12:07:25.721   916  3328 I OpenGLRenderer: Davey! duration=1133ms; Flags=1, FrameTimelineVsyncId=12628, IntendedVsync=124187705885, Vsync=124704372531, InputEventId=0, HandleInputStart=124708422688, AnimationStart=124708423411, PerformTraversalsStart=124988364394, DrawStart=125252142632, FrameDeadline=124204372551, FrameInterval=124708268127, FrameStartTime=16666666, SyncQueued=125252259048, SyncStart=125324097925, IssueDrawCommandsStart=125324173920, SwapBuffers=125324393375, FrameCompleted=125393359161, DequeueBufferDuration=4337, QueueBufferDuration=215322, GpuCompleted=125393359161, SwapBuffersCompleted=125335487520, DisplayPresentTime=0, CommandSubmissionCompleted=125324393375,
+12-26 12:07:25.726   545   570 I ImeTracker: com.drbadr.myclinic.demo:197ab2c7: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:07:25.726   545   570 I ImeTracker: com.drbadr.myclinic.demo:197ab2c7: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:07:25.732  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 12:07:25.733  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:07:25.733  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 12:07:25.733  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:07:25.748  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:07:25.796   916   996 D EGL_emulation: app_time_stats: avg=518.56ms min=29.95ms max=852.22ms count=3
+12-26 12:07:25.798   916   970 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@1cf655e
+12-26 12:07:25.804   545   570 W InputManager-JNI: Input channel object 'ee097e6 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 12:07:25.810   916   970 I Choreographer: Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-26 12:07:25.815   916   970 I Choreographer: Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-26 12:07:25.816   916   970 W FrameTracker: Missed App frame:UNKNOWN: 10, 12548, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 12:07:25.816   916   970 W FrameTracker: Missed SF frame:UNKNOWN: 10, 12548, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 12:07:25.816   916   970 W FrameTracker: Missing HWUI jank callback for vsyncId: 12548, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 12:07:25.816   916   970 W FrameTracker: Missing SF jank callback for vsyncId: 12555, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 12:07:25.817   916   963 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-39 - not enough time since last trigger
+12-26 12:07:26.011  1123  1417 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 12:07:26.011  1123  1417 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 12:07:26.043  1203  1246 I ImeTracker: com.google.android.apps.nexuslauncher:a6a604ff: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 12:07:26.043  1203  1246 I ImeTracker: com.google.android.apps.nexuslauncher:a6a604ff: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 12:07:26.054  1203  2625 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 12:07:26.057  1203  1223 I IPCThreadState: oneway function results for code 2 on binder at 0x7e5cd8ad1300 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 12:07:26.094  4844  4844 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-26 12:07:26.405   916   996 D EGL_emulation: app_time_stats: avg=168.77ms min=4.03ms max=543.09ms count=7
+12-26 12:07:26.470   916   970 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ce00df4
+12-26 12:07:26.487   545  1028 W InputManager-JNI: Input channel object '2ce7e8a Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 12:07:26.519   916   970 W FrameTracker: Missed App frame:UNKNOWN: 10, 13225, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 12:07:26.520   916   970 W FrameTracker: Missed SF frame:UNKNOWN: 10, 13225, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 12:07:26.520   916   970 W FrameTracker: Missing HWUI jank callback for vsyncId: 13225, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 12:07:26.520   916   970 W FrameTracker: Missing SF jank callback for vsyncId: 13249, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 12:07:26.520   916   963 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-39 - not enough time since last trigger
+12-26 12:07:26.858  1152  4923 E WifiPickerTracker: Scan loop called even though app isn't visible anymore! mIsWifiEnabled=true mIsStartedState=true
+12-26 12:07:26.962   916   971 D SplashScreenView: Build android.window.SplashScreenView{9604877 V.E...... ......ID 0,0-0,0}
+12-26 12:07:26.962   916   971 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 12:07:26.962   916   971 D SplashScreenView: Branding: view: android.view.View{71d4ce4 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 12:07:26.968  4844  4844 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@da29f9f in: PAUSED
+12-26 12:07:26.969  4844  4844 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@da29f9f
+12-26 12:07:27.103  4844  5171 I OpenGLRenderer: Davey! duration=984ms; Flags=0, FrameTimelineVsyncId=13381, IntendedVsync=125821039153, Vsync=126254372469, InputEventId=0, HandleInputStart=126256194988, AnimationStart=126256198314, PerformTraversalsStart=126256200721, DrawStart=126573690115, FrameDeadline=125837705819, FrameInterval=126256068591, FrameStartTime=16666666, SyncQueued=126654872193, SyncStart=126676019144, IssueDrawCommandsStart=126676182114, SwapBuffers=126754780274, FrameCompleted=126826236407, DequeueBufferDuration=4367, QueueBufferDuration=410636, GpuCompleted=126826168255, SwapBuffersCompleted=126826236407, DisplayPresentTime=0, CommandSubmissionCompleted=126754780274,
+12-26 12:07:27.166   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 12:07:27.212  5063  5083 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 12:07:27.269   545   563 I system_server: Background young concurrent copying GC freed 1178608(23MB) AllocSpace objects, 2(40KB) LOS objects, 46% free, 26MB/49MB, paused 9.248ms,94us total 267.184ms
+12-26 12:07:27.561   545   573 W ziparchive: Unable to open '/data/app/~~uPCxYQd9_nVq45zMKsZFxA==/com.drbadr.myclinic.demo.test-AjWmP89XQrQiGJrUAs2S6A==/base.dm': No such file or directory
+12-26 12:07:27.565   545   573 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +607ms
+12-26 12:07:27.592   916   996 D EGL_emulation: app_time_stats: avg=45.35ms min=7.40ms max=232.52ms count=19
+12-26 12:07:27.602   916   996 D EGL_emulation: app_time_stats: avg=252.01ms min=20.32ms max=906.39ms count=7
+12-26 12:07:27.670   545  1822 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 12:07:27.677  1123  1417 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 12:07:27.677  1123  1417 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 12:07:27.679  1203  2625 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=17, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@533b8dd
+12-26 12:07:27.735  1927  1927 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 12:07:27.763  1809  2479 I AiAiEcho: Predicting[0]:
+12-26 12:07:27.765  1809  2479 I AiAiEcho: EchoTargets:
+12-26 12:07:27.765  1809  2479 I AiAiEcho: Filtered by AiAi flag check:
+12-26 12:07:27.768  1809  2479 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 12:07:27.770  1809  2479 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 12:07:27.776  1821  1821 I GsaVoiceInteractionSrv: Handling ACTION_START_HOTWORD
+12-26 12:07:27.788  1821  2243 I GsaVoiceInteractionSrv: disregardVoiceMatch: false
+12-26 12:07:27.974   545   576 W system_server: Long monitor contention with owner android.anim (577) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=0 in void com.android.server.wm.WindowManagerService$H.handleMessage(android.os.Message) for 147ms
+12-26 12:07:27.979   545  1985 W system_server: Long monitor contention with owner android.anim (577) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=1 in void com.android.server.wm.ActivityClientController.activityIdle(android.os.IBinder, android.content.res.Configuration, boolean) for 153ms
+12-26 12:07:28.069  4844  4844 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@da29f9f in: STOPPED
+12-26 12:07:28.070  4844  4844 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@da29f9f
+12-26 12:07:28.111  4844  4844 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@da29f9f in: DESTROYED
+12-26 12:07:28.112  4844  4844 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 12:07:28.112  4844  4844 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8682233
+12-26 12:07:28.163   545   570 W InputManager-JNI: Input channel object 'ab00c01 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:07:28.198  4844  4938 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@1e3e4cb]
+12-26 12:07:28.200  4844  4938 I TestRunner: finished: homeShowsTodaysBooking(com.drbadr.myclinic.CrossFrontEndTest)

@@ -1,0 +1,47 @@
+=== offline restart: pass 1 (seed) ===
+
+com.drbadr.myclinic.QueuedPaymentRestartTest:.
+
+Time: 6.921
+
+OK (3 tests)
+
+
+=== offline restart: pass 2 (read, after a real process death) ===
+
+com.drbadr.myclinic.QueuedPaymentRestartTest:
+com.drbadr.myclinic.QueuedPaymentRestartTest:
+Error in b_readPhaseShowsTheRowAfterARealRestart(com.drbadr.myclinic.QueuedPaymentRestartTest):
+java.lang.AssertionError: الشبكة مقفولة، فالتحميل لازم يفشل
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.drbadr.myclinic.QueuedPaymentRestartTest.b_readPhaseShowsTheRowAfterARealRestart(QueuedPaymentRestartTest.kt:171)
+
+Error in c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest):
+java.lang.AssertionError: الشبكة مقفولة، فالتحميل لازم يفشل
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.drbadr.myclinic.QueuedPaymentRestartTest.c_readPhaseWithoutTheQueueShowsNothingQueued(QueuedPaymentRestartTest.kt:200)
+
+
+Time: 6.363
+There were 2 failures:
+1) b_readPhaseShowsTheRowAfterARealRestart(com.drbadr.myclinic.QueuedPaymentRestartTest)
+java.lang.AssertionError: الشبكة مقفولة، فالتحميل لازم يفشل
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.drbadr.myclinic.QueuedPaymentRestartTest.b_readPhaseShowsTheRowAfterARealRestart(QueuedPaymentRestartTest.kt:171)
+2) c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+java.lang.AssertionError: الشبكة مقفولة، فالتحميل لازم يفشل
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.drbadr.myclinic.QueuedPaymentRestartTest.c_readPhaseWithoutTheQueueShowsNothingQueued(QueuedPaymentRestartTest.kt:200)
+
+FAILURES!!!
+Tests run: 3,  Failures: 2
+
+
