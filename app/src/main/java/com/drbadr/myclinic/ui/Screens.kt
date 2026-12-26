@@ -435,11 +435,22 @@ fun HomeScreen(state: AppState) {
                                 }) { Text("حضر", style = TextStyle(fontSize = TS.pill)) }
                                 TextButton(onClick = {
                                     // «لم يحضر»: الميعاد ينقل لبكره، وعدّاد الغياب بيزيد — نفس
-                                    // fuMissed في الصفحة (app.js:5046-5056).
-                                    state.repo.addFollowUp(
-                                        f.copy(due = today.plusDays(1), missedCount = f.missedCount + 1)
-                                    )
-                                    state.bumpRevision()
+                                    // fuMissed في الصفحة (app.js:5046-5056). وقبل الميعاد ممنوع:
+                                    // الصفحة بترفض (app.js:5158)، والتطبيق كان بينقل ميعاد لسه
+                                    // جاي لبكره ويسجّله غايب. الحكم في `followupMissAllowed`
+                                    // والمقارنة على تاريخ مش نص.
+                                    if (!com.drbadr.myclinic.core.followupMissAllowed(f.due, today)) {
+                                        android.widget.Toast.makeText(
+                                            ctx,
+                                            "الميعاد لسه ${Ar.date(f.due)} — الغياب بيتسجل يوم الميعاد",
+                                            android.widget.Toast.LENGTH_SHORT
+                                        ).show()
+                                    } else {
+                                        state.repo.addFollowUp(
+                                            f.copy(due = today.plusDays(1), missedCount = f.missedCount + 1)
+                                        )
+                                        state.bumpRevision()
+                                    }
                                 }) { Text("لم يحضر", style = TextStyle(fontSize = TS.pill)) }
                                 TextButton(onClick = {
                                     state.repo.addFollowUp(f.copy(cancelled = true))
