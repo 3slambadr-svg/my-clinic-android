@@ -80,7 +80,7 @@
             gradle :app:connectedCitestAndroidTest --no-daemon > results/citest/gradle.log 2>&1; rc=$?;
             tail -n 40 results/citest/gradle.log;
             if grep -qE 'compileCitestAndroidTestKotlin FAILED|^e: file' results/citest/gradle.log; then
-              printf 'CITEST NOT-COMPILED — the tests never ran, so this is not a test result\n' | tee results/citest/NOT-COMPILED.txt;
+            printf 'CITEST NOT-COMPILED — the tests never ran, so this is not a test result\n' | tee results/citest/NOT-COMPILED.txt;
             fi;
             adb logcat -d | grep -E 'LIVE-SETUP\||LIVE-DELIVERY\||LIVE\|' > results/citest/live-lines.txt;
             adb shell dumpsys notification --noredact > results/citest/notifications.txt 2>&1;
