@@ -1,0 +1,850 @@
+12-26 03:31:01.835  5202  5250 I TestRunner: started: totalDebtTreatsALateOpenFollowUpAsStillInFollowUp(com.drbadr.myclinic.CrossFrontEndTest)
+12-26 03:31:01.842  5202  5250 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@9bd2ba9]
+12-26 03:31:01.848  5202  5250 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 03:31:01.852  1180  1180 D SearchTargetUtil:  query= size=15
+12-26 03:31:01.852  1180  1180 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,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
+12-26 03:31:01.852  1180  1180 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=tippy shelter dog adopted california,group_id=web90476,response_id=2930345a-d587-4cab-b16d-6797d148dc73,support_query_builder=false,} searchAction=tippy shelter dog adopted california searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: faf7f68f-4c79-4107-8ff1-ca43353873f9
+12-26 03:31:01.852  1180  1180 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=full moon supermoon,group_id=web90476,response_id=2930345a-d587-4cab-b16d-6797d148dc73,support_query_builder=false,} searchAction=full moon supermoon searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 26e4f0fe-7d3e-4589-96b6-59ed315f881c
+12-26 03:31:01.852  1180  1180 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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
+12-26 03:31:01.852  1180  1180 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=blue jays,group_id=web90476,response_id=2930345a-d587-4cab-b16d-6797d148dc73,support_query_builder=false,} searchAction=blue jays searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d9acc54f-5450-4f7d-9aa8-040d69b706dc
+12-26 03:31:01.852  1180  1180 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=new tesla models 2027,group_id=web90476,response_id=2930345a-d587-4cab-b16d-6797d148dc73,support_query_builder=false,} searchAction=new tesla models 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a7b3bfd0-ae29-4fd5-bd02-c69ca7b94ac6
+12-26 03:31:01.852  1180  1180 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nh flooding today,group_id=web90476,response_id=2930345a-d587-4cab-b16d-6797d148dc73,support_query_builder=false,} searchAction=nh flooding today searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 571d1e68-f6fb-4f2c-892f-6d758a17aef8
+12-26 03:31:01.852  1180  1180 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=travolta ella ben festive photo,group_id=web90476,response_id=2930345a-d587-4cab-b16d-6797d148dc73,support_query_builder=false,} searchAction=travolta ella ben festive photo searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 395503bd-5fd6-4a24-b735-aae161e6f67c
+12-26 03:31:01.852  1180  1180 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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
+12-26 03:31:01.852  1180  1180 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=tamagotchi animal crossing cozy game,group_id=web90476,response_id=2930345a-d587-4cab-b16d-6797d148dc73,support_query_builder=false,} searchAction=tamagotchi animal crossing cozy game searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3b84741c-6623-4cce-831a-d013eb5fb90d
+12-26 03:31:01.852  1180  1180 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=jake paul cedric doumbe boxing match,group_id=web90476,response_id=2930345a-d587-4cab-b16d-6797d148dc73,support_query_builder=false,} searchAction=jake paul cedric doumbe boxing match searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 0ecda459-c8dd-4663-83a9-4636d08bfa76
+12-26 03:31:01.855  1180  1180 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=openai ai agents wedding,group_id=web90476,response_id=2930345a-d587-4cab-b16d-6797d148dc73,support_query_builder=false,} searchAction=openai ai agents wedding searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 53323741-2f42-4e29-aaee-9604c6f17f91
+12-26 03:31:01.855  1180  1180 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=wwe smackdown tonight,group_id=web90476,response_id=2930345a-d587-4cab-b16d-6797d148dc73,support_query_builder=false,} searchAction=wwe smackdown tonight searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: e66bc9ea-203d-442c-b1a4-caf8add1e798
+12-26 03:31:01.856  1180  1180 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIYAAABQCAMAAADrwP2RAAAApVBMVEXaGjUAAAD////XABPaFzPZACrZACfYAB7YACHYABnaEzHZDC754uT99PXYACP//Pzm5uaGhobKysoaGhrX19fXAAzy8vL87/C0tLTqk5tBQUH1z9LeRVb76uwMDAz21dg1NTXxur9fX1/oiZKrq6vrm6NLS0vgUWDcLUPdN0uenp7ngIrtpKopKSnhWGbzxMjkcHuRkZFwcHDjZnJVVVXvr7R7e3s0qkWdAAACdElEQVRogeXZ207CQBSF4UpLj9CigCKggArISZSD7/9oJt0zl9u9uVjDJHA9yayEfKH8DZ4b9ef+jv380oltGAW4T/JNtwz4HcOqPjFKc+COeEy3PPA7up36xEtQAHcUwUt9S+eVH9KrT1TjGLgjLyf1LY9TfseAvrpjAtwRhTO65Y3f8UMn3kPgjiCUwRzoxNkJmA9+x4JOjDIomKUM5pHAREgwzc8nAsPvMGDaKyiY2IDZ8TssmBS4I+obMCd+hwWTAXcE4Zxu+eV3OAGTqcHsQySYUg2mlfsCpgncUcQtEcwDfTFfUDDhXgSzphMbLJitCMY+kvWhYDZ0y5rfYcFAf2HKr4YEZmfAFFAwq3Z9S4/fcUePhu1PKJimHkwJ3JFnBsyC3+ECTGTBHPgdBswc+mioAHOyvzBIuKkB889/qSmBmcR+gHnCgikMmC6/w4BZQsEkMpgPOvENBdM/i2DunYB5F8G80YkZFsxRBkMPbRNsfPAFTERgOiKYagn9L5WM6JYhv8OCgcYHPZhnJ2B++B1OwCQymKETMGMRzOtN1ToFGDe1zoBR1Drsfym51hkwZ+h/KQvmn/hg83Zy5bxtwLTcgOF3uKl1CdW6SpG3sfFBn7evDcbWOiwYudYN6cQeC0Zf67DxwZNad8H7IHCtU4MB1zp13sa+QL0gb2Nr3bKhBdP0BAy41qnfB2HjQ+ZJ3u6r8/Zt1DoFmJ2tdUi4ejCOap2Yt8HxQf8+CBofLngf5AuYGfTRMFW/D5qUUDDqWgeOD+q8DY4PivdBTmqd4n2Qm1pnwChqHRaMIm+7AKPI225qXe4JmJRqXUOudd6A+QPcMUWJJIHHnwAAAABJRU5ErkJggg==,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=trinidad,group_id=web90476,response_id=2930345a-d587-4cab-b16d-6797d148dc73,support_query_builder=false,} searchAction=Trinidad and Tobago searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7be2388f-47a4-494d-9e42-af7d2242cd99
+12-26 03:31:01.856  1180  1180 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=dijon lee jr transfer portal,group_id=web90476,response_id=2930345a-d587-4cab-b16d-6797d148dc73,support_query_builder=false,} searchAction=dijon lee jr transfer portal searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 98f01d7d-1add-48f2-8fe7-aca6abf2f14b
+12-26 03:31:01.859  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770017
+12-26 03:31:01.868  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770018
+12-26 03:31:01.870  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f386/lottie.json
+12-26 03:31:01.870  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f386/lottie.json)
+12-26 03:31:01.872  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa85/lottie.json
+12-26 03:31:01.872  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa85/lottie.json)
+12-26 03:31:01.909  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770019
+12-26 03:31:01.915  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770020
+12-26 03:31:01.920  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faa9/lottie.json
+12-26 03:31:01.920  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faa9/lottie.json)
+12-26 03:31:01.933  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26bd/lottie.json
+12-26 03:31:01.933  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26bd/lottie.json)
+12-26 03:31:01.946  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770021
+12-26 03:31:02.009  4430  4532 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.apps.messaging/shared_prefs/gms_icing_mdd_shared_files.xml: [<1: 100, <2: 335, <4: 429, <8: 538, <16: 609, <32: 347, <64: 159, <128: 74, <256: 34, <512: 11, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-26 03:31:02.009  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26be/lottie.json
+12-26 03:31:02.009  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26be/lottie.json)
+12-26 03:31:02.014  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770022
+12-26 03:31:02.016  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94e/lottie.json
+12-26 03:31:02.016  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94e/lottie.json)
+12-26 03:31:02.018   545   554 I system_server: NativeAlloc concurrent copying GC freed 557822(18MB) AllocSpace objects, 14(280KB) LOS objects, 48% free, 25MB/49MB, paused 54us,58us total 417.500ms
+12-26 03:31:02.026   898   961 D SplashScreenView: Build android.window.SplashScreenView{92c2213 V.E...... ......ID 0,0-0,0}
+12-26 03:31:02.026   898   961 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 03:31:02.026   898   961 D SplashScreenView: Branding: view: android.view.View{7de7c50 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 03:31:02.046  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770024
+12-26 03:31:02.049  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3be/lottie.json
+12-26 03:31:02.049  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3be/lottie.json)
+12-26 03:31:02.075  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770023
+12-26 03:31:02.083  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f8/lottie.json
+12-26 03:31:02.083  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3f8/lottie.json)
+12-26 03:31:02.132  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770025
+12-26 03:31:02.160  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94d/lottie.json
+12-26 03:31:02.160  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94d/lottie.json)
+12-26 03:31:02.168  5678  5759 W .gms.persistent: Long monitor contention with owner lowpool[18] (6442) at void bytb.n(byps, byps, int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6) waiters=0 in int bytb.l(bysm, aphn) for 661ms
+12-26 03:31:02.266  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770026
+12-26 03:31:02.266  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770027
+12-26 03:31:02.295   898   960 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@f612cc0
+12-26 03:31:02.295  5202  5202 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bcd01d in: PRE_ON_CREATE
+12-26 03:31:02.296  5202  5202 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 03:31:02.303  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3cf/lottie.json
+12-26 03:31:02.303  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3cf/lottie.json)
+12-26 03:31:02.325   545  2622 W InputManager-JNI: Input channel object '85f31cf Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 03:31:02.343  5678  5742 W .gms.persistent: Accessing hidden method Landroid/net/ConnectivityManager;->isNetworkSupported(I)Z (max-target-p, reflection, denied)
+12-26 03:31:02.344  5678  6515 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 159 [CONTEXT service_id=218 ]
+12-26 03:31:02.345  5202  5202 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bcd01d in: CREATED
+12-26 03:31:02.346  5202  5202 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@9bcd01d
+12-26 03:31:02.347  5202  5202 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bcd01d in: STARTED
+12-26 03:31:02.348  5202  5202 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@9bcd01d
+12-26 03:31:02.349  5678  5742 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 154 uptime_millis: 154 exec_start_elapsed_seconds: 159 [CONTEXT service_id=218 ]
+12-26 03:31:02.352  5202  5202 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bcd01d in: RESUMED
+12-26 03:31:02.352  5202  5202 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@9bcd01d
+12-26 03:31:02.356  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770028
+12-26 03:31:02.357  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d2/lottie.json
+12-26 03:31:02.357  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d2/lottie.json)
+12-26 03:31:02.367   898   983 D EGL_emulation: app_time_stats: avg=208.83ms min=48.98ms max=676.21ms count=5
+12-26 03:31:02.395  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d1/lottie.json
+12-26 03:31:02.395  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d1/lottie.json)
+12-26 03:31:02.395  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770030
+12-26 03:31:02.397  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3af/lottie.json
+12-26 03:31:02.405  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3af/lottie.json)
+12-26 03:31:02.464  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770031
+12-26 03:31:02.491  5678  5686 I .gms.persistent: Background concurrent copying GC freed 425781(14MB) AllocSpace objects, 9(1404KB) LOS objects, 50% free, 15MB/30MB, paused 2.725ms,26us total 287.992ms
+12-26 03:31:02.500  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94f/lottie.json
+12-26 03:31:02.500  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f94f/lottie.json)
+12-26 03:31:02.531  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770029
+12-26 03:31:02.534  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770032
+12-26 03:31:02.555  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa83/lottie.json
+12-26 03:31:02.555  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa83/lottie.json)
+12-26 03:31:02.582  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa81/lottie.json
+12-26 03:31:02.582  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa81/lottie.json)
+12-26 03:31:02.591  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770033
+12-26 03:31:02.620  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770034
+12-26 03:31:02.643  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d3/lottie.json
+12-26 03:31:02.644  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3d3/lottie.json)
+12-26 03:31:02.644  5373  5373 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@998d7af
+12-26 03:31:02.647   898   983 D EGL_emulation: app_time_stats: avg=103.77ms min=20.20ms max=274.86ms count=8
+12-26 03:31:02.657   545  2622 W InputManager-JNI: Input channel object 'cf9633a com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 03:31:02.679  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770035
+12-26 03:31:02.743  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b3/lottie.json
+12-26 03:31:02.743  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b3/lottie.json)
+12-26 03:31:02.797  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770036
+12-26 03:31:02.808  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b2/lottie.json
+12-26 03:31:02.809  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b2/lottie.json)
+12-26 03:31:02.837  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b0/lottie.json
+12-26 03:31:02.837  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b0/lottie.json)
+12-26 03:31:02.851  5678  6442 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 160 [CONTEXT service_id=218 ]
+12-26 03:31:02.856  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770037
+12-26 03:31:02.863  5678  6515 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 93 uptime_millis: 93 exec_start_elapsed_seconds: 160 [CONTEXT service_id=218 ]
+12-26 03:31:02.885  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770038
+12-26 03:31:02.887  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f8/lottie.json
+12-26 03:31:02.887  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f8/lottie.json)
+12-26 03:31:02.964  5678  6441 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 03:31:02.964  5678  6441 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 03:31:02.965  5678  6441 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:02.965  5678  6441 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 03:31:02.965  5678  6441 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 03:31:02.965  5678  6441 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:02.965  5678  6441 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 03:31:02.965  5678  6441 I NamespaceManager: Package rkpd name not found! Using module version.
+12-26 03:31:02.965  5678  6441 I NamespaceManager: Package android.companion name not found! Using module version.
+12-26 03:31:02.966  5678  6441 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+12-26 03:31:02.969  5678  6441 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 03:31:02.970  5678  6441 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-26 03:31:02.970  5678  6441 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 03:31:02.970  5678  6441 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 03:31:02.970  5678  6441 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-26 03:31:02.970  5678  6441 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-26 03:31:02.970  5678  6441 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-26 03:31:02.970  5678  6441 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-26 03:31:02.970  5678  6441 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-26 03:31:02.970  5678  6441 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-26 03:31:02.970  5678  6441 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-26 03:31:02.975  5678  6442 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 160 [CONTEXT service_id=218 ]
+12-26 03:31:02.984  5678  6441 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.constellation [CONTEXT service_id=204 ]
+12-26 03:31:02.984  5678  6441 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.constellation
+12-26 03:31:02.984  5678  6441 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 03:31:02.984  5678  6441 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:02.984  5678  6441 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+12-26 03:31:02.984  5678  6441 W PhenotypeConfigurationU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:02.984  5678  6441 W PhenotypeConfigurationU: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:02.984  5678  6441 W PhenotypeConfigurationU: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 03:31:02.984  5678  6441 W PhenotypeConfigurationU: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 03:31:02.984  5678  6441 W PhenotypeConfigurationU: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:02.984  5678  6441 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:02.984  5678  6441 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:02.984  5678  6441 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:02.987   545   562 W ziparchive: Unable to open '/data/app/~~QYIL18w0yVMlVsmBijIZBg==/com.drbadr.myclinic.demo-F46tpUEQ-Jo1cE-3t-bE4g==/base.dm': No such file or directory
+12-26 03:31:02.993   545   562 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +718ms
+12-26 03:31:02.997  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770039
+12-26 03:31:03.000  5745  6439 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-26 03:31:03.000  5745  6439 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-26 03:31:03.000  5745  6388 V Backup  : [PhenotypeConfigIO] Phenotype broadcast received for different package
+12-26 03:31:03.000  5745  6391 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-26 03:31:03.000  5745  6388 I SyncIntentOperation: Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+12-26 03:31:03.001  5745  6388 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-26 03:31:03.001  5745  6391 I MlBenchmarkInstaller: Intent: com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=340 ]
+12-26 03:31:03.001  5745  6391 I MlBenchmarkInstaller: COMMITTED Extra package name: com.google.android.gms.constellation [CONTEXT service_id=340 ]
+12-26 03:31:03.001  5745  6388 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-26 03:31:03.001  5745  6391 I LocationHistory: [IntentOperation] Handling action com.google.android.gms.phenotype.COMMITTED [CONTEXT service_id=314 ]
+12-26 03:31:03.001  5745  6388 I GmsSyncPolicyEngine: Periodic sync 1 disabled by policy, cancelled.
+12-26 03:31:03.003  5745  6388 I GmsSyncPolicyEngine: Periodic sync 2 disabled by policy, cancelled.
+12-26 03:31:03.003  5745  6388 I GmsSyncPolicyEngine: Periodic sync 3 disabled by policy, cancelled.
+12-26 03:31:03.004  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3bb/lottie.json
+12-26 03:31:03.004  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3bb/lottie.json)
+12-26 03:31:03.028  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770040
+12-26 03:31:03.031  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f941/lottie.json
+12-26 03:31:03.031  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f941/lottie.json)
+12-26 03:31:03.048  5678  6447 I PTCommittedOperation: Receive new configuration for com.google.android.gms.constellation
+12-26 03:31:03.069  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770041
+12-26 03:31:03.072  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa87/lottie.json
+12-26 03:31:03.072  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1fa87/lottie.json)
+12-26 03:31:03.083  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f50b/lottie.json
+12-26 03:31:03.083  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f50b/lottie.json)
+12-26 03:31:03.098  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770042
+12-26 03:31:03.108  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faab/lottie.json
+12-26 03:31:03.108  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1faab/lottie.json)
+12-26 03:31:03.114  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770043
+12-26 03:31:03.122   545   559 I ImeTracker: com.drbadr.myclinic.demo:a6941607: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 03:31:03.123   545   559 I ImeTracker: com.drbadr.myclinic.demo:a6941607: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 03:31:03.124  1637  1637 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 03:31:03.128  5678  6442 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 208 uptime_millis: 208 exec_start_elapsed_seconds: 160 [CONTEXT service_id=218 ]
+12-26 03:31:03.129  1637  1637 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 03:31:03.129  1637  1637 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 03:31:03.129  1637  1637 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 03:31:03.134  1637  1637 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 03:31:03.142  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770044
+12-26 03:31:03.150  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4b8/lottie.json
+12-26 03:31:03.150  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4b8/lottie.json)
+12-26 03:31:03.168  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48e/lottie.json
+12-26 03:31:03.168  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f48e/lottie.json)
+12-26 03:31:03.181  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770045
+12-26 03:31:03.193  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770046
+12-26 03:31:03.195  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2696_fe0f/lottie.json
+12-26 03:31:03.195  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2696_fe0f/lottie.json)
+12-26 03:31:03.219  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770047
+12-26 03:31:03.221  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a1/lottie.json
+12-26 03:31:03.221  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4a1/lottie.json)
+12-26 03:31:03.246  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770048
+12-26 03:31:03.248  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f393/lottie.json
+12-26 03:31:03.248  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f393/lottie.json)
+12-26 03:31:03.258  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2602_fe0f/lottie.json
+12-26 03:31:03.258  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2602_fe0f/lottie.json)
+12-26 03:31:03.276  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770049
+12-26 03:31:03.285  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770050
+12-26 03:31:03.308  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2699_fe0f/lottie.json
+12-26 03:31:03.308  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2699_fe0f/lottie.json)
+12-26 03:31:03.320  1105  1398 D BtGatt.ScanManager: uid 10126 isForeground true scanMode -1
+12-26 03:31:03.320  1105  1398 D BtGatt.ScanManager: uid 10126 isForeground true scanMode -1
+12-26 03:31:03.343  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770051
+12-26 03:31:03.350  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/270f_fe0f/lottie.json
+12-26 03:31:03.350  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/270f_fe0f/lottie.json)
+12-26 03:31:03.410  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770052
+12-26 03:31:03.423   898   983 D EGL_emulation: app_time_stats: avg=351.89ms min=91.21ms max=721.78ms count=3
+12-26 03:31:03.437  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/23f0/lottie.json
+12-26 03:31:03.437  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/23f0/lottie.json)
+12-26 03:31:03.473  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770053
+12-26 03:31:03.475  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ce_fe0f/lottie.json
+12-26 03:31:03.475  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ce_fe0f/lottie.json)
+12-26 03:31:03.566  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f514/lottie.json
+12-26 03:31:03.566  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f514/lottie.json)
+12-26 03:31:03.600   898   960 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ef4b605
+12-26 03:31:03.601   545   559 W InputManager-JNI: Input channel object '3d06095 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 03:31:03.615  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770054
+12-26 03:31:03.620  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f52e/lottie.json
+12-26 03:31:03.620  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f52e/lottie.json)
+12-26 03:31:03.624  1180  2370 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 03:31:03.629  5202  5202 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 03:31:03.624  1180  2521 I IPCThreadState: oneway function results for code 2 on binder at 0x7f0469d6a950 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 03:31:03.636  1814  2512 I PBSessionCacheImpl: Deleted sessionId[7979854626871984] from persistence.
+12-26 03:31:03.670   898   960 W FrameTracker: Missed App frame:UNKNOWN: 10, 52324, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 03:31:03.671   898   960 W FrameTracker: Missed SF frame:UNKNOWN: 10, 52324, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 03:31:03.671   898   960 W FrameTracker: Missing HWUI jank callback for vsyncId: 52324, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 03:31:03.671   898   960 W FrameTracker: Missing SF jank callback for vsyncId: 52346, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 03:31:03.671   898   960 W FrameTracker: Missed App frame:UNKNOWN: 74, 52462, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 03:31:03.671   898   960 W FrameTracker: Missed SF frame:UNKNOWN: 74, 52462, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 03:31:03.671   898   960 W FrameTracker: Missing HWUI jank callback for vsyncId: 52462, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 03:31:03.683  1180  1228 I ImeTracker: com.google.android.apps.nexuslauncher:9044ea43: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 03:31:03.683  1180  1228 I ImeTracker: com.google.android.apps.nexuslauncher:9044ea43: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 03:31:03.683  1814  2497 W SearchServiceCore: Abort, client detached.
+12-26 03:31:03.683  1814  2497 W SearchServiceCore: Abort, client detached.
+12-26 03:31:03.683  1814  2497 W SearchServiceCore: Abort, client detached.
+12-26 03:31:03.683  1814  2497 W SearchServiceCore: Abort, client detached.
+12-26 03:31:03.683  1814  2497 W SearchServiceCore: Abort, client detached.
+12-26 03:31:03.683  1814  2497 W SearchServiceCore: Abort, client detached.
+12-26 03:31:03.683  1814  2497 W SearchServiceCore: Abort, client detached.
+12-26 03:31:03.728  5678  5987 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 161 [CONTEXT service_id=218 ]
+12-26 03:31:03.729  5678  6515 W ChimeraUtils: Module com.google.android.gms.tapandpay missing resource null(0)
+12-26 03:31:03.747  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770055
+12-26 03:31:03.748  5678  6515 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 78 uptime_millis: 78 exec_start_elapsed_seconds: 161 [CONTEXT service_id=218 ]
+12-26 03:31:03.762   898   983 D EGL_emulation: app_time_stats: avg=119.09ms min=17.99ms max=478.73ms count=9
+12-26 03:31:03.799  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770056
+12-26 03:31:03.828  5678  6441 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 03:31:03.829  5678  6441 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 03:31:03.829  5678  6441 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:03.829  5678  6441 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 03:31:03.829  5678  6441 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 03:31:03.829  5678  6441 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:03.830  5678  6441 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 03:31:03.830  5678  6441 I NamespaceManager: Package rkpd name not found! Using module version.
+12-26 03:31:03.830  5678  6441 I NamespaceManager: Package android.companion name not found! Using module version.
+12-26 03:31:03.830  5678  6441 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+12-26 03:31:03.830  5678  6441 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 03:31:03.830  5678  6441 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-26 03:31:03.830  5678  6441 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 03:31:03.830  5678  6441 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 03:31:03.830  5678  6441 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-26 03:31:03.830  5678  6441 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-26 03:31:03.830  5678  6441 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-26 03:31:03.830  5678  6441 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-26 03:31:03.830  5678  6441 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-26 03:31:03.831  5678  6441 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-26 03:31:03.831  5678  6441 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-26 03:31:03.831  5678  6441 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.enpromo [CONTEXT service_id=204 ]
+12-26 03:31:03.831  5678  6441 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.enpromo
+12-26 03:31:03.831  5678  6441 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 03:31:03.831  5678  6441 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:03.831  5678  6441 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+12-26 03:31:03.831  5678  6441 W PhenotypeConfigurationU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:03.831  5678  6441 W PhenotypeConfigurationU: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:03.831  5678  6441 W PhenotypeConfigurationU: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 03:31:03.831  5678  6441 W PhenotypeConfigurationU: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 03:31:03.831  5678  6441 W PhenotypeConfigurationU: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:03.831  5678  6441 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:03.831  5678  6441 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:03.831  5678  6441 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:03.834  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2648/lottie.json
+12-26 03:31:03.834  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2648/lottie.json)
+12-26 03:31:03.841  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2649/lottie.json
+12-26 03:31:03.841  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2649/lottie.json)
+12-26 03:31:03.919  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770058
+12-26 03:31:03.928  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770057
+12-26 03:31:03.962  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264a/lottie.json
+12-26 03:31:03.962  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264a/lottie.json)
+12-26 03:31:03.969  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264b/lottie.json
+12-26 03:31:03.969  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264b/lottie.json)
+12-26 03:31:03.971  5745  5831 E Pay     : [SeTosMigration] payCapabilities gating flag: enabled [CONTEXT service_id=198 ]
+12-26 03:31:03.971  5745  5831 E Pay     : [SeTosMigration] payCapabilities RoW use_wallet: true, use_wallet_jp: false [CONTEXT service_id=198 ]
+12-26 03:31:03.997  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770059
+12-26 03:31:04.001  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264c/lottie.json
+12-26 03:31:04.001  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264c/lottie.json)
+12-26 03:31:04.002  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770060
+12-26 03:31:04.021  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264d/lottie.json
+12-26 03:31:04.021  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264d/lottie.json)
+12-26 03:31:04.048  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770061
+12-26 03:31:04.052  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264e/lottie.json
+12-26 03:31:04.052  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264e/lottie.json)
+12-26 03:31:04.063  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770062
+12-26 03:31:04.064  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/264f/lottie.json
+12-26 03:31:04.065  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/264f/lottie.json)
+12-26 03:31:04.093  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770064
+12-26 03:31:04.108  1657  1657 I PhenotypeBackgroundRecv: Skipping com.google.android.apps.wellbeing.device#com.google.android.apps.wellbeing which doesn't use ProcessStable flags.
+12-26 03:31:04.127  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770063
+12-26 03:31:04.150  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2650/lottie.json
+12-26 03:31:04.150  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2650/lottie.json)
+12-26 03:31:04.212  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770065
+12-26 03:31:04.217  5678  6446 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 03:31:04.217  5678  6446 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 03:31:04.217  5678  6446 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:04.217  5678  6446 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 03:31:04.217  5678  6446 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 03:31:04.217  5678  6446 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package rkpd name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package android.companion name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-26 03:31:04.218  5678  6446 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-26 03:31:04.219  5678  6446 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.feedback [CONTEXT service_id=204 ]
+12-26 03:31:04.219  5678  6446 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.feedback
+12-26 03:31:04.219  5678  6446 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 03:31:04.219  5678  6446 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:04.219  5678  6446 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+12-26 03:31:04.219  5678  6446 W PhenotypeConfigurationU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:04.219  5678  6446 W PhenotypeConfigurationU: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:04.219  5678  6446 W PhenotypeConfigurationU: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 03:31:04.219  5678  6446 W PhenotypeConfigurationU: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 03:31:04.219  5678  6446 W PhenotypeConfigurationU: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:04.219  5678  6446 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:04.219  5678  6446 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:04.219  5678  6446 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:04.224  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2651/lottie.json
+12-26 03:31:04.224  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2651/lottie.json)
+12-26 03:31:04.235  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2652/lottie.json
+12-26 03:31:04.235  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2652/lottie.json)
+12-26 03:31:04.244   358  6548 I resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10156 0}
+12-26 03:31:04.247   358  6550 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 03:31:04.247   358  6549 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 03:31:04.247   358  6549 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7387edabb390
+12-26 03:31:04.247   358  6549 I resolv  : doQuery: rcode=0, ancount=8, return value=265
+12-26 03:31:04.254  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770066
+12-26 03:31:04.261  5678  5987 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 161 [CONTEXT service_id=218 ]
+12-26 03:31:04.262  5678  6442 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 212 uptime_millis: 212 exec_start_elapsed_seconds: 161 [CONTEXT service_id=218 ]
+12-26 03:31:04.262  2694  6544 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.gms.clearcut_client#com.google.android.tts
+12-26 03:31:04.264  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770067
+12-26 03:31:04.269  5678  6447 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 03:31:04.269  5678  6447 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 03:31:04.269  5678  6447 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:04.269  5678  6447 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 03:31:04.269  5678  6447 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 03:31:04.269  5678  6447 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:04.269  5678  6447 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 03:31:04.269  5678  6447 I NamespaceManager: Package rkpd name not found! Using module version.
+12-26 03:31:04.269  5678  6447 I NamespaceManager: Package android.companion name not found! Using module version.
+12-26 03:31:04.269  5678  6447 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+12-26 03:31:04.269  5678  6447 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 03:31:04.269  5678  6447 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-26 03:31:04.269  5678  6447 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 03:31:04.270  5678  6447 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 03:31:04.270  5678  6447 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-26 03:31:04.270  5678  6447 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-26 03:31:04.270  5678  6447 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-26 03:31:04.270  5678  6447 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-26 03:31:04.270  5678  6447 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-26 03:31:04.270  5678  6447 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-26 03:31:04.270  5678  6447 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-26 03:31:04.270  5678  6447 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.adsidentity [CONTEXT service_id=204 ]
+12-26 03:31:04.270  5678  6447 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.adsidentity
+12-26 03:31:04.270  5678  6447 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 03:31:04.270  5678  6447 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:04.270  5678  6447 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+12-26 03:31:04.270  5678  6447 W PhenotypeConfigurationU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:04.270  5678  6447 W PhenotypeConfigurationU: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:04.270  5678  6447 W PhenotypeConfigurationU: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 03:31:04.270  5678  6447 W PhenotypeConfigurationU: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 03:31:04.270  5678  6447 W PhenotypeConfigurationU: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:04.270  5678  6447 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:04.270  5678  6447 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:04.270  5678  6447 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:04.281   358  6550 I resolv  : res_nsend: used send_dg 169 terrno: 0
+12-26 03:31:04.281   358  6550 I resolv  : doQuery: rcode=0, ancount=8, return value=169
+12-26 03:31:04.288  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2653/lottie.json
+12-26 03:31:04.288  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2653/lottie.json)
+12-26 03:31:04.288  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/26ce/lottie.json
+12-26 03:31:04.288  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/26ce/lottie.json)
+12-26 03:31:04.290  2694  2694 I PhenotypeBackgroundRecv: Skipping com.google.android.gms.icing.mdd#com.google.android.tts which doesn't use ProcessStable flags.
+12-26 03:31:04.308   898   961 D SplashScreenView: Build android.window.SplashScreenView{bb6e9ba V.E...... ......ID 0,0-0,0}
+12-26 03:31:04.308   898   961 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 03:31:04.308   898   961 D SplashScreenView: Branding: view: android.view.View{7f4606b G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 03:31:04.312  5202  5202 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bcd01d in: PAUSED
+12-26 03:31:04.313  5202  5202 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@9bcd01d
+12-26 03:31:04.328  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770069
+12-26 03:31:04.328  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770068
+12-26 03:31:04.334  1657  6551 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-26 03:31:04.338   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 03:31:04.361   545   636 I RoleService: Granting default roles...
+12-26 03:31:04.368   898   898 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 03:31:04.369  1133  1133 D CarrierSvcBindHelper: onPackageModified: com.google.android.gms
+12-26 03:31:04.370  1105  1105 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 03:31:04.370  1105  1105 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 03:31:04.375  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2757/lottie.json
+12-26 03:31:04.375  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2757/lottie.json)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: Could not register for notifications with InnerTube:
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: abqx: zvm: Precondition check failed.
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at yyi.r(PG:5)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at yyi.b(PG:2)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at abqp.d(PG:4)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at agsb.c(PG:63)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at agsb.j(PG:38)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at agsb.d(PG:3)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at smg.run(PG:2)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at snu.run(PG:5)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at abpb.e(PG:5)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at zhp.f(PG:1)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at zhp.e(PG:1)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at zgl.run(PG:19)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at aosb.run(PG:3)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at yxr.run(PG:11)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: Caused by: efc
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	at zgl.run(PG:13)
+12-26 03:31:04.389  1813  2733 W YouTubeMusic: 	... 5 more
+12-26 03:31:04.395  1133  1133 D CarrierSvcBindHelper: No carrier app for: 0
+12-26 03:31:04.404   903  6462 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-26 03:31:04.405   903  1054 I PermissionControllerServiceImpl: Updating user sensitive for uid 10126
+12-26 03:31:04.412   545   646 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 03:31:04.441  5678  6447 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 03:31:04.441  5678  6447 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 03:31:04.442  5678  6447 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:04.442  5678  6447 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 03:31:04.442  5678  6447 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 03:31:04.442  5678  6447 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:04.442  5678  6447 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 03:31:04.446  5678  6447 I NamespaceManager: Package rkpd name not found! Using module version.
+12-26 03:31:04.446  5678  6447 I NamespaceManager: Package android.companion name not found! Using module version.
+12-26 03:31:04.446  5678  6447 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+12-26 03:31:04.446  5678  6447 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 03:31:04.446  5678  6447 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-26 03:31:04.446  5678  6447 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 03:31:04.446   898   980 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-26 03:31:04.454   903  6462 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-26 03:31:04.454   903  6462 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-26 03:31:04.458   903  6462 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-26 03:31:04.482  5678  6447 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 03:31:04.482  5678  6447 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-26 03:31:04.482  5678  6447 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-26 03:31:04.482  5678  6447 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-26 03:31:04.482  5678  6447 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-26 03:31:04.482  5678  6447 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-26 03:31:04.482  5678  6447 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-26 03:31:04.482  5678  6447 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-26 03:31:04.482   898   980 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-26 03:31:04.484   898   980 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-26 03:31:04.484   898   980 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-26 03:31:04.486   898   980 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-26 03:31:04.492  5678  6447 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.analytics [CONTEXT service_id=204 ]
+12-26 03:31:04.492  5678  6447 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.analytics
+12-26 03:31:04.492  5678  6447 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 03:31:04.492  5678  6447 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:04.492  5678  6447 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+12-26 03:31:04.492  5678  6447 W PhenotypeConfigurationU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:04.492  5678  6447 W PhenotypeConfigurationU: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:04.492  5678  6447 W PhenotypeConfigurationU: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 03:31:04.492  5678  6447 W PhenotypeConfigurationU: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 03:31:04.492  5678  6447 W PhenotypeConfigurationU: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:04.492  5678  6447 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:04.492  5678  6447 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:04.492  5678  6447 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:04.496  1133  1450 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-26 03:31:04.502   898   980 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-26 03:31:04.507  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770070
+12-26 03:31:04.510  5678  6395 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 03:31:04.514   898   980 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-26 03:31:04.515   898   980 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-26 03:31:04.516   898   980 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-26 03:31:04.534  5678  6395 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 03:31:04.534  5678  6395 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:04.535  5678  6395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 03:31:04.535  5678  6395 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 03:31:04.535  5678  6395 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:04.535  5678  6395 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 03:31:04.535  5678  6395 I NamespaceManager: Package rkpd name not found! Using module version.
+12-26 03:31:04.535  5678  6395 I NamespaceManager: Package android.companion name not found! Using module version.
+12-26 03:31:04.536  5678  6395 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+12-26 03:31:04.540  5678  6395 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 03:31:04.540  5678  6395 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-26 03:31:04.541  5678  6395 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 03:31:04.541  5678  6395 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 03:31:04.541  5678  6395 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-26 03:31:04.541  5678  6395 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-26 03:31:04.541  5678  6395 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-26 03:31:04.541  5678  6395 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-26 03:31:04.541  5678  6395 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-26 03:31:04.541  5678  6395 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-26 03:31:04.541  5678  6395 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-26 03:31:04.542  5678  6395 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.libraries.personalization.footprints#com.google.android.gms [CONTEXT service_id=204 ]
+12-26 03:31:04.542  5678  6395 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.libraries.personalization.footprints#com.google.android.gms
+12-26 03:31:04.542  5678  6395 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 03:31:04.542  5678  6395 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:04.542  5678  6395 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+12-26 03:31:04.542  5678  6395 W PhenotypeConfigurationU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:04.542  5678  6395 W PhenotypeConfigurationU: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:04.542  5678  6395 W PhenotypeConfigurationU: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 03:31:04.542  5678  6395 W PhenotypeConfigurationU: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 03:31:04.542  5678  6395 W PhenotypeConfigurationU: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:04.542  5678  6395 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:04.542  5678  6395 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:04.542  5678  6395 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:04.555  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2753/lottie.json
+12-26 03:31:04.555  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2753/lottie.json)
+12-26 03:31:04.556   898   980 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-26 03:31:04.565   898   980 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-26 03:31:04.569  5678  6442 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:5 exec_start_elapsed_seconds: 162 [CONTEXT service_id=218 ]
+12-26 03:31:04.583  1180  1201 W System  : A resource failed to call release.
+12-26 03:31:04.583  1180  1201 W System  : A resource failed to call release.
+12-26 03:31:04.583  1180  1201 W System  : A resource failed to call release.
+12-26 03:31:04.583  1180  1201 W System  : A resource failed to call release.
+12-26 03:31:04.583  1180  1201 W System  : A resource failed to call release.
+12-26 03:31:04.583  1180  1201 W System  : A resource failed to call release.
+12-26 03:31:04.583  1180  1201 W System  : A resource failed to call release.
+12-26 03:31:04.583  1180  1201 W System  : A resource failed to call release.
+12-26 03:31:04.583  1180  1201 W System  : A resource failed to call release.
+12-26 03:31:04.590  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770071
+12-26 03:31:04.599   898   983 D EGL_emulation: app_time_stats: avg=384.88ms min=76.85ms max=854.14ms count=3
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: Could not register for notifications with InnerTube:
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: abqx: zvm: Precondition check failed.
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at abqn.apply(Unknown Source:4)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at yyi.r(PG:5)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at yyi.b(PG:2)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at abqp.d(PG:4)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at agsb.c(PG:63)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at agsb.i(PG:4)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at agsb.c(PG:92)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at agsb.j(PG:38)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at agsb.d(PG:3)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at agrz.run(Unknown Source:2)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at smg.run(PG:2)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at snu.run(PG:5)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: Caused by: zvm: Precondition check failed.
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at abpb.e(PG:5)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at zhp.f(PG:1)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at zhp.e(PG:1)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at zgl.run(PG:19)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at aosb.run(PG:3)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at yxr.run(PG:11)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: Caused by: efc
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	at zgl.run(PG:13)
+12-26 03:31:04.615  1813  2733 W YouTubeMusic: 	... 5 more
+12-26 03:31:04.616  5678  6166 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 03:31:04.618  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2049_fe0f/lottie.json
+12-26 03:31:04.618  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2049_fe0f/lottie.json)
+12-26 03:31:04.626  5373  5396 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 03:31:04.639  4430  4555 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@99b8900
+12-26 03:31:04.642  5678  6166 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 03:31:04.642  5678  6166 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:04.642  5678  6166 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 03:31:04.644  5678  6166 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 03:31:04.644  5678  6166 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:04.646  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770072
+12-26 03:31:04.649  5678  6166 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 03:31:04.650  5678  6166 I NamespaceManager: Package rkpd name not found! Using module version.
+12-26 03:31:04.651  5678  6166 I NamespaceManager: Package android.companion name not found! Using module version.
+12-26 03:31:04.651  5678  6166 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+12-26 03:31:04.651  5678  6166 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 03:31:04.651  5678  6166 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-26 03:31:04.651  5678  6166 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 03:31:04.668  5678  6166 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 03:31:04.668  5678  6166 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-26 03:31:04.668  5678  6166 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-26 03:31:04.668  5678  6166 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-26 03:31:04.668  5678  6166 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-26 03:31:04.668  5678  6166 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-26 03:31:04.668  5678  6166 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-26 03:31:04.669  5678  6166 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-26 03:31:04.670  5678  6166 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.subscribedfeeds [CONTEXT service_id=204 ]
+12-26 03:31:04.670  5678  6166 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.subscribedfeeds
+12-26 03:31:04.670  5678  6166 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 03:31:04.670  5678  6166 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:04.670  5678  6166 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+12-26 03:31:04.670  5678  6166 W PhenotypeConfigurationU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:04.670  5678  6166 W PhenotypeConfigurationU: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:04.670  5678  6166 W PhenotypeConfigurationU: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 03:31:04.670  5678  6166 W PhenotypeConfigurationU: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 03:31:04.670  5678  6166 W PhenotypeConfigurationU: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:04.670  5678  6166 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:04.670  5678  6166 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:04.670  5678  6166 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:04.715  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/203c_fe0f/lottie.json
+12-26 03:31:04.715  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/203c_fe0f/lottie.json)
+12-26 03:31:04.735  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/274c/lottie.json
+12-26 03:31:04.735  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/274c/lottie.json)
+12-26 03:31:04.741  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770073
+12-26 03:31:04.772  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770074
+12-26 03:31:04.782  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f198/lottie.json
+12-26 03:31:04.782  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f198/lottie.json)
+12-26 03:31:04.788  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f4/lottie.json
+12-26 03:31:04.788  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f4f4/lottie.json)
+12-26 03:31:04.807   898   983 D EGL_emulation: app_time_stats: avg=45.09ms min=5.82ms max=222.43ms count=21
+12-26 03:31:04.844  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770076
+12-26 03:31:04.845  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770075
+12-26 03:31:04.849  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2705/lottie.json
+12-26 03:31:04.849  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2705/lottie.json)
+12-26 03:31:04.849  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f195/lottie.json
+12-26 03:31:04.849  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f195/lottie.json)
+12-26 03:31:04.875  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770077
+12-26 03:31:04.880  4430  4531 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f193/lottie.json
+12-26 03:31:04.880  4430  4531 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f193/lottie.json)
+12-26 03:31:04.900  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770078
+12-26 03:31:04.934  4430  4531 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770079
+12-26 03:31:04.935  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f199/lottie.json
+12-26 03:31:04.935  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f199/lottie.json)
+12-26 03:31:04.938  5678  6166 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 03:31:04.938  5678  6166 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 03:31:04.938  5678  6166 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:04.938  5678  6166 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 03:31:04.939  5678  6166 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 03:31:04.939  5678  6166 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:04.949  5678  6166 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 03:31:04.949  5678  6166 I NamespaceManager: Package rkpd name not found! Using module version.
+12-26 03:31:04.949  5678  6166 I NamespaceManager: Package android.companion name not found! Using module version.
+12-26 03:31:04.949  5678  6166 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+12-26 03:31:04.949  5678  6166 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 03:31:04.950  5678  6166 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-26 03:31:04.951  5678  6166 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 03:31:04.951  5678  6166 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 03:31:04.951  5678  6166 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-26 03:31:04.951  5678  6166 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-26 03:31:04.951  5678  6166 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-26 03:31:04.951  5678  6166 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-26 03:31:04.951  5678  6166 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-26 03:31:04.951  5678  6166 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-26 03:31:04.951  5678  6166 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-26 03:31:04.961  5678  6166 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.auth_cryptauth [CONTEXT service_id=204 ]
+12-26 03:31:04.961  5678  6166 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.auth_cryptauth
+12-26 03:31:04.961  5678  6166 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 03:31:04.961  5678  6166 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:04.961  5678  6166 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+12-26 03:31:04.961  5678  6166 W PhenotypeConfigurationU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:04.961  5678  6166 W PhenotypeConfigurationU: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:04.961  5678  6166 W PhenotypeConfigurationU: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 03:31:04.961  5678  6166 W PhenotypeConfigurationU: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 03:31:04.961  5678  6166 W PhenotypeConfigurationU: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:04.961  5678  6166 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:04.961  5678  6166 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:04.961  5678  6166 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:04.973  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770080
+12-26 03:31:05.028  2764  6555 W DG      : [flow devicekey] DroidGuardRunner.newVmProcessForFastSignalCollection(): Fast program not found [CONTEXT service_id=25 ]
+12-26 03:31:05.030  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f192/lottie.json
+12-26 03:31:05.030  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f192/lottie.json)
+12-26 03:31:05.032  1814  2408 I A       : #handleLocale  en-US
+12-26 03:31:05.038  5678  6446 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 03:31:05.039  5678  6446 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 03:31:05.039  5678  6446 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:05.040  5678  6446 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 03:31:05.040  5678  6446 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 03:31:05.040  5678  6446 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:05.040  5678  6446 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 03:31:05.048  5678  6446 I NamespaceManager: Package rkpd name not found! Using module version.
+12-26 03:31:05.058  5678  6446 I NamespaceManager: Package android.companion name not found! Using module version.
+12-26 03:31:05.061  5678  6446 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+12-26 03:31:05.061  5678  6446 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 03:31:05.064  5678  6446 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-26 03:31:05.064  1814  2408 I A       : available language pack of en-US is version 1001
+12-26 03:31:05.066  5678  6446 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 03:31:05.066  5678  6446 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 03:31:05.066  5678  6446 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-26 03:31:05.066  5678  6446 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-26 03:31:05.069  5678  6446 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-26 03:31:05.069  5678  6446 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-26 03:31:05.069  5678  6446 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-26 03:31:05.070  5678  6446 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-26 03:31:05.070  5678  6446 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-26 03:31:05.070  5678  6446 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.kidssettings#com.google.android.gms [CONTEXT service_id=204 ]
+12-26 03:31:05.070  5678  6446 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.kidssettings#com.google.android.gms
+12-26 03:31:05.070  5678  6446 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 03:31:05.070  5678  6446 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:05.070  5678  6446 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+12-26 03:31:05.070  5678  6446 W PhenotypeConfigurationU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:05.070  5678  6446 W PhenotypeConfigurationU: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:05.070  5678  6446 W PhenotypeConfigurationU: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 03:31:05.070  5678  6446 W PhenotypeConfigurationU: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 03:31:05.070  5678  6446 W PhenotypeConfigurationU: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:05.070  5678  6446 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:05.070  5678  6446 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:05.070  5678  6446 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:05.074  5678  6446 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 03:31:05.076  5678  6446 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 03:31:05.077  5678  6446 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:05.077  5678  6446 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 03:31:05.078  5678  6446 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 03:31:05.080  5678  6446 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:05.082  5678  6446 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 03:31:05.082  5678  6446 I NamespaceManager: Package rkpd name not found! Using module version.
+12-26 03:31:05.082  5678  6446 I NamespaceManager: Package android.companion name not found! Using module version.
+12-26 03:31:05.082  5678  6446 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+12-26 03:31:05.082  5678  6446 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 03:31:05.082  5678  6446 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-26 03:31:05.083  5678  6446 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 03:31:05.083  5678  6446 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 03:31:05.083  5678  6446 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-26 03:31:05.083  5678  6446 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-26 03:31:05.083  5678  6446 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-26 03:31:05.083  5678  6446 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-26 03:31:05.083  5678  6446 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-26 03:31:05.083  5678  6446 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-26 03:31:05.083  5678  6446 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-26 03:31:05.086  5678  6446 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.gaia_experiments#com.google.android.gms [CONTEXT service_id=204 ]
+12-26 03:31:05.086  5678  6446 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.gaia_experiments#com.google.android.gms
+12-26 03:31:05.086  5678  6446 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 03:31:05.086  5678  6446 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:05.086  5678  6446 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+12-26 03:31:05.086  5678  6446 W PhenotypeConfigurationU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:05.086  5678  6446 W PhenotypeConfigurationU: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:05.086  5678  6446 W PhenotypeConfigurationU: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 03:31:05.086  5678  6446 W PhenotypeConfigurationU: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 03:31:05.086  5678  6446 W PhenotypeConfigurationU: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:05.086  5678  6446 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:05.086  5678  6446 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:05.086  5678  6446 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:05.100  2764  3662 D TrafficStats: tagSocket(117) with statsTag=0x1803, statsUid=10126
+12-26 03:31:05.100   545   562 W ziparchive: Unable to open '/data/app/~~f7A1pRNj1lL9UuiPCXv5TA==/com.drbadr.myclinic.demo.test-2C1z53_WJjDZhy1wuu3wUQ==/base.dm': No such file or directory
+12-26 03:31:05.107   545   562 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +834ms
+12-26 03:31:05.141  1105  1398 D BtGatt.ScanManager: uid 10126 isForeground true scanMode -1
+12-26 03:31:05.141  1105  1398 D BtGatt.ScanManager: uid 10126 isForeground true scanMode -1
+12-26 03:31:05.152  4430  4558 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ae/lottie.json
+12-26 03:31:05.152  4430  4558 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f6ae/lottie.json)
+12-26 03:31:05.157  5678  6395 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 03:31:05.157  5678  6395 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 03:31:05.158  5678  6395 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:05.158  5678  6395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 03:31:05.158  5678  6395 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 03:31:05.158  5678  6395 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:05.158  5678  6395 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 03:31:05.158  5678  6395 I NamespaceManager: Package rkpd name not found! Using module version.
+12-26 03:31:05.158  5678  6395 I NamespaceManager: Package android.companion name not found! Using module version.
+12-26 03:31:05.158  5678  6395 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+12-26 03:31:05.158  5678  6395 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 03:31:05.159  5678  6395 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-26 03:31:05.159  5678  6395 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 03:31:05.159  5678  6395 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 03:31:05.159  5678  6395 I NamespaceManager: Package com.google.android.crashrecovery name not found! Using module version.
+12-26 03:31:05.159  5678  6395 I NamespaceManager: Package com.google.android.profiling name not found! Using module version.
+12-26 03:31:05.159  5678  6395 I NamespaceManager: Package com.google.android.bt name not found! Using module version.
+12-26 03:31:05.159  5678  6395 I NamespaceManager: Package com.google.android.nfcservices name not found! Using module version.
+12-26 03:31:05.159  5678  6395 I NamespaceManager: Package com.google.android.webapp name not found! Using module version.
+12-26 03:31:05.159  5678  6395 I NamespaceManager: Package com.google.android.telephonycore name not found! Using module version.
+12-26 03:31:05.159  5678  6395 I NamespaceManager: Package com.google.android.uprobestats name not found! Using module version.
+12-26 03:31:05.172  5678  6395 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.thunderbird [CONTEXT service_id=204 ]
+12-26 03:31:05.172  5678  6395 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.thunderbird
+12-26 03:31:05.172  5678  6395 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 03:31:05.172  5678  6395 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:05.172  5678  6395 W PhenotypeConfigurationU: 	at com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):21)
+12-26 03:31:05.172  5678  6395 W PhenotypeConfigurationU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:05.172  5678  6395 W PhenotypeConfigurationU: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 03:31:05.172  5678  6395 W PhenotypeConfigurationU: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 03:31:05.172  5678  6395 W PhenotypeConfigurationU: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 03:31:05.172  5678  6395 W PhenotypeConfigurationU: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 03:31:05.172  5678  6395 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 03:31:05.172  5678  6395 W PhenotypeConfigurationU: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 03:31:05.172  5678  6395 W PhenotypeConfigurationU: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 03:31:05.247  5678  6395 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 03:31:05.253   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 03:31:05.256  5678  5743 I PackageUpdateTaskChimer: Scheduling Phenotype config package catchup updates to be 86400 seconds from now (1798255865256) [CONTEXT service_id=51 ]
+12-26 03:31:05.260  4430  4555 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of com.google.android.apps.messaging.shared.experiments.receiver.BuglePhenotypeBroadcastReceiver@71f1957
+12-26 03:31:05.262  4430  4558 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770082
+12-26 03:31:05.264  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770081
+12-26 03:31:05.275  4430  4532 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b6/lottie.json
+12-26 03:31:05.275  4430  4532 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3b6/lottie.json)
+12-26 03:31:05.290  1731  1731 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-26 03:31:05.295  5678  5743 I HeterodyneSyncScheduler: Scheduling adaptive one off task with window [14400, 604800] in seconds [CONTEXT service_id=51 ]
+12-26 03:31:05.302  4430  4532 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770083
+12-26 03:31:05.302   545  1727 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 03:31:05.302  4430  5040 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.internal.growth.growthkit#com.google.android.apps.messaging
+12-26 03:31:05.313  1731  2035 I AiAiEcho: Predicting[0]:
+12-26 03:31:05.313  1731  2035 I AiAiEcho: EchoTargets:
+12-26 03:31:05.313  1731  2035 I AiAiEcho: Filtered by AiAi flag check:
+12-26 03:31:05.313  1731  2035 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 03:31:05.314  1731  2035 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 03:31:05.324  5202  5202 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bcd01d in: STOPPED
+12-26 03:31:05.325  5202  5202 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@9bcd01d
+12-26 03:31:05.328  1731  2634 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-26 03:31:05.338  1731  2634 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-26 03:31:05.339  4430  4555 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of com.google.android.apps.messaging.shared.experiments.receiver.BuglePhenotypeBroadcastReceiver@3430647
+12-26 03:31:05.341  4430  4430 I PhenotypeBackgroundRecv: Skipping com.google.lighter.android#com.google.android.apps.messaging which doesn't use ProcessStable flags.
+12-26 03:31:05.355  5678  6395 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 03:31:05.356  5678  6395 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:05.356  5678  6395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 03:31:05.356  5678  6395 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 03:31:05.356  5678  6395 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 03:31:05.356  5678  6395 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 03:31:05.357  5678  6395 I NamespaceManager: Package rkpd name not found! Using module version.
+12-26 03:31:05.357  5678  6395 I NamespaceManager: Package android.companion name not found! Using module version.
+12-26 03:31:05.357  5678  6395 I NamespaceManager: Package com.google.android.aicore name not found! Using module version.
+12-26 03:31:05.357  5678  6395 I NamespaceManager: Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 03:31:05.357  5678  6395 I NamespaceManager: Package com.google.android.audioproxy name not found! Using module version.
+12-26 03:31:05.357  5678  6395 I NamespaceManager: Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 03:31:05.363  1180  2370 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=117, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@2871120
+12-26 03:31:05.371  4430  5041 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/2795/lottie.json
+12-26 03:31:05.371  4430  5041 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/2795/lottie.json)
+12-26 03:31:05.391  5202  5202 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9bcd01d in: DESTROYED
+12-26 03:31:05.391  5202  5202 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 03:31:05.392  5202  5202 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b9d0a51
+12-26 03:31:05.400  4430  5040 D cevx    : Starting download: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3c1/lottie.json
+12-26 03:31:05.400  4430  5040 V cevx    : Is http uri, downloading (uri: https://fonts.gstatic.com/s/e/notoemoji/16.0/1f3c1/lottie.json)
+12-26 03:31:05.420  4430  4558 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-26 03:31:05.424  4430  4555 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of com.google.android.apps.messaging.shared.experiments.receiver.BuglePhenotypeBroadcastReceiver@101bb6a
+12-26 03:31:05.425  2214  2841 V DownloadManager: Deleting /storage/emulated/0/Android/data/com.google.android.googlequicksearchbox/files/download_cache/soda-en-US-v1001.zip via provider delete
+12-26 03:31:05.433  4430  4430 I PhenotypeBackgroundRecv: Skipping com.google.android.gms.icing.mdd#com.google.android.apps.messaging which doesn't use ProcessStable flags.
+12-26 03:31:05.441  4430  4555 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of com.google.android.apps.messaging.shared.experiments.receiver.BuglePhenotypeBroadcastReceiver@5a181d1
+12-26 03:31:05.447  4430  4531 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.notifications.platform#com.google.android.apps.messaging
+12-26 03:31:05.458   545   985 W InputManager-JNI: Input channel object 'a20dd13 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 03:31:05.463  1724  2480 I MediaProvider: Scanned external_primary due to REASON_DEMAND, found 0 items in 16ms, 0 inserts 0 updates 0 deletes
+12-26 03:31:05.468  4430  5040 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798255770085
+12-26 03:31:05.469  5678  6395 I NamespaceManager: Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 03:31:05.487  5202  5250 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@9bd2ba9]
+12-26 03:31:05.521  5202  5250 I TestRunner: finished: totalDebtTreatsALateOpenFollowUpAsStillInFollowUp(com.drbadr.myclinic.CrossFrontEndTest)
