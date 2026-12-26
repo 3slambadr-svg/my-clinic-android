@@ -33,7 +33,9 @@ GROUPS = CAT["groups"]
 # of these switches that stage on (C19b -> C19, C20f -> C20, C12c -> C12).
 STAGES = ("C17", "C19", "C20", "C21", "C12", "C28", "C29")
 
-GATE_CHECK_COUNT = 29   # every check a full walk reports, for the honesty line
+# No total is asserted here. A hard number went stale the moment C29 joined STAGES: this branch
+# said 29 while a full walk reported 30, and a lane's own honesty line is the last place a wrong
+# count belongs. The walk says what it walked; the count comes from the rows.
 
 
 def resolve(spec):
@@ -94,10 +96,10 @@ def annotate(out, lane, ran, ids):
         lane.get("locale", os.environ.get("LANE_LOCALE", "?")),
         lane.get("font_scale", os.environ.get("LANE_FONT", "?")))
     if ids is None:
-        honesty = ("FULL LANE: the whole walk (%d checks) on this device." % GATE_CHECK_COUNT)
+        honesty = "FULL LANE: the whole walk on this device."
     else:
-        honesty = ("PARTIAL LANE: %d check(s) of the gate's %d ran here (%s). "
-                   "A green lane is not a green gate." % (len(ran), GATE_CHECK_COUNT, ",".join(ran)))
+        honesty = ("PARTIAL LANE: %d check(s) of the gate's walk ran here (%s). "
+                   "A green lane is not a green gate." % (len(ran), ",".join(ran)))
     lines = open(sm, encoding="utf-8").read().splitlines()
     kept, placed = [], False
     for ln in lines:

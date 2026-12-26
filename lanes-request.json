@@ -1,5 +1,5 @@
 {
-  "lanes": "api34-small",
-  "checks": "C29",
-  "why": "the doctor asked whether the lock screen should offer his fingerprint before the password. C29 enrols a print on the emulator first (PIN, real Settings enrolment screen, confirm, add print, touch the sensor), proves it from the sensor's own count, and only then locks the app and reads the lock screen. A lock screen with no print enrolled cannot answer the question, so the check refuses to judge it."
+  "lanes": "api34-pixel5,api34-small,api34-small-bigfont",
+  "checks": "all",
+  "why": "the app tree moved from 68f94152 to f2417284 since the seven-lane table (51963451652). The head's policy three lanes walk the whole gate on the tree that would ship, C29 included, so the biometric answer is not left on an older tree."
 }
