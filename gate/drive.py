@@ -1221,8 +1221,16 @@ KEYGUARD_HINTS = ("Enter your device PIN", "Re-enter your PIN", "Enter PIN",
 def dismiss_keyguard(pin="1234"):
     """Setting a PIN immediately raises the keyguard, and everything behind it is
     unreachable: the enrolment walk's own log shows every later step stuck on
-    "Re-enter your PIN". Clear it before every step instead of once at the top."""
-    for _ in range(3):
+    "Re-enter your PIN". Clear it before every step instead of once at the top.
+
+    The confirm step is the one that used to hang: after `set-pin`, Android asks for the PIN
+    a second time and the field takes it, but ENTER does not always submit — the screen wants
+    its own button ("متابعة" / "Continue" / "تأكيد"). So: type, then press the button if one is
+    on screen, and only fall back to ENTER when there is none. Five rounds, because the
+    keyguard can ask twice (enter, then re-enter) and each answer moves the screen on.
+    """
+    confirm_labels = ("\u0645\u062a\u0627\u0628\u0639\u0629", "Continue", "\u062a\u0623\u0643\u064a\u062f", "Confirm", "Done", "\u062a\u0645", "OK")
+    for _ in range(5):
         t = texts(ui())
         if not any(any(k in x for x in t) for k in KEYGUARD_HINTS):
             return True
@@ -1231,8 +1239,17 @@ def dismiss_keyguard(pin="1234"):
             tap(*center(edits[0]["bounds"]))
             time.sleep(0.3)
         sh("input", "text", pin)
-        time.sleep(0.4)
-        sh("input", "keyevent", "KEYCODE_ENTER")
+        time.sleep(0.5)
+        hit = None
+        for lab in confirm_labels:
+            hits = find(ui(), lab)
+            if hits and hits[0]["clickable"]:
+                hit = hits[0]
+                break
+        if hit:
+            tap(*hit["tap"])
+        else:
+            sh("input", "keyevent", "KEYCODE_ENTER")
         time.sleep(1.5)
     t = texts(ui())
     return not any(any(k in x for x in t) for k in KEYGUARD_HINTS)
