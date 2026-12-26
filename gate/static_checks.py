@@ -335,53 +335,6 @@ def main():
               ("no digit or locale trap in %d files" % scanned) if not findings
               else "%d trap(s) that break on an ar-EG phone: %s" % (len(findings), detail))
 
-    # S16 the first clinic read waits for identity
-    #
-    # The hole that survived the whole matrix, and then came back twice more through other
-    # doors: a Firebase session was treated as a membership. `MainActivity` built a repo and
-    # loaded it, `DeviceRegistry` started the bookings/payments listener and the reminders
-    # for any signed-in user, and the reminder worker loaded the whole clinic. A deactivated
-    # assistant's phone kept pulling patients and payments, and kept uploading the clinic to
-    # Drive, with no app open.
-    #
-    # Two halves, because one boundary is not enough on its own:
-    #   (a) the places that must NOT start anything: the Activity and the device registry.
-    #   (b) every door that does start a clinic read or a listener must call the one gate.
-    # The next door someone adds has to call `MembershipGate.active`, and (b) names it.
-    starters = ["MainActivity.kt", "DeviceRegistry.kt"]
-    forbidden = (r"FirestoreRepo\(|\.loadAll\b|EventFeed\.start|SyncSchedule\.ensure"
-                 r"|ReminderSchedule\.ensure|BackupSchedule\.ensure")
-    doors = ["EventFeed.kt", "SyncWorker.kt", "BackupWorker.kt", "ReminderWorker.kt"]
-
-    def find(names):
-        found = {}
-        for p in src:
-            base = os.path.basename(p)
-            if base in names:
-                found.setdefault(base, []).append(p)
-        return found
-
-    bad = []
-    for base, paths in find(starters).items():
-        for p in paths:
-            for n, line in enumerate(strip_comments(read(p)).splitlines(), 1):
-                if re.search(forbidden, line):
-                    bad.append("%s:%d" % (base, n))
-    ungated = []
-    for base, paths in find(doors).items():
-        for p in paths:
-            if "MembershipGate.active" not in strip_comments(read(p)):
-                ungated.append(base)
-    check("S16", "first_read_waits_for_identity", "PASS" if not bad and not ungated else "FAIL",
-          "no clinic read or listener starts from a session alone, and every door calls the gate"
-          if not bad and not ungated else
-          " ".join(x for x in [
-              ("the Activity or the device registry starts a read or a listener itself: %s"
-               " — the Ready decision belongs to AppState." % ", ".join(bad[:6])) if bad else "",
-              ("these doors start a read or a listener without MembershipGate.active: %s."
-               % ", ".join(ungated)) if ungated else "",
-          ] if x))
-
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red

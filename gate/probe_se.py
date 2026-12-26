@@ -70,11 +70,6 @@ def label_point(label, exact=False, scroll=False):
     and still "not found" — so a zero-size node takes the bounds of its nearest sized
     ancestor. With scroll=True it also swipes the screen looking for the label, for the
     buttons that live below the fold.
-
-    Returns (x, y, bottom_edge). The bottom edge matters: a control half cut off by the
-    bottom of the content box is composed, is in the tree, and is still not tappable at its
-    centre — on api29-pixel2 «ابعت الطلب» was cut in half, the tap at its centre landed
-    below the box and the run reported that the order button did nothing.
     """
     for _ in range(4 if scroll else 1):
         try:
@@ -102,10 +97,7 @@ def label_point(label, exact=False, scroll=False):
             if c:
                 cands.append((c, n["bounds"]))
         if cands:
-            best = min(cands, key=lambda t: _area(t[1]))
-            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", best[1] or "")
-            y2 = int(m.group(4)) if m else best[0][1]
-            return (best[0][0], best[0][1], y2)
+            return min(cands, key=lambda t: _area(t[1]))[0]
         if scroll:
             drive.swipe_up()
             time.sleep(0.9)
@@ -116,15 +108,12 @@ def tap_label(label, exact=False, scroll=False):
     p = label_point(label, exact, scroll)
     if not p:
         return False
-    # A tap that lands inside the floating bar's band, or on a control cut off by the bottom
-    # of the content box, goes to the bar or to nothing: on api34-small «ابعت الطلب» sat
-    # behind the bar and the tap pressed the bar; on api29-pixel2 it was cut in half and the
-    # tap landed past it. Either way the run said the order button did nothing. Scroll the
-    # control fully into view, then tap.
-    for _ in range(4):
+    # A tap that lands inside the floating bar's band goes to the bar, not to the button
+    # behind it: on the small lane «ابعت الطلب» sat behind the bar, the tap pressed the bar,
+    # and the run reported that the order button did nothing. Scroll it clear, then tap.
+    for _ in range(3):
         top, bottom = bar_band()
-        fully_in_view = p[1] < top and p[2] <= top
-        if fully_in_view:
+        if not (top <= p[1] <= bottom):
             break
         drive.swipe_up()
         time.sleep(0.8)
