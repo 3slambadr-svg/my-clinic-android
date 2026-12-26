@@ -41,9 +41,6 @@ fun StorePayDialog(
     logOnly: Boolean = false
 ) {
     var amount by remember { mutableStateOf("") }
-    // «ملاحظات» الدفعة: الصفحة بتحطها في ملاحظة المصروف اللي بيتسجل معاها
-    // (`storePayModal` app.js:4583 → `addStorePay(..., d.note)`).
-    var note by remember { mutableStateOf("") }
     var line by remember { mutableStateOf<String?>(null) }
     val pays = local.pays.filter { it.storeId == store.id }.sortedByDescending { it.at }
     val paid = pays.sumOf { it.amount }
@@ -73,26 +70,19 @@ fun StorePayDialog(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    OutlinedTextField(
-                        value = note,
-                        onValueChange = { note = it },
-                        label = { Text("ملاحظات") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
                     TextButton(onClick = {
                         val v = Fmt.amount(amount)
                         when {
                             v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
                             else -> {
-                                val r = local.addPay(store.id, v, java.time.Instant.now(), note)
+                                val r = local.addPay(store.id, v, java.time.Instant.now())
                                 // الرقم بقى متحفوظ بجد: الدفعة ومصروفها في فايربيز. لو الرفض
                                 // حصل (نسخة قراءة فقط) بنقولها، مش بنقول «اتسجلت».
                                 line = if (r.state == com.drbadr.myclinic.core.WriteState.FAILED)
                                     "الدفعة ماتسجلتش — الحفظ مرفوض في النسخة دي"
                                 else "الدفعة اتسجلت في المصروفات"
                                 amount = ""
-                                note = ""
+                            }
                         }
                     }) { Text("سجّل دفعة") }
                     line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }

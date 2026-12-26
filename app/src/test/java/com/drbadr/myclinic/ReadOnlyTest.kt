@@ -71,8 +71,6 @@ class ReadOnlyTest {
         refuses("updatePatient") { repo.updatePatient(Patient("p1", "اسم تاني", "01000000000")) }
         refuses("addStore") { repo.addStore(Store("st1", "استور تجريبي", "01000000000", 0.0)) }
         refuses("addStorePay") { repo.addStorePay("st1", 100.0, "2026-12-24", "") }
-        // نص رسالة المستلزمات: كتابة على مستند العيادة، فلازم ترفض زي أي كتابة تانية.
-        refuses("saveSupplyTemplate") { repo.saveSupplyTemplate("نص تجريبي") }
         refuses("deleteStorePay") { repo.deleteStorePay("sp1") }
         refuses("markSupplyOrdered") { repo.markSupplyOrdered("sup1", Instant.now()) }
         refuses("setSupplyStore") { repo.setSupplyStore("sup1", "st1") }

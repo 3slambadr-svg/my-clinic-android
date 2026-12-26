@@ -59,6 +59,7 @@ import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.BookingStatus
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
+import com.drbadr.myclinic.core.periodSummary
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Patient
@@ -785,6 +786,24 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
 }
 
 @Composable
+fun SuppliesScreen(state: AppState) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
+        state.repo.supplies().forEach { s ->
+            CardBox {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(s.name, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        if (s.low) "قرب يخلص (${s.qty})" else "متاح (${s.qty})",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (s.low) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun PrescriptionsScreen(state: AppState) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         state.repo.prescriptions().forEach { rx ->
@@ -884,6 +903,27 @@ fun ReportsScreen(state: AppState) {
         }
         if (period == "فترة مخصصة") CardBox {
             Text("الفترة المخصصة", style = MaterialTheme.typography.titleMedium)
+            // اختصارات الفترة زي الصفحة (`app.js:2827-2831`): تختار اليوم أو الفترة
+            // بضغطة بدل ما تكتب التاريخ، والشاشة بتقول الفترة كام يوم.
+            fun setRange(a: java.time.LocalDate, b: java.time.LocalDate) {
+                fromText = "${a.dayOfMonth}/${a.monthValue}/${a.year}"
+                toText = "${b.dayOfMonth}/${b.monthValue}/${b.year}"
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(
+                    "النهاردة" to (today to today),
+                    "إمبارح" to (today.minusDays(1) to today.minusDays(1)),
+                    "آخر 7 أيام" to (today.minusDays(6) to today),
+                    "آخر 30 يوم" to (today.minusDays(29) to today)
+                ).forEach { (label, r) ->
+                    OutlinedButton(onClick = { setRange(r.first, r.second) }) {
+                        Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = fromText, onValueChange = { fromText = it },
                     label = { Text("من (يوم/شهر/سنة)") }, singleLine = true,
@@ -892,10 +932,56 @@ fun ReportsScreen(state: AppState) {
                     label = { Text("إلى (يوم/شهر/سنة)") }, singleLine = true,
                     modifier = Modifier.weight(1f))
             }
+            range?.let { r ->
+                val days = java.time.temporal.ChronoUnit.DAYS.between(r.first, r.second).toInt() + 1
+                Text(
+                    "من ${r.first.dayOfMonth}/${r.first.monthValue}/${r.first.year} لـ " +
+                        "${r.second.dayOfMonth}/${r.second.monthValue}/${r.second.year} · " +
+                        Ar.count(days, "يوم واحد", "يوم واحد", "يومين", "أيام", "يوم"),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
             if (range == null) Text(
                 "اكتب التاريخين بصيغة يوم/شهر/سنة — لحد ما تكتبهم الأرقام تحت مش محسوبة على فترة.",
                 style = MaterialTheme.typography.bodyMedium
             )
+        }
+        if (range != null) {
+            // ملخص الفترة: نفس الصفحة بالحرف (SPEC §4.10، `app.js:2807-2820`) — أربع خلايا
+            // وتحتها صافي الكاش. الأرقام والعناوين جاية من `periodSummary` في الكور، عشان
+            // الاختبار يقيسها من غير جهاز، والشاشة ماتقررش رقم لوحدها.
+            val summary = state.repo.periodSummary(range.first, range.second)
+            if (period != "النهاردة") CardBox {
+                Text(
+                    Ar.patientsEntered(summary.patients) +
+                        (if (summary.patients == 1) " دخل" else " دخلوا") +
+                        " العيادة " + when (period) {
+                            "أسبوع" -> "في آخر 7 أيام"
+                            "شهر" -> "في الشهر ده"
+                            else -> "في الفترة المختارة"
+                        },
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    Ar.visits(summary.visits) + " · نفس المريض ممكن يتعدّ أكتر من مرة",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            if (summary.empty) {
+                CardBox { Text("مفيش بيانات في الفترة دي", style = MaterialTheme.typography.bodyLarge) }
+            } else {
+                Text(
+                    "ملخص الفترة", style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                )
+                summary.cells.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { c -> SummaryCard(c, Modifier.weight(1f)) }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+                Row(Modifier.fillMaxWidth()) { SummaryCard(summary.net, Modifier.weight(1f)) }
+            }
         }
         CardBox {
             Text("الفترة: $period", style = MaterialTheme.typography.titleMedium)
@@ -922,6 +1008,21 @@ fun ReportsScreen(state: AppState) {
                 }
             }
         }
+    }
+}
+
+/** خلية في «ملخص الفترة»: عنوان، رقم، وسطر صغير — بلا عرض ثابت، بتلف لو ضاقت. */
+@Composable
+private fun SummaryCard(cell: com.drbadr.myclinic.core.SummaryCell, modifier: Modifier = Modifier) {
+    val tint = when (cell.tone) {
+        com.drbadr.myclinic.core.SummaryTone.DANGER -> MaterialTheme.colorScheme.error
+        com.drbadr.myclinic.core.SummaryTone.OK -> MaterialTheme.colorScheme.primary
+        com.drbadr.myclinic.core.SummaryTone.PLAIN -> MaterialTheme.colorScheme.onSurface
+    }
+    ClinicCard(modifier = modifier) {
+        Text(cell.label, style = MaterialTheme.typography.bodyMedium)
+        Text(cell.value, style = MaterialTheme.typography.titleMedium, color = tint)
+        Text(cell.hint, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

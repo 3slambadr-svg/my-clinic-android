@@ -75,14 +75,6 @@ object Reminders {
     fun isSuppliesDay(day: DayOfWeek): Boolean =
         day == DayOfWeek.WEDNESDAY || day == DayOfWeek.SATURDAY
 
-    /**
-     * النهاردة يوم طلب والوقت عدّى ٩ بالليل — نفس `supplyDueNow` في الصفحة (app.js:4398).
-     * الشاشة بتقراها لكارت «النهاردة يوم طلب المستلزمات»، والقايمة بتقراها للشارة،
-     * فالشرط واحد في مكان واحد.
-     */
-    fun suppliesDayNow(now: ZonedDateTime = ZonedDateTime.now()): Boolean =
-        isSuppliesDay(now.dayOfWeek) && now.hour >= EVENING_HOUR
-
     /** تذكير الصبح: متابعات النهاردة. مفيش متابعات = مفيش إشعار. */
     fun morning(now: ZonedDateTime, followUps: List<Pair<String, String>>): List<Reminder> {
         if (now.hour < MORNING_HOUR || followUps.isEmpty()) return emptyList()

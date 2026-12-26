@@ -34,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.R
-import com.drbadr.myclinic.core.BioArm
 import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.CloudAuth
 import com.drbadr.myclinic.core.IdentityReader
@@ -135,12 +134,7 @@ fun SignInScreen(state: AppState) {
                     busy = true
                     error = null
                     scope.launch {
-                        error = signIn(email.trim(), password) { id ->
-                            // الدخول بالإيميل والباسورد هو اللي بيفتح البصمة للحساب ده
-                            // (SPEC 239/249) — مش أي حساب بيدخل الجهاز.
-                            (id as? IdentityState.Ready)?.let { BioArm.arm(ctx, it.uid) }
-                            state.onSignedIn(id)
-                        }
+                        error = signIn(email.trim(), password) { state.onSignedIn(it) }
                         busy = false
                     }
                 }

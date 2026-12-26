@@ -115,10 +115,10 @@ class SuppliesLocal(private val repo: ClinicRepo) {
 
     fun setStore(item: Supply, storeId: String): WriteReceipt = repo.setSupplyStore(item.id, storeId)
 
-    fun addPay(storeId: String, amount: Double, at: Instant, note: String = ""): WriteReceipt =
+    fun addPay(storeId: String, amount: Double, at: Instant): WriteReceipt =
         repo.addStorePay(
             storeId, amount,
-            at.atZone(ZoneId.systemDefault()).toLocalDate().toString(), note.trim()
+            at.atZone(ZoneId.systemDefault()).toLocalDate().toString(), ""
         )
 
     fun deletePay(id: String): WriteReceipt = repo.deleteStorePay(id)
@@ -128,9 +128,6 @@ class SuppliesLocal(private val repo: ClinicRepo) {
 
     /** نص رسالة الطلب: `supplyTemplate` من مستند العيادة، والافتراضي زي الصفحة (SPEC ح11). */
     fun template(): String = repo.supplyTemplate().ifBlank { DEFAULT_SUPPLY_TEMPLATE }
-
-    /** حفظ نص الرسالة على مستند العيادة — زي الترس في الصفحة (app.js:5665). */
-    fun saveTemplate(text: String): WriteReceipt = repo.saveSupplyTemplate(text)
 
     /**
      * رسالة الطلب لاستور واحد — نفس `supplyMessage` في الصفحة (app.js:4383):

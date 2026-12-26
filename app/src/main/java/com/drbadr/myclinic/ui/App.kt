@@ -61,7 +61,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.BuildConfig
-import com.drbadr.myclinic.core.BioArm
 import com.drbadr.myclinic.core.ClinicDoc
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.ClinicRepo
@@ -273,9 +272,6 @@ class AppState(
      */
     val bioMode: BioMode?
         get() = when {
-            // البصمة مفتوحة للحساب اللي كتب باسوره آخر مرة بس (SPEC 239). من غير
-            // السطر ده حساب تاني كان بيورث فتح بصمة الحساب اللي قبله.
-            !BioArm.armedFor(appContext, session.uid) -> null
             bioFinger && bioFace -> BioMode.BOTH
             bioFinger -> BioMode.FINGER_ONLY
             bioFace -> BioMode.FACE_ONLY
@@ -440,10 +436,7 @@ class AppState(
             email = "doctor@clinic.demo",
             role = Role.ADMIN,
             active = true,
-            perms = emptyMap(),
-            // الهيدر بيكتب الاسم ده. القيمة دي هي اللي كانت مكتوبة في الكود قبل كده،
-            // ومكانها الصح هنا — في حساب العرض، مش في رسم الهيدر.
-            name = "د. محمود"
+            perms = emptyMap()
         )
         return Identity.resolve(clinic, member)
     }
@@ -490,8 +483,6 @@ class AppState(
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء النسخ الاحتياطي فشل", it.message.orEmpty()) }
         }
         session.reset()
-        // الخروج بيقفل البصمة كمان: الحساب اللي بعده يدخل باسوره مرة (SPEC 239).
-        BioArm.disarm(appContext)
         diag.clear()
         // المرآة والطابور بيتفضّوا: حساب خارج مابيسيبش كتاباته ولا بياناته لحساب تاني.
         (repo as? FirestoreRepo)?.reset()

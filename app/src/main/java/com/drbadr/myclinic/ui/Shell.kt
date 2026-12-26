@@ -560,21 +560,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         if (allowed("patients")) DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
         if (allowed("accounts")) DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
         if (allowed("expenses")) DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
-        // شارة النواقص على «مستلزمات العيادة» في يوم الطلب بس — زي `supplyNavBadgeHTML`
-        // في الصفحة (app.js:4432). نفس العد اللي الشاشة بتعرضه: اللي حالته «محتاج».
-        //
-        // المفتاح يوم+ساعة مش `state.revision`: الشارة اللي بتفضل على حالها لما الساعة
-        // تعدّي ٩ بالليل أسوأ من شارة مش موجودة — الدكتور بيثق فيها وهي بتقول مفيش
-        // نواقص. يوم وساعة بيتغيّروا لوحدهم، فأول رسم بعد ٩ بيحسبها من جديد.
-        val clockNow = java.time.ZonedDateTime.now()
-        val suppliesDue = remember(state.revision, clockNow.dayOfWeek, clockNow.hour) {
-            if (!com.drbadr.myclinic.core.Reminders.suppliesDayNow(clockNow)) 0
-            else state.repo.supplies().count { it.status != "ordered" && it.status != "arrived" }
-        }
-        if (allowed("expenses")) DrawerRow(
-            state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick,
-            badge = suppliesDue, labelsAlpha = labelsAlpha
-        )
+        if (allowed("expenses")) DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick, labelsAlpha = labelsAlpha)
         if (allowed("prescribe")) DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
         if (allowed("reports")) DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
         // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره
