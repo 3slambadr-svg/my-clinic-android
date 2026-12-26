@@ -50,6 +50,19 @@ class FirestoreRepo(
         if (readOnly) throw ReadOnlyWriteRefused(action)
     }
 
+    /**
+     * السيرفر ردّ رد نهائي: الصلاحيات رفضت، أو الطلب نفسه غلط.
+     *
+     * إعادة المحاولة مش هتغيّر الكلمة، فالسجل بيتعلّم FAILED وبيقول الحقيقة، والبند
+     * مابيدخلش الطابور — دخوله كان معناه إعادة محاولة للأبد على تليفونه.
+     */
+    private fun refusedForGood(key: String, e: Exception): Boolean {
+        if (!terminalRefusal(e)) return false
+        writeStates[key] = WriteState.FAILED
+        lastError = "$key مرفوضة من السيرفر (${refusalCode(e)}) — مش هتتبعت"
+        return true
+    }
+
     private var loaded = false
     var lastError: String? = null
         private set
@@ -628,9 +641,10 @@ class FirestoreRepo(
         clinic.collection("expenses").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("expenses", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("expenses", id, uid)
                 Outbox.schedule()
                 lastError = "حذف مصروف $id فشل: ${e.message}"
@@ -787,9 +801,10 @@ class FirestoreRepo(
         clinic.collection("payments").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("payments", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("payments", id, uid)
                 Outbox.schedule()
                 lastError = "حذف دفعة $id فشل: ${e.message}"
@@ -861,9 +876,10 @@ class FirestoreRepo(
         clinic.collection("bookings").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("bookings", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("bookings", id, uid)
                 Outbox.schedule()
                 lastError = "حذف حجز $id فشل: ${e.message}"
@@ -926,9 +942,10 @@ class FirestoreRepo(
         clinic.collection("discounts").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("discounts", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("discounts", id, uid)
                 Outbox.schedule()
                 lastError = "حذف خصم $id فشل: ${e.message}"
@@ -1092,9 +1109,10 @@ class FirestoreRepo(
         clinic.collection("storePays").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("storePays", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("storePays", id, uid)
                 Outbox.schedule()
                 lastError = "حذف دفعة استور $id فشل: ${e.message}"
@@ -1138,9 +1156,10 @@ class FirestoreRepo(
         clinic.collection("supplies").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("supplies", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("supplies", id, uid)
                 Outbox.schedule()
                 lastError = "حذف صنف $id فشل: ${e.message}"
@@ -1160,9 +1179,10 @@ class FirestoreRepo(
         clinic.collection("stores").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("stores", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("stores", id, uid)
                 Outbox.schedule()
                 lastError = "حذف استور $id فشل: ${e.message}"
@@ -1226,10 +1246,20 @@ class FirestoreRepo(
         // نجيب مستندات المريض من كل مجموعة الأول، بعدين نمسحهم كلهم في دفعة واحدة
         var pending = links.size + 1
         var failure: String? = null
+        var failureCause: Exception? = null
         fun done() {
             pending--
             if (pending > 0) return
             if (failure != null) {
+                // رفض نهائي (صلاحيات/طلب غلط): مفيش معنى لتسجيله في الطابور، كان هيفضل
+                // يتبعت للأبد والشاشة تقول «هيتنفّذ».
+                val cause = failureCause
+                if (cause != null && terminalRefusal(cause)) {
+                    writeStates["patients/$id"] = WriteState.FAILED
+                    lastError = "مسح ملف $id مرفوض من السيرفر (${refusalCode(cause)}) — مش هيتنفّذ"
+                    pendingWrites.remove(key)
+                    return
+                }
                 // القراءة نفسها فشلت (أغلب الوقت: مفيش نت). المسح بيتسجل في الطابور
                 // وينفّذ لما الشبكة ترجع — نفس اللي بيعمله مسح الدفعة والحجز.
                 lastError = failure
@@ -1243,18 +1273,23 @@ class FirestoreRepo(
                     writeStates["patients/$id"] = WriteState.ACKED
                 }
                 .addOnFailureListener { e ->
-                    lastError = "مسح ملف $id فشل: ${e.message}"
                     pendingWrites.remove(key)
+                    if (terminalRefusal(e)) {
+                        writeStates["patients/$id"] = WriteState.FAILED
+                        lastError = "مسح ملف $id مرفوض من السيرفر (${refusalCode(e)}) — مش هيتنفّذ"
+                        return@addOnFailureListener
+                    }
+                    lastError = "مسح ملف $id فشل: ${e.message}"
                     queuePatientDeletes(id, linkedIds)
                 }
         }
         clinic.collection("patients").document(id).get()
             .addOnSuccessListener { batch.delete(it.reference); done() }
-            .addOnFailureListener { failure = "قراءة المريض فشلت: ${it.message}"; done() }
+            .addOnFailureListener { failure = "قراءة المريض فشلت: ${it.message}"; failureCause = it; done() }
         links.forEach { c ->
             clinic.collection(c).whereEqualTo("patientId", id).get()
                 .addOnSuccessListener { snap -> snap.documents.forEach { batch.delete(it.reference) }; done() }
-                .addOnFailureListener { e -> failure = "قراءة $c فشلت: ${e.message}"; done() }
+                .addOnFailureListener { e -> failure = "قراءة $c فشلت: ${e.message}"; failureCause = e; done() }
         }
     }
 
@@ -1310,6 +1345,7 @@ class FirestoreRepo(
                     lastError = "$collection/$id مش موجود في السحابة — اتشال من الشاشة"
                     onMissing()
                 } else {
+                    if (refusedForGood(key, e)) return@addOnFailureListener
                     writeStates[key] = WriteState.QUEUED
                     Outbox.enqueue(collection, id, clean, uid, patch = true)
                     Outbox.schedule()
@@ -1339,6 +1375,7 @@ class FirestoreRepo(
             }
             .addOnFailureListener { e ->
                 pendingWrites.remove(key)
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
                 Outbox.enqueue(collection, id, clean, uid)
                 Outbox.schedule()
