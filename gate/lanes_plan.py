@@ -60,7 +60,7 @@ def main():
     if checks_in in ("", "all"):
         groups = ["all"]
     elif checks_in == "split":
-        groups = [g for g in ("home", "prescription", "money", "lock") if g in GROUPS]
+        groups = [g for g in ("home", "prescription", "money", "lock", "visits", "screens") if g in GROUPS]
     else:
         groups = [g.strip() for g in checks_in.split(",") if g.strip()]
         bad = [g for g in groups if g not in GROUPS and not g.upper().startswith("C")]
