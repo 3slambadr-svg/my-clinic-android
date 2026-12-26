@@ -1,0 +1,357 @@
+12-26 04:33:35.858  5381  5451 I TestRunner: started: ana_cannot_open_supplies(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-26 04:33:35.872  5663  5730 I Icing   : Indexing done com.google.android.gms-apps
+12-26 04:33:35.891  5381  5451 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@fea39a2]
+12-26 04:33:35.907  5381  5451 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 04:33:35.945  5828  5838 I .android.gms.ui: Background concurrent copying GC freed 24960(1545KB) AllocSpace objects, 14(296KB) LOS objects, 49% free, 3140KB/6281KB, paused 41us,8us total 121.022ms
+12-26 04:33:35.974  5636  5912 I SemanticLocation: [MDD] ModelBundleMetadata: File not found [CONTEXT service_id=173 ]
+12-26 04:33:35.974  5636  5912 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at android.app.ContextImpl.openFileInput(ContextImpl.java:745)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at bzxt.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at bzxd.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at bzxd.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at cadn.j(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at cadn.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):36)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at cadn.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at com.google.android.gms.semanticlocation.service.SemanticLocationChimeraService.k(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at com.google.android.gms.semanticlocation.service.SemanticLocationChimeraService.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at cacs.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):68)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8063)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-26 04:33:35.974  5636  5912 I SemanticLocation: 	... 22 more
+12-26 04:33:35.978   903   953 D SplashScreenView: Build android.window.SplashScreenView{9b28f6b V.E...... ......ID 0,0-0,0}
+12-26 04:33:35.978   903   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 04:33:35.978   903   953 D SplashScreenView: Branding: view: android.view.View{7bdac8 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 04:33:35.979  5663  6078 I Checkin : [CheckinRequestProcessor] updateCheckinIdTokenFileFromResponse, Reading existing AID
+12-26 04:33:35.984  5663  6078 I Checkin : [CheckinRequestProcessor] Default Task : Checkin Succeeded: https://android.googleapis.com/checkin (fragment #1).
+12-26 04:33:36.032  1780  2214 I AiAiEcho: Predicting[0]:
+12-26 04:33:36.032  1780  2214 I AiAiEcho: EchoTargets:
+12-26 04:33:36.032  1780  2214 I AiAiEcho: Filtered by AiAi flag check:
+12-26 04:33:36.032  1780  2214 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 04:33:36.033  1780  2214 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 04:33:36.095  1950  6220 D PhFileGroupPop: Added file groups fedass_policy_config_group
+12-26 04:33:36.096  1950  6220 D PhFileGroupPop: Added file groups fedass_policy_config_group
+12-26 04:33:36.130  5663  6073 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: tflite_dynamite:-1
+12-26 04:33:36.156  5663  5674 I gle.android.gms: Background young concurrent copying GC freed 155359(6964KB) AllocSpace objects, 54(2164KB) LOS objects, 33% free, 13MB/20MB, paused 2.734ms,19us total 638.887ms
+12-26 04:33:36.162  5636  5912 I SemanticLocation: [MDD] ModelBundleMetadata: File not found [CONTEXT service_id=173 ]
+12-26 04:33:36.162  5636  5912 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at android.app.ContextImpl.openFileInput(ContextImpl.java:745)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at bzxt.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at bzxd.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at cadb.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8063)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-26 04:33:36.162  5636  5912 I SemanticLocation: 	... 14 more
+12-26 04:33:36.174  5663  6078 I Checkin : [CheckinOperation] Checkin Operation finished with result: SUCCESS finish time: 125989.
+12-26 04:33:36.198  5663  6082 I AccountSeedingPrefetchI: AccountSeedingPrefetchInit intent operation started. [CONTEXT service_id=42 ]
+12-26 04:33:36.275  5663  6073 I ChimeraConfigurator: Detected pending changes for urgent request: [tflite_dynamite]. Pending module sets: container:2318189190800,tflite_dynamite:2640104055100800+tflite_dynamite
+12-26 04:33:36.315  1950  6221 I A       : Scheduled one-off task for batch; batchId=1 taskId=-1000007 corpora=[1004,1008,1014,1015]
+12-26 04:33:36.315  1950  6221 I A       : Pending callbacks: 1
+12-26 04:33:36.316  5636  6089 I GCoreUlr: WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction init
+12-26 04:33:36.318  5663  6073 I GmsDebugLogger: [73] 1801
+12-26 04:33:36.335  5663  6073 W ZappDownloader: No successful module downloads for requested features [tflite_dynamite].
+12-26 04:33:36.335  5663  6073 I GmsDebugLogger: [30] [TfliteDynamiteDynamite.integ:264010405100800]
+12-26 04:33:36.342  5663  6073 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 04:33:36.342  5663  6073 I GmsDebugLogger: [83] 1 [tflite_dynamite]
+12-26 04:33:36.411  5381  5381 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@b962cc6 in: PRE_ON_CREATE
+12-26 04:33:36.411  5381  5381 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 04:33:36.421  5381  5381 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@b962cc6 in: CREATED
+12-26 04:33:36.421  5381  5381 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@b962cc6
+12-26 04:33:36.430  5381  5381 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@b962cc6 in: STARTED
+12-26 04:33:36.430  5381  5381 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@b962cc6
+12-26 04:33:36.433  5381  5381 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@b962cc6 in: RESUMED
+12-26 04:33:36.433  5381  5381 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@b962cc6
+12-26 04:33:36.468  5597  5597 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@f060147
+12-26 04:33:36.494   544  2347 W InputManager-JNI: Input channel object '54c7233 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 04:33:36.551  1950  2384 I A       : NGA Sync: MDD Task: MDD.MAINTENANCE.PERIODIC.GCM.TASK done.
+12-26 04:33:36.551  1950  2384 I A       : NGA Sync: isNgaSyncEnabled: false; enableFileGroupPopulator: false; requiresMddAssets: false
+12-26 04:33:36.552  1950  2309 I A       : Refresh account policy.
+12-26 04:33:36.624  5636  5648 I .gms.persistent: Background concurrent copying GC freed 290289(14MB) AllocSpace objects, 15(424KB) LOS objects, 49% free, 13MB/27MB, paused 87.651ms,25us total 1.319s
+12-26 04:33:36.676   356   356 I netd    : tetherGetStats() -> {[]} <0.39ms>
+12-26 04:33:36.687   544   561 W ziparchive: Unable to open '/data/app/~~VpdqKCIJmIyYMHTZKsSzqQ==/com.drbadr.myclinic.demo-AVA56usR2aIVDZ9D02OjCw==/base.dm': No such file or directory
+12-26 04:33:36.688   544   561 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +669ms
+12-26 04:33:36.690   903   952 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8b9f50
+12-26 04:33:36.691   544  2323 W InputManager-JNI: Input channel object '5a23397 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 04:33:36.705  5636  5787 W .gms.persistent: Long monitor contention with owner lowpool[0] (5711) at void bytb.n(byps, byps, int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6) waiters=0 in int bytb.l(bysm, aphn) for 517ms
+12-26 04:33:36.708   356   356 I netd    : bandwidthSetGlobalAlert(2097152) <0.11ms>
+12-26 04:33:36.745  2965  4337 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@f937d17 [CONTEXT enable_persistent_logger=true ]
+12-26 04:33:36.745  2965  2965 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_ACTIVATION_STARTED
+12-26 04:33:36.746  5636  5711 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ads.social.GcmSchedulerWakeupService started execution. cause:5 exec_start_elapsed_seconds: 123 [CONTEXT service_id=218 ]
+12-26 04:33:36.747  5636  5711 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.ads.social.GcmSchedulerWakeupService finished executing. cause:5 result: 1 elapsed_millis: 287 uptime_millis: 287 exec_start_elapsed_seconds: 123 [CONTEXT service_id=218 ]
+12-26 04:33:36.765  2965  4337 I DialerPreOMigrationHandler: com.android.voicemail.impl.PreOMigrationHandler.migrate:76 ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} already migrated [CONTEXT enable_persistent_logger=true ]
+12-26 04:33:36.767  5636  6089 I GCoreUlr: WorldUpdater:init: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-26 04:33:36.769  5636  6089 I GCoreUlr: Unbound from all signal providers.
+12-26 04:33:36.779  5636  5636 I GCoreUlr: Unbound from all signal providers.
+12-26 04:33:36.779  5636  5636 I GCoreUlr: Stopping handler for UlrDispSvcFast
+12-26 04:33:36.848  2965  4337 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+12-26 04:33:36.848  2965  4337 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-26 04:33:36.867  2965  4337 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-26 04:33:36.876   544  2323 W system_server: Long monitor contention with owner binder:544_20 (2623) at android.window.TaskSnapshot com.android.server.wm.ActivityTaskManagerService.takeTaskSnapshot(int, boolean)(ActivityTaskManagerService.java:3820) waiters=2 in android.app.ActivityTaskManager$RootTaskInfo com.android.server.wm.ActivityTaskManagerService.getFocusedRootTaskInfo() for 175ms
+12-26 04:33:36.889  1950  6220 D PhFileGroupPop: Added file groups tapas_cortex
+12-26 04:33:36.890  1950  6220 D PhFileGroupPop: Added file groups tapas_cortex
+12-26 04:33:36.927  1950  2383 I A       : group apa_head_suggest not present without account in *
+12-26 04:33:36.928  1950  2383 I A       : incrementApaDataDownloadStoreStatus(latency = PT1.375S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT1M34.707S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M10.756S (ONE_TO_FIVE_MINUTES))
+12-26 04:33:36.933  5636  5787 I NetworkScheduler: ignoring stale queue check message
+12-26 04:33:37.028  1950  1950 I BgTaskExecutorImpl: Starting PERIODIC background task MDD_WIFI_CHARGING_TASK.
+12-26 04:33:37.092  5381  5381 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 04:33:37.093  1101  1399 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 04:33:37.093  1101  1399 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 2
+12-26 04:33:37.126  5663  5785 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-26 04:33:37.138  1950  2307 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798259542601]
+12-26 04:33:37.149  1950  2307 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 04:33:37.188  1950  2306 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798259542601]
+12-26 04:33:37.190  1950  2306 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 04:33:37.195  1950  6178 E SingleDataFileGroupPop: Failed to add file group
+12-26 04:33:37.195  1950  6178 E PhFileGroupPop: Failed to add file group
+12-26 04:33:37.196  1950  6178 E PhFileGroupPop: Failed to add file group
+12-26 04:33:37.196  1950  6178 E PhFileGroupPop: Failed to add file group
+12-26 04:33:37.196  1950  6178 E PhFileGroupPop: Failed to add file group
+12-26 04:33:37.196  1950  6178 E PhFileGroupPop: Failed to add file group
+12-26 04:33:37.196  1950  6178 E d       : RuntimeException while executing runnable cb{com.google.apps.tiktok.tracing.ej@1a01df8} with executor MoreExecutors.directExecutor()
+12-26 04:33:37.196  1950  6178 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.android.libraries.mdi.download.h.bq.gH(PG:2)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.apps.tiktok.tracing.ej.gH(PG:2)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.common.util.concurrent.cb.run(PG:7)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.common.util.concurrent.d.i(PG:1)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.common.util.concurrent.d.iq(PG:5)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.common.util.concurrent.ci.t(PG:1)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.android.libraries.mdi.download.h.bu.b(PG:26)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.android.libraries.mdi.download.gs.p(PG:3)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.android.libraries.mdi.download.gs.s(PG:1)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.android.libraries.mdi.download.gs.g(PG:2)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.android.apps.gsa.staticplugins.bw.a.a(PG:1)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.android.libraries.gsa.k.a.i.apply(PG:2)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.common.util.concurrent.h.e(PG:2)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.common.util.concurrent.j.run(PG:9)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 04:33:37.196  1950  6178 E d       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 04:33:37.196  1950  6178 E d       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.android.libraries.i.i.run(PG:2)
+12-26 04:33:37.196  1950  6178 E d       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 04:33:37.196  1950  6178 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 04:33:37.197  1950  6178 E PhFileGroupPop: Failed to add file group
+12-26 04:33:37.199  5663  5785 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-26 04:33:37.268  1172  2388 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 04:33:37.291  1172  1207 I ImeTracker: com.google.android.apps.nexuslauncher:f7fb7c03: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 04:33:37.293   544  2271 I ImeTracker: com.google.android.apps.nexuslauncher:f7fb7c03: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 04:33:37.317  1950  2384 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-26 04:33:37.318  1950  6178 E PhFileGroupPop: Failed to add file group
+12-26 04:33:37.318  1950  6178 E PhFileGroupPop: Failed to add file group
+12-26 04:33:37.319  1950  6178 I A       : Download file group for language pack: en-US
+12-26 04:33:37.319  1950  6178 W A       : Locale en-US is not compatible, please check manifest exists
+12-26 04:33:37.319  1950  6178 I A       : Using proto config with mendel
+12-26 04:33:37.319  1950  6178 I A       : Using proto config with mendel
+12-26 04:33:37.319  1950  6178 I A       : Using proto config with mendel
+12-26 04:33:37.319  1950  6178 I A       : Merging legacy hotword config map with new proto.
+12-26 04:33:37.320  1950  6178 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 04:33:37.320  1950  6178 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 04:33:37.320  1950  6178 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 04:33:37.320  1950  6178 I A       : Skipping. Expected model: 2 Found: 1
+12-26 04:33:37.320  1950  6178 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 04:33:37.320  1950  6178 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-26 04:33:37.320  1950  6178 I A       : Using proto config with mendel
+12-26 04:33:37.320  1950  6178 I A       : Using proto config with mendel
+12-26 04:33:37.320  1950  6178 I A       : Merging legacy hotword config map with new proto.
+12-26 04:33:37.320  1950  6178 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 04:33:37.320  1950  6178 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 04:33:37.320  1950  6178 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 04:33:37.320  1950  6178 I A       : Skipping. Expected model: 2 Found: 1
+12-26 04:33:37.320  1950  6178 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 04:33:37.320  1950  6178 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-26 04:33:37.321  1950  6178 I A       : Using proto config with mendel
+12-26 04:33:37.329  1172  1933 I IPCThreadState: oneway function results for code 2 on binder at 0x75b5c85654c0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 04:33:37.371  1950  6178 I A       : Merging legacy hotword config map with new proto.
+12-26 04:33:37.371  1950  2308 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798259542601]
+12-26 04:33:37.371  1950  2308 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 04:33:37.372  1950  2308 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798259542601]
+12-26 04:33:37.372  1950  2308 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 04:33:37.372  1950  2308 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798259542601]
+12-26 04:33:37.373  1950  2308 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 04:33:37.374  1950  2309 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798259542601]
+12-26 04:33:37.374  1950  2309 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 04:33:37.374  1950  6221 I A       : Starting new batch; batchId=2 corpus=1004
+12-26 04:33:37.374  1950  3384 I PBSessionCacheImpl: Deleted sessionId[8577988956176107] from persistence.
+12-26 04:33:37.374  1950  6208 I A       : Joining existing batch; batchId=2 corpus=1014
+12-26 04:33:37.374  1950  6220 D PhFileGroupPop: Added file groups assistant_appintegration_appactions_config
+12-26 04:33:37.409   903   952 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@7df89d
+12-26 04:33:37.422   544  2323 W InputManager-JNI: Input channel object '720a6ed Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 04:33:37.431  5663  5747 D TrafficStats: tagSocket(83) with statsTag=0x30001803, statsUid=-1
+12-26 04:33:37.432   903   953 D SplashScreenView: Build android.window.SplashScreenView{6e60a41 V.E...... ......ID 0,0-0,0}
+12-26 04:33:37.432   903   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 04:33:37.432   903   953 D SplashScreenView: Branding: view: android.view.View{6585be6 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 04:33:37.458  5381  5381 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@b962cc6 in: PAUSED
+12-26 04:33:37.458  5381  5381 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@b962cc6
+12-26 04:33:37.516   412   412 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 04:33:37.517  2965  3110 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 35]" ]
+12-26 04:33:37.518  2965  3110 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 17]" ]
+12-26 04:33:37.559  1950  6223 I A       : Joining existing batch; batchId=2 corpus=1015
+12-26 04:33:37.588  1950  6224 W earchbox:search: Long monitor contention with owner Blocking Thread #83 (6221) at java.lang.Object com.google.android.apps.gsa.staticplugins.bw.ao.a()(PG:8) waiters=2 in java.lang.Object com.google.android.apps.gsa.staticplugins.bw.ao.a() for 212ms
+12-26 04:33:37.588  1950  6224 I A       : Joining existing batch; batchId=2 corpus=1008
+12-26 04:33:37.659  1950  2442 W SearchServiceCore: Abort, client detached.
+12-26 04:33:37.659  1950  2442 W SearchServiceCore: Abort, client detached.
+12-26 04:33:37.659  1950  2442 W SearchServiceCore: Abort, client detached.
+12-26 04:33:37.659  1950  2442 W SearchServiceCore: Abort, client detached.
+12-26 04:33:37.660  1950  2442 W SearchServiceCore: Abort, client detached.
+12-26 04:33:37.660  1950  2442 W SearchServiceCore: Abort, client detached.
+12-26 04:33:37.660  1950  2442 W SearchServiceCore: Abort, client detached.
+12-26 04:33:37.661  1950  6178 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 04:33:37.661  1950  6178 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 04:33:37.661  1950  6178 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 04:33:37.661  1950  6178 I A       : Skipping. Expected model: 2 Found: 1
+12-26 04:33:37.661  1950  6178 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 04:33:37.661  1950  6178 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-26 04:33:37.663  5636  5711 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService started execution. cause:7 exec_start_elapsed_seconds: 126 [CONTEXT service_id=218 ]
+12-26 04:33:37.693  1950  6220 D PhFileGroupPop: Added file groups fedass_policy_config_group
+12-26 04:33:37.693  1950  6220 D PhFileGroupPop: Added file groups tapas_cortex
+12-26 04:33:37.700  1950  2015 I earchbox:search: Background young concurrent copying GC freed 337488(12MB) AllocSpace objects, 113(4312KB) LOS objects, 37% free, 21MB/34MB, paused 117.696ms,39us total 552.513ms
+12-26 04:33:37.709  1950  2307 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798259542601]
+12-26 04:33:37.709  1950  2307 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 04:33:37.709  1950  2307 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798259542601]
+12-26 04:33:37.710  1950  2307 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 04:33:37.710  1950  2307 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798259542601]
+12-26 04:33:37.710  1950  2307 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 04:33:37.747   544   565 W system_server: Long monitor contention with owner binder:544_14 (2176) at boolean com.android.server.wm.ActivityClientController.finishActivity(android.os.IBinder, int, android.content.Intent, int)(ActivityClientController.java:518) waiters=0 in void com.android.server.wm.WindowAnimator.lambda$new$1(long) for 157ms
+12-26 04:33:37.783  2965  3110 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 04:33:37.784  2965  3110 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-26 04:33:37.785  2965  4337 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:292 VVM content provider configured - vvm_type_cvvm PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-26 04:33:37.785  2965  4337 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.updateVoicemailsWithIccId:477 conversion disabled [CONTEXT enable_persistent_logger=true ]
+12-26 04:33:37.786  2965  4337 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_ACTIVATING PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-26 04:33:37.786  2965  4337 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-26 04:33:37.787  2965  4337 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-26 04:33:37.801  5636  5711 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService finished executing. cause:7 result: 1 elapsed_millis: 31 uptime_millis: 31 exec_start_elapsed_seconds: 126 [CONTEXT service_id=218 ]
+12-26 04:33:37.836  2965  3110 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 04:33:37.836  2965  3110 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-26 04:33:37.884  1129  1129 D CarrierSvcBindHelper: onPackageModified: com.google.android.contacts
+12-26 04:33:37.884  1129  1129 D CarrierSvcBindHelper: No carrier app for: 0
+12-26 04:33:37.888  1101  1101 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 04:33:37.889  1101  1101 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 04:33:37.906  5636  6089 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 127 [CONTEXT service_id=218 ]
+12-26 04:33:37.926  2965  4337 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:339 sending an activation request [CONTEXT enable_persistent_logger=true ]
+12-26 04:33:37.934   544   648 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 04:33:37.937   544  2176 W system_server: Long monitor contention with owner android.anim (565) at void com.android.server.wm.WindowSurfacePlacer$Traverser.run()(WindowSurfacePlacer.java:58) waiters=0 in java.util.List com.android.server.wm.ActivityTaskManagerService.getTasks(int, boolean, boolean, int) for 171ms
+12-26 04:33:37.944   903   971 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-26 04:33:37.944   544   557 W system_server: Long monitor contention with owner android.anim (565) at void com.android.server.wm.WindowSurfacePlacer$Traverser.run()(WindowSurfacePlacer.java:58) waiters=1 in int com.android.server.wm.WindowManagerService.relayoutWindow(com.android.server.wm.Session, android.view.IWindow, android.view.WindowManager$LayoutParams, int, int, int, int, int, int, android.window.ClientWindowFrames, android.util.MergedConfiguration, android.view.SurfaceControl, android.view.InsetsState, android.view.InsetsSourceControl$Array, android.os.Bundle) for 170ms
+12-26 04:33:37.947   903   971 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-26 04:33:37.951   903   903 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 04:33:37.959   903   971 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-26 04:33:37.960   906   930 I PermissionControllerServiceImpl: Updating user sensitive for uid 10155
+12-26 04:33:37.962   544   571 E system_server: No package ID 7f found for resource ID 0x7f080107.
+12-26 04:33:37.962   544   571 E system_server: No package ID 7f found for resource ID 0x7f150560.
+12-26 04:33:37.962   903   971 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-26 04:33:37.963   903   971 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-26 04:33:37.966  5597  5617 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 04:33:37.970   903   971 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-26 04:33:37.973   903   971 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-26 04:33:37.976   903   971 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-26 04:33:37.979   903   971 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-26 04:33:37.988  5663  5730 I Pay     : Device does not support HCE. [CONTEXT service_id=198 ]
+12-26 04:33:38.027   903   971 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-26 04:33:38.028   903   971 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-26 04:33:38.041  1129  1476 D ImsResolver: maybeAddedImsService, packageName: com.google.android.contacts
+12-26 04:33:38.046  1129  1417 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-26 04:33:38.049  1780  1780 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.contacts.
+12-26 04:33:38.055  1780  2883 I AiAiEcho: AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+12-26 04:33:38.055  1780  2883 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-26 04:33:38.075  1129  1417 D SmsNumberUtils: destAddr is not formatted.
+12-26 04:33:38.075  1129  1417 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-26 04:33:38.163  2965  4337 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:46 Impression: CVVM_SEND_VVM_SMS
+12-26 04:33:38.236  4495  4646 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/nudge/templater_configs_lingua_nudge.pb_1629476577421
+12-26 04:33:38.236  4495  4646 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/nudge/templater_configs_lingua_nudge.pb_1629476577421)
+12-26 04:33:38.285  4495  4646 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798259570709_72a57f00105702f2d9d0e4080300adc41f0c2d71
+12-26 04:33:38.286  4495  4654 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/nudge/nudge_model_based_provider_config_09_threshold.pb_1646328111753
+12-26 04:33:38.286  4495  4654 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/nudge/nudge_model_based_provider_config_09_threshold.pb_1646328111753)
+12-26 04:33:38.305  5636  5711 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 2 elapsed_millis: 436 uptime_millis: 436 exec_start_elapsed_seconds: 127 [CONTEXT service_id=218 ]
+12-26 04:33:38.366  4495  4654 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798259570710
+12-26 04:33:38.373  1950  6220 I A       : Scheduled one-off task for batch; batchId=2 taskId=-1000008 corpora=[1004,1008,1014,1015]
+12-26 04:33:38.373  1950  6220 I A       : Pending callbacks: 2
+12-26 04:33:38.375  4495  4646 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/nudge/nudge_model_based_provider_config_12_threshold.pb_1646327751669
+12-26 04:33:38.375  4495  4646 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/nudge/nudge_model_based_provider_config_12_threshold.pb_1646327751669)
+12-26 04:33:38.400  4495  4642 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@d086412
+12-26 04:33:38.441   544   553 I system_server: Background young concurrent copying GC freed 1150183(29MB) AllocSpace objects, 31(748KB) LOS objects, 45% free, 28MB/52MB, paused 101us,57us total 311.742ms
+12-26 04:33:38.444  4495  4646 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798259570711
+12-26 04:33:38.471  4495  4654 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/nudge/nudge_model_based_provider_config_15_threshold.pb_1646327339502
+12-26 04:33:38.471  4495  4654 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/nudge/nudge_model_based_provider_config_15_threshold.pb_1646327339502)
+12-26 04:33:38.472  5636  5648 I .gms.persistent: Background young concurrent copying GC freed 247108(14MB) AllocSpace objects, 6(248KB) LOS objects, 50% free, 13MB/27MB, paused 498us,26us total 137.439ms
+12-26 04:33:38.569  5636  6091 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 04:33:38.597  5636  6267 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 04:33:38.663   903   903 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 04:33:38.682  2965  2965 I DialerStatusSmsFetcher: com.android.voicemail.impl.sms.StatusSmsFetcher.onReceive:106 Request SMS successfully sent [CONTEXT enable_persistent_logger=true ]
+12-26 04:33:38.683  4495  4654 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798259570712
+12-26 04:33:38.686  4495  4646 D cevx    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_0_percent_1554768285.pb
+12-26 04:33:38.686  4495  4646 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_0_percent_1554768285.pb)
+12-26 04:33:38.700  4495  4646 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798259570224
+12-26 04:33:38.707  5597  6299 I OpenGLRenderer: Davey! duration=1017ms; Flags=1, FrameTimelineVsyncId=22564, IntendedVsync=127478088263, Vsync=127578088259, InputEventId=0, HandleInputStart=127582193468, AnimationStart=127582197103, PerformTraversalsStart=127582199006, DrawStart=128096246558, FrameDeadline=127494754929, FrameInterval=127582063996, FrameStartTime=16666666, SyncQueued=128098397446, SyncStart=128102120905, IssueDrawCommandsStart=128102255785, SwapBuffers=128278118137, FrameCompleted=128499756028, DequeueBufferDuration=2264, QueueBufferDuration=103143, GpuCompleted=128499756028, SwapBuffersCompleted=128497413466, DisplayPresentTime=0, CommandSubmissionCompleted=128278118137,
+12-26 04:33:38.711  5597  5597 I Choreographer: Skipped 41 frames!  The application may be doing too much work on its main thread.
+12-26 04:33:38.726   544   561 W ziparchive: Unable to open '/data/app/~~xmVZik1RJP_7uWwtNeYFQA==/com.drbadr.myclinic.demo.test-Gzl5TQe_AmDcMFFsrylaXg==/base.dm': No such file or directory
+12-26 04:33:38.732   544   561 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +1s308ms
+12-26 04:33:38.735  4495  4654 D cevx    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_10_percent_1554768285.pb
+12-26 04:33:38.735  4495  4654 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_10_percent_1554768285.pb)
+12-26 04:33:38.741  1101  1399 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 04:33:38.741  1101  1399 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 2
+12-26 04:33:38.750  4495  4654 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798259570225
+12-26 04:33:38.752  4495  4646 D cevx    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_15_percent_1554768285.pb
+12-26 04:33:38.752  4495  4646 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_15_percent_1554768285.pb)
+12-26 04:33:38.759  1780  2214 I AiAiEcho: Predicting[0]:
+12-26 04:33:38.759  1780  2214 I AiAiEcho: EchoTargets:
+12-26 04:33:38.759  1780  2214 I AiAiEcho: Filtered by AiAi flag check:
+12-26 04:33:38.761   544  1848 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 04:33:38.762  4495  4646 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798259570226
+12-26 04:33:38.763   412   412 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 04:33:38.767  1172  2388 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=49, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@d553b1
+12-26 04:33:38.776  4495  4654 D cevx    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_20_percent_1554768285.pb
+12-26 04:33:38.776  4495  4654 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_20_percent_1554768285.pb)
+12-26 04:33:38.782  1780  2214 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 04:33:38.787  5381  5381 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@b962cc6 in: STOPPED
+12-26 04:33:38.787  5381  5381 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@b962cc6
+12-26 04:33:38.793  1780  2214 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 04:33:38.797  4495  4654 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798259570227
+12-26 04:33:38.804  5381  5381 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@b962cc6 in: DESTROYED
+12-26 04:33:38.804  5381  5381 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 04:33:38.804  5381  5381 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@54276aa
+12-26 04:33:38.807   544   558 W InputManager-JNI: Input channel object '5380eff com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 04:33:38.811  4495  4646 D cevx    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_35_percent_1554768285.pb
+12-26 04:33:38.811  4495  4646 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_35_percent_1554768285.pb)
+12-26 04:33:38.819  4495  4646 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798259570228
+12-26 04:33:38.871  4495  4654 D cevx    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_50_percent_1554768285.pb
+12-26 04:33:38.872  4495  4654 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_50_percent_1554768285.pb)
+12-26 04:33:38.885  5381  5451 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@fea39a2]
+12-26 04:33:38.901  5636  6089 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:5 exec_start_elapsed_seconds: 128 [CONTEXT service_id=218 ]
+12-26 04:33:38.912  1950  1950 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 04:33:38.913  1950  2383 I A       : group apa_head_suggest not present without account in *
+12-26 04:33:38.918  1950  2383 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.002S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT1M38.066S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M14.115S (ONE_TO_FIVE_MINUTES))
+12-26 04:33:38.918  1950  2383 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-26 04:33:38.925  5381  5451 I TestRunner: finished: ana_cannot_open_supplies(com.drbadr.myclinic.AssistantBookCheckinTest)
