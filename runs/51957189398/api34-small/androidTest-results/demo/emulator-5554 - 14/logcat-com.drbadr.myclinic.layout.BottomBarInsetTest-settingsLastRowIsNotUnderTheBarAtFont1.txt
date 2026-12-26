@@ -1,0 +1,403 @@
+12-26 14:06:50.173  5158  5234 I TestRunner: started: settingsLastRowIsNotUnderTheBarAtFont1(com.drbadr.myclinic.layout.BottomBarInsetTest)
+12-26 14:06:50.176  5158  5234 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@d2460ad]
+12-26 14:06:50.181  5158  5234 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 14:06:50.188  5158  6723 W Firestore: (25.1.1) [WriteStream]: (2dd0991) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 50024): connect failed: ECONNREFUSED (Connection refused)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:06:50.188  5158  6723 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 14:06:50.188  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 14:06:50.188  5158  6723 W Firestore: 	... 15 more
+12-26 14:06:50.188  5158  6723 W Firestore: }.
+12-26 14:06:50.195   913   963 D SplashScreenView: Build android.window.SplashScreenView{bb23439 V.E...... ......ID 0,0-0,0}
+12-26 14:06:50.195   913   963 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 14:06:50.195   913   963 D SplashScreenView: Branding: view: android.view.View{3dfca7e G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 14:06:50.214  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@ef4fbf4 in: PRE_ON_CREATE
+12-26 14:06:50.214  5158  5158 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 14:06:50.234   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 14:06:50.251  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@ef4fbf4 in: CREATED
+12-26 14:06:50.252  5158  5158 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@ef4fbf4
+12-26 14:06:50.252  1182  2015 D EGL_emulation: app_time_stats: avg=87.22ms min=4.35ms max=801.10ms count=14
+12-26 14:06:50.260  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@ef4fbf4 in: STARTED
+12-26 14:06:50.260  5158  5158 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@ef4fbf4
+12-26 14:06:50.264  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@ef4fbf4 in: RESUMED
+12-26 14:06:50.265  5158  5158 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@ef4fbf4
+12-26 14:06:50.290  5158  5158 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 14:06:50.444   913   978 D EGL_emulation: app_time_stats: avg=85.90ms min=2.54ms max=782.27ms count=15
+12-26 14:06:50.490   548   568 W ziparchive: Unable to open '/data/app/~~atsW5stACKUSKjinsiacxw==/com.drbadr.myclinic.demo-_zD5ICKJJ8E0S8qNBxnCvg==/base.dm': No such file or directory
+12-26 14:06:50.502   548   568 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity for user 0: +304ms
+12-26 14:06:50.531   548   561 I ImeTracker: com.drbadr.myclinic.demo:992542f3: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 14:06:50.531   548   561 I ImeTracker: com.drbadr.myclinic.demo:992542f3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 14:06:50.533  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 14:06:50.537  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 14:06:50.537  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 14:06:50.537  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 14:06:50.538  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 14:06:50.567  1110  1425 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 14:06:50.567  1110  1425 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 14:06:50.581  5158  5234 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-26 14:06:50.604  1182  2468 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 14:06:50.605  1919  3211 I PBSessionCacheImpl: Deleted sessionId[8441649548317134] from persistence.
+12-26 14:06:50.606  1182  1214 I IPCThreadState: oneway function results for code 2 on binder at 0x7f0809893b70 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 14:06:50.612  1919  2569 W SearchServiceCore: Abort, client detached.
+12-26 14:06:50.613  1182  1238 I ImeTracker: com.google.android.apps.nexuslauncher:bf8546a0: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 14:06:50.613  1182  1238 I ImeTracker: com.google.android.apps.nexuslauncher:bf8546a0: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 14:06:50.828   913   978 D EGL_emulation: app_time_stats: avg=894.12ms min=243.18ms max=1545.07ms count=2
+12-26 14:06:50.849   913   962 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c78daf5
+12-26 14:06:50.850   548   561 W InputManager-JNI: Input channel object '2f2394c Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 14:06:51.236   548   987 D ConnectivityService: requestNetwork for uid/pid:10132/1919 activeRequest: null callbackRequest: 156 [NetworkRequest [ REQUEST id=156, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10132 RequestorUid: 10132 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-26 14:06:51.239   357   357 I netd    : networkSetPermissionForNetwork(101, 0) <1.13ms>
+12-26 14:06:51.251   548   844 D ConnectivityService: NetReassign [156 : null → 101] [c 1] [a 10] [i 3]
+12-26 14:06:51.251   548   844 D ConnectivityService: reportNetworkConnectivity(100, false) by 10132
+12-26 14:06:51.254  1086  2212 D NetworkMonitor/100: Forcing reevaluation for UID 10132. Dns signal count: 0
+12-26 14:06:51.257  1086  7858 D TrafficStats: tagSocket(68) with statsTag=0xffffff81, statsUid=-1
+12-26 14:06:51.259  1086  7858 D TrafficStats: tagSocket(68) with statsTag=0xffffff81, statsUid=-1
+12-26 14:06:51.260  1086  7859 D TrafficStats: tagSocket(75) with statsTag=0xffffff81, statsUid=-1
+12-26 14:06:51.261   357  7860 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-26 14:06:51.261   357  7860 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x70d581c31c10
+12-26 14:06:51.261  1086  7859 D TrafficStats: tagSocket(75) with statsTag=0xffffff81, statsUid=-1
+12-26 14:06:51.262   357  7861 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-26 14:06:51.263   357  7862 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-26 14:06:51.263   357  7862 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x70d6a1c2ed50
+12-26 14:06:51.263  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.265  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.265   357  7863 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-26 14:06:51.266  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.267  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.269   357  7863 I resolv  : res_nsend: used send_dg 63 terrno: 0
+12-26 14:06:51.270  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.271  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.271  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.271  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.271  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.272  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.272  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.273   357  7861 I resolv  : res_nsend: used send_dg 75 terrno: 0
+12-26 14:06:51.273  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.274  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.274  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.275  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.275  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.278  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.278  1086  7858 D NetworkMonitor/100: PROBE_DNS www.google.com 20ms OK 142.251.157.119,142.251.156.119,142.251.153.119,142.251.150.119,142.251.154.119,142.251.151.119,142.251.152.119,142.251.155.119,2001:4860:4826:7700::,2001:4860:482d:7700::,2001:4860:482b:7700::,2001:4860:482c:7700::,2001:4860:482a:7700::,2001:4860:4829:7700::,2001:4860:4827:7700::,2001:4860:4828:7700::
+12-26 14:06:51.278  1086  1086 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-26 14:06:51.279  1086  7859 D NetworkMonitor/100: PROBE_DNS connectivitycheck.gstatic.com 18ms OK 142.251.150.120,2001:4860:4826:7800::
+12-26 14:06:51.281   357  7864 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+12-26 14:06:51.281   357  7865 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 14:06:51.281   357  7865 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x70d581c31c10
+12-26 14:06:51.281   357  7865 I resolv  : doQuery: rcode=0, ancount=8, return value=256
+12-26 14:06:51.282   357  7866 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+12-26 14:06:51.282   357  7867 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 14:06:51.283   357  7867 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x70d6a1c2ed50
+12-26 14:06:51.283   357  7867 I resolv  : doQuery: rcode=0, ancount=8, return value=160
+12-26 14:06:51.283   357  7868 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 14:06:51.283   357  7869 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 14:06:51.283   357  7869 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x70d4d1c33a90
+12-26 14:06:51.283   357  7869 I resolv  : doQuery: rcode=0, ancount=1, return value=63
+12-26 14:06:51.283   357  7868 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x70d4d1c33ef0
+12-26 14:06:51.283   357  7868 I resolv  : doQuery: rcode=0, ancount=1, return value=75
+12-26 14:06:51.291  1086  7859 D TrafficStats: tagSocket(68) with statsTag=0xffffff81, statsUid=-1
+12-26 14:06:51.292  1086  7858 D TrafficStats: tagSocket(107) with statsTag=0xffffff81, statsUid=-1
+12-26 14:06:51.411  1086  7859 D NetworkMonitor/100: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=130ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sat, 26 Dec 2026 14:06:51 GMT], X-Android-Received-Millis=[1798294011411], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798294011296]}
+12-26 14:06:51.417  1086  7858 D NetworkMonitor/100: PROBE_HTTPS https://www.google.com/generate_204 time=137ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sat, 26 Dec 2026 14:06:51 GMT], X-Android-Received-Millis=[1798294011416], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798294011412]}
+12-26 14:06:51.417  1086  7857 D NetworkMonitor/100: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=160ms
+12-26 14:06:51.423   548   844 D ConnectivityService: [100 WIFI] validation passed
+12-26 14:06:51.852   913   978 D EGL_emulation: app_time_stats: avg=13.69ms min=0.97ms max=43.45ms count=45
+12-26 14:06:52.262  5158  5158 I ActivityThread: Schedule relaunch activity: com.drbadr.myclinic.MainActivity
+12-26 14:06:52.263  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@ef4fbf4 in: PAUSED
+12-26 14:06:52.264  5158  5158 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@ef4fbf4
+12-26 14:06:52.264  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@ef4fbf4 in: STOPPED
+12-26 14:06:52.264  5158  5158 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@ef4fbf4
+12-26 14:06:52.273  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@ef4fbf4 in: DESTROYED
+12-26 14:06:52.274  5158  5158 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 14:06:52.277  5158  5158 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ebb8d24
+12-26 14:06:52.278  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c195741 in: PRE_ON_CREATE
+12-26 14:06:52.278  5158  5158 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was DESTROYED
+12-26 14:06:52.285  5158  5158 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 14:06:52.306  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c195741 in: CREATED
+12-26 14:06:52.306  5158  5158 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@c195741
+12-26 14:06:52.308  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c195741 in: STARTED
+12-26 14:06:52.308  5158  5158 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@c195741
+12-26 14:06:52.310  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c195741 in: RESUMED
+12-26 14:06:52.310  5158  5158 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@c195741
+12-26 14:06:52.335  5158  5267 D EGL_emulation: app_time_stats: avg=925.79ms min=602.67ms max=1248.91ms count=2
+12-26 14:06:52.532  5158  5234 I layout-test: FONT requested=1.0 applied=1.0 screen=384x592dp window=(768, 1280)
+12-26 14:06:52.857  1919  3212 W A       : [Download] response code: 400
+12-26 14:06:53.367  5158  5267 D EGL_emulation: app_time_stats: avg=65.16ms min=33.35ms max=221.11ms count=15
+12-26 14:06:53.984  5158  5234 I layout-test: TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+12-26 14:06:54.080  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c195741 in: PAUSED
+12-26 14:06:54.080  5158  5158 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@c195741
+12-26 14:06:54.084   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 14:06:54.085   548  1840 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 14:06:54.086  1182  2468 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=365, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@672422a
+12-26 14:06:54.092  1110  1425 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 14:06:54.092  1110  1425 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 14:06:54.099  1775  2092 I AiAiEcho: Predicting[0]:
+12-26 14:06:54.099  1775  2092 I AiAiEcho: EchoTargets:
+12-26 14:06:54.099  1775  2092 I AiAiEcho: Filtered by AiAi flag check:
+12-26 14:06:54.100  1775  2092 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 14:06:54.101  1775  2092 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 14:06:54.130  1919  2569 I A       : Using proto config with mendel
+12-26 14:06:54.136  1919  2569 I A       : Using proto config with mendel
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil:  query= size=15
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=paramount+ shows to binge watch,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=paramount+ shows to binge watch searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: de6b6d6f-ac4d-4026-9e34-70a90994a9ea
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cat food recalled,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=cat food recalled searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a9c0ab02-5442-4961-b6a8-537ccc6d9d5e
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=boston bruins 2026 draft gamble,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=boston bruins 2026 draft gamble searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c0b94603-e5e5-4d91-90ad-674a753656ae
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cuban military,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=cuban military searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: cefa36b3-c5b1-4131-8c13-0a92f4c4e6da
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=full moon supermoon,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=full moon supermoon searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d25cb713-f5cf-474c-8156-fdcc47c6f995
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=travolta ella ben festive photo,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=travolta ella ben festive photo searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 4a42682f-ff06-41b7-afb8-01c587ba5a46
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pokemon winds waves leaks,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=pokemon winds waves leaks searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 83783efc-8335-4991-bc02-38fccd3b28ee
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=australian snowfall,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=australian snowfall searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f9d62fd3-76ec-442d-805e-335216ccfa6a
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=jake paul cedric doumbe boxing match,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=jake paul cedric doumbe boxing match searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 92a8ed42-803c-4a1d-8db0-d9274ad1135d
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=clothing boxing day sales,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=clothing boxing day sales searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: fd480913-9e71-4493-9bfb-9212f1e9f85e
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=hbo harry potter series jk rowling,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=hbo harry potter series jk rowling searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 1b67ab93-c172-4dea-896f-588377128537
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=christmas storm flight cancellations,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=christmas storm flight cancellations searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2ff97d35-1d6e-496a-a393-e980367fcdf8
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nasa sr 71,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=nasa sr 71 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: e892cc33-41ea-4e74-8bfb-2f8770ee9e16
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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
+12-26 14:06:54.171  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nuggets warriors injury report,group_id=web539075,response_id=5d2fa464-b3eb-4543-88ed-ea08d74d69d7,support_query_builder=false,} searchAction=nuggets warriors injury report searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 4b0f2ee7-3e7d-439d-88db-1d58b9d73ada
+12-26 14:06:54.173   548   985 I ImeTracker: com.google.android.apps.nexuslauncher:6ee74bd5: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 14:06:54.173   548   985 I ImeTracker: com.google.android.apps.nexuslauncher:6ee74bd5: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 14:06:54.174  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 14:06:54.175  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 14:06:54.177  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 14:06:54.178  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 14:06:54.178  1649  1649 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 14:06:54.368   913   978 D EGL_emulation: app_time_stats: avg=279.52ms min=23.66ms max=2014.96ms count=9
+12-26 14:06:54.612  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c195741 in: STOPPED
+12-26 14:06:54.613  5158  5158 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@c195741
+12-26 14:06:54.631  5158  5158 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c195741 in: DESTROYED
+12-26 14:06:54.631  5158  5158 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 14:06:54.640   548   561 W InputManager-JNI: Input channel object 'dd50902 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 14:06:55.385   913   978 D EGL_emulation: app_time_stats: avg=15.13ms min=2.31ms max=50.45ms count=45
+12-26 14:06:57.205  5158  6723 W Firestore: (25.1.1) [WriteStream]: (2dd0991) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 50024): connect failed: ECONNREFUSED (Connection refused)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:06:57.205  5158  6723 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 14:06:57.205  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 14:06:57.205  5158  6723 W Firestore: 	... 15 more
+12-26 14:06:57.205  5158  6723 W Firestore: }.
+12-26 14:06:57.829   913   913 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 14:06:58.779   913   913 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 14:07:00.002  1775  2092 I AiAiEcho: Predicting[0]:
+12-26 14:07:00.002  1775  2092 I AiAiEcho: EchoTargets:
+12-26 14:07:00.002  1775  2092 I AiAiEcho: Filtered by AiAi flag check:
+12-26 14:07:00.002  1775  2092 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 14:07:00.002  1775  2092 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-26 14:07:00.022   913   913 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-26 14:07:00.022   913   978 D EGL_emulation: app_time_stats: avg=1063.13ms min=38.57ms max=9155.26ms count=9
+12-26 14:07:06.270  5158  6723 W Firestore: (25.1.1) [WriteStream]: (2dd0991) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 50024): connect failed: ECONNREFUSED (Connection refused)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:07:06.270  5158  6723 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 14:07:06.270  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 14:07:06.270  5158  6723 W Firestore: 	... 15 more
+12-26 14:07:06.270  5158  6723 W Firestore: }.
+12-26 14:07:07.829   913   913 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 14:07:15.639  1110  1425 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 14:07:15.639  1110  1425 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 14:07:15.652  5158  6723 W Firestore: (25.1.1) [WriteStream]: (2dd0991) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 50024): connect failed: ECONNREFUSED (Connection refused)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:07:15.652  5158  6723 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 14:07:15.652  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 14:07:15.652  5158  6723 W Firestore: 	... 15 more
+12-26 14:07:15.652  5158  6723 W Firestore: }.
+12-26 14:07:17.829   913   913 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 14:07:21.793  5648  7125 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_HB_ALARM type: 2 triggerAtMillis: 1132070]
+12-26 14:07:21.795  5648  7125 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_HB_ALARM type: 2 triggerAtMillis: 1132072]
+12-26 14:07:22.809   913   913 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 14:07:25.814   913   913 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 14:07:25.979  5158  6723 W Firestore: (25.1.1) [WriteStream]: (2dd0991) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 50024): connect failed: ECONNREFUSED (Connection refused)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:07:25.979  5158  6723 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 14:07:25.979  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 14:07:25.979  5158  6723 W Firestore: 	... 15 more
+12-26 14:07:25.979  5158  6723 W Firestore: }.
+12-26 14:07:27.829   913   913 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 14:07:28.818   913   913 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 14:07:31.237   548   844 D ConnectivityService: releasing NetworkRequest [ REQUEST id=156, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10132 RequestorUid: 10132 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+12-26 14:07:31.238   548   844 I ConnectivityService: Update capabilities for net 101 : -FOREGROUND
+12-26 14:07:31.240   357   357 I netd    : networkSetPermissionForNetwork(101, 1) <2.08ms>
+12-26 14:07:31.822   913   913 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 14:07:36.790  5158  6723 W Firestore: (25.1.1) [WriteStream]: (2dd0991) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 50024): connect failed: ECONNREFUSED (Connection refused)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:07:36.790  5158  6723 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 14:07:36.790  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 14:07:36.790  5158  6723 W Firestore: 	... 15 more
+12-26 14:07:36.790  5158  6723 W Firestore: }.
+12-26 14:07:37.829   913   913 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 14:07:42.676  5158  6723 W Firestore: (25.1.1) [WriteStream]: (2dd0991) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 50024): connect failed: ECONNREFUSED (Connection refused)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:07:42.676  5158  6723 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 14:07:42.676  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 14:07:42.676  5158  6723 W Firestore: 	... 15 more
+12-26 14:07:42.676  5158  6723 W Firestore: }.
+12-26 14:07:47.829   913   913 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 14:07:52.631  5158  6723 W Firestore: (25.1.1) [WriteStream]: (2dd0991) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 50024): connect failed: ECONNREFUSED (Connection refused)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 14:07:52.631  5158  6723 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 14:07:52.631  5158  6723 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 14:07:52.631  5158  6723 W Firestore: 	... 15 more
+12-26 14:07:52.631  5158  6723 W Firestore: }.
+12-26 14:07:52.898  4755  4800 W TimedProcessReaper: Memory state is: 125
+12-26 14:07:56.191  5158  5234 I layout-test: LAYOUTCHECK SKIP settings — there is no bottom bar on this screen
+12-26 14:07:56.191  5158  5234 I layout-test: LAYOUTCHECK PASS settings, font 1.0 (skipped: settings — there is no bottom bar on this screen)
+12-26 14:07:57.081  5158  7894 D TrafficStats: tagSocket(110) with statsTag=0xffffffff, statsUid=-1
+12-26 14:07:57.671  5158  7896 D TrafficStats: tagSocket(110) with statsTag=0xffffffff, statsUid=-1
+12-26 14:07:57.733  5158  5234 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@d2460ad]
+12-26 14:07:57.734  5158  5234 I TestRunner: finished: settingsLastRowIsNotUnderTheBarAtFont1(com.drbadr.myclinic.layout.BottomBarInsetTest)
