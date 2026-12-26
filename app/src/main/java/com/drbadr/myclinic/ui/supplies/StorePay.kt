@@ -93,6 +93,7 @@ fun StorePayDialog(
                                 else "الدفعة اتسجلت في المصروفات"
                                 amount = ""
                                 note = ""
+                            }
                         }
                     }) { Text("سجّل دفعة") }
                     line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
