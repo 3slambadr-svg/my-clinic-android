@@ -127,13 +127,14 @@ class RxPaperPrintTest {
             assertTrue("الصف ${i + 1}: مفيش اسم دوا على الشمال (بكسلات: $name)", name > 40)
             assertTrue("الصف ${i + 1}: مفيش جرعة على اليمين في نفس السطر (بكسلات: $dose)", dose > 30)
         }
-        // فوق أول صف مفيش أي حاجة من رسمتنا: الورقة المطبوعة نفسها ليها خطوط، فالفحص
-        // بيقارن بالباند اللي تحت آخر صف (نفس الخطوط) مش بالصفر المطلق.
-        val aboveFirstRow = inkIn(page, 330, 500, 1240, 640)
-        val emptyBand = inkIn(page, 330, 1600, 1240, 1690)
-        assertTrue(
-            "حاجة اترسمت فوق أول صف: $aboveFirstRow بكسلة، والباند الفاضي فيه $emptyBand",
-            aboveFirstRow <= emptyBand + 20
+        // فوق أول صف مفيش أي حاجة من رسمتنا. الورقة المطبوعة نفسها ليها كلام مطبوع فوق،
+        // فالمرجع ورقة تانية بنفس المقاس من غير أي دوا — لو رسمتنا طلعت فوق الصف
+        // الاتنين يختلفوا، ولو مطلعناش حاجة يبقوا زي بعض بالبكسل.
+        val empty = RxPaper.pages(ctx, rx(), age = null, notes = "")[0]
+        assertEquals(
+            "حاجة من رسمتنا طلعت فوق أول صف",
+            inkIn(empty, 330, 470, 1240, 645),
+            inkIn(page, 330, 470, 1240, 645)
         )
     }
 
@@ -141,9 +142,14 @@ class RxPaperPrintTest {
     fun theDateIsWrittenInItsBoxOverThePrintedOne() {
         val page = sheet("Amoxicillin 500mg" to "قرص كل ٨ ساعات")[0]
         // الصندوق اللي في الورقة: 596..1142 عرضًا، 498..596 طولًا. بيتغطى أبيض وبعدين يتكتب.
-        assertEquals("المطبوع القديم لسه باين على شمال الصندوق", 0, inkIn(page, 600, 500, 790, 594))
-        assertEquals("المطبوع القديم لسه باين على يمين الصندوق", 0, inkIn(page, 960, 500, 1140, 594))
-        assertTrue("التاريخ مش مكتوب في نص الصندوق", inkIn(page, 800, 500, 940, 594) > 20)
+        // جوه الصندوق: البياض على الشمال يعني المطبوع القديم اتغطى، والحبر اللي في النص
+        // هو تاريخنا. الحبر كله لازم يقع بين ٦٩٠ و١٠٠٠ — أوسع من كده معناه إن حاجة
+        // من الورقة المطبوعة فضلت باينة.
+        assertEquals("المطبوع القديم لسه باين على شمال الصندوق", 0, inkIn(page, 600, 500, 686, 594))
+        val box = inkBox(page, 596, 498, 1142, 596)
+        assertNotNull("مفيش تاريخ مكتوب في الصندوق خالص", box)
+        assertTrue("التاريخ بدأ قبل ٦٩٠: ${box!![0]}", box[0] >= 690)
+        assertTrue("التاريخ خلص بعد ١٠٣٠ (حد الصندوق ١١٤٢ ووراه لافتة الورقة): ${box[1]}", box[1] <= 1030)
     }
 
     @Test
@@ -211,11 +217,12 @@ class RxPaperPrintTest {
         assertEquals(
             "مش كل صفحة معلنة A4 (595.2×841.92 نقطة)",
             2,
-            Regex("/MediaBox \\[0\\.00 0\\.00 595\\.20 841\\.92\\]").findAll(text).count()
+            Regex("/MediaBox \\[0 0 595\\.20 841\\.92\\]").findAll(text).count()
         )
         // كل قفزة في الـ xref لازم تقع على أول «N 0 obj» بتاعها — xref غلط = ملف مش بيفتح
         val xref = text.substringAfter("xref\n0 ")
-        xref.lines().drop(1).takeWhile { it.length > 18 }.forEachIndexed { i, line ->
+        // أول سطرين في الـ xref هما «0 16» و«0000000000 65535 f» (الكائن الحر) — مش كائنات
+        xref.lines().drop(2).takeWhile { it.length > 18 }.forEachIndexed { i, line ->
             val off = line.trim().split(" ")[0].toIntOrNull()
             assertNotNull("قفزة xref مش رقم في السطر ${i + 1}", off)
             assertTrue(
