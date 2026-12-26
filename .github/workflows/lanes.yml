@@ -149,6 +149,7 @@ jobs:
           LANE_LOCALE: ${{ matrix.locale }}
           LANE_FONT: ${{ matrix.font_scale }}
           LANE_WM_SIZE: ${{ matrix.wm_size }}
+          LANE_THEME: ${{ matrix.theme }}
           LANE_WM_DENSITY: ${{ matrix.wm_density }}
         with:
           api-level: ${{ matrix.api }}

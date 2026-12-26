@@ -3163,6 +3163,22 @@ def run_settings_capture():
         return
     tap(*hits[0]["tap"])
     time.sleep(1.5)
+    # Dark mode is the app's own «المظهر: ليلي» control, because that is the thing a person
+    # touches. The system-wide dark mode is a different switch and can look different, so the
+    # lane says which one it used rather than leaving a reader to guess.
+    theme = (os.environ.get("LANE_THEME") or "light").strip().lower()
+    if theme == "dark":
+        th, _ = find_scroll("ليلي")
+        if not th:
+            check(cid, "settings_full_capture", "FAIL",
+                  "the lane asked for dark mode but there is no «ليلي» control in المظهر", d)
+            return
+        tap(*th[0]["tap"])
+        time.sleep(1.8)
+        for _ in range(4):
+            swipe_down()
+            time.sleep(0.5)
+        shot(os.path.join(d, "theme_dark_applied.png"))
     seen, items, frames, prev = [], [], 0, None
     ended = "step ceiling"
     for step in range(1, 17):
