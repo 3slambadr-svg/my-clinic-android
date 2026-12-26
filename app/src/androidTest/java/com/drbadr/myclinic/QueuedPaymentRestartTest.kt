@@ -1,10 +1,10 @@
 package com.drbadr.myclinic
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertDoesNotExist
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNode
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -212,6 +212,6 @@ class QueuedPaymentRestartTest {
         // والشاشة: سطر الخطأ بيقول الحقيقة، ومفيش صف مستني بيتخترع.
         renderPayments(repo)
         rule.onNode(hasText("البيانات ما اتحمّلتش", substring = true)).assertIsDisplayed()
-        rule.onNodeWithText("هيتبعت لما النت يرجع").assertDoesNotExist()
+        rule.onAllNodesWithText("هيتبعت لما النت يرجع").assertCountEquals(0)
     }
 }
