@@ -36,12 +36,23 @@ Check groups split the walk by screen:
 | `visits` | C21a-C21f | a visit with two services and a discount, and what every surface says about it |
 
 **The failure to watch for in this harness: a check that passes on the strength of something
-other than what it exists to prove.** It has happened twice in one day, both times in a change
-made to reduce noise. A lane asked for a group whose ids matched no shard ran five housekeeping
-checks and reported SUCCESS. A reachability probe that swiped a covered control clear recorded
-the screen as fine, when the defect was that a person tapping on sight hits the bar. Both looked
-like less noise and were less signal. When a check is changed to stop reddening, ask what it can
-still fail on; if the answer is nothing, it is decoration.
+other than what it exists to prove.** It has happened three times in one day, each time in a
+change made to reduce noise, and each time it looked like less noise and was less signal:
+
+1. A lane asked for a group whose ids matched no shard ran five housekeeping checks and
+   reported SUCCESS.
+2. A reachability probe that swiped a covered control clear recorded the screen as fine, when
+   the defect was that a person tapping on sight hits the bar.
+3. A lane asked for a check that `lane.py` did not list as a stage printed "nothing selected",
+   exited 2, wrote no frames, and was reported as a successful job that shipped an empty
+   artifact (run 51949648246). The emulator action does not propagate the script's exit code.
+
+The third is now structural: a step after the walk fails the job when `results/lane.json` is
+missing or lists zero checks, because the action cannot be trusted to carry the exit code. The
+first two are covered by a self-test that fails if the shortcut comes back.
+
+When a check is changed to stop reddening, ask what it can still fail on; if the answer is
+nothing, it is decoration.
 
 `C26` runs on every lane that walks a screen and is not part of any group: it is the
 reachability check. For every screen the walk lands on, it reads the floating bottom bar
