@@ -352,14 +352,6 @@ object SettingsStore {
                 onDone(WriteReceipt(collection, id, WriteState.ACKED), null)
             }
             .addOnFailureListener { e ->
-                // رفض نهائي: مفيش معنى للطابور، ومفيش معنى نقول «هتتبعت».
-                if (terminalRefusal(e)) {
-                    onDone(
-                        WriteReceipt(collection, id, WriteState.FAILED),
-                        "السيرفر رفض الكتابة (${refusalCode(e)}) — مش هتتبعت"
-                    )
-                    return@addOnFailureListener
-                }
                 // الختم بـ uid الحساب الحالي: الطابور بيتبعت للحساب اللي كتبه بس.
                 val who = runCatching { Cloud.auth().currentUser?.uid }.getOrNull() ?: ""
                 Outbox.enqueue(collection, id, body, who)

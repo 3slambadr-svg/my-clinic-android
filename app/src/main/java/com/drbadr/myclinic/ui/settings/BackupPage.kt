@@ -32,8 +32,6 @@ import com.drbadr.myclinic.core.BackupRestore
 import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.core.DriveBackup
 import com.drbadr.myclinic.core.Fmt
-import com.drbadr.myclinic.core.Role
-import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.SettingsStore
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
@@ -63,26 +61,6 @@ import java.time.format.DateTimeFormatter
  */
 @Composable
 fun BackupCard(state: AppState) {
-    // النسخة بتبني من `patients()`، فحساب مش مسموح له بقراية المرضى مالوش نسخة
-    // (`BackupPayload.build` بيرمي `require`). قبل كده كان الرفض بيحصل جوه
-    // `scope.launch` — استثناء من غير معالج بيقفل التطبيق بدل ما يقول السبب.
-    // الرفض دلوقتي في الشاشة، بنفس الجملة اللي في `require`.
-    // الكارت ده للدكتور بس، وده نفس الشرط اللي `BackupWorker` بيمشي عليه
-    // (`MembershipGate.isAdmin`) — كارت مايعرضش حاجة الشغل في الخلفية بيرفضها.
-    // وعلم المستودع شرط تاني مش نفس الشرط: `BackupPayload.build` بيرمي `require`
-    // عليه، فلو حساب مدير وصل بعلم مقفول الكارت بيقفل بدل ما يبان زرار بيرمي.
-    val admin = (state.identity as? IdentityState.Ready)?.role == Role.ADMIN
-    if (!admin || !state.repo.canBrowsePatients) {
-        SettingsCard {
-            SectionTitle("النسخ الاحتياطي والاسترجاع")
-            CardBody(
-                "النسخة الاحتياطية بتتعمل من تليفون الدكتور بس — الحساب ده مش مسموح له بيها. " +
-                    "النسخة كلها بتتبني من ملفات المرضى، فمحتاجة حساب مدير عنده «عرض المرضى»."
-            )
-        }
-        return
-    }
-
     val ctx = LocalContext.current
     val p = LocalPalette.current
     val activity = ctx as? FragmentActivity

@@ -30,16 +30,7 @@ import com.drbadr.myclinic.core.Fmt
  * الأرقام بتظهر للي عنده صلاحية الحسابات بس (SPEC 3.2).
  */
 @Composable
-fun StorePayDialog(
-    local: SuppliesLocal,
-    store: StoreDoc,
-    money: Boolean,
-    onClose: () -> Unit,
-    // «الدفعات (N)» في الصفحة القديمة بتفتح سجل الدفعات للعرض بس (storeLog،
-    // app.js:4529 و4645) — مش حوار دفع تاني. نفس الحوار، بس من غير خانة المبلغ
-    // وزرار «سجّل دفعة» لما يبقى logOnly.
-    logOnly: Boolean = false
-) {
+fun StorePayDialog(local: SuppliesLocal, store: StoreDoc, money: Boolean, onClose: () -> Unit) {
     var amount by remember { mutableStateOf("") }
     var line by remember { mutableStateOf<String?>(null) }
     val pays = local.pays.filter { it.storeId == store.id }.sortedByDescending { it.at }
@@ -62,36 +53,34 @@ fun StorePayDialog(
                     Text("أرقام الفلوس محتاجة صلاحية الحسابات.", style = MaterialTheme.typography.bodyMedium)
                 }
                 Spacer(Modifier.height(8.dp))
-                if (!logOnly) {
-                    OutlinedTextField(
-                        value = amount,
-                        onValueChange = { amount = it },
-                        label = { Text("مبلغ الدفعة") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    TextButton(onClick = {
-                        val v = Fmt.amount(amount)
-                        when {
-                            v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
-                            else -> {
-                                val r = local.addPay(store.id, v, java.time.Instant.now())
-                                // الرقم بقى متحفوظ بجد: الدفعة ومصروفها في فايربيز. لو الرفض
-                                // حصل (نسخة قراءة فقط) بنقولها، مش بنقول «اتسجلت».
-                                line = if (r.state == com.drbadr.myclinic.core.WriteState.FAILED)
-                                    "الدفعة ماتسجلتش — الحفظ مرفوض في النسخة دي"
-                                else "الدفعة اتسجلت في المصروفات"
-                                amount = ""
-                            }
+                OutlinedTextField(
+                    value = amount,
+                    onValueChange = { amount = it },
+                    label = { Text("مبلغ الدفعة") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                TextButton(onClick = {
+                    val v = Fmt.amount(amount)
+                    when {
+                        v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
+                        else -> {
+                            val r = local.addPay(store.id, v, java.time.Instant.now())
+                            // الرقم بقى متحفوظ بجد: الدفعة ومصروفها في فايربيز. لو الرفض
+                            // حصل (نسخة قراءة فقط) بنقولها، مش بنقول «اتسجلت».
+                            line = if (r.state == com.drbadr.myclinic.core.WriteState.FAILED)
+                                "الدفعة ماتسجلتش — الحفظ مرفوض في النسخة دي"
+                            else "الدفعة اتسجلت في المصروفات"
+                            amount = ""
                         }
-                    }) { Text("سجّل دفعة") }
-                    line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                }
+                    }
+                }) { Text("سجّل دفعة") }
+                line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 Spacer(Modifier.height(8.dp))
                 if (pays.isEmpty()) {
                     Text("مفيش دفعات للاستور ده.", style = MaterialTheme.typography.bodyMedium)
                 } else {
-                    Text(if (logOnly) "سجل الدفعات (${pays.size})" else "سجل الدفعات", style = MaterialTheme.typography.titleMedium)
+                    Text("سجل الدفعات", style = MaterialTheme.typography.titleMedium)
                     pays.forEach { p ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(

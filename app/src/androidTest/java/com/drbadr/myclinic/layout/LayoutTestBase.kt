@@ -404,29 +404,23 @@ abstract class LayoutTestBase {
         if (layout.size.width <= 0) return null
         val text = textOf(n)
         val ellipsized = (0 until layout.lineCount).any { layout.isLineEllipsized(it) }
-        // مفيش مقارنة بين paragraphW و boxW في الحكم، والأرقام بتتطبع كدليل.
-        // الأرقام اللي اترصدت فعلاً:
-        //  - على 393x777dp عند 2.0: «الرئيسية» 181px في صندوق 178px (٣ بكسل زيادة)
-        //    و«الحجوزات» 180px في صندوق 179px (١ بكسل زيادة) — مش متساويين، ودول
-        //    الاتنين اللي اتقصّوا فعلاً، والزيادة بكام بكسل (حالة التصغير).
-        //  - على 384x592dp: «المرضى» و«التقارير» و«المزيد» عقدهم 119 و111 و90
-        //    وparagraphW = 131 للثلاثة — يعني paragraphW هو القيد اللي الفقرة
-        //    اتحطت فيه مش عرض النص. علشان كده المقارنة كانت بتعدّ التلاتة دول
-        //    مقطوعين وهما فاضل فيهم مكان.
-        // الحكم على الأعلام اللي الكومبوزر بيرفعها، والرسالة بتطبعها كلها عشان
-        // أي حد يشوف بنفسه أي علم اللي رفع — مش يستنتج من مقارنة من عندنا.
-        // didOverflowWidth بيتطبع في $flags كدليل، بس مش داخل في الحكم: بيتقفل من
-        // أول قياس قبل ما الحجم يستقر، فبقى true على تسمية بتسع خليتها — «المزيد»
-        // 90px في خلية 131 رجّعت true وهي فاضل فيها 41px، وعدّاد TRUNCATED كان
-        // 229 كلهم الفلاج ده. اللي بيحكم: ellipsized (تقطيع حقيقي) وdidOverflowHeight.
-        val flags = "flags overflowW=${layout.didOverflowWidth} overflowH=${layout.didOverflowHeight} " +
-            "lines=${layout.lineCount} ellipsized=$ellipsized " +
-            "paragraph=${layout.multiParagraph.width.toInt()}x${layout.multiParagraph.height.toInt()} " +
-            "box=${layout.size.width}x${layout.size.height} " +
-            "node=${nb.width.toInt()}x${nb.height.toInt()}"
+        val paragraphW = layout.multiParagraph.width
+        val boxW = layout.size.width
+        // كل رسالة بتحمل الأربعة أرقام: عرض الفقرة، عرض الصندوق، وحدود العقدة.
+        // من غيرهم «أوسع من صندوقها» جملة مش قابلة للتحقق، وده اللي خلّى 644 سطر
+        // يعدّوا من غير ما حد يعرف أي واحد فيهم حقيقي.
+        val where = "paragraph ${paragraphW.toInt()}px in a ${boxW}px box, node ${nb.width.toInt()}x${nb.height.toInt()}px"
+        // مفيش مقارنة بين paragraphW و boxW في الحكم. اللي جرّبناه على 384x592:
+        // «المرضى» و«التقارير» و«المزيد» عقدهم 119 و111 و90 وparagraphW=131 لكلهم
+        // — يعني paragraphW هو القيد اللي الفقرة اتحطت فيه مش عرض النص، فأي مقارنة
+        // boxW < paragraphW بتعدّ التلاتة دول مقطوعين وهما فاضل فيهم مكان.
+        // المقطوع الحقيقي هو اللي عنده ellipsis، و«الرئيسية» و«الحجوزات» عندهم
+        // paragraphW == boxW بالظبط: الفقرة اتقاست على القيد وبعدين اتقصت.
+        // الأرقام كلها بتتطبع في $where كدليل، بس مش هي الحكم.
         return when {
-            ellipsized -> "ends in an ellipsis ($flags): «$text»"
-            layout.didOverflowHeight -> "overflows its height ($flags): «$text»"
+            layout.didOverflowWidth -> "is wider than its box ($where): «$text»"
+            layout.didOverflowHeight -> "is taller than its box (${layout.lineCount} lines, $where): «$text»"
+            ellipsized -> "ends in an ellipsis: «$text»"
             else -> null
         }
     }

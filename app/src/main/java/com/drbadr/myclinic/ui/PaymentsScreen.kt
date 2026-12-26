@@ -52,6 +52,7 @@ import com.drbadr.myclinic.core.newId
 import com.drbadr.myclinic.core.paymentRefusal
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.WriteReceipt
+import com.drbadr.myclinic.core.VisitState
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.isReady
@@ -163,20 +164,9 @@ fun PaymentsScreen(state: AppState) {
                     style = MaterialTheme.typography.bodyLarge
                 )
                 if (failed != null) TextButton(onClick = { refresh++ }) { Text("جرّب تاني") }
-                // الشغل اللي في الطابور بيتعرض **تحت** سطر الخطأ، مش بدله: السطر بيقول
-                // الحقيقة الكاملة (الباقي ما وصلش)، والسطور هي اللي هو عمله فعلاً ولسه
-                // على تليفونه. قبل كده التحميل الفاشل كان بيمسح الشاشة كلها، والدفعة
-                // اللي في الطابور تختفي وهي على الجهاز — ويسجلها تاني.
-                if (rows.isNotEmpty()) Text(
-                    "اللي مستني يتبعت — لسه ما وصلش للسحابة",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
-                )
             } else if (rows.isEmpty()) {
                 Text("مفيش دفعات مسجلة", style = MaterialTheme.typography.bodyLarge)
-            }
-            // السطور بتترسم في الحالتين: سطر التحميل الفاشل مابقاش بيبلعها.
-            if (rows.isNotEmpty()) {
+            } else {
                 // مجمّعة يوم بيوم زي القديم: سطر اليوم، وتحته دفعاته.
                 var lastDay = ""
                 rows.forEach { (patient, pay) ->
@@ -337,7 +327,10 @@ internal fun PaymentDialog(
     // «خدمة / متابعة» زي القديم (`PaymentsTab.java:441`): الدفعة تتربط بزيارة لسه عليها باقي،
     // أو تتسجل على الحساب. الافتراضي خدمة لو فيه زيارة عليها باقي، ومتابعة لو المريض في
     // متابعة أصلًا. كل الأرقام من `Money` — الشاشة مابتجمعش مبالغ بنفسها.
-    val unpaidVisits = patientId?.let { money.unpaidVisits(it) } ?: emptyList()
+    val visitList = patientId?.let { state.repo.visitsOf(it) } ?: emptyList()
+    val unpaidVisits = visitList
+        .filter { money.visitState(it) == VisitState.REMAINING }
+        .sortedByDescending { it.at }
     val inFollowup = patientId != null && state.repo.followUps()
         .any { it.patientId == patientId && !it.done && !it.cancelled }
     var serviceMode by remember(patientId) {
@@ -507,20 +500,6 @@ internal fun PaymentDialog(
                             }
                         }
                     }
-                    // الرقمين جنب بعض لما يختلفوا: زيارة عليها باقي والحساب مسدد معناها إن الفلوس
-                    // اتلمّت على الحساب قبل كده — الطبيب لازم يشوف ده قبل ما ياخد المبلغ تاني.
-                    if (serviceMode) {
-                        val chosen = unpaidVisits.firstOrNull { it.id == visitId }
-                        val visitRemaining = chosen?.let { money.visitRemaining(it) } ?: 0L
-                        val acct = patient?.let { money.balance(it.id) } ?: 0L
-                        if (visitRemaining > 0L && acct != visitRemaining) {
-                            Text(
-                                "عليه في الزيارة " + money.text(visitRemaining) +
-                                    " · على الحساب " + money.owed(acct),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
-                    }
                     Spacer(Modifier.height(6.dp))
                     // الخانة بتبدأ فاضية والباقي عليه جنبها: الكتابة في خانة مليانة بتلزق في
                     // الرقم اللي فيها (٠ على ٢٠٠ بقت ٢٠٠٠)، وده مبلغ غلط في دفاتره.
@@ -659,14 +638,7 @@ private fun payAmountOf(text: String): Double {
 
 private fun paymentDateOf(text: String): LocalDate? = Fmt.day(text)
 
-/**
- * مين سجّل الدفعة — الاسم الحقيقي لصاحب الحساب، مش نص ثابت.
- *
- * كان «د. محمود» مكتوب هنا، والقيمة دي بتتكتب في مستند الدفعة (`by`) وبتظهر في
- * الإشعار «سجّلها: …» — يعني أي حساب مدير تاني كان بيسجّل باسم الدكتور، والمساعد
- * بإيميله حتى لو مستنده فيه اسم.
- */
 private fun paymentRecorder(state: AppState): String = when (val i = state.identity) {
-    is IdentityState.Ready -> com.drbadr.myclinic.core.displayNameOf(i).ifBlank { "—" }
+    is IdentityState.Ready -> if (i.role == Role.ADMIN) "د. محمود" else i.email
     else -> "—"
 }

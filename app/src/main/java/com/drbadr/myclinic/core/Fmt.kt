@@ -31,9 +31,7 @@ object Fmt {
         }
         val suffix = if (lt.hour < 12) "ص" else "م"
         val minute = if (lt.minute < 10) "0" + lt.minute else lt.minute.toString()
-        // المسافة قبل ص/م غير قابلة للكسر (SPEC 107): «4:30 م» مايتقسمش على سطرين
-        // و«م» مايبقاش لوحده في أول السطر اللي بعده.
-        return "$hour12:$minute\u00A0$suffix"
+        return "$hour12:$minute $suffix"
     }
 
     /** مبلغ بالجنيه، من غير كسور لو الرقم صحيح. مثال: 1,250 ج.م */

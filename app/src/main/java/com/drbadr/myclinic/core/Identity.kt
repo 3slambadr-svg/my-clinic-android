@@ -33,18 +33,8 @@ data class Membership(
     val email: String,
     val role: Role?,
     val active: Boolean,
-    val perms: Map<String, Boolean>,
-    /** اسم صاحب الحساب زي ما هو مكتوب في `users/{uid}`. فاضي = نرجع للإيميل. */
-    val name: String = ""
+    val perms: Map<String, Boolean>
 )
-
-/**
- * الاسم اللي الهيدر بيكتبه: اسم المستند، ولو فاضي الإيميل.
- *
- * الدالة هنا مش في `Shell.kt` عشان تتفحص باختبار وحدة من غير Activity — القاعدة
- * (اسم حقيقي بتاع الحساب، ومفيش اسم حد تاني) هي اللي بتتفحص، مش الرسم.
- */
-fun displayNameOf(id: IdentityState.Ready): String = id.name.ifBlank { id.email }
 
 sealed interface IdentityState {
     /** لسه بتتحدد — الشاشة بتعرض هيكل تحميل، ممنوع أي بيانات مريض. */
@@ -54,9 +44,7 @@ sealed interface IdentityState {
         val uid: String,
         val email: String,
         val role: Role,
-        val perms: Map<String, Boolean>,
-        /** اسم اللي داخل — ده اللي الهيدر بيكتبه. فاضي = الهيدر بيرجع للإيميل. */
-        val name: String = ""
+        val perms: Map<String, Boolean>
     ) : IdentityState
     /** الحساب موجود بس مش مفعّل من الدكتور. */
     data class Inactive(val email: String) : IdentityState
@@ -82,7 +70,7 @@ object Identity {
         val isOwner = !ownerUid.isNullOrBlank() && me != null && me == ownerUid
         if (member == null) {
             if (isOwner) {
-                return IdentityState.Ready(me.orEmpty(), "", Role.ADMIN, emptyMap(), clinic?.name.orEmpty())
+                return IdentityState.Ready(me.orEmpty(), "", Role.ADMIN, emptyMap())
             }
             return IdentityState.Failed("مفيش مستند عضوية للحساب ده في العيادة")
         }
@@ -98,7 +86,7 @@ object Identity {
             member.role == Role.ASSISTANT -> Role.ASSISTANT
             else -> return IdentityState.Failed("دور الحساب مش معروف — لازم الدكتور يحدده")
         }
-        return IdentityState.Ready(member.uid, member.email, role, member.perms, member.name)
+        return IdentityState.Ready(member.uid, member.email, role, member.perms)
     }
 }
 
@@ -135,7 +123,7 @@ object IdentityReader {
             // المالك: مستند العيادة بيديله السلطة، فمستند عضويته مش شرط وجوده.
             val owner = clinic.ownerUid
             if (!owner.isNullOrBlank() && owner == uid) {
-                return IdentityState.Ready(uid, email, Role.ADMIN, emptyMap(), clinic.name)
+                return IdentityState.Ready(uid, email, Role.ADMIN, emptyMap())
             }
             return IdentityState.Failed("الحساب ده متفعّلش في العيادة — كلّم الدكتور يضيفه")
         }
@@ -155,10 +143,7 @@ object IdentityReader {
             email = memberSnap.getString("email") ?: email,
             role = role,
             active = memberSnap.getBoolean("active") ?: false,
-            perms = perms,
-            // نفس اللي شاشة «المستخدمين والصلاحيات» بتقراه (`SettingsStore.Member`):
-            // `name` و`label` بديلين في الصفحة، فبنقرا الاتنين.
-            name = (memberSnap.getString("name") ?: memberSnap.getString("label") ?: "").trim()
+            perms = perms
         )
         return Identity.resolve(clinic, member, uid)
     }
@@ -187,7 +172,6 @@ object IdentityCache {
         val obj = org.json.JSONObject()
             .put("uid", id.uid)
             .put("email", id.email)
-            .put("name", id.name)
             .put("role", if (id.role == Role.ADMIN) "admin" else "assistant")
             .put("perms", perms)
             .put("at", System.currentTimeMillis())
@@ -206,8 +190,7 @@ object IdentityCache {
                 uid = obj.optString("uid", uid),
                 email = obj.optString("email", ""),
                 role = if (obj.optString("role") == "admin") Role.ADMIN else Role.ASSISTANT,
-                perms = perms,
-                name = obj.optString("name", "")
+                perms = perms
             )
         } catch (e: Exception) {
             null

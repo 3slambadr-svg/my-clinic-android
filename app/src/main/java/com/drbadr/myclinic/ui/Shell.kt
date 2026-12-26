@@ -17,7 +17,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,15 +62,11 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.AlertLog
@@ -148,22 +143,9 @@ fun LineIcon(id: Int, size: Int, tint: androidx.compose.ui.graphics.Color, desc:
     )
 }
 
-/**
- * اسم اللي داخل، من مستند عضويته هو — مش نص ثابت.
- *
- * كان «د. محمود» مكتوب في الكود، فأي حساب تاني داخل كان الهيدر بيقول عليه د. محمود
- * (والمساعد بإيميله حتى لو ليه اسم). الاسم بقى بييجي من `users/{uid}.name` عبر
- * [IdentityState.Ready.name]، ولو المستند مالوش اسم بنرجع للإيميل — وهو حاجة حقيقية
- * بتخص الحساب، مش اسم حد تاني.
- */
+/** اسم اللي داخل: المدير باسمه، والمساعد بإيمهيله. مفيش اسم ثابت لحساب حد تاني. */
 fun displayName(state: AppState): String = when (val i = state.identity) {
-    is IdentityState.Ready -> com.drbadr.myclinic.core.displayNameOf(i)
-    else -> ""
-}
-
-/** الدور تحت الاسم (SPEC 138): «مدير» أو «مساعد». */
-fun roleLabel(state: AppState): String = when (val i = state.identity) {
-    is IdentityState.Ready -> if (i.role == Role.ADMIN) "مدير" else "مساعد"
+    is IdentityState.Ready -> if (i.role == Role.ADMIN) "د. محمود" else i.email
     else -> ""
 }
 
@@ -199,27 +181,13 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         Box(Modifier.size(28.dp).clickable { onMenu() }, contentAlignment = Alignment.Center) {
                             LineIcon(R.drawable.ic_menu, 16, p.text, "القائمة")
                         }
-                        // الاسم وتحته الدور (SPEC 138). العمود محدود العرض عشان الاسم
-                        // الطويل ما يزقّش أيقونة البحث بره الشاشة — الإيميل بيوصل ٢٥ حرف.
-                        Column(Modifier.widthIn(max = 148.dp)) {
-                            Text(
-                                displayName(state),
-                                style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            val role = roleLabel(state)
-                            if (role.isNotBlank()) {
-                                Text(
-                                    role,
-                                    style = TextStyle(fontSize = TS.meta, color = p.muted),
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
+                        Text(
+                            displayName(state),
+                            style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
                 // البحث: مقفول = أيقونة صغيرة لوحدها. تتلمس → بتتفتح وتكبر خانة،
@@ -325,41 +293,6 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     }
 }
 
-/**
- * أصغر حجم مقروء للتسمية في الشريط السفلي.
- *
- * الأرضية دي مش بتتحقق على أي عرض بنشتغل عليه: 8sp على 2.0 = 16dp، وأطول
- * تسمية (8 حروف) بتسع عندها في خلية 65.6dp على شاشة 393dp. لو يوم من الأيام
- * وصلناها والتسمية لسه مش سايعة، الصح إن التسمية تتشال ويفضل الأيقون ووصفه —
- * LineIcon بياخد التسمية كـcontent description أصلاً — مش إن الحرف يصغّر أكتر
- * من كده ويبقى نقط مش كلام.
- */
-private const val MIN_LABEL_SP = 8f
-
-/**
- * أكبر حجم للتسمية بيسع خليتها، من غير ما يتقص حرف منها.
- *
- * على 1.0 «الرئيسية» بتتقاس حوالي 44dp في خلية 65.6dp، فالدالة بترجع 11sp زي
- * ما هي بالحرف — الشريط اللي الدكتور وافق عليه ما بيتغيرش ولا بيكسل. على 2.0
- * التسمية بتحتاج حوالي 88dp، فبترجع أصغر حجم بيسع الكلمة كلها.
- */
-private fun fitLabelSize(
-    measurer: TextMeasurer,
-    label: String,
-    base: TextStyle,
-    cellPx: Float
-): TextUnit {
-    fun fits(size: TextUnit) =
-        measurer.measure(label, style = base.copy(fontSize = size), maxLines = 1).size.width <= cellPx
-    if (fits(base.fontSize)) return base.fontSize
-    var sp = base.fontSize.value
-    while (sp > MIN_LABEL_SP) {
-        sp -= 0.25f
-        if (fits(sp.sp)) return sp.sp
-    }
-    return MIN_LABEL_SP.sp
-}
-
 /** الشريط السفلي: 50dp، خمسة عناصر، الأيقونة 19 والتسمية 10.2، النشط غامق وملوّن. */
 @Composable
 fun ClinicBottomBar(
@@ -369,16 +302,14 @@ fun ClinicBottomBar(
     modifier: Modifier = Modifier
 ) {
     val p = LocalPalette.current
-    data class Item(val route: Route?, val label: String, val icon: Int, val perm: String? = null)
-    // الشريط السفلي في الصفحة بيتفلتر بنفس الصلاحيات (app.js:1437: navItems = ROUTES
-    // .filter(can)) — تاب «التقارير» مش بيظهر للي مالوش «reports».
+    data class Item(val route: Route?, val label: String, val icon: Int)
     val items = listOf(
         Item(Route.Home, "الرئيسية", R.drawable.ic_home),
-        Item(Route.Bookings, "الحجوزات", R.drawable.ic_bookings, "book"),
-        Item(Route.Patients, "المرضى", R.drawable.ic_patients, "patients"),
-        Item(Route.Reports, "التقارير", R.drawable.ic_chart, "reports"),
+        Item(Route.Bookings, "الحجوزات", R.drawable.ic_bookings),
+        Item(Route.Patients, "المرضى", R.drawable.ic_patients),
+        Item(Route.Reports, "التقارير", R.drawable.ic_chart),
         Item(null, "المزيد", R.drawable.ic_menu)
-    ).filter { item -> item.perm?.let { state.identity.can(it) } ?: true }
+    )
     // الشريط الزجاجي: نفس الارتفاع ونفس الخمسة عناصر ونفس الترتيب. اللي بيتحرك هو
     // مستطيل خفيف تحت التاب النشط، بينزلق بينهم في ٢٦٠ مللي ثانية بدل ما يقفز —
     // نفس إحساس الفيديو من غير ما الشريط نفسه يتحرك من مكانه.
@@ -445,10 +376,6 @@ fun ClinicBottomBar(
         ) {
             BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
                 val cell = maxWidth / items.size
-                // عرض الخلية بالبكسل، والتسمية بتتقاس عليه وهي لسه بتترسم: بتاخد
-                // أكبر حجم بيسعها بدل ما تتقص بالـ«…».
-                val measurer = rememberTextMeasurer()
-                val cellPx = with(LocalDensity.current) { cell.toPx() }
                 if (activeIdx >= 0 && slide >= 0f) {
                     val indW = cell * 0.86f
                     val x0 = cell * slide + (cell - indW) / 2f
@@ -490,31 +417,24 @@ fun ClinicBottomBar(
                                 else p.iconInk,
                                 label
                             )
-                            val labelStyle = TextStyle(
-                                // 11sp بدل 10.2: القراية على 3.7:1 كانت متعبة في
-                                // آخر الشيفت. (TextUnit + TextUnit مالهاش جمع،
-                                // فالقيمة مكتوبة صريحة.)
-                                fontSize = 11.sp,
-                                // التسمية النشطة ذهبي غامق على الكبسولة البيضاء:
-                                // 5.08:1 على أسوأ قياس. وغير النشطة بحبر الثيم
-                                // نفسه — الجدار اللي بيضمن إن الخلفية مهما كانت
-                                // مش بتنزل بالتسمية تحت 5.47.
-                                color = if (active) androidx.compose.ui.graphics.Color(0xFF7F6119)
-                                else p.text,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
-                            )
-                            // الحجم بيتحسب للكلمة دي في الخلية دي: على 1.0 بيرجع
-                            // 11sp بالحرف (الشريط ما بيتغيرش)، وعلى 2.0 بينزل
-                            // لحد ما الكلمة كلها تسع — من غير ما حرف يتقص.
-                            val labelSize = fitLabelSize(measurer, label, labelStyle, cellPx)
                             Text(
                                 label,
-                                style = labelStyle.copy(fontSize = labelSize),
+                                style = TextStyle(
+                                    // 11sp بدل 10.2: القراية على 3.7:1 كانت متعبة في
+                                    // آخر الشيفت. (TextUnit + TextUnit مالهاش جمع،
+                                    // فالقيمة مكتوبة صريحة.)
+                                    fontSize = 11.sp,
+                                    // التسمية النشطة ذهبي غامق على الكبسولة البيضاء:
+                                    // 5.08:1 على أسوأ قياس. وغير النشطة بحبر الثيم
+                                    // نفسه — الجدار اللي بيضمن إن الخلفية مهما كانت
+                                    // مش بتنزل بالتسمية تحت 5.47.
+                                    color = if (active) androidx.compose.ui.graphics.Color(0xFF7F6119)
+                                    else p.text,
+                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
+                                ),
                                 maxLines = 1,
                                 // قص الحرف في نصه أسوأ من تصغيره: عند 1.8× كان
                                 // الحرف بيتقطع. النقط بتبان، والقطع لأ.
-                                // الطريق ده بقى بيشتغل عند الأرضية بس، بعد ما
-                                // التصغير ما لقيش حجم يسع الكلمة.
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                         }
@@ -574,19 +494,8 @@ fun DrawerRow(
         // ومش عدّاد تاني ممكن يختلف عنه.
         if (badge > 0 && labelsAlpha > 0.5f) {
             Spacer(Modifier.weight(1f))
-            // 9sp في 16dp كان صغير على حد القراية، و«99+» عنده كان بيتزنق: 10.5sp جوه
-            // 18dp، والرقم بيفضل سطر واحد — العرض بيكبر مع الكلمة مش العكس.
-            Badge(
-                containerColor = p.danger,
-                contentColor = p.onFill,
-                modifier = Modifier.height(18.dp).widthIn(min = 18.dp)
-            ) {
-                Text(
-                    if (badge > 99) "99+" else "$badge",
-                    fontSize = 10.5.sp,
-                    maxLines = 1,
-                    softWrap = false
-                )
+            Badge(containerColor = p.danger, contentColor = p.onFill) {
+                Text(if (badge > 99) "99+" else "$badge", fontSize = 9.sp)
             }
         }
     }
@@ -612,26 +521,20 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         } else {
             Spacer(Modifier.height(14.dp))
         }
-        // نفس ROUTE_PERM في الصفحة القديمة (app.js:1366): الصف اللي صلاحيته مش معاه
-        // مابيظهرش في الدرج أصلاً. قبل كده المساعد كان بيشوف «الحسابات» و«التقارير»
-        // وبيدوسها فيلاقي شاشة بتقول له مش مسموح — عنصر قايمة بيوعد بحاجة مش موجودة.
-        fun allowed(perm: String?): Boolean = perm == null || state.identity.can(perm)
         DrawerRow(state, Route.Home, R.drawable.ic_home, "الرئيسية", onPick, labelsAlpha = labelsAlpha)
-        if (allowed("book")) DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick, labelsAlpha = labelsAlpha)
-        if (allowed("patients")) DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
-        if (allowed("accounts")) DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
-        if (allowed("expenses")) DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
-        if (allowed("expenses")) DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick, labelsAlpha = labelsAlpha)
-        if (allowed("prescribe")) DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
-        if (allowed("reports")) DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
         // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره
         val ctx = LocalContext.current
         val unread = remember(state.revision, AlertSignal.version) { AlertLog.unread(ctx).size }
         DrawerRow(state, Route.Notifications, R.drawable.ic_bell, "الإشعارات", onPick, badge = unread, labelsAlpha = labelsAlpha)
-        // الترتيب من SPEC 130 (الإعدادات آخر واحدة) والحجب من خريطة الصلاحيات — الاتنين
-        // لازم يفضلوا: «سجل الأخطاء» قبلها، والاتنين بيتحجبوا بنفس المفتاح.
-        if (allowed("settings")) DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick, labelsAlpha = labelsAlpha)
-        if (allowed("settings")) DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick, labelsAlpha = labelsAlpha)
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
         Spacer(Modifier.height(8.dp))

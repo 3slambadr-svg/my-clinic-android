@@ -96,8 +96,6 @@ data class Booking(
     val note: String = "",
     /** اسم الخدمة اللي الحجز عليها — سطر الطابور في الصفحة بيطبعه (`app.js:1972`). */
     val serviceName: String = "",
-    /** معرّف الخدمة اللي الحجز عليها (`services/{id}`) — بيمشي لسطر الزيارة عند الحساب. */
-    val serviceId: String = "",
     /** سعر الخدمة وقت الحجز (`price` في المستند)، والخصم لو فيه (`discount`). */
     val price: Double = 0.0,
     val discount: Double = 0.0,
@@ -355,14 +353,7 @@ interface ClinicRepo {
      * `createdAt` مابيتكتبش عشان التعديل مايمسحش تاريخ إنشاء الحجز، والحالة مابتتلمسش.
      * الافتراضي فشل مش نجاح: مستودع مايعرفش يعدّل لازم يقول «ماتعدلش».
      */
-    /**
-     * تعديل حجز. `writeItems = false` يعني المستخدم مالمسش الخدمة ولا السعر: البنود
-     * بتتساب زي ما هي في المستند. الصفحة بتحسب الإجمالي من `items`، والقاعدة بتقارنها
-     * بالمخزّن — فكتابة البنود في تعديل مالمسهاش هي اللي كانت بترفض تعديل المساعد
-     * وتخليه يقعد في الطابور من غير سبب ظاهر.
-     */
-    fun updateBooking(b: Booking, writeItems: Boolean = true): WriteReceipt =
-        WriteReceipt("bookings", b.id, WriteState.FAILED)
+    fun updateBooking(b: Booking): WriteReceipt = WriteReceipt("bookings", b.id, WriteState.FAILED)
     fun addPayment(p: Payment): WriteReceipt
 
     /**
@@ -877,7 +868,7 @@ class DemoRepo(
         queue("bookings", b.id)
     }
 
-    override fun updateBooking(b: Booking, writeItems: Boolean): WriteReceipt {
+    override fun updateBooking(b: Booking): WriteReceipt {
         val idx = bookingList.indexOfFirst { it.id == b.id }
         if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
         bookingList[idx] = b

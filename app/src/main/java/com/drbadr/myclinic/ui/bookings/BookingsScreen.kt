@@ -681,21 +681,9 @@ private fun BookingActionSheet(
                 }
                 if (canCheckin && open) SheetItem("خلص" + if (canMoney) " وحساب" else "") { onCheckout() }
                 if (canBook) SheetItem("تعديل الحجز") { onEdit() }
-                // ملف المريض ورا مفتاح «المرضى»: اختيار المريض للحجز مسموح لكل عضو،
-                // وقراية ملفه لأ. البند بيفضل ظاهر وبيقول السبب (SPEC 3.2).
                 SheetItem("فتح ملف المريض") {
-                    if (state.identity.can("patients")) {
-                        onClose()
-                        state.open(Route.PatientFile(booking.patientId))
-                    } else {
-                        onClose()
-                        state.refusal = refuse(
-                            Guards.PERMISSION,
-                            "الحساب ده مش مسموح له بملف المريض. الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
-                            "تمام",
-                            state.diag
-                        )
-                    }
+                    onClose()
+                    state.open(Route.PatientFile(booking.patientId))
                 }
                 if (canCheckin && open) SheetItem("إلغاء الحجز") { onCancel() }
                 if (canDelete) SheetItem("حذف", danger = true) { onDelete() }
@@ -887,7 +875,7 @@ private fun CheckoutDialog(
         val visitId = "v" + booking.id
         // سعر الحجز صافي بعد الخصم، فسطر الخدمة بياخد الإجمالي والخصم بيتسجل لوحده.
         val lines = buildList {
-            if (booking.serviceName.isNotBlank()) add(VisitLine(booking.serviceId, booking.serviceName, round2(w.gross)))
+            if (booking.serviceName.isNotBlank()) add(VisitLine("", booking.serviceName, round2(w.gross)))
             extras.forEach { (name, amount) -> add(VisitLine("", name, round2(amount))) }
         }
         // خصم أكبر من سعر الحجز: الزيارة تتسجل بخصم قد سعرها، والزيادة سطر على حساب
@@ -1111,7 +1099,6 @@ private fun BookingFormDialog(
     var address by rememberSaveable { mutableStateOf(editing?.let { state.repo.patient(it.patientId)?.address } ?: "") }
     var notes by rememberSaveable { mutableStateOf(editing?.note ?: "") }
     var serviceName by rememberSaveable { mutableStateOf(editing?.serviceName ?: "") }
-    var serviceId by rememberSaveable { mutableStateOf(editing?.serviceId ?: "") }
     var servicePrice by rememberSaveable { mutableStateOf(editing?.let { if (it.price > 0) it.price.toLong().toString() else "" } ?: "") }
     var discountText by rememberSaveable {
         mutableStateOf(editing?.let { if (it.discount > 0) it.discount.toLong().toString() else "" } ?: "")
@@ -1179,7 +1166,6 @@ private fun BookingFormDialog(
             isFollowUp = editing?.isFollowUp ?: false,
             note = notes.trim(),
             serviceName = serviceName.trim(),
-            serviceId = serviceId.trim(),
             price = net,
             discount = discount,
             serviceGross = gross,
@@ -1187,11 +1173,7 @@ private fun BookingFormDialog(
             cancelKind = editing?.cancelKind ?: ""
         )
         if (editing != null) {
-            // البنود بتتبعت بس لو الخدمة أو السعر اتغيّروا في الفورم ده.
-            val itemsTouched = editing == null || editing.serviceId != booking.serviceId ||
-                editing.price != booking.price || editing.discount != booking.discount ||
-                editing.serviceGross != booking.serviceGross
-            val receipt = state.repo.updateBooking(booking, writeItems = itemsTouched)
+            val receipt = state.repo.updateBooking(booking)
             if (receipt.state == WriteState.FAILED) {
                 error = "التعديل متحفظش — جرّب تاني"
                 saving = false
@@ -1327,7 +1309,7 @@ private fun BookingFormDialog(
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.width(110.dp)
                             )
-                            TextButton(onClick = { serviceName = ""; serviceId = ""; servicePrice = "" }) {
+                            TextButton(onClick = { serviceName = ""; servicePrice = "" }) {
                                 Text("مسح", style = TextStyle(fontSize = TS.secondary, color = p.danger))
                             }
                         }
@@ -1396,8 +1378,7 @@ private fun BookingFormDialog(
             state = state,
             canMoney = canMoney,
             onClose = { pickerOpen = false },
-            onPick = { id, name, price ->
-                serviceId = id
+            onPick = { name, price ->
                 serviceName = name
                 servicePrice = if (price > 0) price.toLong().toString() else ""
                 pickerOpen = false
@@ -1412,7 +1393,7 @@ private fun ServicePickerDialog(
     state: AppState,
     canMoney: Boolean,
     onClose: () -> Unit,
-    onPick: (String, String, Double) -> Unit
+    onPick: (String, Double) -> Unit
 ) {
     var customName by remember { mutableStateOf("") }
     var customPrice by remember { mutableStateOf("") }
@@ -1424,7 +1405,7 @@ private fun ServicePickerDialog(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 services.forEach { s ->
                     OutlinedButton(
-                        onClick = { onPick(s.id, s.name, s.price) },
+                        onClick = { onPick(s.name, s.price) },
                         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
                     ) {
                         Text(
@@ -1456,7 +1437,7 @@ private fun ServicePickerDialog(
         confirmButton = {
             Button(
                 enabled = customName.trim().isNotEmpty(),
-                onClick = { onPick("", customName.trim(), if (canMoney) amountOf(customPrice) else 0.0) }
+                onClick = { onPick(customName.trim(), if (canMoney) amountOf(customPrice) else 0.0) }
             ) { Text("إضافة") }
         },
         dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
