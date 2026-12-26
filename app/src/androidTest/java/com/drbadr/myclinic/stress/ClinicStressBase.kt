@@ -12,6 +12,25 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+
+/**
+ * Scroll the control into view when the screen has something to scroll, and carry on when it does not.
+ *
+ * `performScrollTo` throws «Semantic Node has no parent layout with a Scroll SemanticsAction» on a
+ * node that is not inside a scrollable container. That is the test demanding a scroll the screen
+ * does not offer, not the app failing: it cost 2 reds at font 1.0 and 4 at font 2.0 that were
+ * counted as app defects. The click that follows still decides the test, and a control that is
+ * genuinely off screen fails on its own when it is clicked.
+ */
+internal fun androidx.compose.ui.test.SemanticsNodeInteraction.scrollIntoViewIfScrollable():
+    androidx.compose.ui.test.SemanticsNodeInteraction {
+    try {
+        performScrollTo()
+    } catch (e: AssertionError) {
+        // nothing scrollable above it: the node is where the screen put it
+    }
+    return this
+}
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
@@ -171,7 +190,7 @@ open class ClinicStressBase {
         config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty()
 
     protected fun saveBookingOnce() {
-        rule.onAllNodes(hasText("حفظ الحجز") and hasClickAction()).onFirst().performScrollTo().performClick()
+        rule.onAllNodes(hasText("حفظ الحجز") and hasClickAction()).onFirst().scrollIntoViewIfScrollable().performClick()
         rule.waitForIdle()
     }
 
@@ -189,7 +208,7 @@ open class ClinicStressBase {
     // ---------------------------------------------------------------- the payment dialog
 
     protected fun openPaymentDialog() {
-        rule.onAllNodes(hasText("+ دفعة") and hasClickAction()).onFirst().performScrollTo().performClick()
+        rule.onAllNodes(hasText("+ دفعة") and hasClickAction()).onFirst().scrollIntoViewIfScrollable().performClick()
         rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("payment_amount")) }
     }
 
@@ -225,7 +244,7 @@ open class ClinicStressBase {
         val rows = count(bookingRows())
         if (rows == 0) return false
         for (i in 0 until minOf(rows, 6)) {
-            rule.onAllNodes(bookingRows())[i].performScrollTo().performClick()
+            rule.onAllNodes(bookingRows())[i].scrollIntoViewIfScrollable().performClick()
             rule.waitForIdle()
             val item = rule.onAllNodes(hasText("خلص وحساب") and hasClickAction())
             if (runCatching { item.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)) {

@@ -1,0 +1,173 @@
+# classes — run one or two androidTest classes on the head, at one font scale.
+#
+# Why it exists: device-tests.yml runs the whole androidTest suite, so a question that decides a
+# delivery date (the ten ComposeTimeoutException in InterruptionTest and RapidInputTest) costs a
+# hundred tests to read ten lines. This workflow asks only that question.
+#
+# This branch runs ONE lane at font 1.0 with the waits the tests ship with. The question is the
+# instrument: performScrollTo threw «no parent layout with a Scroll SemanticsAction» on controls
+# that are not inside a scrollable, and those two reds at font 1.0 (four at 2.0) were counted as
+# app defects. The scroll now happens only when there is something to scroll. The job prints the tree it checked out, every
+# file this commit changed, whether anything under app/src/main changed (it must not), and the
+# timeout literals the tests will actually use.
+name: classes
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ 'classes/**' ]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  classes:
+    name: ${{ matrix.lane.name }} · font ${{ matrix.lane.font }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        lane:
+          - name: small
+            profile: 'Nexus 4'
+            font: '1.0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: What tree is this
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          {
+            echo "queue at start of this job ($(date -u +%FT%TZ)):"
+            curl -s -H "Authorization: Bearer ${{ github.token }}" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/runs?per_page=40" \
+              | python3 -c "import json,sys; d=json.load(sys.stdin); rs=d.get('workflow_runs',[]); print('runs_in_progress=%d runs_queued=%d' % (sum(1 for r in rs if r['status']=='in_progress'), sum(1 for r in rs if r['status']=='queued')))" \
+              || echo "queue unreadable from this job"
+          } | tee results/queue-at-start.txt
+          {
+            echo "sha=$(git rev-parse HEAD)"
+            echo "parent=$(git rev-parse HEAD^)"
+            echo "changed in this commit:"
+            git diff --name-only HEAD^ HEAD
+            echo "changed under app/src/main (must be empty: the app is the head):"
+            git diff --name-only HEAD^ HEAD -- app/src/main
+            echo "timeouts in the stress tests:"
+            grep -rhoE "timeoutMillis = [0-9_]+|timeoutMs: Long = [0-9_]+" app/src/androidTest/java/com/drbadr/myclinic/stress/ | sort | uniq -c
+          } | tee results/tree.txt
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /usr/local/lib/android/sdk/sources \
+            /opt/hostedtoolcache/CodeQL /usr/share/swift || true
+          sudo apt-get clean
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Run the two classes at this font scale
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          LANE_NAME: ${{ matrix.lane.name }}
+          LANE_PROFILE: ${{ matrix.lane.profile }}
+          LANE_FONT: ${{ matrix.lane.font }}
+          CLASSES: com.drbadr.myclinic.stress.InterruptionTest,com.drbadr.myclinic.stress.RapidInputTest
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.lane.profile }}
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: >-
+            adb wait-for-device;
+            mkdir -p results;
+            adb shell settings put system font_scale "$LANE_FONT" || true;
+            printf 'lane=%s profile=%s asked_font=%s\n' "$LANE_NAME" "$LANE_PROFILE" "$LANE_FONT" | tee results/lane-profile.txt;
+            adb shell wm size | sed 's/^/wm_size=/' | tee -a results/lane-profile.txt;
+            adb shell wm density | sed 's/^/wm_density=/' | tee -a results/lane-profile.txt;
+            adb shell settings get system font_scale | sed 's/^/effective_font_scale=/' | tee -a results/lane-profile.txt;
+            set +e;
+            gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class="$CLASSES" > results/tests.txt 2>&1;
+            rc=$?;
+            grep -aE "> [A-Za-z0-9_]+\[|ComposeTimeoutException|Tests on |tests completed|BUILD " results/tests.txt > results/summary.txt;
+            grep -acE "ComposeTimeoutException" results/tests.txt | sed 's/^/compose_timeouts=/' | tee -a results/summary.txt;
+            grep -acE "FAILED " results/tests.txt | sed 's/^/failed_lines=/' | tee -a results/summary.txt;
+            cat results/summary.txt;
+            exit $rc
+
+      - name: Per test, how long it took
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
+          # The threshold is half of the smallest doubled wait (30 s -> 15 s). A test that passes
+          # at 16 s did not pass: it crawled past a timeout we raised, and the same coroutine will
+          # stall on his phone when the clinic is busy. PASS and SLOW are reported separately.
+          SLOW = 15.0
+          rows = []
+          for p in glob.glob("app/build/outputs/androidTest-results/**/*.xml", recursive=True):
+              try:
+                  root = ET.parse(p).getroot()
+              except Exception:
+                  continue
+              for tc in root.iter("testcase"):
+                  t = float(tc.get("time") or 0)
+                  bad = list(tc.iter("failure")) + list(tc.iter("error"))
+                  why = ""
+                  if bad:
+                      why = (bad[0].get("message") or bad[0].text or "").strip().replace("\n", " ")[:200]
+                  rows.append((tc.get("classname", "?"), tc.get("name", "?"), t,
+                               "FAIL" if bad else "PASS", why))
+          rows.sort(key=lambda r: -r[2])
+          out = ["%s.%s  %.1fs  %s%s" % (c, n, t, v, ("  " + w) if w else "") for c, n, t, v, w in rows]
+          slow = [r for r in rows if r[3] == "PASS" and r[2] > SLOW]
+          out.append("")
+          out.append("tests=%d fail=%d pass=%d slow_over_%.0fs=%d"
+                     % (len(rows), sum(1 for r in rows if r[3] == "FAIL"),
+                        sum(1 for r in rows if r[3] == "PASS"), SLOW, len(slow)))
+          for c, n, t, v, w in slow:
+              out.append("SLOW %s.%s %.1fs (over %.0fs, and its waits are now 30-60s)" % (c, n, t, SLOW))
+          text = "\n".join(out)
+          print(text)
+          os.makedirs("results", exist_ok=True)
+          open("results/per-test.txt", "w", encoding="utf-8").write(text + "\n")
+          PY
+
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: classes-${{ matrix.lane.name }}-font${{ matrix.lane.font }}-${{ github.run_id }}
+          path: |
+            results/
+            app/build/outputs/androidTest-results/connected/
+            app/build/reports/androidTests/connected/
+          if-no-files-found: warn
+          retention-days: 14
