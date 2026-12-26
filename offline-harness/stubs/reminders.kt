@@ -25,3 +25,10 @@ object DeviceRegistry {
     @Volatile var accounts = true
     fun canSeeAccounts(ctx: Context): Boolean = accounts
 }
+
+/** سجل الأخطاء في الهارنس: بنسجّل اللي كان هيتبعت، عشان الفحص يشوفه. */
+object AlertLog {
+    val recorded = mutableListOf<Pair<String, String>>()
+    fun record(ctx: Context, title: String, body: String) { recorded.add(title to body) }
+    fun reset() { recorded.clear() }
+}
