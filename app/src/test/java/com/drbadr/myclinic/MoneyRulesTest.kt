@@ -504,7 +504,7 @@ class MoneyRulesTest {
         val rows = com.drbadr.myclinic.ui.patients.statementRows(r, "p1")
         val after = rows.last().after
         assertTrue("الرصيد بعد آخر حركة لازم يبقى سالب (دفع زيادة)", after < 0.0)
-        assertEquals("له 200 ج.م", Money.owed(Money.piastersOf(after)))
+        assertEquals("له 200 ج.م", Money.owedOf(Money.piastersOf(after)))
         assertEquals("200 ج.م", Fmt.money(after))
     }
 }
