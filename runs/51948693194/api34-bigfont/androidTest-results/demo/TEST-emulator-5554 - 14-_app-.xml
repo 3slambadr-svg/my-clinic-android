@@ -1,0 +1,258 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.drbadr.myclinic.AssistantBookCheckinTest" tests="94" failures="19" errors="0" skipped="3" time="861.669" timestamp="2026-12-26T13:02:45" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="the_doctor_still_sees_everything" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="6.488" />
+  <testcase name="ana_can_still_work_the_queue" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.258" />
+  <testcase name="ana_sees_no_amounts_in_the_discounts_tab" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.074" />
+  <testcase name="ana_cannot_restore_or_export_a_backup" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.642" />
+  <testcase name="ana_can_still_pick_a_patient_to_book" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="7.272" />
+  <testcase name="ana_cannot_edit_the_medicine_list" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.526" />
+  <testcase name="ana_cannot_open_accounts" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.072" />
+  <testcase name="ana_cannot_open_expenses" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.508" />
+  <testcase name="ana_cannot_add_a_discount" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="4.264">
+    <failure>java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains '+ خصم' (ignoreCase: false))
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+at com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_add_a_discount(AssistantBookCheckinTest.kt:138)
+</failure>
+  </testcase>
+  <testcase name="ana_cannot_open_todays_collections" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.661" />
+  <testcase name="ana_cannot_open_supplies" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.38" />
+  <testcase name="ana_home_shows_no_money_but_still_shows_the_queue" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.627" />
+  <testcase name="ana_cannot_edit_money" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.849">
+    <failure>java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'تعديل الفلوس' (ignoreCase: false))
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+at com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_edit_money(AssistantBookCheckinTest.kt:148)
+</failure>
+  </testcase>
+  <testcase name="the_doctor_still_gets_the_backup_card" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.733" />
+  <testcase name="settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.726" />
+  <testcase name="a_non_admin_with_the_patients_key_still_does_not_get_the_backup_card" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="4.074" />
+  <testcase name="ana_settings_opens_but_the_admin_sections_are_closed" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.813" />
+  <testcase name="ana_cannot_record_a_payment_from_the_patient_file" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.563">
+    <failure>java.lang.AssertionError: Failed to inject touch input.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains '+ دفعة' (ignoreCase: false))
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+at com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_record_a_payment_from_the_patient_file(AssistantBookCheckinTest.kt:124)
+</failure>
+  </testcase>
+  <testcase name="ana_cannot_open_the_payments_screen" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.774" />
+  <testcase name="ana_cannot_open_reports" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.816" />
+  <testcase name="ana_sees_no_amounts_in_the_payments_tab" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.89" />
+  <testcase name="ana_cannot_open_a_patient_file_without_the_patients_key" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.452" />
+  <testcase name="missingAFutureFollowUpDoesNotMoveItEarlier" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.761" />
+  <testcase name="aFollowUpCreatedOnTheWebPageShowsThePatientsName" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.42" />
+  <testcase name="attendingAFollowUpPutsThePatientInTodaysQueue" classname="com.drbadr.myclinic.CrossFrontEndTest" time="3.279">
+    <failure>java.lang.AssertionError: «حضر» on the web page puts the patient in today's queue (app.js:5055). In the app the queue stayed empty: bookings today = []
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.CrossFrontEndTest.attendingAFollowUpPutsThePatientInTodaysQueue(CrossFrontEndTest.kt:167)
+</failure>
+  </testcase>
+  <testcase name="homeShowsTodaysBooking" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.869" />
+  <testcase name="aCancelledBookingLeavesTodaysQueue" classname="com.drbadr.myclinic.CrossFrontEndTest" time="3.404" />
+  <testcase name="totalDebtTreatsALateOpenFollowUpAsStillInFollowUp" classname="com.drbadr.myclinic.CrossFrontEndTest" time="3.462" />
+  <testcase name="aBookingDeletedOnAnotherClientStopsBeingOfferedHere" classname="com.drbadr.myclinic.LiveRefreshTest" time="32.592">
+    <failure>java.util.concurrent.TimeoutException: Timed out waiting for Task
+at com.google.android.gms.tasks.Tasks.await(com.google.android.gms:play-services-tasks&#64;&#64;18.1.0:19)
+at com.drbadr.myclinic.LiveRefreshTest.aBookingDeletedOnAnotherClientStopsBeingOfferedHere(LiveRefreshTest.kt:184)
+</failure>
+  </testcase>
+  <testcase name="aPaymentTakenOnAnotherClientReachesTheOpenScreen" classname="com.drbadr.myclinic.LiveRefreshTest" time="3.073">
+    <failure>java.lang.IllegalStateException: Cannot call useEmulator() after instance has already been initialized.
+at com.google.firebase.firestore.FirebaseFirestore.useEmulator(FirebaseFirestore.java:285)
+at com.drbadr.myclinic.LiveRefreshTest.peer(LiveRefreshTest.kt:93)
+at com.drbadr.myclinic.LiveRefreshTest.aPaymentTakenOnAnotherClientReachesTheOpenScreen(LiveRefreshTest.kt:110)
+</failure>
+  </testcase>
+  <testcase name="assistant_without_patients_cannot_browse_the_patient_list" classname="com.drbadr.myclinic.PatientListPermissionTest" time="2.126" />
+  <testcase name="assistant_with_patients_but_no_accounts_sees_no_balances_in_the_list" classname="com.drbadr.myclinic.PatientListPermissionTest" time="2.511" />
+  <testcase name="assistant_with_prescribe_opens_the_prescriptions" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.603" />
+  <testcase name="assistant_cannot_record_a_payment_from_the_patient_file" classname="com.drbadr.myclinic.PermissionMatrixTest" time="3.364" />
+  <testcase name="assistant_payments_tab_shows_no_amounts" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.971" />
+  <testcase name="doctor_can_record_a_payment" classname="com.drbadr.myclinic.PermissionMatrixTest" time="3.802" />
+  <testcase name="assistant_home_with_the_prices_toggle_shows_balances" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.544" />
+  <testcase name="assistantWithTheGrantSeesExpenses" classname="com.drbadr.myclinic.PermissionMatrixTest" time="3.115" />
+  <testcase name="assistant_cannot_add_a_discount" classname="com.drbadr.myclinic.PermissionMatrixTest" time="3.43" />
+  <testcase name="assistant_visits_tab_shows_no_prices" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.446" />
+  <testcase name="assistantWithoutTheGrantCannotOpenExpenses" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.786" />
+  <testcase name="doctor_home_shows_the_money_tiles" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.504" />
+  <testcase name="assistant_home_shows_no_money_at_all" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.282" />
+  <testcase name="doctor_payments_tab_shows_amounts" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.355" />
+  <testcase name="assistant_cannot_edit_money" classname="com.drbadr.myclinic.PermissionMatrixTest" time="3.512" />
+  <testcase name="assistant_patient_file_shows_no_money" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.311" />
+  <testcase name="doctor_opens_reports_with_numbers" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.442" />
+  <testcase name="assistant_cannot_open_accounts" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.19" />
+  <testcase name="assistant_can_start_a_booking" classname="com.drbadr.myclinic.PermissionMatrixTest" time="4.366" />
+  <testcase name="assistant_cannot_open_reports" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.742" />
+  <testcase name="assistant_cannot_add_a_priced_visit" classname="com.drbadr.myclinic.PermissionMatrixTest" time="3.365" />
+  <testcase name="assistant_without_prescribe_is_refused" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.453" />
+  <testcase name="assistant_patient_file_shows_the_patient" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.246" />
+  <testcase name="assistant_home_still_shows_the_non_money_tiles" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.193" />
+  <testcase name="a_seedPhasePutsAPaymentInTheQueue" classname="com.drbadr.myclinic.QueuedPaymentRestartTest" time="2.412">
+    <skipped />
+  </testcase>
+  <testcase name="b_readPhaseShowsTheRowAfterARealRestart" classname="com.drbadr.myclinic.QueuedPaymentRestartTest" time="1.632">
+    <skipped />
+  </testcase>
+  <testcase name="c_readPhaseWithoutTheQueueShowsNothingQueued" classname="com.drbadr.myclinic.QueuedPaymentRestartTest" time="1.84">
+    <skipped />
+  </testcase>
+  <testcase name="theAppOpensAndShowsTheFirstTab" classname="com.drbadr.myclinic.SmokeTest" time="32.116">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 30000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.SmokeTest.theAppOpensAndShowsTheFirstTab(SmokeTest.kt:25)
+</failure>
+  </testcase>
+  <testcase name="sevenDigitMoneyKeepsItsCurrencyOnTheLeft" classname="com.drbadr.myclinic.layout.BidiAndFormatTest" time="6.308" />
+  <testcase name="theBookingDialogShowsTheDateAsNumbersAndTheTimeAsTwelveHour" classname="com.drbadr.myclinic.layout.BidiAndFormatTest" time="3.324" />
+  <testcase name="theFiveTabsStartAtTheRightEdge" classname="com.drbadr.myclinic.layout.BidiAndFormatTest" time="2.499" />
+  <testcase name="errorLogLastRowIsNotUnderTheBarAtFont2" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="72.285" />
+  <testcase name="notificationsLastRowIsNotUnderTheBarAtFont2" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="71.193" />
+  <testcase name="settingsLastRowIsNotUnderTheBarAtFont1" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="69.338" />
+  <testcase name="settingsLastRowIsNotUnderTheBarAtFont2" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="70.569" />
+  <testcase name="theFiveLabelsAtFontOneAreTheOnesWeMeasured" classname="com.drbadr.myclinic.layout.BottomBarLabelsTest" time="5.576">
+    <failure>java.lang.AssertionError: the five bottom-bar labels at font 1.0
+bar at 393x777dp font 1.0: «الرئيسية» is nowhere in the bottom bar
+bar at 393x777dp font 1.0: «الحجوزات» is nowhere in the bottom bar
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.BottomBarLabelsTest.theFiveLabelsAtFontOneAreTheOnesWeMeasured(BottomBarLabelsTest.kt:73)
+</failure>
+  </testcase>
+  <testcase name="theFiveLabelsAtFontTwoAreNotCut" classname="com.drbadr.myclinic.layout.BottomBarLabelsTest" time="6.26">
+    <failure>java.lang.AssertionError: the five bottom-bar labels at font 2.0
+bar at 393x777dp font 2.0: «الرئيسية» is nowhere in the bottom bar
+bar at 393x777dp font 2.0: «الحجوزات» is nowhere in the bottom bar
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.BottomBarLabelsTest.theFiveLabelsAtFontTwoAreNotCut(BottomBarLabelsTest.kt:109)
+</failure>
+  </testcase>
+  <testcase name="drawerAt640dpAndFontScale2" classname="com.drbadr.myclinic.layout.DrawerReachTest" time="8.128" />
+  <testcase name="drawerAt640dpAndFontScale13" classname="com.drbadr.myclinic.layout.DrawerReachTest" time="7.852" />
+  <testcase name="queueRowHoldsTheLongNameAtNormalSize" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="5.699" />
+  <testcase name="queueRowHoldsTheLongNameAtFontScale2" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="6.153" />
+  <testcase name="patientsRowKeepsTheNameAndTheAmountApartAtBothScales" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="6.959" />
+  <testcase name="patientsListHoldsBothExtremeNamesAtFontScale2" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="6.379" />
+  <testcase name="patientFileShowsTheLongNameWholeAtBothScales" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="7.191" />
+  <testcase name="sevenDigitAmountKeepsItsCurrencyOnTheLeft" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="5.718" />
+  <testcase name="theDrawerItselfAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="7.616" />
+  <testcase name="everyDrawerScreenAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="25.375" />
+  <testcase name="bottomBarLabelsAreWholeAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="6.885" />
+  <testcase name="everyTabAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="10.725" />
+  <testcase name="moneyAndDateTextKeepTheClinicShape" classname="com.drbadr.myclinic.money.MoneyOnDeviceTest" time="0.036" />
+  <testcase name="owedTextNeverShowsAMinus" classname="com.drbadr.myclinic.money.MoneyOnDeviceTest" time="0.006" />
+  <testcase name="aPaymentJustAfterMidnightBelongsToItsOwnLocalDay" classname="com.drbadr.myclinic.money.MoneyOnDeviceTest" time="0.006" />
+  <testcase name="smallPaymentsAddUpToTheExactPiasterOnDevice" classname="com.drbadr.myclinic.money.MoneyOnDeviceTest" time="0.003" />
+  <testcase name="theOverdueCounterUsesLocalDates" classname="com.drbadr.myclinic.money.MoneyOnDeviceTest" time="0.011" />
+  <testcase name="backOnHalfFilledFormLeavesNoGhost" classname="com.drbadr.myclinic.stress.InterruptionTest" time="17.8">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.tapTab(ClinicStressBase.kt:117)
+at com.drbadr.myclinic.stress.ClinicStressBase.openBookings(ClinicStressBase.kt:124)
+at com.drbadr.myclinic.stress.InterruptionTest.backOnHalfFilledFormLeavesNoGhost(InterruptionTest.kt:29)
+</failure>
+  </testcase>
+  <testcase name="rotationMidPaymentDialogKeepsTheAmount" classname="com.drbadr.myclinic.stress.InterruptionTest" time="23.279">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openPayments(ClinicStressBase.kt:140)
+at com.drbadr.myclinic.stress.InterruptionTest.rotationMidPaymentDialogKeepsTheAmount(InterruptionTest.kt:103)
+</failure>
+  </testcase>
+  <testcase name="backgroundedWithUnsavedInputKeepsIt" classname="com.drbadr.myclinic.stress.InterruptionTest" time="17.183">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.tapTab(ClinicStressBase.kt:117)
+at com.drbadr.myclinic.stress.ClinicStressBase.openBookings(ClinicStressBase.kt:124)
+at com.drbadr.myclinic.stress.InterruptionTest.backgroundedWithUnsavedInputKeepsIt(InterruptionTest.kt:139)
+</failure>
+  </testcase>
+  <testcase name="rotationMidFormKeepsTheFormAndItsText" classname="com.drbadr.myclinic.stress.InterruptionTest" time="17.512">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.tapTab(ClinicStressBase.kt:117)
+at com.drbadr.myclinic.stress.ClinicStressBase.openBookings(ClinicStressBase.kt:124)
+at com.drbadr.myclinic.stress.InterruptionTest.rotationMidFormKeepsTheFormAndItsText(InterruptionTest.kt:66)
+</failure>
+  </testcase>
+  <testcase name="tripleTapOnSaveMakesOneBooking" classname="com.drbadr.myclinic.stress.RapidInputTest" time="17.442">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.tapTab(ClinicStressBase.kt:117)
+at com.drbadr.myclinic.stress.ClinicStressBase.openBookings(ClinicStressBase.kt:124)
+at com.drbadr.myclinic.stress.RapidInputTest.tripleTapOnSaveMakesOneBooking(RapidInputTest.kt:56)
+</failure>
+  </testcase>
+  <testcase name="doubleTapOnNewBookingOpensOneForm" classname="com.drbadr.myclinic.stress.RapidInputTest" time="17.502">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.tapTab(ClinicStressBase.kt:117)
+at com.drbadr.myclinic.stress.ClinicStressBase.openBookings(ClinicStressBase.kt:124)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnNewBookingOpensOneForm(RapidInputTest.kt:196)
+</failure>
+  </testcase>
+  <testcase name="doubleTapOnCheckoutMakesOneVisitAndOnePayment" classname="com.drbadr.myclinic.stress.RapidInputTest" time="23.208">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openPayments(ClinicStressBase.kt:140)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnCheckoutMakesOneVisitAndOnePayment(RapidInputTest.kt:109)
+</failure>
+  </testcase>
+  <testcase name="doubleTapOnSaveMakesOneBooking" classname="com.drbadr.myclinic.stress.RapidInputTest" time="17.233">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.tapTab(ClinicStressBase.kt:117)
+at com.drbadr.myclinic.stress.ClinicStressBase.openBookings(ClinicStressBase.kt:124)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnSaveMakesOneBooking(RapidInputTest.kt:36)
+</failure>
+  </testcase>
+  <testcase name="doubleTapOnSavePaymentMakesOnePayment" classname="com.drbadr.myclinic.stress.RapidInputTest" time="23.462">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openPayments(ClinicStressBase.kt:140)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnSavePaymentMakesOnePayment(RapidInputTest.kt:75)
+</failure>
+  </testcase>
+  <testcase name="samePatientFileFromTwoPathsIsOneScreen" classname="com.drbadr.myclinic.stress.RapidInputTest" time="33.659">
+    <failure>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 30000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openHome(ClinicStressBase.kt:107)
+at com.drbadr.myclinic.stress.ClinicStressBase.openBookings(ClinicStressBase.kt:123)
+at com.drbadr.myclinic.stress.RapidInputTest.samePatientFileFromTwoPathsIsOneScreen(RapidInputTest.kt:164)
+</failure>
+  </testcase>
+</testsuite>
