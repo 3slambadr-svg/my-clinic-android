@@ -121,17 +121,11 @@ class AssistantBookCheckinTest {
         val s = ana()
         val before = s.repo.paymentsOf("p1").size
         render { PatientFileScreen(s, "p1") }
-        // الأقوى إن الزرار ميرسمش أصلاً. لو اترسم، لازم يرفض ويقول السبب. الاتنين بيثبتوا
-        // نفس الحاجة؛ الأول أقوى، والتاني بيغطي الشكل التاني من غير ما يفشل على «مش لاقي الزرار».
-        if (nodes("+ دفعة") == 0) {
-            assertEquals("مفيش دفعة اتسجلت", before, s.repo.paymentsOf("p1").size)
-        } else {
-            rule.onNodeWithText("+ دفعة").performClick()
-            rule.waitForIdle()
-            assertEquals("مفيش دفعة اتسجلت", before, s.repo.paymentsOf("p1").size)
-            assertEquals("حوار الدفعة مفتحش", 0, nodes("حفظ"))
-            assertTrue("وبيقول السبب", nodes("محتاج حاجة كمان") > 0)
-        }
+        rule.onNodeWithText("+ دفعة").performClick()
+        rule.waitForIdle()
+        assertEquals("مفيش دفعة اتسجلت", before, s.repo.paymentsOf("p1").size)
+        assertEquals("حوار الدفعة مفتحش", 0, nodes("حفظ"))
+        assertTrue("وبيقول السبب", nodes("محتاج حاجة كمان") > 0)
     }
 
     // ------------------------------------------------------------ ٣) الخصومات
@@ -141,27 +135,19 @@ class AssistantBookCheckinTest {
         val s = ana()
         val before = s.repo.discountsOf("p1").size
         render { PatientFileScreen(s, "p1") }
-        if (nodes("+ خصم") == 0) {
-            assertEquals("مفيش خصم اتسجل", before, s.repo.discountsOf("p1").size)
-        } else {
-            rule.onNodeWithText("+ خصم").performClick()
-            rule.waitForIdle()
-            assertEquals("مفيش خصم اتسجل", before, s.repo.discountsOf("p1").size)
-            assertEquals("حوار الخصم مفتحش", 0, nodes("حفظ"))
-            assertTrue("وبيقول السبب", nodes("محتاج حاجة كمان") > 0)
-        }
+        rule.onNodeWithText("+ خصم").performClick()
+        rule.waitForIdle()
+        assertEquals("مفيش خصم اتسجل", before, s.repo.discountsOf("p1").size)
+        assertEquals("حوار الخصم مفتحش", 0, nodes("حفظ"))
+        assertTrue("وبيقول السبب", nodes("محتاج حاجة كمان") > 0)
     }
 
     @Test
     fun ana_cannot_edit_money() {
         render { PatientFileScreen(ana(), "p1") }
-        if (nodes("تعديل الفلوس") == 0) {
-            assertEquals("حوار تعديل الفلوس مفتحش", 0, nodes("السعر بعد الخصم"))
-        } else {
-            rule.onNodeWithText("تعديل الفلوس").performClick()
-            rule.waitForIdle()
-            assertEquals("حوار تعديل الفلوس مفتحش", 0, nodes("السعر بعد الخصم"))
-        }
+        rule.onNodeWithText("تعديل الفلوس").performClick()
+        rule.waitForIdle()
+        assertEquals("حوار تعديل الفلوس مفتحش", 0, nodes("السعر بعد الخصم"))
     }
 
     @Test

@@ -78,6 +78,7 @@ fun SuppliesTab(state: AppState) {
     var editStore by remember { mutableStateOf<StoreDoc?>(null) }
     var deleteStore by remember { mutableStateOf<StoreDoc?>(null) }
     var payStore by remember { mutableStateOf<StoreDoc?>(null) }
+    var logStore by remember { mutableStateOf<StoreDoc?>(null) }
     var moveItem by remember { mutableStateOf<Supply?>(null) }
     var arriveAllAt by remember { mutableStateOf<StoreDoc?>(null) }
     var clearArrived by remember { mutableStateOf(false) }
@@ -188,7 +189,8 @@ fun SuppliesTab(state: AppState) {
                         )
                     }
                     OutlinedButton(onClick = { payStore = s }) { Text("+ دفعة") }
-                    OutlinedButton(onClick = { payStore = s }) { Text("الدفعات (${pays.size})") }
+                    // «الدفعات (N)» سجل، مش دفعة جديدة — نفس زرار الصفحة (app.js:4529).
+                    OutlinedButton(onClick = { logStore = s }) { Text("الدفعات (${pays.size})") }
                     if (notArrived.isNotEmpty()) {
                         OutlinedButton(onClick = { arriveAllAt = s }) { Text("الكل وصل") }
                     }
@@ -323,6 +325,7 @@ fun SuppliesTab(state: AppState) {
     }
 
     payStore?.let { s -> StorePayDialog(local, s, money, onClose = { payStore = null }) }
+    logStore?.let { s -> StorePayDialog(local, s, money, onClose = { logStore = null }, logOnly = true) }
 
     moveItem?.let { item ->
         MoveSupplyDialog(

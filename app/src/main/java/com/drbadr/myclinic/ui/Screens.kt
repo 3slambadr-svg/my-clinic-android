@@ -153,7 +153,11 @@ fun HomeScreen(state: AppState) {
             Column(Modifier.padding(18.dp)) {
                 Text(
                     "أهلاً " + displayName(state),
-                    style = TextStyle(fontSize = TS.hero, fontWeight = FontWeight.ExtraBold, color = p.onFill)
+                    // أبيض في الوضعين، مش onFill: الهيرو تدرّجه ثابت غامق في النهار والليل،
+                    // وonFill بيقلب غامق في الليل — فالتحية كانت 2.70 على آخر التدرّج.
+                    // أبيض = 5.47 عند أول التدرّج و6.37 عند آخره.
+                    style = TextStyle(fontSize = TS.hero, fontWeight = FontWeight.ExtraBold,
+                        color = androidx.compose.ui.graphics.Color.White)
                 )
                 Text(
                     Fmt.date(today.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()),
@@ -387,15 +391,6 @@ fun HomeScreen(state: AppState) {
                                 // لبكره. «إلغاء المتابعة»: خلاص. نفس التلات أفعال في الصفحة
                                 // (app.js:1726-1729، 5002-5034).
                                 TextButton(onClick = {
-                                    // ليه بنقدّم نفس المستند بدل ما نقفله ونكتب واحد جديد:
-                                    // المتابعة عند الدكتور **ميعاد واحد بيتكرر**، مش سلسلة مواعيد.
-                                    // القفل + مستند جديد بيحوّل التزام متكرر لكومة مستندات مقفولة:
-                                    // القايمة تطلع «خلصت» جنب نفس المريض كل زيارة، وعدّاد المفتوح
-                                    // يزيد، والحاجة اللي الدكتور بيقراها فعلًا (مين مستحق وإمتى)
-                                    // تبقى محتاجة تتجمع من التاريخ بدل ما تكون هي السجل نفسه.
-                                    // عشان كده `missedCount` بيتصفّر على نفس السطر ولسه له معنى:
-                                    // السطر هو الميعاد، وعدّاداته عن الدورة الحالية.
-                                    //
                                     // «حضر» زي الصفحة (`app.js:5002-5034`): المريض يدخل طابور
                                     // النهاردة على طول بحجز «وصل» جاي من المتابعة، **ونفس** مستند
                                     // المتابعة بيتقدّم للميعاد الجاي (تاريخ + المدة، والغياب بيتصفّر).
@@ -460,20 +455,51 @@ fun HomeScreen(state: AppState) {
         }
 
         // ---- مديونيات متأخرة
-        val debtors = state.repo.patients().map { it to money.debt(it.id) }.filter { it.second > 0L }
-            .sortedByDescending { it.second }
-        if (canSeeMoney && debtors.isNotEmpty()) ClinicCard {
+        // الصفحة القديمة بتسمّي الكارت «متأخرين» وتحط فيه اللي عدّى عليهم overdueDays
+        // من غير سداد بس، ومعه عدد الأيام والكام واحد وزرارين: «سداد» وواتساب
+        // (app.js:1770-1790). الكارت هنا كان بيحط كل اللي عليهم فلوس تحت عنوان
+        // «متأخرة» — اللي عليه 100 من امبارح مش متأخر، والرقم اللي فوق العنوان
+        // كان بيقول حاجة غير اللي تحته.
+        val overdueLimit = money.overdueThreshold()
+        val overdueRows = if (canSeeMoney) {
+            money.rows().filter { it.debt > 0L && it.overdueDays >= overdueLimit }
+                .sortedByDescending { it.debt }
+        } else emptyList()
+        if (canSeeMoney && overdueRows.isNotEmpty()) ClinicCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("مديونيات متأخرة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
                 TextButton(onClick = { state.open(Route.Accounts) }) { Text("عرض الكل", style = TextStyle(fontSize = TS.secondary, color = p.primaryDark)) }
             }
-            debtors.take(4).forEach { (pat, bal) ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(pat.name, style = TextStyle(fontSize = TS.body, color = p.text))
-                    Text(
-                        Money(state.repo).owed(bal),
-                        style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.danger)
-                    )
+            Text(
+                "دي مديونيات عدّى عليها ${Ar.days(overdueLimit.toInt())} من غير سداد — ${overdueRows.size} مستنيين.",
+                style = TextStyle(fontSize = TS.meta, color = p.muted)
+            )
+            overdueRows.take(4).forEach { row ->
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Avatar(row.patient.name)
+                    Column(Modifier.weight(1f)) {
+                        Text(row.patient.name, style = TextStyle(fontSize = TS.body, color = p.text))
+                        Text(
+                            "عليه ${money.text(row.balance)} · ${Ar.overdueByDays(row.overdueDays.toInt())}",
+                            style = TextStyle(fontSize = TS.meta, color = p.danger)
+                        )
+                    }
+                    // «سداد» في الصفحة بيفتح حوار الدفعة على المريض ده. الرئيسية هنا
+                    // مالهاش حوار دفعة، فبيفتح «الحسابات» اللي فيها نفس الصف بنفس
+                    // الزرار — لحد ما يتحوّل لمسار «حسابات + المريض ده» (شوف README).
+                    TextButton(onClick = { state.open(Route.Accounts) }) {
+                        Text("سداد", style = TextStyle(fontSize = TS.pill, color = p.primaryDark))
+                    }
+                    WhatsAppButton(onClick = {
+                        openClinicWhatsApp(
+                            ctx, row.patient.phone,
+                            reminderText(row.patient.name, money.text(row.balance))
+                        )
+                    })
                 }
             }
         }
@@ -626,13 +652,17 @@ fun PatientsScreen(state: AppState) {
         return
     }
     var query by remember { mutableStateOf("") }
-    val patients = state.repo.patients().filter { query.isBlank() || it.name.contains(query) }
+    // الصفحة القديمة بتدور بالاسم أو بالرقم (app.js:2113): الدكتور على المكتب
+    // بيلاقي المريض برقم الموبايل اللي في الواتساب، مش بالاسم بالظبط.
+    val patients = state.repo.patients().filter {
+        query.isBlank() || it.name.contains(query, ignoreCase = true) || it.phone.contains(query)
+    }
 
     Column(Modifier.fillMaxSize()) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text("ابحث عن مريض بالاسم") },
+            label = { Text("ابحث عن مريض بالاسم أو الرقم") },
             modifier = Modifier.fillMaxWidth().padding(12.dp)
         )
         LazyColumn(

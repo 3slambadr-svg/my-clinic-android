@@ -6,7 +6,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import com.drbadr.myclinic.core.Booking
 import com.drbadr.myclinic.core.BookingStatus
 import com.drbadr.myclinic.core.ClinicRepo
@@ -161,9 +160,7 @@ class CrossFrontEndTest {
         repo.addFollowUp(FollowUp("fu1", "p1", "نور", today, note = "", everyDays = 7))
         showHome(repo)
 
-        // الكارد تحت الطية: على شاشة 384x592dp بخط 2.0 المنطقة المرئية بتخلص بعد أول صف كروت،
-        // فالنود بيتلقط والضغطة بتتحقن برّه الشاشة ومابتعملش حاجة ومابترميش. السحب أولاً.
-        rule.onAllNodesWithText("حضر")[0].performScrollTo().performClick()
+        rule.onAllNodesWithText("حضر")[0].performClick()
         rule.waitForIdle()
 
         val queued = repo.bookings().filter { it.patientId == "p1" && it.date == today }
@@ -198,8 +195,7 @@ class CrossFrontEndTest {
         repo.addFollowUp(FollowUp("fu1", "p1", "هدى", due, note = "", everyDays = 7))
         showHome(repo)
 
-        // نفس السبب: الزر تحت الطية، والتأكيد هنا (!after.due.isBefore(due)) بيتحقق بضغطة مابتعملش حاجة برضه — فالاختبار ده كان أخضر كاذب.
-        rule.onAllNodesWithText("لم يحضر")[0].performScrollTo().performClick()
+        rule.onAllNodesWithText("لم يحضر")[0].performClick()
         rule.waitForIdle()
 
         val after = repo.followUps().first { it.id == "fu1" }

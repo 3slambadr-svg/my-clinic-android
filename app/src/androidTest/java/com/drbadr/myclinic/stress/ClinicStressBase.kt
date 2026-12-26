@@ -14,7 +14,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.lifecycle.Lifecycle
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.MainActivity
@@ -138,40 +137,10 @@ open class ClinicStressBase {
 
     protected fun openPayments() {
         openMoreRow("المدفوعات")
-        // المهلة دي كانت بتفشل برسالة واحدة: «Condition still not satisfied after 20000 ms»،
-        // ومحدش يعرف الشاشة كانت فين ساعتها — الحوار لسه مفتوح؟ شاشة فاضية؟ لسه على القائمة؟
-        // الرسالة نفسها كانت بتخلي الحكم على التطبيق مستحيل، فبقت تطلع اللي على الشاشة معاها.
-        //
-        // وسبب الفشل نفسه كان حاجة تانية خالص: الاستنى كان على «دفعة مسجلة» بالنص،
-        // والتطبيق بيكتب العربي صح — «دفعة واحدة مسجلة»، «دفعتين مسجلتين»، «3 دفعات مسجلة».
-        // يعني لما يكون فيه دفعتين (حالة البذرة) الاستنى كان بيستنى نص مش موجود في اللغة،
-        // وكان بيقعد ٢٠ ثانية والشاشة مفتوحة ومليانة صفوف. الماركر دلوقتي حاجة مش بتتغير
-        // بالعدد: «تحصيل الشهر». والعدّاد بيتقري بالصيغ التلاتة في paymentsCount().
-        try {
-            rule.waitUntil(timeoutMillis = 20_000) { texts().any { it.contains("تحصيل الشهر") } }
-        } catch (e: ComposeTimeoutException) {
-            val onScreen = runCatching { texts().take(40) }.getOrElse { listOf("<no compose hierarchy: ${it.message}>") }
-            throw AssertionError(
-                "شاشة المدفوعات مافتحتش في 20 ثانية — اللي على الشاشة: $onScreen", e
-            )
-        }
+        rule.waitUntil(timeoutMillis = 20_000) { texts().any { it.contains("دفعة مسجلة") } }
     }
 
-    /**
-     * عدّاد «الدفعات المسجلة» بصيغه التلاتة، لأن العربي بيعرّب العدد مش بيحط رقم:
-     * ٠ → «مفيش دفعات»، ١ → «دفعة واحدة مسجلة»، ٢ → «دفعتين مسجلتين»، ٣+ → «3 دفعات مسجلة».
-     * النسخة القديمة كانت بتقري الصيغة التالتة بس، فكانت بتفشل على دفعتين.
-     */
-    protected fun paymentsCount(): Int {
-        val all = texts().map { normaliseDigits(it).trim() }
-        for (t in all) {
-            Regex("""^(\d+)\s*دفعات مسجلة$""").find(t)?.let { return it.groupValues[1].toInt() }
-        }
-        if (all.any { it == "دفعتين مسجلتين" }) return 2
-        if (all.any { it == "دفعة واحدة مسجلة" }) return 1
-        if (all.any { it.contains("مفيش دفعات") }) return 0
-        throw AssertionError("مفيش عدّاد دفعات على الشاشة بأي صيغة. اللي موجود: ${all.take(40)}")
-    }
+    protected fun paymentsCount(): Int = counter("دفعة مسجلة")
 
     // ---------------------------------------------------------------- the booking form
 

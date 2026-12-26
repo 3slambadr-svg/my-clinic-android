@@ -17,6 +17,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -143,9 +144,22 @@ fun LineIcon(id: Int, size: Int, tint: androidx.compose.ui.graphics.Color, desc:
     )
 }
 
-/** اسم اللي داخل: المدير باسمه، والمساعد بإيمهيله. مفيش اسم ثابت لحساب حد تاني. */
+/**
+ * اسم اللي داخل، من مستند عضويته هو — مش نص ثابت.
+ *
+ * كان «د. محمود» مكتوب في الكود، فأي حساب تاني داخل كان الهيدر بيقول عليه د. محمود
+ * (والمساعد بإيميله حتى لو ليه اسم). الاسم بقى بييجي من `users/{uid}.name` عبر
+ * [IdentityState.Ready.name]، ولو المستند مالوش اسم بنرجع للإيميل — وهو حاجة حقيقية
+ * بتخص الحساب، مش اسم حد تاني.
+ */
 fun displayName(state: AppState): String = when (val i = state.identity) {
-    is IdentityState.Ready -> if (i.role == Role.ADMIN) "د. محمود" else i.email
+    is IdentityState.Ready -> com.drbadr.myclinic.core.displayNameOf(i)
+    else -> ""
+}
+
+/** الدور تحت الاسم (SPEC 138): «مدير» أو «مساعد». */
+fun roleLabel(state: AppState): String = when (val i = state.identity) {
+    is IdentityState.Ready -> if (i.role == Role.ADMIN) "مدير" else "مساعد"
     else -> ""
 }
 
@@ -181,13 +195,27 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         Box(Modifier.size(28.dp).clickable { onMenu() }, contentAlignment = Alignment.Center) {
                             LineIcon(R.drawable.ic_menu, 16, p.text, "القائمة")
                         }
-                        Text(
-                            displayName(state),
-                            style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        // الاسم وتحته الدور (SPEC 138). العمود محدود العرض عشان الاسم
+                        // الطويل ما يزقّش أيقونة البحث بره الشاشة — الإيميل بيوصل ٢٥ حرف.
+                        Column(Modifier.widthIn(max = 148.dp)) {
+                            Text(
+                                displayName(state),
+                                style = TextStyle(fontSize = TS.brand, fontWeight = FontWeight.Bold, color = p.text),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            val role = roleLabel(state)
+                            if (role.isNotBlank()) {
+                                Text(
+                                    role,
+                                    style = TextStyle(fontSize = TS.meta, color = p.muted),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
                     }
                 }
                 // البحث: مقفول = أيقونة صغيرة لوحدها. تتلمس → بتتفتح وتكبر خانة،
@@ -302,14 +330,16 @@ fun ClinicBottomBar(
     modifier: Modifier = Modifier
 ) {
     val p = LocalPalette.current
-    data class Item(val route: Route?, val label: String, val icon: Int)
+    data class Item(val route: Route?, val label: String, val icon: Int, val perm: String? = null)
+    // الشريط السفلي في الصفحة بيتفلتر بنفس الصلاحيات (app.js:1437: navItems = ROUTES
+    // .filter(can)) — تاب «التقارير» مش بيظهر للي مالوش «reports».
     val items = listOf(
         Item(Route.Home, "الرئيسية", R.drawable.ic_home),
-        Item(Route.Bookings, "الحجوزات", R.drawable.ic_bookings),
-        Item(Route.Patients, "المرضى", R.drawable.ic_patients),
-        Item(Route.Reports, "التقارير", R.drawable.ic_chart),
+        Item(Route.Bookings, "الحجوزات", R.drawable.ic_bookings, "book"),
+        Item(Route.Patients, "المرضى", R.drawable.ic_patients, "patients"),
+        Item(Route.Reports, "التقارير", R.drawable.ic_chart, "reports"),
         Item(null, "المزيد", R.drawable.ic_menu)
-    )
+    ).filter { item -> item.perm?.let { state.identity.can(it) } ?: true }
     // الشريط الزجاجي: نفس الارتفاع ونفس الخمسة عناصر ونفس الترتيب. اللي بيتحرك هو
     // مستطيل خفيف تحت التاب النشط، بينزلق بينهم في ٢٦٠ مللي ثانية بدل ما يقفز —
     // نفس إحساس الفيديو من غير ما الشريط نفسه يتحرك من مكانه.
@@ -521,20 +551,26 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         } else {
             Spacer(Modifier.height(14.dp))
         }
+        // نفس ROUTE_PERM في الصفحة القديمة (app.js:1366): الصف اللي صلاحيته مش معاه
+        // مابيظهرش في الدرج أصلاً. قبل كده المساعد كان بيشوف «الحسابات» و«التقارير»
+        // وبيدوسها فيلاقي شاشة بتقول له مش مسموح — عنصر قايمة بيوعد بحاجة مش موجودة.
+        fun allowed(perm: String?): Boolean = perm == null || state.identity.can(perm)
         DrawerRow(state, Route.Home, R.drawable.ic_home, "الرئيسية", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("book")) DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("patients")) DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("accounts")) DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("expenses")) DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("expenses")) DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("prescribe")) DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("reports")) DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
         // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره
         val ctx = LocalContext.current
         val unread = remember(state.revision, AlertSignal.version) { AlertLog.unread(ctx).size }
         DrawerRow(state, Route.Notifications, R.drawable.ic_bell, "الإشعارات", onPick, badge = unread, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick, labelsAlpha = labelsAlpha)
+        // الترتيب من SPEC 130 (الإعدادات آخر واحدة) والحجب من خريطة الصلاحيات — الاتنين
+        // لازم يفضلوا: «سجل الأخطاء» قبلها، والاتنين بيتحجبوا بنفس المفتاح.
+        if (allowed("settings")) DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("settings")) DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick, labelsAlpha = labelsAlpha)
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
         Spacer(Modifier.height(8.dp))

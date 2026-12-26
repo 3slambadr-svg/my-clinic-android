@@ -41,11 +41,19 @@ import com.drbadr.myclinic.core.Patient
 /** نص الروشتة — نسخة واحدة بس، «نسخ» والواتساب بياخدوا منها نفس الحاجة (SPEC 8.4). */
 object RxText {
     /**
-     * نفس شكل النص اللي في الصفحة (`rxText`): المريض، التاريخ، فاصل، الأدوية برقمها،
-     * الملاحظات. اسم العيادة والتليفون مش هنا لأن المستودع مابيوصلهمش — أول ما يوصلوا
-     * (اسم وتليفون في مستند العيادة) بيتضافوا في أول سطر وآخر سطر زي الصفحة.
+     * نفس شكل النص اللي في الصفحة (`rxText`، app.js:2746): «روشتة <اسم العيادة>»،
+     * المريض، التاريخ، فاصل، الأدوية برقمها، الملاحظات، وفي الآخر «ت: <تليفون العيادة>».
+     * اسم العيادة والتليفون بقوا بيوصلوا من مستند العيادة (`repo.clinicName()` /
+     * `clinicPhone()`)، والرسالة دي بتروح لمريض — من غيرهم مش عارف مين بعتها.
      */
-    fun forPatient(rx: Prescription, notes: String = ""): String = buildString {
+    fun forPatient(
+        rx: Prescription,
+        notes: String = "",
+        clinicName: String? = null,
+        clinicPhone: String? = null
+    ): String = buildString {
+        val head = clinicName?.trim().orEmpty()
+        if (head.isNotBlank()) appendLine("روشتة $head")
         appendLine("المريض: ${rx.patientName}")
         appendLine("التاريخ: " + Fmt.date(rx.at))
         appendLine("— — — — —")
@@ -58,6 +66,11 @@ object RxText {
         if (notes.isNotBlank()) {
             appendLine()
             appendLine("ملاحظات: ${notes.trim()}")
+        }
+        val tel = clinicPhone?.trim().orEmpty()
+        if (tel.isNotBlank()) {
+            appendLine()
+            appendLine("ت: $tel")
         }
     }.trim()
 }
@@ -185,7 +198,9 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                             line = "الصورة ماتحفظتش في المعرض: ${saved.exceptionOrNull()?.message}"
                         } else {
                             line = "الصورة اتحفظت في المعرض — دوس + في واتساب وارفقها"
-                            val text = Uri.encode(RxText.forPatient(rx, notes))
+                            val text = Uri.encode(
+                                RxText.forPatient(rx, notes, state.repo.clinicName(), state.repo.clinicPhone())
+                            )
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$intl?text=$text"))
                                 .setPackage("com.whatsapp.w4b")
                             try {
@@ -202,7 +217,12 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                 onClick = {
                     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    cm?.setPrimaryClip(ClipData.newPlainText("روشتة", RxText.forPatient(rx, notes)))
+                    cm?.setPrimaryClip(
+                        ClipData.newPlainText(
+                            "روشتة",
+                            RxText.forPatient(rx, notes, state.repo.clinicName(), state.repo.clinicPhone())
+                        )
+                    )
                     line = "الروشتة اتنسخت"
                 }
             ) { Text("انسخ الروشتة", maxLines = 1, softWrap = false) }

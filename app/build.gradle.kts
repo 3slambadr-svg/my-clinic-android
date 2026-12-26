@@ -179,3 +179,96 @@ dependencies {
     "demoImplementation"("androidx.compose.ui:ui-test-manifest")
     "debugImplementation"("androidx.compose.ui:ui-test-manifest")
 }
+
+// ---------------------------------------------------------------------------------------
+// كل فئة @RunWith(RobolectricTestRunner) مابتبدأش لو الأرتيفاكت ماجاش من Maven: التقرير
+// بيطلع من غيرها، وعدّاد التيستات (C02 في acceptance) بيفضل يعدّي عشان فئات تانية اشتغلت.
+// المهمة دي بتسأل عن كل فئة بعينها بعد التيستات. مربوطة على withType<Test> مش على `test`
+// المجمّعة: اللي بينده هنا هو testDemoUnitTest، و`test` مش بيتنادى في المسار ده أصلاً.
+val robolectricClassesRan = tasks.register("robolectricClassesRan") {
+    group = "verification"
+    description = "كل فئة Robolectric في src/test لازم يكون لها ملف نتيجة — مش بس عدّاد تيستات"
+    val srcRoot: java.io.File = layout.projectDirectory.dir("src/test").asFile
+    val resultsRoot: java.io.File = layout.buildDirectory.dir("test-results").get().asFile
+    doLast {
+        fun readText(f: java.io.File) = f.readText(Charsets.UTF_8)
+        val wanted = mutableListOf<Pair<java.io.File, String>>()
+        val sourceFiles: List<java.io.File> = srcRoot.walkTopDown()
+            .filter { it.isFile && (it.name.endsWith(".kt") || it.name.endsWith(".java")) }
+            .toList()
+        for (f in sourceFiles) {
+            val body = readText(f)
+            if (!body.contains("@RunWith(RobolectricTestRunner::class)") &&
+                !body.contains("@RunWith(RobolectricTestRunner.class)")
+            ) continue
+            val pkg = Regex("^\\s*package\\s+([\\w.]+)", RegexOption.MULTILINE).find(body)?.groupValues?.get(1) ?: ""
+            val cls = Regex("^\\s*(?:open\\s+|internal\\s+|abstract\\s+)*class\\s+(\\w+)", RegexOption.MULTILINE)
+                .find(body)?.groupValues?.get(1)
+            if (cls == null) {
+                println("::error file=${f.path}::ملف Robolectric من غير سطر class — مش قادر أفحصه")
+                continue
+            }
+            wanted.add(f to (if (pkg.isEmpty()) cls else "$pkg.$cls"))
+        }
+        val ran = mutableSetOf<String>()
+        val zero = mutableSetOf<String>()
+        // فشل التيست وفشل الفئة حاجتين مختلفين: failures يعني التوقع غلط، و errors يعني
+        // الفئة نفسها وقعت (Before أو static initialiser) والتيستات ماتشغلتش. عدّاد C02
+        // بيقرا failures بس، فسويت كل التيستات error كانت بتطلع PASS.
+        val failed = mutableMapOf<String, Pair<Int, Int>>()
+        var infra = false
+        if (resultsRoot.exists()) {
+            val resultFiles: List<java.io.File> = resultsRoot.walkTopDown()
+                .filter { it.isFile && it.name.startsWith("TEST-") && it.name.endsWith(".xml") }
+                .toList()
+            for (f in resultFiles) {
+                val body = readText(f)
+                if (body.contains("MavenArtifactFetcher") || body.contains("ExecutionException")) infra = true
+                val fq = f.name.removePrefix("TEST-").removeSuffix(".xml")
+                ran.add(fq)
+                fun attr(name: String): Int =
+                    Regex("\\b$name=\"(\\d+)\"").find(body)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+                if (attr("tests") == 0) zero.add(fq)
+                if (attr("failures") > 0 || attr("errors") > 0) failed[fq] = attr("failures") to attr("errors")
+            }
+        }
+        val missing = wanted.filter { it.second !in ran }
+        println("robolectric classes in sources: ${wanted.size}, with a result file: ${wanted.size - missing.size}")
+        missing.forEach { (f, fq) ->
+            println("::error file=${f.path}::$fq never produced a result file - the class did not start")
+        }
+        zero.sorted().forEach { fq ->
+            println("::error::$fq produced a result file with 0 tests - it started and ran nothing")
+        }
+        // الفشل والخطأ حاجتين: التوقع غلط ≠ الفئة وقعت قبل ما التيست يبدأ.
+        failed.toSortedMap().forEach { (fq, counts) ->
+            val f = counts.first
+            val e = counts.second
+            val what = when {
+                f > 0 && e > 0 -> "$f test failure(s) and $e error(s) - errors are the class throwing outside a test (Before or a static initialiser)"
+                e > 0 -> "$e error(s) - the class threw outside a test (Before or a static initialiser), so its tests never ran"
+                else -> "$f test failure(s) - the tests ran and the expectation was wrong"
+            }
+            println("::error::$fq: $what")
+        }
+        if (missing.isNotEmpty() || zero.isNotEmpty() || failed.isNotEmpty()) {
+            if (infra) println(
+                "cause: a Maven artifact fetch failed in this run (MavenArtifactFetcher) - " +
+                    "counted as one infrastructure failure, not as ${missing.size + zero.size} separate test failure(s)"
+            )
+            throw GradleException(
+                "Robolectric classes did not pass: " +
+                    (missing.map { it.second } + zero + failed.keys).distinct().joinToString(", ")
+            )
+        }
+    }
+}
+
+tasks.withType<Test>().configureEach { finalizedBy(robolectricClassesRan) }
+
+// ---------------------------------------------------------------------------------------
+// الـandroidTest هو اللي بيشتغل على التليفون، ومحدش كان بيترجمه غير شريحة الجهاز.
+// C02 كان بيطلع أخضر (146/0/20) والمصدر اللي بيتشغّل على جهاز مش بيترجم أصلاً — تلات
+// مراجع مش محلولة في 4ce49b6، والتليفون عمره ما شاف تيست. المهمة دي بتربط ترجمة
+// androidTest على أي Test، فأول ما المصدر يتكسر الـC02 يبقى أحمر مش أخضر.
+tasks.withType<Test>().configureEach { dependsOn("compileDemoAndroidTestKotlin") }
