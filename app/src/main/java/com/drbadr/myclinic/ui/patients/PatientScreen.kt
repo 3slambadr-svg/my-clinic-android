@@ -41,7 +41,6 @@ import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.Route
-import com.drbadr.myclinic.ui.international
 
 /**
  * ملف المريض — ترتيب التطبيق القديم (PatientActivity): صف الهيد، مربعات الفلوس التلاتة،
