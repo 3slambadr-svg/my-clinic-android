@@ -59,8 +59,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -494,6 +497,16 @@ fun ClinicBottomBar(
                             // تسميته هو بالظبط التاب اللي بيدوّر عليه. لما الخمس كلمات
                             // مايدخلوش، بنصغّر الخط (بحد أدنى ~0.8 من مقاس المستخدم)
                             // وبنسيب النقط تقص — الكلمة المقصوصة تفضل كلمة.
+                            // مقاس تسمية الشريط بيتحدّ عند 1.3× مهما كان مقاس خط المستخدم.
+                            // التسمية دي اختصار مش محتوى: أسماء المرضى والأرقام والروشتة
+                            // والإعدادات كلها لسه بتحترم 2.0 بالكامل. كلمة ناقصة أو مايلة
+                            // مالهاش لازمة، وكلمة كاملة عند 1.3 أنفع من الاتنين.
+                            CompositionLocalProvider(
+                                LocalDensity provides Density(
+                                    density = density.density,
+                                    fontScale = density.fontScale.coerceAtMost(1.3f)
+                                )
+                            ) {
                             Text(
                                 label,
                                 style = TextStyle(
@@ -514,6 +527,7 @@ fun ClinicBottomBar(
                                 // الحرف بيتقطع. النقط بتبان، والقطع لأ.
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
+                            }
                         }
                     }
                 }
