@@ -3140,6 +3140,54 @@ def write_summary(sha, md5, version):
 
 # ---------------------------------------------------------------- main
 
+def run_settings_capture():
+    """C27: the whole Settings screen, one frame per scroll step.
+
+    A single viewport hides the bottom half of a screen that scrolls, and "send me a screenshot
+    of the settings" means every setting, not the top of the page. This walks the screen to its
+    end, one frame per step, and records which step each item first appeared on, so a reader can
+    point at a frame instead of guessing where an item lives.
+    """
+    cid = "C27"
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    ensure_home()
+    ok, why = go_tab(CFG.get("bottomNavSpec", ["", "", "", "", "المزيد"])[4])
+    if not ok:
+        check(cid, "settings_full_capture", "FAIL", "the drawer did not open: %s" % why, d)
+        return
+    hits, _ = find_scroll("الإعدادات")
+    if not hits:
+        check(cid, "settings_full_capture", "FAIL",
+              "«الإعدادات» is not in the drawer, so there was nothing to capture", d)
+        return
+    tap(*hits[0]["tap"])
+    time.sleep(1.5)
+    seen, items, frames, prev = [], [], 0, None
+    for step in range(1, 9):
+        xml = ui()
+        key = hashlib_md5("\n".join(texts(xml)))
+        fresh = [t for t in texts(xml) if t.strip() and t not in seen]
+        seen.extend(fresh)
+        items.extend({"text": t, "step": step} for t in fresh)
+        shot(os.path.join(d, "step_%02d.png" % step))
+        frames += 1
+        if prev is not None and key == prev:
+            break
+        prev = key
+        swipe_up()
+        time.sleep(0.9)
+    with open(os.path.join(d, "items.json"), "w", encoding="utf-8") as f:
+        json.dump({"frames": frames, "items": items}, f, ensure_ascii=False, indent=1)
+    check(cid, "settings_full_capture", "PASS",
+          "%d frame(s), %d distinct text(s), in the order they appeared" % (frames, len(items)), d)
+
+
+def hashlib_md5(s):
+    import hashlib
+    return hashlib.md5(s.encode("utf-8")).hexdigest()
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     if not APK or not os.path.exists(APK):
@@ -3231,6 +3279,8 @@ def main():
         guarded(run_visit_items, CFG.get("visits", {}).get("id", "C21"), "visit_items")
     if want("lock"):
         guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
+    if want("shots"):
+        guarded(run_settings_capture, "C27", "settings_full_capture")
     # C30 asks whether the build he would install reaches its first screen. On the demo package
     # there is no sign-in to reach, so running it there is a red that says nothing about the app
     # — and a red that always burns teaches everyone to ignore red.
