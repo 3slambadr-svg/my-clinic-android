@@ -43,10 +43,15 @@ def main():
         print("\n".join(out))
         return
     green = [r for r in rows if r.get("verdict") == "PASS"]
-    red = [r for r in rows if r.get("verdict") == "FAIL"]
-    lost = [r for r in rows if r.get("verdict") not in ("PASS", "FAIL")]
-    out.append("%d lane job(s): **%d green, %d red, %d with no verdict**."
-               % (len(rows), len(green), len(red), len(lost)))
+    # A lane whose device never became usable measured nothing. It is not a red against the
+    # app and it is not a lane with no verdict: it is its own number, so a reader can see how
+    # much of the night the emulator ate instead of the app.
+    env = [r for r in rows if r.get("device_never_usable")]
+    red = [r for r in rows if r.get("verdict") == "FAIL" and not r.get("device_never_usable")]
+    lost = [r for r in rows if r.get("verdict") not in ("PASS", "FAIL")
+            and not r.get("device_never_usable")]
+    out.append("%d lane job(s): **%d green, %d red, %d the device never became usable, "
+               "%d with no verdict**." % (len(rows), len(green), len(red), len(env), len(lost)))
     out.append("")
     out.append("| lane | group | Android | screen | locale | font | checks | pass | fail | not tested | verdict | seconds |")
     out.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
@@ -61,8 +66,14 @@ def main():
             r.get("locale", ""), r.get("font_scale", ""),
             len(r.get("checks_run") or []) or r.get("checks_requested", ""),
             c.get("PASS", 0), c.get("FAIL", 0), c.get("NOT-TESTED", 0),
-            r.get("verdict", "NO VERDICT"), r.get("seconds", "")))
+            ("NOT-TESTED (device)" if r.get("device_never_usable")
+             else r.get("verdict", "NO VERDICT")), r.get("seconds", "")))
     out.append("")
+    for r in sorted(rows, key=lambda r: (str(r.get("lane")), str(r.get("group")))):
+        if r.get("device_never_usable"):
+            why = (r.get("env_blocked") or [{}])[0].get("detail", "")
+            out.append("- **%s / %s measured nothing**: the device never became usable — %s"
+                       % (r.get("lane"), r.get("group") or "", str(why)[:300]))
     for r in sorted(rows, key=lambda r: (str(r.get("lane")), str(r.get("group")))):
         if r.get("failed") or r.get("error"):
             reds = r.get("reds") or {}

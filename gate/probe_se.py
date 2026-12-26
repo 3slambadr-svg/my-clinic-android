@@ -1111,8 +1111,8 @@ def main():
             home = start()
         except _TooLong as e:
             home = False
-            why = ("the device stopped answering (%s): «Pixel Launcher isn't responding» was on screen "
-                   "and P00 gave up after %d s instead of retrying into the job's sixty-minute ceiling"
+            why = ("ENV: the device never became usable (%s): «Pixel Launcher isn't responding» was "
+                   "on screen and P00 gave up after %d s. Nothing about the app was measured."
                    % (e, P00_BUDGET))
         rec("P00", "app_reaches_home", home,
             "home anchor «حجوزات النهاردة»" if home else

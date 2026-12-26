@@ -72,8 +72,26 @@ def main():
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     failed = [r["id"] for r in rows if r["status"] == "FAIL"]
+    # A red that begins with ENV: is the device, not the app: the probe could not measure
+    # anything after it. On 51958096214 the pixel5 emulator's launcher ANR'd and P00 gave up
+    # after 240 s, and the lane came back as a suite result with 2 failed — the same shape as
+    # an app red. A lane that never became usable says so and is not counted against the app.
+    env_blocked = [r for r in rows if r["status"] == "FAIL" and r["detail"].startswith("ENV:")]
+    # lane_setup.sh writes device.json when the device never answered adb at all, which is
+    # before any probe row exists. Same conclusion, earlier evidence.
+    try:
+        dev = json.load(open(os.path.join(OUT, "device.json"), encoding="utf-8"))
+    except Exception:
+        dev = {}
+    if dev.get("device_never_usable") and not env_blocked:
+        env_blocked = [{"id": "P0a", "detail": "ENV: the device never became usable (%s)"
+                        % dev.get("why", "no reason recorded")}]
+    app_failed = [r["id"] for r in failed if r not in [e["id"] for e in env_blocked]]
     # A probe that printed nothing is not a pass, whatever it exited with.
-    verdict = "PASS" if rc == 0 and rows and not failed else "FAIL"
+    if env_blocked and not app_failed:
+        verdict = "NOT-TESTED"
+    else:
+        verdict = "PASS" if rc == 0 and rows and not failed else "FAIL"
     data = {
         "lane": lane.get("name") or os.environ.get("LANE_NAME") or "?",
         "group": os.environ.get("LANE_GROUP", ""),
@@ -86,7 +104,9 @@ def main():
         "driver": "probe_se",
         "checks_run": [r["id"] for r in rows],
         "counts": counts,
-        "failed": failed,
+        "failed": app_failed,
+        "device_never_usable": bool(env_blocked),
+        "env_blocked": [{"id": r["id"], "detail": r["detail"]} for r in env_blocked],
         "not_tested": [r["id"] for r in rows if r["status"] in ("NOT-TESTED", "SKIP")],
         "reds": {r["id"]: r["detail"] for r in rows if r["status"] == "FAIL"},
         "seconds": round(secs, 1),
@@ -100,6 +120,12 @@ def main():
         json.dump(data, f, ensure_ascii=False, indent=1)
     print("lane: %s after %.1f s, %s (%d checks, %d failed)"
           % (data["lane"], secs, verdict, len(rows), len(failed)), flush=True)
+    if env_blocked:
+        print("::warning::lane %s: the device never became usable — %s"
+              % (data["lane"], env_blocked[0]["detail"]), flush=True)
+        # red, because a lane that measured nothing must be seen, and named as the device's
+        # fault in lane.json so the report does not charge it to the app.
+        return 1
     return 0 if verdict == "PASS" else 1
 
 
