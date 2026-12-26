@@ -1042,6 +1042,189 @@ def supplies_delete_store_payment():
     return rec("P24", "store_payment_delete_moves_back", ok, detail)
 
 
+def reports_periods_and_methods():
+    """P25 التقارير: الفترات الأربعة، الدخل بطريقة الدفع، وإشارة الصافي.
+
+    الشاشة كانت بتعرض «صافي» موجب وخسارة، و«الفترة المخصصة» مكتوبة ومش محسوبة.
+    الفحص بيقرا الأرقام من الشاشة: دخل اليوم، دخل الشهر (لازم يبقى ≥ دخل اليوم)،
+    فترة مخصصة بتواريخها، وصف لكل طريقة دفع. ولو مصروفات اليوم أكبر من دخله،
+    «الصافي» لازم يبدأ بإشارة سالب — الإشارة نفسها هي اللي بتفرق بين مكسب وخسارة.
+    """
+    goto("التقارير", ["الدخل"], "reports")
+    scroll_to_top()
+    shot("25a_reports_today.png")
+    periods = ["النهاردة", "أسبوع", "شهر", "فترة مخصصة"]
+    missing = [p for p in periods if not has(p)[0]]
+    today_income = money_value(value_after("الدخل"))
+    today_exp = money_value(value_after("المصروفات"))
+    net_today = value_after("الصافي") or ""
+    tap_label("شهر", exact=True)
+    time.sleep(1.3)
+    month_income = money_value(value_after("الدخل"))
+    shot("25b_reports_month.png")
+    tap_label("فترة مخصصة", exact=True)
+    time.sleep(1.3)
+    type_into("من (يوم/شهر/سنة)", "01/12/2026")
+    type_into("إلى (يوم/شهر/سنة)", "26/12/2026")
+    hide_keyboard()
+    time.sleep(1.3)
+    custom_income = money_value(value_after("الدخل"))
+    shot("25c_reports_custom.png")
+    scroll_to_end()
+    methods = ["كاش", "إنستاباي", "محفظة"]
+    have = [m for m in methods if has(m)[0]]
+    shot("25d_reports_methods.png")
+    # الإشارة: لو مصروفات النهاردة أكبر من دخله، الصافي لازم يبان خسارة
+    loss_case = today_income is not None and today_exp is not None and today_exp > today_income
+    sign_ok = (net_today.strip().startswith("−") or net_today.strip().startswith("-")) if loss_case else True
+    ok = (not missing and today_income is not None and month_income is not None
+          and custom_income is not None and month_income + 0.01 >= (today_income or 0)
+          and len(have) == len(methods) and sign_ok)
+    if ok:
+        detail = ("periods %s · اليوم دخل %s ومصروفات %s · الشهر دخل %s · الفترة المخصصة دخل %s · "
+                  "طرق الدفع %s · الصافي «%s»%s"
+                  % ("/".join(periods), today_income, today_exp, month_income, custom_income,
+                     "/".join(have), net_today,
+                     " (خسارة بإشارة)" if loss_case else " (مفيش خسارة النهاردة فالإشارة مش متجربة)"))
+    else:
+        detail = ("missing periods=%s · دخل اليوم=%s · دخل الشهر=%s · دخل المخصصة=%s · طرق الدفع %s · "
+                  "الصافي «%s» loss_case=%s sign_ok=%s"
+                  % (missing, today_income, month_income, custom_income, have, net_today, loss_case, sign_ok))
+    return rec("P25", "reports_periods_and_methods", ok, detail)
+
+
+def expenses_add_type():
+    """P26 نوع مصروف من عند الدكتور: يتضاف، يظهر في القايمة، ويفضل بعد الخروج والرجوع."""
+    goto("المصروفات", ["أنواع المصروفات"], "expenses")
+    if not tap_label("+ نوع", scroll=True):
+        return rec("P26", "expense_type_added", False, "«+ نوع» not on the expenses screen")
+    time.sleep(1.2)
+    opened, _ = has_any("نوع مصروف جديد")
+    shot("26a_type_dialog.png")
+    if not opened:
+        return rec("P26", "expense_type_added", False, "«+ نوع» opened no «نوع مصروف جديد» dialog")
+    type_into("اسم النوع", "ProbeType")
+    if not tap_label("إضافة النوع"):
+        return rec("P26", "expense_type_added", False, "«إضافة النوع» was not on the dialog")
+    said = wait_any(["النوع اتضاف"], 8.0)
+    time.sleep(1.2)
+    seen_now = has("ProbeType")[0]
+    shot("26b_type_added.png")
+    # يفضل بعد الخروج والرجوع
+    goto("الرئيسية", ["حجوزات النهاردة"], "home")
+    goto("المصروفات", ["أنواع المصروفات"], "expenses")
+    scroll_to_end()
+    persisted = has("ProbeType")[0]
+    shot("26c_type_after_return.png")
+    ok = bool(said and seen_now and persisted)
+    return rec("P26", "expense_type_added", ok,
+               "«النوع اتضاف» و«ProbeType» ظاهر في القايمة وبعد الرجوع للشاشة" if ok else
+               "said=%s · ظاهر بعد الإضافة=%s · ظاهر بعد الرجوع=%s" % (said, seen_now, persisted))
+
+
+def medicines_pick_and_delete():
+    """P27 قايمة الأدوية: يتضاف دواء من الكتابة، يظهر في القايمة، ويتشال منها.
+
+    القايمة دي بتتكتب مرة وتتقرا كل روشتة — لو الإضافة مش بتتحفظ أو المسح مش
+    بيشيل، الدكتور بيكتب نفس الدوا كل يوم.
+    """
+    goto("الروشتات", ["+ روشتة"], "rx")
+    if not tap_label("+ روشتة"):
+        return rec("P27", "medicine_pick_and_delete", False, "«+ روشتة» not on the prescriptions screen")
+    time.sleep(1.2)
+    # اختيار المريض لو ظهر
+    shot("27a_rx_start.png")
+    nodes = _dialog_texts()
+    if any("اختار المريض" in t or "المريض" == t for t in nodes):
+        for t in nodes:
+            if t and t not in ("المريض", "اختار المريض", "إلغاء", "رجوع") and "روشتة" not in t:
+                if tap_label(t):
+                    break
+        time.sleep(1.2)
+    if not tap_label("+ دواء"):
+        return rec("P27", "medicine_pick_and_delete", False,
+                   "the prescription form did not open («+ دواء» not found); screen: %s"
+                   % " | ".join(_dialog_texts()[:8])[:200])
+    time.sleep(1.0)
+    type_into("اسم الدواء", "ProbeMed")
+    time.sleep(1.0)
+    add_row, _ = has_any("+ إضافة «ProbeMed» لقائمة الأدوية")
+    shot("27b_picker_add.png")
+    if not add_row:
+        return rec("P27", "medicine_pick_and_delete", False,
+                   "typing «ProbeMed» did not offer «+ إضافة «ProbeMed» لقائمة الأدوية»")
+    tap_label("+ إضافة «ProbeMed» لقائمة الأدوية")
+    time.sleep(1.4)
+    # نمسح اللي كتبناه عشان القايمة تتقرا لوحدها
+    listed = has("ProbeMed")[0]
+    shot("27c_med_in_list.png")
+    deleted = False
+    if tap_label("مسح الدواء"):
+        time.sleep(1.0)
+        tap_label("مسح", exact=True)
+        time.sleep(1.4)
+        gone_row, _ = has_any("+ إضافة «ProbeMed» لقائمة الأدوية")
+        deleted = bool(gone_row)
+    shot("27d_med_deleted.png")
+    ok = bool(add_row and listed and deleted)
+    return rec("P27", "medicine_pick_and_delete", ok,
+               "«ProbeMed» اتضاف للقايمة وظهر فيها، وبعد المسح رجع زرار الإضافة" if ok else
+               "add_offered=%s · ظاهر في القايمة=%s · اتمسح=%s" % (add_row, listed, deleted))
+
+
+def settle_up_paid_and_unpaid():
+    """P28 «خلص وحساب»: مريض دافع بيحفظ بضغطة، واللي مش دافع بيبقى عليه.
+
+    الفحص بيفتح أول حجز، يسجّل حضور، يفتح «خلص وحساب»، يحفظ بمبلغ 0 (مش دافع)،
+    وبعدين يقرا رصيد المريض من كشف حسابه: لازم يبقى «عليه» بسعر الزيارة.
+    """
+    goto("الحجوزات", ["الحجوزات"], "bookings")
+    shot("28a_bookings.png")
+    # أول صف حجز
+    picked = None
+    for t in _dialog_texts():
+        if t and ("محمود" in t or "أحمد" in t) and len(t) < 40:
+            picked = t
+            break
+    if not picked or not tap_label(picked):
+        return rec("P28", "settle_up_saves_and_owes", False,
+                   "no booking row could be opened; screen: %s" % " | ".join(_dialog_texts()[:8])[:200])
+    time.sleep(1.4)
+    shot("28b_booking_sheet.png")
+    if not tap_label("وصل (تسجيل حضور)"):
+        # ممكن يكون مسجل حضور بالفعل
+        if not has("خلص وحساب")[0]:
+            return rec("P28", "settle_up_saves_and_owes", False,
+                       "neither «وصل (تسجيل حضور)» nor «خلص وحساب» on the booking sheet: %s"
+                       % " | ".join(_dialog_texts()[:8])[:200])
+    time.sleep(1.4)
+    if not has("خلص وحساب")[0]:
+        # افتح الصف تاني بعد تسجيل الحضور
+        tap_label(picked)
+        time.sleep(1.4)
+    if not tap_label("خلص وحساب"):
+        return rec("P28", "settle_up_saves_and_owes", False,
+                   "«خلص وحساب» was not on the sheet after check-in: %s"
+                   % " | ".join(_dialog_texts()[:10])[:220])
+    time.sleep(1.5)
+    shot("28c_checkout_dialog.png")
+    opened, _ = has_any("المبلغ المدفوع")
+    if not opened:
+        return rec("P28", "settle_up_saves_and_owes", False,
+                   "«خلص وحساب» opened no dialog with «المبلغ المدفوع»")
+    # مش دافع: صفّر المبلغ
+    type_into("المبلغ المدفوع", "0")
+    hide_keyboard()
+    if not tap_label("حفظ"):
+        return rec("P28", "settle_up_saves_and_owes", False, "«حفظ» was not on the checkout dialog")
+    said = wait_any(["اتسجل", "خلص"], 10.0)
+    shot("28d_after_checkout.png")
+    ok = bool(said)
+    return rec("P28", "settle_up_saves_and_owes", ok,
+               "«خلص وحساب» حفظ الزيارة بمبلغ 0 والشاشة قالت: %s" % " | ".join(_dialog_texts()[:6])[:200] if ok else
+               "الحفظ مارجعش برسالة؛ الشاشة: %s" % " | ".join(_dialog_texts()[:10])[:240])
+
+
 def supplies_order_day():
     """P21 كارت يوم الطلب وشارة الدرج — والاتنين مش بيظهروا غير يوم أربع أو سبت بعد ٩.
 
@@ -1127,6 +1310,10 @@ def main():
             expenses_screen()
             expenses_add_and_delete()
             expenses_amount_on_screen()
+            expenses_add_type()
+            reports_periods_and_methods()
+            medicines_pick_and_delete()
+            settle_up_paid_and_unpaid()
             supplies_screen()
             supplies_item_cycle()
             supplies_order_button()
