@@ -1,0 +1,676 @@
+INFO: Constructing runner from config.
+INFO: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "com.drbadr.myclinic.demo"
+    test_package: "com.drbadr.myclinic.demo.test"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+INFO: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk"
+  install_options {
+  }
+}
+apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk"
+  install_options {
+  }
+}
+
+INFO: No installables found in test fixture. Nothing to install.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk] on device emulator-5554.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk] on device emulator-5554.
+INFO: Start logcat streaming.
+INFO: Running Android Instrumentation driver.
+INFO: Copying files from device to host: /sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output to /home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/connected_android_test_additional_output/demoAndroidTest/connected/emulator-5554 - 14
+WARNING: Failed to retrieve logcat for some test cases. We retrieved logcat for 97 test cases out of 99 tests.
+INFO: Stop logcat streaming.
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.the_doctor_still_sees_everything: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_can_still_work_the_queue: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_sees_no_amounts_in_the_discounts_tab: PASSED
+SEVERE: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_restore_or_export_a_backup: FAILED
+java.lang.AssertionError: java.lang.AssertionError: النسخ الاحتياطي والاسترجاع مقفول: مفيش تصدير expected:<0> but was:<1>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_restore_or_export_a_backup(AssistantBookCheckinTest.kt:228)
+
+java.lang.AssertionError: النسخ الاحتياطي والاسترجاع مقفول: مفيش تصدير expected:<0> but was:<1>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_restore_or_export_a_backup(AssistantBookCheckinTest.kt:228)
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_can_still_pick_a_patient_to_book: PASSED
+SEVERE: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_edit_the_medicine_list: FAILED
+java.lang.AssertionError: java.lang.AssertionError: قايمة الأدوية للقراية بس expected:<0> but was:<1>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_edit_the_medicine_list(AssistantBookCheckinTest.kt:237)
+
+java.lang.AssertionError: قايمة الأدوية للقراية بس expected:<0> but was:<1>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_edit_the_medicine_list(AssistantBookCheckinTest.kt:237)
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_accounts: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_expenses: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_add_a_discount: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_todays_collections: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_supplies: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_home_shows_no_money_but_still_shows_the_queue: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_edit_money: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.the_doctor_still_gets_the_backup_card: PASSED
+SEVERE: Execute com.drbadr.myclinic.AssistantBookCheckinTest.settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app: FAILED
+java.lang.AssertionError: java.lang.AssertionError: بيقول السبب
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.AssistantBookCheckinTest.settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app(AssistantBookCheckinTest.kt:254)
+
+java.lang.AssertionError: بيقول السبب
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.AssistantBookCheckinTest.settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app(AssistantBookCheckinTest.kt:254)
+SEVERE: Execute com.drbadr.myclinic.AssistantBookCheckinTest.a_non_admin_with_the_patients_key_still_does_not_get_the_backup_card: FAILED
+java.lang.AssertionError: java.lang.AssertionError: مفيش زرار نسخة لغير المدير expected:<0> but was:<1>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.AssistantBookCheckinTest.a_non_admin_with_the_patients_key_still_does_not_get_the_backup_card(AssistantBookCheckinTest.kt:284)
+
+java.lang.AssertionError: مفيش زرار نسخة لغير المدير expected:<0> but was:<1>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.AssistantBookCheckinTest.a_non_admin_with_the_patients_key_still_does_not_get_the_backup_card(AssistantBookCheckinTest.kt:284)
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_settings_opens_but_the_admin_sections_are_closed: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_record_a_payment_from_the_patient_file: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_the_payments_screen: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_reports: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_sees_no_amounts_in_the_payments_tab: PASSED
+SEVERE: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_a_patient_file_without_the_patients_key: FAILED
+java.lang.AssertionError: java.lang.AssertionError: ملف المريض مقفول من غير مفتاح المرضى expected:<0> but was:<1>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_a_patient_file_without_the_patients_key(AssistantBookCheckinTest.kt:294)
+
+java.lang.AssertionError: ملف المريض مقفول من غير مفتاح المرضى expected:<0> but was:<1>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_a_patient_file_without_the_patients_key(AssistantBookCheckinTest.kt:294)
+SEVERE: Execute com.drbadr.myclinic.CrossFrontEndTest.missingAFutureFollowUpDoesNotMoveItEarlier: FAILED
+java.lang.AssertionError: java.lang.AssertionError: the web page refuses to record a miss before the appointment day (app.js:5093). The app moved it from 2026-12-31 to 2026-12-27
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.CrossFrontEndTest.missingAFutureFollowUpDoesNotMoveItEarlier(CrossFrontEndTest.kt:206)
+
+java.lang.AssertionError: the web page refuses to record a miss before the appointment day (app.js:5093). The app moved it from 2026-12-31 to 2026-12-27
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.CrossFrontEndTest.missingAFutureFollowUpDoesNotMoveItEarlier(CrossFrontEndTest.kt:206)
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.aFollowUpCreatedOnTheWebPageShowsThePatientsName: PASSED
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.attendingAFollowUpPutsThePatientInTodaysQueue: PASSED
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.homeShowsTodaysBooking: PASSED
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.aCancelledBookingLeavesTodaysQueue: PASSED
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.totalDebtTreatsALateOpenFollowUpAsStillInFollowUp: PASSED
+INFO: Execute com.drbadr.myclinic.LiveRefreshTest.aBookingDeletedOnAnotherClientStopsBeingOfferedHere: IGNORED
+INFO: Execute com.drbadr.myclinic.LiveRefreshTest.aPaymentTakenOnAnotherClientReachesTheOpenScreen: IGNORED
+INFO: Execute com.drbadr.myclinic.PatientListPermissionTest.assistant_without_patients_cannot_browse_the_patient_list: PASSED
+INFO: Execute com.drbadr.myclinic.PatientListPermissionTest.assistant_with_patients_but_no_accounts_sees_no_balances_in_the_list: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_with_prescribe_opens_the_prescriptions: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_cannot_record_a_payment_from_the_patient_file: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_payments_tab_shows_no_amounts: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.doctor_can_record_a_payment: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_home_with_the_prices_toggle_shows_balances: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistantWithTheGrantSeesExpenses: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_cannot_add_a_discount: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_visits_tab_shows_no_prices: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistantWithoutTheGrantCannotOpenExpenses: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.doctor_home_shows_the_money_tiles: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_home_shows_no_money_at_all: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.doctor_payments_tab_shows_amounts: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_cannot_edit_money: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_patient_file_shows_no_money: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.doctor_opens_reports_with_numbers: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_cannot_open_accounts: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_can_start_a_booking: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_cannot_open_reports: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_cannot_add_a_priced_visit: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_without_prescribe_is_refused: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_patient_file_shows_the_patient: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_home_still_shows_the_non_money_tiles: PASSED
+INFO: Execute com.drbadr.myclinic.QueuedPaymentRestartTest.a_seedPhasePutsAPaymentInTheQueue: IGNORED
+org.junit.AssumptionViolatedException: org.junit.AssumptionViolatedException: مش مرحلة seed — اللانة لازم تشغّلها بـ -e phase seed
+at org.junit.Assume.assumeTrue(Assume.java:68)
+at com.drbadr.myclinic.QueuedPaymentRestartTest.a_seedPhasePutsAPaymentInTheQueue(QueuedPaymentRestartTest.kt:146)
+at java.lang.reflect.Method.invoke(Native Method)
+at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+at org.junit.runners.Suite.runChild(Suite.java:128)
+at org.junit.runners.Suite.runChild(Suite.java:27)
+at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+
+org.junit.AssumptionViolatedException: مش مرحلة seed — اللانة لازم تشغّلها بـ -e phase seed
+at org.junit.Assume.assumeTrue(Assume.java:68)
+at com.drbadr.myclinic.QueuedPaymentRestartTest.a_seedPhasePutsAPaymentInTheQueue(QueuedPaymentRestartTest.kt:146)
+at java.lang.reflect.Method.invoke(Native Method)
+at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+at org.junit.runners.Suite.runChild(Suite.java:128)
+at org.junit.runners.Suite.runChild(Suite.java:27)
+at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+INFO: Execute com.drbadr.myclinic.QueuedPaymentRestartTest.b_readPhaseShowsTheRowAfterARealRestart: IGNORED
+org.junit.AssumptionViolatedException: org.junit.AssumptionViolatedException: مش مرحلة read — اللانة لازم تشغّلها بـ -e phase read
+at org.junit.Assume.assumeTrue(Assume.java:68)
+at com.drbadr.myclinic.QueuedPaymentRestartTest.b_readPhaseShowsTheRowAfterARealRestart(QueuedPaymentRestartTest.kt:159)
+at java.lang.reflect.Method.invoke(Native Method)
+at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+at org.junit.runners.Suite.runChild(Suite.java:128)
+at org.junit.runners.Suite.runChild(Suite.java:27)
+at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+
+org.junit.AssumptionViolatedException: مش مرحلة read — اللانة لازم تشغّلها بـ -e phase read
+at org.junit.Assume.assumeTrue(Assume.java:68)
+at com.drbadr.myclinic.QueuedPaymentRestartTest.b_readPhaseShowsTheRowAfterARealRestart(QueuedPaymentRestartTest.kt:159)
+at java.lang.reflect.Method.invoke(Native Method)
+at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+at org.junit.runners.Suite.runChild(Suite.java:128)
+at org.junit.runners.Suite.runChild(Suite.java:27)
+at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+INFO: Execute com.drbadr.myclinic.QueuedPaymentRestartTest.c_readPhaseWithoutTheQueueShowsNothingQueued: IGNORED
+org.junit.AssumptionViolatedException: org.junit.AssumptionViolatedException: مش مرحلة read — اللانة لازم تشغّلها بـ -e phase read
+at org.junit.Assume.assumeTrue(Assume.java:68)
+at com.drbadr.myclinic.QueuedPaymentRestartTest.c_readPhaseWithoutTheQueueShowsNothingQueued(QueuedPaymentRestartTest.kt:191)
+at java.lang.reflect.Method.invoke(Native Method)
+at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+at org.junit.runners.Suite.runChild(Suite.java:128)
+at org.junit.runners.Suite.runChild(Suite.java:27)
+at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+
+org.junit.AssumptionViolatedException: مش مرحلة read — اللانة لازم تشغّلها بـ -e phase read
+at org.junit.Assume.assumeTrue(Assume.java:68)
+at com.drbadr.myclinic.QueuedPaymentRestartTest.c_readPhaseWithoutTheQueueShowsNothingQueued(QueuedPaymentRestartTest.kt:191)
+at java.lang.reflect.Method.invoke(Native Method)
+at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+at org.junit.runners.Suite.runChild(Suite.java:128)
+at org.junit.runners.Suite.runChild(Suite.java:27)
+at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+INFO: Execute com.drbadr.myclinic.SmokeTest.theAppOpensAndShowsTheFirstTab: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BidiAndFormatTest.sevenDigitMoneyKeepsItsCurrencyOnTheLeft: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BidiAndFormatTest.theBookingDialogShowsTheDateAsNumbersAndTheTimeAsTwelveHour: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BidiAndFormatTest.theFiveTabsStartAtTheRightEdge: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BottomBarInsetTest.errorLogLastRowIsNotUnderTheBarAtFont2: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BottomBarInsetTest.notificationsLastRowIsNotUnderTheBarAtFont2: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BottomBarInsetTest.settingsLastRowIsNotUnderTheBarAtFont1: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BottomBarInsetTest.settingsLastRowIsNotUnderTheBarAtFont2: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BottomBarLabelsTest.theFiveLabelsAtFontOneAreTheOnesWeMeasured: PASSED
+SEVERE: Execute com.drbadr.myclinic.layout.BottomBarLabelsTest.theFiveLabelsAtFontTwoAreNotCut: FAILED
+java.lang.AssertionError: java.lang.AssertionError: the five bottom-bar labels at font 2.0
+bar at 393x777dp font 2.0: «الرئيسية» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «الحجوزات» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «المرضى» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «التقارير» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «المزيد» is cut — a tab whose word is cut is a tab the doctor cannot read
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.BottomBarLabelsTest.theFiveLabelsAtFontTwoAreNotCut(BottomBarLabelsTest.kt:104)
+
+java.lang.AssertionError: the five bottom-bar labels at font 2.0
+bar at 393x777dp font 2.0: «الرئيسية» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «الحجوزات» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «المرضى» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «التقارير» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «المزيد» is cut — a tab whose word is cut is a tab the doctor cannot read
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.BottomBarLabelsTest.theFiveLabelsAtFontTwoAreNotCut(BottomBarLabelsTest.kt:104)
+INFO: Execute com.drbadr.myclinic.layout.DrawerReachTest.drawerAt640dpAndFontScale2: PASSED
+INFO: Execute com.drbadr.myclinic.layout.DrawerReachTest.drawerAt640dpAndFontScale13: PASSED
+INFO: Execute com.drbadr.myclinic.layout.ExtremeDataLayoutTest.queueRowHoldsTheLongNameAtNormalSize: PASSED
+INFO: Execute com.drbadr.myclinic.layout.ExtremeDataLayoutTest.queueRowHoldsTheLongNameAtFontScale2: PASSED
+SEVERE: Execute com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsRowKeepsTheNameAndTheAmountApartAtBothScales: FAILED
+java.lang.AssertionError: java.lang.AssertionError: patients row
+patients row at font 1.0: name=true amount=false — one of the two is missing, or the amount is not in the name's own vertical band, so the row cannot be judged (this is a wrong-node result, not an overlap)
+patients row at font 2.0: name=true amount=false — one of the two is missing, or the amount is not in the name's own vertical band, so the row cannot be judged (this is a wrong-node result, not an overlap)
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsRowKeepsTheNameAndTheAmountApartAtBothScales(ExtremeDataLayoutTest.kt:148)
+
+java.lang.AssertionError: patients row
+patients row at font 1.0: name=true amount=false — one of the two is missing, or the amount is not in the name's own vertical band, so the row cannot be judged (this is a wrong-node result, not an overlap)
+patients row at font 2.0: name=true amount=false — one of the two is missing, or the amount is not in the name's own vertical band, so the row cannot be judged (this is a wrong-node result, not an overlap)
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsRowKeepsTheNameAndTheAmountApartAtBothScales(ExtremeDataLayoutTest.kt:148)
+SEVERE: Execute com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsListHoldsBothExtremeNamesAtFontScale2: FAILED
+java.lang.AssertionError: java.lang.AssertionError: patients list at font 2.0
+patients list at 393x777dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at 247,1757..997,1852px is taller than its box (2 lines, paragraph 750px in a 750px box, node 750x95px): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+skipped: new booking — the booking dialog never opened; «Mariam Ali مريم علي حسن 2026 😀» on patients list — not on the screen
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsListHoldsBothExtremeNamesAtFontScale2(ExtremeDataLayoutTest.kt:76)
+
+java.lang.AssertionError: patients list at font 2.0
+patients list at 393x777dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at 247,1757..997,1852px is taller than its box (2 lines, paragraph 750px in a 750px box, node 750x95px): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+skipped: new booking — the booking dialog never opened; «Mariam Ali مريم علي حسن 2026 😀» on patients list — not on the screen
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsListHoldsBothExtremeNamesAtFontScale2(ExtremeDataLayoutTest.kt:76)
+INFO: Execute com.drbadr.myclinic.layout.ExtremeDataLayoutTest.sevenDigitAmountKeepsItsCurrencyOnTheLeft: PASSED
+SEVERE: Execute com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientFileHoldsTheNameAndTheFifteenDigitPhone: FAILED
+java.lang.AssertionError: java.lang.AssertionError: patient file at font 2.0
+patient file at 393x777dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at 757,343..1035,440px is taller than its box (1 lines, paragraph 278px in a 278px box, node 278x97px): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+patient file at 393x777dp font 2.0: «010123456789012» is nowhere on the screen
+skipped: new booking — the booking dialog never opened
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientFileHoldsTheNameAndTheFifteenDigitPhone(ExtremeDataLayoutTest.kt:177)
+
+java.lang.AssertionError: patient file at font 2.0
+patient file at 393x777dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at 757,343..1035,440px is taller than its box (1 lines, paragraph 278px in a 278px box, node 278x97px): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+patient file at 393x777dp font 2.0: «010123456789012» is nowhere on the screen
+skipped: new booking — the booking dialog never opened
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientFileHoldsTheNameAndTheFifteenDigitPhone(ExtremeDataLayoutTest.kt:177)
+INFO: Execute com.drbadr.myclinic.layout.FontScaleSweepTest.theDrawerItselfAtFontScale2: PASSED
+INFO: Execute com.drbadr.myclinic.layout.FontScaleSweepTest.everyDrawerScreenAtFontScale2: PASSED
+SEVERE: Execute com.drbadr.myclinic.layout.FontScaleSweepTest.bottomBarLabelsAreWholeAtFontScale2: FAILED
+java.lang.AssertionError: java.lang.AssertionError: the five tab labels at font 2.0
+bottom bar at 393x777dp font 2.0: «الرئيسية» at 810,1970..991,2052px is taller than its box (1 lines, paragraph 181px in a 181px box, node 181x82px): «الرئيسية»
+bottom bar at 393x777dp font 2.0: «الحجوزات» at 630,1970..810,2052px is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+bottom bar at 393x777dp font 2.0: «المرضى» at 459,1970..622,2052px is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+bottom bar at 393x777dp font 2.0: «التقارير» at 284,1970..437,2052px is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+bottom bar at 393x777dp font 2.0: «المزيد» at 118,1970..242,2052px is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.bottomBarLabelsAreWholeAtFontScale2(FontScaleSweepTest.kt:69)
+
+java.lang.AssertionError: the five tab labels at font 2.0
+bottom bar at 393x777dp font 2.0: «الرئيسية» at 810,1970..991,2052px is taller than its box (1 lines, paragraph 181px in a 181px box, node 181x82px): «الرئيسية»
+bottom bar at 393x777dp font 2.0: «الحجوزات» at 630,1970..810,2052px is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+bottom bar at 393x777dp font 2.0: «المرضى» at 459,1970..622,2052px is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+bottom bar at 393x777dp font 2.0: «التقارير» at 284,1970..437,2052px is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+bottom bar at 393x777dp font 2.0: «المزيد» at 118,1970..242,2052px is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.bottomBarLabelsAreWholeAtFontScale2(FontScaleSweepTest.kt:69)
+INFO: Execute com.drbadr.myclinic.layout.FontScaleSweepTest.everyTabAtFontScale2: PASSED
+INFO: Execute com.drbadr.myclinic.money.MoneyOnDeviceTest.moneyAndDateTextKeepTheClinicShape: PASSED
+INFO: Execute com.drbadr.myclinic.money.MoneyOnDeviceTest.owedTextNeverShowsAMinus: PASSED
+INFO: Execute com.drbadr.myclinic.money.MoneyOnDeviceTest.aPaymentJustAfterMidnightBelongsToItsOwnLocalDay: PASSED
+INFO: Execute com.drbadr.myclinic.money.MoneyOnDeviceTest.smallPaymentsAddUpToTheExactPiasterOnDevice: PASSED
+INFO: Execute com.drbadr.myclinic.money.MoneyOnDeviceTest.theOverdueCounterUsesLocalDates: PASSED
+SEVERE: Execute com.drbadr.myclinic.stress.InterruptionTest.backOnHalfFilledFormLeavesNoGhost: FAILED
+androidx.compose.ui.test.ComposeTimeoutException: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openBookingForm(ClinicStressBase.kt:180)
+at com.drbadr.myclinic.stress.InterruptionTest.backOnHalfFilledFormLeavesNoGhost(InterruptionTest.kt:54)
+
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openBookingForm(ClinicStressBase.kt:180)
+at com.drbadr.myclinic.stress.InterruptionTest.backOnHalfFilledFormLeavesNoGhost(InterruptionTest.kt:54)
+INFO: Execute com.drbadr.myclinic.stress.InterruptionTest.rotationMidPaymentDialogKeepsTheAmount: PASSED
+INFO: Execute com.drbadr.myclinic.stress.InterruptionTest.backgroundedWithUnsavedInputKeepsIt: PASSED
+INFO: Execute com.drbadr.myclinic.stress.InterruptionTest.rotationMidFormKeepsTheFormAndItsText: PASSED
+INFO: Execute com.drbadr.myclinic.stress.RapidInputTest.tripleTapOnSaveMakesOneBooking: PASSED
+SEVERE: Execute com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnNewBookingOpensOneForm: FAILED
+java.lang.AssertionError: java.lang.AssertionError: رجوع واحد من الفورم مارجعش لليستة: الفورم لسه على الشاشة، يعني فيه شاشة تانية متكدسة تحته.
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnNewBookingOpensOneForm(RapidInputTest.kt:204)
+
+java.lang.AssertionError: رجوع واحد من الفورم مارجعش لليستة: الفورم لسه على الشاشة، يعني فيه شاشة تانية متكدسة تحته.
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnNewBookingOpensOneForm(RapidInputTest.kt:204)
+INFO: Execute com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnCheckoutMakesOneVisitAndOnePayment: PASSED
+INFO: Execute com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnSaveMakesOneBooking: PASSED
+INFO: Execute com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnSavePaymentMakesOnePayment: PASSED
+SEVERE: Execute com.drbadr.myclinic.stress.RapidInputTest.samePatientFileFromTwoPathsIsOneScreen: FAILED
+java.lang.AssertionError: java.lang.AssertionError: Semantic Node has no parent layout with a Scroll SemanticsAction
+at androidx.compose.ui.test.ActionsKt.scrollToNode(Actions.kt:92)
+at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:77)
+at com.drbadr.myclinic.stress.ClinicStressBase.saveBookingOnce(ClinicStressBase.kt:205)
+at com.drbadr.myclinic.stress.RapidInputTest.samePatientFileFromTwoPathsIsOneScreen(RapidInputTest.kt:163)
+
+java.lang.AssertionError: Semantic Node has no parent layout with a Scroll SemanticsAction
+at androidx.compose.ui.test.ActionsKt.scrollToNode(Actions.kt:92)
+at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:77)
+at com.drbadr.myclinic.stress.ClinicStressBase.saveBookingOnce(ClinicStressBase.kt:205)
+at com.drbadr.myclinic.stress.RapidInputTest.samePatientFileFromTwoPathsIsOneScreen(RapidInputTest.kt:163)
+SEVERE: Execute com.drbadr.myclinic.stress.RapidNavigationTest.doubleTapOnATabLandsOnceAndLeavesOneScreen: FAILED
+androidx.compose.ui.test.ComposeTimeoutException: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 30000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openHome(ClinicStressBase.kt:108)
+at com.drbadr.myclinic.stress.RapidNavigationTest.doubleTapOnATabLandsOnceAndLeavesOneScreen(RapidNavigationTest.kt:117)
+
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 30000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openHome(ClinicStressBase.kt:108)
+at com.drbadr.myclinic.stress.RapidNavigationTest.doubleTapOnATabLandsOnceAndLeavesOneScreen(RapidNavigationTest.kt:117)
+SEVERE: Execute com.drbadr.myclinic.stress.RapidNavigationTest.backFromATabGoesHomeAndBackFromHomeLeavesTheApp: FAILED
+java.lang.AssertionError: java.lang.AssertionError: الرجوع من تاب «الحجوزات» مارجعش للرئيسية. اللي على الشاشة: [القائمة, د. محمود, بحث, الحجوزات, + حجز جديد, ‹ اليوم السابق, 26/12/2026, اليوم التالي ›, النهاردة, النهاردة · 26/12/2026, بحث بالاسم أو رقم الموبايل, 2 محجوز, 0 في الانتظار, 0 خلص, 7:14 ص]
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.stress.RapidNavigationTest.backFromATabGoesHomeAndBackFromHomeLeavesTheApp(RapidNavigationTest.kt:191)
+
+java.lang.AssertionError: الرجوع من تاب «الحجوزات» مارجعش للرئيسية. اللي على الشاشة: [القائمة, د. محمود, بحث, الحجوزات, + حجز جديد, ‹ اليوم السابق, 26/12/2026, اليوم التالي ›, النهاردة, النهاردة · 26/12/2026, بحث بالاسم أو رقم الموبايل, 2 محجوز, 0 في الانتظار, 0 خلص, 7:14 ص]
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.stress.RapidNavigationTest.backFromATabGoesHomeAndBackFromHomeLeavesTheApp(RapidNavigationTest.kt:191)
+INFO: Execute com.drbadr.myclinic.stress.RapidNavigationTest.rapidTabSwitchingCreatesNoRecordsAndLandsOnOneScreen: PASSED
+INFO: Execute com.drbadr.myclinic.stress.RapidNavigationTest.recreateDuringSaveNeverWritesTwice: PASSED
+SEVERE: Execute com.drbadr.myclinic.stress.RapidNavigationTest.backAndForthOnTheFormNeverStacksAndNeverWrites: FAILED
+java.lang.AssertionError: java.lang.AssertionError: بعد فتح وقفل الفورم تلات مرات، لسه فيه فورم على الشاشة.
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.stress.RapidNavigationTest.backAndForthOnTheFormNeverStacksAndNeverWrites(RapidNavigationTest.kt:138)
+
+java.lang.AssertionError: بعد فتح وقفل الفورم تلات مرات، لسه فيه فورم على الشاشة.
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.stress.RapidNavigationTest.backAndForthOnTheFormNeverStacksAndNeverWrites(RapidNavigationTest.kt:138)
