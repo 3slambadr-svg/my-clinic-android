@@ -35,6 +35,14 @@ Check groups split the walk by screen:
 | `screens` | C08 C09 C10 C11 C22 C23 C24 C25 | every screen that is a screen: home, file, booking, reports, expenses, supplies, settings, booking row |
 | `visits` | C21a-C21f | a visit with two services and a discount, and what every surface says about it |
 
+**The failure to watch for in this harness: a check that passes on the strength of something
+other than what it exists to prove.** It has happened twice in one day, both times in a change
+made to reduce noise. A lane asked for a group whose ids matched no shard ran five housekeeping
+checks and reported SUCCESS. A reachability probe that swiped a covered control clear recorded
+the screen as fine, when the defect was that a person tapping on sight hits the bar. Both looked
+like less noise and were less signal. When a check is changed to stop reddening, ask what it can
+still fail on; if the answer is nothing, it is decoration.
+
 `C26` runs on every lane that walks a screen and is not part of any group: it is the
 reachability check. For every screen the walk lands on, it reads the floating bottom bar
 out of the tree and measures the controls against it. A control drawn under the bar is a
