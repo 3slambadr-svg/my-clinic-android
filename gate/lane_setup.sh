@@ -60,6 +60,21 @@ adb shell settings put system screen_off_timeout 1800000 >/dev/null 2>&1 || true
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
 adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
 
+# ---- screen shape ------------------------------------------------------------
+# A lane can name a screen the AVD does not have. His phone is a vivo V19: 1080x2400 at
+# 420 dpi, which is 411x914 dp. No AVD profile is that phone, so the shape is set here and
+# read back, and setup.json carries the numbers the device really reported afterwards.
+SIZE="${LANE_WM_SIZE:-}"
+DENS="${LANE_WM_DENSITY:-}"
+if [ -n "$SIZE" ]; then
+  adb shell wm size "$SIZE" >/dev/null 2>&1 || warn "wm size $SIZE did not take"
+  echo "lane_setup: wm size -> $(adb shell wm size 2>/dev/null | tr -d '\r\n')"
+fi
+if [ -n "$DENS" ]; then
+  adb shell wm density "$DENS" >/dev/null 2>&1 || warn "wm density $DENS did not take"
+  echo "lane_setup: wm density -> $(adb shell wm density 2>/dev/null | tr -d '\r\n')"
+fi
+
 cat > "$OUT/setup.json" <<JSON
 {
  "locale_requested": "$LOC",
@@ -73,7 +88,10 @@ cat > "$OUT/setup.json" <<JSON
  "abi": "$(adb shell getprop ro.product.cpu.abi 2>/dev/null | tr -d '\r\n')",
  "model": "$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r\n')",
  "size": "$(adb shell wm size 2>/dev/null | tr -d '\r\n')",
- "density": "$(adb shell wm density 2>/dev/null | tr -d '\r\n')"
+ "density": "$(adb shell wm density 2>/dev/null | tr -d '\r\n')",
+ "wm_size_requested": "$SIZE",
+ "wm_density_requested": "$DENS",
+ "dp": "$(adb shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1 | awk -F x -v d="${DENS:-0}" '{ if (d>0) printf "%dx%d", $1*160/d, $2*160/d }')"
 }
 JSON
 echo "lane_setup: $(cat "$OUT/setup.json" | tr '\n' ' ')"
