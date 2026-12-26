@@ -96,6 +96,34 @@ jobs:
           fi
           echo "all 14 scenarios printed"
 
+      # الهارنس بيحدّث real/ من core **بالاسم**: بياخد كل ملف موجود في real/ وينسخ
+      # اللي في core بنفس الاسم فوقه. يعني ملف جديد في core/ ومش في real/ مابيتجمّعش
+      # خالص، وأول ما ملف متجمّع ينادي حاجة منه الكومبايلر بيقف على unresolved reference
+      # من غير ما يقول السبب. حصل مرتين: Visit.followUpId على bbfe86a، وBookingDelete.kt.
+      #
+      # الخطوة دي مابتقررش نجاح ولا فشل — الكومبايلر هو اللي بيقرر. هي بس بتقول
+      # المعلومة اللي بتوفّر الرحلة: أنهي ملفات core/ الهارنس مش شايفها.
+      #
+      # ليه مش شرط على كل ملف في core/: فيه 45 ملف و19 في real/، والقاعدة الحرفية
+      # كانت هتفشل على شجرة سليمة. وجرّبنا نسخة بتدوّر على أسماء الرموز في الملفات
+      # الناقصة، فلقت «body» و«title» و«prefs» و«count» في ملفات تانية وحمّرت على
+      # شجرة بتتجمّع — فحص بيقدر يغلط أسوأ من مفيش فحص.
+      - name: If anything failed, say which core files the harness cannot see
+        if: failure()
+        run: |
+          set -uo pipefail
+          CORE=app/src/main/java/com/drbadr/myclinic/core
+          echo "::group::core files with no copy in offline-harness/real/"
+          for f in "$CORE"/*.kt; do
+            base=${f##*/}
+            [ -f "offline-harness/real/$base" ] || echo "  $base"
+          done
+          echo "::endgroup::"
+          echo "The harness compiles only the files listed in offline-harness/real/."
+          echo "If a refreshed file calls into one of the files above, copy it:"
+          echo "  cp $CORE/<file> offline-harness/real/<file>"
+          echo "Then refresh it in the same commit so it does not drift."
+
       - name: Keep the output
         if: always()
         uses: actions/upload-artifact@v4
