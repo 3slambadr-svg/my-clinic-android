@@ -27,6 +27,7 @@ import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.core.VisitLine
+import com.drbadr.myclinic.core.visitLineLimitRefusal
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.ui.LocalPalette
 import java.time.Instant
@@ -127,6 +128,11 @@ fun AddVisitDialog(
                     .map { VisitLine(it.id, it.name, it.price) }
                 if (lines.isEmpty()) {
                     onDone("اختار خدمة واحدة على الأقل")
+                } else if (visitLineLimitRefusal(lines.size, allowed) != null) {
+                    // القاعدة بتسمح بأربع بنود بالكتير (أربع get لكل طلب). فوق كده
+                    // السحابة بترفض والطابور بيعيد للأبد من غير رسالة — فبنرفض هنا
+                    // وبنقول السبب، بدل جدار مش باين.
+                    onDone(visitLineLimitRefusal(lines.size, allowed)!!)
                 } else {
                     // الصافي هو اللي بيتخزّن كسعر الزيارة، والخصم في خانته
                     repo.addVisit(

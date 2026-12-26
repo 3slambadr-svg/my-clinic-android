@@ -4,7 +4,10 @@ import com.drbadr.myclinic.core.Service
 import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.core.VisitLine
 import com.drbadr.myclinic.core.pricedFromList
+import com.drbadr.myclinic.core.visitLineLimitRefusal
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
@@ -89,5 +92,32 @@ class VisitPricingTest {
     fun a_zero_priced_line_is_not_from_the_list() {
         val v = visit(listOf(VisitLine("s1", "حشو", 0.0)))
         assertFalse(pricedFromList(v, services))
+    }
+}
+
+/** حد القاعدة: أربع بنود ALLOW وخمسة DENY — والحارس المحلي بيقول السبب بدل ما يخفي. */
+class VisitLineLimitTest {
+
+    @Test
+    fun four_lines_without_accounts_is_allowed() {
+        assertNull(visitLineLimitRefusal(4, hasAccounts = false))
+    }
+
+    @Test
+    fun five_lines_without_accounts_is_refused_before_the_write() {
+        val why = visitLineLimitRefusal(5, hasAccounts = false)
+        assertNotNull("خمسة بنود = DENY في السحابة، فلازم تترفض هنا برسالة", why)
+        assertTrue("الرسالة لازم تقول الحد", why!!.contains("4"))
+        assertTrue("الرسالة لازم تقول العدد", why.contains("5"))
+    }
+
+    @Test
+    fun the_owner_of_accounts_can_write_more_than_four() {
+        assertNull("القاعدة بتسمح له مباشرة — منعه هنا كان هيبقى عيب", visitLineLimitRefusal(9, hasAccounts = true))
+    }
+
+    @Test
+    fun one_line_is_allowed() {
+        assertNull(visitLineLimitRefusal(1, hasAccounts = false))
     }
 }
