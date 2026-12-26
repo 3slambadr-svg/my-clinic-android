@@ -10,6 +10,7 @@ import com.drbadr.myclinic.core.ClinicLiveService
 import com.drbadr.myclinic.core.Cloud
 import com.google.firebase.auth.FirebaseAuth
 import org.json.JSONObject
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.OutputStreamWriter
@@ -33,6 +34,12 @@ class LiveDeliveryProofTest {
 
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private val instr = InstrumentationRegistry.getInstrumentation()
+
+    /** نسخة الـ CI بس: سحابة مؤقتة + حساب + التطبيق مفتوح. على demo مابتلمسش حاجة. */
+    @Before
+    fun prepareTheLiveWorld() {
+        LiveProofSetup.prepare()
+    }
 
     private fun say(s: String) = println("LIVE-DELIVERY|$s")
 

@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.core.ClinicLiveService
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -19,6 +20,12 @@ import org.junit.runner.RunWith
 class LiveServiceProofTest {
 
     private val ctx: Context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    /** نفس تجهيز نسخة الـ CI. على demo مابتلمسش حاجة. */
+    @Before
+    fun prepareTheLiveWorld() {
+        LiveProofSetup.prepare()
+    }
 
     @Test
     fun thePermanentNotificationSaysOnlyThatTheClinicIsRunning() {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      نسخة الـ CI (build type: citest). مش في demo ومش في release.
+
+      السبب: اختبارات الإشعار الحيّ بتكلم Auth و Firestore إيميوليتور على
+      10.0.2.2 من جوه الإيميوليتور، والاتصال ده HTTP مش HTTPS. المسموح هنا
+      عنوانين محليين بالتحديد — مش usesCleartextTraffic على التطبيق كله، لأن
+      تطبيق عيادة بيسمح HTTP لأي عنوان أسوأ من العيب اللي بنختبره.
+    -->
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+</manifest>

@@ -1,0 +1,96 @@
+# الـ job ده بيتضاف في .github/workflows/device-tests.yml تحت `jobs:` جنب `device`.
+# مابيتبنيش في أي مسار عادي: أمره صريح، ومابيشتغلش على push.
+#
+# اللي بيقيسه: الإشعار بيوصل والتطبيق في الخلفية، والكتابة جاية من عميل تاني —
+# على سحابة مؤقتة على جهاز الـ CI نفسه. مفيش حساب جوجل، ومفيش مفتاح، ومفيش
+# مشروع فايربيز، ومفيش أي احتمال يلمس بيانات العيادة.
+
+  citest:
+    name: citest · api34-pixel5
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /usr/local/lib/android/sdk/sources \
+            /opt/hostedtoolcache/CodeQL /usr/share/swift || true
+          sudo apt-get clean
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build the citest APK and its test APK
+        env:
+          MYCLINIC_CI_BACKEND: emulator
+          MYCLINIC_CI_EMAIL: ci@example.invalid
+          MYCLINIC_CI_PASSWORD: ci-only-never-a-clinic-account
+        run: |
+          set -euo pipefail
+          gradle :app:assembleCitest :app:assembleCitestAndroidTest --no-daemon
+
+      - name: Boot the emulator and run the live proof
+        env:
+          MYCLINIC_CI_BACKEND: emulator
+          MYCLINIC_CI_EMAIL: ci@example.invalid
+          MYCLINIC_CI_PASSWORD: ci-only-never-a-clinic-account
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          # سطر واحد بنفس سبب بقية اللانز: الأكشن بينفّذ السطور واحد واحد، وسطر
+          # gradle اللي بيرجع 1 كان بيوقف السكربت قبل سحب الأدلة.
+          script: >-
+            mkdir -p results/citest;
+            adb wait-for-device;
+            bash scripts/ci-emulators.sh start;
+            bash scripts/ci-emulators.sh seed;
+            set +e;
+            gradle :app:connectedCitestAndroidTest --no-daemon > results/citest/gradle.log 2>&1; rc=$?;
+            tail -n 40 results/citest/gradle.log;
+            if grep -qE 'compileCitestAndroidTestKotlin FAILED|^e: file' results/citest/gradle.log; then
+              printf 'CITEST NOT-COMPILED — the tests never ran, so this is not a test result\n' | tee results/citest/NOT-COMPILED.txt;
+            fi;
+            adb logcat -d | grep -E 'LIVE-SETUP\||LIVE-DELIVERY\||LIVE\|' > results/citest/live-lines.txt;
+            adb shell dumpsys notification --noredact > results/citest/notifications.txt 2>&1;
+            adb exec-out screencap -p > results/citest/final.png;
+            exit $rc
+
+      - name: Keep the evidence as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: citest-${{ github.run_id }}
+          path: results/citest
+          if-no-files-found: warn

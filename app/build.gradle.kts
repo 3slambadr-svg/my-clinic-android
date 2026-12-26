@@ -4,19 +4,91 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// ---------------------------------------------------------------------------------------
+// إعدادات السحابة، ونسخة الـ CI (citest). مكانها هنا فوق عشان الحارس يشتغل **وقت
+// الإعداد**، قبل ما أي مهمة تجمع حاجة. حارس بيشتغل بعد التجميع مش حارس.
+// ---------------------------------------------------------------------------------------
+
+// إعدادات Firebase بتيجي من local.properties أو متغيرات البيئة — **مش** من الريبو.
+// الريبو عام، فمفيش مفتاح ولا project id مكتوب فيه. لو مفيش إعدادات، التطبيق بيشتغل
+// على البيانات التجريبية (demo) وكل حاجة تفضل شغالة.
+val fbApiKey = (project.findProperty("MYCLINIC_FB_API_KEY") as String?)
+    ?: System.getenv("MYCLINIC_FB_API_KEY") ?: ""
+val fbProjectId = (project.findProperty("MYCLINIC_FB_PROJECT_ID") as String?)
+    ?: System.getenv("MYCLINIC_FB_PROJECT_ID") ?: ""
+val fbAppId = (project.findProperty("MYCLINIC_FB_APP_ID") as String?)
+    ?: System.getenv("MYCLINIC_FB_APP_ID") ?: ""
+
+// نسخة الـ CI (`citest`) بتتكلم مع عالم تاني، وممنوع تلمس مشروع العيادة:
+//
+//   * emulator — Auth و Firestore إيميوليتور على جهاز الـ CI نفسه (10.0.2.2 من
+//     جوه الإيميوليتور). مفيش حساب، ومفيش مفتاح، ومفيش حاجة تتسرّب. القيم اللي
+//     بتتحقن في النسخة دي مخترعة وشكلها صالح بس عشان الـ SDK يشتغل، و
+//     `useEmulator` في Cloud.init بيحوّل كل طلب للإيميوليتور.
+//   * project — مشروع Firebase مؤقت لليوم ده بس، ومفيهوش ولا مريض حقيقي.
+//     معرّفه **لازم** يبدأ بـ`ci-`. السبب مش شكلي: الريبو عام، وأي إعداد بيوصل
+//     لـ Actions في ريبو عام ممكن يتسرّب؛ المشروع المؤقت بيخلي التسريب مالهوش
+//     قيمة، والبادئة بتضمن إن المشروع اللي بيتسرّب مستحيل يكون مشروع العيادة.
+//
+// الاتنين تحت خط واحد: نسخة الـ CI بتتبني بأمر صريح، والبناء بيفشل بدل ما يخمّن.
+val ciBackend = (project.findProperty("MYCLINIC_CI_BACKEND") as String?)
+    ?: System.getenv("MYCLINIC_CI_BACKEND") ?: ""
+val ciProjectId = (project.findProperty("MYCLINIC_CI_FB_PROJECT_ID") as String?)
+    ?: System.getenv("MYCLINIC_CI_FB_PROJECT_ID") ?: ""
+val ciApiKey = (project.findProperty("MYCLINIC_CI_FB_API_KEY") as String?)
+    ?: System.getenv("MYCLINIC_CI_FB_API_KEY") ?: ""
+val ciAppId = (project.findProperty("MYCLINIC_CI_FB_APP_ID") as String?)
+    ?: System.getenv("MYCLINIC_CI_FB_APP_ID") ?: ""
+val ciEmail = (project.findProperty("MYCLINIC_CI_EMAIL") as String?)
+    ?: System.getenv("MYCLINIC_CI_EMAIL") ?: ""
+val ciPassword = (project.findProperty("MYCLINIC_CI_PASSWORD") as String?)
+    ?: System.getenv("MYCLINIC_CI_PASSWORD") ?: ""
+
+fun citestFail(why: String): Nothing = throw GradleException("citest: $why")
+
+// المهمة اللي بتتبني بتحكم الحارس: أي حاجة اسمها فيه `citest`، أو أي إعداد CI موجود.
+val citestRequested = gradle.startParameter.taskNames.any { it.contains("citest", ignoreCase = true) }
+if (citestRequested || ciBackend.isNotBlank()) {
+    when (ciBackend) {
+        "emulator" -> {}
+        "project" -> {
+            if (ciProjectId.isBlank() || ciApiKey.isBlank() || ciAppId.isBlank()) {
+                citestFail(
+                    "MYCLINIC_CI_BACKEND=project محتاج التلاتة: " +
+                        "MYCLINIC_CI_FB_PROJECT_ID و MYCLINIC_CI_FB_API_KEY و MYCLINIC_CI_FB_APP_ID. " +
+                        "نسخة CI من غير إعدادات بتفشل، مابتقعش على مشروع تاني."
+                )
+            }
+            if (!ciProjectId.startsWith("ci-")) {
+                citestFail(
+                    "معرّف مشروع الـ CI لازم يبدأ بـ`ci-` (اللي وصل: '${ciProjectId.take(6)}…'). " +
+                        "ده اللي بيمنع أي تشغيل CI إنه يوجّه نفسه لمشروع العيادة، ويفشل مقفول."
+                )
+            }
+            if (!ciAppId.contains(":android:")) {
+                citestFail("معرّف تطبيق الـ CI لازم يكون معرّف أندرويد (…:android:…)، مش ويب")
+            }
+            if (ciEmail.isBlank() || ciPassword.isBlank()) {
+                citestFail("تشغيل الـ CI محتاج إيميل وباسورد لحسابه هو، مش لحساب الدكتور")
+            }
+        }
+        else -> citestFail("MYCLINIC_CI_BACKEND لازم يكون 'emulator' أو 'project' (اللي وصل: '$ciBackend')")
+    }
+}
+
+// والاتجاه التاني كمان: ولا نوع بناء تاني مسموح له يشيل مشروع CI. لو حد حط معرّف
+// `ci-` في إعدادات التطبيق الحقيقية، البناء بيفشل — بدل ما تطلع نسخة بتتكلم مع
+// مشروع مؤقت وتبان سليمة.
+if (fbProjectId.startsWith("ci-")) {
+    citestFail("MYCLINIC_FB_PROJECT_ID بيشاور على مشروع ci-؛ إعدادات الـ CI ممنوعة على أي نوع بناء غير citest")
+}
+
 android {
     namespace = "com.drbadr.myclinic"
     compileSdk = 35
 
-    // إعدادات Firebase بتيجي من local.properties أو متغيرات البيئة — **مش** من الريبو.
-    // الريبو عام، فمفيش مفتاح ولا project id مكتوب فيه. لو مفيش إعدادات، التطبيق بيشتغل
-    // على البيانات التجريبية (demo) وكل حاجة تفضل شغالة.
-    val fbApiKey = (project.findProperty("MYCLINIC_FB_API_KEY") as String?)
-        ?: System.getenv("MYCLINIC_FB_API_KEY") ?: ""
-    val fbProjectId = (project.findProperty("MYCLINIC_FB_PROJECT_ID") as String?)
-        ?: System.getenv("MYCLINIC_FB_PROJECT_ID") ?: ""
-    val fbAppId = (project.findProperty("MYCLINIC_FB_APP_ID") as String?)
-        ?: System.getenv("MYCLINIC_FB_APP_ID") ?: ""
+    // إعدادات Firebase بقت فوق `android { }` — الحارس بيشتغل وقت الإعداد ومحتاجها.
+    // نفس المتغيرات، مش نسخة تانية.
 
     defaultConfig {
         applicationId = "com.drbadr.myclinic"
@@ -29,6 +101,28 @@ android {
         // السحابة الحقيقية، واختبار بيكتب على مشروع الدكتور مش اختبار — ده حادث.
         // من غير السطر ده مفيش مهام connectedDemo* أصلاً (الافتراضي debug).
         testBuildType = "demo"
+    }
+
+    // حقول الـ CI موجودة في **كل** نوع بناء (فاضية إلا في citest) عشان الكود المشترك
+    // في app/src/main و app/src/androidTest يقدر يشاور عليها من غير تفرّع على النوع.
+    fun ciFields(
+        t: com.android.build.api.dsl.BuildType,
+        backend: String = "",
+        email: String = "",
+        password: String = "",
+    ) {
+        val ciHost = (project.findProperty("MYCLINIC_CI_HOST") as String?)
+            ?: System.getenv("MYCLINIC_CI_HOST") ?: "10.0.2.2"
+        val fsPort = (project.findProperty("MYCLINIC_CI_FIRESTORE_PORT") as String?)
+            ?: System.getenv("MYCLINIC_CI_FIRESTORE_PORT") ?: "8080"
+        val authPort = (project.findProperty("MYCLINIC_CI_AUTH_PORT") as String?)
+            ?: System.getenv("MYCLINIC_CI_AUTH_PORT") ?: "9099"
+        t.buildConfigField("String", "CI_BACKEND", "\"$backend\"")
+        t.buildConfigField("String", "CI_HOST", "\"$ciHost\"")
+        t.buildConfigField("int", "CI_FIRESTORE_PORT", "$fsPort")
+        t.buildConfigField("int", "CI_AUTH_PORT", "$authPort")
+        t.buildConfigField("String", "CI_EMAIL", "\"$email\"")
+        t.buildConfigField("String", "CI_PASSWORD", "\"$password\"")
     }
 
     buildTypes {
@@ -95,6 +189,26 @@ android {
             buildConfigField("String", "DEMO_PASSWORD", "\"\"")
             matchingFallbacks += listOf("debug")
         }
+        // نسخة الـ CI: نفس التطبيق، على عالم مؤقت، ومفيش فيها أي إعداد بيوصل
+        // لمشروع العيادة. مابتتبنيش في أي مسار عادي (مفيش `assembleDemo` ولا
+        // release بيعتمد عليها)، وبتتبني بأمر صريح بس، والحارس فوق بيفشل لو
+        // الإعداد ناقص أو مش `ci-`.
+        create("citest") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".citest"
+            versionNameSuffix = "-citest"
+            buildConfigField("boolean", "DEMO_MODE", "false")
+            buildConfigField("boolean", "READ_ONLY", "false")
+            val emu = ciBackend == "emulator"
+            val proj = ciBackend == "project"
+            // في وضع الإيميوليتور القيم دي مش سر ولا مشروع حقيقي: شكل صالح وبس،
+            // و`useEmulator` بيمنع أي طلب يخرج للسحابة.
+            buildConfigField("String", "FB_API_KEY", "\"${if (emu) "emulator-only" else if (proj) ciApiKey else ""}\"")
+            buildConfigField("String", "FB_PROJECT_ID", "\"${if (emu) "demo-clinic" else if (proj) ciProjectId else ""}\"")
+            buildConfigField("String", "FB_APP_ID", "\"${if (emu) "1:000000000000:android:citest" else if (proj) ciAppId else ""}\"")
+            buildConfigField("String", "DEMO_PASSWORD", "\"\"")
+            matchingFallbacks += listOf("debug")
+        }
         release {
             isMinifyEnabled = false
             buildConfigField("boolean", "DEMO_MODE", "false")
@@ -105,6 +219,10 @@ android {
             buildConfigField("String", "DEMO_PASSWORD", "\"\"")
         }
     }
+
+    // الحقول الفاضية لكل نوع بناء، وبعدها القيم في citest وحدها.
+    listOf("debug", "release", "demo", "readonly", "clinic").forEach { ciFields(buildTypes.getByName(it)) }
+    ciFields(buildTypes.getByName("citest"), ciBackend, ciEmail, ciPassword)
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -178,6 +296,8 @@ dependencies {
     // فالـ accessor بتاعه مش موجود وقت تجميع السكربت (Unresolved reference: demoImplementation).
     "demoImplementation"("androidx.compose.ui:ui-test-manifest")
     "debugImplementation"("androidx.compose.ui:ui-test-manifest")
+    // نفس السبب: createComposeRule() محتاج الـ manifest، و citest نوع بناء مستقل.
+    "citestImplementation"("androidx.compose.ui:ui-test-manifest")
 }
 
 // ---------------------------------------------------------------------------------------

@@ -62,6 +62,13 @@ object Cloud {
             if (BuildConfig.FB_APP_ID.isNotBlank()) builder.setApplicationId(BuildConfig.FB_APP_ID)
             FirebaseApp.initializeApp(ctx, builder.build())
         }
+        // نسخة الـ CI وحدها: الإيميوليتور المحلي. `useEmulator` بيحوّل كل طلب،
+        // فمفيش مسار تاني للسحابة — والحارس في build.gradle.kts بيمنع حتى إن
+        // إعدادات حقيقية توصل للنوع ده.
+        if (BuildConfig.CI_BACKEND == "emulator") {
+            FirebaseFirestore.getInstance().useEmulator(BuildConfig.CI_HOST, BuildConfig.CI_FIRESTORE_PORT)
+            FirebaseAuth.getInstance().useEmulator(BuildConfig.CI_HOST, BuildConfig.CI_AUTH_PORT)
+        }
         // السطر ده هو الفرق بين «مش شغال» و«بيبان شغال ومش بيوصل»: بيتكتب مرة عند الإقلاع
         // ومش بيطبع أي سر — بيقول بس شكل معرّف التطبيق.
         configProblem()?.let { Log.w("ClinicCloud", it) }
