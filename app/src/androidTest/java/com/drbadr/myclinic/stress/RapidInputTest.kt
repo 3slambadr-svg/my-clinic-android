@@ -84,7 +84,7 @@ class RapidInputTest : ClinicStressBase() {
             .performScrollTo()
             .performTouchInput { doubleClick() }
 
-        val deadline = System.currentTimeMillis() + 20_000
+        val deadline = System.currentTimeMillis() + 40_000
         while (paymentDialogOpen() && System.currentTimeMillis() < deadline) {
             Thread.sleep(250)
             rule.waitForIdle()
@@ -121,7 +121,7 @@ class RapidInputTest : ClinicStressBase() {
             .performScrollTo()
             .performTouchInput { doubleClick() }
 
-        val deadline = System.currentTimeMillis() + 20_000
+        val deadline = System.currentTimeMillis() + 40_000
         while (exists(hasTestTag("checkout_paid")) && System.currentTimeMillis() < deadline) {
             Thread.sleep(250)
             rule.waitForIdle()
@@ -152,11 +152,11 @@ class RapidInputTest : ClinicStressBase() {
         openHome()
         tapTab("المرضى")
         val row = rule.onAllNodes(hasText(PATIENT) and hasClickAction())
-        rule.waitUntil(timeoutMillis = 15_000) {
+        rule.waitUntil(timeoutMillis = 30_000) {
             runCatching { row.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
         }
         row.onFirst().performScrollTo().performClick()
-        rule.waitUntil(timeoutMillis = 15_000) { texts().any { it.contains("ملف المريض") } }
+        rule.waitUntil(timeoutMillis = 30_000) { texts().any { it.contains("ملف المريض") } }
         pressBack()
         rule.waitForIdle()
 
@@ -173,11 +173,11 @@ class RapidInputTest : ClinicStressBase() {
         rule.onAllNodes(bookingRows())[rows - 1].performScrollTo().performClick()
         rule.waitForIdle()
         val openFile = rule.onAllNodes(hasText("فتح ملف المريض") and hasClickAction())
-        rule.waitUntil(timeoutMillis = 15_000) {
+        rule.waitUntil(timeoutMillis = 30_000) {
             runCatching { openFile.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
         }
         openFile.onFirst().performClick()
-        rule.waitUntil(timeoutMillis = 15_000) { texts().any { it.contains("ملف المريض") } }
+        rule.waitUntil(timeoutMillis = 30_000) { texts().any { it.contains("ملف المريض") } }
         assertTrue(
             "ملف المريض اللي اتفتح من الحجز مش بيقول اسم صاحبه «$PATIENT» — يعني مسار تاني " +
                 "فتح ملف تاني. اللي على الشاشة: ${texts().take(20)}",
@@ -196,7 +196,7 @@ class RapidInputTest : ClinicStressBase() {
         openBookings()
         rule.onAllNodes(hasTestTag("bookings_new")).onFirst()
             .performTouchInput { doubleClick() }
-        rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("booking_patient_search")) }
+        rule.waitUntil(timeoutMillis = 30_000) { exists(hasTestTag("booking_patient_search")) }
         val forms = count(hasTestTag("booking_patient_search"))
         assertEquals(
             "دوستين على «+ حجز جديد» فتحوا $forms فورم فوق بعض. رجوع واحد كان هيرجع لفورم " +

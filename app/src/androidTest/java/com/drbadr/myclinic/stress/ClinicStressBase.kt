@@ -104,7 +104,7 @@ open class ClinicStressBase {
                 rule.waitForIdle()
             }
         }
-        rule.waitUntil(timeoutMillis = 30_000) { homeVisible() }
+        rule.waitUntil(timeoutMillis = 60_000) { homeVisible() }
     }
 
     /**
@@ -114,7 +114,7 @@ open class ClinicStressBase {
      */
     protected fun tapTab(label: String) {
         val hits = rule.onAllNodes(hasText(label) and hasClickAction())
-        rule.waitUntil(timeoutMillis = 15_000) { runCatching { hits.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
+        rule.waitUntil(timeoutMillis = 30_000) { runCatching { hits.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
         hits.onLast().performClick()
         rule.waitForIdle()
     }
@@ -122,7 +122,7 @@ open class ClinicStressBase {
     protected fun openBookings() {
         openHome()
         tapTab("الحجوزات")
-        rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("bookings_new")) }
+        rule.waitUntil(timeoutMillis = 30_000) { exists(hasTestTag("bookings_new")) }
     }
 
     /** «المزيد» تاب بيفتح شاشة فيها كل الشاشات، وبعدها اسم الشاشة (paths.json: money.navPayments). */
@@ -130,14 +130,14 @@ open class ClinicStressBase {
         openHome()
         tapTab("المزيد")
         val hit = rule.onAllNodes(hasText(label) and hasClickAction())
-        rule.waitUntil(timeoutMillis = 15_000) { runCatching { hit.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
+        rule.waitUntil(timeoutMillis = 30_000) { runCatching { hit.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
         hit.onLast().performClick()
         rule.waitForIdle()
     }
 
     protected fun openPayments() {
         openMoreRow("المدفوعات")
-        rule.waitUntil(timeoutMillis = 20_000) { texts().any { it.contains("دفعة مسجلة") } }
+        rule.waitUntil(timeoutMillis = 40_000) { texts().any { it.contains("دفعة مسجلة") } }
     }
 
     protected fun paymentsCount(): Int = counter("دفعة مسجلة")
@@ -146,7 +146,7 @@ open class ClinicStressBase {
 
     protected fun openBookingForm() {
         onNodeWithTagSafe("bookings_new").performClick()
-        rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("booking_patient_search")) }
+        rule.waitUntil(timeoutMillis = 30_000) { exists(hasTestTag("booking_patient_search")) }
     }
 
     /**
@@ -157,7 +157,7 @@ open class ClinicStressBase {
     protected fun pickPatient(phone: String = PATIENT_PHONE, name: String = PATIENT) {
         onNodeWithTagSafe("booking_patient_search").performTextInput(phone)
         val row = rule.onAllNodes(suggestionOf(name))
-        rule.waitUntil(timeoutMillis = 15_000) { runCatching { row.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
+        rule.waitUntil(timeoutMillis = 30_000) { runCatching { row.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
         row.onFirst().performClick()
         rule.waitForIdle()
     }
@@ -176,7 +176,7 @@ open class ClinicStressBase {
     }
 
     /** حوار الحجز بيقفل بعد الحفظ؛ الاختبار بيستنى اختفاء خانة البحث. */
-    protected fun waitFormClosed(timeoutMs: Long = 15_000): Boolean {
+    protected fun waitFormClosed(timeoutMs: Long = 30_000): Boolean {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             if (!exists(hasTestTag("booking_patient_search"))) return true
@@ -190,7 +190,7 @@ open class ClinicStressBase {
 
     protected fun openPaymentDialog() {
         rule.onAllNodes(hasText("+ دفعة") and hasClickAction()).onFirst().performScrollTo().performClick()
-        rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("payment_amount")) }
+        rule.waitUntil(timeoutMillis = 30_000) { exists(hasTestTag("payment_amount")) }
     }
 
     /** المريض + المبلغ. الطريقة بتفضل زي ما هي (كاش) — الاختبار مش بيسأل عن الطريقة. */
@@ -198,7 +198,7 @@ open class ClinicStressBase {
         if (exists(hasTestTag("payment_patient"))) {
             onNodeWithTagSafe("payment_patient").performTextInput(phone)
             val row = rule.onAllNodes(suggestionOf(name))
-            rule.waitUntil(timeoutMillis = 15_000) { runCatching { row.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
+            rule.waitUntil(timeoutMillis = 30_000) { runCatching { row.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
             row.onFirst().performClick()
             rule.waitForIdle()
         }
@@ -230,7 +230,7 @@ open class ClinicStressBase {
             val item = rule.onAllNodes(hasText("خلص وحساب") and hasClickAction())
             if (runCatching { item.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)) {
                 item.onFirst().performClick()
-                rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("checkout_paid")) }
+                rule.waitUntil(timeoutMillis = 30_000) { exists(hasTestTag("checkout_paid")) }
                 return true
             }
             closeIfOpen()
