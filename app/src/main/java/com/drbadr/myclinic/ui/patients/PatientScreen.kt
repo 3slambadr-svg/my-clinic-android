@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
@@ -251,18 +252,37 @@ private fun HeadRow(
             )
             TextButton(onClick = onEditData) { Text("تعديل البيانات", maxLines = 1, softWrap = false) }
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                p.name,
-                Modifier.weight(1f).padding(horizontal = 6.dp),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-            )
+        // فوق ~1.5× الاسم والأزرار بيتخانقوا على نفس السطر: الاسم الطويل بياخد 278px
+        // بس ويتقص بالـ«…» (مقاس على 2.0: 757,343..1035)، والأزرار واخدة الباقي.
+        // فوق الحد ده الأزرار بتنزل سطر لوحدها والاسم بياخد العرض كله سطرين — وعلى
+        // 1.0 مفيش أي تغيير: نفس الصف، نفس maxLines، نفس المسافات بالحرف.
+        val actions: @Composable () -> Unit = {
             TextButton(onClick = onWhatsapp) { Text("واتساب", maxLines = 1, softWrap = false) }
             if (canMoney) {
                 TextButton(onClick = onEditMoney) { Text("تعديل الفلوس", maxLines = 1, softWrap = false) }
+            }
+        }
+        if (LocalDensity.current.fontScale > 1.5f) {
+            Text(
+                p.name,
+                Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { actions() }
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    p.name,
+                    Modifier.weight(1f).padding(horizontal = 6.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                actions()
             }
         }
         if (canDelete) {

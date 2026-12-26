@@ -88,13 +88,18 @@ class BottomBarLabelsTest : LayoutTestBase() {
             val b = n.boundsInRoot
             val layout = layoutOfNode(n)
             val ellipsized = layout != null && (0 until layout.lineCount).any { layout.isLineEllipsized(it) }
-            val overflow = layout?.didOverflowWidth == true
+            // عرض النص مقابل القيد اللي اتحط فيه (wants)، والارتفاع كمان:
+            // didOverflowHeight فضل صادق على الشجرة اللي فيها الإصلاح (صفر سطر
+            // «taller» على البار) وعلى اللي مفيهاش (تسميتين) — فده اللي بيتسأل.
+            val wantW = layout?.multiParagraph?.width?.toInt() ?: -1
+            val overflow = layout != null && wantW > 0 && layout.size.width > wantW + 1
+            val overflowH = layout?.didOverflowHeight == true
             log(
                 "BARCUT font=2.0 ${screenDp()} «$label» w=${b.width.toInt()} h=${b.height.toInt()} " +
                     "box=${layout?.size?.width ?: -1}x${layout?.size?.height ?: -1} " +
-                    "lines=${layout?.lineCount ?: -1} ellipsized=$ellipsized overflow=$overflow"
+                    "lines=${layout?.lineCount ?: -1} ellipsized=$ellipsized overflowW=$overflow overflowH=$overflowH wants=$wantW"
             )
-            if (ellipsized || overflow) {
+            if (ellipsized || overflow || overflowH) {
                 problem(
                     "bar at ${screenDp()} font 2.0: «$label» is cut — a tab whose word is cut " +
                         "is a tab the doctor cannot read"

@@ -507,6 +507,20 @@ internal fun PaymentDialog(
                             }
                         }
                     }
+                    // الرقمين جنب بعض لما يختلفوا: زيارة عليها باقي والحساب مسدد معناها إن الفلوس
+                    // اتلمّت على الحساب قبل كده — الطبيب لازم يشوف ده قبل ما ياخد المبلغ تاني.
+                    if (serviceMode) {
+                        val chosen = unpaidVisits.firstOrNull { it.id == visitId }
+                        val visitRemaining = chosen?.let { money.visitRemaining(it) } ?: 0L
+                        val acct = patient?.let { money.balance(it.id) } ?: 0L
+                        if (visitRemaining > 0L && acct != visitRemaining) {
+                            Text(
+                                "عليه في الزيارة " + money.text(visitRemaining) +
+                                    " · على الحساب " + money.owed(acct),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(6.dp))
                     // الخانة بتبدأ فاضية والباقي عليه جنبها: الكتابة في خانة مليانة بتلزق في
                     // الرقم اللي فيها (٠ على ٢٠٠ بقت ٢٠٠٠)، وده مبلغ غلط في دفاتره.

@@ -887,7 +887,7 @@ private fun CheckoutDialog(
         val visitId = "v" + booking.id
         // سعر الحجز صافي بعد الخصم، فسطر الخدمة بياخد الإجمالي والخصم بيتسجل لوحده.
         val lines = buildList {
-            if (booking.serviceName.isNotBlank()) add(VisitLine("", booking.serviceName, round2(w.gross)))
+            if (booking.serviceName.isNotBlank()) add(VisitLine(booking.serviceId, booking.serviceName, round2(w.gross)))
             extras.forEach { (name, amount) -> add(VisitLine("", name, round2(amount))) }
         }
         // خصم أكبر من سعر الحجز: الزيارة تتسجل بخصم قد سعرها، والزيادة سطر على حساب
@@ -1111,6 +1111,7 @@ private fun BookingFormDialog(
     var address by rememberSaveable { mutableStateOf(editing?.let { state.repo.patient(it.patientId)?.address } ?: "") }
     var notes by rememberSaveable { mutableStateOf(editing?.note ?: "") }
     var serviceName by rememberSaveable { mutableStateOf(editing?.serviceName ?: "") }
+    var serviceId by rememberSaveable { mutableStateOf(editing?.serviceId ?: "") }
     var servicePrice by rememberSaveable { mutableStateOf(editing?.let { if (it.price > 0) it.price.toLong().toString() else "" } ?: "") }
     var discountText by rememberSaveable {
         mutableStateOf(editing?.let { if (it.discount > 0) it.discount.toLong().toString() else "" } ?: "")
@@ -1178,6 +1179,7 @@ private fun BookingFormDialog(
             isFollowUp = editing?.isFollowUp ?: false,
             note = notes.trim(),
             serviceName = serviceName.trim(),
+            serviceId = serviceId.trim(),
             price = net,
             discount = discount,
             serviceGross = gross,
@@ -1321,7 +1323,7 @@ private fun BookingFormDialog(
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.width(110.dp)
                             )
-                            TextButton(onClick = { serviceName = ""; servicePrice = "" }) {
+                            TextButton(onClick = { serviceName = ""; serviceId = ""; servicePrice = "" }) {
                                 Text("مسح", style = TextStyle(fontSize = TS.secondary, color = p.danger))
                             }
                         }
@@ -1390,7 +1392,8 @@ private fun BookingFormDialog(
             state = state,
             canMoney = canMoney,
             onClose = { pickerOpen = false },
-            onPick = { name, price ->
+            onPick = { id, name, price ->
+                serviceId = id
                 serviceName = name
                 servicePrice = if (price > 0) price.toLong().toString() else ""
                 pickerOpen = false
@@ -1405,7 +1408,7 @@ private fun ServicePickerDialog(
     state: AppState,
     canMoney: Boolean,
     onClose: () -> Unit,
-    onPick: (String, Double) -> Unit
+    onPick: (String, String, Double) -> Unit
 ) {
     var customName by remember { mutableStateOf("") }
     var customPrice by remember { mutableStateOf("") }
@@ -1417,7 +1420,7 @@ private fun ServicePickerDialog(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 services.forEach { s ->
                     OutlinedButton(
-                        onClick = { onPick(s.name, s.price) },
+                        onClick = { onPick(s.id, s.name, s.price) },
                         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
                     ) {
                         Text(
@@ -1449,7 +1452,7 @@ private fun ServicePickerDialog(
         confirmButton = {
             Button(
                 enabled = customName.trim().isNotEmpty(),
-                onClick = { onPick(customName.trim(), if (canMoney) amountOf(customPrice) else 0.0) }
+                onClick = { onPick("", customName.trim(), if (canMoney) amountOf(customPrice) else 0.0) }
             ) { Text("إضافة") }
         },
         dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
