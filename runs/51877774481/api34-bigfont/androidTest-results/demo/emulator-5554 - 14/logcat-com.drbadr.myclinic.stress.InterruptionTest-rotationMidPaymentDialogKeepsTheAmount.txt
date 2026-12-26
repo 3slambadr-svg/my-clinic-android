@@ -1,0 +1,334 @@
+12-26 01:49:19.882  5077  5177 I TestRunner: started: rotationMidPaymentDialogKeepsTheAmount(com.drbadr.myclinic.stress.InterruptionTest)
+12-26 01:49:19.891  5077  5621 W Firestore: (25.1.1) [WriteStream]: (711e7fd) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 42958): connect failed: ECONNREFUSED (Connection refused)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:49:19.891  5077  5621 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 01:49:19.891  5077  5621 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 01:49:19.891  5077  5621 W Firestore: 	... 15 more
+12-26 01:49:19.891  5077  5621 W Firestore: }.
+12-26 01:49:19.911  5077  5177 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@82cab18]
+12-26 01:49:19.929  5077  5177 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 01:49:20.159  5077  5077 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16045c in: PRE_ON_CREATE
+12-26 01:49:20.160  5077  5077 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 01:49:20.250  5077  5077 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16045c in: CREATED
+12-26 01:49:20.261  1844  1844 I GsaVoiceInteractionSrv: Handling ACTION_STOP_HOTWORD
+12-26 01:49:20.261  1844  2117 E HwDetectorWithState: a: 3
+12-26 01:49:20.289  5077  5077 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@16045c
+12-26 01:49:20.291  5077  5077 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16045c in: STARTED
+12-26 01:49:20.291  5077  5077 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@16045c
+12-26 01:49:20.310  5077  5077 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16045c in: RESUMED
+12-26 01:49:20.310  5077  5077 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@16045c
+12-26 01:49:20.333  5077  5077 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 01:49:20.357   909   961 D SplashScreenView: Build android.window.SplashScreenView{e617d5c V.E...... ......ID 0,0-0,0}
+12-26 01:49:20.357   909   961 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 01:49:20.357   909   961 D SplashScreenView: Branding: view: android.view.View{4dc9865 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 01:49:20.370   909   960 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@cbff2f6
+12-26 01:49:20.374   546  1314 W InputManager-JNI: Input channel object 'f06f55c Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 01:49:20.594   546   567 W ziparchive: Unable to open '/data/app/~~UCrMtbX7s6smhAbCoaIu5Q==/com.drbadr.myclinic.demo-8Z8aJKpYDFlYBsNRHmK8Fw==/base.dm': No such file or directory
+12-26 01:49:20.594   546   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity for user 0: +654ms
+12-26 01:49:20.650  5267  5267 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@9153d76
+12-26 01:49:20.710   546   561 W InputManager-JNI: Input channel object '956fb60 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 01:49:20.899  5077  5177 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-26 01:49:21.014  1197  1246 I ImeTracker: com.google.android.apps.nexuslauncher:bbc34f57: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 01:49:21.014  1197  1246 I ImeTracker: com.google.android.apps.nexuslauncher:bbc34f57: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 01:49:21.028  1197  2563 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 01:49:21.031  1197  4693 I IPCThreadState: oneway function results for code 2 on binder at 0x7f9da0604420 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 01:49:21.250   909   960 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@371348
+12-26 01:49:21.266   546  1898 W InputManager-JNI: Input channel object '2f6c6a2 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 01:49:22.836  5077  5234 D EGL_emulation: app_time_stats: avg=185.69ms min=61.79ms max=1221.50ms count=12
+12-26 01:49:27.248   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 01:49:29.982  5077  5621 W Firestore: (25.1.1) [WriteStream]: (711e7fd) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 42958): connect failed: ECONNREFUSED (Connection refused)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:49:29.982  5077  5621 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 01:49:29.982  5077  5621 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 01:49:29.982  5077  5621 W Firestore: 	... 15 more
+12-26 01:49:29.982  5077  5621 W Firestore: }.
+12-26 01:49:37.248   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 01:49:38.335  5077  7981 D TrafficStats: tagSocket(132) with statsTag=0xffffffff, statsUid=-1
+12-26 01:49:39.590   909   909 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 01:49:42.479  5077  5621 W Firestore: (25.1.1) [WriteStream]: (711e7fd) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 43310): connect failed: ECONNREFUSED (Connection refused)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:49:42.479  5077  5621 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 01:49:42.479  5077  5621 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 01:49:42.479  5077  5621 W Firestore: 	... 15 more
+12-26 01:49:42.479  5077  5621 W Firestore: }.
+12-26 01:49:42.594   909   909 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 01:49:42.749   909   961 D SplashScreenView: Build android.window.SplashScreenView{b9ed9bc V.E...... ......ID 0,0-0,0}
+12-26 01:49:42.749   909   961 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 01:49:42.749   909   961 D SplashScreenView: Branding: view: android.view.View{c622d45 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 01:49:42.753  5077  5077 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16045c in: PAUSED
+12-26 01:49:42.754  5077  5077 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@16045c
+12-26 01:49:42.807   418   418 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 01:49:43.118  5267  5290 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 01:49:43.130  1197  1212 W System  : A resource failed to call release.
+12-26 01:49:43.131  1197  1212 W System  : A resource failed to call release.
+12-26 01:49:43.131  1197  1212 W System  : A resource failed to call release.
+12-26 01:49:43.134  1197  1212 W System  : A resource failed to call release.
+12-26 01:49:43.134  1197  1212 W System  : A resource failed to call release.
+12-26 01:49:43.136  1197  1212 W System  : A resource failed to call release.
+12-26 01:49:43.136  1197  1212 W System  : A resource failed to call release.
+12-26 01:49:43.137  1197  1212 W System  : A resource failed to call release.
+12-26 01:49:43.138  1197  1212 W System  : A resource failed to call release.
+12-26 01:49:43.693  5267  5267 I Choreographer: Skipped 42 frames!  The application may be doing too much work on its main thread.
+12-26 01:49:43.707   546   567 W ziparchive: Unable to open '/data/app/~~6kwJvRmTLAEj6h80xrf3kg==/com.drbadr.myclinic.demo.test-LB7rKZ7rPx35jsm7f0bZfw==/base.dm': No such file or directory
+12-26 01:49:43.711   546   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +945ms
+12-26 01:49:43.716   546  1841 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 01:49:43.720  1197  2563 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 01:49:43.722  1197  2563 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 01:49:43.724  1197  2563 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 01:49:43.726  1197  2563 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1:     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: java.lang.RuntimeException: ManagedChannel allocation site
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at io.grpc.internal.y1.<init>(Unknown Source:20)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at io.grpc.internal.z1.<init>(Unknown Source:9)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at io.grpc.binder.d.a(Unknown Source:211)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.d(Unknown Source:88)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.N0.c(Unknown Source:0)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.A0.run(Unknown Source:22)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at com.android.launcher3.util.LooperExecutor.execute(Unknown Source:12)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.y0.apply(Unknown Source:34)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.uniExceptionally(CompletableFuture.java:966)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture$UniExceptionally.tryFire(CompletableFuture.java:950)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at com.google.android.apps.nexuslauncher.allapps.H0.onResult(Unknown Source:59)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(SearchSessionUtil.java:129)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$_nlk9WiPjSfaAsqKYmp0aPvSRC0(SearchSessionUtil.java:1)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(R8$$SyntheticClass:13)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at android.os.Looper.loop(Looper.java:294)
+12-26 01:49:43.727  1197  2563 E io.grpc.internal.z1: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 01:49:43.727  1197  2563 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=337, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@7e7bc60
+12-26 01:49:43.729   418   418 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 01:49:43.733  5267  6734 I OpenGLRenderer: Davey! duration=821ms; Flags=1, FrameTimelineVsyncId=145861, IntendedVsync=863818845718, Vsync=863868845716, InputEventId=0, HandleInputStart=863874432689, AnimationStart=863874436555, PerformTraversalsStart=863874439141, DrawStart=864318587826, FrameDeadline=863835512384, FrameInterval=863874411038, FrameStartTime=16666666, SyncQueued=864319516479, SyncStart=864324570862, IssueDrawCommandsStart=864324730589, SwapBuffers=864422873099, FrameCompleted=864645391295, DequeueBufferDuration=4198, QueueBufferDuration=373016, GpuCompleted=864645391295, SwapBuffersCompleted=864616250832, DisplayPresentTime=0, CommandSubmissionCompleted=864422873099,
+12-26 01:49:43.773  5077  5077 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16045c in: STOPPED
+12-26 01:49:43.773  5077  5077 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@16045c
+12-26 01:49:43.779  1773  2089 I AiAiEcho: Predicting[0]:
+12-26 01:49:43.779  1773  2089 I AiAiEcho: EchoTargets:
+12-26 01:49:43.779  1773  2089 I AiAiEcho: Filtered by AiAi flag check:
+12-26 01:49:43.779  1773  2089 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 01:49:43.782  1844  1844 I GsaVoiceInteractionSrv: Handling ACTION_START_HOTWORD
+12-26 01:49:43.783  1844  2140 I GsaVoiceInteractionSrv: disregardVoiceMatch: false
+12-26 01:49:43.783  1844  2140 I GsaVoiceInteractionSrv: Cannot start hotword, hotword has been explicitly disabled.
+12-26 01:49:43.790  1773  2089 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 01:49:43.814  5077  5077 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16045c in: DESTROYED
+12-26 01:49:43.814  5077  5077 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 01:49:43.815  5077  5077 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@6ff45db
+12-26 01:49:43.817  5077  5177 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@82cab18]
+12-26 01:49:43.845   546   561 W InputManager-JNI: Input channel object 'b04cf16 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 01:49:43.853  5077  5177 E TestRunner: failed: rotationMidPaymentDialogKeepsTheAmount(com.drbadr.myclinic.stress.InterruptionTest)
+12-26 01:49:43.853  5077  5177 E TestRunner: ----- begin exception -----
+12-26 01:49:43.875  5077  5177 E TestRunner: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at com.drbadr.myclinic.stress.ClinicStressBase.openPayments(ClinicStressBase.kt:140)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at com.drbadr.myclinic.stress.InterruptionTest.rotationMidPaymentDialogKeepsTheAmount(InterruptionTest.kt:103)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-26 01:49:43.875  5077  5177 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-26 01:49:43.875  5077  5177 E TestRunner: ----- end exception -----
+12-26 01:49:43.921  5077  5177 I TestRunner: finished: rotationMidPaymentDialogKeepsTheAmount(com.drbadr.myclinic.stress.InterruptionTest)

@@ -1,0 +1,210 @@
+12-26 01:36:39.232  5229  5293 I TestRunner: started: assistant_cannot_add_a_discount(com.drbadr.myclinic.PermissionMatrixTest)
+12-26 01:36:39.235  5229  5293 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@172c374]
+12-26 01:36:39.240  5229  5293 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 01:36:39.267   932   984 D SplashScreenView: Build android.window.SplashScreenView{567a337 V.E...... ......ID 0,0-0,0}
+12-26 01:36:39.267   932   984 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 01:36:39.267   932   984 D SplashScreenView: Branding: view: android.view.View{46570a4 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 01:36:39.275   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 01:36:39.287  5229  5229 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@565edf8 in: PRE_ON_CREATE
+12-26 01:36:39.287  5229  5229 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 01:36:39.293  5229  5229 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@565edf8 in: CREATED
+12-26 01:36:39.294  5229  5229 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@565edf8
+12-26 01:36:39.298  5229  5229 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@565edf8 in: STARTED
+12-26 01:36:39.298  5229  5229 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@565edf8
+12-26 01:36:39.298  5229  5229 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@565edf8 in: RESUMED
+12-26 01:36:39.298  5229  5229 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@565edf8
+12-26 01:36:39.410  1175  1944 D EGL_emulation: app_time_stats: avg=87.58ms min=40.46ms max=223.82ms count=11
+12-26 01:36:39.517  5229  5640 W Firestore: (25.1.1) [WriteStream]: (a15552a) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 51942): connect failed: ECONNREFUSED (Connection refused)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:36:39.517  5229  5640 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 01:36:39.517  5229  5640 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 01:36:39.517  5229  5640 W Firestore: 	... 15 more
+12-26 01:36:39.517  5229  5640 W Firestore: }.
+12-26 01:36:39.574   547   565 W ziparchive: Unable to open '/data/app/~~GX1Yuap-V9SS0tNR2pS0ew==/com.drbadr.myclinic.demo-k9husVz8Vzxkr2ToRLzahQ==/base.dm': No such file or directory
+12-26 01:36:39.575   547   565 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +296ms
+12-26 01:36:39.620   932  1012 D EGL_emulation: app_time_stats: avg=243.41ms min=8.15ms max=1830.07ms count=10
+12-26 01:36:39.680   547  2557 I ImeTracker: com.drbadr.myclinic.demo:f23620c8: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 01:36:39.686   547  2557 I ImeTracker: com.drbadr.myclinic.demo:f23620c8: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 01:36:39.687  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 01:36:39.690  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 01:36:39.690  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 01:36:39.690  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 01:36:39.693  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 01:36:39.817  1923  2688 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798248913359_a64a3f98d26fa7e7180cd6d29bf44fced216fc32
+12-26 01:36:39.929  5756  5756 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentDirectBootAwareApiService }
+12-26 01:36:39.959  5229  5293 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-26 01:36:39.960  5816  5816 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.constellation.service.START pkg=com.google.android.gms }
+12-26 01:36:39.974  5229  5229 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 01:36:40.022  1175  1240 I ImeTracker: com.google.android.apps.nexuslauncher:446f8f09: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 01:36:40.022  1175  1240 I ImeTracker: com.google.android.apps.nexuslauncher:446f8f09: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 01:36:40.042  1923  3203 I PBSessionCacheImpl: Deleted sessionId[8459241689732675] from persistence.
+12-26 01:36:40.096  1175  2471 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 01:36:40.098  1175  3684 I IPCThreadState: oneway function results for code 2 on binder at 0x76149ad72450 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 01:36:40.107  1923  2485 W SearchServiceCore: Abort, client detached.
+12-26 01:36:40.107  1923  2485 W SearchServiceCore: Abort, client detached.
+12-26 01:36:40.107  1923  2485 W SearchServiceCore: Abort, client detached.
+12-26 01:36:40.108  1923  2485 W SearchServiceCore: Abort, client detached.
+12-26 01:36:40.108  1923  2485 W SearchServiceCore: Abort, client detached.
+12-26 01:36:40.111  5756  5756 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.service.START pkg=com.google.android.gms }
+12-26 01:36:40.114  1923  6259 I A       : Scheduled one-off task for batch; batchId=2 taskId=-1000008 corpora=[1004,1008,1014,1015]
+12-26 01:36:40.114  1923  6259 I A       : Pending callbacks: 1
+12-26 01:36:40.187  1923  3086 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798248913358_1d48ae4b292cd15bc945ae5ddedb9565d268f7e2
+12-26 01:36:40.214   932   983 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@1893bd3
+12-26 01:36:40.214   547  2104 W InputManager-JNI: Input channel object 'c5ffc45 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 01:36:40.227   932  1012 D EGL_emulation: app_time_stats: avg=148.05ms min=16.72ms max=754.49ms count=10
+12-26 01:36:40.235  1923  6259 D t       : Starting download: https://dl.google.com/assistant/nga/1/c11ffd9ddd4f0c6433a5cb07a437812b735fa547.mddz
+12-26 01:36:40.235  1923  6259 V t       : Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/c11ffd9ddd4f0c6433a5cb07a437812b735fa547.mddz)
+12-26 01:36:40.443  5229  5229 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-26 01:36:40.443  5229  5229 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-26 01:36:40.900   547  1264 I ImeTracker: com.drbadr.myclinic.demo:6fce3070: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 01:36:40.901   547  1264 I ImeTracker: com.drbadr.myclinic.demo:6fce3070: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 01:36:40.908  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 01:36:40.909  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 01:36:40.909  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 01:36:40.909  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 01:36:40.909  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 01:36:41.011  1923  2688 D t       : Starting download: https://dl.google.com/assistant/nga/1/1658155c551c182a9c9cbdff0bc6cd4293920bc3.mddz
+12-26 01:36:41.011  1923  2688 V t       : Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/1658155c551c182a9c9cbdff0bc6cd4293920bc3.mddz)
+12-26 01:36:41.017  1923  6259 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798248913360_5e9da2701f510020f2592c1e5b468922569445d7
+12-26 01:36:41.119   932   984 D SplashScreenView: Build android.window.SplashScreenView{380643b V.E...... ......ID 0,0-0,0}
+12-26 01:36:41.119   932   984 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 01:36:41.119   932   984 D SplashScreenView: Branding: view: android.view.View{cd6d758 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 01:36:41.123  5229  5229 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@565edf8 in: PAUSED
+12-26 01:36:41.123  5229  5229 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@565edf8
+12-26 01:36:41.143  1923  2688 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798248913361_b56351a773b9354cf1ebcacf86f309b6489173ac
+12-26 01:36:41.145   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 01:36:41.248   932  1012 D EGL_emulation: app_time_stats: avg=38.88ms min=3.42ms max=88.47ms count=20
+12-26 01:36:41.320   932   932 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 01:36:41.375  5329  5361 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 01:36:41.443  5229  5311 D EGL_emulation: app_time_stats: avg=112.88ms min=35.71ms max=866.89ms count=16
+12-26 01:36:41.644  1923  6255 E SingleDataFileGroupPop: Failed to add file group
+12-26 01:36:41.645  1923  6255 E PhFileGroupPop: Failed to add file group
+12-26 01:36:41.645  1923  6255 E PhFileGroupPop: Failed to add file group
+12-26 01:36:41.645  1923  6255 E PhFileGroupPop: Failed to add file group
+12-26 01:36:41.645  1923  6255 E PhFileGroupPop: Failed to add file group
+12-26 01:36:41.645  1923  6255 E PhFileGroupPop: Failed to add file group
+12-26 01:36:41.645  1923  6255 E d       : RuntimeException while executing runnable cb{com.google.apps.tiktok.tracing.ej@fada71a} with executor MoreExecutors.directExecutor()
+12-26 01:36:41.645  1923  6255 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.android.libraries.mdi.download.h.bq.gH(PG:2)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.apps.tiktok.tracing.ej.gH(PG:2)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.common.util.concurrent.cb.run(PG:7)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.common.util.concurrent.d.i(PG:1)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.common.util.concurrent.d.iq(PG:5)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.common.util.concurrent.ci.t(PG:1)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.android.libraries.mdi.download.h.bu.b(PG:26)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.android.libraries.mdi.download.gs.p(PG:3)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.android.libraries.mdi.download.gf.apply(Unknown Source:4)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.apps.tiktok.tracing.eo.apply(PG:2)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.common.util.concurrent.h.e(PG:2)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.common.util.concurrent.j.run(PG:9)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.common.util.concurrent.do.run(PG:4)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 01:36:41.645  1923  6255 E d       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:36:41.645  1923  6255 E d       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.android.libraries.i.i.run(PG:2)
+12-26 01:36:41.645  1923  6255 E d       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 01:36:41.645  1923  6255 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:36:41.645  1923  6255 E PhFileGroupPop: Failed to add file group
+12-26 01:36:41.645  1923  6255 E PhFileGroupPop: Failed to add file group
+12-26 01:36:41.645  1923  6255 E PhFileGroupPop: Failed to add file group
+12-26 01:36:41.646  1923  6255 I A       : Download file group for language pack: en-US
+12-26 01:36:41.646  1923  2688 I A       : Starting new batch; batchId=3 corpus=1004
+12-26 01:36:41.646  1923  6259 I A       : Joining existing batch; batchId=3 corpus=1008
+12-26 01:36:41.646  1923  3086 I A       : Joining existing batch; batchId=3 corpus=1014
+12-26 01:36:41.646  1923  6257 I A       : Joining existing batch; batchId=3 corpus=1015
+12-26 01:36:41.647  1923  6255 W A       : Locale en-US is not compatible, please check manifest exists
+12-26 01:36:41.647  1923  6255 I A       : Using proto config with mendel
+12-26 01:36:41.647  1923  6255 I A       : Using proto config with mendel
+12-26 01:36:41.647  1923  6255 I A       : Using proto config with mendel
+12-26 01:36:41.647  1923  6255 I A       : Merging legacy hotword config map with new proto.
+12-26 01:36:41.647  1923  6255 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 01:36:41.647  1923  6255 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 01:36:41.647  1923  6255 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 01:36:41.647  1923  6255 I A       : Skipping. Expected model: 2 Found: 1
+12-26 01:36:41.647  1923  6255 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 01:36:41.647  1923  6255 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-26 01:36:41.647  1923  6255 I A       : Using proto config with mendel
+12-26 01:36:41.648  1923  6255 I A       : Using proto config with mendel
+12-26 01:36:41.648  1923  6255 I A       : Merging legacy hotword config map with new proto.
+12-26 01:36:41.648  1923  6255 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 01:36:41.648  1923  6255 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 01:36:41.648  1923  6255 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 01:36:41.648  1923  6255 I A       : Skipping. Expected model: 2 Found: 1
+12-26 01:36:41.648  1923  6255 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 01:36:41.648  1923  6255 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-26 01:36:41.653  1923  6255 I A       : Using proto config with mendel
+12-26 01:36:41.653  1923  6255 I A       : Merging legacy hotword config map with new proto.
+12-26 01:36:41.653  1923  6255 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 01:36:41.653  1923  6255 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 01:36:41.653  1923  6255 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 01:36:41.653  1923  6255 I A       : Skipping. Expected model: 2 Found: 1
+12-26 01:36:41.653  1923  6255 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 01:36:41.653  1923  6255 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-26 01:36:41.653  1923  6255 D PhFileGroupPop: Added file groups assistant_appintegration_appactions_config
+12-26 01:36:41.653  1923  6255 D PhFileGroupPop: Added file groups fedass_policy_config_group
+12-26 01:36:41.654  1923  6255 D PhFileGroupPop: Added file groups tapas_cortex
+12-26 01:36:41.655  1923  2315 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798248913354]
+12-26 01:36:41.656  1923  2315 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 01:36:41.656  1923  2315 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798248913354]
+12-26 01:36:41.656  1923  2315 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 01:36:41.656  1923  2315 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798248913354]
+12-26 01:36:41.656  1923  2315 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 01:36:41.665   547   565 W ziparchive: Unable to open '/data/app/~~plwW1_36V9Tx0zWgn5b7cQ==/com.drbadr.myclinic.demo.test-L9NmixgCphn9TL6jFjW18w==/base.dm': No such file or directory
+12-26 01:36:41.666   547   565 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +549ms
+12-26 01:36:41.679  1131  1462 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 01:36:41.679  1131  1462 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 01:36:41.684  1774  2129 I AiAiEcho: Predicting[0]:
+12-26 01:36:41.684  1774  2129 I AiAiEcho: EchoTargets:
+12-26 01:36:41.684  1774  2129 I AiAiEcho: Filtered by AiAi flag check:
+12-26 01:36:41.684   547  1782 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 01:36:41.684  1774  2129 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 01:36:41.685  1774  2129 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 01:36:41.688   932  1012 D EGL_emulation: app_time_stats: avg=335.51ms min=53.20ms max=1505.61ms count=6
+12-26 01:36:41.690  1175  2471 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=65, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@7f22274
+12-26 01:36:41.748  1923  1923 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 01:36:41.764  1923  2485 I A       : Using proto config with mendel
+12-26 01:36:41.799  1923  2485 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 01:36:41.835  1923  2419 I A       : group apa_head_suggest not present without account in *
+12-26 01:36:41.835  1923  2419 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.005S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT2M4.208S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M28.123S (ONE_TO_FIVE_MINUTES))
+12-26 01:36:41.836  1923  2419 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-26 01:36:41.866  1923  2485 I A       : Using proto config with mendel
+12-26 01:36:41.932   547  2107 W system_server: Long monitor contention with owner android.anim (569) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=0 in void com.android.server.wm.ActivityClientController.activityIdle(android.os.IBinder, android.content.res.Configuration, boolean) for 109ms
+12-26 01:36:41.941  1175  1175 D SearchTargetUtil:  query= size=0
+12-26 01:36:42.027   547  2557 I ImeTracker: com.google.android.apps.nexuslauncher:493a9afc: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 01:36:42.027   547  2557 I ImeTracker: com.google.android.apps.nexuslauncher:493a9afc: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 01:36:42.073  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 01:36:42.074  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 01:36:42.074  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 01:36:42.074  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 01:36:42.135  5229  5229 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@565edf8 in: STOPPED
+12-26 01:36:42.135  5229  5229 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@565edf8
+12-26 01:36:42.170  1664  1664 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 01:36:42.213  5229  5229 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@491bf23
+12-26 01:36:42.249   547  2106 W InputManager-JNI: Input channel object '65b111c com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 01:36:42.276  5229  5229 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@565edf8 in: DESTROYED
+12-26 01:36:42.276  5229  5229 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 01:36:42.277  5229  5229 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@735d13c
+12-26 01:36:42.291   547  2104 W InputManager-JNI: Input channel object '53b524 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 01:36:42.316  5229  5293 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@172c374]
+12-26 01:36:42.322  5229  5293 I TestRunner: finished: assistant_cannot_add_a_discount(com.drbadr.myclinic.PermissionMatrixTest)

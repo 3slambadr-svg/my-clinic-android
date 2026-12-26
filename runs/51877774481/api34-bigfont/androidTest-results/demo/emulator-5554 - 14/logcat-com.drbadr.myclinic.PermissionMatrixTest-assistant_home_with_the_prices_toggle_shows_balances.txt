@@ -1,0 +1,93 @@
+12-26 01:38:21.966  5077  5177 I TestRunner: started: assistant_home_with_the_prices_toggle_shows_balances(com.drbadr.myclinic.PermissionMatrixTest)
+12-26 01:38:22.000  5077  5177 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@689c13f]
+12-26 01:38:22.016  5077  5177 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 01:38:22.260   909   961 D SplashScreenView: Build android.window.SplashScreenView{b5f0ee9 V.E...... ......ID 0,0-0,0}
+12-26 01:38:22.260   909   961 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 01:38:22.260   909   961 D SplashScreenView: Branding: view: android.view.View{f3a876e G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 01:38:22.286  5077  5077 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5d391d3 in: PRE_ON_CREATE
+12-26 01:38:22.293  5077  5077 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 01:38:22.309  5077  5077 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5d391d3 in: CREATED
+12-26 01:38:22.310  5077  5077 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@5d391d3
+12-26 01:38:22.312  5077  5077 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5d391d3 in: STARTED
+12-26 01:38:22.312  5077  5077 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@5d391d3
+12-26 01:38:22.325  5077  5077 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5d391d3 in: RESUMED
+12-26 01:38:22.325  5077  5077 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@5d391d3
+12-26 01:38:22.397  1844  1844 I GsaVoiceInteractionSrv: Handling ACTION_STOP_HOTWORD
+12-26 01:38:22.397  1844  2124 E HwDetectorWithState: a: 3
+12-26 01:38:22.556  5847  5847 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.findmydevice.spot.service.management.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-26 01:38:22.610  5819  6407 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 183 [CONTEXT service_id=218 ]
+12-26 01:38:22.613  2161  6470 D DownloadManager: [9] Starting
+12-26 01:38:22.636  5819  5897 V NFC     : this device does not have NFC support
+12-26 01:38:22.636  5819  5897 W TapAndPay: NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-26 01:38:22.636  5819  5897 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-26 01:38:22.636  5819  5897 W TapAndPay: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+12-26 01:38:22.636  5819  5897 W TapAndPay: 	at cdoy.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 01:38:22.636  5819  5897 W TapAndPay: 	at com.google.android.gms.tapandpay.hce.task.TapAndPayAidRegistrationTaskOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 01:38:22.636  5819  5897 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 01:38:22.636  5819  5897 W TapAndPay: 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 01:38:22.636  5819  5897 W TapAndPay: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 01:38:22.636  5819  5897 W TapAndPay: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 01:38:22.636  5819  5897 W TapAndPay: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 01:38:22.636  5819  5897 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:38:22.636  5819  5897 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:38:22.636  5819  5897 W TapAndPay: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 01:38:22.636  5819  5897 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:38:22.657  5819  5897 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 70 uptime_millis: 70 exec_start_elapsed_seconds: 183 [CONTEXT service_id=218 ]
+12-26 01:38:22.686   909   960 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@192ca36
+12-26 01:38:22.687   546  2314 W InputManager-JNI: Input channel object '97f4ea6 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 01:38:22.752   546   567 W ziparchive: Unable to open '/data/app/~~UCrMtbX7s6smhAbCoaIu5Q==/com.drbadr.myclinic.demo-8Z8aJKpYDFlYBsNRHmK8Fw==/base.dm': No such file or directory
+12-26 01:38:22.766   546   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +723ms
+12-26 01:38:22.815  5267  5267 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8c32303
+12-26 01:38:22.819   546  1194 W InputManager-JNI: Input channel object '812eac4 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 01:38:22.835   356  6472 I resolv  : GetAddrInfoHandler::run: {101 983141 101 983141 10087 0}
+12-26 01:38:22.844   356  6473 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 01:38:22.844   356  6473 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7d722523d850
+12-26 01:38:22.844   356  6473 I resolv  : doQuery: rcode=0, ancount=8, return value=255
+12-26 01:38:22.867   356  6474 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 01:38:22.867   356  6474 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7d730523f2b0
+12-26 01:38:22.867   356  6474 I resolv  : doQuery: rcode=0, ancount=8, return value=159
+12-26 01:38:22.870  2161  6470 D TrafficStats: tagSocket(80) with statsTag=0xffffff01, statsUid=10132
+12-26 01:38:23.038  1118  1383 D BtGatt.ScanManager: uid 10124 isForeground true scanMode -1
+12-26 01:38:23.038  1118  1383 D BtGatt.ScanManager: uid 10124 isForeground true scanMode -1
+12-26 01:38:23.125  1197  2563 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 01:38:23.127  1197  1225 I IPCThreadState: oneway function results for code 2 on binder at 0x7f9da05f10a0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 01:38:23.136  1197  1246 I ImeTracker: com.google.android.apps.nexuslauncher:c7eaab71: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 01:38:23.137  1197  1246 I ImeTracker: com.google.android.apps.nexuslauncher:c7eaab71: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 01:38:23.156  5077  5177 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-26 01:38:23.165  5077  5077 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 01:38:23.371   909   960 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@30bac7a
+12-26 01:38:23.373   546   623 W InputManager-JNI: Input channel object '6485cfd Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 01:38:23.924   909   961 D SplashScreenView: Build android.window.SplashScreenView{d499282 V.E...... ......ID 0,0-0,0}
+12-26 01:38:23.924   909   961 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 01:38:23.924   909   961 D SplashScreenView: Branding: view: android.view.View{5832d93 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 01:38:23.928  5077  5077 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5d391d3 in: PAUSED
+12-26 01:38:23.928  5077  5077 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@5d391d3
+12-26 01:38:23.938   418   418 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 01:38:23.976  5077  5091 I OpenGLRenderer: Davey! duration=783ms; Flags=0, FrameTimelineVsyncId=28792, IntendedVsync=184102206240, Vsync=184452206226, InputEventId=0, HandleInputStart=184462182591, AnimationStart=184462186908, PerformTraversalsStart=184462190184, DrawStart=184754244837, FrameDeadline=184118872906, FrameInterval=184461627334, FrameStartTime=16666666, SyncQueued=184819015777, SyncStart=184819062405, IssueDrawCommandsStart=184819163103, SwapBuffers=184837090237, FrameCompleted=184885826952, DequeueBufferDuration=2184, QueueBufferDuration=168965, GpuCompleted=184885826952, SwapBuffersCompleted=184879576789, DisplayPresentTime=0, CommandSubmissionCompleted=184837090237,
+12-26 01:38:24.233  5267  5290 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 01:38:24.793   546   567 W ziparchive: Unable to open '/data/app/~~6kwJvRmTLAEj6h80xrf3kg==/com.drbadr.myclinic.demo.test-LB7rKZ7rPx35jsm7f0bZfw==/base.dm': No such file or directory
+12-26 01:38:24.794   546   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +875ms
+12-26 01:38:24.796  5267  5267 I Choreographer: Skipped 41 frames!  The application may be doing too much work on its main thread.
+12-26 01:38:24.807   546  1841 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 01:38:24.810  1197  2563 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=57, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@1e23511
+12-26 01:38:24.820  1773  2089 I AiAiEcho: Predicting[0]:
+12-26 01:38:24.820  1773  2089 I AiAiEcho: EchoTargets:
+12-26 01:38:24.820  1773  2089 I AiAiEcho: Filtered by AiAi flag check:
+12-26 01:38:24.820  1773  2089 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 01:38:24.820  1773  2089 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 01:38:24.822   418   418 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 01:38:24.827  5267  6284 I OpenGLRenderer: Davey! duration=835ms; Flags=1, FrameTimelineVsyncId=29060, IntendedVsync=184918872874, Vsync=184985539538, InputEventId=0, HandleInputStart=185003179707, AnimationStart=185003185317, PerformTraversalsStart=185003188112, DrawStart=185326899491, FrameDeadline=184935539540, FrameInterval=185001852510, FrameStartTime=16666666, SyncQueued=185327468343, SyncStart=185327671692, IssueDrawCommandsStart=185327769614, SwapBuffers=185570795220, FrameCompleted=185754429033, DequeueBufferDuration=3998, QueueBufferDuration=194133, GpuCompleted=185754429033, SwapBuffersCompleted=185720581330, DisplayPresentTime=0, CommandSubmissionCompleted=185570795220,
+12-26 01:38:24.835  1118  1383 D BtGatt.ScanManager: uid 10124 isForeground true scanMode -1
+12-26 01:38:24.835  1118  1383 D BtGatt.ScanManager: uid 10124 isForeground true scanMode -1
+12-26 01:38:24.861  5077  5077 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5d391d3 in: STOPPED
+12-26 01:38:24.861  5077  5077 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@5d391d3
+12-26 01:38:24.985  1844  1844 I GsaVoiceInteractionSrv: Handling ACTION_START_HOTWORD
+12-26 01:38:24.985  1844  2139 I GsaVoiceInteractionSrv: disregardVoiceMatch: false
+12-26 01:38:24.985  1844  2139 I GsaVoiceInteractionSrv: Cannot start hotword, hotword has been explicitly disabled.
+12-26 01:38:24.986  1900  1900 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 01:38:25.043  5077  5077 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5d391d3 in: DESTROYED
+12-26 01:38:25.050  5077  5077 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 01:38:25.050  5077  5077 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@7a43ebe
+12-26 01:38:25.072   546  1006 W InputManager-JNI: Input channel object 'f7caabc com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 01:38:25.112  5077  5177 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@689c13f]
+12-26 01:38:25.113  5077  5177 I TestRunner: finished: assistant_home_with_the_prices_toggle_shows_balances(com.drbadr.myclinic.PermissionMatrixTest)
