@@ -351,6 +351,17 @@ abstract class LayoutTestBase {
         // الصف اتلقى، والدوسة مشيت، والثيم مابدّلش.
         runCatching { all[i].performScrollTo() }
         rule.waitForIdle()
+        // الدوسة على عقدة برّه الشاشة بترجع نجاح وهي مش دايسة حاجة. الحارس هنا مش
+        // للصف ده بس: أي صف درج يقع تحت الشاشة كان هيعدّي بصمت، والاختبار يفتكر
+        // إنه داس ووصل. بنقرا الحدود بعد الزحف وبنقارنها بحدود الروت.
+        val root = rule.onRoot().fetchSemanticsNode().boundsInRoot
+        val b = all[i].fetchSemanticsNode().boundsInRoot
+        val inside = b.left >= root.left - 0.5f && b.right <= root.right + 0.5f &&
+            b.top >= root.top - 0.5f && b.bottom <= root.bottom + 0.5f
+        if (!inside) {
+            problem("drawer row «$label» is outside the window after scrolling: row=$b window=$root")
+            return false
+        }
         all[i].performClick()
         rule.waitForIdle()
         return true
