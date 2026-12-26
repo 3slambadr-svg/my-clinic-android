@@ -119,6 +119,34 @@ def main():
     m, ooo, _ = drive.nav_compare(["b", "a", "c", "d", "e"], spec)
     ok("nav_out_of_order_fails", m == [] and ooo)
 
+    # C28's geometry: the control is the clickable box, not the label inside it, and the
+    # keyboard top is the bottom of the app's window. Both come from one dump, so a check
+    # that reads them cannot say "no keyboard" while the keyboard covers the button.
+    LOCK = """<?xml version='1.0' encoding='UTF-8'?>
+<hierarchy rotation="0">
+ <node class="android.widget.FrameLayout" bounds="[0,0][768,1280]" clickable="false">
+  <node resource-id="android:id/content" class="android.widget.FrameLayout" bounds="[0,48][768,682]" clickable="false">
+   <node class="android.view.View" bounds="[48,395][228,491]" clickable="true">
+    <node class="android.widget.TextView" text="دخول" bounds="[96,417][180,469]" clickable="false"/>
+   </node>
+  </node>
+ </node>
+</hierarchy>"""
+    label, lrect, box = drive._c28_button(LOCK, ["دخول"])
+    ok("c28_control_is_the_clickable_box",
+       label == "دخول" and lrect == (96, 417, 180, 469) and box == (48, 395, 228, 491),
+       "label %s box %s" % (lrect, box))
+    kb = drive._c28_keyboard_top(LOCK)
+    ok("c28_keyboard_top_is_the_app_window_bottom", kb == 682, "kb=%s" % (kb,))
+    ok("c28_control_clear_of_the_keyboard", box[3] <= kb, "control ends %d, keyboard %s" % (box[3], kb))
+    COVERED = LOCK.replace("[48,395][228,491]", "[48,640][228,740]").replace(
+        "[96,417][180,469]", "[96,662][180,714]")
+    _l, _r, cbox = drive._c28_button(COVERED, ["دخول"])
+    ok("c28_control_under_the_keyboard_fails",
+       cbox is not None and drive._c28_keyboard_top(COVERED) is not None
+       and cbox[3] > drive._c28_keyboard_top(COVERED),
+       "control ends %s, keyboard %s" % (cbox[3] if cbox else None, drive._c28_keyboard_top(COVERED)))
+
     total = sum(1 for l in _LINES if l.startswith("SELFTEST"))
     print("::notice::selftest: %d checks, %d failed" % (total, len(FAILED)))
     return 0 if not FAILED else 1
