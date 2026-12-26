@@ -364,6 +364,8 @@ fun EditMoneyDialog(
     val visit = repo.visitsOf(patient.id).maxByOrNull { it.at }
     var price by remember { mutableStateOf(visit?.let { Fmt.money(it.priceOverride ?: it.total) } ?: "") }
     var discount by remember { mutableStateOf(visit?.discount?.takeIf { it > 0.0 }?.toString() ?: "") }
+    // نفس الحارس: ضغطة تانية والكتابة الأولى شغالة بتترفض، والحوار مش بيقفل على كتابة فشلت.
+    var saving by rememberSaveable { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("تعديل الفلوس") },
@@ -378,21 +380,31 @@ fun EditMoneyDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                if (visit == null) {
-                    onDone("مفيش زيارة تتعدل")
-                } else {
-                    val p = numberOf(price)
-                    val d = numberOf(discount) ?: 0.0
-                    if (p == null || p < 0.0) {
-                        onDone("السعر لازم يبقى رقم")
+            TextButton(
+                enabled = !saving,
+                onClick = {
+                    if (saving) return@TextButton
+                    if (visit == null) {
+                        onDone("مفيش زيارة تتعدل")
                     } else {
-                        val r = repo.setVisitPrice(visit.id, p, d)
-                        onDone("الفلوس: " + receiptLine(r))
-                        onClose()
+                        val p = numberOf(price)
+                        val d = numberOf(discount) ?: 0.0
+                        if (p == null || p < 0.0) {
+                            onDone("السعر لازم يبقى رقم")
+                        } else {
+                            saving = true
+                            val r = repo.setVisitPrice(visit.id, p, d)
+                            if (r.state == WriteState.FAILED) {
+                                saving = false
+                                onDone("الفلوس ماتعدلتش — جرّب تاني")
+                            } else {
+                                onDone("الفلوس: " + receiptLine(r))
+                                onClose()
+                            }
+                        }
                     }
                 }
-            }) { Text("حفظ") }
+            ) { Text(if (saving) "بيتحفظ…" else "حفظ") }
         },
         dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
     )
@@ -422,7 +434,8 @@ fun EditPaymentDialog(
         mutableStateOf(if (payment.amount % 1.0 == 0.0) payment.amount.toLong().toString() else payment.amount.toString())
     }
     var method by remember { mutableStateOf(payment.method) }
-    var asking by remember { mutableStateOf(false) }
+    var asking by remember { mutableStateOf(false) }    // الحارس على خطوة التأكيد: ضغطتين على «عدّل» مش بيبعتوا كتابتين.
+    var saving by rememberSaveable { mutableStateOf(false) }
     val newAmount = numberOf(amountText)
 
     if (!asking) {
@@ -465,11 +478,21 @@ fun EditPaymentDialog(
         title = { Text("تأكيد تعديل الدفعة") },
         text = { Column { Text(moneyLine); Text(methodLine) } },
         confirmButton = {
-            TextButton(onClick = {
-                val r = repo.editPayment(payment.id, newAmount ?: payment.amount, method)
-                onDone("الدفعة: " + receiptLine(r))
-                onClose()
-            }) { Text("عدّل") }
+            TextButton(
+                enabled = !saving,
+                onClick = {
+                    if (saving) return@TextButton
+                    saving = true
+                    val r = repo.editPayment(payment.id, newAmount ?: payment.amount, method)
+                    if (r.state == WriteState.FAILED) {
+                        saving = false
+                        onDone("الدفعة ماتعدلتش — جرّب تاني")
+                    } else {
+                        onDone("الدفعة: " + receiptLine(r))
+                        onClose()
+                    }
+                }
+            ) { Text(if (saving) "بيتحفظ…" else "عدّل") }
         },
         dismissButton = { TextButton(onClick = { asking = false }) { Text("رجوع") } }
     )
@@ -495,7 +518,8 @@ fun EditDiscountDialog(
     var amountText by remember {
         mutableStateOf(if (discount.amount % 1.0 == 0.0) discount.amount.toLong().toString() else discount.amount.toString())
     }
-    var asking by remember { mutableStateOf(false) }
+    var asking by remember { mutableStateOf(false) }    // الحارس على خطوة التأكيد: ضغطتين على «عدّل» مش بيبعتوا كتابتين.
+    var saving by rememberSaveable { mutableStateOf(false) }
     val newAmount = numberOf(amountText)
 
     if (!asking) {
@@ -527,11 +551,21 @@ fun EditDiscountDialog(
         title = { Text("تأكيد تعديل الخصم") },
         text = { Text("المبلغ: من " + Fmt.money(discount.amount) + " لـ " + Fmt.money(newAmount ?: discount.amount)) },
         confirmButton = {
-            TextButton(onClick = {
-                val r = repo.editDiscount(discount.id, newAmount ?: discount.amount)
-                onDone("الخصم: " + receiptLine(r))
-                onClose()
-            }) { Text("عدّل") }
+            TextButton(
+                enabled = !saving,
+                onClick = {
+                    if (saving) return@TextButton
+                    saving = true
+                    val r = repo.editDiscount(discount.id, newAmount ?: discount.amount)
+                    if (r.state == WriteState.FAILED) {
+                        saving = false
+                        onDone("الخصم ماتعدلش — جرّب تاني")
+                    } else {
+                        onDone("الخصم: " + receiptLine(r))
+                        onClose()
+                    }
+                }
+            ) { Text(if (saving) "بيتحفظ…" else "عدّل") }
         },
         dismissButton = { TextButton(onClick = { asking = false }) { Text("رجوع") } }
     )
