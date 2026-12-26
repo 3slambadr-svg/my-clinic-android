@@ -87,11 +87,7 @@ class Money(private val repo: ClinicRepo) {
     fun plainText(piasters: Long): String = plainOf(piasters)
 
     /** «عليه X» / «له X» / «مسدد» — ممنوع «−X» في أي شاشة (SPEC 5.2). */
-    fun owed(piasters: Long): String = when {
-        piasters > 0L -> "عليه " + text(piasters)
-        piasters < 0L -> "له " + text(-piasters)
-        else -> "مسدد"
-    }
+    fun owed(piasters: Long): String = owedOf(piasters)
 
     // ---------- الزيارة ----------
 
@@ -454,6 +450,17 @@ class Money(private val repo: ClinicRepo) {
             val pounds = String.format(Locale.US, "%,d", abs / 100L)
             val cents = (abs % 100L).toInt()
             return if (cents == 0) "$pounds ج.م" else String.format(Locale.US, "%s.%02d ج.م", pounds, cents)
+        }
+
+        /**
+         * «عليه X» / «له X» / «مسدد» — القاعدة نفسها لأي شاشة، حتى اللي مامعهاش
+         * مستودع (زي كارت كشف الحساب اللي بياخد صفوف جاهزة). `Fmt.money` بياخد abs،
+         * فالشاشة اللي بتحط رصيد سالب فيه بتطبع 50 لنفس الرقم اللي بيقوله لمريض عليه 50.
+         */
+        fun owedOf(piasters: Long): String = when {
+            piasters > 0L -> "عليه " + textOf(piasters)
+            piasters < 0L -> "له " + textOf(-piasters)
+            else -> "مسدد"
         }
 
         /** نفس المبلغ من غير «ج.م» — للحقول اللي بتتكتب. */

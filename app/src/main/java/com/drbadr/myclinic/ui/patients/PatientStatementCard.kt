@@ -107,7 +107,7 @@ fun PatientStatementCard(rows: List<StatementRow>, balance: Double) {
                 // «عليه X» / «له X» / «مسدد» من `Money.owed` — نفس اللي كشف الحساب
                 // التاني بيعمله. قبل كده الرصيد السالب (مريض دافع زيادة) كان بيتكتب
                 // «مسدد»، يعني الشاشة بتقول للي دفع أكتر إنه خلص.
-                text = Money.owed(Money.piastersOf(balance)),
+                text = Money.owedOf(Money.piastersOf(balance)),
                 style = MaterialTheme.typography.labelSmall,
                 color = if (balance > 0.001) p.danger else p.ok
             )
@@ -168,7 +168,7 @@ fun PatientStatementCard(rows: List<StatementRow>, balance: Double) {
                 // الرصيد بعد كل سطر: بالسالب معناه «له»، وممنوع يطلع رقم من غير إشارة —
                 // `Fmt.money` بياخد abs فكان 50 ليه و50 عليه بيقروا نفس الحاجة.
                 Text(
-                    Money.owed(Money.piastersOf(r.after)),
+                    Money.owedOf(Money.piastersOf(r.after)),
                     Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.End
