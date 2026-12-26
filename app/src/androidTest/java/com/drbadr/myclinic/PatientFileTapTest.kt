@@ -1,7 +1,9 @@
 package com.drbadr.myclinic
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onFirst

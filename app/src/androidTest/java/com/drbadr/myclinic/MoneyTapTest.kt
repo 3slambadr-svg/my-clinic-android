@@ -3,8 +3,6 @@ package com.drbadr.myclinic
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodes
@@ -67,7 +65,7 @@ class MoneyTapTest {
     private fun openNewPayment(s: AppState) {
         rule.onNodeWithText("+ دفعة").performClick()
         rule.waitForIdle()
-        rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("01000000001")
+        rule.onNodeWithTag("payment_patient").performTextInput("01000000001")
         rule.waitForIdle()
         rule.onAllNodes(hasText("أحمد محمود ·", substring = true)).onFirst().performClick()
         rule.waitForIdle()
