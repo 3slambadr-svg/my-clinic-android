@@ -797,6 +797,74 @@ def supplies_note_and_gear():
         else "the gear was on the header but no «نص رسالة الطلب» dialog appeared")
 
 
+def supplies_store_payment():
+    """P22 الدفعة اللي بتطلّع مصروفها — الحاجة اللي القسم كله موجود عشانها.
+
+    الفريم اللي بيقول «دفعت 0» كان صادق ومش كفاية: الدفعة ومصروفها محدش جرّبهم على
+    جهاز، والكلام عنهم كان من كود الصفحة القديمة بس. الفحص بيدفع 300 لأول استور
+    وبيسأل تلات حاجات بكلام الشاشة نفسه: الحوار بيقول «دفعت: 300»، والكارت بيقول
+    «الدفعات (1)»، والمصروفات فيها صف «دفعة لاستور».
+    """
+    goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies_due")
+    shot("22a_before_pay.png")
+    if not tap_label("+ دفعة", scroll=True):
+        return rec("P22", "store_payment_posts_expense", False, "«+ دفعة» is not on the store card")
+    time.sleep(1.2)
+    opened, _ = has_any("مبلغ الدفعة")
+    shot("22b_pay_dialog.png")
+    if not opened:
+        return rec("P22", "store_payment_posts_expense", False,
+                   "«+ دفعة» opened no «مبلغ الدفعة» dialog")
+    type_into("مبلغ الدفعة", "300")
+    if not tap_label("سجّل دفعة"):
+        return rec("P22", "store_payment_posts_expense", False, "«سجّل دفعة» was not on the dialog")
+    said = wait_any(["الدفعة اتسجلت في المصروفات"], 8.0)
+    time.sleep(1.0)
+    shot("22c_payment_saved.png")
+    # الحوار نفسه بيوري الرصيد الجديد: «دفعت: 300» — أقرب شاهد إن الحساب اتحرك.
+    texts_after = []
+    try:
+        nodes, _ = drive.parse(drive.ui())
+        texts_after = [(n["text"] or "").strip() for n in nodes if (n["text"] or "").strip()]
+    except Exception:
+        pass
+    # مش بنطالب بترتيب الحروف: النص العربي في الشجرة ممكن يطلع بعلامات اتجاه،
+    # فالسؤال هو: فيه سطر فيه «دفعت» و«300» مع بعض؟ ده اللي معناه الرصيد اتحرك.
+    moved = any(("دفعت" in t and "300" in t) for t in texts_after)
+    tap_label("إغلاق", exact=True)
+    time.sleep(1.2)
+    scroll_to_top()
+    counted, ls = has_any("الدفعات (1)")
+    shot("22d_card_after_pay.png")
+    # المصروف: صف باسم الدفعة، في شاشة المصروفات
+    goto("المصروفات", ["إجمالي الشهر", "أنواع المصروفات"], "expenses")
+    found = None
+    for _ in range(6):
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            nodes = []
+        for n in nodes:
+            t = (n["text"] or "").strip()
+            if "دفعة لاستور" in t:
+                found = t
+                break
+        if found:
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+    shot("22e_expense_row.png")
+    ok = bool(said and moved and counted and found)
+    if ok:
+        detail = ("the dialog said «الدفعة اتسجلت في المصروفات» and «دفعت: 300», the card reads "
+                  "«الدفعات (1)», and المصروفات holds «%s»" % found[:120])
+    else:
+        detail = ("said=%s · «دفعت: 300» in the dialog=%s · «الدفعات (1)» on the card=%s · "
+                  "«دفعة لاستور» row=%s | on screen: %s"
+                  % (said, moved, counted, (found or "none")[:80], " | ".join(ls[:8])[:160]))
+    return rec("P22", "store_payment_posts_expense", ok, detail)
+
+
 def supplies_order_day():
     """P21 كارت يوم الطلب وشارة الدرج — والاتنين مش بيظهروا غير يوم أربع أو سبت بعد ٩.
 
@@ -886,6 +954,7 @@ def main():
             supplies_order_button()
             supplies_delete()
             supplies_note_and_gear()
+            supplies_store_payment()
             supplies_order_day()
     except Exception:
         traceback.print_exc()
