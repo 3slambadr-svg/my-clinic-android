@@ -4,11 +4,13 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
@@ -112,24 +114,32 @@ fun LockScreen(state: AppState) {
                 }
             } else {
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = { Text("باسورد الحساب") },
-                    singleLine = true,
-                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                    // `keyboardType = Password` مش تفصيلة: من غيره الكيبورد بيعامل الخانة
-                    // كخانة نص عادية — بيعرض اقتراحات (GT | by | from في تشغيل البوابة)
-                    // وبيصحّح تلقائيًا، يعني ممكن يغيّر الباسورد اللي الدكتور كتبه.
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(onDone = { submit() })
-                )
-                Spacer(Modifier.height(8.dp))
-                Button(enabled = !checking, onClick = submit) {
-                    Text(if (checking) "بيتأكد…" else "دخول")
+                // الزرار جنب الخانة، مش تحتها. على ٧٦٨×١٢٨٠ الكيبورد بيسيب أقل من المسافة اللي
+                // الخانة والزرار محتاجينها تحت بعض، فالزرار بيطلع بره الشاشة — ومش موجود في
+                // شجرة الـaccessibility خالص، يعني الدكتور بيكتب الباسورد الصح ومفيش حاجة يدوس
+                // عليها (لقطة api34-small، الجولة ٥١٨٢٤٢٥٧٤٦٣). في صف واحد الاتنين بيتحلوا مع
+                // بعض مهما كان ارتفاع الشاشة.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        label = { Text("باسورد الحساب") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        // `keyboardType = Password` مش تفصيلة: من غيره الكيبورد بيعامل الخانة
+                        // كخانة نص عادية — بيعرض اقتراحات (GT | by | from في تشغيل البوابة)
+                        // وبيصحّح تلقائيًا، يعني ممكن يغيّر الباسورد اللي الدكتور كتبه.
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(onDone = { submit() })
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Button(enabled = !checking, onClick = submit) {
+                        Text(if (checking) "بيتأكد…" else "دخول")
+                    }
                 }
             }
         }
