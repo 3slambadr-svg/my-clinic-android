@@ -21,6 +21,9 @@ class BottomBarLabelsTest : LayoutTestBase() {
 
     private val tabs = listOf("الرئيسية", "الحجوزات", "المرضى", "التقارير", "المزيد")
 
+    /** الشاشة اللي اتقاست عليها الأرقام: 393x777dp (pixel5). */
+    private val baselineScreen = "393x777dp"
+
     /** عرض كل تسمية عند ١.٠ زي ما اتقاس في التشغيل ٨٩ على pixel5. */
     private val baseline = linkedMapOf(
         "الرئيسية" to 95,
@@ -47,6 +50,8 @@ class BottomBarLabelsTest : LayoutTestBase() {
         setFontScale(1.0f)
         rule.waitForIdle()
         Thread.sleep(400)
+        val comparable = screenDp() == baselineScreen
+        var compared = 0
         tabs.forEach { label ->
             val hits = tabLabelHits(label)
             if (hits.isEmpty()) {
@@ -57,19 +62,27 @@ class BottomBarLabelsTest : LayoutTestBase() {
             val w = n.boundsInRoot.width.toInt()
             val h = n.boundsInRoot.height.toInt()
             log("BARWIDTH font=1.0 ${screenDp()} «$label» w=$w h=$h expected=${baseline[label]}")
-            // الأرقام دي متقاسة على pixel5 (393x777dp). على شاشة تانية العرض بيختلف
-            // لسبب مش عيب، فبنطبع الرقم وبنسيب المقارنة للشاشة اللي اتقاس عليها.
-            if (screenDp() != "393x777dp") {
-                // اختيارية عن قصد: الرقم بيطبع، والمقارنة بتحصل على الشاشة اللي اتقاس عليها.
-                skippedStep("«$label» at font 1.0 on ${screenDp()}", "the baseline was measured on 393x777dp", required = false)
-                return@forEach
-            }
+            // الأرقام دي متقاسة على pixel5 (393x777dp). على شاشة تانية العرض بيختلف لسبب
+            // مش عيب، فبنطبع الرقم وبنقول بصوت عالي إن المقارنة ماحصلتش على اللانة دي —
+            // بدل ما كل تسمية تعمل تخطي لوحدها واللانة تفضل «PASS» من غير ما حد ياخد باله.
+            if (!comparable) return@forEach
+            compared++
             if (w != baseline[label]) {
                 problem(
                     "bar at ${screenDp()} font 1.0: «$label» is ${w}px wide, and it measured " +
                         "${baseline[label]}px in run 89 — a fix that moves a 1.0 width is the wrong fix"
                 )
             }
+        }
+        if (!comparable) {
+            skippedStep(
+                "the font-1.0 width comparison on the whole bar",
+                "the baseline was measured on $baselineScreen and this lane is ${screenDp()}; " +
+                    "the five widths are printed above but none of them was compared",
+                required = false
+            )
+        } else {
+            log("BARWIDTH compared $compared of ${tabs.size} labels against the $baselineScreen baseline")
         }
         finish("the five bottom-bar labels at font 1.0")
     }
