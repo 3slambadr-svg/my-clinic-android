@@ -1,0 +1,78 @@
+12-26 15:59:35.575  5287  5331 I TestRunner: started: thePermanentNotificationSaysOnlyThatTheClinicIsRunning(com.drbadr.myclinic.notify.LiveServiceProofTest)
+12-26 15:59:35.596   907   995 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-26 15:59:35.686  5287  5299 I r.myclinic.demo: Background concurrent copying GC freed 352917(13MB) AllocSpace objects, 11(364KB) LOS objects, 49% free, 15MB/30MB, paused 32us,21us total 329.615ms
+12-26 15:59:35.768   907   968 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@d65dc49
+12-26 15:59:35.770   547  2404 W InputManager-JNI: Input channel object '739403e Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 15:59:35.838  5442  5442 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@d2b4d91
+12-26 15:59:35.850   547   628 W InputManager-JNI: Input channel object 'cdc9c84 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 15:59:35.892   907   995 D EGL_emulation: app_time_stats: avg=103.94ms min=33.08ms max=213.54ms count=11
+12-26 15:59:36.905   907   995 D EGL_emulation: app_time_stats: avg=11.99ms min=1.13ms max=27.47ms count=58
+12-26 15:59:37.973  5677  5677 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 15:59:41.498  5287  6560 W Firestore: (25.1.1) [WriteStream]: (b8d359e) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 51680): connect failed: ECONNREFUSED (Connection refused)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 15:59:41.498  5287  6560 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 15:59:41.498  5287  6560 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 15:59:41.498  5287  6560 W Firestore: 	... 15 more
+12-26 15:59:41.498  5287  6560 W Firestore: }.
+12-26 15:59:43.303   907   907 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 15:59:45.609  5287  5331 E TestRunner: failed: thePermanentNotificationSaysOnlyThatTheClinicIsRunning(com.drbadr.myclinic.notify.LiveServiceProofTest)
+12-26 15:59:45.609  5287  5331 E TestRunner: ----- begin exception -----
+12-26 15:59:45.610  5287  5331 E TestRunner: java.lang.AssertionError: مفيش إشعار خدمة دايمة (id=7001) — الخدمة مش شغالة، فالليسنر بيقطع مع أول خروج من الشاشة. الموجود:
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at com.drbadr.myclinic.notify.LiveServiceProofTest.thePermanentNotificationSaysOnlyThatTheClinicIsRunning(LiveServiceProofTest.kt:33)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-26 15:59:45.610  5287  5331 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-26 15:59:45.610  5287  5331 E TestRunner: ----- end exception -----
+12-26 15:59:45.611  5287  5331 I TestRunner: finished: thePermanentNotificationSaysOnlyThatTheClinicIsRunning(com.drbadr.myclinic.notify.LiveServiceProofTest)
