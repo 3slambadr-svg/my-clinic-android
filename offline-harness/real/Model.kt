@@ -277,7 +277,9 @@ interface ClinicRepo {
      * وتنجح وبتلف على درايف وتمسح اللي قبلها، وده أسوأ من إنها ترفض.
      * الافتراضي هنا `true` للـfakes والاختبارات؛ المستودعات الحقيقية بتحطّه بنفسها.
      */
-    val canBrowsePatients: Boolean get() = true
+    // الافتراضي مقفول زي المستودع نفسه: أي مستودع جديد يتكتب من غير ما يقرر
+    // بيفتح؟ لأ. اللي عايز يفتح بيقولها صريح.
+    val canBrowsePatients: Boolean get() = false
 
     fun patient(id: String): Patient?
     fun bookingsOn(date: LocalDate): List<Booking>
@@ -412,8 +414,13 @@ interface ClinicRepo {
      * و`expenses` بتصنيف «خامات ومستلزمات»، ويرجّع معرّف المصروف جوه الدفعة.
      * من غير الربط ده الفلوس تتحسب مرتين أو تختفي.
      */
-    fun addStorePay(storeId: String, amount: Double, date: String, note: String): WriteReceipt =
-        WriteReceipt("storePays", "", WriteState.FAILED)
+    fun addStorePay(
+        storeId: String,
+        amount: Double,
+        date: String,
+        note: String,
+        attemptId: String = ""
+    ): WriteReceipt = WriteReceipt("storePays", "", WriteState.FAILED)
 
     /** مسح دفعة الاستور **والمصروف اللي اتعمل معاها** — مصروف بيفضل لوحده فلوس مدفوعة مش حقيقية. */
     fun deleteStorePay(id: String): WriteReceipt = WriteReceipt("storePays", id, WriteState.FAILED)
@@ -766,13 +773,19 @@ class DemoRepo(
 
     override fun supplyTemplate(): String = ""
 
-    override fun addStorePay(storeId: String, amount: Double, date: String, note: String): WriteReceipt {
+    override fun addStorePay(
+        storeId: String,
+        amount: Double,
+        date: String,
+        note: String,
+        attemptId: String
+    ): WriteReceipt {
         val store = storeList.firstOrNull { it.id == storeId }
             ?: return WriteReceipt("storePays", "", WriteState.FAILED)
         if (amount <= 0.0) return WriteReceipt("storePays", "", WriteState.FAILED)
         val now = Instant.now()
-        val payId = "sp-" + now.toEpochMilli()
-        val expId = "ex-" + now.toEpochMilli()
+        val payId = if (attemptId.isNotBlank()) attemptId else "sp-" + now.toEpochMilli()
+        val expId = if (attemptId.isNotBlank()) "ex-" + attemptId else "ex-" + now.toEpochMilli()
         val expNote = "دفعة لاستور ${store.name}" + if (note.isNotBlank()) " — $note" else ""
         storePayList.add(StorePay(payId, storeId, amount, now, note, expId))
         expenseList.add(Expense(expId, FirestoreRepo.SUPPLY_EXPENSE_CAT, amount, now, expNote))
