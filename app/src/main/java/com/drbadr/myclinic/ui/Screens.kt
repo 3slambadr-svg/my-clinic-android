@@ -918,7 +918,16 @@ fun ReportsScreen(state: AppState) {
                 Text("الصافي", style = MaterialTheme.typography.titleMedium)
                 // الصافي مابيتقصّش عند صفر: شهر مصروفه أكتر من دخله لازم يبان بسالب،
                 // وإلا الشاشة بتقول «صفر» والحقيقة إنه خسر.
-                Text(Money(state.repo).text(income - expenses), style = MaterialTheme.typography.titleMedium)
+                // `Money.text` بياخد abs، فشهر مصروفه أكتر من دخله كان بيطلع رقم موجب
+                // من غير إشارة — الشاشة تقول «صافي 500» والحقيقة خسارة 500. الصفحة
+                // بتطبع `money(netCash)` و`toLocaleString` بتحط «-»، فالإشارة هنا
+                // مكتوبة بالنص مش متروكة للفورمات.
+                val net = income - expenses
+                Text(
+                    if (net < 0L) "−" + Money(state.repo).text(-net) else Money(state.repo).text(net),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (net < 0L) LocalPalette.current.danger else androidx.compose.ui.graphics.Color.Unspecified
+                )
             }
         }
         CardBox {
