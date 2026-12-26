@@ -129,8 +129,14 @@ jobs:
           echo "robolectric=$V" >> "$GITHUB_OUTPUT"
           echo "robolectric $V"
 
-      # المفتاح فيه نسخة Robolectric بالنص، ونسخة Gradle من ملف الـwrapper: رفع أي واحدة
-      # منهم بيغيّر المفتاح، فمافيش كاش قديم بيتعاد على أرتيفاكت مختلف.
+      # المفتاح على نسخة Robolectric **بس**. كان فيه كمان hash لملفات الـbuild، والقصد
+      # كان إن رفع أي واحدة يغيّر المفتاح. بس ده مش اللي كان بيحمّر: الكاش كان بيتحفظ
+      # على main بس، وإحنا بنشغّل الفروع بس — فكل لينة فرع بتبدأ باردة وبتنزّل
+      # أرتيفاكت روبو من Maven. عثرة شبكة واحدة بتحمّر 18 اختبار، ومحدش فيهم غلطان
+      # (acceptance#634 على 1ff2557: 237 اختبار، 18 فشل، كلهم MavenArtifactFetcher).
+      #
+      # مفتاح واحد ثابت = نسخة واحدة مشتركة بين كل الفروع، فحكاية «كل فرع بياخد
+      # نسخته ويزحم الـ10 جيجا» مابتقعش: مفيش نسخة لكل فرع لو المفتاح واحد.
       - name: Restore Robolectric's android-all
         id: robocache
         uses: actions/cache/restore@v4
@@ -138,33 +144,47 @@ jobs:
           path: |
             ~/.m2/repository/org/robolectric
             ~/.cache/robolectric
-          key: robolectric-${{ runner.os }}-r${{ steps.roboversion.outputs.robolectric }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'app/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          key: robolectric-${{ runner.os }}-r${{ steps.roboversion.outputs.robolectric }}
           restore-keys: |
-            robolectric-${{ runner.os }}-r${{ steps.roboversion.outputs.robolectric }}-
+            robolectric-${{ runner.os }}-r${{ steps.roboversion.outputs.robolectric }}
 
       - name: Unit tests
         run: |
           set -o pipefail
           run_tests() { gradle :app:testDemoUnitTest --no-daemon --stacktrace; }
-          if run_tests; then exit 0; fi
-          # تيست فشل من غير أي ملف نتيجة ≠ جلب فشل: ده بالظبط الحالة اللي الحارس بيمنعها
-          # من إنها تعدي، فمافيش retry ليها.
-          files=$(find app/build/test-results -name '*.xml' 2>/dev/null | wc -l)
-          if [ "$files" -eq 0 ]; then
-            echo "::error::the unit-test task failed and wrote no result files at all - not a fetch flake, not retried"
-            exit 1
-          fi
-          if grep -rqs MavenArtifactFetcher app/build/test-results/; then
-            echo "::warning::the first attempt hit a Maven fetch failure (MavenArtifactFetcher) with $files result file(s); retrying once"
-            run_tests
-          else
-            exit 1
-          fi
+          attempt=1
+          while :; do
+            if run_tests; then exit 0; fi
+            # تيست فشل من غير أي ملف نتيجة ≠ جلب فشل: ده بالظبط الحالة اللي الحارس بيمنعها
+            # من إنها تعدي، فمافيش retry ليها.
+            files=$(find app/build/test-results -name '*.xml' 2>/dev/null | wc -l)
+            if [ "$files" -eq 0 ]; then
+              echo "::error::the unit-test task failed and wrote no result files at all - not a fetch flake, not retried"
+              exit 1
+            fi
+            # فشل جلب مش فشل تيست. لو الكلام ده مش مكتوب، الرقم «18 فشل» بيتقري
+            # 18 عيب، وده اللي حصل فعلًا واحتاج حد يفتح اللوج مرتين قبل ما يصدّق.
+            if ! grep -rqs MavenArtifactFetcher app/build/test-results/; then exit 1; fi
+            if [ "$attempt" -ge 3 ]; then
+              mkdir -p results
+              {
+                echo "NOT-MEASURED — Robolectric could not fetch its android-all artifact from Maven"
+                echo "after $attempt attempts. The $files result file(s) are fetch failures, not test verdicts."
+                echo "Do not read the failure count as defects. Nothing about the app was measured."
+              } | tee results/NOT-MEASURED-maven.txt
+              echo "::error::NOT-MEASURED - Maven fetch failure after $attempt attempts, not test failures. See results/NOT-MEASURED-maven.txt"
+              exit 1
+            fi
+            attempt=$((attempt+1))
+            echo "::warning::Maven fetch failure (MavenArtifactFetcher); attempt $attempt of 3"
+            sleep 20
+          done
 
-      # الرفع على main بس: كل نسخة 337 ميجا من حد الـ10 جيجا للريبو، وكل فرع بياخد
-      # نسخته، فأسبوع فروع مزحوم بيطرد نسخة main وقت ما تكون هي المحتاجة.
-      - name: Save Robolectric's android-all (default branch only)
-        if: always() && github.ref == 'refs/heads/main' && steps.robocache.outputs.cache-hit != 'true'
+      # الحفظ بقى على أي فرع، لأن المفتاح بقى ثابت: مفتاح واحد = نسخة واحدة مشتركة،
+      # فمفيش «نسخة لكل فرع» تزحم الـ10 جيجا. قبل كده كان الحفظ على main بس وإحنا
+      # بنشغّل الفروع بس، يعني الكاش كان دايمًا فاضي والتحميل دايمًا من الشبكة.
+      - name: Save Robolectric's android-all
+        if: always() && steps.robocache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: |
