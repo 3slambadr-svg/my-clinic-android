@@ -59,7 +59,12 @@ data class Payment(
      * فاضية في «+ دفعة» اليدوية (`5902`)، وبتفضّيها لو الزيارة اتمسحت (`3665`) — عشان
      * مايفضلش رقم زيارة ممسوحة معلّق في دفعة. فاضية = دفعة على الحساب مش على زيارة.
      */
-    val visitId: String = ""
+    val visitId: String = "",
+    /**
+     * أثر التعديل: وقت آخر تعديل على المبلغ/الطريقة. `null` = الدفعة زي ما اتسجلت.
+     * بيسيب أثر مقروء بدل ما الرقم يتغيّر من غير ما حد يعرف إنه اتغيّر.
+     */
+    val editedAt: Instant? = null
 )
 
 enum class PayMethod(val label: String) {
@@ -265,6 +270,17 @@ interface ClinicRepo {
      */
     fun patientsForLookup(): List<Patient> = patients()
 
+    /**
+     * هل الحساب ده مسموح له يقرا قايمة المرضى كلها؟
+     * `BackupPayload` بيقف على العلم ده: النسخة الاحتياطية بتبني من `patients()`،
+     * فحساب مش مسموح له مايبنيش نسخة — **مش** نسخة فاضية. النسخة الفاضية بتتبعت
+     * وتنجح وبتلف على درايف وتمسح اللي قبلها، وده أسوأ من إنها ترفض.
+     * الافتراضي هنا `true` للـfakes والاختبارات؛ المستودعات الحقيقية بتحطّه بنفسها.
+     */
+    // الافتراضي مقفول زي المستودع نفسه: أي مستودع جديد يتكتب من غير ما يقرر
+    // بيفتح؟ لأ. اللي عايز يفتح بيقولها صريح.
+    val canBrowsePatients: Boolean get() = false
+
     fun patient(id: String): Patient?
     fun bookingsOn(date: LocalDate): List<Booking>
 
@@ -339,6 +355,23 @@ interface ClinicRepo {
      */
     fun updateBooking(b: Booking): WriteReceipt = WriteReceipt("bookings", b.id, WriteState.FAILED)
     fun addPayment(p: Payment): WriteReceipt
+
+    /**
+     * تعديل دفعة موجودة في مكانها: المبلغ والطريقة بس.
+     * `id` و`date` و`createdAt` و`visitId` و`by` مابتتلمسش — مسح وإعادة تسجيل بتحرّك
+     * يوم التحصيل وتكسر ربط الزيارة، فالتعديل كتابة على نفس المستند مش سجل جديد.
+     * وكل تعديل بيسيب أثر: `editedAt` و`editedBy`.
+     * الافتراضي فشل مش نجاح: مستودع مايعرفش يعدّل لازم يقول «ماتعدلش».
+     */
+    fun editPayment(id: String, amount: Double, method: PayMethod): WriteReceipt =
+        WriteReceipt("payments", id, WriteState.FAILED)
+
+    /**
+     * تعديل مبلغ خصم موجود في مكانه — date وcreatedAt وnote مابتتلمسش،
+     * والتعديل بيسيب editedAt/editedBy. الافتراضي فشل مش نجاح.
+     */
+    fun editDiscount(id: String, amount: Double): WriteReceipt =
+        WriteReceipt("discounts", id, WriteState.FAILED)
     fun addVisit(v: Visit)
     fun deletePatient(id: String)
 
@@ -524,7 +557,8 @@ internal fun reprice(v: Visit, price: Double, discount: Double): Visit {
  */
 class DemoRepo(
     private val today: LocalDate = LocalDate.now(),
-    private val canBrowsePatients: Boolean = true
+    // آمن بالعكس: اللي بينسى يمرّرها بياخد منع، مش صلاحية.
+    override val canBrowsePatients: Boolean = false
 ) : ClinicRepo, ClinicInfo {
 
     private val states = java.util.concurrent.ConcurrentHashMap<String, WriteState>()
@@ -656,6 +690,14 @@ class DemoRepo(
         discountList.add(d)
         queue("discounts", d.id)
         return WriteReceipt("discounts", d.id, WriteState.QUEUED)
+    }
+
+    override fun editDiscount(id: String, amount: Double): WriteReceipt {
+        val idx = discountList.indexOfFirst { it.id == id }
+        if (idx < 0 || amount <= 0) return WriteReceipt("discounts", id, WriteState.FAILED)
+        discountList[idx] = discountList[idx].copy(amount = amount)
+        queue("discounts", id)
+        return WriteReceipt("discounts", id, WriteState.QUEUED)
     }
 
     override fun deleteDiscount(id: String): WriteReceipt {
@@ -848,6 +890,14 @@ class DemoRepo(
         paymentList.add(p)
         queue("payments", p.id)
         return WriteReceipt("payments", p.id, WriteState.QUEUED)
+    }
+
+    override fun editPayment(id: String, amount: Double, method: PayMethod): WriteReceipt {
+        val idx = paymentList.indexOfFirst { it.id == id }
+        if (idx < 0 || amount <= 0) return WriteReceipt("payments", id, WriteState.FAILED)
+        paymentList[idx] = paymentList[idx].copy(amount = amount, method = method, editedAt = Instant.now())
+        queue("payments", id)
+        return WriteReceipt("payments", id, WriteState.QUEUED)
     }
 
     override fun addVisit(v: Visit) {

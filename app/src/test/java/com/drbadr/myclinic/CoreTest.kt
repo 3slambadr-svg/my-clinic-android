@@ -34,10 +34,10 @@ class CoreTest {
 
     @Test
     fun time_is_twelve_hour_with_arabic_suffix() {
-        assertEquals("3:05$NBSPم", Fmt.time(at(2026, 12, 23, 15, 5)))
-        assertEquals("12:30$NBSPص", Fmt.time(at(2026, 12, 23, 0, 30)))
-        assertEquals("12:00$NBSPم", Fmt.time(at(2026, 12, 23, 12, 0)))
-        assertEquals("11:59$NBSPص", Fmt.time(at(2026, 12, 23, 11, 59)))
+        assertEquals("3:05${NBSP}م", Fmt.time(at(2026, 12, 23, 15, 5)))
+        assertEquals("12:30${NBSP}ص", Fmt.time(at(2026, 12, 23, 0, 30)))
+        assertEquals("12:00${NBSP}م", Fmt.time(at(2026, 12, 23, 12, 0)))
+        assertEquals("11:59${NBSP}ص", Fmt.time(at(2026, 12, 23, 11, 59)))
     }
 
     @Test

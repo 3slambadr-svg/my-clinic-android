@@ -156,7 +156,15 @@ class DocumentChange(val type: Type, val document: DocumentSnapshot) {
     enum class Type { ADDED, MODIFIED, REMOVED }
 }
 
+/** رأي السحابة في المستند: معلّق ولا متأكد. الستب بيقول «مفيش كتابة معلّقة عند السحابة»
+ *  دايماً — التعديل المعلّق في الفحص بييجي من الطابور (Outbox) مش من هنا. */
+class SnapshotMetadata(val pendingWrites: Boolean = false, val fromCache: Boolean = false) {
+    fun hasPendingWrites(): Boolean = pendingWrites
+    fun isFromCache(): Boolean = fromCache
+}
+
 class DocumentSnapshot(val id: String, private val data: Map<String, Any?>?, val reference: DocumentReference) {
+    val metadata: SnapshotMetadata get() = SnapshotMetadata()
     fun exists(): Boolean = data != null
     fun get(k: String): Any? = data?.get(k)
     fun getString(k: String): String? = data?.get(k) as? String
