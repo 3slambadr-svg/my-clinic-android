@@ -2,6 +2,7 @@ package com.drbadr.myclinic.core
 
 import com.drbadr.myclinic.BuildConfig
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -111,12 +112,43 @@ object Identity {
  */
 object IdentityReader {
 
+    /** سبب فشل القراءة: الشبكة مش عارفة توصل، ولا السحابة قالت «لأ»؟ */
+    const val NET_PREFIX = "مش عارفين نقرا"
+
+    /**
+     * السحابة قالت «لأ»: صلاحية مسحوبة، أو حساب مش مصدَّق. ده **رد**، مش انقطاع.
+     * قبل كده الاتنين كانوا بيرجعوا بنفس النص، و`looksLikeNetwork` كان بيقرا
+     * الرفض على إنه انقطاع، فالتطبيق كان بيفتح بآخر هوية محفوظة — يعني مساعد
+     * الدكتور لما يتشال من الكونسول كان جهازه يفضل فاتح العيادة بالحجوزات
+     * والمرضى والفلوس. سحب الصلاحية اللي مابيتنفّذش أسوأ من إنه مايتسحبش.
+     */
+    const val DENIED_PREFIX = "السحابة رفضت الصلاحية"
+
+    /** الرد اللي مالوش علاقة بالشبكة بيتقال صريح، والباقي انقطاع. */
+    fun causePrefix(e: Throwable): String {
+        var t: Throwable? = e
+        var depth = 0
+        while (t != null && depth < 6) {
+            val code = (t as? FirebaseFirestoreException)?.code
+            when (code) {
+                FirebaseFirestoreException.Code.PERMISSION_DENIED,
+                FirebaseFirestoreException.Code.UNAUTHENTICATED -> return DENIED_PREFIX
+                else -> Unit
+            }
+            t = t.cause
+            depth++
+        }
+        return NET_PREFIX
+    }
+
     suspend fun load(uid: String, email: String): IdentityState {
         val clinicRef = Cloud.db().document(Cloud.CLINIC_PATH)
         val clinicSnap = try {
             clinicRef.get().await()
         } catch (e: Exception) {
-            return IdentityState.Failed("مش عارفين نقرا بيانات العيادة: ${e.message ?: "سبب غير معروف"}")
+            return IdentityState.Failed(
+                "${causePrefix(e)} بيانات العيادة: ${e.message ?: "سبب غير معروف"}"
+            )
         }
         val clinic = ClinicDoc(
             ownerUid = clinicSnap.getString("ownerUid"),
@@ -129,7 +161,9 @@ object IdentityReader {
         val memberSnap = try {
             clinicRef.collection("users").document(uid).get().await()
         } catch (e: Exception) {
-            return IdentityState.Failed("مش عارفين نقرا صلاحيات الحساب: ${e.message ?: "سبب غير معروف"}")
+            return IdentityState.Failed(
+                "${causePrefix(e)} صلاحيات الحساب: ${e.message ?: "سبب غير معروف"}"
+            )
         }
         if (!memberSnap.exists()) {
             // المالك: مستند العيادة بيديله السلطة، فمستند عضويته مش شرط وجوده.
@@ -214,8 +248,14 @@ object IdentityCache {
         }
     }
 
-    /** فشل القراءة سببه الشبكة، مش رفض من العيادة. */
-    fun looksLikeNetwork(cause: String): Boolean = cause.startsWith("مش عارفين نقرا")
+    /**
+     * فشل القراءة سببه الشبكة، مش رفض من العيادة.
+     *
+     * بترجع true لسبب الانقطاع بس. الرفض (`DENIED_PREFIX`) مابيرجعش true،
+     * فالكاش مابيستخدمش لما السحابة تكون قالت «لأ» — الحساب المسحوب بيتقفل.
+     */
+    fun looksLikeNetwork(cause: String): Boolean =
+        cause.startsWith(IdentityReader.NET_PREFIX) && !cause.startsWith(IdentityReader.DENIED_PREFIX)
 }
 
 /**
