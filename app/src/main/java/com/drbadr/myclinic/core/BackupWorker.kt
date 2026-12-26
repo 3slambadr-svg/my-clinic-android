@@ -32,7 +32,7 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         if (BuildConfig.READ_ONLY) return Result.success()
         val diag = Diag
         val repo: ClinicRepo = when {
-            BuildConfig.DEMO_MODE -> DemoRepo()
+            BuildConfig.DEMO_MODE -> DemoRepo(canBrowsePatients = true)
             else -> {
                 val uid = FirebaseAuth.getInstance().currentUser?.uid
                 if (uid == null) {
@@ -44,7 +44,13 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     diag.record("BACKUP", "الحساب مش عضو مفعّل", "مفيش نسخة احتياطية — الحساب مش مفعّل")
                     return Result.success()
                 }
-                val fs = FirestoreRepo(uid)
+                // النسخة الاحتياطية بتطلع من الجهاز: تليفون مساعد بيرفع العيادة
+                // على درايف بتاعه = تسريب. الدكتور بس هو اللي بينسخ.
+                if (!MembershipGate.isAdmin(uid)) {
+                    diag.record("BACKUP", "الحساب مش المدير", "مفيش نسخة احتياطية — النسخ من تليفون الدكتور بس")
+                    return Result.success()
+                }
+                val fs = FirestoreRepo(uid, canBrowsePatients = true)
                 val loaded = suspendCancellableCoroutine { cont ->
                     fs.loadAll { ok, _ -> if (cont.isActive) cont.resume(ok) }
                 }
@@ -101,6 +107,8 @@ object BackupSchedule {
 
     /** الخروج بيلغي الباكب: مفيش حساب مفيش رفع لبيانات عيادة. */
     fun cancel(ctx: Context) {
+        // نفس حارس SyncSchedule.cancel — راجع التعليق هناك.
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
         WorkManager.getInstance(ctx).cancelUniqueWork(NAME)
     }
 }

@@ -132,10 +132,34 @@ class Money(private val repo: ClinicRepo) {
     }
 
     /**
-     * نصيب الزيارة من الدفعات: الدفعات بتتوزّع على الزيارات من الأقدم للأحدث (SPEC 4.4.3).
-     * الدفعة اللي من غير زيارة بتتوزّع بنفس الطريقة.
+     * نصيب الزيارة من الدفعات: الدفعة المربوطة بالزيارة دي بس (`visitId`) — زي `visitPaid`
+     * في الصفحة (`app.js:1589`) وعمود «اتدفع» في جدول الزيارات (`app.js:2250`).
+     *
+     * الدفعة اللي على الحساب (من غير `visitId`) **مش** بتتوزّع على الزيارات. كان فيه توزيع
+     * من الأقدم للأحدث هنا، وكان معناه إن زيارة بـ400 تقول «الباقي 200» لأن دفعة على الحساب
+     * اتوزّعت عليها — رقم الدكتور بيقراه من شهور على الصفحة مايقولهوش. «الباقي» في التاب
+     * معناها اللي لسه على الزيارة دي، وخلاص.
      */
-    fun visitPaid(v: Visit): Long = paidByVisit(v.patientId)[v.id] ?: 0L
+    fun visitPaid(v: Visit): Long {
+        var sum = 0L
+        for (p in repo.paymentsOf(v.patientId)) {
+            if (p.visitId != v.id) continue
+            val amount = piasters(p.amount)
+            if (amount > 0L) sum += amount
+        }
+        return sum
+    }
+
+    /**
+     * الزيارات اللي لسه عليها فلوس، الأحدث الأول — دي اللي حوار الدفعة بيعرضها كافتراضي
+     * (`PaymentsScreen`). الدفعة اللي على الحساب مابتشيلهاش من القايمة: الفلوس لسه على
+     * الزيارة دي، والحساب حاجة تانية. نفس الفلتر اللي كان مكتوب في الشاشة، بس في مكان
+     * واحد فيه تيست.
+     */
+    fun unpaidVisits(patientId: String): List<Visit> =
+        repo.visitsOf(patientId)
+            .filter { visitState(it) == VisitState.REMAINING }
+            .sortedByDescending { it.at }
 
     fun visitState(v: Visit): VisitState =
         stateOf(visitNet(v), visitDiscount(v), visitPaid(v))
@@ -160,44 +184,6 @@ class Money(private val repo: ClinicRepo) {
         paid > 0L -> VisitState.PAID
         discount > 0L -> VisitState.BY_DISCOUNT
         else -> VisitState.UNPAID
-    }
-
-    private fun paidByVisit(patientId: String): Map<String, Long> {
-        val visits = repo.visitsOf(patientId).sortedWith(compareBy({ it.at }, { it.id }))
-        val out = mutableMapOf<String, Long>()
-        if (visits.isEmpty()) return out
-        val known = visits.associateBy { it.id }
-        var pool = 0L
-        // ١) الدفعة اللي مربوطة بزيارة (`visitId`) بتتخصم من الزيارة دي بالظبط — مش من الأقدم.
-        for (p in repo.paymentsOf(patientId)) {
-            val amount = piasters(p.amount)
-            if (amount <= 0L) continue
-            val target = p.visitId
-            val visit = if (target.isNotBlank()) known[target] else null
-            if (visit == null) {
-                pool += amount
-                continue
-            }
-            val net = visitNet(visit)
-            val already = out[target] ?: 0L
-            val room = net - already
-            val give = if (room <= 0L) 0L else if (amount < room) amount else room
-            if (give > 0L) out[target] = already + give
-            pool += amount - give
-        }
-        // ٢) الباقي (دفعات على الحساب أو زيادة عن الزيارة) بيتوزّع على الأقدم أولًا.
-        for (v in visits) {
-            if (pool <= 0L) break
-            val net = visitNet(v)
-            if (net <= 0L) continue
-            val already = out[v.id] ?: 0L
-            val room = net - already
-            if (room <= 0L) continue
-            val give = if (pool < room) pool else room
-            out[v.id] = already + give
-            pool -= give
-        }
-        return out
     }
 
     // ---------- الحساب ----------

@@ -72,6 +72,7 @@ import com.drbadr.myclinic.core.IdentityCache
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.LastGoodState
 import com.drbadr.myclinic.core.Membership
+import com.drbadr.myclinic.core.shouldStartSession
 import com.drbadr.myclinic.core.Refusal
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Session
@@ -179,7 +180,7 @@ sealed interface Route {
 /** حالة التطبيق. كل حاجة بتتقرأ من هنا، ومفيش حالة مخبّية في شاشة. */
 class AppState(
     val demo: Boolean,
-    initialRepo: ClinicRepo = DemoRepo(),
+    initialRepo: ClinicRepo = DemoRepo(canBrowsePatients = true),
     // للجدولة بس: مزامنة الخلفية بتتحط لما يبقى فيه حساب، وبتتشال لما يخرج.
     private val appContext: android.content.Context? = null
 ) {
@@ -368,10 +369,11 @@ class AppState(
             }
         }
         identity = id
-        if (id is IdentityState.Ready) {
-            session.signIn(id.uid)
+        if (shouldStartSession(id)) {
+            val ready = id as IdentityState.Ready
+            session.signIn(ready.uid)
             if (repo !is FirestoreRepo) {
-                val r = FirestoreRepo(id.uid, canBrowsePatients = id.can("patients"))
+                val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
                 repo = r
                 r.loadAll { _, _ -> }
             }
@@ -384,7 +386,8 @@ class AppState(
     /** بعد دخول ناجح: الجلسة، والمستودع الحقيقي، والقراءات اللي الشاشة الأولى محتاجاها. */
     fun onSignedIn(id: IdentityState) {
         identity = id
-        val ready = id as? IdentityState.Ready ?: return
+        if (!shouldStartSession(id)) return
+        val ready = id as IdentityState.Ready
         session.signIn(ready.uid)
         val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
         repo = r
@@ -406,7 +409,8 @@ class AppState(
      */
     fun resumeEventFeed() {
         val ctx = appContext ?: return
-        val ready = identity as? IdentityState.Ready ?: return
+        if (!shouldStartSession(identity)) return
+        val ready = identity as IdentityState.Ready
         EventFeed.start(ctx, ready.uid)
     }
 
@@ -466,17 +470,24 @@ class AppState(
 
     fun signOut() {
         // مفيش حساب: مفيش مزامنة ولا باكب ولا تذكيرات على الفاضي.
-        appContext?.let {
-            SyncSchedule.cancel(it)
-            ReminderSchedule.cancel(it)
-            BackupSchedule.cancel(it)
+        appContext?.let { c ->
+            // الخروج مابيوقفش على WorkManager: لو الجدولة مش متظبطة (أو
+            // الاختبار شغال من غيرها) الاستثناء ده كان بيوقف signOut كله
+            // — SettingsLogicTest.signOutClearsSessionAndIdentity كانت بتقع
+            // بـIllegalStateException عند السطر ده بالظبط.
+            runCatching { SyncSchedule.cancel(c) }
+                .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء المزامنة فشل", it.message.orEmpty()) }
+            runCatching { ReminderSchedule.cancel(c) }
+                .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء التذكيرات فشل", it.message.orEmpty()) }
+            runCatching { BackupSchedule.cancel(c) }
+                .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء النسخ الاحتياطي فشل", it.message.orEmpty()) }
         }
         session.reset()
         diag.clear()
         // المرآة والطابور بيتفضّوا: حساب خارج مابيسيبش كتاباته ولا بياناته لحساب تاني.
         (repo as? FirestoreRepo)?.reset()
         Outbox.parkForSignOut()
-        repo = DemoRepo()
+        repo = DemoRepo(canBrowsePatients = true)
         identity = IdentityState.SignedOut
         route = Route.Home
         locked = false
@@ -545,7 +556,7 @@ fun MyClinicApp(state: AppState) {
             onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
         }
 
-        val signedIn = state.identity is IdentityState.Ready
+        val signedIn = shouldStartSession(state.identity)
         if (!signedIn) {
             SignInScreen(state)
             return@MyClinicTheme
@@ -821,7 +832,7 @@ fun LoginScreen(state: AppState) {
                             "الدخول رجع من غير حساب"
                         } else {
                             val id = IdentityReader.load(user.uid, user.email ?: email.trim())
-                            if (id is IdentityState.Ready) {
+                            if (shouldStartSession(id)) {
                                 state.onSignedIn(id)
                                 null
                             } else {

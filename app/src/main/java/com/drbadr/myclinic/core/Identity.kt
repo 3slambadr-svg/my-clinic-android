@@ -212,6 +212,15 @@ object IdentityCache {
 fun IdentityState.mayLoadClinic(): Boolean = this is IdentityState.Ready
 
 /**
+ * القرار الواحد اللي AppState بينادي عليه: نبدأ جلسة عيادة للحالة دي ولا لأ.
+ *
+ * mayLoadClinic كانت صح ومالهاش ولا نداء، فالتطبيق ماكانش مقفول فعلاً: كل باب
+ * كان بيسأل is IdentityState.Ready بنفسه. الدالة دي هي نفس القاعدة، بس باسم
+ * اللي بيسأل — وأي باب جديد بينادي عليها بدل ما يكتب الشرط من جديد.
+ */
+fun shouldStartSession(state: IdentityState): Boolean = state.mayLoadClinic()
+
+/**
  * عضوية مفعّلة — للشغل اللي بيشتغل والتطبيق مقفول (المزامنة والباكب).
  *
  * قراية واحدة بس لمستند العضوية، ومفيش قراية لبيانات مرضى. `admin` بيفتح
@@ -224,6 +233,29 @@ object MembershipGate {
         val snap = Cloud.db().document(Cloud.CLINIC_PATH)
             .collection("users").document(uid).get().await()
         snap.exists() && ((snap.getBoolean("active") ?: false) || snap.getString("role") == "admin")
+    } catch (e: Exception) {
+        false
+    }
+
+    /** الدكتور بس هو اللي بيعمل نسخة احتياطية: النسخة بتخرج من الجهاز. */
+    suspend fun isAdmin(uid: String): Boolean = try {
+        val snap = Cloud.db().document(Cloud.CLINIC_PATH)
+            .collection("users").document(uid).get().await()
+        snap.exists() && snap.getString("role") == "admin"
+    } catch (e: Exception) {
+        false
+    }
+
+    /**
+     * مفتاح «عرض المرضى» من مستند العضوية — للعمال اللي بيبنوا مستودعهم بنفسهم
+     * (النسخ الاحتياطي والتذكيرات) ومالهمش هوية في الذاكرة.
+     * أي فشل في القراية = منع.
+     */
+    suspend fun canBrowsePatients(uid: String): Boolean = try {
+        val snap = Cloud.db().document(Cloud.CLINIC_PATH)
+            .collection("users").document(uid).get().await()
+        val perms = snap.get("perms") as? Map<*, *>
+        snap.exists() && (snap.getString("role") == "admin" || perms?.get("patients") == true)
     } catch (e: Exception) {
         false
     }

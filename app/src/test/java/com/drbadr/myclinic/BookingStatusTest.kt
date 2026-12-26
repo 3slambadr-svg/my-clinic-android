@@ -15,7 +15,7 @@ import java.time.LocalDate
  */
 class BookingStatusTest {
 
-    private fun demo() = DemoRepo(LocalDate.of(2026, 12, 24))
+    private fun demo() = DemoRepo(LocalDate.of(2026, 12, 24), canBrowsePatients = true)
 
     @Test
     fun theStateNamesAreThePages() {

@@ -105,12 +105,24 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
             logBounds(screen, Extreme.LONG_AR)
             logBounds(screen, Extreme.PHONE15)
             logBounds(screen, "\u062c.\u0645", contains = true)
-            val name = flatten().firstOrNull { textOf(it) == Extreme.LONG_AR }
-            val amount = flatten().firstOrNull { textOf(it).contains("\u062c.\u0645") }
+            val all = flatten()
+            val name = all.firstOrNull { textOf(it) == Extreme.LONG_AR }
+            // الرصيد بيتدور عليه **جوه شريط الاسم الرأسي** مش في الشجرة كلها:
+            // أول «ج.م» في الشجرة كان رصيد كارت في الرئيسية (y 496..548) والاسم
+            // في صف المرضى (y 1372..1492) — 824 بكسل بينهم، والاتنين اتبلعوا
+            // واتقال «تداخل». المقارنة بين عقدتين لازم تتأكد إنهم في نفس
+            // الحاوية الأول، وتقول «عقد غلط» مش «تداخل» لما ميكونوش.
+            val nameBand = name?.boundsInRoot
+            val amount = if (nameBand == null) null else all.firstOrNull {
+                val b = it.boundsInRoot
+                textOf(it).contains("\u062c.\u0645") && b.top < nameBand.bottom && b.bottom > nameBand.top
+            }
             if (name == null || amount == null) {
                 problem(
                     "$screen at font $scale: name=${name != null} amount=${amount != null} — " +
-                        "one of the two is missing, so the row cannot be judged"
+                        "one of the two is missing, or the amount is not in the name's own " +
+                        "vertical band, so the row cannot be judged (this is a wrong-node " +
+                        "result, not an overlap)"
                 )
             } else {
                 val n = name.boundsInRoot

@@ -129,7 +129,7 @@ class LiveRefreshTest {
         )
 
         // the app opens on this patient's file, reading through the real repo
-        val repo = FirestoreRepo(UID)
+        val repo = FirestoreRepo(UID, canBrowsePatients = true)
         repo.loadOrFail()
         val state = AppState(demo = true, initialRepo = repo)
         state.identity = IdentityState.Ready(UID, "doctor@clinic.test", Role.ADMIN, emptyMap())
@@ -195,7 +195,7 @@ class LiveRefreshTest {
             30, TimeUnit.SECONDS
         )
 
-        val repo = FirestoreRepo(UID)
+        val repo = FirestoreRepo(UID, canBrowsePatients = true)
         repo.loadOrFail()
         val state = AppState(demo = true, initialRepo = repo)
         state.identity = IdentityState.Ready(UID, "doctor@clinic.test", Role.ADMIN, emptyMap())

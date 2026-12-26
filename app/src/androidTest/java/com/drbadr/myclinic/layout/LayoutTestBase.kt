@@ -394,14 +394,32 @@ abstract class LayoutTestBase {
      * label, whatever the node's own bounds say.
      */
     protected fun clipped(n: SemanticsNode): String? {
+        // العقدة اللي مش متحطّة (0x0) مالها ليّاوت يتقيّم: الصف تحت الشريط أو تحت
+        // الطية، مش مكسور. من غير السطرين دول تشغيل واحد طلّع 644 «مقطوع» فيهم
+        // «0» و«3»، وده اللي بيخلّي رقم أي مسح كلام فاضي.
+        val nb = n.boundsInRoot
+        if (nb.width < 1f || nb.height < 1f) return null
         val layout = layoutOfNode(n) ?: return null
+        // صندوق بعرض صفر معناه إن الليّاوت اتقرا قبل ما يتقاس: برضه مالوش حكم.
+        if (layout.size.width <= 0) return null
         val text = textOf(n)
         val ellipsized = (0 until layout.lineCount).any { layout.isLineEllipsized(it) }
-        val paragraphWider = layout.size.width + 1 < layout.multiParagraph.width
+        val paragraphW = layout.multiParagraph.width
+        val boxW = layout.size.width
+        // كل رسالة بتحمل الأربعة أرقام: عرض الفقرة، عرض الصندوق، وحدود العقدة.
+        // من غيرهم «أوسع من صندوقها» جملة مش قابلة للتحقق، وده اللي خلّى 644 سطر
+        // يعدّوا من غير ما حد يعرف أي واحد فيهم حقيقي.
+        val where = "paragraph ${paragraphW.toInt()}px in a ${boxW}px box, node ${nb.width.toInt()}x${nb.height.toInt()}px"
+        // مفيش مقارنة بين paragraphW و boxW في الحكم. اللي جرّبناه على 384x592:
+        // «المرضى» و«التقارير» و«المزيد» عقدهم 119 و111 و90 وparagraphW=131 لكلهم
+        // — يعني paragraphW هو القيد اللي الفقرة اتحطت فيه مش عرض النص، فأي مقارنة
+        // boxW < paragraphW بتعدّ التلاتة دول مقطوعين وهما فاضل فيهم مكان.
+        // المقطوع الحقيقي هو اللي عنده ellipsis، و«الرئيسية» و«الحجوزات» عندهم
+        // paragraphW == boxW بالظبط: الفقرة اتقاست على القيد وبعدين اتقصت.
+        // الأرقام كلها بتتطبع في $where كدليل، بس مش هي الحكم.
         return when {
-            layout.didOverflowWidth -> "is wider than its box: «$text»"
-            paragraphWider -> "is drawn ${layout.multiParagraph.width.toInt()}px wide in a ${layout.size.width}px box: «$text»"
-            layout.didOverflowHeight -> "is taller than its box (${layout.lineCount} lines): «$text»"
+            layout.didOverflowWidth -> "is wider than its box ($where): «$text»"
+            layout.didOverflowHeight -> "is taller than its box (${layout.lineCount} lines, $where): «$text»"
             ellipsized -> "ends in an ellipsis: «$text»"
             else -> null
         }
@@ -442,6 +460,36 @@ abstract class LayoutTestBase {
         }
     }
 
+    /**
+     * The three numbers the bar argument needed and nobody had: the node's own
+     * bounds, the box the text was laid out in, and the width the paragraph
+     * actually wanted.
+     *
+     * `181x82` came back at font 1.0 and at font 2.0, and a label that scales with
+     * the font cannot have the same bounds at both. Either the node we read is the
+     * box, or the text is clamped before it is measured — and this line is what
+     * tells those two apart instead of guessing again.
+     */
+    protected fun labelBox(screen: String, n: SemanticsNode) {
+        val b = n.boundsInRoot
+        val layout = layoutOfNode(n)
+        val boxW = layout?.size?.width ?: -1
+        val boxH = layout?.size?.height ?: -1
+        val wantW = layout?.multiParagraph?.width?.toInt() ?: -1
+        val wantH = layout?.multiParagraph?.height?.toInt() ?: -1
+        val lines = layout?.lineCount ?: -1
+        val relation = when {
+            layout == null -> "no-layout"
+            b.width.toInt() == boxW && b.height.toInt() == boxH -> "node-eq-box"
+            else -> "node-ne-box"
+        }
+        log(
+            "LABELBOX screen=$screen font=${config().fontScale} ${screenDp()} \u00ab${textOf(n)}\u00bb " +
+                "node=${b.width.toInt()}x${b.height.toInt()} box=${boxW}x${boxH} " +
+                "wants=${wantW}x${wantH} lines=$lines $relation"
+        )
+    }
+
     /** A label drawn whole, inside the window. The label must be on this screen. */
     protected fun checkLabel(screen: String, label: String) {
         val hits = flatten().filter { textOf(it) == label }
@@ -455,6 +503,7 @@ abstract class LayoutTestBase {
             // غير للتسمية اللي الدكتور بيقراها.
             val b = n.boundsInRoot
             val where = "at ${b.left.toInt()},${b.top.toInt()}..${b.right.toInt()},${b.bottom.toInt()}px"
+            labelBox(screen, n)
             clipped(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $where $it") }
             offscreen(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $where $it") }
         }

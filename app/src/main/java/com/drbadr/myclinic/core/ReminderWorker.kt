@@ -55,6 +55,10 @@ object ReminderSchedule {
     }
 
     fun cancel(ctx: Context) {
+        // نفس الحارس اللي في SyncSchedule.cancel: في الديمو/القراءة-فقط مفيش
+        // WorkManager متظبط، والنداء عليه بيرمي IllegalStateException جوه
+        // الاختبار — ده كان سبب فشل SettingsLogicTest.signOutClearsSessionAndIdentity.
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
         WorkManager.getInstance(ctx).cancelUniqueWork(MORNING)
         WorkManager.getInstance(ctx).cancelUniqueWork(EVENING)
     }
@@ -144,13 +148,16 @@ object ReminderSchedule {
     }
 
     private suspend fun loadRepo(ctx: Context): ClinicRepo? {
-        if (BuildConfig.DEMO_MODE) return DemoRepo()
+        if (BuildConfig.DEMO_MODE) return DemoRepo(canBrowsePatients = true)
         if (!Cloud.configured) return null
         Cloud.init(ctx)
         val signedIn = AuthGate.current() as? CloudAuth.SignedIn ?: return null
         // التذكيرات بتقرا المرضى والفلوس، فبتحتاج عضوية مفعّلة زي المزامنة والباكب.
         if (!MembershipGate.active(signedIn.uid)) return null
-        val fs = FirestoreRepo(signedIn.uid)
+        val fs = FirestoreRepo(
+            signedIn.uid,
+            canBrowsePatients = MembershipGate.canBrowsePatients(signedIn.uid)
+        )
         val loaded = suspendCancellableCoroutine { cont ->
             fs.loadAll { ok, _ -> if (cont.isActive) cont.resume(ok) }
         }

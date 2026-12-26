@@ -33,7 +33,7 @@ class FirestoreRepo(
     private val readOnly: Boolean = BuildConfig.READ_ONLY,
     // «عرض المرضى»: الليستة والبحث. من غيرها `patients()` بترجع فاضية، وشاشة
     // المرضى بتقول السبب. الاختيار (حجز/روشتة) بيفضل شغّال من `patientsForLookup`.
-    private val canBrowsePatients: Boolean = true
+    override val canBrowsePatients: Boolean = false
 ) : ClinicRepo, ClinicInfo {
 
     private val db: FirebaseFirestore get() = Cloud.db()
@@ -770,6 +770,35 @@ class FirestoreRepo(
         ))
     }
 
+    /**
+     * تعديل دفعة في مكانها: `amount` و`method` بس، على نفس المستند.
+     *
+     * مش مسح وإعادة تسجيل: الإعادة بتدّي الدفعة `id` جديد و`date` بتاع النهارده،
+     * فبتنقل فلوس من يوم ليوم وبتفكّ `visitId` بتاع الزيارة. `patchExisting`
+     * بيكتب الحقول المذكورة بس، فالباقي (date, createdAt, visitId, by) مايتلمسش.
+     * و`editedAt`/`editedBy` بيسيبوا أثر إن الرقم اتغيّر ومين غيّره.
+     */
+    override fun editPayment(id: String, amount: Double, method: PayMethod): WriteReceipt {
+        refuseWrite("تعديل دفعة")
+        val idx = paymentList.indexOfFirst { it.id == id }
+        if (idx < 0) {
+            lastError = "دفعة $id مش موجودة"
+            return WriteReceipt("payments", id, WriteState.FAILED)
+        }
+        if (amount <= 0) {
+            lastError = "دفعة مرفوضة: المبلغ لازم يكون أكبر من صفر"
+            return WriteReceipt("payments", id, WriteState.FAILED)
+        }
+        val old = paymentList[idx]
+        val now = Instant.now()
+        paymentList[idx] = old.copy(amount = amount, method = method, editedAt = now)
+        return patchExisting("payments", id, mapOf(
+            "amount" to amount, "method" to method.label,
+            "editedAt" to now.toString(), "editedBy" to uid,
+            "updatedBy" to uid, "updatedAt" to now.toString()
+        )) { paymentList[idx] = old }
+    }
+
     override fun deletePayment(id: String): WriteReceipt {
         refuseWrite("مسح دفعة")
         paymentList.removeAll { it.id == id }
@@ -881,6 +910,32 @@ class FirestoreRepo(
             "date" to day, "note" to d.note, "createdAt" to created,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
+    }
+
+    /**
+     * تعديل مبلغ خصم في مكانه: amount بس على نفس المستند، مع أثر التعديل.
+     * المسح وإعادة التسجيل بيدّي الخصم id جديد ويحرّك date/createdAt،
+     * فالسطر بيفضل مكانه في الكشف.
+     */
+    override fun editDiscount(id: String, amount: Double): WriteReceipt {
+        refuseWrite("تعديل خصم")
+        val idx = discountList.indexOfFirst { it.id == id }
+        if (idx < 0) {
+            lastError = "خصم $id مش موجود"
+            return WriteReceipt("discounts", id, WriteState.FAILED)
+        }
+        if (amount <= 0) {
+            lastError = "خصم مرفوض: المبلغ لازم يكون أكبر من صفر"
+            return WriteReceipt("discounts", id, WriteState.FAILED)
+        }
+        val old = discountList[idx]
+        val now = Instant.now()
+        discountList[idx] = old.copy(amount = amount)
+        return patchExisting("discounts", id, mapOf(
+            "amount" to amount,
+            "editedAt" to now.toString(), "editedBy" to uid,
+            "updatedBy" to uid, "updatedAt" to now.toString()
+        )) { discountList[idx] = old }
     }
 
     override fun deleteDiscount(id: String): WriteReceipt {

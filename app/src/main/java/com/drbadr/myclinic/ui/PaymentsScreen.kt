@@ -52,7 +52,6 @@ import com.drbadr.myclinic.core.newId
 import com.drbadr.myclinic.core.paymentRefusal
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.WriteReceipt
-import com.drbadr.myclinic.core.VisitState
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.isReady
@@ -327,10 +326,7 @@ internal fun PaymentDialog(
     // «خدمة / متابعة» زي القديم (`PaymentsTab.java:441`): الدفعة تتربط بزيارة لسه عليها باقي،
     // أو تتسجل على الحساب. الافتراضي خدمة لو فيه زيارة عليها باقي، ومتابعة لو المريض في
     // متابعة أصلًا. كل الأرقام من `Money` — الشاشة مابتجمعش مبالغ بنفسها.
-    val visitList = patientId?.let { state.repo.visitsOf(it) } ?: emptyList()
-    val unpaidVisits = visitList
-        .filter { money.visitState(it) == VisitState.REMAINING }
-        .sortedByDescending { it.at }
+    val unpaidVisits = patientId?.let { money.unpaidVisits(it) } ?: emptyList()
     val inFollowup = patientId != null && state.repo.followUps()
         .any { it.patientId == patientId && !it.done && !it.cancelled }
     var serviceMode by remember(patientId) {

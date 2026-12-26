@@ -50,7 +50,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.focusRequester
@@ -327,6 +329,7 @@ fun ClinicBottomBar(
     // زي شريط الآيفون، والتسميات تحت الأيقونات زي ما هي.
     val w = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
     val pillW = minOf(w - 28.dp, 340.dp)
+    val dark = p.bg.luminance() < 0.35f
     Box(modifier.fillMaxWidth().navigationBarsPadding()) {
     // حجاب متلاشي تحت الحباية: المحتوى بيتقطع ورا شفافية مش عند حافة حادة،
     // والحباية بتقعد في مسافة فاضية — بدل ما الكارت يبان مقصوص تحت الطبة.
@@ -349,57 +352,28 @@ fun ClinicBottomBar(
         // من فوق وأطرافه، وظل داخلي تحت. الأيقونات بيضاء عشان تبان على أي لون وراها.
         Box(
             modifier = Modifier.width(pillW).height(60.dp)
+                .shadow(12.dp, RoundedCornerShape(26.dp), clip = false)
                 .clip(RoundedCornerShape(26.dp))
                 // الزجاج غامق ملوّن مش أبيض: الأيقونات البيضاء لازم تلاقي حاجة تغمق وراها،
                 // وده اللي في الفيديو — الحباية بتاخد لون المحتوى اللي تحتها وبتغمقه.
+                // الزجاج محايد: مفيش صبغة من ألوان التطبيق خالص. لون واحد من غير
+                // درجة، واللي وراه هو اللي بيدي اللون. ده اللي شال الأخضر.
+                // وفي الليل اللون مرفوع (1C2126) مش أسود: الأسود على صفحة سودا
+                // بيبان خرم مش لوح — الشريط لازم يبان سطح فوق الصفحة.
                 .background(
                     Brush.verticalGradient(
-                        // الحباية زجاج مصنفر بلون التطبيق، بس خفيف: كانت
-                        // primaryDark على 0.44 فطلعت أخضر-أبيض مصمّت. الصبغة
-                        // بتفضل (هي اللي بتقول إن ده شريط التطبيق) والضباب
-                        // بيقل، واللمعة في الحد الشعري مش في المساحة.
                         listOf(
-                            p.primaryDark.copy(alpha = 0.20f),
-                            androidx.compose.ui.graphics.Color(0xFF0B1016).copy(alpha = 0.55f)
+                            p.glassVeil.copy(alpha = if (dark) 0.66f else 0.50f),
+                            p.glassVeil.copy(alpha = if (dark) 0.72f else 0.62f)
                         )
                     )
                 )
                 .border(
-                    1.5.dp,
-                    Brush.verticalGradient(
-                        listOf(
-                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.55f),
-                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.18f),
-                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.35f)
-                        )
-                    ),
+                    1.2.dp,
+                    androidx.compose.ui.graphics.Color.White.copy(alpha = if (dark) 0.59f else 0.75f),
                     RoundedCornerShape(26.dp)
                 )
         ) {
-            // حجاب تحت التسميات: الزجاج شفاف (وهو المطلوب)، فالكلام اللي بيعدي وراه
-            // بيقعد في نفس مكان التسميات ومحدش بيقرا. الحجاب ده بيغمّق نطاق التسميات
-            // بس — فوقه فاضي تماماً، فالكروت لسه بتتبان من ورا الحباية.
-            // ده مش زيادة تعتيم على المادة: المادة زي ما هي، والطبقة اللي تحت الكلام
-            // هي اللي اتغيرت. وعلى 29/30 هو نفسه بالظبط، عشان مايبقاش عندنا تصميمين.
-            Box(
-                Modifier.matchParentSize().background(
-                    // الأرقام دي مقاسة على إطار حقيقي: الأيقونات والتسميات على مادة
-                    // فاتحة كانت 3.7:1، والمطلوب 4.5. فالتغميض بيبدأ قبل الأيقونات
-                    // مش قبل التسميات — الأيقونات كانت في النص الشفاف ومستفادتش حاجة.
-                    // الشريط العلوي والحواف المدورة لسه شفافة تماماً: ده اللي بيخليه
-                    // زجاج مش لوح غامق.
-                    // الرامب بيخلص عند ٢٨٪: الأيقونات بتبدأ عند ١٢٪ والتسميات لحد ٥٠٪،
-                    // فالرامب اللي كان بيخلص عند ٥٠٪ كان متأخر — نص التسمية كان لسه
-                    // على مادة شفافة. النطاق العلوي البسيط فضل شفاف فالزجاج لسه زجاج.
-                    Brush.verticalGradient(
-                        0.00f to androidx.compose.ui.graphics.Color.Transparent,
-                        0.10f to androidx.compose.ui.graphics.Color.Transparent,
-                        0.28f to androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.68f),
-                        0.86f to androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.68f),
-                        1.00f to androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.76f)
-                    ), RoundedCornerShape(26.dp)
-                )
-            )
             BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
                 val cell = maxWidth / items.size
                 if (activeIdx >= 0 && slide >= 0f) {
@@ -413,33 +387,12 @@ fun ClinicBottomBar(
                             translationX = (if (rtl) maxWidth - x0 - indW else x0).toPx()
                         }
                             .width(indW).height(50.dp).align(Alignment.CenterStart)
-                            // المؤشر طبقة زجاج تانية أقوى درجة من الحباية نفسها
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(
-                                        // المؤشر قرص غامق خفيف مش زجاج أبيض: الأبيض
-                                        // كان بيرفع الخلية النشطة لـ#828F8E فيطلع
-                                        // الذهبي 2.08:1 فوق المطلوب. الغامق ده
-                                        // بيدي 3.79 على نفس الأيقونة ونفس الشكل.
-                                        androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.14f),
-                                        androidx.compose.ui.graphics.Color(0xFF070C11).copy(alpha = 0.06f)
-                                    )
-                                )
-                            )
-                            .border(
-                                1.dp,
-                                Brush.verticalGradient(
-                                    listOf(
-                                        // حد المؤشر بينزل مع تعتيم القرص: أبيض 0.55
-                                        // على قرص غامق بيبان كخرم، والذهبي على الحد
-                                        // ده 1.46:1 — أضعف من الذهبي على القرص نفسه.
-                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.30f),
-                                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.10f)
-                                    )
-                                ),
-                                RoundedCornerShape(20.dp)
-                            )
+                            // المؤشر كبسولة بيضاء مصمتة تقريبًا وظل تحتها: بيقرا
+                            // كقطعة زجاج مرفوعة، مش كتعبئة. الذهبي الغامق فوقها
+                            // (A67F26) هو اللي بيمنع أي صبغة من اللوحة.
+                            .shadow(8.dp, RoundedCornerShape(25.dp), clip = false)
+                            .clip(RoundedCornerShape(25.dp))
+                            .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.94f))
                     )
                 }
                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
@@ -455,15 +408,13 @@ fun ClinicBottomBar(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            // الذهبي الرسمي C19A3E بيقيس 3.01:1 على أسوأ خلفية حقيقية
-                            // (الحباية فوق بلاطة «اختصارات» بيضة) — تحت 3:1 المطلوبة
-                            // للرسومات. فالأيقونة النشطة بتاخد ذهبي أفتح E8C77A:
-                            // 4.86 على نفس الخلفية، من غير أي شكل جديد. الذهبي الرسمي
-                            // فضل زي ما هو في كل حاجة تانية في التطبيق.
+                            // الذهبي الغامق A67F26 على الكبسولة البيضاء: 3.24:1
+                            // على أسوأ قياس، والحد للرسومات 3:1. الذهبي الفاتح
+                            // E8C77A على الأبيض بيسقط لـ1.9، فمينفعش هنا.
                             LineIcon(
                                 icon, 19,
-                                if (active) androidx.compose.ui.graphics.Color(0xFFE8C77A)
-                                else androidx.compose.ui.graphics.Color.White,
+                                if (active) androidx.compose.ui.graphics.Color(0xFFA67F26)
+                                else p.iconInk,
                                 label
                             )
                             Text(
@@ -473,12 +424,12 @@ fun ClinicBottomBar(
                                     // آخر الشيفت. (TextUnit + TextUnit مالهاش جمع،
                                     // فالقيمة مكتوبة صريحة.)
                                     fontSize = 11.sp,
-                                    // التسمية النشطة بيضاء: الذهبي على التركواز 1.7:1 —
-                                    // أضعف تسمية في الشريط وهي اللي بتقول إنت فين
-                                    // التسمية النشطة بيضاء في الوضعين: p.text في
-                                    // النهاري غامق على حباية غامقة (1.9:1).
-                                    color = if (active) androidx.compose.ui.graphics.Color.White
-                                    else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
+                                    // التسمية النشطة ذهبي غامق على الكبسولة البيضاء:
+                                    // 5.08:1 على أسوأ قياس. وغير النشطة بحبر الثيم
+                                    // نفسه — الجدار اللي بيضمن إن الخلفية مهما كانت
+                                    // مش بتنزل بالتسمية تحت 5.47.
+                                    color = if (active) androidx.compose.ui.graphics.Color(0xFF7F6119)
+                                    else p.text,
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
                                 ),
                                 maxLines = 1,
