@@ -9,6 +9,11 @@ import java.util.UUID
  * الجزء العشوائي مش زينة: المعرّفات كانت `"pay" + System.currentTimeMillis()`، فدفعتين
  * في نفس المللي ثانية بياخدوا نفس المعرّف، والتانية بتستبدل الأولى — ٣٠٠ جنيه اختفت
  * في الفحص (M-11). ١٢ حرف عشوائي = مساحة تكفي عيادة، ومعاها الوقت عشان الترتيب يبان.
+ *
+ * **كان `take(6)` والكلام فوق بيقول ١٢ — ٢٤ بت بس.** الاختبار
+ * `idsAreUniqueEvenInTheSameMillisecond` بيسحب ٢٠٠٠ معرّف في نفس المللي ثانية:
+ * ب٢٤ بت احتمال التصادم ≈ ١٢٪ (تقريب عيد الميلاد)، فالبوابة كانت بتحمرّ عشوائي.
+ * ب٤٨ بت الاحتمال ≈ ٠٫٠٠٠٢٪. الرقم بقى زي ما الكلام بيقول.
  */
 fun newId(prefix: String): String =
-    prefix + System.currentTimeMillis().toString(36) + UUID.randomUUID().toString().replace("-", "").take(6)
+    prefix + System.currentTimeMillis().toString(36) + UUID.randomUUID().toString().replace("-", "").take(12)
