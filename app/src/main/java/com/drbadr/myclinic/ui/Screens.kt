@@ -743,6 +743,8 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var line by remember { mutableStateOf<String?>(null) }
+    // معرّف المصروف + حارس: نفس قاعدة حوار المصروف في شاشة المصروفات.
+    val attempt = rememberWriteAttempt("ex")
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("مصروف جديد") },
@@ -763,15 +765,17 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
         },
         confirmButton = {
             TextButton(onClick = {
+                // نفس القاعدة: معرّف واحد للمحاولة، ودوسة مزدوجة مش مصروفين.
+                if (!attempt.begin()) return@TextButton
                 val v = Fmt.amount(amount)
                 when {
-                    category.isBlank() -> line = "اكتب التصنيف — المصروف من غير تصنيف مابينفعش"
-                    v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
+                    category.isBlank() -> { attempt.end(); line = "اكتب التصنيف — المصروف من غير تصنيف مابينفعش" }
+                    v == null || v <= 0.0 -> { attempt.end(); line = "المبلغ لازم يبقى رقم أكبر من صفر" }
                     else -> {
                         val now = java.time.Instant.now()
                         val r = state.repo.addExpense(
                             com.drbadr.myclinic.core.Expense(
-                                "ex-" + now.toEpochMilli(), category.trim(), v, now, note.trim()
+                                attempt.id, category.trim(), v, now, note.trim()
                             )
                         )
                         line = if (r.state == com.drbadr.myclinic.core.WriteState.FAILED)

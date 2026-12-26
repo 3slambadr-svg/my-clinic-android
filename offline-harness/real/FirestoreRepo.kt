@@ -900,15 +900,23 @@ class FirestoreRepo(
      * دفعة استور = مصروف مربوط بيها. نفس `addStorePay` عند الصفحة (app.js 4633):
      * `storePays` + `expenses` بتصنيف «خامات ومستلزمات»، وبعدها `expenseId` على الدفعة.
      */
-    override fun addStorePay(storeId: String, amount: Double, date: String, note: String): WriteReceipt {
+    override fun addStorePay(
+        storeId: String,
+        amount: Double,
+        date: String,
+        note: String,
+        attemptId: String
+    ): WriteReceipt {
         refuseWrite("تسجيل دفعة استور")
         val store = storeList.firstOrNull { it.id == storeId }
             ?: return WriteReceipt("storePays", "", WriteState.FAILED)
         if (amount <= 0.0) return WriteReceipt("storePays", "", WriteState.FAILED)
         val now = Instant.now()
         val day = date.ifBlank { dayOf(now) }
-        val payId = "sp-" + now.toEpochMilli()
-        val expId = "ex-" + now.toEpochMilli()
+        // المعرّف من المحاولة لما تيجي: نفس المحاولة بتكتب نفس المستند، ومصروفها معاها.
+        // من غيرها المعرّف كان من الساعة — دوسة تانية بعد 100 مللي بتاخد رقم تاني.
+        val payId = if (attemptId.isNotBlank()) attemptId else "sp-" + now.toEpochMilli()
+        val expId = if (attemptId.isNotBlank()) "ex-" + attemptId else "ex-" + now.toEpochMilli()
         val expNote = "دفعة لاستور ${store.name}" + if (note.isNotBlank()) " — $note" else ""
         storePayList.add(StorePay(payId, storeId, amount, now, note, expId))
         expenseList.add(Expense(expId, SUPPLY_EXPENSE_CAT, amount, now, expNote))

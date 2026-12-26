@@ -34,7 +34,8 @@ class InterruptionTest : ClinicStressBase() {
         rule.onAllNodes(hasTestTag("booking_new_name")).onFirst().performTextInput("777")
         rule.waitForIdle()
 
-        pressBack()
+        // الكيبورد ممكن ياخد أول رجوع؛ الشرط زي ما هو: الفورم بيتقفل ومفيش حجز شبح.
+        backOutOfForm()
         val closed = waitFormClosed(10_000)
         assertTrue(
             "مفتاح الرجوع ماقفلش فورم الحجز — الفورم لسه على الشاشة، والوحيد اللي بيقفله " +
