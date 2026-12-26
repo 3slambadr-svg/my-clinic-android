@@ -3032,9 +3032,26 @@ def run_visit_items():
         """
         nodes, _ = parse(ui())
         carries = any(nd.get("selected") in ("true", "false") for nd in nodes)
+        label = next((nd for nd in nodes
+                      if cfg["visitsTab"] in ((nd.get("text") or "") + (nd.get("content-desc") or ""))),
+                     None)
+        if label is None:
+            return False, carries
+        if label.get("selected") == "true":
+            return True, carries
+        # Compose marks the item's own node selected and the label is a child of it, so the
+        # label's centre is compared against the rectangle of every node that says it is
+        # selected. Reading the label's own attribute alone still called a switched tab
+        # unselected on 51978894758.
+        lc = center(label["bounds"])
         for nd in nodes:
-            label = nd.get("text") or nd.get("content-desc") or ""
-            if label and cfg["visitsTab"] in label and nd.get("selected") == "true":
+            if nd.get("selected") != "true" or not lc:
+                continue
+            r = re.findall(r"\[(\d+),(\d+)\]", nd["bounds"] or "")
+            if len(r) != 2:
+                continue
+            (x1, y1), (x2, y2) = [(int(a), int(b)) for a, b in r]
+            if x1 <= lc[0] <= x2 and y1 <= lc[1] <= y2:
                 return True, carries
         return False, carries
 
@@ -3467,6 +3484,20 @@ def run_lock_fix():
 
     shot(os.path.join(d, "lock_01_locked.png"))
     t0 = texts(ui())
+    if not any(cfg["lockedText"] in x for x in t0):
+        # With a print armed the system prompt comes up over the lock screen, and a person who
+        # wants the password taps the sheet's own fallback. The check does what a person does and
+        # reads the screen again; the old code stopped here and called the lock screen
+        # unreachable (51978894758, and C29/C29b NOT-TESTED on nine lanes before it).
+        fb = next((l for l in (cfg.get("promptFallbackLabels")
+                               or ["بالباسورد", "Use password", "استخدام كلمة المرور"])
+                   if any(l in x for x in t0)), None)
+        if fb:
+            hits_fb, _ = find_scroll(fb)
+            if hits_fb:
+                tap(*hits_fb[0]["tap"])
+                time.sleep(1.5)
+                t0 = texts(ui())
     if not any(cfg["lockedText"] in x for x in t0):
         return stop("the app is not showing «%s», so the lock screen was never reached"
                     % cfg["lockedText"])
