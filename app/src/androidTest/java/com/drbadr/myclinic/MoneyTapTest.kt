@@ -1,5 +1,7 @@
 package com.drbadr.myclinic
 
+// لين الضغط المزدوج (b458182): مدفوع على app code عشان paths-ignore مايبلعش الدفعة.
+
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.hasClickAction
