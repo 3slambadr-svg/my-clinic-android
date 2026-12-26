@@ -4,7 +4,8 @@
 Reads LANES and CHECKS from the environment (they come from the workflow inputs,
 empty on a push) and prints GitHub-output lines. Nothing here boots anything.
 
-  LANES   "all" (default) or a comma list of names from gate/lanes.json
+  LANES   "auto" (default) picks by the policy in gate/lanes.json: one lane on a branch,
+          three on the head. "all" is every lane, or a comma list of names.
   CHECKS  "all" (default)   the whole walk on every lane
           "split"           one job per screen group, so screens run in parallel
           "home,money"      any comma list of group names or check ids
@@ -25,6 +26,12 @@ def request():
     can carry lanes-request.json at the repo root and the push trigger will honour it.
     Workflow inputs always win over the file.
     """
+    # A branch's request file is a branch-level ask. It must not shrink the head's run: the
+    # head is where a ship decision is read from, and it gets its three lanes whatever a
+    # feature branch happened to leave at the root.
+    head = (CAT.get("policy") or {}).get("head_ref") or ""
+    if head and (os.environ.get("GITHUB_REF_NAME") or "") == head:
+        return {}
     for p in ("lanes-request.json", "gate/lanes-request.json"):
         if os.path.exists(p):
             try:
@@ -42,13 +49,27 @@ def fail(msg):
 
 def main():
     req = request()
-    lanes_in = (os.environ.get("LANES") or "").strip() or str(req.get("lanes") or "all").strip()
+    lanes_in = (os.environ.get("LANES") or "").strip() or str(req.get("lanes") or "auto").strip()
     checks_in = (os.environ.get("CHECKS") or "").strip() or str(req.get("checks") or "all").strip()
     if req:
         print("plan: request file lanes=%r checks=%r" % (lanes_in, checks_in), file=sys.stderr)
     names = [l["name"] for l in CAT["lanes"]]
 
-    if lanes_in in ("", "all"):
+    if lanes_in in ("", "auto"):
+        # Capacity policy, from the catalogue: a lane is one runner for up to an hour, and six
+        # lanes on every branch run is what put the screenshots forty minutes behind. A branch
+        # gets one small device; the head gets three, because the head is the tree a ship
+        # decision is read from and the small device at font 1.3 is the configuration that
+        # found the bar covering «دخول».
+        policy = CAT.get("policy") or {}
+        ref = os.environ.get("GITHUB_REF_NAME") or ""
+        head = policy.get("head_ref") or ""
+        names = policy.get("head_lanes" if (head and ref == head) else "branch_lanes") or []
+        lanes = [l for l in CAT["lanes"] if l["name"] in names]
+        if not lanes:
+            lanes = [l for l in CAT["lanes"] if l["name"] == "api34-small"] or list(CAT["lanes"])[:1]
+        print("plan: ref %r -> %d lane(s) by policy" % (ref, len(lanes)), file=sys.stderr)
+    elif lanes_in == "all":
         lanes = list(CAT["lanes"])
     else:
         want = [n.strip() for n in lanes_in.split(",") if n.strip()]

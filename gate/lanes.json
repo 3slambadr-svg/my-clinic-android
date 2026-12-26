@@ -6,6 +6,23 @@
     "cores/ram are per emulator. One emulator per runner gets all 4 vCPU; that is the whole point of a lane."
   ],
   "applicationId": "com.drbadr.myclinic.demo",
+  "_policy": [
+    "Capacity: one emulator per branch lane, three on the head. Six lanes on every branch run is what put the screenshots forty minutes behind; three emulators on one branch is a fifth of the account's runners.",
+    "A lane costs one runner for up to an hour, so the count is the whole budget. A branch run is a smoke check: one small device, which is where Arabic rows and five tabs overflow first.",
+    "The head gets three because that is the tree a ship decision is read from: the control device, the small device, and the small device at font 1.3, which is the configuration that found the bar covering «دخول».",
+    "An explicit lanes= input still wins: ask for api34-small-bigfont and you get exactly that."
+  ],
+  "policy": {
+    "head_ref": "fix/integration",
+    "head_lanes": [
+      "api34-pixel5",
+      "api34-small",
+      "api34-small-bigfont"
+    ],
+    "branch_lanes": [
+      "api34-small"
+    ]
+  },
   "groups": {
     "all": [],
     "home": [

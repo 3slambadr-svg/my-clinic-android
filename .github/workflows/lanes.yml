@@ -23,9 +23,9 @@ on:
   workflow_dispatch:
     inputs:
       lanes:
-        description: 'lane names from gate/lanes.json, comma list, or all'
+        description: 'auto (policy: one lane on a branch, three on the head), all, or a comma list of lane names'
         required: false
-        default: 'all'
+        default: 'auto'
       checks:
         description: 'all | split | home | prescription | money | lock (comma list)'
         required: false

@@ -69,14 +69,23 @@ curl -s -X POST \
 
 Inputs:
 
-- `lanes` — `all`, or a comma list of lane names (`api34-pixel5,api29-pixel2`).
+- `lanes` — `auto` (default), `all`, or a comma list of lane names
+  (`api34-pixel5,api29-pixel2`). `auto` follows the policy in `gate/lanes.json`: **one lane on
+  a branch, three on the head** (`fix/integration`). A lane is one runner for up to an hour, so
+  the count is the whole budget; six lanes on every branch run is what put the screenshots
+  forty minutes behind. A branch run is a smoke check on the small device; the head gets the
+  control device, the small device, and the small device at font 1.3, which is the
+  configuration that found the bar covering «دخول». An explicit list always wins, and a
+  branch's `lanes-request.json` cannot shrink the head's run.
 - `checks` — `all` (whole walk), `split` (one job per screen group), or a comma
   list of groups and check ids (`home`, `money`, `home,money`, `C19`).
 - `probe_dual` — `true` also runs the two-emulators-on-one-runner measurement.
 
-The number of jobs is `lanes x groups`. `all x all` = 6 jobs. `all x split` = 24
-jobs, which is more than the account runs at once (20), so it queues; narrow the
-lane list instead of asking for that.
+The number of jobs is `lanes x groups`. `auto x all` is 1 job on a branch and 3 on the head.
+`all x split` is 24 jobs, which is more than the account runs at once (20), so it queues;
+narrow the lane list instead of asking for that. Three lanes at once is the working ceiling:
+more than that and every lane waits behind the others, which is how a screenshot arrives
+forty minutes late.
 
 **Way 2 — push.** Push any commit to a branch named `lanes/<anything>` and the
 workflow runs itself with `lanes=all, checks=all`. Good for "test it everywhere";
