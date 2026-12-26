@@ -64,7 +64,9 @@ class BellSplitTest {
             today,
             zone
         )
-        assertEquals(listOf("morning", "afternoon"), events.map { it.id })
+        // الترتيب مش موضوع الاختبار ده (اسمه: الشاشة بتشيل النهاردة بس). الدالة بترتّب
+        // الأحدث الأول، و`the_day_view_is_newest_first` هي اللي بتحرس الترتيب.
+        assertEquals(listOf("afternoon", "morning"), events.map { it.id })
     }
 
     @Test
