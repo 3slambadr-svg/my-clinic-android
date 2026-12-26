@@ -1,0 +1,156 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<title>Test results - Class com.drbadr.myclinic.stress.RapidNavigationTest</title>
+<link href="css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="css/style.css" rel="stylesheet" type="text/css"/>
+<script src="js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<h1>Class com.drbadr.myclinic.stress.RapidNavigationTest</h1>
+<div class="breadcrumbs">
+<a href="index.html">all</a> &gt; 
+<a href="com.drbadr.myclinic.stress.html">com.drbadr.myclinic.stress</a> &gt; RapidNavigationTest</div>
+<div id="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox" id="tests">
+<div class="counter">5</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="failures">
+<div class="counter">4</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="skipped">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="duration">
+<div class="counter">1m43.40s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox failures" id="successRate">
+<div class="percent">20%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div id="tabs">
+<ul class="tabLinks">
+<li>
+<a href="#tab0">Failed tests</a>
+</li>
+<li>
+<a href="#tab1">Tests</a>
+</li>
+</ul>
+<div id="tab0" class="tab">
+<h2>Failed tests</h2>
+<div class="test">
+<a name="backFromATabGoesHomeAndBackFromHomeLeavesTheApp"></a>
+<h3 class="failures">backFromATabGoesHomeAndBackFromHomeLeavesTheApp</h3>
+<span class="code">
+<pre>java.lang.AssertionError: الرجوع من تاب «الحجوزات» مارجعش للرئيسية. اللي على الشاشة: []
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.stress.RapidNavigationTest.backFromATabGoesHomeAndBackFromHomeLeavesTheApp(RapidNavigationTest.kt:191)
+</pre>
+</span>
+</div>
+<div class="test">
+<a name="doubleTapOnATabLandsOnceAndLeavesOneScreen"></a>
+<h3 class="failures">doubleTapOnATabLandsOnceAndLeavesOneScreen</h3>
+<span class="code">
+<pre>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 30000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openHome(ClinicStressBase.kt:107)
+at com.drbadr.myclinic.stress.RapidNavigationTest.doubleTapOnATabLandsOnceAndLeavesOneScreen(RapidNavigationTest.kt:117)
+</pre>
+</span>
+</div>
+<div class="test">
+<a name="rapidTabSwitchingCreatesNoRecordsAndLandsOnOneScreen"></a>
+<h3 class="failures">rapidTabSwitchingCreatesNoRecordsAndLandsOnOneScreen</h3>
+<span class="code">
+<pre>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openPayments(ClinicStressBase.kt:140)
+at com.drbadr.myclinic.stress.RapidNavigationTest.rapidTabSwitchingCreatesNoRecordsAndLandsOnOneScreen(RapidNavigationTest.kt:40)
+</pre>
+</span>
+</div>
+<div class="test">
+<a name="recreateDuringSaveNeverWritesTwice"></a>
+<h3 class="failures">recreateDuringSaveNeverWritesTwice</h3>
+<span class="code">
+<pre>androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openPayments(ClinicStressBase.kt:140)
+at com.drbadr.myclinic.stress.RapidNavigationTest.recreateDuringSaveNeverWritesTwice(RapidNavigationTest.kt:152)
+</pre>
+</span>
+</div>
+</div>
+<div id="tab1" class="tab">
+<h2>Tests</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>emulator-5554 - 14</th>
+</tr>
+</thead>
+<tr>
+<td>backAndForthOnTheFormNeverStacksAndNeverWrites</td>
+<td class="success">passed (10.616s)</td>
+</tr>
+<tr>
+<td>backFromATabGoesHomeAndBackFromHomeLeavesTheApp</td>
+<td class="failures">failed (9.113s)</td>
+</tr>
+<tr>
+<td>doubleTapOnATabLandsOnceAndLeavesOneScreen</td>
+<td class="failures">failed (34.667s)</td>
+</tr>
+<tr>
+<td>rapidTabSwitchingCreatesNoRecordsAndLandsOnOneScreen</td>
+<td class="failures">failed (25.218s)</td>
+</tr>
+<tr>
+<td>recreateDuringSaveNeverWritesTwice</td>
+<td class="failures">failed (23.789s)</td>
+</tr>
+</table>
+</div>
+</div>
+<div id="footer">
+<p>Generated by 
+<a href="http://www.gradle.org">Gradle 8.9</a> at Dec 26, 2026, 11:59:50 AM</p>
+</div>
+</div>
+</body>
