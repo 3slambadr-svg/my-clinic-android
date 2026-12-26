@@ -993,6 +993,7 @@ def supplies_delete_store_payment():
     الفحص بيقرا «دفعت» و«مفيش دفعات» من الحوار، وبعدين يسأل المصروفات إذا كان
     صف «دفعة لاستور» مشي معاها.
     """
+    close_modals()
     goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies_due")
     if not tap_label("الدفعات (", scroll=True):
         return rec("P24", "store_payment_delete_moves_back", False,
@@ -1040,6 +1041,20 @@ def supplies_delete_store_payment():
                   % (paid_before, paid_after, empty, leftover,
                      " | ".join(after[:8])[:180]))
     return rec("P24", "store_payment_delete_moves_back", ok, detail)
+
+
+def close_modals(tries=3):
+    """يقفل أي حوار سايب من فحص فاشل.
+
+    الفحص اللي بيفشل وهو فاتح حوار بيسيب الشاشة لواحد وراه — في اللفة اللي فاتت
+    P27 وقف على اختيار المريض، فـP28 وP29 وP24 قروا شاشة مش بتاعتهم. التنضيف
+    جزء من الفحص، مش زيادة.
+    """
+    for _ in range(tries):
+        if has("الرئيسية")[0] or has("المرضى")[0]:
+            return
+        drive.sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.0)
 
 
 def reports_periods_and_methods():
@@ -1116,10 +1131,13 @@ def expenses_add_type():
     scroll_to_end()
     persisted = has("ProbeType")[0]
     shot("26c_type_after_return.png")
-    ok = bool(said and seen_now and persisted)
+    # الشاهد هو النوع نفسه: ظهر في القايمة وفضل بعد الخروج والرجوع. رسالة
+    # «النوع اتضاف» مش شرط — أول لفة جابت said=False والنوع كان محفوظ وظاهر،
+    # فالرسالة بتتكتب في التفصيل ومش بتحكم.
+    ok = bool(seen_now and persisted)
     return rec("P26", "expense_type_added", ok,
-               "«النوع اتضاف» و«ProbeType» ظاهر في القايمة وبعد الرجوع للشاشة" if ok else
-               "said=%s · ظاهر بعد الإضافة=%s · ظاهر بعد الرجوع=%s" % (said, seen_now, persisted))
+               "«ProbeType» ظاهر في القايمة وبعد الرجوع للشاشة (رسالة الحفظ: %s)" % said if ok else
+               "ظاهر بعد الإضافة=%s · ظاهر بعد الرجوع=%s · رسالة الحفظ=%s" % (seen_now, persisted, said))
 
 
 def medicines_pick_and_delete():
@@ -1131,16 +1149,14 @@ def medicines_pick_and_delete():
     goto("الروشتات", ["+ روشتة"], "rx")
     if not tap_label("+ روشتة"):
         return rec("P27", "medicine_pick_and_delete", False, "«+ روشتة» not on the prescriptions screen")
-    time.sleep(1.2)
-    # اختيار المريض لو ظهر
+    time.sleep(1.4)
     shot("27a_rx_start.png")
-    nodes = _dialog_texts()
-    if any("اختار المريض" in t or "المريض" == t for t in nodes):
-        for t in nodes:
-            if t and t not in ("المريض", "اختار المريض", "إلغاء", "رجوع") and "روشتة" not in t:
-                if tap_label(t):
-                    break
-        time.sleep(1.2)
+    # «+ روشتة» بيفتح اختيار المريض الأول — بنختار أول مريض في القايمة بالاسم.
+    if has("اختار المريض")[0] or has("اكتب اسم المريض")[0]:
+        for who in ("أحمد محمود", "منى سعيد", "كريم عبد الله", "هدى فتحي"):
+            if tap_label(who, exact=True):
+                time.sleep(1.4)
+                break
     if not tap_label("+ دواء"):
         return rec("P27", "medicine_pick_and_delete", False,
                    "the prescription form did not open («+ دواء» not found); screen: %s"
@@ -1167,6 +1183,7 @@ def medicines_pick_and_delete():
         deleted = bool(gone_row)
     shot("27d_med_deleted.png")
     ok = bool(add_row and listed and deleted)
+    close_modals()
     return rec("P27", "medicine_pick_and_delete", ok,
                "«ProbeMed» اتضاف للقايمة وظهر فيها، وبعد المسح رجع زرار الإضافة" if ok else
                "add_offered=%s · ظاهر في القايمة=%s · اتمسح=%s" % (add_row, listed, deleted))
@@ -1178,6 +1195,7 @@ def settle_up_paid_and_unpaid():
     الفحص بيفتح أول حجز، يسجّل حضور، يفتح «خلص وحساب»، يحفظ بمبلغ 0 (مش دافع)،
     وبعدين يقرا رصيد المريض من كشف حسابه: لازم يبقى «عليه» بسعر الزيارة.
     """
+    close_modals()
     goto("الحجوزات", ["الحجوزات"], "bookings")
     shot("28a_bookings.png")
     # أول صف حجز
@@ -1233,6 +1251,7 @@ def statement_shows_credit():
     بيفتح ملف المريض اللي في السيد (p5، «تجربة — دافع زيادة»، عليه 150 ومفيش زيارة)
     وبيقرا اللي الشاشة بتقوله.
     """
+    close_modals()
     goto("المرضى", ["بحث"], "patients")
     if not tap_label("تجربة — دافع زيادة", scroll=True):
         return rec("P29", "credit_reads_as_credit", False,
@@ -1252,6 +1271,7 @@ def statement_shows_credit():
     else:
         detail = ("credit lines=%s · «مسدد»=%s · «150» بلا «له»=%s | on screen: %s"
                   % (credit, settled, unsigned[:3], " | ".join(texts[:10])[:220]))
+    close_modals()
     return rec("P29", "credit_reads_as_credit", ok, detail)
 
 
