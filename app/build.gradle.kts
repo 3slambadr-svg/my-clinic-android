@@ -212,6 +212,10 @@ val robolectricClassesRan = tasks.register("robolectricClassesRan") {
         }
         val ran = mutableSetOf<String>()
         val zero = mutableSetOf<String>()
+        // فشل التيست وفشل الفئة حاجتين مختلفين: failures يعني التوقع غلط، و errors يعني
+        // الفئة نفسها وقعت (Before أو static initialiser) والتيستات ماتشغلتش. عدّاد C02
+        // بيقرا failures بس، فسويت كل التيستات error كانت بتطلع PASS.
+        val failed = mutableMapOf<String, Pair<Int, Int>>()
         var infra = false
         if (resultsRoot.exists()) {
             val resultFiles: List<java.io.File> = resultsRoot.walkTopDown()
@@ -222,8 +226,10 @@ val robolectricClassesRan = tasks.register("robolectricClassesRan") {
                 if (body.contains("MavenArtifactFetcher") || body.contains("ExecutionException")) infra = true
                 val fq = f.name.removePrefix("TEST-").removeSuffix(".xml")
                 ran.add(fq)
-                val m = Regex("\\btests=\"(\\d+)\"").find(body)
-                if (m != null && m.groupValues[1] == "0") zero.add(fq)
+                fun attr(name: String): Int =
+                    Regex("\\b$name=\"(\\d+)\"").find(body)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+                if (attr("tests") == 0) zero.add(fq)
+                if (attr("failures") > 0 || attr("errors") > 0) failed[fq] = attr("failures") to attr("errors")
             }
         }
         val missing = wanted.filter { it.second !in ran }
@@ -234,13 +240,25 @@ val robolectricClassesRan = tasks.register("robolectricClassesRan") {
         zero.sorted().forEach { fq ->
             println("::error::$fq produced a result file with 0 tests - it started and ran nothing")
         }
-        if (missing.isNotEmpty() || zero.isNotEmpty()) {
+        // الفشل والخطأ حاجتين: التوقع غلط ≠ الفئة وقعت قبل ما التيست يبدأ.
+        failed.toSortedMap().forEach { (fq, counts) ->
+            val f = counts.first
+            val e = counts.second
+            val what = when {
+                f > 0 && e > 0 -> "$f test failure(s) and $e error(s) - errors are the class throwing outside a test (Before or a static initialiser)"
+                e > 0 -> "$e error(s) - the class threw outside a test (Before or a static initialiser), so its tests never ran"
+                else -> "$f test failure(s) - the tests ran and the expectation was wrong"
+            }
+            println("::error::$fq: $what")
+        }
+        if (missing.isNotEmpty() || zero.isNotEmpty() || failed.isNotEmpty()) {
             if (infra) println(
                 "cause: a Maven artifact fetch failed in this run (MavenArtifactFetcher) - " +
                     "counted as one infrastructure failure, not as ${missing.size + zero.size} separate test failure(s)"
             )
             throw GradleException(
-                "Robolectric classes did not run: " + (missing.map { it.second } + zero).joinToString(", ")
+                "Robolectric classes did not pass: " +
+                    (missing.map { it.second } + zero + failed.keys).distinct().joinToString(", ")
             )
         }
     }
