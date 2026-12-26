@@ -831,11 +831,29 @@ def supplies_store_payment():
     # مش بنطالب بترتيب الحروف: النص العربي في الشجرة ممكن يطلع بعلامات اتجاه،
     # فالسؤال هو: فيه سطر فيه «دفعت» و«300» مع بعض؟ ده اللي معناه الرصيد اتحرك.
     moved = any(("دفعت" in t and "300" in t) for t in texts_after)
-    tap_label("إغلاق", exact=True)
-    time.sleep(1.2)
+    # الكيبورد بيفضل مرفوع، فـ«إغلاق» بيقع تحته. رجوع يقفل الكيبورد، وبعده «إغلاق».
+    drive.sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(0.8)
+    if not tap_label("إغلاق", exact=True):
+        drive.sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.4)
     scroll_to_top()
     counted, ls = has_any("الدفعات (1)")
     shot("22d_card_after_pay.png")
+    # الحوار اللي اتدفع فيه فضل يقول «دفعت: 0» و«مفيش دفعات» بعد ما الدفعة اتسجلت.
+    # السؤال اللي بيفرق: التركيب الجديد شايفها ولا لأ؟ فبنفتح الحوار تاني ونقرا.
+    reopened = None
+    if tap_label("+ دفعة", scroll=True):
+        time.sleep(1.4)
+        shot("22d2_dialog_reopened.png")
+        try:
+            nodes, _ = drive.parse(drive.ui())
+            reopened = " | ".join((n["text"] or "").strip() for n in nodes
+                                  if "دفعت" in (n["text"] or "") or "مفيش دفعات" in (n["text"] or ""))
+        except Exception:
+            pass
+        tap_label("إغلاق", exact=True)
+        time.sleep(1.0)
     # المصروف: صف باسم الدفعة، في شاشة المصروفات
     goto("المصروفات", ["إجمالي الشهر", "أنواع المصروفات"], "expenses")
     found = None
@@ -857,11 +875,13 @@ def supplies_store_payment():
     ok = bool(said and moved and counted and found)
     if ok:
         detail = ("the dialog said «الدفعة اتسجلت في المصروفات» and «دفعت: 300», the card reads "
-                  "«الدفعات (1)», and المصروفات holds «%s»" % found[:120])
+                  "«الدفعات (1)», المصروفات holds «%s», and a reopened dialog reads %s"
+                  % (found[:100], (reopened or "not reopened")[:80]))
     else:
-        detail = ("said=%s · «دفعت: 300» in the dialog=%s · «الدفعات (1)» on the card=%s · "
-                  "«دفعة لاستور» row=%s | on screen: %s"
-                  % (said, moved, counted, (found or "none")[:80], " | ".join(ls[:8])[:160]))
+        detail = ("said=%s · «دفعت: 300» in the dialog that paid=%s · «الدفعات (1)» on the card=%s · "
+                  "«دفعة لاستور» row=%s · dialog reopened reads=%s | on screen: %s"
+                  % (said, moved, counted, (found or "none")[:60], (reopened or "not reopened")[:80],
+                     " | ".join(ls[:8])[:120]))
     return rec("P22", "store_payment_posts_expense", ok, detail)
 
 
