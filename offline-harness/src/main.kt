@@ -233,6 +233,17 @@ fun main() {
         if (refusal.contains("مسجلة النهاردة")) "duplicate" else if (refusal.isBlank()) "accepted" else refusal,
         "duplicate")
 
+    // الطابور بيمشي والشبكة راجعة: الدفعة تتحط في السحابة مرة واحدة، وحالتها ACKED.
+    // الفحص ده في نفس سيناريو الدفعة بقصد — السيناريوهات اللي بعده بتعمل reset على
+    // السحابة وعلى الطابور، فمستحيل يفضل معتمد على حالة جايبها من بره.
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    q2.loadAll { _, _ -> }
+    println("after replay: queue=${Outbox.size()} | on screen = ${q2.paymentsOf("p-queue").map { it.id }} | state = ${q2.writeState("payments", "pay-9")} | cloud = ${FakeServer.docs.containsKey("$CLINIC/payments/pay-9")}")
+    pcheck("queued_payment.once_after_replay", q2.paymentsOf("p-queue").map { it.id }.toString(), "[pay-9]")
+    pcheck("queued_payment.state_after_replay",
+        q2.writeState("payments", "pay-9").toString(), "ACKED")
+
     // تعديل حالة اتسجل والشبكة واقعة، وبعدها تحميل ناجح: الصف لازم يفضل كامل
     // (اسم وسعر من السحابة) وحالته الجديدة من الطابور — مش حجز من غير اسم.
     seed("bookings/bk-q", "patientId" to "p-queue", "patientName" to "سارة",
@@ -251,6 +262,14 @@ fun main() {
 
     // دفعة استور اتسجلت والشبكة واقعة: الاستورات ودفعاتها بتتقري لوحدها (`loadStores`)
     // مش مع `loadAll`، فمن غير نفس المسار كانت بتختفي بعد إعادة التشغيل وهي في الطابور.
+    // سيناريو جديد: بنمشّي الطابور الأول وبعدها بنمسح. reset على طابور فيه شغل
+    // بيضيّع الشغل من غير ما حد يقول، وبيخلّي فحص في سيناريو تاني يفشل في مكان تالت.
+    val pendingBefore = Outbox.all().map { it.optString("collection") + "/" + it.optString("id") }
+    if (pendingBefore.isNotEmpty()) {
+        FakeServer.mode = FakeServer.Mode.ONLINE
+        runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    }
+    println("new scenario: pending before reset = $pendingBefore | after flush = ${Outbox.size()}")
     FakeServer.reset(); Outbox.clear()
     seed("stores/s1", "name" to "النور", "phone" to "0100", "opening" to 0.0)
     FakeServer.mode = FakeServer.Mode.ONLINE
@@ -269,13 +288,6 @@ fun main() {
         "[$spId]|200.0")
     pcheck("queued_store_payment.state", s2.writeState("storePays", spId).toString(), "QUEUED")
 
-    // وبعد ما الطابور يمشي: مرة واحدة على الشاشة، والدفعة في السحابة، وحالتها ACKED.
-    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
-    q2.loadAll { _, _ -> }
-    println("after replay: queue=${Outbox.size()} | on screen = ${q2.paymentsOf("p-queue").map { it.id }} | state = ${q2.writeState("payments", "pay-9")} | cloud = ${FakeServer.docs.containsKey("$CLINIC/payments/pay-9")}")
-    pcheck("queued_payment.once_after_replay", q2.paymentsOf("p-queue").map { it.id }.toString(), "[pay-9]")
-    pcheck("queued_payment.state_after_replay",
-        q2.writeState("payments", "pay-9").toString(), "ACKED")
 
     // ---------------------------------------------------------------- CROSS
     val crossFailures = crossFrontEnd()
