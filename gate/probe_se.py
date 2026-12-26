@@ -1225,6 +1225,36 @@ def settle_up_paid_and_unpaid():
                "الحفظ مارجعش برسالة؛ الشاشة: %s" % " | ".join(_dialog_texts()[:10])[:240])
 
 
+def statement_shows_credit():
+    """P29 مريض دافع زيادة: الشارة والرصيد بعد كل سطر يقولوا «له»، مش «مسدد».
+
+    `Fmt.money` بياخد abs، فقبل الإصلاح كان الرصيد السالب بيتكتب رقم موجب من غير
+    إشارة والشارة تقول «مسدد» — يعني الشاشة بتقول للي دفع أكتر إنه خلص. الفحص
+    بيفتح ملف المريض اللي في السيد (p5، «تجربة — دافع زيادة»، عليه 150 ومفيش زيارة)
+    وبيقرا اللي الشاشة بتقوله.
+    """
+    goto("المرضى", ["بحث"], "patients")
+    if not tap_label("تجربة — دافع زيادة", scroll=True):
+        return rec("P29", "credit_reads_as_credit", False,
+                   "the overpaid seed patient is not in the patients list: %s"
+                   % " | ".join(_dialog_texts()[:8])[:200])
+    time.sleep(1.6)
+    scroll_to_top()
+    shot("29a_credit_file.png")
+    texts = _dialog_texts()
+    credit = [t for t in texts if t.startswith("له ") and "ج.م" in t]
+    settled = [t for t in texts if t == "مسدد"]
+    unsigned = [t for t in texts if "150" in t and not t.startswith("له ")]
+    ok = bool(credit) and not settled
+    if ok:
+        detail = ("the file reads «%s» in %d place(s) — the badge and the running balance — "
+                  "and «مسدد» is nowhere on the screen" % (credit[0], len(credit)))
+    else:
+        detail = ("credit lines=%s · «مسدد»=%s · «150» بلا «له»=%s | on screen: %s"
+                  % (credit, settled, unsigned[:3], " | ".join(texts[:10])[:220]))
+    return rec("P29", "credit_reads_as_credit", ok, detail)
+
+
 def supplies_order_day():
     """P21 كارت يوم الطلب وشارة الدرج — والاتنين مش بيظهروا غير يوم أربع أو سبت بعد ٩.
 
@@ -1314,6 +1344,7 @@ def main():
             reports_periods_and_methods()
             medicines_pick_and_delete()
             settle_up_paid_and_unpaid()
+            statement_shows_credit()
             supplies_screen()
             supplies_item_cycle()
             supplies_order_button()
