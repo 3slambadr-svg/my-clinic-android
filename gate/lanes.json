@@ -1,0 +1,52 @@
+{
+  "_comment": "Device lanes for the my-clinic-android acceptance gate. One lane = one AVD = one runner = one job. gate/lane.py reads this file, .github/workflows/lanes.yml builds its matrix from it, so adding a device is a line here and nothing else.",
+  "_rules": [
+    "A lane is a device profile, not a check: the same walk runs on every lane, which is the only way two lanes can be compared.",
+    "groups split the walk by screen. 'all' is the whole gate. Keep group ids to checks the driver really runs.",
+    "cores/ram are per emulator. One emulator per runner gets all 4 vCPU; that is the whole point of a lane."
+  ],
+  "applicationId": "com.drbadr.myclinic.demo",
+  "groups": {
+    "all": [],
+    "home": [
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C17"
+    ],
+    "prescription": [
+      "C19",
+      "C19b"
+    ],
+    "money": [
+      "C20a",
+      "C20b",
+      "C20c",
+      "C20d",
+      "C20e",
+      "C20f",
+      "C20g",
+      "C20h"
+    ],
+    "lock": [
+      "C12",
+      "C12b",
+      "C12c",
+      "C12d"
+    ]
+  },
+  "lanes": [
+    {
+      "name": "api34-pixel5",
+      "api": 34,
+      "target": "google_apis",
+      "profile": "pixel_5",
+      "cores": 4,
+      "ram": "2048M",
+      "locale": "en-US",
+      "font_scale": "1.0",
+      "why": "the control: exactly the device the gate has used since it started, so a lane result can be read against the old numbers"
+    }
+  ]
+}
