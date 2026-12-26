@@ -86,8 +86,18 @@ def main():
     FLASH = PATIENTS.replace("</hierarchy>",
         '<node class="android.widget.TextView" text="المتابعات القادمة" bounds="[100,900][900,980]" clickable="false"/></hierarchy>')
     ok("verdict_self_closing", verdict(START, False, PATIENTS, PATIENTS, x450=FLASH) == "SELF_CLOSING")
-    crash = "12-23 22:00:00.100  1234  1300 E AndroidRuntime: FATAL EXCEPTION: main"
-    ok("verdict_crash", verdict(crash, True, PATIENTS, PATIENTS) == "CRASH")
+    crash = ("12-23 22:00:00.100  1234  1300 E AndroidRuntime: FATAL EXCEPTION: main, "
+             "Process: com.drbadr.myclinic.demo, PID: 1234")
+    ok("verdict_crash", verdict(crash, False, PATIENTS, PATIENTS) == "CRASH")
+    # the api29 bug: a crash record for our process while the expected screen is on screen is
+    # not this path's crash. C08 said CRASH on 51972735253 with the home screen in its own frame,
+    # and C18 caught it.
+    ok("verdict_crash_that_did_not_stop_the_path_is_not_a_crash",
+       verdict(crash, True, PATIENTS, PATIENTS) != "CRASH")
+    # and a crash record for somebody else's process is never ours
+    ok("verdict_other_process_crash_is_not_ours",
+       verdict("12-23 22:00:00.100  999  999 E AndroidRuntime: FATAL EXCEPTION: main", False,
+               PATIENTS, PATIENTS) != "CRASH")
 
     # the regression that shipped a false CRASH on a rendered screen: uiautomator's own
     # AndroidRuntime chatter is not a crash, and this app has one START per launch
@@ -97,7 +107,7 @@ def main():
     ok("verdict_androidruntime_chatter_is_not_a_crash",
        verdict(chatter, True, PATIENTS, PATIENTS) == "IN_PROCESS_ROUTE")
     ok("verdict_am_crash_is_a_crash",
-       verdict("", True, PATIENTS, PATIENTS, events="12-23 22:00:00.100  545  571 I am_crash: [1234,0,com.drbadr.myclinic.demo,1]") == "CRASH")
+       verdict("", False, PATIENTS, PATIENTS, events="12-23 22:00:00.100  545  571 I am_crash: [1234,0,com.drbadr.myclinic.demo,1]") == "CRASH")
 
     # a verdict that disagrees with its own evidence is its own failure
     drive.CONTRADICTIONS.clear()
