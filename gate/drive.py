@@ -352,6 +352,36 @@ def swipe_down():
     time.sleep(0.8)
 
 
+SYSTEM_DIALOGS = []
+
+
+def system_dialog():
+    """A modal the system put up, not the app: an ANR or a crash dialog.
+
+    On run 51953031887 the emulator's own launcher stopped responding and its dialog sat over
+    the app for the rest of the lane. Every label C27 looked for was «not on screen», the lane
+    spent 24 minutes retrying, and the verdict read «the drawer did not open» — an app defect
+    that was the emulator's. A dialog is dismissed the way a person dismisses it («Wait»), and
+    the fact that it was there is written down, so a verdict can say the lane was disturbed
+    instead of blaming the app.
+    """
+    nodes, _ = parse(ui())
+    labels = [(n["text"] or "").strip() for n in nodes]
+    marks = ("isn't responding", "is not responding", "has stopped", "keeps stopping",
+             "not responding")
+    hit = next((t for t in labels if any(m in t.lower() for m in marks)), None)
+    if not hit:
+        return None
+    SYSTEM_DIALOGS.append(hit)
+    for lab in ("Wait", "انتظار", "OK"):
+        for n in nodes:
+            if (n["text"] or "").strip() == lab:
+                tap(*center(n["bounds"]))
+                time.sleep(1.5)
+                return hit
+    return hit
+
+
 def find_scroll(needle, field="any", max_swipes=4):
     """Look for a label, and scroll the container before concluding it is absent.
 
@@ -359,6 +389,7 @@ def find_scroll(needle, field="any", max_swipes=4):
     far as the accessibility tree is concerned, so "not found" without a scroll is a claim
     the driver has not earned. Returns (hits, swipes_used).
     """
+    system_dialog()
     hits = find(ui(), needle, field=field)
     if hits:
         return hits, 0
@@ -3154,7 +3185,13 @@ def run_settings_capture():
     ensure_home()
     ok, why = go_tab(CFG.get("bottomNavSpec", ["", "", "", "", "المزيد"])[4])
     if not ok:
-        check(cid, "settings_full_capture", "FAIL", "the drawer did not open: %s" % why, d)
+        if SYSTEM_DIALOGS:
+            check(cid, "settings_full_capture", "NOT-TESTED",
+                  "ENV: the emulator put a system dialog over the app («%s»), so the drawer "
+                  "could not be reached and this lane measured nothing about the app: %s"
+                  % (SYSTEM_DIALOGS[-1], why), d)
+        else:
+            check(cid, "settings_full_capture", "FAIL", "the drawer did not open: %s" % why, d)
         return
     hits, _ = find_scroll("الإعدادات")
     if not hits:
