@@ -417,38 +417,16 @@ fun HomeScreen(state: AppState) {
                                                 note = f.note,
                                                 serviceName = "متابعة",
                                                 price = fuService?.price ?: 0.0,
-                                                status = com.drbadr.myclinic.core.BookingStatus.ARRIVED
+                                                status = com.drbadr.myclinic.core.BookingStatus.ARRIVED,
+                                                // الرابط اللي بيخلّي مسح الحجز يرجّع المتابعة،
+                                                // والحساب يسدّد باقيها بدل ما يحاسبها مرتين.
+                                                followUpId = f.id
                                             )
                                         )
                                     } else if (live.status == com.drbadr.myclinic.core.BookingStatus.BOOKED) {
                                         repo.setBookingStatus(live.id, com.drbadr.myclinic.core.BookingStatus.ARRIVED)
                                     }
                                     val every = if (f.everyDays > 0) f.everyDays else 0
-                                    // «حضر» زي الصفحة بالحرف (`fuAttended`): المريض يدخل طابور
-                                    // النهاردة كحجز «وصل» على طول، من غير خدمة ومن غير دفع —
-                                    // الخدمة والفلوس بيتسجلوا وقت الحساب. من غير الجزء ده
-                                    // المتابعة بتتقدم والمريض مايظهرش في الطابور خالص.
-                                    if (com.drbadr.myclinic.core.FollowupAttend.needsBooking(
-                                            state.repo.bookings(), f.patientId, today
-                                        )
-                                    ) {
-                                        val fuSvc = state.repo.services().firstOrNull {
-                                            it.name.trim() == "متابعة"
-                                        }
-                                        state.repo.addBooking(
-                                            com.drbadr.myclinic.core.FollowupAttend.booking(
-                                                id = com.drbadr.myclinic.core.newId("bk"),
-                                                f = f,
-                                                patientName = f.patientName.ifBlank {
-                                                    state.repo.patient(f.patientId)?.name ?: ""
-                                                },
-                                                today = today,
-                                                now = Instant.now(),
-                                                serviceId = fuSvc?.id ?: "",
-                                                servicePrice = fuSvc?.price ?: 0.0
-                                            )
-                                        )
-                                    }
                                     repo.addFollowUp(
                                         f.copy(
                                             due = today.plusDays(every.toLong()),

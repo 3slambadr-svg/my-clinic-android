@@ -717,7 +717,10 @@ class FirestoreRepo(
         refuseWrite("مسح حجز")
         val b = bookingList.firstOrNull { it.id == id }
             ?: return WriteReceipt("bookings", id, WriteState.FAILED)
-        val fromFollowUp = followUpList.firstOrNull { it.bookingId == id }
+        // الرابط الجاي من «حضر» (`fromFollowup` = معرّف المتابعة) بيتقرا الأول،
+        // و`bookingId` بيفضل احتياطي للسجلات القديمة اللي اتعملت قبل الرابط.
+        val fromFollowUp = followUpList.firstOrNull { it.id == b.followUpId && b.followUpId.isNotBlank() }
+            ?: followUpList.firstOrNull { it.bookingId == id }
         if (fromFollowUp != null) {
             val back = fromFollowUp.copy(due = b.date, done = false, cancelled = false, bookingId = "")
             followUpList[followUpList.indexOf(fromFollowUp)] = back
