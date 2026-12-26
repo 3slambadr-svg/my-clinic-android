@@ -330,14 +330,16 @@ fun ClinicBottomBar(
     modifier: Modifier = Modifier
 ) {
     val p = LocalPalette.current
-    data class Item(val route: Route?, val label: String, val icon: Int)
+    data class Item(val route: Route?, val label: String, val icon: Int, val perm: String? = null)
+    // الشريط السفلي في الصفحة بيتفلتر بنفس الصلاحيات (app.js:1437: navItems = ROUTES
+    // .filter(can)) — تاب «التقارير» مش بيظهر للي مالوش «reports».
     val items = listOf(
         Item(Route.Home, "الرئيسية", R.drawable.ic_home),
-        Item(Route.Bookings, "الحجوزات", R.drawable.ic_bookings),
-        Item(Route.Patients, "المرضى", R.drawable.ic_patients),
-        Item(Route.Reports, "التقارير", R.drawable.ic_chart),
+        Item(Route.Bookings, "الحجوزات", R.drawable.ic_bookings, "book"),
+        Item(Route.Patients, "المرضى", R.drawable.ic_patients, "patients"),
+        Item(Route.Reports, "التقارير", R.drawable.ic_chart, "reports"),
         Item(null, "المزيد", R.drawable.ic_menu)
-    )
+    ).filter { item -> item.perm?.let { state.identity.can(it) } ?: true }
     // الشريط الزجاجي: نفس الارتفاع ونفس الخمسة عناصر ونفس الترتيب. اللي بيتحرك هو
     // مستطيل خفيف تحت التاب النشط، بينزلق بينهم في ٢٦٠ مللي ثانية بدل ما يقفز —
     // نفس إحساس الفيديو من غير ما الشريط نفسه يتحرك من مكانه.
@@ -549,22 +551,26 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         } else {
             Spacer(Modifier.height(14.dp))
         }
+        // نفس ROUTE_PERM في الصفحة القديمة (app.js:1366): الصف اللي صلاحيته مش معاه
+        // مابيظهرش في الدرج أصلاً. قبل كده المساعد كان بيشوف «الحسابات» و«التقارير»
+        // وبيدوسها فيلاقي شاشة بتقول له مش مسموح — عنصر قايمة بيوعد بحاجة مش موجودة.
+        fun allowed(perm: String?): Boolean = perm == null || state.identity.can(perm)
         DrawerRow(state, Route.Home, R.drawable.ic_home, "الرئيسية", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("book")) DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("patients")) DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("accounts")) DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("expenses")) DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("expenses")) DrawerRow(state, Route.Supplies, R.drawable.ic_box, "مستلزمات العيادة", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("prescribe")) DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("reports")) DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
         // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره
         val ctx = LocalContext.current
         val unread = remember(state.revision, AlertSignal.version) { AlertLog.unread(ctx).size }
         DrawerRow(state, Route.Notifications, R.drawable.ic_bell, "الإشعارات", onPick, badge = unread, labelsAlpha = labelsAlpha)
-        // الإعدادات آخر واحدة (SPEC 130). سجل الأخطاء كان بعدها في الدرج، فالإعدادات
-        // كانت في النص — الترتيب في الدرج هو اللي الدكتور بيشوفه، مش ترتيب «المزيد» بس.
-        DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick, labelsAlpha = labelsAlpha)
-        DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick, labelsAlpha = labelsAlpha)
+        // الترتيب من SPEC 130 (الإعدادات آخر واحدة) والحجب من خريطة الصلاحيات — الاتنين
+        // لازم يفضلوا: «سجل الأخطاء» قبلها، والاتنين بيتحجبوا بنفس المفتاح.
+        if (allowed("settings")) DrawerRow(state, Route.DiagnosticsScreen, R.drawable.ic_alert, "سجل الأخطاء", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("settings")) DrawerRow(state, Route.Settings, R.drawable.ic_settings, "الإعدادات", onPick, labelsAlpha = labelsAlpha)
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(p.line))
         Spacer(Modifier.height(8.dp))

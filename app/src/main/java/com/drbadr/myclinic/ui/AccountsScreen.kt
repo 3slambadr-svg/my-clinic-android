@@ -95,7 +95,6 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
     val overdue = remember(rows) { rows.filter { it.debt > 0L && it.overdueDays >= money.overdueThreshold() } }
     val totalDebt = remember(rows) { money.totalDebt(today) }
     val inFollowUp = remember(rows) { money.debtInFollowUp(today) }
-    val month = remember(rows) { money.collectedThisMonth(today) }
     val todayTotal = remember(rows) { money.collectedOn(today) }
     val todaysPayments = remember(state.revision, refresh) {
         state.repo.patients()
@@ -196,10 +195,13 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
                     modifier = Modifier.weight(1f)
                 )
                 StatTile(
-                    label = "محصّل الشهر ده",
-                    value = amountPart(money, month.collected),
+                    // الصفحة القديمة بتحط «المحصل النهاردة» مش الشهر (app.js:2358):
+                    // الرقم اللي الدكتور بيقراه كل يوم هو اللي اتقبض النهاردة، وشهر
+                    // لسه في أوله بيقرا رقم غير اللي هو شايفه في إيده.
+                    label = "المحصل النهاردة",
+                    value = amountPart(money, todayTotal.collected),
                     unit = " ج.م",
-                    hint = Ar.payments(month.payments),
+                    hint = Ar.payments(todayTotal.payments),
                     tint = MaterialTheme.colorScheme.primaryContainer,
                     ink = MaterialTheme.colorScheme.onPrimaryContainer,
                     border = MaterialTheme.colorScheme.primary,
@@ -463,7 +465,7 @@ internal fun MoneyText(money: Money, piasters: Long, color: Color?) {
 
 /** أفاتار دايرة بحرف الاسم الأول. */
 @Composable
-private fun Avatar(name: String) {
+internal fun Avatar(name: String) {
     Box(
         Modifier.size(34.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
         contentAlignment = Alignment.Center
@@ -479,7 +481,7 @@ private fun Avatar(name: String) {
 }
 
 @Composable
-private fun WhatsAppButton(onClick: () -> Unit) {
+internal fun WhatsAppButton(onClick: () -> Unit) {
     Button(
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
@@ -522,7 +524,7 @@ internal fun MoneyRefusal(state: AppState, screenName: String) {
 }
 
 /** نص التذكير بنفس صياغة التطبيق القديم. */
-private fun reminderText(name: String, amount: String): String =
+internal fun reminderText(name: String, amount: String): String =
     "أهلاً $name، تذكير من عيادة دكتور محمود سعيد بدر: فيه مبلغ $amount متبقي. " +
         "لو حابب تحجز أو تسدد كلمنا. شكراً 🙏"
 
@@ -530,7 +532,7 @@ private fun reminderText(name: String, amount: String): String =
  * واتساب بزنس العيادة بس، على شات المريض مباشرة — ممنوع شيت مشاركة وممنوع
  * الرجوع لواتساب الشخصي (SPEC 4.5). لو مش متسطب، بترجع false والشاشة بتقول السبب.
  */
-private fun openClinicWhatsApp(context: Context, phone: String, text: String): Boolean {
+internal fun openClinicWhatsApp(context: Context, phone: String, text: String): Boolean {
     val digits = phone.filter { it.isDigit() }
     if (digits.isBlank()) return false
     val normalized = when {

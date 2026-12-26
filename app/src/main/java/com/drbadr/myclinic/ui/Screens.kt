@@ -419,20 +419,51 @@ fun HomeScreen(state: AppState) {
         }
 
         // ---- مديونيات متأخرة
-        val debtors = state.repo.patients().map { it to money.debt(it.id) }.filter { it.second > 0L }
-            .sortedByDescending { it.second }
-        if (canSeeMoney && debtors.isNotEmpty()) ClinicCard {
+        // الصفحة القديمة بتسمّي الكارت «متأخرين» وتحط فيه اللي عدّى عليهم overdueDays
+        // من غير سداد بس، ومعه عدد الأيام والكام واحد وزرارين: «سداد» وواتساب
+        // (app.js:1770-1790). الكارت هنا كان بيحط كل اللي عليهم فلوس تحت عنوان
+        // «متأخرة» — اللي عليه 100 من امبارح مش متأخر، والرقم اللي فوق العنوان
+        // كان بيقول حاجة غير اللي تحته.
+        val overdueLimit = money.overdueThreshold()
+        val overdueRows = if (canSeeMoney) {
+            money.rows().filter { it.debt > 0L && it.overdueDays >= overdueLimit }
+                .sortedByDescending { it.debt }
+        } else emptyList()
+        if (canSeeMoney && overdueRows.isNotEmpty()) ClinicCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("مديونيات متأخرة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
                 TextButton(onClick = { state.open(Route.Accounts) }) { Text("عرض الكل", style = TextStyle(fontSize = TS.secondary, color = p.primaryDark)) }
             }
-            debtors.take(4).forEach { (pat, bal) ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(pat.name, style = TextStyle(fontSize = TS.body, color = p.text))
-                    Text(
-                        Money(state.repo).owed(bal),
-                        style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.danger)
-                    )
+            Text(
+                "دي مديونيات عدّى عليها ${Ar.days(overdueLimit.toInt())} من غير سداد — ${overdueRows.size} مستنيين.",
+                style = TextStyle(fontSize = TS.meta, color = p.muted)
+            )
+            overdueRows.take(4).forEach { row ->
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Avatar(row.patient.name)
+                    Column(Modifier.weight(1f)) {
+                        Text(row.patient.name, style = TextStyle(fontSize = TS.body, color = p.text))
+                        Text(
+                            "عليه ${money.text(row.balance)} · ${Ar.overdueByDays(row.overdueDays.toInt())}",
+                            style = TextStyle(fontSize = TS.meta, color = p.danger)
+                        )
+                    }
+                    // «سداد» في الصفحة بيفتح حوار الدفعة على المريض ده. الرئيسية هنا
+                    // مالهاش حوار دفعة، فبيفتح «الحسابات» اللي فيها نفس الصف بنفس
+                    // الزرار — لحد ما يتحوّل لمسار «حسابات + المريض ده» (شوف README).
+                    TextButton(onClick = { state.open(Route.Accounts) }) {
+                        Text("سداد", style = TextStyle(fontSize = TS.pill, color = p.primaryDark))
+                    }
+                    WhatsAppButton(onClick = {
+                        openClinicWhatsApp(
+                            ctx, row.patient.phone,
+                            reminderText(row.patient.name, money.text(row.balance))
+                        )
+                    })
                 }
             }
         }
@@ -585,13 +616,17 @@ fun PatientsScreen(state: AppState) {
         return
     }
     var query by remember { mutableStateOf("") }
-    val patients = state.repo.patients().filter { query.isBlank() || it.name.contains(query) }
+    // الصفحة القديمة بتدور بالاسم أو بالرقم (app.js:2113): الدكتور على المكتب
+    // بيلاقي المريض برقم الموبايل اللي في الواتساب، مش بالاسم بالظبط.
+    val patients = state.repo.patients().filter {
+        query.isBlank() || it.name.contains(query, ignoreCase = true) || it.phone.contains(query)
+    }
 
     Column(Modifier.fillMaxSize()) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text("ابحث عن مريض بالاسم") },
+            label = { Text("ابحث عن مريض بالاسم أو الرقم") },
             modifier = Modifier.fillMaxWidth().padding(12.dp)
         )
         LazyColumn(
