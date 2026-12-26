@@ -425,6 +425,24 @@ def main():
           "the patient file and the shared-data settings cards ask for a permission"
           if not reach else "; ".join(reach[:6]))
 
+    # S18 every Kotlin file's braces and parens balance. This is the check that would have
+    # caught the extra brace a conflict resolution left in StorePay.kt before a lane did:
+    # the file printed `net braces: -5`, nobody acted on it, and the merge failed to compile.
+    import importlib.util as _ilu
+    import pathlib as _pl
+    _spec = _ilu.spec_from_file_location(
+        "balance", os.path.join(os.path.dirname(os.path.abspath(__file__)), "balance.py"))
+    _bal = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_bal)
+    _kt = sorted(f for f in _pl.Path(os.path.join(root, "app", "src")).rglob("*.kt") if f.is_file())
+    _bad = [m for m in (_bal.check(f) for f in _kt) if m]
+    if not _kt:
+        check("S18", "braces_balanced", "NOT-TESTED", "no kotlin files under app/src")
+    else:
+        check("S18", "braces_balanced", "PASS" if not _bad else "FAIL",
+              ("%d kotlin file(s), every brace and paren closes" % len(_kt))
+              if not _bad else "; ".join(_bad[:4]))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
