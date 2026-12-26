@@ -62,6 +62,10 @@ object Outbox {
         for (i in 0 until old.length()) {
             val o = old.optJSONObject(i) ?: continue
             if (o.optString("collection") == collection && o.optString("id") == id) {
+                // بند اتحفظ لحساب تاني لنفس المستند: مابيتدمجش ومابيتشالش. الدمج كان
+                // بياخد حقول حساب ويبعتها بحساب تاني بعد تسجيل دخول مختلف — والطابور
+                // مختوم بالـ uid، وده كان المكان الوحيد اللي الختم بيتكسر فيه.
+                if (o.optString("uid") != uid) { out.put(o); continue }
                 // التومبستون بيتقري من مكانين: العَلم بقى على البند نفسه، والبنود القديمة
                 // لسه شايلاه جوّه fields. قبل كده الفحص كان على البند بس، فالبند القديم
                 // كان بيتحسب كتابة عادية، وحقوله بتتدمج فوق المسح — والكتابة الجديدة
@@ -134,6 +138,43 @@ object Outbox {
         out.put(obj)
         p.edit().putString(KEY, out.toString()).apply()
     }
+
+    /** آخر الرفوضات: السيرفر رفض الكتابة، والبند اتشال من الطابور بدل ما يفضل للأبد. */
+    private const val K_REFUSED = "refused"
+
+    @Synchronized
+    fun recordRefusal(collection: String, id: String, uid: String, code: String) {
+        val p = prefs() ?: return
+        val old = JSONArray(p.getString(K_REFUSED, "[]"))
+        val out = JSONArray()
+        val obj = JSONObject()
+        obj.put("collection", collection)
+        obj.put("id", id)
+        obj.put("uid", uid)
+        obj.put("code", code)
+        obj.put("at", System.currentTimeMillis())
+        out.put(obj)
+        // عشرين آخر رفض: ده اللي بيتقال للمستخدم، مش دفتر أرشيف.
+        for (i in 0 until old.length()) {
+            if (out.length() >= 20) break
+            old.optJSONObject(i)?.let { out.put(it) }
+        }
+        p.edit().putString(K_REFUSED, out.toString()).apply()
+    }
+
+    /** الرفوضات المسجّلة — بالحساب لو اتحدد، زي الطابور نفسه. */
+    fun refused(uid: String? = null): List<JSONObject> {
+        val p = prefs() ?: return emptyList()
+        val arr = JSONArray(p.getString(K_REFUSED, "[]"))
+        val out = mutableListOf<JSONObject>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            if (uid == null || o.optString("uid") == uid) out.add(o)
+        }
+        return out
+    }
+
+    fun refusedCount(uid: String? = null): Int = refused(uid).size
 
     /** المستندات اللي لسه ليها كتابة في الطابور — دي اللي ممنوع تختفي من الشاشة. */
     fun pendingIds(collection: String): Set<String> = idsWhere(collection, delete = false)
@@ -312,18 +353,24 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                         doc.update(upd).await()
                         Outbox.removeIfUnchanged(collection, id, sentRev)
                     } catch (e: Exception) {
-                        val missing = e is com.google.firebase.firestore.FirebaseFirestoreException &&
-                            e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.NOT_FOUND
-                        // السجل اتمسح من مكان تاني: التعديل بيتشال من الطابور بدل ما يعيد
-                        // المحاولة للأبد أو يخلق السجل من جديد بحقول ناقصة.
-                        if (missing) Outbox.removeIfUnchanged(collection, id, sentRev) else failed++
+                        // السجل اتمسح من مكان تاني (NOT_FOUND)، أو السيرفر رفض التعديل رد
+                        // نهائي: البند بيتشال من الطابور بدل ما يعيد المحاولة للأبد أو
+                        // يخلق السجل من جديد بحقول ناقصة.
+                        if (terminalRefusal(e)) {
+                            Outbox.removeIfUnchanged(collection, id, sentRev)
+                            Outbox.recordRefusal(collection, id, item.optString("uid"), refusalCode(e))
+                        } else failed++
                     }
                     continue
                 }
                 doc.set(map, SetOptions.merge()).await()
                 Outbox.removeIfUnchanged(collection, id, sentRev)
             } catch (e: Exception) {
-                failed++
+                // رفض نهائي: البند بيتشال ويتسجل مرفوض، مش يفضل يعيد المحاولة للأبد.
+                if (terminalRefusal(e)) {
+                    Outbox.removeIfUnchanged(collection, id, sentRev)
+                    Outbox.recordRefusal(collection, id, item.optString("uid"), refusalCode(e))
+                } else failed++
             }
         }
         // بند دخل الطابور والشغل شغال: من غير المسحة دي بيفضل مستني حاجة تانية تصحّيه.

@@ -14,10 +14,76 @@ val CLINIC = "clinics/main2"
 
 fun hdr(n: String, t: String) = println("\n===== $n: $t =====")
 
+
+/**
+ * النسخ في real/ هي اللي الهارنس بيترجمها، والهارنس بيعيش جوه الريبو نفسه — فأول حاجة
+ * بيعملها إنه يتأكد من نسخه: كل نسخة ليها أصل في core/، وكل ملف في core/ الكود ده
+ * بيستخدم منه اسم ومالوش نسخة بيتسمّى بالاسم. من غير كده الكومبايل بيفشل بعشر
+ * unresolved reference ويبان كأن المنتج هو اللي باظ. وده الفحص الوحيد اللي بيشوف
+ * ال drift ده قبل ما الكومبايل يضيع فيه.
+ */
+fun verifyRealSources(core: File, real: File, stubs: File, compiled: List<File>): List<String> {
+    val problems = mutableListOf<String>()
+    val realFiles = real.listFiles { f -> f.isFile && f.name.endsWith(".kt") }?.sortedBy { it.name } ?: emptyList()
+    val coreFiles = core.listFiles { f -> f.isFile && f.name.endsWith(".kt") }?.sortedBy { it.name } ?: emptyList()
+    val coreByName = coreFiles.associateBy { it.name }
+    val realNames = realFiles.map { it.name }.toSet()
+
+    for (f in realFiles) {
+        if (f.name !in coreByName) {
+            problems += "offline-harness/real/${f.name} has no source in core/ - delete it or restore the source"
+        }
+    }
+
+    val code = compiled.filter { it.isFile }.joinToString("\n") { it.readText() }
+        .lines()
+        .filterNot { line ->
+            val t = line.trimStart()
+            t.startsWith("//") || t.startsWith("*") || t.startsWith("/*")
+        }
+        .joinToString("\n")
+    val stubbed = (stubs.listFiles { f -> f.isFile && f.name.endsWith(".kt") }?.toList() ?: emptyList())
+        .flatMap { declarations(it.readText()) }
+        .toSet()
+
+    for (f in coreFiles) {
+        if (f.name in realNames) continue
+        val used = declarations(f.readText())
+            .filter { it.length >= 6 && it !in stubbed }
+            .firstOrNull { Regex("(^|[^A-Za-z0-9_])${Regex.escape(it)}([^A-Za-z0-9_]|$)").containsMatchIn(code) }
+        if (used != null) {
+            problems += "core/${f.name} has no twin in offline-harness/real/, but the harness uses " +
+                "'$used' from it - add offline-harness/real/${f.name} as a copy of this file"
+        }
+    }
+    return problems
+}
+
+private val DECL = Regex(
+    "^(?:internal |private |public )?(?:fun|class|object|interface|val|const val|var) +([A-Za-z_][A-Za-z0-9_]*)",
+    RegexOption.MULTILINE
+)
+
+private fun declarations(body: String): Set<String> = DECL.findAll(body).map { it.groupValues[1] }.toSet()
+
 fun main() {
     // The comparison is on Arabic text ("5:30 م", a patient name). A POSIX default charset
     // would turn both sides into '?' and hide a real difference, or invent one.
     System.setOut(java.io.PrintStream(java.io.FileOutputStream(java.io.FileDescriptor.out), true, "UTF-8"))
+    // أول حاجة: نسخ real/ اللي بنترجمها فعلاً — قبل أي سيناريو، وقبل أي ضجيج.
+    val drift = verifyRealSources(
+        core = File("app/src/main/java/com/drbadr/myclinic/core"),
+        real = File("offline-harness/real"),
+        stubs = File("offline-harness/stubs"),
+        compiled = listOf(File("offline-harness/src/main.kt")) +
+            (File("offline-harness/real").listFiles()?.toList() ?: emptyList())
+    )
+    if (drift.isNotEmpty()) {
+        drift.forEach { println("::error::$it") }
+        println("real/ drift: ${drift.size} problem(s) - the harness is compiling a stale copy of core/")
+        kotlin.system.exitProcess(1)
+    }
+    println("real/ matches core/ - the harness is compiling this branch's own sources")
     val ctx = Context()
     Outbox.init(ctx)
     val day = LocalDate.of(2026, 12, 25)

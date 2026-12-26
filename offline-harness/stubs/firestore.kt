@@ -3,8 +3,17 @@ package com.google.firebase.firestore
 import com.google.android.gms.tasks.Task
 
 class FirebaseFirestoreException(m: String, val code: Code = Code.UNKNOWN) : Exception(m) {
-    /** نفس الشكل اللي التطبيق بيقرا منه: `e.code == FirebaseFirestoreException.Code.NOT_FOUND`. */
-    enum class Code { NOT_FOUND, UNKNOWN }
+    /**
+     * نفس الشكل اللي التطبيق بيقرا منه: `e.code == FirebaseFirestoreException.Code.NOT_FOUND`.
+     * القايمة كاملة زي الـ SDK الحقيقي: الكود بيصنّف الرد النهائي من المؤقت بالكود،
+     * فـ stub ناقص بيخلّي ملف المنتج مابيكومپايلش (وده اللي حصل مع Refusal.kt).
+     */
+    enum class Code {
+        OK, CANCELLED, UNKNOWN, INVALID_ARGUMENT, DEADLINE_EXCEEDED, NOT_FOUND,
+        ALREADY_EXISTS, PERMISSION_DENIED, RESOURCE_EXHAUSTED, FAILED_PRECONDITION,
+        ABORTED, OUT_OF_RANGE, UNIMPLEMENTED, INTERNAL, UNAVAILABLE, DATA_LOSS,
+        UNAUTHENTICATED
+    }
 }
 
 /** The whole "cloud" the test talks to. */
