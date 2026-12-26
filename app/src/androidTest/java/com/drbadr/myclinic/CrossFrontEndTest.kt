@@ -260,9 +260,10 @@ private class SeedRepo : ClinicRepo {
         bookingList.add(b)
     }
 
-    override fun addVisit(v: Visit) {
+    override fun addVisit(v: Visit): WriteReceipt {
         visitList.removeAll { it.id == v.id }
         visitList.add(v)
+        return WriteReceipt("visits", v.id, WriteState.QUEUED)
     }
 
     override fun addPayment(p: Payment): WriteReceipt {

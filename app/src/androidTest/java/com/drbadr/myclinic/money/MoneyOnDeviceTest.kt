@@ -1,5 +1,7 @@
 package com.drbadr.myclinic.money
 
+import com.drbadr.myclinic.core.WriteReceipt
+import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
@@ -51,7 +53,10 @@ class MoneyOnDeviceTest {
             payments.add(p)
             return com.drbadr.myclinic.core.WriteReceipt("payments", p.id, com.drbadr.myclinic.core.WriteState.ACKED)
         }
-        override fun addVisit(v: Visit) { visits.add(v) }
+        override fun addVisit(v: Visit): WriteReceipt {
+            visits.add(v)
+            return WriteReceipt("visits", v.id, WriteState.QUEUED)
+        }
         override fun deletePatient(id: String) {
             patients.removeAll { it.id == id }
             visits.removeAll { it.patientId == id }

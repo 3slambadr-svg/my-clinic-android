@@ -66,7 +66,10 @@ class MoneyRulesTest {
             payments.removeAll { it.id == p.id }; payments.add(p)
             return WriteReceipt("payments", p.id, WriteState.ACKED)
         }
-        override fun addVisit(v: Visit) { visits.add(v) }
+        override fun addVisit(v: Visit): WriteReceipt {
+            visits.add(v)
+            return WriteReceipt("visits", v.id, WriteState.QUEUED)
+        }
         override fun deletePatient(id: String) {
             patients.removeAll { it.id == id }; visits.removeAll { it.patientId == id }
             payments.removeAll { it.patientId == id }; discounts.removeAll { it.patientId == id }
