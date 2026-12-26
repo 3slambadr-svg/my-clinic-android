@@ -1,0 +1,683 @@
+12-26 16:03:30.805  5210  5260 I TestRunner: started: paymentsScreenSecondTapAfterAGapSavesOnePayment(com.drbadr.myclinic.MoneyTapTest)
+12-26 16:03:30.808  5210  5260 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@91b7e56]
+12-26 16:03:30.815  5210  5260 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 16:03:30.837   899   948 D SplashScreenView: Build android.window.SplashScreenView{92381d2 V.E...... ......ID 0,0-0,0}
+12-26 16:03:30.837   899   948 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 16:03:30.837   899   948 D SplashScreenView: Branding: view: android.view.View{1872a3 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 16:03:30.863   420   420 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 16:03:30.895  5210  5210 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ac2133a in: PRE_ON_CREATE
+12-26 16:03:30.896  5210  5210 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 16:03:30.928   540   550 I system_server: NativeAlloc concurrent copying GC freed 487582(17MB) AllocSpace objects, 29(660KB) LOS objects, 47% free, 26MB/50MB, paused 64us,58us total 243.027ms
+12-26 16:03:30.931  5210  5210 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ac2133a in: CREATED
+12-26 16:03:30.931  5210  5210 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@ac2133a
+12-26 16:03:30.932  5210  5210 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ac2133a in: STARTED
+12-26 16:03:30.932  5210  5210 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@ac2133a
+12-26 16:03:30.938  5210  5210 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ac2133a in: RESUMED
+12-26 16:03:30.938  5210  5210 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@ac2133a
+12-26 16:03:30.957  1173  1840 D EGL_emulation: app_time_stats: avg=137.96ms min=21.51ms max=374.00ms count=8
+12-26 16:03:31.025   899   971 D EGL_emulation: app_time_stats: avg=4409.52ms min=4409.52ms max=4409.52ms count=1
+12-26 16:03:31.141   540   558 W ziparchive: Unable to open '/data/app/~~dqF4SaWjOhSjhYg96qmRCA==/com.drbadr.myclinic.demo-jvSwR-rubJiiRusyyRkWMw==/base.dm': No such file or directory
+12-26 16:03:31.142   540   558 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +321ms
+12-26 16:03:31.164  2087  2105 D StrictMode: StrictMode policy violation: android.os.strictmode.SqliteObjectLeakedViolation: Finalizing a Cursor that has not been deactivated or closed. database = /data/user/0/com.android.providers.contacts/databases/contacts2.db, table = raw_contacts, query = SELECT contacts_view._id AS _id, contacts_view.display_name AS display_name, contacts_view.photo_thumb_uri AS photo_thumb_uri, data1 AS number, data2 AS type, data3 AS label, contacts_view.lookup AS lookup FROM raw_contacts JOIN view_contacts as contacts_view ON (contacts_view._id = raw_contacts.contact_id) JOIN (SELECT data_id,normalized_number FROM phone_lookup WHERE (phone_lookup.min_match = '7654321')) AS lookup ON lookup.data_id=data._id JOIN data ON data.raw_contact_id=raw_contacts._id WHERE (PHONE_NUMBERS_EQUAL(data.data1, '+15551234567', 0, 7)) ORDER BY  length(lookup.normalized_number) DESC
+12-26 16:03:31.164  2087  2105 D StrictMode: 	at android.os.StrictMode.onSqliteObjectLeaked(StrictMode.java:2222)
+12-26 16:03:31.164  2087  2105 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:282)
+12-26 16:03:31.164  2087  2105 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-26 16:03:31.164  2087  2105 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-26 16:03:31.164  2087  2105 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-26 16:03:31.164  2087  2105 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-26 16:03:31.164  2087  2105 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 16:03:31.174  2087  2105 D StrictMode: StrictMode policy violation: android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1994)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.database.AbstractCursor.finalize(AbstractCursor.java:531)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:291)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 16:03:31.174  2087  2105 D StrictMode: Caused by: java.lang.Throwable: Explicit termination method 'AbstractCursor.close' not called
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.database.AbstractCursor.<init>(AbstractCursor.java:227)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.database.AbstractWindowedCursor.<init>(AbstractWindowedCursor.java:39)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.database.sqlite.SQLiteCursor.<init>(SQLiteCursor.java:98)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:52)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1714)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:592)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.doQuery(ContactsProvider2.java:7543)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7249)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryCorpLookupIfNecessary(ContactsProvider2.java:7728)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLookupEnterprise(ContactsProvider2.java:7867)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryPhoneLookupEnterprise(ContactsProvider2.java:7838)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7172)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryDirectoryIfNecessary(ContactsProvider2.java:5883)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryInternal(ContactsProvider2.java:5728)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.query(ContactsProvider2.java:5673)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.content.ContentProvider.query(ContentProvider.java:1692)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.content.ContentProvider$Transport.query(ContentProvider.java:292)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:107)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-26 16:03:31.174  2087  2105 D StrictMode: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-26 16:03:31.221   540   554 I ImeTracker: com.drbadr.myclinic.demo:50ad77fb: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 16:03:31.221   540   554 I ImeTracker: com.drbadr.myclinic.demo:50ad77fb: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 16:03:31.223  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 16:03:31.229  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 16:03:31.229  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 16:03:31.229  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 16:03:31.230  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:03:31.256  5210  5260 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-26 16:03:31.267  5210  5210 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 16:03:31.350  1865  3132 I PBSessionCacheImpl: Deleted sessionId[8204155044034846] from persistence.
+12-26 16:03:31.350  1173  1205 I ImeTracker: com.google.android.apps.nexuslauncher:24cf313e: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 16:03:31.350  1173  1205 I ImeTracker: com.google.android.apps.nexuslauncher:24cf313e: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 16:03:31.358  1173  2267 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 16:03:31.359  1173  5535 I IPCThreadState: oneway function results for code 2 on binder at 0x7c7af6edc2a0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 16:03:31.376  1865  2433 W SearchServiceCore: Abort, client detached.
+12-26 16:03:31.661   899   947 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@613e91e
+12-26 16:03:31.664   540   991 W InputManager-JNI: Input channel object '763fb45 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 16:03:31.667   899   971 D EGL_emulation: app_time_stats: avg=386.42ms min=26.32ms max=4039.56ms count=12
+12-26 16:03:31.760  5210  5210 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-26 16:03:31.760  5210  5210 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-26 16:03:32.356  1615  1914 I SP      : Download stopped: next-word-predictor:tflite-nwp-be541314788c7304827a9710c3ac4edb, succeeded, size: 1950106
+12-26 16:03:32.395  1615  1914 I SP      : Scheduling: download stopped, 0 started, 0 paused, 0 scheduled, 3 pending: expressive_concepts_triggering:2022011819_en @ {m:b:u:l, bg}, transformer_expression:2023012316_en @ {m:b:u:l, bg}, manifests:kc_tflite_model-20220919 @ {W:b:u:l, bg}
+12-26 16:03:32.620  5210  5276 D EGL_emulation: app_time_stats: avg=78.75ms min=31.68ms max=457.44ms count=18
+12-26 16:03:32.691  5210  5210 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-26 16:03:32.696  5210  5431 I OpenGLRenderer: Davey! duration=913ms; Flags=1, FrameTimelineVsyncId=63251, IntendedVsync=213477074766, Vsync=213727074756, InputEventId=0, HandleInputStart=213738274637, AnimationStart=213738284001, PerformTraversalsStart=213738495907, DrawStart=214313839898, FrameDeadline=213493741432, FrameInterval=213728473882, FrameStartTime=16666666, SyncQueued=214356146644, SyncStart=214397336579, IssueDrawCommandsStart=214397401295, SwapBuffers=214410270185, FrameCompleted=214432030133, DequeueBufferDuration=2965, QueueBufferDuration=253388, GpuCompleted=214432030133, SwapBuffersCompleted=214422025269, DisplayPresentTime=0, CommandSubmissionCompleted=214410270185,
+12-26 16:03:32.728  1615  1914 I SP      : Sync for next-word-predictor succeeded in 3809 ms: {added: [tflite-nwp-be541314788c7304827a9710c3ac4edb], metadata: false
+12-26 16:03:32.757  1615  1914 I SP      : Download stopped: expressive_concepts_triggering:2022011819_en, succeeded, size: 1097741
+12-26 16:03:32.764  1615  1914 I SP      : Scheduling: download stopped, 0 started, 0 paused, 0 scheduled, 2 pending: transformer_expression:2023012316_en @ {m:b:u:l, bg}, manifests:kc_tflite_model-20220919 @ {W:b:u:l, bg}
+12-26 16:03:32.766  1615  1914 I SP      : GC for 'next-word-predictor' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:32.807  5210  5281 I OpenGLRenderer: Davey! duration=705ms; Flags=0, FrameTimelineVsyncId=63461, IntendedVsync=213810408086, Vsync=214460408060, InputEventId=0, HandleInputStart=214463163658, AnimationStart=214463166442, PerformTraversalsStart=214463191649, DrawStart=214464947588, FrameDeadline=214493741392, FrameInterval=214462281362, FrameStartTime=16666666, SyncQueued=214465650306, SyncStart=214481954948, IssueDrawCommandsStart=214482008008, SwapBuffers=214486414959, FrameCompleted=214532385508, DequeueBufferDuration=3696, QueueBufferDuration=623149, GpuCompleted=214532385508, SwapBuffersCompleted=214521639624, DisplayPresentTime=288234774265332736, CommandSubmissionCompleted=214486414959,
+12-26 16:03:32.808   899   971 D EGL_emulation: app_time_stats: avg=78.81ms min=6.73ms max=283.96ms count=12
+12-26 16:03:32.817   540  1796 I ImeTracker: com.drbadr.myclinic.demo:f93d4d95: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 16:03:32.817   540  1796 I ImeTracker: com.drbadr.myclinic.demo:f93d4d95: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 16:03:32.818  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 16:03:32.820  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 16:03:32.820  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 16:03:32.821  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 16:03:32.821  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:03:33.129  1615  1914 I SP      : Sync for expressive_concepts_triggering succeeded in 4086 ms: {added: [2022011819_en], metadata: false
+12-26 16:03:33.149  1615  1914 I SP      : GC for 'expressive_concepts_triggering' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:33.322  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 16:03:33.323  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 16:03:33.323  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x28001(Normal) imeOptions=0x42000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, false)
+12-26 16:03:33.323  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 16:03:33.323  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:03:33.327  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x28001(Normal) imeOptions=0x42000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, true)
+12-26 16:03:33.327  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 16:03:33.331  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:03:33.331  1615  1615 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-26 16:03:33.332  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:474a6d77: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 16:03:33.332  5210  5210 D InsetsController: show(ime(), fromIme=false)
+12-26 16:03:33.333  5210  5210 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{9a3f997 VFED..... .F....ID 0,0-1081,2137 aid=1073741825} flags=0 reason=SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 16:03:33.343  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x28001(Normal) imeOptions=0x42000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}]}, false)
+12-26 16:03:33.344  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:03:33.344  1615  1722 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-26 16:03:33.344  1615  1615 W ModuleManager: ModuleManager.loadModule():450 Module erj is not available
+12-26 16:03:33.411   353   403 I netd    : tetherGetStats() -> {[]} <0.39ms>
+12-26 16:03:33.429   353   403 I netd    : bandwidthSetGlobalAlert(2097152) <0.12ms>
+12-26 16:03:33.554  1615  1914 I SP      : <==== Finishing job {m:b:u:l, bg}, 3413 ms. elapsed since start
+12-26 16:03:33.555  1615  1914 I SP      : Download stopped: transformer_expression:2023012316_en, succeeded, size: 2270669
+12-26 16:03:33.561  1615  1914 I SP      : Scheduling: download stopped, 0 started, 0 paused, 0 scheduled, 1 pending: manifests:kc_tflite_model-20220919 @ {W:b:u:l, bg}
+12-26 16:03:33.574  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:317efe9a: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-26 16:03:33.574  5210  5210 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{9a3f997 VFED..... .F....ID 0,0-1081,2137 aid=1073741825} flags=0 reason=SHOW_SOFT_INPUT
+12-26 16:03:33.575  1615  1615 W InputConnectionWrapper: InputConnectionWrapper.recordDuration():1451 IPC IC_GET_SURROUNDING_TEXT took 230 ms
+12-26 16:03:33.575  1615  1914 I SP      : <==== Finishing job {W:b:u:l, bg}, 3435 ms. elapsed since start
+12-26 16:03:33.575  1615  1914 I SP      : Download stopped: manifests:kc_tflite_model-20220919, succeeded, size: 509
+12-26 16:03:33.576  1615  1615 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-26 16:03:33.576  1615  1615 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x28001(Normal) imeOptions=0x42000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}], IncognitoMode = false, DeviceLocked = false
+12-26 16:03:33.577  1615  1615 I Delight5Facilitator: Delight5Facilitator.initializeForIme():777 initializeForIme() : Locale = [en_US], layout = qwerty
+12-26 16:03:33.577  1615  1615 I Delight5Facilitator: Delight5Facilitator.resetDecoder():954 resetDecoder() : Locale = [en_US]
+12-26 16:03:33.578  1615  1615 I Delight5Decoder: Delight5DecoderWrapper.createOrResetDecoder():341 Decoder reset
+12-26 16:03:33.587  1615  1628 I putmethod.latin: JIT allocated 52KB for compiled code of mzo hod.d(java.util.List)
+12-26 16:03:33.612  1615  1615 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.cancelShutdown():55 cancelShutdown()
+12-26 16:03:33.612  1615  1615 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.syncLanguagePacks():67 syncLanguagePacks()
+12-26 16:03:33.613  1615  1615 I LatinIme: LatinIme.updateEnableInlineSuggestionsOnDecoderSideFlags():1003 inline flag updated to:false
+12-26 16:03:33.616  1615  1615 I KeyboardWrapper: KeyboardWrapper.consumeEvent():275 Skip consuming an event as current keyboard is deactivated (state=0, keyboard existence=true)
+12-26 16:03:33.622  1615  1921 I MainLanguageModelLoader: MainLanguageModelLoader.call():145 Running LM loader for [en_US]
+12-26 16:03:33.622  1615  1921 I DelightDataFileManagerLanguageModelProvider: DelightDataFileManagerLanguageModelProvider.fetchLanguageModel():73 find data en-840 delight
+12-26 16:03:33.626  1615  1739 I SuperDelight: SuperDelightManager.initializeBundledDelightSuperpacks():376 initializeBundledDelightSuperpacks()
+12-26 16:03:33.626  1615  6845 I SpeechFactory: SpeechRecognitionFactory.maybeScheduleAutoPackDownloadForFallback():205 maybeScheduleAutoPackDownloadForFallback()
+12-26 16:03:33.626  1615  6845 I FallbackOnDeviceRecognitionProvider: FallbackOnDeviceRecognitionProvider.maybeScheduleAutoPackDownload():195 maybeScheduleAutoPackDownload() for language tag en-US
+12-26 16:03:33.627  1615  1921 I LmManager: LmManager.asyncUpdateEnabledLanguageModels():90 asyncUpdateEnabledLanguageModels()
+12-26 16:03:33.627  1615  1921 I SuperDelight: SuperDelightManager.initializeDelightSuperpacks():340 initializeDelightSuperpacks()
+12-26 16:03:33.627  1615  1921 I SuperDelight: SuperDelightManager.getDelightMetadataUriAndVersion():1011 getDelightMetadataUriAndVersion(): Phenotype : 2023020919 : https://www.gstatic.com/android/keyboard/dictionarypack/Omei-normal/metadata.json
+12-26 16:03:33.627  1615  1921 I SuperDelight: SuperDelightAppsSuperpacksManager.initializeDelightAppsSuperpacks():92 initializeDelightAppsSuperpacks()
+12-26 16:03:33.627  1615  1921 I SuperDelight: SuperDelightManager.initializeOverridesSuperpacks():402 initializeOverridesSuperpacks()
+12-26 16:03:33.627  1615  1615 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 344 height for app when screen height:2208, header height:121 and isFullscreenMode:false, so the max keyboard body height is:1743
+12-26 16:03:33.627  1615  1921 I DelightDataFileManagerLanguageModelProvider: DelightDataFileManagerLanguageModelProvider.fetchLanguageModel():73 find data en-US delight
+12-26 16:03:33.627  1615  1615 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-26 16:03:33.627  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_OPTIONAL
+12-26 16:03:33.627  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-26 16:03:33.628  1615  1723 I SuperDelight: SuperDelightManager.initializeBundledDelightSuperpacks():376 initializeBundledDelightSuperpacks()
+12-26 16:03:33.628  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = BODY, shownType = SHOW_MANDATORY
+12-26 16:03:33.628  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-26 16:03:33.628  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = FLOATING_CANDIDATES, shownType = HIDE
+12-26 16:03:33.628  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = false
+12-26 16:03:33.628  1615  1921 I LmManager: LmManager.asyncUpdateEnabledLanguageModels():90 asyncUpdateEnabledLanguageModels()
+12-26 16:03:33.628  1615  1921 I SuperDelight: SuperDelightManager.initializeDelightSuperpacks():340 initializeDelightSuperpacks()
+12-26 16:03:33.628  1615  1921 I SuperDelight: SuperDelightManager.getDelightMetadataUriAndVersion():1011 getDelightMetadataUriAndVersion(): Phenotype : 2023020919 : https://www.gstatic.com/android/keyboard/dictionarypack/Omei-normal/metadata.json
+12-26 16:03:33.628  1615  1921 I SuperDelight: SuperDelightAppsSuperpacksManager.initializeDelightAppsSuperpacks():92 initializeDelightAppsSuperpacks()
+12-26 16:03:33.628  1615  1921 I SuperDelight: SuperDelightManager.initializeOverridesSuperpacks():402 initializeOverridesSuperpacks()
+12-26 16:03:33.628  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 1, version [2022102600]
+12-26 16:03:33.631  1615  1615 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 344 height for app when screen height:2208, header height:121 and isFullscreenMode:false, so the max keyboard body height is:1743
+12-26 16:03:33.631  1615  1615 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-26 16:03:33.632  1615  1615 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-26 16:03:33.632  1615  1615 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-26 16:03:33.632  1615  1615 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 16:03:33.632  1615  1615 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 16:03:33.633  1615  1615 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-26 16:03:33.634  1615  1615 I VoiceImeExtension: VoiceImeExtension.shouldStartVoiceInputAutomatically():383 No private IME option set to start voice input.
+12-26 16:03:33.637  1615  2307 E native  : E0000 00:00:1798301013.637444    2307 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/adapt_state.en.dat: No such file or directory [2]
+12-26 16:03:33.637  1615  1921 I MainLanguageModelLoader: MainLanguageModelLoader.updateLmAvailableState():392 updateLmAvailableState(): locale? en_US prevState? AVAILABLE
+12-26 16:03:33.637  1615  1921 I MainLanguageModelLoader: MainLanguageModelLoader.updateLmAvailableState():428 updateLmAvailableState(): locale? en_US newState? AVAILABLE
+12-26 16:03:33.637  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():671 Loaded main LM 1.en
+12-26 16:03:33.637  1615  1921 I Delight5Facilitator: BlocklistLoader.call():37 Running blocklist loader
+12-26 16:03:33.638  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 7, version [n/a]
+12-26 16:03:33.638  1615  2307 I native  : I0000 00:00:1798301013.638195    2307 blocklist-assembly.cc:121] LoadBlocklist en
+12-26 16:03:33.638  1615  1921 I Delight5Facilitator: ContactsLanguageModelLoader.call():35 Running contacts language model loader
+12-26 16:03:33.638  1615  1921 I Delight5Facilitator: ContactsLanguageModelLoader.call():47 Contacts language model is unloaded: preferences=false, deviceLocked=false
+12-26 16:03:33.638  1615  1921 I Delight5Facilitator: PersonalLanguageModelLoader.call():44 Running personal language model loader
+12-26 16:03:33.638  1615  1921 I Delight5Facilitator: UserHistoryLanguageModelLoader.call():82 Running user history language model loader
+12-26 16:03:33.639  1615  1921 I EmojiShortcutsLoader: EmojiShortcutsLoader.getEmojiShortcuts():117 Reading en_US emoji shortcuts
+12-26 16:03:33.641  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 7.en
+12-26 16:03:33.641  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 4, version [n/a]
+12-26 16:03:33.643  5794  5794 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:03:33.643  5794  5794 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:03:33.643  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 4.en
+12-26 16:03:33.643  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 3, version [n/a]
+12-26 16:03:33.646  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 3.en
+12-26 16:03:33.656  5794  5794 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:03:33.667  1615  1914 I SP      : Registering bundled_delight.2022101700, url: null, constraints: *:*:*:*, flags: *, requested: 2022101700, current: 2022101700
+12-26 16:03:33.670  1615  1739 I SuperDelight: SuperDelightManager.lambda$registerAndUpgradeSuperpacks$5():476 SuperDelightManager#registerAndUpgradeSuperpacks(delight): current 2023020919, required 2023020919
+12-26 16:03:33.670  1615  1723 I SuperDelight: SuperDelightManager.lambda$registerAndUpgradeSuperpacks$5():476 SuperDelightManager#registerAndUpgradeSuperpacks(delight): current 2023020919, required 2023020919
+12-26 16:03:33.670  1615  1723 I SuperDelight: SuperDelightManager.lambda$syncOverridesLanguageModels$14():689 SuperDelightManager#syncOverridesLanguageModels(): Superpack delight_overrides not found or negative version provided
+12-26 16:03:33.670  1615  1739 I SuperDelight: SuperDelightManager.lambda$syncOverridesLanguageModels$14():689 SuperDelightManager#syncOverridesLanguageModels(): Superpack delight_overrides not found or negative version provided
+12-26 16:03:33.671  1615  1914 I SP      : Registering bundled_delight.2022101700, url: null, constraints: *:*:*:*, flags: *, requested: 2022101700, current: 2022101700
+12-26 16:03:33.690  1615  1921 I EmojiShortcutsLoader: EmojiShortcutsLoader.getEmojiShortcuts():134 Read en_US emoji shortcuts successfully.
+12-26 16:03:33.697  1615  1921 I EmojiShortcutsLoader: EmojiShortcutsLoader.call():63 1 emoji shortcut maps loaded.
+12-26 16:03:33.705  1615  1921 I EmojiShortcutsLoader: EmojiShortcutsLoader.call():72 Finished loading emoji shortcuts
+12-26 16:03:33.708  1615  1921 I Delight5Facilitator: EmailLanguageModelLoader.call():30 Running email language model loader
+12-26 16:03:33.708  1615  1921 I Delight5Facilitator: KeyCorrectionTfliteModelLoader.call():29 Running Key Correction Tflite Model loader
+12-26 16:03:33.709  1615  1921 I Delight5Facilitator: RankingModelLoader.call():28 Running Ranking Model loader
+12-26 16:03:33.736  1615  1628 I putmethod.latin: Compiler allocated 4199KB to compile void nqm.h(java.lang.Object, nqv, nol)
+12-26 16:03:33.750  1615  1615 I SP      : <<<<< Stopping job {m:b:u:l, bg}, 3609 ms. elapsed since start
+12-26 16:03:33.759  1615  1615 I SP      : <<<<< Stopping job {W:b:u:l, bg}, 3615 ms. elapsed since start
+12-26 16:03:33.786  5210  5276 D EGL_emulation: app_time_stats: avg=189.17ms min=55.55ms max=449.40ms count=6
+12-26 16:03:33.795  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: tflite-nwp-be541314788c7304827a9710c3ac4edb[3]
+12-26 16:03:33.798  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: tflite-nwp-be541314788c7304827a9710c3ac4edb[3]
+12-26 16:03:33.798  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022101700_1[16]
+12-26 16:03:33.798  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: main_en_840_2022102600_1[12]
+12-26 16:03:33.798  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022101700_1[16]
+12-26 16:03:33.799  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: main_en_840_2022102600_1[12]
+12-26 16:03:33.799  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022051700_2[12]
+12-26 16:03:33.799  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022051700_2[12]
+12-26 16:03:33.799  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022101700_1[16]
+12-26 16:03:33.799  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: main_en_840_2022102600_1[12]
+12-26 16:03:33.799  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022051700_2[12]
+12-26 16:03:33.799  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022101700_1[16]
+12-26 16:03:33.800  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: main_en_840_2022102600_1[12]
+12-26 16:03:33.800  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022051700_2[12]
+12-26 16:03:33.800  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: 2023011913_en[4]
+12-26 16:03:33.800  1615  1631 W SP      : File ref is being finalized but wasn't closed, file: 2023011913_en[4]
+12-26 16:03:33.834  5210  5210 D InsetsController: show(ime(), fromIme=true)
+12-26 16:03:33.864  5210  5210 D InsetsController: show(ime(), fromIme=true)
+12-26 16:03:33.865  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:317efe9a: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-26 16:03:33.869  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:332f7ba5: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 16:03:33.878  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:56f69c48: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-26 16:03:33.879  1615  1914 I SP      : Registering kc_tflite_model.20220919, url: https://www.gstatic.com/android/keyboard/kc_triggering_model/superpacks-manifest-20220805_235142.json, constraints: W:*:*:*, flags: bg, requested: 20220919, current: -1
+12-26 16:03:33.879  1615  1914 I SP      : Registering kc_tflite_model.20220919, url: https://www.gstatic.com/android/keyboard/kc_triggering_model/superpacks-manifest-20220805_235142.json, constraints: W:*:*:*, flags: bg, requested: 20220919, current: -1
+12-26 16:03:33.879  1615  1914 I SP      : Registering kc_tflite_model.20220919, url: https://www.gstatic.com/android/keyboard/kc_triggering_model/superpacks-manifest-20220805_235142.json, constraints: W:*:*:*, flags: bg, requested: 20220919, current: -1
+12-26 16:03:33.886  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:caf811ee: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-26 16:03:33.888  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:33.889  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:474a6d77: onCancelled at PHASE_CLIENT_ANIMATION_CANCEL
+12-26 16:03:33.890  1615  1723 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight_overrides sync success, adding to data file manager
+12-26 16:03:33.906  1615  1723 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight_overrides sync success, adding to data file manager
+12-26 16:03:33.911  1615  1723 I SuperDelight: SuperDelightManager.lambda$syncDownloadableLanguageModels$8():568 SuperDelightManager#syncDownloadableLanguageModels(delight): [OnDevice] Syncing for version 2023020919
+12-26 16:03:33.912  1615  1739 I SuperDelight: SuperDelightManager.lambda$syncDownloadableLanguageModels$8():568 SuperDelightManager#syncDownloadableLanguageModels(delight): [OnDevice] Syncing for version 2023020919
+12-26 16:03:33.913  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:33.914  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:33.914  1615  1914 I SuperpacksManagerImpl: SuperpacksManagerImpl$3$1.onFailure():577 kc_tflite_model.registerManifest() cancelled
+12-26 16:03:33.914  1615  1914 I SuperpacksManagerImpl: SuperpacksManagerImpl$3$1.onFailure():577 kc_tflite_model.registerManifest() cancelled
+12-26 16:03:33.914  1615  1914 I SuperpacksManagerImpl: SuperpacksManagerImpl$3$1.onFailure():577 kc_tflite_model.registerManifest() cancelled
+12-26 16:03:33.935  1615  1914 I SP      : Sync for transformer_expression succeeded in 4586 ms: {added: [2023012316_en], metadata: false
+12-26 16:03:33.937  1615  1739 I SuperDelight: SuperDelightManager.lambda$syncBundledLanguageModels$16():774 SuperDelightManager#syncBundledLanguageModels(): Syncing for version 2022101700
+12-26 16:03:33.937  1615  1739 I SuperDelight: SuperDelightManager.lambda$syncBundledLanguageModels$16():774 SuperDelightManager#syncBundledLanguageModels(): Syncing for version 2022101700
+12-26 16:03:33.951  5210  5210 W RemoteInputConnectionImpl: getSurroundingText on inactive InputConnection
+12-26 16:03:33.954  1615  1615 W InputConnectionWrapper: InputConnectionWrapper.recordDuration():1451 IPC IC_GET_SURROUNDING_TEXT took 195 ms
+12-26 16:03:33.960  1615  1914 I SP      : GC for 'transformer_expression' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:33.960  1615  1914 I SP      : Successfully got manifest for kc_tflite_model-manifest: manifests:kc_tflite_model-20220919
+12-26 16:03:33.961  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:33.961  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:33.965  5210  5210 W RemoteInputConnectionImpl: getTextBeforeCursor on inactive InputConnection
+12-26 16:03:33.985  5210  5210 W RemoteInputConnectionImpl: getSurroundingText on inactive InputConnection
+12-26 16:03:34.000  5210  6758 D TrafficStats: tagSocket(116) with statsTag=0xffffffff, statsUid=-1
+12-26 16:03:34.002  1615  1914 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():39 BundledSlicing#getSlices() : Locale = [en_US]
+12-26 16:03:34.002  1615  1914 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():65 BundledSlicing#getSlices(): result {slices=[bundled_delight:main_en_us_2022051700_2], last batch=true, sync metadata=false}
+12-26 16:03:34.002  1615  1914 I SP      : Syncing bundled_delight (2022101700) with slices: [main_en_us_2022051700_2], metadata: false
+12-26 16:03:34.002  1615  1914 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():39 BundledSlicing#getSlices() : Locale = [en_US]
+12-26 16:03:34.002  1615  1914 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():65 BundledSlicing#getSlices(): result {slices=[bundled_delight:main_en_us_2022051700_2], last batch=true, sync metadata=false}
+12-26 16:03:34.002  1615  1914 I SP      : Syncing bundled_delight (2022101700) with slices: [main_en_us_2022051700_2], metadata: false
+12-26 16:03:34.002  1615  1914 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():68 DownloadSlicing#getSlices() : Locale = [en_US]
+12-26 16:03:34.008  5210  5210 W RemoteInputConnectionImpl: getTextBeforeCursor on inactive InputConnection
+12-26 16:03:34.008  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:34.011  1615  1615 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 16:03:34.012  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.setKeyboardLayout():457 setKeyboardLayout()
+12-26 16:03:34.019  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onFinishInputView():2241
+12-26 16:03:34.020  1615  1615 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-26 16:03:34.021  1615  1615 I InputBundle: InputBundle.consumeEvent():923 Skip consuming an event as keyboard status is 0
+12-26 16:03:34.021  1615  1615 I KeyboardWrapper: KeyboardWrapper.consumeEvent():275 Skip consuming an event as current keyboard is deactivated (state=0, keyboard existence=true)
+12-26 16:03:34.021  1615  1615 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdown():77 shutdown()
+12-26 16:03:34.021  1615  1615 E native  : E0000 00:00:1798301014.021896    1615 key-correction-manager.cc:322] User feature cache is not ready for key correction!
+12-26 16:03:34.022  1615  1615 I AndroidIME: AbstractIme.onDeactivate():207 LatinIme.onDeactivate()
+12-26 16:03:34.026  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, true)
+12-26 16:03:34.026  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 16:03:34.030  1615  1914 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():125 DownloadSlicing#getSlices(): result {slices=[{delight:main_en_840_2022102600_1, m:*:*:*, fg}], last batch=true, sync metadata=false}
+12-26 16:03:34.030  1615  1914 I SP      : Syncing delight (2023020919) with slices: [{main_en_840_2022102600_1, m:*:*:*, fg}], metadata: false
+12-26 16:03:34.031  1615  1914 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():68 DownloadSlicing#getSlices() : Locale = [en_US]
+12-26 16:03:34.032  1615  1914 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():125 DownloadSlicing#getSlices(): result {slices=[{delight:main_en_840_2022102600_1, m:*:*:*, fg}], last batch=true, sync metadata=false}
+12-26 16:03:34.032  1615  1914 I SP      : Syncing delight (2023020919) with slices: [{main_en_840_2022102600_1, m:*:*:*, fg}], metadata: false
+12-26 16:03:34.042  1615  1722 W ModuleManager: ModuleManager.loadModule():450 Module jjj is not available
+12-26 16:03:34.043  1615  1722 I NebulaeTrainingCacheMetricsProcessor: NebulaeTrainingCacheMetricsProcessor.processEndSession():447 No input action collection in this session, skip logging.
+12-26 16:03:34.047  1615  2307 W Delight5Decoder: Delight5DecoderWrapper.shouldAbandonMessage():1983 Detected old [FetchSuggestions] request in background: 13<15
+12-26 16:03:34.056  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:332f7ba5: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-26 16:03:34.057  5210  5210 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@266857597 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@46396a6
+12-26 16:03:34.058  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:caf811ee: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-26 16:03:34.068  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:03:34.068  1615  1615 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-26 16:03:34.153  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x28001(Normal) imeOptions=0x42000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, true)
+12-26 16:03:34.154  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 16:03:34.154  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:03:34.154  1615  1615 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-26 16:03:34.160  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:776775bf: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 16:03:34.160  5210  5210 D InsetsController: show(ime(), fromIme=false)
+12-26 16:03:34.160  5210  5210 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{9a3f997 VFED..... .F....ID 0,0-1081,2137 aid=1073741825} flags=0 reason=SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 16:03:34.167  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x28001(Normal) imeOptions=0x42000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}]}, false)
+12-26 16:03:34.167  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:03:34.168  1615  1615 W ModuleManager: ModuleManager.loadModule():450 Module erj is not available
+12-26 16:03:34.168  1615  1722 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-26 16:03:34.172  5794  5794 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:03:34.177  5794  5794 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:03:34.192  1615  1914 I SP      : GC for 'bundled_delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:34.193  1615  1914 I LmManager: LmManager$1.onFailure():81 Bundled delight sync failed
+12-26 16:03:34.193  1615  1914 I LmManager: java.util.concurrent.CancellationException: Task was cancelled.
+12-26 16:03:34.193  1615  1914 I LmManager: 	at mrp.s(PG:3)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at mrp.get(PG:4)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at mgr.Q(PG:1)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at mfu.V(PG:2)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at mtg.run(PG:4)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at msq.execute(PG:1)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at mrp.q(PG:1)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at mrp.k(PG:12)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at mrp.p(PG:5)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at msm.c(PG:2)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at mso.e(PG:2)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at mtr.run(PG:8)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at hbs.run(PG:2)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 16:03:34.193  1615  1914 I LmManager: 	at hbf.run(PG:2)
+12-26 16:03:34.193  1615  1914 I SP      : GC for 'delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:34.193  1615  1739 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): delight.sync cancelled; expected if new request supersedes pending one.
+12-26 16:03:34.193  1615  1914 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): bundled_delight.sync cancelled; expected if new request supersedes pending one.
+12-26 16:03:34.194  1615  1914 I SP      : Syncing kc_tflite_model (20220919) with slices: [{tflite-kc-en_us_secagg-20220805_235142, m:*:*:*, fg}], metadata: false
+12-26 16:03:34.194  1615  1914 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): delight.sync cancelled; expected if new request supersedes pending one.
+12-26 16:03:34.194  1615  1739 I SuperDelight: SuperDelightManager$2.onSuccess():635 bundled_delight sync success, adding to data file manager
+12-26 16:03:34.194  1615  1739 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-26 16:03:34.205  1615  1723 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight sync success, adding to data file manager
+12-26 16:03:34.205  1615  1723 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-840 already exists
+12-26 16:03:34.205  1615  1723 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-26 16:03:34.216  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:34.226  5794  5794 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:03:34.320   899   971 D EGL_emulation: app_time_stats: avg=754.00ms min=72.45ms max=1435.54ms count=2
+12-26 16:03:34.432  1615  1914 I SP      : Scheduling job with delay of 0s for {m:b:u:l, fg}, 1 candidates
+12-26 16:03:34.435  1615  1914 I SP      : Scheduling: download registered, 0 started, 0 paused, 1 scheduled, 1 pending: kc_tflite_model:tflite-kc-en_us_secagg-20220805_235142 * {m:b:u:l, fg}
+12-26 16:03:34.456  1615  1914 I SuperDelight: SuperDelightMergingStrategy.merge():55 SuperDelightMergingStrategy#merge(): selected[[main_en_840_2022102600_1, main_en_us_2022101700_1]] synced[[main_en_840_2022102600_1]]
+12-26 16:03:34.456  1615  1914 I SP      : Sync for bundled_delight succeeded in 455 ms: no changes
+12-26 16:03:34.456  1615  1914 I SP      : Sync for delight succeeded in 455 ms: no changes
+12-26 16:03:34.457  1615  1914 I SP      : GC for 'bundled_delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:34.457  1615  1914 I LmManager: LmManager$1.onSuccess():76 Bundled delight sync success
+12-26 16:03:34.457  1615  1914 I SP      : GC for 'delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:34.458  1615  1739 I SuperDelight: SuperDelightManager$2.onSuccess():635 bundled_delight sync success, adding to data file manager
+12-26 16:03:34.459  1615  1739 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-26 16:03:34.460  1615  1739 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight sync success, adding to data file manager
+12-26 16:03:34.460  1615  1739 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-840 already exists
+12-26 16:03:34.460  1615  1739 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-26 16:03:34.588  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:ea19146: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-26 16:03:34.594  5210  5210 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{9a3f997 VFED..... .F....ID 0,0-1081,2137 aid=1073741825} flags=0 reason=SHOW_SOFT_INPUT
+12-26 16:03:34.596  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:56f69c48: onHidden
+12-26 16:03:34.597  1615  1615 W InputConnectionWrapper: InputConnectionWrapper.recordDuration():1451 IPC IC_GET_SURROUNDING_TEXT took 429 ms
+12-26 16:03:34.598  1615  1615 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-26 16:03:34.598  1615  1615 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x28001(Normal) imeOptions=0x42000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}], IncognitoMode = false, DeviceLocked = false
+12-26 16:03:34.600  1615  1615 I Delight5Facilitator: Delight5Facilitator.initializeForIme():777 initializeForIme() : Locale = [en_US], layout = qwerty
+12-26 16:03:34.600  1615  1615 I Delight5Facilitator: Delight5Facilitator.resetDecoder():954 resetDecoder() : Locale = [en_US]
+12-26 16:03:34.601  1615  1615 I Delight5Decoder: Delight5DecoderWrapper.createOrResetDecoder():341 Decoder reset
+12-26 16:03:34.655  5210  6740 W Firestore: (25.1.1) [WriteStream]: (8d5a545) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 41214): connect failed: ECONNREFUSED (Connection refused)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 16:03:34.655  5210  6740 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 16:03:34.655  5210  6740 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 16:03:34.655  5210  6740 W Firestore: 	... 15 more
+12-26 16:03:34.655  5210  6740 W Firestore: }.
+12-26 16:03:34.664  1615  1615 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.cancelShutdown():55 cancelShutdown()
+12-26 16:03:34.670  1615  1615 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.syncLanguagePacks():67 syncLanguagePacks()
+12-26 16:03:34.670  1615  1615 I LatinIme: LatinIme.updateEnableInlineSuggestionsOnDecoderSideFlags():1003 inline flag updated to:false
+12-26 16:03:34.677  1615  1615 I KeyboardWrapper: KeyboardWrapper.consumeEvent():275 Skip consuming an event as current keyboard is deactivated (state=0, keyboard existence=true)
+12-26 16:03:34.681  1615  1921 I MainLanguageModelLoader: MainLanguageModelLoader.call():145 Running LM loader for [en_US]
+12-26 16:03:34.682  1615  1921 I DelightDataFileManagerLanguageModelProvider: DelightDataFileManagerLanguageModelProvider.fetchLanguageModel():73 find data en-840 delight
+12-26 16:03:34.689  1615  6845 I SpeechFactory: SpeechRecognitionFactory.maybeScheduleAutoPackDownloadForFallback():205 maybeScheduleAutoPackDownloadForFallback()
+12-26 16:03:34.690  1615  6845 I FallbackOnDeviceRecognitionProvider: FallbackOnDeviceRecognitionProvider.maybeScheduleAutoPackDownload():195 maybeScheduleAutoPackDownload() for language tag en-US
+12-26 16:03:34.690  1615  1615 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 344 height for app when screen height:2208, header height:121 and isFullscreenMode:false, so the max keyboard body height is:1743
+12-26 16:03:34.691  1615  1615 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-26 16:03:34.691  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_OPTIONAL
+12-26 16:03:34.691  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-26 16:03:34.691  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = BODY, shownType = SHOW_MANDATORY
+12-26 16:03:34.691  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-26 16:03:34.691  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = FLOATING_CANDIDATES, shownType = HIDE
+12-26 16:03:34.692  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = false
+12-26 16:03:34.692  1615  1615 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 344 height for app when screen height:2208, header height:121 and isFullscreenMode:false, so the max keyboard body height is:1743
+12-26 16:03:34.692  1615  1615 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-26 16:03:34.697  1615  1615 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-26 16:03:34.697  1615  1615 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-26 16:03:34.697  1615  1615 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 16:03:34.698  1615  1615 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 16:03:34.698  1615  1615 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-26 16:03:34.699  1615  1615 I VoiceImeExtension: VoiceImeExtension.shouldStartVoiceInputAutomatically():383 No private IME option set to start voice input.
+12-26 16:03:34.705  1615  1615 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-26 16:03:34.707  5210  5210 D InsetsController: show(ime(), fromIme=true)
+12-26 16:03:34.712  5210  5210 W FrameTracker: Missed SF frame:JANK_SURFACEFLINGER_DEADLINE_MISSED, 64694, 0, CUJ=J<IME_INSETS_ANIMATION::1@0@com.drbadr.myclinic.demo>
+12-26 16:03:34.712  5210  5210 W FrameTracker: Missed SF frame:JANK_SURFACEFLINGER_DEADLINE_MISSED, 64716, 0, CUJ=J<IME_INSETS_ANIMATION::1@0@com.drbadr.myclinic.demo>
+12-26 16:03:34.712  5210  5210 W FrameTracker: Missed App frame:UNKNOWN: 74, 64745, 0, CUJ=J<IME_INSETS_ANIMATION::1@0@com.drbadr.myclinic.demo>
+12-26 16:03:34.712  5210  5210 W FrameTracker: Missed SF frame:UNKNOWN: 74, 64745, 0, CUJ=J<IME_INSETS_ANIMATION::1@0@com.drbadr.myclinic.demo>
+12-26 16:03:34.712  5210  5210 W FrameTracker: Missed SF frame:JANK_SURFACEFLINGER_DEADLINE_MISSED, 64774, 0, CUJ=J<IME_INSETS_ANIMATION::1@0@com.drbadr.myclinic.demo>
+12-26 16:03:34.713  5210  5210 W FrameTracker: Missed SF frame:JANK_SURFACEFLINGER_DEADLINE_MISSED, 64788, 0, CUJ=J<IME_INSETS_ANIMATION::1@0@com.drbadr.myclinic.demo>
+12-26 16:03:34.713  5210  6891 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-69 - not enough time since last trigger
+12-26 16:03:34.721  1103  1451 D BtGatt.ScanManager: uid 10127 isForeground true scanMode -1
+12-26 16:03:34.721  1103  1451 D BtGatt.ScanManager: uid 10127 isForeground true scanMode -1
+12-26 16:03:34.726  5794  5794 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:03:34.726  5794  5794 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:03:34.728  5794  5794 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:03:34.771  1615  1723 I SuperDelight: SuperDelightManager.initializeBundledDelightSuperpacks():376 initializeBundledDelightSuperpacks()
+12-26 16:03:34.771  1615  1921 I LmManager: LmManager.asyncUpdateEnabledLanguageModels():90 asyncUpdateEnabledLanguageModels()
+12-26 16:03:34.772  1615  1921 I SuperDelight: SuperDelightManager.initializeDelightSuperpacks():340 initializeDelightSuperpacks()
+12-26 16:03:34.772  1615  1921 I SuperDelight: SuperDelightManager.getDelightMetadataUriAndVersion():1011 getDelightMetadataUriAndVersion(): Phenotype : 2023020919 : https://www.gstatic.com/android/keyboard/dictionarypack/Omei-normal/metadata.json
+12-26 16:03:34.772  1615  1921 I SuperDelight: SuperDelightAppsSuperpacksManager.initializeDelightAppsSuperpacks():92 initializeDelightAppsSuperpacks()
+12-26 16:03:34.772  1615  1921 I SuperDelight: SuperDelightManager.initializeOverridesSuperpacks():402 initializeOverridesSuperpacks()
+12-26 16:03:34.772  1615  1921 I DelightDataFileManagerLanguageModelProvider: DelightDataFileManagerLanguageModelProvider.fetchLanguageModel():73 find data en-US delight
+12-26 16:03:34.776  1615  1739 I SuperDelight: SuperDelightManager.initializeBundledDelightSuperpacks():376 initializeBundledDelightSuperpacks()
+12-26 16:03:34.776  1615  1921 I LmManager: LmManager.asyncUpdateEnabledLanguageModels():90 asyncUpdateEnabledLanguageModels()
+12-26 16:03:34.777  1615  1921 I SuperDelight: SuperDelightManager.initializeDelightSuperpacks():340 initializeDelightSuperpacks()
+12-26 16:03:34.777  1615  1921 I SuperDelight: SuperDelightManager.getDelightMetadataUriAndVersion():1011 getDelightMetadataUriAndVersion(): Phenotype : 2023020919 : https://www.gstatic.com/android/keyboard/dictionarypack/Omei-normal/metadata.json
+12-26 16:03:34.777  1615  1921 I SuperDelight: SuperDelightAppsSuperpacksManager.initializeDelightAppsSuperpacks():92 initializeDelightAppsSuperpacks()
+12-26 16:03:34.777  1615  1921 I SuperDelight: SuperDelightManager.initializeOverridesSuperpacks():402 initializeOverridesSuperpacks()
+12-26 16:03:34.777  1615  1921 I MainLanguageModelLoader: MainLanguageModelLoader.updateLmAvailableState():392 updateLmAvailableState(): locale? en_US prevState? AVAILABLE
+12-26 16:03:34.777  1615  1921 I MainLanguageModelLoader: MainLanguageModelLoader.updateLmAvailableState():428 updateLmAvailableState(): locale? en_US newState? AVAILABLE
+12-26 16:03:34.777  1615  1921 I Delight5Facilitator: BlocklistLoader.call():37 Running blocklist loader
+12-26 16:03:34.777  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 1, version [2022102600]
+12-26 16:03:34.785  1615  1921 I Delight5Facilitator: ContactsLanguageModelLoader.call():35 Running contacts language model loader
+12-26 16:03:34.789  1615  1921 I Delight5Facilitator: ContactsLanguageModelLoader.call():47 Contacts language model is unloaded: preferences=false, deviceLocked=false
+12-26 16:03:34.793  1615  1921 I Delight5Facilitator: PersonalLanguageModelLoader.call():44 Running personal language model loader
+12-26 16:03:34.793  1615  1723 I SuperDelight: SuperDelightManager.lambda$registerAndUpgradeSuperpacks$5():476 SuperDelightManager#registerAndUpgradeSuperpacks(delight): current 2023020919, required 2023020919
+12-26 16:03:34.824  1615  1739 I SuperDelight: SuperDelightManager.lambda$registerAndUpgradeSuperpacks$5():476 SuperDelightManager#registerAndUpgradeSuperpacks(delight): current 2023020919, required 2023020919
+12-26 16:03:34.825  1615  1739 I SuperDelight: SuperDelightManager.lambda$syncOverridesLanguageModels$14():689 SuperDelightManager#syncOverridesLanguageModels(): Superpack delight_overrides not found or negative version provided
+12-26 16:03:34.827  1615  1615 I SuperpacksForegroundTaskService: SuperpacksForegroundTaskService.onStartCommand():41 SuperpacksForegroundTaskService.onStartCommand(): 1
+12-26 16:03:34.830  1615  1723 I SuperDelight: SuperDelightManager.lambda$syncOverridesLanguageModels$14():689 SuperDelightManager#syncOverridesLanguageModels(): Superpack delight_overrides not found or negative version provided
+12-26 16:03:34.830  1615  1914 I SP      : Registering bundled_delight.2022101700, url: null, constraints: *:*:*:*, flags: *, requested: 2022101700, current: 2022101700
+12-26 16:03:34.830  1615  1914 I SP      : Registering bundled_delight.2022101700, url: null, constraints: *:*:*:*, flags: *, requested: 2022101700, current: 2022101700
+12-26 16:03:34.831  1615  1723 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight_overrides sync success, adding to data file manager
+12-26 16:03:34.831  1615  1723 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight_overrides sync success, adding to data file manager
+12-26 16:03:34.831  1615  1723 I SuperDelight: SuperDelightManager.lambda$syncDownloadableLanguageModels$8():568 SuperDelightManager#syncDownloadableLanguageModels(delight): [OnDevice] Syncing for version 2023020919
+12-26 16:03:34.831  1615  1723 I SuperDelight: SuperDelightManager.lambda$syncDownloadableLanguageModels$8():568 SuperDelightManager#syncDownloadableLanguageModels(delight): [OnDevice] Syncing for version 2023020919
+12-26 16:03:34.831  1615  1723 I SuperDelight: SuperDelightManager.lambda$syncBundledLanguageModels$16():774 SuperDelightManager#syncBundledLanguageModels(): Syncing for version 2022101700
+12-26 16:03:34.831  1615  1723 I SuperDelight: SuperDelightManager.lambda$syncBundledLanguageModels$16():774 SuperDelightManager#syncBundledLanguageModels(): Syncing for version 2022101700
+12-26 16:03:34.832  1615  1914 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():39 BundledSlicing#getSlices() : Locale = [en_US]
+12-26 16:03:34.832  1615  1914 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():65 BundledSlicing#getSlices(): result {slices=[bundled_delight:main_en_us_2022051700_2], last batch=true, sync metadata=false}
+12-26 16:03:34.832  1615  1914 I SP      : Syncing bundled_delight (2022101700) with slices: [main_en_us_2022051700_2], metadata: false
+12-26 16:03:34.832  1615  1914 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():39 BundledSlicing#getSlices() : Locale = [en_US]
+12-26 16:03:34.832  1615  1914 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():65 BundledSlicing#getSlices(): result {slices=[bundled_delight:main_en_us_2022051700_2], last batch=true, sync metadata=false}
+12-26 16:03:34.832  1615  1914 I SP      : Syncing bundled_delight (2022101700) with slices: [main_en_us_2022051700_2], metadata: false
+12-26 16:03:34.832  1615  1914 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():68 DownloadSlicing#getSlices() : Locale = [en_US]
+12-26 16:03:34.843  1615  1921 I Delight5Facilitator: UserHistoryLanguageModelLoader.call():82 Running user history language model loader
+12-26 16:03:34.844  1615  2307 E native  : E0000 00:00:1798301014.790384    2307 scoped-file.cc:106] open() failed for /data/user/0/com.google.android.inputmethod.latin/files/personal/adapt_state.en.dat: No such file or directory [2]
+12-26 16:03:34.847  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():671 Loaded main LM 1.en
+12-26 16:03:34.847  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 7, version [n/a]
+12-26 16:03:34.848  1615  2307 I native  : I0000 00:00:1798301014.848172    2307 blocklist-assembly.cc:121] LoadBlocklist en
+12-26 16:03:34.848  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 7.en
+12-26 16:03:34.848  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 4, version [n/a]
+12-26 16:03:34.848  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 4.en
+12-26 16:03:34.849  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():649 loadLanguageModel() : 3, version [n/a]
+12-26 16:03:34.849  1615  1615 I SP      : ====> Starting job {m:b:u:l, fg}
+12-26 16:03:34.851  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():690 Loaded dynamic LM 3.en
+12-26 16:03:34.851  1615  1921 I EmojiShortcutsLoader: EmojiShortcutsLoader.getEmojiShortcuts():117 Reading en_US emoji shortcuts
+12-26 16:03:34.855  1615  1914 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():125 DownloadSlicing#getSlices(): result {slices=[{delight:main_en_840_2022102600_1, m:*:*:*, fg}], last batch=true, sync metadata=false}
+12-26 16:03:34.855  1615  1914 I SP      : Syncing delight (2023020919) with slices: [{main_en_840_2022102600_1, m:*:*:*, fg}], metadata: false
+12-26 16:03:34.855  1615  1914 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():68 DownloadSlicing#getSlices() : Locale = [en_US]
+12-26 16:03:34.862  1615  1914 I SuperDelight: SuperDelightDownloadSlicingStrategy.getSlices():125 DownloadSlicing#getSlices(): result {slices=[{delight:main_en_840_2022102600_1, m:*:*:*, fg}], last batch=true, sync metadata=false}
+12-26 16:03:34.868  5210  5276 D EGL_emulation: app_time_stats: avg=153.48ms min=41.93ms max=358.84ms count=7
+12-26 16:03:34.901  5210  5210 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@266857597 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@e110d69
+12-26 16:03:34.922  1615  1914 I SP      : Syncing delight (2023020919) with slices: [{main_en_840_2022102600_1, m:*:*:*, fg}], metadata: false
+12-26 16:03:34.927  5210  5210 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@688cb4a
+12-26 16:03:34.937  1615  1921 I EmojiShortcutsLoader: EmojiShortcutsLoader.getEmojiShortcuts():134 Read en_US emoji shortcuts successfully.
+12-26 16:03:34.955  1615  1921 I EmojiShortcutsLoader: EmojiShortcutsLoader.call():63 1 emoji shortcut maps loaded.
+12-26 16:03:34.969  1615  1921 I EmojiShortcutsLoader: EmojiShortcutsLoader.call():72 Finished loading emoji shortcuts
+12-26 16:03:34.969  1615  1921 I Delight5Facilitator: EmailLanguageModelLoader.call():30 Running email language model loader
+12-26 16:03:34.970  1615  1921 I Delight5Facilitator: KeyCorrectionTfliteModelLoader.call():29 Running Key Correction Tflite Model loader
+12-26 16:03:34.970  1615  1921 I Delight5Facilitator: RankingModelLoader.call():28 Running Ranking Model loader
+12-26 16:03:34.971  1615  1914 I SP      : Scheduling: job start ({m:b:u:l, fg}), 1 started, 0 paused, 0 scheduled, 1 pending: kc_tflite_model:tflite-kc-en_us_secagg-20220805_235142 @ * {m:b:u:l, fg}
+12-26 16:03:34.984  1615  1914 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/kc_triggering_model/tflite-kc-en_us_secagg-20220805_235142.zip to tflite-kc-en_us_secagg-20220805_235142.zip.fetched (constraints: m:b:u:l)
+12-26 16:03:34.998   353  6899 I resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10147 0}
+12-26 16:03:34.998   353  6901 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 16:03:34.999   353  6901 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x79ba5322be50
+12-26 16:03:34.999   353  6901 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-26 16:03:34.999   353  6900 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 16:03:35.001   353  6900 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x79ba43231b90
+12-26 16:03:35.001   353  6900 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-26 16:03:35.002  1615  6898 D TrafficStats: tagSocket(133) with statsTag=0xffffffff, statsUid=-1
+12-26 16:03:35.010  1615  1914 I SP      : GC for 'bundled_delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:35.010  1615  1914 I LmManager: LmManager$1.onFailure():81 Bundled delight sync failed
+12-26 16:03:35.010  1615  1914 I LmManager: java.util.concurrent.CancellationException: Task was cancelled.
+12-26 16:03:35.010  1615  1914 I LmManager: 	at mrp.s(PG:3)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at mrp.get(PG:4)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at mgr.Q(PG:1)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at mfu.V(PG:2)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at mtg.run(PG:4)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at msq.execute(PG:1)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at mrp.q(PG:1)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at mrp.k(PG:12)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at mrp.p(PG:5)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at msm.c(PG:2)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at mso.e(PG:2)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at mtr.run(PG:8)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at hbs.run(PG:2)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 16:03:35.010  1615  1914 I LmManager: 	at hbf.run(PG:2)
+12-26 16:03:35.010  1615  1914 I SP      : Registering kc_tflite_model.20220919, url: https://www.gstatic.com/android/keyboard/kc_triggering_model/superpacks-manifest-20220805_235142.json, constraints: W:*:*:*, flags: bg, requested: 20220919, current: 20220919
+12-26 16:03:35.010  1615  1914 I SP      : Registering kc_tflite_model.20220919, url: https://www.gstatic.com/android/keyboard/kc_triggering_model/superpacks-manifest-20220805_235142.json, constraints: W:*:*:*, flags: bg, requested: 20220919, current: 20220919
+12-26 16:03:35.010  1615  1914 I SP      : Registering kc_tflite_model.20220919, url: https://www.gstatic.com/android/keyboard/kc_triggering_model/superpacks-manifest-20220805_235142.json, constraints: W:*:*:*, flags: bg, requested: 20220919, current: 20220919
+12-26 16:03:35.011  1615  1914 I SP      : GC for 'delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:35.011  1615  1914 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): bundled_delight.sync cancelled; expected if new request supersedes pending one.
+12-26 16:03:35.012  1615  1723 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): delight.sync cancelled; expected if new request supersedes pending one.
+12-26 16:03:35.012  1615  1914 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): delight.sync cancelled; expected if new request supersedes pending one.
+12-26 16:03:35.027  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:35.027  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:35.027  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:35.047  1615  1723 I SuperDelight: SuperDelightManager$2.onSuccess():635 bundled_delight sync success, adding to data file manager
+12-26 16:03:35.047  1615  1723 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-26 16:03:35.047  1615  1723 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight sync success, adding to data file manager
+12-26 16:03:35.047  1615  1723 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-840 already exists
+12-26 16:03:35.047  1615  1723 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-26 16:03:35.056  5210  5276 D OpenGLRenderer: endAllActiveAnimators on 0x7c7bc6f89e00 (UnprojectedRipple) with handle 0x7c7af6eebed0
+12-26 16:03:35.056  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:776775bf: onCancelled at PHASE_CLIENT_ANIMATION_CANCEL
+12-26 16:03:35.057   540   992 W InputManager-JNI: Input channel object '2e85387 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 16:03:35.131  1615  1914 I SuperDelight: SuperDelightMergingStrategy.merge():55 SuperDelightMergingStrategy#merge(): selected[[main_en_840_2022102600_1, main_en_us_2022101700_1]] synced[[main_en_840_2022102600_1]]
+12-26 16:03:35.131  1615  1914 I SP      : Sync for bundled_delight succeeded in 300 ms: no changes
+12-26 16:03:35.131  1615  1914 I SP      : Sync for delight succeeded in 300 ms: no changes
+12-26 16:03:35.131  1615  1914 I SP      : GC for 'bundled_delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:35.131  1615  1914 I LmManager: LmManager$1.onSuccess():76 Bundled delight sync success
+12-26 16:03:35.131  1615  1914 I SP      : GC for 'delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:35.132  1615  1914 I SP      : Syncing kc_tflite_model (20220919) with slices: [{tflite-kc-en_us_secagg-20220805_235142, m:*:*:*, fg}], metadata: false
+12-26 16:03:35.132  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:35.132  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:35.132  1615  1914 I SP      : Syncing kc_tflite_model (20220919) with slices: [{tflite-kc-en_us_secagg-20220805_235142, m:*:*:*, fg}], metadata: false
+12-26 16:03:35.132  1615  1914 I SP      : Syncing kc_tflite_model (20220919) with slices: [{tflite-kc-en_us_secagg-20220805_235142, m:*:*:*, fg}], metadata: false
+12-26 16:03:35.132  1615  1723 I SuperDelight: SuperDelightManager$2.onSuccess():635 bundled_delight sync success, adding to data file manager
+12-26 16:03:35.132  1615  1723 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-26 16:03:35.132  1615  1723 I SuperDelight: SuperDelightManager$2.onSuccess():635 delight sync success, adding to data file manager
+12-26 16:03:35.133  1615  1723 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-840 already exists
+12-26 16:03:35.133  1615  1723 I DataFileManager: DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-26 16:03:35.133  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:35.196  1615  1914 I SP      : Scheduling: download registered, 0 started, 0 paused, 0 scheduled, 1 pending: kc_tflite_model:tflite-kc-en_us_secagg-20220805_235142 @ {m:b:u:l, fg}
+12-26 16:03:35.196  1615  1914 I SP      : GC for 'kc_tflite_model' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:35.196  1615  1914 I SP      : GC for 'kc_tflite_model' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:35.196  1615  1914 I SP      : GC for 'kc_tflite_model' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:35.197  1615  1914 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): kc_tflite_model.sync cancelled; expected if new request supersedes pending one.
+12-26 16:03:35.197  1615  1914 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): kc_tflite_model.sync cancelled; expected if new request supersedes pending one.
+12-26 16:03:35.197  1615  1914 I AbstractSyncResultCallback: AbstractSyncResultCallback.onFailure():36 onFailure(): kc_tflite_model.sync cancelled; expected if new request supersedes pending one.
+12-26 16:03:35.213  1615  1921 I CrankEngineLocales: CrankEngineLocales.getLocaleToUseForCrankEngine():66 Using locale en_US for emoji prediction
+12-26 16:03:35.321   899   971 D EGL_emulation: app_time_stats: avg=68.02ms min=31.44ms max=130.30ms count=13
+12-26 16:03:35.332   540   562 W system_server: Long monitor contention with owner binder:540_9 (992) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=0 in void com.android.server.wm.WindowSurfacePlacer$Traverser.run() for 272ms
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: InputConnectionWrapper.waitForInputConnectionFutureInternal():1530 Failed to get the input connection call's result.
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: java.util.concurrent.TimeoutException: Waited 500 milliseconds (plus 1 milliseconds, 119306 nanoseconds delay) for muo@c83c0a3[status=PENDING, info=[task=[running=[RUNNING ON ICWrapper-1], huw@9dcdfa0]]]
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at mrp.get(PG:46)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at hvf.h(PG:1)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at hvf.w(PG:5)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at pgk.n(PG:6)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at hvo.z(PG:1)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at hvo.m(PG:1)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at hvo.p(PG:5)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at hvf.b(PG:14)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at dfg.onUpdateSelection(PG:5)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at android.inputmethodservice.InputMethodService$InputMethodSessionImpl.updateSelection(InputMethodService.java:1281)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at android.inputmethodservice.IInputMethodSessionWrapper.executeMessage(IInputMethodSessionWrapper.java:107)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at com.android.internal.os.HandlerCaller$MyHandler.handleMessage(HandlerCaller.java:44)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at android.os.Looper.loop(Looper.java:294)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-26 16:03:35.379  1615  1615 E InputConnectionWrapper: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-26 16:03:35.381  1615  1615 W InputConnectionWrapper: InputConnectionWrapper.recordDuration():1451 IPC IC_GET_SURROUNDING_TEXT took 513 ms
+12-26 16:03:35.403   420   437 W TransactionTracing: Could not find layer id 694
+12-26 16:03:35.440  5210  5210 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-26 16:03:35.446  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:1917fb38: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 16:03:35.446  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:1917fb38: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 16:03:35.458  5210  6890 D InteractionJankMonitor: end failed due to timeout, CUJ=IME_INSETS_ANIMATION
+12-26 16:03:35.563  5210  5276 D EGL_emulation: app_time_stats: avg=287.61ms min=57.89ms max=2209.22ms count=10
+12-26 16:03:35.570  5210  5210 E ViewRootImpl: Calling showInsets(8,true) on window that no longer has views.
+12-26 16:03:35.570  5210  5210 D InsetsController: show(ime(), fromIme=true)
+12-26 16:03:35.571  5210  5210 W RemoteInputConnectionImpl: getSurroundingText on inactive InputConnection
+12-26 16:03:35.571  5210  5210 I ImeTracker: com.drbadr.myclinic.demo:776775bf: onShown
+12-26 16:03:35.574   540   992 I ImeTracker: com.drbadr.myclinic.demo:776775bf: setFinished on previously finished token at PHASE_NOT_SET with STATUS_SUCCESS
+12-26 16:03:35.581   540   992 I ImeTracker: com.drbadr.myclinic.demo:7b0bed8d: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 16:03:35.588  5210  5210 W RemoteInputConnectionImpl: getTextBeforeCursor on inactive InputConnection
+12-26 16:03:35.589  1615  1615 W InputConnectionWrapper: InputConnectionWrapper.recordDuration():1451 IPC IC_GET_TEXT_BEFORE_CURSOR took 207 ms
+12-26 16:03:35.590  5210  5210 W RemoteInputConnectionImpl: getSurroundingText on inactive InputConnection
+12-26 16:03:35.598  5210  5431 I OpenGLRenderer: Davey! duration=781ms; Flags=0, FrameTimelineVsyncId=65201, IntendedVsync=216543741310, Vsync=217193741284, InputEventId=0, HandleInputStart=217215190433, AnimationStart=217215197553, PerformTraversalsStart=217217230855, DrawStart=217217924650, FrameDeadline=216560407976, FrameInterval=217210148324, FrameStartTime=16666666, SyncQueued=217270970840, SyncStart=217292558200, IssueDrawCommandsStart=217293128871, SwapBuffers=217301527545, FrameCompleted=217347200540, DequeueBufferDuration=8002, QueueBufferDuration=166078, GpuCompleted=217347200540, SwapBuffersCompleted=217335421285, DisplayPresentTime=288234774265332736, CommandSubmissionCompleted=217301527545,
+12-26 16:03:35.602  5210  5210 W RemoteInputConnectionImpl: getTextBeforeCursor on inactive InputConnection
+12-26 16:03:35.604  1615  1615 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 16:03:35.605  1615  1615 I Choreographer: Skipped 51 frames!  The application may be doing too much work on its main thread.
+12-26 16:03:35.607  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onFinishInputView():2241
+12-26 16:03:35.607   540   991 I ImeTracker: com.drbadr.myclinic.demo:7b0bed8d: onFailed at PHASE_WM_HAS_IME_INSETS_CONTROL_TARGET
+12-26 16:03:35.607  1615  1615 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-26 16:03:35.608  1615  1615 I InputBundle: InputBundle.consumeEvent():923 Skip consuming an event as keyboard status is 0
+12-26 16:03:35.608  1615  1615 I KeyboardWrapper: KeyboardWrapper.consumeEvent():275 Skip consuming an event as current keyboard is deactivated (state=0, keyboard existence=true)
+12-26 16:03:35.608  1615  1615 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdown():77 shutdown()
+12-26 16:03:35.608  1615  1615 I AndroidIME: AbstractIme.onDeactivate():207 LatinIme.onDeactivate()
+12-26 16:03:35.609  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 16:03:35.609  1615  1722 W ModuleManager: ModuleManager.loadModule():450 Module jjj is not available
+12-26 16:03:35.610  1615  1722 I NebulaeTrainingCacheMetricsProcessor: NebulaeTrainingCacheMetricsProcessor.processEndSession():447 No input action collection in this session, skip logging.
+12-26 16:03:35.610  1615  2307 I Delight5Decoder: Delight5DecoderWrapper.setKeyboardLayout():457 setKeyboardLayout()
+12-26 16:03:35.612  1615  1914 I SP      : <==== Finishing job {m:b:u:l, fg}, 762 ms. elapsed since start
+12-26 16:03:35.612  1615  1914 I SuperpacksForegroundTaskService: SuperpacksForegroundTaskService.finishJob():54 SuperpacksForegroundTaskService.finishJob()
+12-26 16:03:35.612  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 16:03:35.612  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 16:03:35.612  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 16:03:35.614  1615  1615 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:03:35.625  1615  2307 W Delight5Decoder: Delight5DecoderWrapper.shouldAbandonMessage():1983 Detected old [FetchSuggestions] request in background: 18<19
+12-26 16:03:35.625  1615  1722 W LatinCommonCountersMetricsProcessor: LatinCommonCountersMetricsProcessor.processSuperpacksForegroundDownload():1082 processSuperpacksForegroundDownload(): undesired kc_tflite_model
+12-26 16:03:35.628  1615  1914 I SP      : Download stopped: kc_tflite_model:tflite-kc-en_us_secagg-20220805_235142, succeeded foreground, size: 38169
+12-26 16:03:35.630  5210  5210 E ImeBackDispatcher: Ime callback not found. Ignoring unregisterReceivedCallback. callbackId: 266857597
+12-26 16:03:35.631  5794  5794 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:03:35.632  5794  5794 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:03:35.635  5794  5794 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:03:35.643  1103  1451 D BtGatt.ScanManager: uid 10127 isForeground true scanMode -1
+12-26 16:03:35.643  1103  1451 D BtGatt.ScanManager: uid 10127 isForeground true scanMode -1
+12-26 16:03:35.648  1615  1896 D EGL_emulation: app_time_stats: avg=611.34ms min=500.87ms max=797.73ms count=3
+12-26 16:03:35.731  1615  1914 I SP      : Sync for kc_tflite_model succeeded in 599 ms: {added: [tflite-kc-en_us_secagg-20220805_235142], metadata: false
+12-26 16:03:35.739  1615  1914 I SP      : GC for 'kc_tflite_model' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 16:03:35.854   899   948 D SplashScreenView: Build android.window.SplashScreenView{cbe4718 V.E...... ......ID 0,0-0,0}
+12-26 16:03:35.854   899   948 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 16:03:35.854   899   948 D SplashScreenView: Branding: view: android.view.View{b3dc571 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 16:03:35.862  5210  5210 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ac2133a in: PAUSED
+12-26 16:03:35.862  5210  5210 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@ac2133a
+12-26 16:03:35.875   420   420 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 16:03:35.942  5321  5352 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 16:03:36.176   899   971 D EGL_emulation: app_time_stats: avg=722.81ms min=25.53ms max=4528.46ms count=7
+12-26 16:03:36.187   540   558 W ziparchive: Unable to open '/data/app/~~2VX1zEm6c4viPbYaFEz9Dw==/com.drbadr.myclinic.demo.test-TMyotL5qd5JhWQCxoRpIzQ==/base.dm': No such file or directory
+12-26 16:03:36.188   540   558 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +337ms
+12-26 16:03:36.218   540  1758 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 16:03:36.220  1173  2267 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=121, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@2b4f778
+12-26 16:03:36.240  1103  1451 D BtGatt.ScanManager: uid 10127 isForeground true scanMode -1
+12-26 16:03:36.240  1103  1451 D BtGatt.ScanManager: uid 10127 isForeground true scanMode -1
+12-26 16:03:36.269  1738  2225 I AiAiEcho: Predicting[0]:
+12-26 16:03:36.269  1738  2225 I AiAiEcho: EchoTargets:
+12-26 16:03:36.269  1738  2225 I AiAiEcho: Filtered by AiAi flag check:
+12-26 16:03:36.269  1738  2225 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 16:03:36.269  1738  2225 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 16:03:36.327  1865  1865 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 16:03:36.332   899   971 D EGL_emulation: app_time_stats: avg=24.43ms min=2.38ms max=135.90ms count=28
+12-26 16:03:36.364  1865  2433 I A       : Using proto config with mendel
+12-26 16:03:36.365  1865  2433 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 16:03:36.413  1173  1173 D SearchTargetUtil:  query= size=15
+12-26 16:03:36.413  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=boston bruins 2026 draft gamble,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=boston bruins 2026 draft gamble searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d8b1b912-43d8-4f2a-86d6-c1ccf0cdf54d
+12-26 16:03:36.413  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=orlando health cyber attack,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=orlando health cyber attack searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: eb410e73-37fd-4c12-b924-f97c0b1d48fa
+12-26 16:03:36.413  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=brad pitt movies cliff booth,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=brad pitt movies cliff booth searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 59ecebbb-bdca-45d6-ae1d-401c8f36feb4
+12-26 16:03:36.413  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=satellite study seasonal timing shifts,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=satellite study seasonal timing shifts searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 181bf83a-e76d-4c3c-ad09-8eedc4df62c6
+12-26 16:03:36.413  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pixel wallpaper,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=pixel wallpaper searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d3352429-c165-4848-866e-2e2185084e4f
+12-26 16:03:36.413  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=aston villa vs leeds prediction,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=aston villa vs leeds prediction searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ede12427-cb06-44b0-a100-32ad9ae07506
+12-26 16:03:36.413  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=apple tv shows cancelled,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=apple tv shows cancelled searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 74dac115-f2f2-4f4e-93c5-e1abcf633a37
+12-26 16:03:36.414  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=toyota celica rally reveal,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=toyota celica rally reveal searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 6e300403-ab1f-413f-87f6-8c54ac039429
+12-26 16:03:36.414  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cuba navy warship,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=cuba navy warship searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: cae1adef-aefd-43f6-9af9-952aace1a128
+12-26 16:03:36.414  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=reality movie tickets,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=reality movie tickets searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 1d4777ac-9bce-4dbb-9829-ad53e6ed090b
+12-26 16:03:36.414  1865  2433 I A       : Using proto config with mendel
+12-26 16:03:36.414  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=boston celtics,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=boston celtics searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c8282cba-531d-40d9-a106-bf31efadcc77
+12-26 16:03:36.414  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=mega millions,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=mega millions searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 529afc05-9c4d-41d7-947a-da827b74f991
+12-26 16:03:36.414  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=mount everest jost kobusch,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=mount everest jost kobusch searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b1f3971a-f614-4064-82ee-18407a70bf0b
+12-26 16:03:36.414  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=full moon supermoon,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=full moon supermoon searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 26ab73e0-81e8-4637-be99-cbd9dbd8a171
+12-26 16:03:36.414  1173  1173 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=storm flooding,group_id=web78406,response_id=c4c1463a-0827-4286-9a18-500fae9c4d0e,support_query_builder=false,} searchAction=storm flooding searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: da4ce02b-d2b7-4ad3-8787-eba61e44adac
+12-26 16:03:36.568  5210  5210 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ac2133a in: STOPPED
+12-26 16:03:36.569  5210  5210 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@ac2133a
+12-26 16:03:36.588  5210  5210 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ac2133a in: DESTROYED
+12-26 16:03:36.588  5210  5210 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 16:03:36.589  5210  5210 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@401fb8d
+12-26 16:03:36.651   540  2048 W InputManager-JNI: Input channel object '7897af2 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 16:03:36.682  5210  5260 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@91b7e56]
+12-26 16:03:36.685  5210  5260 I TestRunner: finished: paymentsScreenSecondTapAfterAGapSavesOnePayment(com.drbadr.myclinic.MoneyTapTest)
