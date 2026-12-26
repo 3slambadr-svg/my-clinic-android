@@ -1,0 +1,513 @@
+12-26 16:46:21.229  5239  5272 I TestRunner: started: queueRowHoldsTheLongNameAtNormalSize(com.drbadr.myclinic.layout.ExtremeDataLayoutTest)
+12-26 16:46:21.238  5239  5272 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@1afe7e5]
+12-26 16:46:21.259  5239  5272 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 16:46:21.386  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@2721799 in: PRE_ON_CREATE
+12-26 16:46:21.387  5239  5239 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 16:46:21.406  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@2721799 in: CREATED
+12-26 16:46:21.406  5239  5239 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@2721799
+12-26 16:46:21.407   898   967 D SplashScreenView: Build android.window.SplashScreenView{e81df5 V.E...... ......ID 0,0-0,0}
+12-26 16:46:21.407   898   967 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 16:46:21.407   898   967 D SplashScreenView: Branding: view: android.view.View{c73978a G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 16:46:21.409  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@2721799 in: STARTED
+12-26 16:46:21.410  5239  5239 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@2721799
+12-26 16:46:21.411  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@2721799 in: RESUMED
+12-26 16:46:21.411  5239  5239 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@2721799
+12-26 16:46:21.428  5239  5239 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 16:46:21.438   898   961 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@941407a
+12-26 16:46:21.439   546   887 W InputManager-JNI: Input channel object '98da5f7 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 16:46:21.542  5239  6429 W Firestore: (25.1.1) [WriteStream]: (a3ae618) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 53696): connect failed: ECONNREFUSED (Connection refused)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 16:46:21.542  5239  6429 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 16:46:21.542  5239  6429 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 16:46:21.542  5239  6429 W Firestore: 	... 15 more
+12-26 16:46:21.542  5239  6429 W Firestore: }.
+12-26 16:46:21.642   546   566 W ziparchive: Unable to open '/data/app/~~2_bZe6ivwJYk9-WkQiyHGg==/com.drbadr.myclinic.demo-8ElIv8F2pqv917RUFMTtIw==/base.dm': No such file or directory
+12-26 16:46:21.643   546   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity for user 0: +365ms
+12-26 16:46:21.662   546   985 I ImeTracker: com.drbadr.myclinic.demo:7b1b4bdc: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 16:46:21.664   546   985 I ImeTracker: com.drbadr.myclinic.demo:7b1b4bdc: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 16:46:21.667  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 16:46:21.682  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 16:46:21.682  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 16:46:21.682  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 16:46:21.682  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:46:21.704  5239  5248 I r.myclinic.demo: Background concurrent copying GC freed 394416(16MB) AllocSpace objects, 20(760KB) LOS objects, 49% free, 19MB/38MB, paused 36us,26us total 248.102ms
+12-26 16:46:21.746  5316  5316 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@71d8740
+12-26 16:46:21.771   546  2123 W InputManager-JNI: Input channel object '637ba01 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 16:46:21.823  1101  1423 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 16:46:21.823  1101  1423 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 16:46:21.831  5239  5272 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-26 16:46:21.874  1171  2473 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 16:46:21.874  1171  1505 I IPCThreadState: oneway function results for code 2 on binder at 0x7271a3b93770 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 16:46:21.877  1824  3201 I PBSessionCacheImpl: Deleted sessionId[8023835139264737] from persistence.
+12-26 16:46:21.880  1171  1216 I ImeTracker: com.google.android.apps.nexuslauncher:d5942383: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 16:46:21.880  1171  1216 I ImeTracker: com.google.android.apps.nexuslauncher:d5942383: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 16:46:21.885  1824  2567 W SearchServiceCore: Abort, client detached.
+12-26 16:46:21.994   898   961 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@669a471
+12-26 16:46:22.007   546   985 W InputManager-JNI: Input channel object 'dc5cd24 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 16:46:22.134  5221  5235 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-26 16:46:22.134  5221  5235 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+12-26 16:46:22.134  5221  5235 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-26 16:46:22.134  5221  5235 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-26 16:46:22.134  5221  5235 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+12-26 16:46:22.161   898   991 D EGL_emulation: app_time_stats: avg=86.79ms min=3.50ms max=271.12ms count=12
+12-26 16:46:23.328   898   991 D EGL_emulation: app_time_stats: avg=49.60ms min=2.90ms max=183.46ms count=23
+12-26 16:46:23.330  5239  5239 I ActivityThread: Schedule relaunch activity: com.drbadr.myclinic.MainActivity
+12-26 16:46:23.331  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@2721799 in: PAUSED
+12-26 16:46:23.331  5239  5239 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@2721799
+12-26 16:46:23.332  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@2721799 in: STOPPED
+12-26 16:46:23.332  5239  5239 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@2721799
+12-26 16:46:23.337  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@2721799 in: DESTROYED
+12-26 16:46:23.337  5239  5239 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 16:46:23.340  5239  5239 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@7fb1009
+12-26 16:46:23.340  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@f6644f9 in: PRE_ON_CREATE
+12-26 16:46:23.340  5239  5239 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was DESTROYED
+12-26 16:46:23.349  5239  5239 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 16:46:23.361  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@f6644f9 in: CREATED
+12-26 16:46:23.361  5239  5239 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@f6644f9
+12-26 16:46:23.362  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@f6644f9 in: STARTED
+12-26 16:46:23.362  5239  5239 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@f6644f9
+12-26 16:46:23.363  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@f6644f9 in: RESUMED
+12-26 16:46:23.363  5239  5239 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@f6644f9
+12-26 16:46:23.379  5239  5275 D EGL_emulation: app_time_stats: avg=873.33ms min=514.31ms max=1232.34ms count=2
+12-26 16:46:23.469  5239  5272 I layout-test: FONT requested=1.0 applied=1.0 screen=384x592dp window=Measured(w=768, h=1280)
+12-26 16:46:23.473  5239  5272 I layout-test: TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(449.0, 1038.0, 580.0, 1106.0)
+12-26 16:46:23.765  5239  5239 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-26 16:46:23.765  5239  5239 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-26 16:46:23.890  5239  5247 I r.myclinic.demo: JIT allocated 56KB for compiled code of void com.drbadr.myclinic.ui.bookings.BookingsScreenKt$BookingFormDialog$1$1.invoke(androidx.compose.runtime.Composer, int)
+12-26 16:46:23.891  5239  5247 I r.myclinic.demo: Compiler allocated 9468KB to compile void com.drbadr.myclinic.ui.bookings.BookingsScreenKt$BookingFormDialog$1$1.invoke(androidx.compose.runtime.Composer, int)
+12-26 16:46:24.101   546   985 I ImeTracker: com.drbadr.myclinic.demo:25e0a6ac: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 16:46:24.101   546   985 I ImeTracker: com.drbadr.myclinic.demo:25e0a6ac: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 16:46:24.103  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 16:46:24.103  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 16:46:24.103  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 16:46:24.103  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 16:46:24.103  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:46:24.352  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 16:46:24.353  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 16:46:24.353  5239  5239 I ImeTracker: com.drbadr.myclinic.demo:5c379bfe: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 16:46:24.353  5239  5239 D InsetsController: show(ime(), fromIme=false)
+12-26 16:46:24.353  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x8001(Normal) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, false)
+12-26 16:46:24.353  5239  5239 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{f680f1 VFED..... .F....ID 0,0-768,1184 aid=1073741825} flags=0 reason=SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 16:46:24.354  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 16:46:24.354  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:46:24.355  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x8001(Normal) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, true)
+12-26 16:46:24.358  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 16:46:24.358  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:46:24.358  1627  1627 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-26 16:46:24.360  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onCreateInputView():1768 onCreateInputView()
+12-26 16:46:24.370  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x8001(Normal) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}]}, false)
+12-26 16:46:24.371  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:46:24.371  1627  1627 W ModuleManager: ModuleManager.loadModule():450 Module erj is not available
+12-26 16:46:24.372  1627  1726 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-26 16:46:24.421  5239  5275 D EGL_emulation: app_time_stats: avg=41.20ms min=22.51ms max=106.06ms count=24
+12-26 16:46:24.431  5239  5239 I ImeTracker: com.drbadr.myclinic.demo:817a144f: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-26 16:46:24.431  5239  5239 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{f680f1 VFED..... .F....ID 0,0-768,1184 aid=1073741825} flags=0 reason=SHOW_SOFT_INPUT
+12-26 16:46:24.459  1627  1627 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-26 16:46:24.460  1627  1627 I LatinIme: LatinIme.<init>():328 Language = en-US
+12-26 16:46:24.464  1627  1627 I Delight5Facilitator: Delight5Facilitator.initializeForIme():777 initializeForIme() : Locale = [en_US], layout = qwerty
+12-26 16:46:24.464  1627  1627 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x8001(Normal) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}], IncognitoMode = false, DeviceLocked = false
+12-26 16:46:24.465  1627  1627 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.cancelShutdown():55 cancelShutdown()
+12-26 16:46:24.466  1627  1627 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.syncLanguagePacks():67 syncLanguagePacks()
+12-26 16:46:24.467  1627  1627 I LatinIme: LatinIme.updateEnableInlineSuggestionsOnDecoderSideFlags():1003 inline flag updated to:false
+12-26 16:46:24.473  1627  6662 I SpeechFactory: SpeechRecognitionFactory.maybeScheduleAutoPackDownloadForFallback():205 maybeScheduleAutoPackDownloadForFallback()
+12-26 16:46:24.473  1627  6662 I FallbackOnDeviceRecognitionProvider: FallbackOnDeviceRecognitionProvider.maybeScheduleAutoPackDownload():195 maybeScheduleAutoPackDownload() for language tag en-US
+12-26 16:46:24.473  1627  1627 I KeyboardWrapper: KeyboardWrapper.consumeEvent():275 Skip consuming an event as current keyboard is deactivated (state=0, keyboard existence=false)
+12-26 16:46:24.475  1627  1627 I KeyboardManager: KeyboardManager.requestKeyboard():146 Creating keyboard prime, imeId=ime_english_united_states, cacheKey=theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone
+12-26 16:46:24.479  1627  1627 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-26 16:46:24.479  1627  1627 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-26 16:46:24.479  1627  1627 I AndroidIME: KeyboardViewManager.updateKeyboardBackgroundFrameVisibility():357 Set background frame visibility. old:8, new:8
+12-26 16:46:24.479  1627  1627 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 16:46:24.479  1627  1627 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 16:46:24.479  1627  1627 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-26 16:46:24.480  1627  1627 I VoiceImeExtension: VoiceImeExtension.shouldStartVoiceInputAutomatically():383 No private IME option set to start voice input.
+12-26 16:46:24.499  5846  5846 D BoundBrokerSvc: onBind: Intent { act=com.google.firebase.dynamiclinks.service.START pkg=com.google.android.gms }
+12-26 16:46:24.499  5846  5846 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.firebase.dynamiclinks.service.START pkg=com.google.android.gms }
+12-26 16:46:24.504  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1155 update screenHeightWithoutNaviBar to: 1184
+12-26 16:46:24.504  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1161 update max height when insets changes
+12-26 16:46:24.508   546  2123 I ImeTracker: com.drbadr.myclinic.demo:5c379bfe: onFailed at PHASE_WM_SHOW_IME_RUNNER
+12-26 16:46:24.589  1627  1627 I KeyboardViewHelper: KeyboardViewHelper.getView():170 Get view with height ratio:1.000000
+12-26 16:46:24.619  1627  1627 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 250 height for app when screen height:1184, header height:88 and isFullscreenMode:false, so the max keyboard body height is:846
+12-26 16:46:24.619  1627  1627 I SoftKeyboardView: SoftKeyboardView.setMaxHeight():731 Set max keyboard height:846.
+12-26 16:46:24.622  1627  1627 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-26 16:46:24.622  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_OPTIONAL
+12-26 16:46:24.622  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-26 16:46:24.622  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = BODY, shownType = SHOW_MANDATORY
+12-26 16:46:24.622  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-26 16:46:24.622  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = FLOATING_CANDIDATES, shownType = HIDE
+12-26 16:46:24.622  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = false
+12-26 16:46:24.622  1627  1627 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-26 16:46:24.623  1627  1627 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-26 16:46:24.623  1627  1627 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-26 16:46:24.623  1627  1627 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 250 height for app when screen height:1184, header height:88 and isFullscreenMode:false, so the max keyboard body height is:846
+12-26 16:46:24.624  1627  1627 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-26 16:46:24.645  1627  1627 I AndroidIME: KeyboardViewManager.updateKeyboardBackgroundFrameVisibility():357 Set background frame visibility. old:8, new:8
+12-26 16:46:24.760  5846  5846 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:46:24.760  5846  5846 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:46:24.767  5846  5846 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:46:24.774  5846  5846 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:46:24.774  5846  5846 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:46:24.775  5846  5846 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:46:24.809   546  1883 I ImeTracker: com.drbadr.myclinic.demo:d9ae112c: onRequestShow at ORIGIN_SERVER_START_INPUT reason ATTACH_NEW_INPUT
+12-26 16:46:24.810  5239  5239 I ImeTracker: com.drbadr.myclinic.demo:3931ddd6: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 16:46:24.810  5239  5239 D InsetsController: show(ime(), fromIme=false)
+12-26 16:46:24.811  5239  5239 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{f680f1 VFED..... .F....ID 0,0-768,1184 aid=1073741825} flags=0 reason=SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 16:46:24.813  5239  5239 D InsetsController: show(ime(), fromIme=true)
+12-26 16:46:24.821  5239  5239 W RemoteInputConnectionImpl: getSurroundingText on inactive InputConnection
+12-26 16:46:24.822  5239  5239 I ImeTracker: com.drbadr.myclinic.demo:54289e2e: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-26 16:46:24.822  5239  5239 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{f680f1 VFED..... .F...... 0,0-768,1184 aid=1073741825} flags=0 reason=SHOW_SOFT_INPUT
+12-26 16:46:24.828  5239  5239 W RemoteInputConnectionImpl: getTextBeforeCursor on inactive InputConnection
+12-26 16:46:24.857  5239  5239 W RemoteInputConnectionImpl: getSurroundingText on inactive InputConnection
+12-26 16:46:24.933  5239  5239 W RemoteInputConnectionImpl: getTextBeforeCursor on inactive InputConnection
+12-26 16:46:24.960  1627  1627 W InputConnectionWrapper: InputConnectionWrapper.recordDuration():1451 IPC IC_GET_TEXT_BEFORE_CURSOR took 102 ms
+12-26 16:46:24.961  1627  1627 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 16:46:24.962  1627  2390 I Delight5Decoder: Delight5DecoderWrapper.setKeyboardLayout():457 setKeyboardLayout()
+12-26 16:46:24.978  1627  1627 I AndroidIME: KeyboardViewManager.saveKeyboardBottomGap():282 realScreenHeight: 0 screenHeightInInches: 4.000000
+12-26 16:46:24.978  1627  1627 I AndroidIME: keyboardHolderHeight: 502 navigationHeight: 96
+12-26 16:46:24.978  1627  1627 I AndroidIME: getKeyboardBodyViewHolderPaddingBottom(): 0 getKeyboardBottomGapFromScreen(): 0
+12-26 16:46:24.978  1627  1627 I AndroidIME: keyboardBottomGap: 96 bodyViewHolderBottomPadding: 0
+12-26 16:46:24.978  1627  1627 I AndroidIME: decorViewStableInsetBottom: 96 updated: false
+12-26 16:46:24.979  1627  2390 I Delight5Decoder: Delight5DecoderWrapper.setKeyboardLayout():457 setKeyboardLayout()
+12-26 16:46:24.982  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x8003(Phone) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, true)
+12-26 16:46:24.982  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 16:46:24.983  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:46:24.983  1627  1627 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-26 16:46:24.983  1627  1627 W SessionManager: SessionManager.endSession():96 Child session [INPUT_VIEW_SESSION] is not ended while ending session [{TRAINING_CACHE_SESSION=1798303584465, INPUT_VIEW_SESSION=1798303584371, IME_SESSION=1798303584459, INPUT_SESSION=1798303584358}], ending it now.
+12-26 16:46:24.983  1627  1627 W SessionManager: SessionManager.endSession():96 Child session [IME_SESSION] is not ended while ending session [{TRAINING_CACHE_SESSION=1798303584465, INPUT_VIEW_SESSION=1798303584371, IME_SESSION=1798303584459, INPUT_SESSION=1798303584358}], ending it now.
+12-26 16:46:24.990  1627  1627 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-26 16:46:24.990  1627  1627 I KeyboardWrapper: KeyboardWrapper.consumeEvent():275 Skip consuming an event as current keyboard is deactivated (state=0, keyboard existence=true)
+12-26 16:46:24.990  1627  1627 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdown():77 shutdown()
+12-26 16:46:24.990  1627  1627 I AndroidIME: AbstractIme.onDeactivate():207 LatinIme.onDeactivate()
+12-26 16:46:24.990  1627  1627 W SessionManager: SessionManager.endSession():88 Try to end a not begun session [IME_SESSION].
+12-26 16:46:24.990  1627  1627 E SessionManager: SessionManager.beginSession():60 Try to begin a session [IME_SESSION] whose parent [INPUT_VIEW_SESSION] hasn't begun.
+12-26 16:46:24.991  1627  1726 W ModuleManager: ModuleManager.loadModule():450 Module jjj is not available
+12-26 16:46:24.991  1627  1627 I KeyboardManager: KeyboardManager.requestKeyboard():146 Creating keyboard prime, imeId=phone_number, cacheKey=theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone
+12-26 16:46:24.991  1627  1726 I NebulaeTrainingCacheMetricsProcessor: NebulaeTrainingCacheMetricsProcessor.processEndSession():447 No input action collection in this session, skip logging.
+12-26 16:46:24.995  1627  1627 I HardKeyTracker: HardKeyTracker.unregisterKeySequence():88 Unregister key sequence hox{callback=bxi@a4d5b6, lastModifier=0, keyCodes=[57, 57], actions=[1, 0]}
+12-26 16:46:24.995  1627  1627 I HardKeyTracker: HardKeyTracker.unregisterKeySequence():88 Unregister key sequence hox{callback=bxi@a4d5b6, lastModifier=0, keyCodes=[58, 58], actions=[1, 0]}
+12-26 16:46:24.996  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x8003(Phone) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}]}, true)
+12-26 16:46:24.996  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:46:24.996  1627  1627 W ModuleManager: ModuleManager.loadModule():450 Module erj is not available
+12-26 16:46:24.996  1627  1726 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-26 16:46:25.019  1627  1627 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-26 16:46:25.021  1627  1627 I KeyboardManager: KeyboardManager.requestKeyboard():128 Using cached keyboard prime, imeId=phone_number
+12-26 16:46:25.021  1627  1627 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-26 16:46:25.021  1627  1627 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-26 16:46:25.021  1627  1627 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 16:46:25.021  1627  1627 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 16:46:25.022  1627  1627 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-26 16:46:25.023  1627  1627 I CurrentMicStatusHolder: CurrentMicStatusHolder.onStartInputView():79 Current Mic status = {MicIconHidden-SettingOff,MicIconHidden-PasswordOrNumberOrDateInputType,}
+12-26 16:46:25.023  1627  1627 I VoiceImeExtension: VoiceImeExtension.shouldStartVoiceInputAutomatically():383 No private IME option set to start voice input.
+12-26 16:46:25.025   546   887 I ImeTracker: com.drbadr.myclinic.demo:d9ae112c: onFailed at PHASE_WM_SHOW_IME_RUNNER
+12-26 16:46:25.026   546   887 I ImeTracker: com.drbadr.myclinic.demo:3931ddd6: onFailed at PHASE_WM_SHOW_IME_RUNNER
+12-26 16:46:25.030  5239  5239 D InsetsController: show(ime(), fromIme=true)
+12-26 16:46:25.031  5239  5239 I ImeTracker: com.drbadr.myclinic.demo:54289e2e: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-26 16:46:25.031  5239  5239 I ImeTracker: com.drbadr.myclinic.demo:817a144f: onShown
+12-26 16:46:25.055  5846  5846 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:46:25.055  5846  5846 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:46:25.064  5846  5846 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:46:25.095  5239  5239 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@223115110 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@f39be99
+12-26 16:46:25.098  5239  5239 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@1da02f7
+12-26 16:46:25.110  5239  5275 D EGL_emulation: app_time_stats: avg=139.49ms min=62.28ms max=231.27ms count=8
+12-26 16:46:25.112  1627  1627 I KeyboardViewHelper: KeyboardViewHelper.getView():170 Get view with height ratio:1.000000
+12-26 16:46:25.122  5239  5275 D OpenGLRenderer: endAllActiveAnimators on 0x727343cfa7e0 (UnprojectedRipple) with handle 0x7271a3b9f680
+12-26 16:46:25.123   546  1883 W InputManager-JNI: Input channel object '621e320 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 16:46:25.128  1627  1627 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 250 height for app when screen height:1184, header height:88 and isFullscreenMode:false, so the max keyboard body height is:846
+12-26 16:46:25.128  1627  1627 I SoftKeyboardView: SoftKeyboardView.setMaxHeight():731 Set max keyboard height:846.
+12-26 16:46:25.132  1627  1627 W KeyboardDef: KeyboardDef.getKeyboardViewDef():670 KeyboardViewDef is not found: keyboardDef=iia{className=.latin.keyboard.LatinDialKeyboard, id=#0x7f0b05b5, initialStates=0, keyboardViewDefs=[iit{direction=LOCALE, id=#0x7f0b0132, isScalable=false, layoutId=#0x7f0e0403, type=HEADER, touchable=true}, iit{direction=null, id=#0x7f0b0132, isScalable=true, layoutId=#0x7f0e044c, type=BODY, touchable=true}], keyTextSizeRatio=1.0, persistentStates=0, persistentStatesPrefKey=null, popupBubbleLayoutId=#0x7f0e04dd, recentKeyLayoutId=0, recentKeyPopupLayoutId=0, recentKeyType=null, rememberRecentKey=NONE, sessionStates=0}, type=FLOATING_CANDIDATES, id=2131427634
+12-26 16:46:25.132  1627  1627 W Keyboard: Keyboard.getKeyboardViewHelper():619 null helper is returned: keyboardDef=iia{className=.latin.keyboard.LatinDialKeyboard, id=#0x7f0b05b5, initialStates=0, keyboardViewDefs=[iit{direction=LOCALE, id=#0x7f0b0132, isScalable=false, layoutId=#0x7f0e0403, type=HEADER, touchable=true}, iit{direction=null, id=#0x7f0b0132, isScalable=true, layoutId=#0x7f0e044c, type=BODY, touchable=true}], keyTextSizeRatio=1.0, persistentStates=0, persistentStatesPrefKey=null, popupBubbleLayoutId=#0x7f0e04dd, recentKeyLayoutId=0, recentKeyPopupLayoutId=0, recentKeyType=null, rememberRecentKey=NONE, sessionStates=0}, type=FLOATING_CANDIDATES, helpersCreated=[hzo@2425c3a, hzo@d3720eb, null],
+12-26 16:46:25.132  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = HIDE
+12-26 16:46:25.132  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = false
+12-26 16:46:25.132  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = BODY, shownType = SHOW_MANDATORY
+12-26 16:46:25.132  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-26 16:46:25.133  1627  1627 W Keyboard: Keyboard.getKeyboardViewHelper():619 null helper is returned: keyboardDef=iia{className=.latin.keyboard.LatinDialKeyboard, id=#0x7f0b05b5, initialStates=0, keyboardViewDefs=[iit{direction=LOCALE, id=#0x7f0b0132, isScalable=false, layoutId=#0x7f0e0403, type=HEADER, touchable=true}, iit{direction=null, id=#0x7f0b0132, isScalable=true, layoutId=#0x7f0e044c, type=BODY, touchable=true}], keyTextSizeRatio=1.0, persistentStates=0, persistentStatesPrefKey=null, popupBubbleLayoutId=#0x7f0e04dd, recentKeyLayoutId=0, recentKeyPopupLayoutId=0, recentKeyType=null, rememberRecentKey=NONE, sessionStates=0}, type=FLOATING_CANDIDATES, helpersCreated=[hzo@2425c3a, hzo@d3720eb, null],
+12-26 16:46:25.133  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = FLOATING_CANDIDATES, shownType = HIDE
+12-26 16:46:25.133  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = false
+12-26 16:46:25.133  1627  1627 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-26 16:46:25.133  1627  1627 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-26 16:46:25.133  1627  1627 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-26 16:46:25.150   898   991 D EGL_emulation: app_time_stats: avg=910.87ms min=75.40ms max=1746.33ms count=2
+12-26 16:46:25.163  5846  5846 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:46:25.163  5846  5846 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:46:25.188  5846  5846 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 16:46:25.206  5239  5239 I ImeTracker: com.drbadr.myclinic.demo:28c4fa4d: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 16:46:25.209  5239  5239 I ImeTracker: com.drbadr.myclinic.demo:28c4fa4d: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 16:46:25.260   546  2893 I ImeTracker: com.drbadr.myclinic.demo:e97458dc: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 16:46:25.403  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onFinishInputView():2241
+12-26 16:46:25.404  1627  1627 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-26 16:46:25.405  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 16:46:25.431   546  2893 I ImeTracker: com.drbadr.myclinic.demo:e97458dc: onFailed at PHASE_WM_HAS_IME_INSETS_CONTROL_TARGET
+12-26 16:46:25.435  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 16:46:25.435  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 16:46:25.435  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 16:46:25.435  1627  1627 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 16:46:25.436  1627  1627 I HardKeyTracker: HardKeyTracker.registerKeySequence():62 Register key sequence hox{callback=eac@35c4cd9, lastModifier=0, keyCodes=[57, 57], actions=[1, 0]}
+12-26 16:46:25.436  1627  1627 I HardKeyTracker: HardKeyTracker.registerKeySequence():62 Register key sequence hox{callback=eac@5aad94c, lastModifier=0, keyCodes=[58, 58], actions=[1, 0]}
+12-26 16:46:25.447  5239  5275 D EGL_emulation: app_time_stats: avg=91.34ms min=28.12ms max=378.11ms count=11
+12-26 16:46:25.475  5239  5239 E ImeBackDispatcher: Ime callback not found. Ignoring unregisterReceivedCallback. callbackId: 223115110
+12-26 16:46:25.520  5239  5272 I layout-test: TAP tab «الحجوزات» #1/2 bounds=Rect.fromLTRB(449.0, 1038.0, 580.0, 1106.0)
+12-26 16:46:26.164   898   991 D EGL_emulation: app_time_stats: avg=26.80ms min=2.42ms max=85.38ms count=24
+12-26 16:46:26.477  5239  5275 D EGL_emulation: app_time_stats: avg=36.71ms min=21.32ms max=57.03ms count=26
+12-26 16:46:26.556  5239  6429 W Firestore: (25.1.1) [WriteStream]: (a3ae618) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 53696): connect failed: ECONNREFUSED (Connection refused)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 16:46:26.556  5239  6429 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 16:46:26.556  5239  6429 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 16:46:26.556  5239  6429 W Firestore: 	... 15 more
+12-26 16:46:26.556  5239  6429 W Firestore: }.
+12-26 16:46:27.195   898   991 D EGL_emulation: app_time_stats: avg=25.74ms min=1.55ms max=99.87ms count=32
+12-26 16:46:28.758  5239  5250 W System  : A resource failed to call release.
+12-26 16:46:28.758  5239  5250 W System  : A resource failed to call release.
+12-26 16:46:29.975   898   898 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 16:46:33.946  5239  5272 I layout-test: LAYOUTCHECK FAIL (prerequisite) new booking — the booking dialog never opened
+12-26 16:46:33.946  5239  5272 I layout-test: SEED the mixed Latin/emoji patient was not created
+12-26 16:46:33.947  5239  5272 I layout-test: TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(580.0, 1038.0, 712.0, 1106.0)
+12-26 16:46:33.986  5239  5275 D EGL_emulation: app_time_stats: avg=3752.26ms min=38.24ms max=7466.29ms count=2
+12-26 16:46:34.255  5239  5272 I layout-test: LABELBOX screen=home queue font=1.0 384x592dp «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» node=0x0 box=200x190 wants=200x190 lines=5 node-ne-box
+12-26 16:46:34.265  5239  5272 I layout-test: LABEL ok-checked home queue «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 1.0
+12-26 16:46:34.269  5239  5272 I layout-test: LAYOUTCHECK SKIP «Mariam Ali مريم علي حسن 2026 😀» on home queue — not on the screen
+12-26 16:46:34.337  5239  6429 W Firestore: (25.1.1) [WriteStream]: (a3ae618) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 53696): connect failed: ECONNREFUSED (Connection refused)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 16:46:34.337  5239  6429 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 16:46:34.337  5239  6429 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 16:46:34.337  5239  6429 W Firestore: 	... 15 more
+12-26 16:46:34.337  5239  6429 W Firestore: }.
+12-26 16:46:34.565  5239  5272 I layout-test: SHOTSIDECAR extreme-home-f1.0-f1.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/extreme-home-f1.0-f1.0-384x592dp.json texts=65
+12-26 16:46:34.565  5239  5272 I layout-test: SHOT extreme-home-f1.0-f1.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/extreme-home-f1.0-f1.0-384x592dp.png 768x1280
+12-26 16:46:35.254  1824  2567 I WorkerManager: dispose()
+12-26 16:46:35.254  1824  2567 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 16:46:35.535  5239  5239 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@0@com.drbadr.myclinic.demo>
+12-26 16:46:36.131  5239  5239 I ActivityThread: Schedule relaunch activity: com.drbadr.myclinic.MainActivity
+12-26 16:46:36.132  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@f6644f9 in: PAUSED
+12-26 16:46:36.132  5239  5239 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@f6644f9
+12-26 16:46:36.133  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@f6644f9 in: STOPPED
+12-26 16:46:36.133  5239  5239 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@f6644f9
+12-26 16:46:36.139  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@f6644f9 in: DESTROYED
+12-26 16:46:36.139  5239  5239 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 16:46:36.142  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@aa88f0a in: PRE_ON_CREATE
+12-26 16:46:36.142  5239  5239 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was DESTROYED
+12-26 16:46:36.146  5239  5239 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 16:46:36.158  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@aa88f0a in: CREATED
+12-26 16:46:36.158  5239  5239 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@aa88f0a
+12-26 16:46:36.159  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@aa88f0a in: STARTED
+12-26 16:46:36.159  5239  5239 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@aa88f0a
+12-26 16:46:36.160  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@aa88f0a in: RESUMED
+12-26 16:46:36.160  5239  5239 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@aa88f0a
+12-26 16:46:36.173  5239  5275 D EGL_emulation: app_time_stats: avg=68.65ms min=19.79ms max=1283.00ms count=30
+12-26 16:46:36.188   898   967 D SplashScreenView: Build android.window.SplashScreenView{a356f8d V.E...... ......ID 0,0-0,0}
+12-26 16:46:36.188   898   967 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 16:46:36.188   898   967 D SplashScreenView: Branding: view: android.view.View{4cba542 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 16:46:36.190  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@aa88f0a in: PAUSED
+12-26 16:46:36.190  5239  5239 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@aa88f0a
+12-26 16:46:36.246   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 16:46:36.270   898   991 D EGL_emulation: app_time_stats: avg=951.80ms min=5.56ms max=14280.36ms count=16
+12-26 16:46:36.271  5316  5337 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 16:46:36.405   546   566 W ziparchive: Unable to open '/data/app/~~0J4xa8tIBmRxcUvVLWoPMQ==/com.drbadr.myclinic.demo.test-cfrVSg2rhvTaFaKP7QRcNg==/base.dm': No such file or directory
+12-26 16:46:36.409   546   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +220ms
+12-26 16:46:36.426   546  1723 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 16:46:36.430  1171  2473 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=409, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@22a673a
+12-26 16:46:36.462  1710  2036 I AiAiEcho: Predicting[0]:
+12-26 16:46:36.462  1710  2036 I AiAiEcho: EchoTargets:
+12-26 16:46:36.462  1710  2036 I AiAiEcho: Filtered by AiAi flag check:
+12-26 16:46:36.462  1710  2036 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 16:46:36.462  1710  2036 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 16:46:36.500  1824  2567 I A       : Using proto config with mendel
+12-26 16:46:36.503  1824  2567 I A       : Using proto config with mendel
+12-26 16:46:36.504  1824  2567 I A       : Using proto config with mendel
+12-26 16:46:36.504  1824  2567 I A       : Using proto config with mendel
+12-26 16:46:36.504  1824  2567 I A       : Using proto config with mendel
+12-26 16:46:36.504  1824  2567 I A       : Merging legacy hotword config map with new proto.
+12-26 16:46:36.504  1824  2567 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 16:46:36.504  1824  2567 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 16:46:36.504  1824  2567 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 16:46:36.504  1824  2567 I A       : Skipping. Expected model: 2 Found: 1
+12-26 16:46:36.504  1824  2567 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 16:46:36.505  1824  2567 I A       : Using proto config with mendel
+12-26 16:46:36.505  1824  2567 I A       : Using proto config with mendel
+12-26 16:46:36.505  1824  2567 I A       : Using proto config with mendel
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.<init>(PG:5)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.features.n.a.c.<init>(PG:16)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.b.a(PG:14)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.x.<init>(PG:7)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.akd.b(PG:15)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at dagger.a.e.b(PG:1)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.a.a.a(PG:3)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.f(Unknown Source:2541)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.b(PG:1)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.service.g.a.c.a(PG:2)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dx.a(PG:1)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.common.util.concurrent.cv.run(PG:4)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 16:46:36.508  1824  2485 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 16:46:36.521  1824  2567 I MicroDetectionState: Should stop hotword detection immediately - true
+12-26 16:46:36.537  1824  1845 I earchbox:search: JIT allocated 79KB for compiled code of java.lang.Object com.google.android.apps.gsa.binaries.velvet.app.akj.a()
+12-26 16:46:36.537  1824  1845 I earchbox:search: Compiler allocated 4258KB to compile java.lang.Object com.google.android.apps.gsa.binaries.velvet.app.akj.a()
+12-26 16:46:36.537  1101  1423 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 16:46:36.538  1101  1423 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 16:46:36.559  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@aa88f0a in: STOPPED
+12-26 16:46:36.560  5239  5239 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@aa88f0a
+12-26 16:46:36.563  5846  5958 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=null serviceId=36
+12-26 16:46:36.570  5846  5846 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 16:46:36.570  5846  5846 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 16:46:36.571  5239  5239 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@aa88f0a in: DESTROYED
+12-26 16:46:36.571  5239  5239 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 16:46:36.573  1824  2484 I A       : Creating in-process transport to InProcessServerAddress[com.google.android.googlequicksearchbox/OnDeviceServer[Hash:224929206]]
+12-26 16:46:36.576   546  2123 W InputManager-JNI: Input channel object '1951178 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 16:46:36.580  5239  5272 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@1afe7e5]
+12-26 16:46:36.581  1171  1171 D SearchTargetUtil:  query= size=15
+12-26 16:46:36.581  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=3d printer,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=3d printer searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 8eb5070f-cdc7-432a-816f-4ffc85b2e0f6
+12-26 16:46:36.581  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=satellite study seasonal timing shifts,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=satellite study seasonal timing shifts searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c2cf8787-630f-4f61-bfe7-69b11f665868
+12-26 16:46:36.581  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=google internal pixel backgrounds,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=google internal pixel backgrounds searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 096ff999-e2bd-40eb-9b1f-389e91890fb8
+12-26 16:46:36.581  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=matteo paz nasa ai discovery,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=matteo paz nasa ai discovery searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 95e2b140-f5d7-42e0-925b-c6c09202ff73
+12-26 16:46:36.581  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=plastic warhound titan,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=plastic warhound titan searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5afced5b-d7a2-4eba-a379-e983a847914d
+12-26 16:46:36.581  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=miami heat dancer collapsed,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=miami heat dancer collapsed searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 96c97103-47d2-4ed2-8d61-2dadbfa7a5e9
+12-26 16:46:36.581  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=dry dock,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=dry dock searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 68b4e561-a678-4aa3-99b5-09d6e3eeb70f
+12-26 16:46:36.581  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=black snake short drama,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=black snake short drama searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 22be09a7-b21f-4aaf-a002-41a16e442d44
+12-26 16:46:36.582  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nba spurs knicks,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=nba spurs knicks searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 373663e9-02f3-4674-a811-49f7b44433b4
+12-26 16:46:36.582  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cuba tensions military aircraft florida,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=cuba tensions military aircraft florida searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b0b51520-0500-4a19-9331-165151ca6440
+12-26 16:46:36.582  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=notorious toyota supra comeback,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=notorious toyota supra comeback searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b3a1683f-a78f-4a75-8c06-7fbf4e2756cb
+12-26 16:46:36.582  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=vanguard morningstar growth etf performance,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=vanguard morningstar growth etf performance searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b48d8559-9513-45a8-a4c9-287158e7ec10
+12-26 16:46:36.582  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=world juniors hockey,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=world juniors hockey searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 8a71b77f-c50b-434e-83b1-2fdd815a7288
+12-26 16:46:36.582  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=irs,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=irs searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b7efc1eb-7361-43d1-ac86-8f22b43a4997
+12-26 16:46:36.582  1171  1171 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=3 body problem season 2,group_id=web586328,response_id=9b72482d-c856-4032-8f0a-7916e5703022,support_query_builder=false,} searchAction=3 body problem season 2 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3b9a4995-605a-47c1-81a1-274c021ff7d0
+12-26 16:46:36.587  5239  5272 E TestRunner: failed: queueRowHoldsTheLongNameAtNormalSize(com.drbadr.myclinic.layout.ExtremeDataLayoutTest)
+12-26 16:46:36.587  5239  5272 E TestRunner: ----- begin exception -----
+12-26 16:46:36.588  1824  2567 I MicroDetectionState: Should stop hotword detection immediately - true
+12-26 16:46:36.589  1824  2567 I A       : Using proto config with mendel
+12-26 16:46:36.589  1824  2567 I A       : Using proto config with mendel
+12-26 16:46:36.589  5239  5272 E TestRunner: java.lang.AssertionError: home queue at font 1.0
+12-26 16:46:36.589  5239  5272 E TestRunner: prerequisite not met: new booking — the booking dialog never opened
+12-26 16:46:36.589  5239  5272 E TestRunner: skipped: «Mariam Ali مريم علي حسن 2026 😀» on home queue — not on the screen
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:117)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.queueRowHoldsTheLongNameAtNormalSize(ExtremeDataLayoutTest.kt:42)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-26 16:46:36.589  5239  5272 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-26 16:46:36.589  5239  5272 E TestRunner: ----- end exception -----
+12-26 16:46:36.590  5846  5958 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-26 16:46:36.591  5239  5272 I TestRunner: finished: queueRowHoldsTheLongNameAtNormalSize(com.drbadr.myclinic.layout.ExtremeDataLayoutTest)
