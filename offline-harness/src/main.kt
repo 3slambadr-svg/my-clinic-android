@@ -274,6 +274,19 @@ fun main() {
     pcheck("cloud_pending.fresh_instance_says_queued", sess2.writeState("payments", "pay-sess").toString(), "QUEUED")
     FakeServer.pendingDocs.remove("$CLINIC/payments/pay-sess")
 
+    // نفس القاعدة بعد إعادة تشغيل والتحميل فشل: مستند موجود في السحابة، والنسخة دي
+    // ماشافتهوش في أي تحميل. ممنوع تقول ACKED — «اتحفظ» ادعاء محتاج دليل حالي.
+    // الضابط في الاتجاه التاني هو cloud_pending.reads_acked_after_cleared فوق.
+    FakeServer.mode = FakeServer.Mode.ERROR
+    val nf = FirestoreRepo("uid-doctor", readOnly = false)
+    nf.loadAll { _, _ -> }
+    println("failed load: state=${nf.writeState("payments", "pay-cloud")} | in mirror=${nf.paymentsOf("p-queue").map { it.id }}")
+    pcheck("restart_after_failed_load.unknown_row_is_queued",
+        nf.writeState("payments", "pay-cloud").toString(), "QUEUED")
+    pcheck("restart_after_failed_load.no_acked_claim",
+        (nf.writeState("payments", "pay-cloud") != WriteState.ACKED).toString(), "true")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+
     // تعديل حالة اتسجل والشبكة واقعة، وبعدها تحميل ناجح: الصف لازم يفضل كامل
     // (اسم وسعر من السحابة) وحالته الجديدة من الطابور — مش حجز من غير اسم.
     seed("bookings/bk-q", "patientId" to "p-queue", "patientName" to "سارة",

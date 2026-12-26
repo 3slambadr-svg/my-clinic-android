@@ -136,9 +136,15 @@ class OfflineOverlayTest {
     @Test
     fun writeStateReadsTheOutbox() {
         val repo = FirestoreRepo("uid-doctor", readOnly = false)
+        // «اتحفظ» ادعاء محتاج دليل حالي: المستند لازم يكون جه في تحميل نجح. المستودع
+        // ده لسه ماحمّلش حاجة (ومفيش Firebase في تست JVM)، فالسطر ممنوع يقول ACKED —
+        // يقول «هيتبعت لما النت يرجع»، ودي مش ادعاء. النص التاني للقاعدة (مستند اتحمّل
+        // فعلًا بيقرا ACKED، والتحميل الفاشل بيقرا QUEUED) مقيس في هارنس التكافؤ
+        // `cloud_pending.*` و`restart_after_failed_load.*`، لأن بناء تحميل ناجح هنا
+        // محتاج `DocumentSnapshot` من SDK حقيقي.
         assertEquals(
-            "سجل مفيش عليه شغل: ACKED",
-            WriteState.ACKED, repo.writeState("payments", "pay-9")
+            "مفيش تحميل ولا شغل: QUEUED مش ACKED",
+            WriteState.QUEUED, repo.writeState("payments", "pay-9")
         )
 
         queuedPayment()
@@ -149,8 +155,8 @@ class OfflineOverlayTest {
 
         Outbox.remove("payments", "pay-9")
         assertEquals(
-            "خرج من الطابور: رجع ACKED",
-            WriteState.ACKED, repo.writeState("payments", "pay-9")
+            "خرج من الطابور ومفيش تحميل يثبت إن السحابة خدته: لسه QUEUED",
+            WriteState.QUEUED, repo.writeState("payments", "pay-9")
         )
 
         Outbox.enqueueDelete("payments", "pay-9", "uid-doctor")

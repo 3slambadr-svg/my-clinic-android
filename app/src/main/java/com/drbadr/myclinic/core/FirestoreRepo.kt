@@ -78,6 +78,13 @@ class FirestoreRepo(
      * بيتحط فوقه. مقصور على اللي في الطابور، مش كل المستندات.
      */
     private val cloudDocs = mutableMapOf<String, Map<String, DocumentSnapshot>>()
+    /**
+     * اللي نزل فعلًا في آخر تحميل ناجح لكل مجموعة. ده الدليل الوحيد اللي بيسمح لسطر
+     * يقول «اتحفظ»: المستند موجود في تحميل نجح، ومفيش عليه شغل في الطابور، والسحابة
+     * ماقالتش إنه معلّق. من غير الدليل ده السطر بيقول «هيتبعت لما النت يرجع» — أدق
+     * من ادعاء إن السحابة خدته.
+     */
+    private val loadedIds = mutableMapOf<String, MutableSet<String>>()
 
     /** حالة كل سجل على حدة — الشاشة بتعرض حالة السطر بتاعها، مش حالة عامة. */
     private val writeStates = mutableMapOf<String, WriteState>()
@@ -201,6 +208,7 @@ class FirestoreRepo(
         val queued = Outbox.pendingIds(name)
         cloudDocs[name] = if (queued.isEmpty()) emptyMap()
             else docs.filter { it.id in queued }.associateBy { it.id }
+        loadedIds[name] = docs.map { it.id }.toMutableSet()
         clearRows(name)
         docs.forEach { d -> rowOf(name, d.id, DocFields(d))?.let { mergeRow(name, it) } }
     }
@@ -401,7 +409,10 @@ class FirestoreRepo(
         if (cloudPending[key] == true) return WriteState.QUEUED
         // شوفناه في تحميل ومكانش معلّق → السحابة أكدته.
         if (cloudPending[key] == false) return WriteState.ACKED
-        // مش عارفين حاجة عنه. «اتحفظ» ادعاء، و«مستنية تتبعت» مش ادعاء — بنقول التانية.
+        // الدليل التاني: المستند كان في تحميل نجح للمجموعة دي. ده «اتحفظ» بحق.
+        if (loadedIds[collection]?.contains(id) == true) return WriteState.ACKED
+        // مش عارفين حاجة عنه: التحميل فشل أو المستند مش في المرآة. «اتحفظ» ادعاء،
+        // و«مستنية تتبعت» مش ادعاء — بنقول التانية.
         return WriteState.QUEUED
     }
 
@@ -417,7 +428,7 @@ class FirestoreRepo(
         patientList.clear(); bookingList.clear(); visitList.clear(); paymentList.clear()
         followUpList.clear(); serviceList.clear(); expenseList.clear(); supplyList.clear()
         rxList.clear(); discountList.clear(); storeList.clear(); storePayList.clear()
-        pendingWrites.clear(); writeStates.clear()
+        pendingWrites.clear(); writeStates.clear(); loadedIds.clear()
         loaded = false; lastError = null
         Outbox.parkForSignOut()
     }
