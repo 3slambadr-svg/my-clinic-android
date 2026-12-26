@@ -131,7 +131,12 @@ object AlertSignal {
  * بقى يقف فوق الشريط، الـ١٠٤dp دول بقوا فراغ ميت في آخر كل ليستة — فالرقم الكبير
  * اتنقل للمكان الصح: على صندوق المحتوى في App.kt، واللي فضل هنا تنفّس بسيط.
  */
-fun Modifier.screenBottomInset(): Modifier = padding(bottom = 8.dp)
+fun Modifier.screenBottomInset(): Modifier =
+    // الاسم ده كان بيكدب: كان بيدي 8dp بس ويسمّي نفسه «حافة الشاشة». الحافة الحقيقية
+    // هي شريط النظام، و`navigationBarsPadding` بتقراها من النظام. جوه الشل مابتتكررش
+    // (الـinset بيتاكل في الأب)، فمابتدّيش مسافة زيادة على كل ليستة — لكن أي شاشة
+    // بتترسم بره الشل بقت تاخد الحافة الصح بدل 8dp.
+    navigationBarsPadding().padding(bottom = 8.dp)
 
 /** أيقونة من طقم الخط القديم، بسمك 1.7 ولون من اللوحة. */
 @Composable

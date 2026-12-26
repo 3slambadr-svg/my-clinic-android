@@ -9,23 +9,13 @@
 name: device-tests
 
 on:
-  # Dispatch بيسأل سؤال واحد (كلاس معيّن، وخط معيّن) فبياخد إيموليتور واحد.
   workflow_dispatch:
-    inputs:
-      test_classes:
-        description: 'كلاس أو أكتر بالفواصل (فاضي = السويت كلها)'
-        required: false
-        default: ''
-      font_scale:
-        description: 'خط غير خط اللين (فاضي = خط اللين)'
-        required: false
-        default: ''
   push:
     branches:
       - main
       - 'feat/**'
-      # الفرع اللي بيتشحن هو fix/integration، وكان مش في الليستة دي — فكل رقم
-      # جهاز كنا بنقوله بيوصف شجرة متأخرة عنه. الفرع اللي بيتشحن لازم يتقاس.
+      # الفرع اللي بيتشحن هو fix/integration وكان بره الليستة: كل رقم جهاز كنا
+      # بنقوله كان بيوصف شجرة متأخرة عنه. الفرع اللي بيتشحن لازم يتقاس.
       - 'fix/**'
       - 'lanes/**'
     paths-ignore:
@@ -36,36 +26,37 @@ permissions:
   contents: write
 
 jobs:
+  # مين اللينز اللي هتشتغل: الفرع بياخد إيموليتور واحد (الصغير، اللي بيوريك
+  # المشكلة الأول)، والليد اللي بيتشحن بياخد التلاتة. الشرط في job لوحده لأن
+  # `if` على الـjob مابيقراش `matrix` — الملف كله كان بيترفض بسبب ده.
+  setup:
+    name: pick the lanes for this ref
+    runs-on: ubuntu-latest
+    outputs:
+      lanes: ${{ steps.pick.outputs.lanes }}
+    steps:
+      - id: pick
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" = "refs/heads/fix/integration" ] || [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            echo 'lanes=[{"name":"api34-pixel5","api":34,"profile":"pixel_5","font":"1.0"},{"name":"api34-small","api":34,"profile":"Nexus 4","font":"1.0"},{"name":"api34-bigfont","api":34,"profile":"pixel_5","font":"1.3"}]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'lanes=[{"name":"api34-small","api":34,"profile":"Nexus 4","font":"1.0"}]' >> "$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT"
+
   device:
     name: androidTest · ${{ matrix.lane.name }}
+    needs: setup
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # إيموليتور واحد لكل فرع، وتلاتة على الليد اللي بيتشحن بس: الصغير هو اللي
-    # بيوريك المشكلة الأول، فمش محتاج تلات أجهزة على كل فرع عشان تعرف.
-    # ولو حد عمل dispatch، سؤاله واحد فبياخد لين واحد.
-    if: >-
-      ${{ (github.event_name == 'workflow_dispatch' && matrix.lane.name == 'api34-small')
-          || (github.event_name != 'workflow_dispatch' && (matrix.lane.name == 'api34-small'
-              || github.ref == 'refs/heads/fix/integration' || github.ref == 'refs/heads/main')) }}
     concurrency:
       group: device-tests-${{ matrix.lane.name }}-${{ github.ref }}
       cancel-in-progress: false
     strategy:
       fail-fast: false
       matrix:
-        lane:
-          - name: api34-pixel5
-            api: 34
-            profile: pixel_5
-            font: '1.0'
-          - name: api34-small
-            api: 34
-            profile: 'Nexus 4'
-            font: '1.0'
-          - name: api34-bigfont
-            api: 34
-            profile: pixel_5
-            font: '1.3'
+        lane: ${{ fromJSON(needs.setup.outputs.lanes) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -104,10 +95,9 @@ jobs:
       - name: Boot the emulator and run the tests
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          LANE_FONT: ${{ github.event.inputs.font_scale || matrix.lane.font }}
+          LANE_FONT: ${{ matrix.lane.font }}
           LANE_NAME: ${{ matrix.lane.name }}
           LANE_PROFILE: ${{ matrix.lane.profile }}
-          TEST_CLASSES: ${{ github.event.inputs.test_classes }}
         with:
           api-level: ${{ matrix.lane.api }}
           target: google_apis
@@ -135,7 +125,7 @@ jobs:
             adb shell settings get system font_scale | sed 's/^/effective_font_scale=/' | tee -a results/layout/lane-profile.txt;
             adb shell am force-stop com.drbadr.myclinic.demo || true;
             set +e;
-            TEST_FLAG=""; if [ -n "$TEST_CLASSES" ]; then TEST_FLAG="-Pandroid.testInstrumentationRunnerArguments.class=$TEST_CLASSES"; fi; printf 'test_classes=%s flag=%s\n' "$TEST_CLASSES" "$TEST_FLAG" | tee results/layout/class-filter.txt; gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true $TEST_FLAG; rc=$?;
+            gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; rc=$?;
             if [ "$LANE_NAME" = "api34-small" ]; then Q_RUNNER=com.drbadr.myclinic.demo.test/androidx.test.runner.AndroidJUnitRunner;
             Q_CLASS=com.drbadr.myclinic.QueuedPaymentRestartTest;
             Q_PKG=com.drbadr.myclinic.demo;
