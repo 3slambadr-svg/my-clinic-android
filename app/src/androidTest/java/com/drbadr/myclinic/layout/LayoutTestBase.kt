@@ -346,6 +346,11 @@ abstract class LayoutTestBase {
         }
         val i = nodes.indices.maxByOrNull { nodes[it].boundsInRoot.left }!!
         log("TAP drawer «$label» #$i/${nodes.size} bounds=${nodes[i].boundsInRoot}")
+        // الصف ممكن يكون تحت الشاشة في درج بيتزحلق. الدوسة على عقدة برّه الشاشة بتضيع
+        // بصمت، والاختبار يفتكر إنه داس — وده بالظبط اللي حصل مع «الوضع الليلي»:
+        // الصف اتلقى، والدوسة مشيت، والثيم مابدّلش.
+        runCatching { all[i].performScrollTo() }
+        rule.waitForIdle()
         all[i].performClick()
         rule.waitForIdle()
         return true
