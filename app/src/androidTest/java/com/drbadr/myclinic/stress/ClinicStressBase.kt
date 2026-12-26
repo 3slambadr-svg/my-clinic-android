@@ -56,8 +56,21 @@ open class ClinicStressBase {
 
     protected fun anything(): SemanticsMatcher = SemanticsMatcher("أي عقدة") { true }
 
+    /**
+     * عدد القراءات اللي فشلت. `exists` بترجّع false لما القراءة تفشل — وده معناه
+     * «مفيش» و«مقدرتش أقرا» بقوا نفس الحاجة. العدّاد بيفرّق بينهم، وwaitFormClosed
+     * بتستخدمه عشان تقول «الفورم شكله مقفول بس القراءة فشلت» بدل ما تعدّي بصمت.
+     */
+    protected var semanticsReadFailures: Int = 0
+        private set
+
     protected fun exists(m: SemanticsMatcher): Boolean =
-        runCatching { rule.onAllNodes(m).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
+        try {
+            rule.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
+        } catch (t: Throwable) {
+            semanticsReadFailures++
+            false
+        }
 
     protected fun count(m: SemanticsMatcher): Int =
         runCatching { rule.onAllNodes(m).fetchSemanticsNodes().size }.getOrDefault(0)
@@ -219,9 +232,21 @@ open class ClinicStressBase {
 
     /** حوار الحجز بيقفل بعد الحفظ؛ الاختبار بيستنى اختفاء الفورم نفسه. */
     protected fun waitFormClosed(timeoutMs: Long = 15_000): Boolean {
+        val failuresBefore = semanticsReadFailures
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
-            if (!formOpen()) return true
+            if (!formOpen()) {
+                // «مقفول» مقبولة بس لو القراءة نجحت. لو قراءة فشلت في الطريق،
+                // الاحتمال إننا مش قادرين نقرا — وده مش نفس إن الفورم قفل.
+                if (semanticsReadFailures > failuresBefore) {
+                    // فشل حقيقي مش ملاحظة: «مقفول» اللي جاية من قراءة فاشلة مش نتيجة.
+                    throw AssertionError(
+                        "الفورم شكله مقفول، بس ${semanticsReadFailures - failuresBefore} قراءة " +
+                            "للسيمانتكس فشلت في الطريق — يعني «مقفول» هنا ممكن تكون «مقدرتش أقرا»."
+                    )
+                }
+                return true
+            }
             Thread.sleep(200)
             rule.waitForIdle()
         }
