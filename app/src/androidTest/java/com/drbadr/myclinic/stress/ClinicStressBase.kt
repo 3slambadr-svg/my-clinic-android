@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.lifecycle.Lifecycle
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.MainActivity
@@ -137,7 +138,17 @@ open class ClinicStressBase {
 
     protected fun openPayments() {
         openMoreRow("المدفوعات")
-        rule.waitUntil(timeoutMillis = 20_000) { texts().any { it.contains("دفعة مسجلة") } }
+        // المهلة دي كانت بتفشل برسالة واحدة: «Condition still not satisfied after 20000 ms»،
+        // ومحدش يعرف الشاشة كانت فين ساعتها — الحوار لسه مفتوح؟ شاشة فاضية؟ لسه على القائمة؟
+        // الرسالة نفسها كانت بتخلي الحكم على التطبيق مستحيل، فبقت تطلع اللي على الشاشة معاها.
+        try {
+            rule.waitUntil(timeoutMillis = 20_000) { texts().any { it.contains("دفعة مسجلة") } }
+        } catch (e: ComposeTimeoutException) {
+            val onScreen = runCatching { texts().take(40) }.getOrElse { listOf("<no compose hierarchy: ${it.message}>") }
+            throw AssertionError(
+                "شاشة المدفوعات مافتحتش في 20 ثانية — اللي على الشاشة: $onScreen", e
+            )
+        }
     }
 
     protected fun paymentsCount(): Int = counter("دفعة مسجلة")
