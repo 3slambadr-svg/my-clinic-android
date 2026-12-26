@@ -121,6 +121,17 @@ jobs:
             cat results/summary.txt;
             exit $rc
 
+      - name: A lane that measured nothing is a failed lane
+        if: always()
+        run: |
+          set -euo pipefail
+          # the emulator action does not propagate the script's exit code, so the run is checked
+          # here: no tests.txt, or no JUnit XML, means this job produced no evidence
+          test -s results/tests.txt || { echo "::error::the tests produced no output at all"; exit 1; }
+          n=$(find app/build/outputs/androidTest-results -name '*.xml' 2>/dev/null | wc -l)
+          echo "junit_xml_files=$n"
+          test "$n" -gt 0 || { echo "::error::no JUnit XML: the run measured nothing"; exit 1; }
+
       - name: Per test, how long it took
         if: always()
         run: |
