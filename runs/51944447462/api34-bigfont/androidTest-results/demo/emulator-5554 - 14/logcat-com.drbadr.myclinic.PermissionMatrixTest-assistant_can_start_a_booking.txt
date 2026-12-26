@@ -1,0 +1,116 @@
+12-26 12:19:54.149  4927  4956 I TestRunner: started: assistant_can_start_a_booking(com.drbadr.myclinic.PermissionMatrixTest)
+12-26 12:19:54.160  4927  4956 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@b63a14c]
+12-26 12:19:54.176  4927  4956 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 12:19:54.273   909   963 D SplashScreenView: Build android.window.SplashScreenView{ec1dfa9 V.E...... ......ID 0,0-0,0}
+12-26 12:19:54.273   909   963 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 12:19:54.273   909   963 D SplashScreenView: Branding: view: android.view.View{67e92e G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 12:19:54.292  4927  4927 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@820e450 in: PRE_ON_CREATE
+12-26 12:19:54.292  4927  4927 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 12:19:54.294   422   422 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 12:19:54.306  4927  4927 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@820e450 in: CREATED
+12-26 12:19:54.306  4927  4927 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@820e450
+12-26 12:19:54.316  4927  4927 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@820e450 in: STARTED
+12-26 12:19:54.316  4927  4927 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@820e450
+12-26 12:19:54.318  4927  4927 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@820e450 in: RESUMED
+12-26 12:19:54.318  4927  4927 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@820e450
+12-26 12:19:54.392  1187  1953 D EGL_emulation: app_time_stats: avg=123.70ms min=45.07ms max=264.30ms count=9
+12-26 12:19:54.649   548   557 I system_server: NativeAlloc concurrent copying GC freed 229872(8101KB) AllocSpace objects, 19(380KB) LOS objects, 48% free, 25MB/49MB, paused 71us,65us total 359.523ms
+12-26 12:19:54.651   548   558 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.wm.ActivityRecord$$ExternalSyntheticLambda0
+12-26 12:19:54.651   548   558 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 12:19:54.737   909   993 D EGL_emulation: app_time_stats: avg=504.05ms min=58.85ms max=2480.04ms count=6
+12-26 12:19:54.820   548   979 W system_server: Long monitor contention with owner binder:548_9 (1085) at android.window.TaskSnapshot com.android.server.wm.ActivityTaskManagerService.takeTaskSnapshot(int, boolean)(ActivityTaskManagerService.java:3820) waiters=0 in void com.android.server.wm.BLASTSyncEngine$SyncGroup$1CommitCallback.onCommitted(android.view.SurfaceControl$Transaction) for 192ms
+12-26 12:19:54.822   548   571 W system_server: Long monitor contention with owner binder:548_9 (1085) at android.window.TaskSnapshot com.android.server.wm.ActivityTaskManagerService.takeTaskSnapshot(int, boolean)(ActivityTaskManagerService.java:3820) waiters=1 in void com.android.server.wm.WindowAnimator.lambda$new$1(long) for 185ms
+12-26 12:19:54.824   548  2042 W system_server: Long monitor contention with owner binder:548_9 (1085) at android.window.TaskSnapshot com.android.server.wm.ActivityTaskManagerService.takeTaskSnapshot(int, boolean)(ActivityTaskManagerService.java:3820) waiters=3 in void com.android.server.wm.WindowManagerService.finishDrawingWindow(com.android.server.wm.Session, android.view.IWindow, android.view.SurfaceControl$Transaction, int) for 180ms
+12-26 12:19:54.828   548   567 W ziparchive: Unable to open '/data/app/~~wc0lngCmKkiPXSsw3fOZ4g==/com.drbadr.myclinic.demo-VEBmCOzdoADMY0X00aEZyw==/base.dm': No such file or directory
+12-26 12:19:54.834   548   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +623ms
+12-26 12:19:54.901   548  2529 I ImeTracker: com.drbadr.myclinic.demo:4bf2971f: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:19:54.901   548  2529 I ImeTracker: com.drbadr.myclinic.demo:4bf2971f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:19:54.906  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 12:19:54.908  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:19:54.908  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 12:19:54.908  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:19:54.908  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:19:54.922  1110  1435 D BtGatt.ScanManager: uid 10124 isForeground true scanMode -1
+12-26 12:19:54.922  1110  1435 D BtGatt.ScanManager: uid 10124 isForeground true scanMode -1
+12-26 12:19:54.922  1110  1435 D BtGatt.ScanManager: uid 10124 isForeground true scanMode 1
+12-26 12:19:54.931  4927  4927 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 12:19:55.173  1187  2619 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 12:19:55.177  1914  3300 I PBSessionCacheImpl: Deleted sessionId[8419659309565422] from persistence.
+12-26 12:19:55.178  1187  1217 I IPCThreadState: oneway function results for code 2 on binder at 0x703a28744d10 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 12:19:55.193  1187  1229 I ImeTracker: com.google.android.apps.nexuslauncher:1ceae160: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 12:19:55.193  1187  1229 I ImeTracker: com.google.android.apps.nexuslauncher:1ceae160: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 12:19:55.211  1914  2623 W SearchServiceCore: Abort, client detached.
+12-26 12:19:55.348   909   961 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b2fcd65
+12-26 12:19:55.348   548  2041 W InputManager-JNI: Input channel object 'edd599d Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 12:19:55.427   909   993 D EGL_emulation: app_time_stats: avg=916.38ms min=139.74ms max=1693.02ms count=2
+12-26 12:19:55.702  4927  4927 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-26 12:19:55.702  4927  4927 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-26 12:19:56.436   909   993 D EGL_emulation: app_time_stats: avg=50.46ms min=4.27ms max=87.91ms count=13
+12-26 12:19:56.500  4927  4960 D EGL_emulation: app_time_stats: avg=157.80ms min=61.29ms max=844.86ms count=11
+12-26 12:19:56.519  4927  6863 I OpenGLRenderer: Davey! duration=839ms; Flags=1, FrameTimelineVsyncId=92305, IntendedVsync=326384811419, Vsync=326584811411, InputEventId=0, HandleInputStart=326592798376, AnimationStart=326593169576, PerformTraversalsStart=326593434551, DrawStart=327096715269, FrameDeadline=326401478085, FrameInterval=326586044572, FrameStartTime=16666666, SyncQueued=327167196309, SyncStart=327183985831, IssueDrawCommandsStart=327184051820, SwapBuffers=327194077324, FrameCompleted=327240631954, DequeueBufferDuration=4781, QueueBufferDuration=275511, GpuCompleted=327240631954, SwapBuffersCompleted=327220072646, DisplayPresentTime=288234774265332736, CommandSubmissionCompleted=327194077324,
+12-26 12:19:56.591  4927  4927 I Choreographer: Skipped 46 frames!  The application may be doing too much work on its main thread.
+12-26 12:19:56.714   548  2041 I ImeTracker: com.drbadr.myclinic.demo:9bab5a54: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:19:56.715   548  2041 I ImeTracker: com.drbadr.myclinic.demo:9bab5a54: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:19:56.730  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 12:19:56.733  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:19:56.733  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 12:19:56.733  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:19:56.733  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:19:56.879   909   909 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 12:19:56.885  4927  6863 I OpenGLRenderer: Davey! duration=842ms; Flags=0, FrameTimelineVsyncId=92373, IntendedVsync=326601478077, Vsync=327368144713, InputEventId=0, HandleInputStart=327373998504, AnimationStart=327374002573, PerformTraversalsStart=327374046001, DrawStart=327378700122, FrameDeadline=327268144717, FrameInterval=327373672610, FrameStartTime=16666666, SyncQueued=327378947174, SyncStart=327379970491, IssueDrawCommandsStart=327380025713, SwapBuffers=327411408102, FrameCompleted=327445195953, DequeueBufferDuration=5933, QueueBufferDuration=13046047, GpuCompleted=327445104811, SwapBuffersCompleted=327445195953, DisplayPresentTime=279227575010591744, CommandSubmissionCompleted=327411408102,
+12-26 12:19:56.938  4927  6863 I OpenGLRenderer: Davey! duration=923ms; Flags=0, FrameTimelineVsyncId=92373, IntendedVsync=326601478077, Vsync=327368144713, InputEventId=0, HandleInputStart=327373998504, AnimationStart=327374002573, PerformTraversalsStart=327374046001, DrawStart=327382227886, FrameDeadline=327401478045, FrameInterval=327373672610, FrameStartTime=16666666, SyncQueued=327383106239, SyncStart=327490382415, IssueDrawCommandsStart=327490543242, SwapBuffers=327566628852, FrameCompleted=327632306798, DequeueBufferDuration=5831, QueueBufferDuration=668967, GpuCompleted=327632306798, SwapBuffersCompleted=327619840747, DisplayPresentTime=0, CommandSubmissionCompleted=327566628852,
+12-26 12:19:57.488   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 12:19:57.538  4927  4960 D EGL_emulation: app_time_stats: avg=124.24ms min=76.72ms max=251.19ms count=8
+12-26 12:19:57.631   909   963 D SplashScreenView: Build android.window.SplashScreenView{c63842 V.E...... ......ID 0,0-0,0}
+12-26 12:19:57.631   909   963 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 12:19:57.631   909   963 D SplashScreenView: Branding: view: android.view.View{e964053 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 12:19:57.650  4927  4927 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@820e450 in: PAUSED
+12-26 12:19:57.650  4927  4927 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@820e450
+12-26 12:19:57.977   548  2044 W system_server: Long monitor contention with owner android.anim (571) at void com.android.server.wm.WindowSurfacePlacer$Traverser.run()(WindowSurfacePlacer.java:58) waiters=1 in int com.android.server.wm.WindowManagerService.relayoutWindow(com.android.server.wm.Session, android.view.IWindow, android.view.WindowManager$LayoutParams, int, int, int, int, int, int, android.window.ClientWindowFrames, android.util.MergedConfiguration, android.view.SurfaceControl, android.view.InsetsState, android.view.InsetsSourceControl$Array, android.os.Bundle) for 140ms
+12-26 12:19:58.010   422   422 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 12:19:58.014   909   993 D EGL_emulation: app_time_stats: avg=449.57ms min=6.97ms max=2595.83ms count=7
+12-26 12:19:58.023  1187  1209 W System  : A resource failed to call release.
+12-26 12:19:58.024  1187  1209 W System  : A resource failed to call release.
+12-26 12:19:58.024  1187  1209 W System  : A resource failed to call release.
+12-26 12:19:58.028  1187  1209 W System  : A resource failed to call release.
+12-26 12:19:58.028  1187  1209 W System  : A resource failed to call release.
+12-26 12:19:58.029  1187  1209 W System  : A resource failed to call release.
+12-26 12:19:58.238  5045  5079 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 12:19:58.408   909   993 D EGL_emulation: app_time_stats: avg=469.44ms min=64.05ms max=1500.89ms count=4
+12-26 12:19:58.846   548   567 W ziparchive: Unable to open '/data/app/~~3pQMAy_mpSDunIXztWLPgQ==/com.drbadr.myclinic.demo.test-EviOODBh1DpdUnvMWKM6sg==/base.dm': No such file or directory
+12-26 12:19:58.861   548   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +1s228ms
+12-26 12:19:58.870  5045  5072 I OpenGLRenderer: Davey! duration=1024ms; Flags=1, FrameTimelineVsyncId=93347, IntendedVsync=328601477997, Vsync=328601477997, InputEventId=0, HandleInputStart=328613386502, AnimationStart=328613390199, PerformTraversalsStart=328613392716, DrawStart=329216117027, FrameDeadline=328618144663, FrameInterval=328613368793, FrameStartTime=16666666, SyncQueued=329216817788, SyncStart=329230147786, IssueDrawCommandsStart=329230318384, SwapBuffers=329483704508, FrameCompleted=329639518226, DequeueBufferDuration=3639, QueueBufferDuration=257472, GpuCompleted=329639518226, SwapBuffersCompleted=329615471743, DisplayPresentTime=0, CommandSubmissionCompleted=329483704508,
+12-26 12:19:58.873  5045  5045 I Choreographer: Skipped 50 frames!  The application may be doing too much work on its main thread.
+12-26 12:19:58.890   422   422 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 12:19:58.951  1110  1435 D BtGatt.ScanManager: uid 10124 isForeground true scanMode -1
+12-26 12:19:58.951  1110  1435 D BtGatt.ScanManager: uid 10124 isForeground true scanMode -1
+12-26 12:19:58.951  1110  1435 D BtGatt.ScanManager: uid 10124 isForeground true scanMode 1
+12-26 12:19:58.981  4927  4927 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@820e450 in: STOPPED
+12-26 12:19:58.981  4927  4927 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@820e450
+12-26 12:19:59.024  1796  2069 I AiAiEcho: Predicting[0]:
+12-26 12:19:59.024  1796  2069 I AiAiEcho: EchoTargets:
+12-26 12:19:59.024  1796  2069 I AiAiEcho: Filtered by AiAi flag check:
+12-26 12:19:59.024  1796  2069 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 12:19:59.030  1796  2069 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 12:19:59.035   548  1804 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 12:19:59.038  1187  2619 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=185, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@2885cdc
+12-26 12:19:59.067  1914  1914 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 12:19:59.082  1914  2623 I A       : Using proto config with mendel
+12-26 12:19:59.082  1914  2623 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 12:19:59.095  1914  2623 I A       : Using proto config with mendel
+12-26 12:19:59.105   909   993 D EGL_emulation: app_time_stats: avg=200.62ms min=51.63ms max=743.89ms count=5
+12-26 12:19:59.139   548  2529 I ImeTracker: com.google.android.apps.nexuslauncher:6032aaf1: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:19:59.140   548  2529 I ImeTracker: com.google.android.apps.nexuslauncher:6032aaf1: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:19:59.166  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 12:19:59.167  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:19:59.168  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 12:19:59.170  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:19:59.189  4927  4927 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@3161a44
+12-26 12:19:59.196  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:19:59.213   548  2529 W InputManager-JNI: Input channel object 'bb2ab1f com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:19:59.237  4927  4927 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@820e450 in: DESTROYED
+12-26 12:19:59.241  4927  4927 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 12:19:59.241  4927  4927 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@eb77814
+12-26 12:19:59.272   548  2529 W InputManager-JNI: Input channel object '45a195e com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:19:59.308  4927  4956 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@b63a14c]
+12-26 12:19:59.316  4927  4956 I TestRunner: finished: assistant_can_start_a_booking(com.drbadr.myclinic.PermissionMatrixTest)

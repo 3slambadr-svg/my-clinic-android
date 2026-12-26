@@ -1,0 +1,513 @@
+12-26 12:08:18.720  5021  5122 I TestRunner: started: ana_cannot_add_a_discount(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: Error reading snapshot for 10128 from disk
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: java.io.FileNotFoundException: /data/system/recoverablekeystore/snapshots/10128.xml: open failed: ENOENT (No such file or directory)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	at com.android.server.locksettings.recoverablekeystore.storage.RecoverySnapshotStorage.readFromDisk(RecoverySnapshotStorage.java:152)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	at com.android.server.locksettings.recoverablekeystore.storage.RecoverySnapshotStorage.get(RecoverySnapshotStorage.java:104)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	at com.android.server.locksettings.recoverablekeystore.RecoverableKeyStoreManager.getKeyChainSnapshot(RecoverableKeyStoreManager.java:369)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	at com.android.server.locksettings.LockSettingsService.getKeyChainSnapshot(LockSettingsService.java:2494)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	at com.android.internal.widget.ILockSettings$Stub.onTransact(ILockSettings.java:838)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-26 12:08:18.721   542  2436 E RecoverySnapshotStorage: 	... 8 more
+12-26 12:08:18.721  5412  5868 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-26 12:08:18.723   542  2436 W PlatformKeyManager: Platform generation ID was 0 but no entry was present in AndroidKeyStore. Generating fresh key.
+12-26 12:08:18.733  5021  5122 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@bc8333f]
+12-26 12:08:18.734  5381  5381 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.auth.proximity.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-26 12:08:18.745  5412  5868 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: [WrappingKeyManager] InternalRecoveryServiceException during wrapping key generation [CONTEXT service_id=172 ]
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: android.security.keystore.recovery.InternalRecoveryServiceException: Failed to import secret key.
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at android.security.keystore.recovery.RecoveryController.wrapUnexpectedServiceSpecificException(RecoveryController.java:783)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at android.security.keystore.recovery.RecoveryController.generateKey(RecoveryController.java:569)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at qiw.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at qiw.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):15)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at qfw.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):68)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at com.google.android.gms.auth.folsom.operation.FolsomModuleInitIntentOperation.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at zdm.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: Caused by: android.os.ServiceSpecificException: Failed to import secret key. (code 22)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3071)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at com.android.internal.widget.ILockSettings$Stub$Proxy.generateKey(ILockSettings.java:1679)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	at android.security.keystore.recovery.RecoveryController.generateKey(RecoveryController.java:556)
+12-26 12:08:18.765  5412  5875 W RecoverableKeyStoreGms: 	... 13 more
+12-26 12:08:18.767  5381  5381 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.auth.proximity.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-26 12:08:18.774  5021  5122 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 12:08:18.788  4477  4779 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_12012019_1579310142.pb
+12-26 12:08:18.788  4477  4779 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_12012019_1579310142.pb)
+12-26 12:08:18.797   901   952 D SplashScreenView: Build android.window.SplashScreenView{cf6450f V.E...... ......ID 0,0-0,0}
+12-26 12:08:18.797   901   952 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 12:08:18.797   901   952 D SplashScreenView: Branding: view: android.view.View{680299c G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 12:08:18.798   358  5901 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10131 0}
+12-26 12:08:18.799   358  5902 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 12:08:18.799   358  5902 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77092cda8150
+12-26 12:08:18.799   358  5902 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-26 12:08:18.800  4477  4630 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_reply_014_confidence.pb
+12-26 12:08:18.800  4477  4630 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_reply_014_confidence.pb)
+12-26 12:08:18.805  4477  4618 I cevx    : Request is already being executed for key: /data/user/0/com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865837
+12-26 12:08:18.806   358  5903 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 12:08:18.806   358  5903 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7709ccda9b10
+12-26 12:08:18.806   358  5903 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-26 12:08:18.807  4477  4618 I cevx    : Request is already being executed for key: /data/user/0/com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865854
+12-26 12:08:18.807  4477  4618 I cevx    : Request is already being executed for key: /data/user/0/com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865836
+12-26 12:08:18.814   358  5905 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10131 0}
+12-26 12:08:18.814   358  5906 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 12:08:18.814   358  5906 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77092cda8150
+12-26 12:08:18.814   358  5906 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-26 12:08:18.817  4477  5900 D TrafficStats: tagSocket(131) with statsTag=0xffffffff, statsUid=-1
+12-26 12:08:18.825   358  5907 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 12:08:18.825   358  5907 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7709ccda9b10
+12-26 12:08:18.825   358  5907 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-26 12:08:18.843  4477  5904 D TrafficStats: tagSocket(134) with statsTag=0xffffffff, statsUid=-1
+12-26 12:08:18.877  5381  5389 I .gms.persistent: Background young concurrent copying GC freed 68019(3725KB) AllocSpace objects, 8(176KB) LOS objects, 0% free, 28MB/28MB, paused 31us,25us total 639.903ms
+12-26 12:08:18.877  5412  5867 I SystemUpdate: [Execution,InstallationEventIntentOperation] Handling event of type 1.
+12-26 12:08:18.890   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 12:08:18.901  5412  5539 I SystemUpdate: [Execution,InstallationIntentOperation] Received intent: Intent { act=com.google.android.gms.update.INSTALL_UPDATE cat=[targeted_intent_op_prefix:.update.execution.InstallationIntentOperation] cmp=com.google.android.gms/.chimera.GmsIntentOperationService }.
+12-26 12:08:18.922  5412  5539 I SystemUpdate: [Execution,ExecutionManager] Action finished-execution executed for 0.00 seconds.
+12-26 12:08:18.932  5412  5869 V Backup  : [G1ModuleInitIntentOperation] BbG1 notifications disabled by flag
+12-26 12:08:18.932  5412  5869 V Backup  : [SettingsModuleInit] onInitRuntimeState
+12-26 12:08:18.933  5412  5869 V Backup  : [NoBackupNotification] Disabled, not scheduling
+12-26 12:08:18.935  5412  5869 V Backup  : [AccountChangedIO] Received intent, action = android.intent.action.BOOT_COMPLETED
+12-26 12:08:18.939  5412  5412 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 12:08:18.940  5412  5412 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:18.940  5412  5412 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:18.950  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@22763d3 in: PRE_ON_CREATE
+12-26 12:08:18.950  5021  5021 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 12:08:18.960   358  5911 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10128 0}
+12-26 12:08:18.961  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@22763d3 in: CREATED
+12-26 12:08:18.962  5021  5021 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@22763d3
+12-26 12:08:18.963  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@22763d3 in: STARTED
+12-26 12:08:18.964  5021  5021 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@22763d3
+12-26 12:08:18.970  5381  5599 W ProximityAuth: [GetMyPublicKey] Failed to fetch public key.
+12-26 12:08:18.974  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@22763d3 in: RESUMED
+12-26 12:08:18.974  5021  5021 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@22763d3
+12-26 12:08:18.983  5412  5412 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 12:08:18.983  5412  5412 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.auth.cryptauth.cryptauthservice.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 12:08:18.988  4477  4779 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865830
+12-26 12:08:18.997  4477  4780 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_reply_combined_012_confidence.pb
+12-26 12:08:18.997  4477  4780 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_reply_combined_012_confidence.pb)
+12-26 12:08:19.029   358  5918 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 12:08:19.030   358  5918 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7709ccdaa770
+12-26 12:08:19.030   358  5918 I resolv  : doQuery: rcode=0, ancount=8, return value=164
+12-26 12:08:19.060   358  5916 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 12:08:19.060   358  5916 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x77092cda9650
+12-26 12:08:19.060   358  5916 I resolv  : doQuery: rcode=0, ancount=8, return value=260
+12-26 12:08:19.061  1175  2048 D EGL_emulation: app_time_stats: avg=166.39ms min=42.52ms max=567.90ms count=9
+12-26 12:08:19.063  4477  4780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865832
+12-26 12:08:19.066  5381  5788 D TrafficStats: tagSocket(198) with statsTag=0x1203, statsUid=10128
+12-26 12:08:19.069  5381  5788 D TrafficStats: tagSocket(198) with statsTag=0x1203, statsUid=10128
+12-26 12:08:19.078  4477  4630 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865831
+12-26 12:08:19.085  5381  5788 D TrafficStats: tagSocket(198) with statsTag=0x1203, statsUid=10128
+12-26 12:08:19.090  5381  5788 D TrafficStats: tagSocket(198) with statsTag=0x1203, statsUid=10128
+12-26 12:08:19.094  5381  5788 D TrafficStats: tagSocket(198) with statsTag=0x1203, statsUid=10128
+12-26 12:08:19.103  4477  4780 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_reply_individual_012_confidence.pb
+12-26 12:08:19.103  4477  4780 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_reply_individual_012_confidence.pb)
+12-26 12:08:19.133  5412  5870 I Backup  : [TargetEnabler] Setting target components to enabled = false
+12-26 12:08:19.184  5412  5870 I Backup  : [TargetEnabler] Enabling D2dMigrateHelperService on non-Pixel on P+
+12-26 12:08:19.210  4477  4779 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_reply_combined_014_confidence.pb
+12-26 12:08:19.210  4477  4779 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_reply_combined_014_confidence.pb)
+12-26 12:08:19.210  5412  5870 I Backup  : [SourceEnabler] Setting source components to enabled = true
+12-26 12:08:19.210  5412  5870 V Backup  : [MigrateUtil] Using O+ select transport api
+12-26 12:08:19.210  5412  5870 W Backup  : [ComponentEnablerUtil] Unable to set component 'com.google.android.gms.backup.component.CloudRestoreFlowActivity' to enabled=true
+12-26 12:08:19.211  5412  5870 W Backup  : [ComponentEnablerUtil] Unable to set component 'com.google.android.gms.backup.component.RestoreSessionV0Service' to enabled=true
+12-26 12:08:19.211  5412  5870 W Backup  : [ComponentEnablerUtil] Unable to set component 'com.google.android.gms.backup.component.D2dMigrateFlowActivity' to enabled=false
+12-26 12:08:19.222   901   969 D EGL_emulation: app_time_stats: avg=429.71ms min=28.14ms max=2365.83ms count=7
+12-26 12:08:19.241  5412  5869 I Backup  : [GmsBackupAccountManager] Backup account not found in gmscore.
+12-26 12:08:19.249  5381  5599 E dlpn    : RuntimeException while executing runnable dlqc{qze@791356c} with executor MoreExecutors.directExecutor()
+12-26 12:08:19.249  5381  5599 E dlpn    : java.lang.NullPointerException: Attempt to get length of null array
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at android.util.Base64.encode(Base64.java:496)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at android.util.Base64.encodeToString(Base64.java:458)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at com.google.android.gms.auth.proximity.RemoteDevice.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at qze.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at dlqc.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at dlpk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at dlpn.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at dlpn.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at acei.done(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:381)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at java.util.concurrent.FutureTask.set(FutureTask.java:232)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at java.util.concurrent.FutureTask.run(FutureTask.java:272)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:08:19.249  5381  5599 E dlpn    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:08:19.255  4477  4618 I cevx    : Request is already being executed for key: /data/user/0/com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865828
+12-26 12:08:19.266  5412  5868 V Backup  : [MigrateUtil] Clearing migrate temp dir: /data/user/0/com.google.android.gms/files/migrate_dir
+12-26 12:08:19.274  4477  4779 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865833
+12-26 12:08:19.300   542   563 W ziparchive: Unable to open '/data/app/~~ZLRLXy0p7fAvU8sgIAaqhQ==/com.drbadr.myclinic.demo-lXZ6q9ewmny4pvzCW6aU-Q==/base.dm': No such file or directory
+12-26 12:08:19.308   542   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +491ms
+12-26 12:08:19.309  5412  5412 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mdh.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 12:08:19.309  5412  5412 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mdh.service.listener.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 12:08:19.311  4477  4630 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_reply_individual_014_confidence.pb
+12-26 12:08:19.311  4477  4630 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_reply_individual_014_confidence.pb)
+12-26 12:08:19.313  5412  5870 V Backup  : [GmsBackupScheduler] Disabled, not scheduling.
+12-26 12:08:19.314  4477  4780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865834
+12-26 12:08:19.322   542   986 I ImeTracker: com.drbadr.myclinic.demo:5c8a8a4: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:08:19.322   542   986 I ImeTracker: com.drbadr.myclinic.demo:5c8a8a4: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:08:19.325  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 12:08:19.330  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:08:19.330  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 12:08:19.330  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:08:19.330  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:08:19.334  4477  4779 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_reply_model_replicate_extended.tflite
+12-26 12:08:19.334  4477  4779 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_reply_model_replicate_extended.tflite)
+12-26 12:08:19.347  5412  5870 V Backup  : [ClearcutLoggerWithVerifier] Logging to Clearcut eventCode: 30, event: # dirw@b5357b6b
+12-26 12:08:19.350  5412  5868 D Backup  : [MigrateCleaner] D2D transport was not selected, not selecting cloud transport.
+12-26 12:08:19.386  5381  5788 D TrafficStats: tagSocket(198) with statsTag=0x1203, statsUid=10128
+12-26 12:08:19.445  1651  1658 I putmethod.latin: JIT allocated 106KB for compiled code of boolean drz.a(ikb, java.lang.Object[])
+12-26 12:08:19.445  1651  1658 I putmethod.latin: Compiler allocated 5216KB to compile boolean drz.a(ikb, java.lang.Object[])
+12-26 12:08:19.451  1106  1424 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 12:08:19.451  1106  1424 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 12:08:19.465  5412  5868 I WakefulBroadcastRcvr: Processing wakeful broadcast: com.google.android.gms.checkin.CHECKIN_START_ACTION
+12-26 12:08:19.487  5381  5788 D TrafficStats: tagSocket(202) with statsTag=0x1203, statsUid=10128
+12-26 12:08:19.487  5381  5788 D TrafficStats: tagSocket(204) with statsTag=0x1203, statsUid=10128
+12-26 12:08:19.491  5412  5412 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:19.492  4477  4630 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865835
+12-26 12:08:19.493  5381  5880 W ChimeraUtils: Module com.google.android.gms.backup_base missing resource null(0)
+12-26 12:08:19.494  4477  4779 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865836
+12-26 12:08:19.526  4477  4780 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_templates.pb_1693340267672
+12-26 12:08:19.526  4477  4780 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_templates.pb_1693340267672)
+12-26 12:08:19.531  5021  5021 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-26 12:08:19.564  1175  2389 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 12:08:19.570  1175  5286 I IPCThreadState: oneway function results for code 2 on binder at 0x7d6e32cbb5e0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 12:08:19.636  5381  5788 D TrafficStats: tagSocket(198) with statsTag=0x1203, statsUid=10128
+12-26 12:08:19.636  5381  5788 D TrafficStats: tagSocket(202) with statsTag=0x1203, statsUid=10128
+12-26 12:08:19.649  4477  4780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865837
+12-26 12:08:19.658  5412  5869 I Backup  : [GmsBackupAccountManager] Backup account not found in gmscore.
+12-26 12:08:19.660  1175  1219 I ImeTracker: com.google.android.apps.nexuslauncher:7814a23: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 12:08:19.660  1175  1219 I ImeTracker: com.google.android.apps.nexuslauncher:7814a23: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 12:08:19.673  5412  5869 V Backup  : [AccountChangedIO] currentDestinationString: null
+12-26 12:08:19.675  5412  5869 I SyncIntentOperation: Handling the intent: Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }. [CONTEXT service_id=80 ]
+12-26 12:08:19.713  5381  5880 V Backup  : [BackupAccountNotifier] Handling new intent. Show notification: true
+12-26 12:08:19.782  5381  5381 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.chimera.container.BIND_FIND_BUFFER_SIZE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentInternalBoundBrokerService }
+12-26 12:08:19.782  5381  5381 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.chimera.container.BIND_FIND_BUFFER_SIZE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentInternalBoundBrokerService }
+12-26 12:08:19.785  1972  2509 W SearchServiceCore: Abort, client detached.
+12-26 12:08:19.787  5412  5412 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:19.787  5412  5412 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:19.790  5381  5788 D TrafficStats: tagSocket(209) with statsTag=0x1203, statsUid=10128
+12-26 12:08:19.805  5381  5388 I .gms.persistent: Compiler allocated 4910KB to compile void bwhy.D(java.util.Set, java.util.List, dmtw, java.lang.String, boolean, dzew, bwhx, java.util.LinkedHashMap, dhlq, boolean, edam)
+12-26 12:08:19.820  1972  2534 I PBSessionCacheImpl: Deleted sessionId[8674746006714509] from persistence.
+12-26 12:08:19.843  5412  5870 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10128; state: ENABLED
+12-26 12:08:19.843  5412  5870 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10128; state: DISABLED
+12-26 12:08:19.861  4477  4630 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_templates_reply_grammar.pb
+12-26 12:08:19.861  4477  4630 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_templates_reply_grammar.pb)
+12-26 12:08:19.870  5412  5412 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:19.882  5412  5412 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:19.882  5412  5412 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:19.906  5381  5788 D TrafficStats: tagSocket(202) with statsTag=0x1203, statsUid=10128
+12-26 12:08:19.915  5412  5870 V Backup  : [MmsBackupScheduler] Scheduled task to run in 1440 minutes, while idle: true, require charging: true, require wifi: true
+12-26 12:08:19.921  5412  5870 I AppDoctorManager: Updating appdoctor Uri Permissions. [CONTEXT service_id=256 ]
+12-26 12:08:19.924  5412  5868 E IPCThreadState: Binder transaction failure: 503374/29201/-28
+12-26 12:08:19.924  5412  5868 W BpBinder: Large outgoing transaction of 1056768 bytes, interface descriptor , code 1
+12-26 12:08:19.924  5412  5868 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 1056768)
+12-26 12:08:19.926  5412  5412 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:19.943  5381  5880 V Backup  : [BackupAccountNotifier] Handling new intent. Show notification: true
+12-26 12:08:19.945  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@22763d3 in: PAUSED
+12-26 12:08:19.946  5021  5021 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@22763d3
+12-26 12:08:19.964   901   952 D SplashScreenView: Build android.window.SplashScreenView{f12930b V.E...... ......ID 0,0-0,0}
+12-26 12:08:19.964   901   952 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 12:08:19.964   901   952 D SplashScreenView: Branding: view: android.view.View{93825e8 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 12:08:19.965  5381  5389 I .gms.persistent: Background concurrent copying GC freed 410077(16MB) AllocSpace objects, 13(380KB) LOS objects, 49% free, 13MB/26MB, paused 45us,31us total 1.080s
+12-26 12:08:19.975   901   969 D EGL_emulation: app_time_stats: avg=160.71ms min=7.85ms max=2052.62ms count=18
+12-26 12:08:19.976   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 12:08:19.996  5381  5381 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.chimera.container.BIND_FIND_BUFFER_SIZE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentInternalBoundBrokerService }
+12-26 12:08:20.003  4477  4630 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865838
+12-26 12:08:20.013  5412  5868 I constellation: [intent_handler] Received onBootCompleted intent
+12-26 12:08:20.016  5412  5868 I constellation: [reboot_checker] Reboot checker check status.
+12-26 12:08:20.049  4477  4780 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_templates_cont_grammar.pb
+12-26 12:08:20.049  4477  4780 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_templates_cont_grammar.pb)
+12-26 12:08:20.053  5412  5539 W ChimeraUtils: Module com.google.android.gms.dck_stub missing resource null(0)
+12-26 12:08:20.071  5412  5867 I Checkin : [EventLogChimeraService] Opted in for usage reporting: false
+12-26 12:08:20.119  5412  5539 I DckStubModuleInit: Loading stub module components [CONTEXT service_id=289 ]
+12-26 12:08:20.122  5412  5539 I Dck     : doesDeviceHaveSupportedWirelessCapabilities: wccSysProp:0, wccMendel:1, deviceWccOverride:false [CONTEXT service_id=289 ]
+12-26 12:08:20.124  5412  5539 I Dck     : isDckModuleEligible: isAtLeastR:true, hasWccSupport:false, downloadAllowed:false [CONTEXT service_id=289 ]
+12-26 12:08:20.124  5412  5539 W Dck     : Dck module not eligible for asynchronous downloading [CONTEXT service_id=289 ]
+12-26 12:08:20.144  5412  5412 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:20.144  5412  5412 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:20.157  4477  4780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865839
+12-26 12:08:20.173  4477  4630 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_complete_03312020.pb
+12-26 12:08:20.173  4477  4630 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_complete_03312020.pb)
+12-26 12:08:20.181   901   951 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8fb9946
+12-26 12:08:20.193  5412  5867 W GmsTaskScheduler: ScheduledCheckinGmsTaskService is not available. This may cause the task to be lost.
+12-26 12:08:20.201  5412  5867 I Checkin : [EventLogChimeraService] Accumulating logs since 1798286860376
+12-26 12:08:20.211   542  2556 W InputManager-JNI: Input channel object '3c2a5cc Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 12:08:20.226  5240  5268 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 12:08:20.232  1135  1135 D CarrierSvcBindHelper: onPackageModified: com.google.android.gms
+12-26 12:08:20.233  1135  1135 D CarrierSvcBindHelper: No carrier app for: 0
+12-26 12:08:20.244  1106  1106 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 12:08:20.246  1106  1106 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 12:08:20.258  5412  5412 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-26 12:08:20.273  5412  5868 I constellation: [reboot_checker] Reboot Sync didn't run.
+12-26 12:08:20.275  5412  5412 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:20.292  1135  1434 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-26 12:08:20.307  4477  4630 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865840
+12-26 12:08:20.312   904  4897 I PermissionControllerServiceImpl: Updating user sensitive for uid 10128
+12-26 12:08:20.346  5412  5412 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:20.370  5412  5412 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:20.410   542   651 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 12:08:20.421   901   965 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-26 12:08:20.455  5412  5412 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:20.465  5240  5249 I linic.demo.test: Background concurrent copying GC freed 24555(1212KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2597KB/5194KB, paused 19us,9us total 141.328ms
+12-26 12:08:20.469   901   901 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 12:08:20.471  5412  5412 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.checkin.START pkg=com.google.android.gms }
+12-26 12:08:20.471  5412  5412 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.checkin.START pkg=com.google.android.gms }
+12-26 12:08:20.476  5412  5539 I AlarmManager: set [name: ApiService type: 2 triggerAtMillis: 120000 windowMillis: -1 intervalMillis: 0]
+12-26 12:08:20.476   901   965 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-26 12:08:20.477  4477  4780 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_007_confidence.pb
+12-26 12:08:20.477  4477  4780 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_007_confidence.pb)
+12-26 12:08:20.478   901   965 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-26 12:08:20.481   901   965 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-26 12:08:20.488  5412  5412 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:20.488  5412  5412 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:20.492  5412  5412 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:08:20.494  5412  5868 I constellation: [intent_handler] on init with intent Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }
+12-26 12:08:20.559  5381  5381 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:08:20.565  5412  5868 I Dtdi    : [DtdiModuleInitIntentOperation] Cannot initialize Device Discovery. Flag is disabled. [CONTEXT service_id=312 ]
+12-26 12:08:20.568  5412  5868 I Dtdi    : [DtdiModuleInitIntentOperation] Cannot initialize Spatial Orchestration. Flag is disabled. [CONTEXT service_id=312 ]
+12-26 12:08:20.570  5412  5868 I Dtdi    : [DtdiModuleInitIntentOperation] Cannot initialize Media Transfer. Flag is disabled. [CONTEXT service_id=312 ]
+12-26 12:08:20.574   901   965 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-26 12:08:20.595  5412  5867 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10128; state: DISABLED
+12-26 12:08:20.609  4477  4780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865841
+12-26 12:08:20.618  5412  5870 I EnterpriseLoader: [ConditionsChecker] ZT config not present. [CONTEXT service_id=225 ]
+12-26 12:08:20.619  5412  5870 I SnapshotHandler: Unable to retrieve flag snapshot for com.google.android.gms.esim#com.google.android.gms, using defaults.
+12-26 12:08:20.619  4477  4630 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_009_confidence.pb
+12-26 12:08:20.619  4477  4630 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_009_confidence.pb)
+12-26 12:08:20.622  5412  5870 I EsimModuleInit: onHandleIntent action: android.intent.action.BOOT_COMPLETED [CONTEXT service_id=333 ]
+12-26 12:08:20.624  5412  5870 I Fido    : [FidoInitIntentOperation] Initializing Fido module, InitRuntimeState=2
+12-26 12:08:20.629   901   965 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-26 12:08:20.630   901   965 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-26 12:08:20.630   901   965 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-26 12:08:20.659  4477  4630 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865842
+12-26 12:08:20.659  5240  5240 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-26 12:08:20.680   901   965 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-26 12:08:20.681   901   965 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-26 12:08:20.681   901   965 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-26 12:08:20.682  4477  4780 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_011_confidence.pb
+12-26 12:08:20.682  4477  4780 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_011_confidence.pb)
+12-26 12:08:20.703  1106  1424 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 12:08:20.703  1106  1424 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 12:08:20.722  4477  4633 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@9e091a4
+12-26 12:08:20.723   542  1766 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 12:08:20.725   542   555 I system_server: Background young concurrent copying GC freed 1021248(22MB) AllocSpace objects, 9(180KB) LOS objects, 42% free, 28MB/49MB, paused 45us,61us total 188.631ms
+12-26 12:08:20.742  1763  2209 I AiAiEcho: Predicting[0]:
+12-26 12:08:20.745  1763  2209 I AiAiEcho: EchoTargets:
+12-26 12:08:20.745  1763  2209 I AiAiEcho: Filtered by AiAi flag check:
+12-26 12:08:20.745  1763  2209 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 12:08:20.750  1763  2209 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 12:08:20.751  5381  5687 W .gms.persistent: Long monitor contention with owner netscheduler-queue-handler (5598) at void bytb.o(int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4) waiters=0 in void bytb.u(byps, int) for 346ms
+12-26 12:08:20.756  1175  2389 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=37, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@3329358
+12-26 12:08:20.766  4477  4780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865843
+12-26 12:08:20.802  1763  1763 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-26 12:08:20.810  4477  4630 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_012_confidence.pb
+12-26 12:08:20.810  4477  4630 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_012_confidence.pb)
+12-26 12:08:20.865  4477  4630 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865844
+12-26 12:08:20.871  1763  2798 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-26 12:08:20.871  1763  2798 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-26 12:08:20.896  4477  4780 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_complete_013_confidence.pb
+12-26 12:08:20.896  4477  4780 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_complete_013_confidence.pb)
+12-26 12:08:20.934  5412  5580 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-26 12:08:20.948  5381  5879 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 12:08:20.953  1972  1972 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 12:08:20.956  1972  2509 I A       : Using proto config with mendel
+12-26 12:08:20.956  1972  2509 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 12:08:20.957  5412  5424 I PeopleGalProvider: Gal directories started.
+12-26 12:08:20.958  1972  2509 I A       : Using proto config with mendel
+12-26 12:08:20.958  5412  5424 I PeopleGalProvider: Method 1 completed.
+12-26 12:08:20.958  5412  5424 I PeopleGalProvider: Method 1 finished successfully.
+12-26 12:08:20.969  4477  4780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865845
+12-26 12:08:20.988  4477  4630 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_combined_011_confidence.pb
+12-26 12:08:20.988  4477  4630 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_combined_011_confidence.pb)
+12-26 12:08:21.003  1175  1175 D SearchTargetUtil:  query= size=0
+12-26 12:08:21.023   901   969 D EGL_emulation: app_time_stats: avg=46.18ms min=5.10ms max=242.07ms count=18
+12-26 12:08:21.031  4477  4630 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865846
+12-26 12:08:21.059  4477  4780 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_combined_013_confidence.pb
+12-26 12:08:21.059  4477  4780 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_combined_013_confidence.pb)
+12-26 12:08:21.075  5381  5879 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 12:08:21.076  5381  5908 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_CONN_ALARM type: 2 triggerAtMillis: 140784]
+12-26 12:08:21.098  5381  5456 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 12:08:21.115  5412  5868 W ChimeraUtils: Module com.google.android.gms.growth missing resource growth_module_display_name(0)
+12-26 12:08:21.154  4477  4780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865847
+12-26 12:08:21.177  4477  4630 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_individual_011_confidence.pb
+12-26 12:08:21.177  4477  4630 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_individual_011_confidence.pb)
+12-26 12:08:21.203  5412  5868 W ChimeraUtils: Module com.google.android.gms.growth missing resource growth_module_display_name(0)
+12-26 12:08:21.218  5412  5870 I MobileDataHub: Scheduling periodic tasks
+12-26 12:08:21.219  4477  4780 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_individual_013_confidence.pb
+12-26 12:08:21.219  4477  4780 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_individual_013_confidence.pb)
+12-26 12:08:21.226  5381  5599 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService started execution. cause:7 exec_start_elapsed_seconds: 115 [CONTEXT service_id=218 ]
+12-26 12:08:21.239  5381  5599 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService finished executing. cause:7 result: 3 elapsed_millis: 438 uptime_millis: 438 exec_start_elapsed_seconds: 115 [CONTEXT service_id=218 ]
+12-26 12:08:21.297  4477  4780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865849
+12-26 12:08:21.298  4477  4630 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865848
+12-26 12:08:21.303   901   924 I ndroid.systemui: NativeAlloc concurrent copying GC freed 109378(5267KB) AllocSpace objects, 2(40KB) LOS objects, 49% free, 14MB/28MB, paused 26us,29us total 255.954ms
+12-26 12:08:21.304  4477  4779 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_complete_model_replicate.tflite_1589263783992
+12-26 12:08:21.304  4477  4779 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_complete_model_replicate.tflite_1589263783992)
+12-26 12:08:21.317  4477  4780 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/Sticker_android.far_1693340267672
+12-26 12:08:21.317  4477  4780 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/Sticker_android.far_1693340267672)
+12-26 12:08:21.356  4477  4779 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865850
+12-26 12:08:21.420  4477  4780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865851
+12-26 12:08:21.423  5412  5870 W MobileDataHub: [Service] appsupload-periodic periodic task disabled
+12-26 12:08:21.434  5412  5553 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36
+12-26 12:08:21.440  4477  4630 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker.pb
+12-26 12:08:21.440  4477  4630 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker.pb)
+12-26 12:08:21.442  4477  4618 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.apps.messaging/shared_prefs/gms_icing_mdd_shared_files.xml: [<1: 15, <2: 108, <4: 161, <8: 228, <16: 243, <32: 155, <64: 64, <128: 30, <256: 16, <512: 4, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-26 12:08:21.482   542  1989 I RemoteProvisionSysSvc: getRegistration(android.hardware.security.keymint.IRemotelyProvisionedComponent/default)
+12-26 12:08:21.513   901   951 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@99cdf3d
+12-26 12:08:21.528   542  2556 W InputManager-JNI: Input channel object 'ba0c433 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 12:08:21.529   542   542 I RegistrationProxy: onServiceConnected: com.android.rkpdapp.service.RemoteProvisioningService
+12-26 12:08:21.551  4477  4630 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865852
+12-26 12:08:21.552  4477  4780 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_configs_pumpkin_sticker.pb
+12-26 12:08:21.552  4477  4780 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_configs_pumpkin_sticker.pb)
+12-26 12:08:21.589  5381  5599 W .gms.persistent: Long monitor contention with owner netscheduler-queue-handler (5598) at void bytb.o(int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4) waiters=0 in int bytb.r(byps) for 143ms
+12-26 12:08:21.592  4477  4780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865853
+12-26 12:08:21.638   542   988 I RegistrationProxy: IGetRegistrationCallback.onSuccess
+12-26 12:08:21.654   542  2556 I RemoteProvisionSysSvc: Fetching key 10128 for client 77379829
+12-26 12:08:21.654   542  2556 I RegistrationProxy: getKeyAsync operation started with callback 160667274
+12-26 12:08:21.654  3662  3720 I RkpdRegistrationBinder: Key requested for : android.hardware.security.keymint.IRemotelyProvisionedComponent/default, clientUid: 1017, keyId: 10128, callback: 104233579
+12-26 12:08:21.655  3662  3720 I RkpdRegistrationBinder: Key successfully assigned to client
+12-26 12:08:21.657   542   542 I RemoteProvisionSysSvc: Successfully fetched key for client 77379829
+12-26 12:08:21.672  5412  5580 W Icing   : No valid account for uploading user actions
+12-26 12:08:21.674  4477  4630 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_complete_model_replicate_extended.tflite
+12-26 12:08:21.674  4477  4630 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_complete_model_replicate_extended.tflite)
+12-26 12:08:21.686  5381  5381 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.presencemanager.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:08:21.686  5381  5381 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.presencemanager.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:08:21.695  5381  5381 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.presencemanager.service.INTERNAL_IDENTITY dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:08:21.695  5381  5381 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.presencemanager.service.INTERNAL_IDENTITY dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:08:21.718  4477  4630 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865854
+12-26 12:08:21.738   542  2556 I ImeTracker: com.google.android.apps.nexuslauncher:d0bc1ccd: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:08:21.746   542  2556 I ImeTracker: com.google.android.apps.nexuslauncher:d0bc1ccd: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:08:21.750  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 12:08:21.755  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:08:21.756  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 12:08:21.756  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:08:21.761  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:08:21.766  5412  5550 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-26 12:08:21.794   423   648 W VsyncModulator: setTransactionSchedule: Unexpected EarlyEnd
+12-26 12:08:21.804  4477  4780 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_complete_model_replicate_winter.tflite
+12-26 12:08:21.804  4477  4780 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_complete_model_replicate_winter.tflite)
+12-26 12:08:21.876  4477  4780 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798286865855
+12-26 12:08:21.898  5412  5420 I gle.android.gms: Background concurrent copying GC freed 74531(4052KB) AllocSpace objects, 51(1724KB) LOS objects, 49% free, 9647KB/18MB, paused 2.104ms,18us total 949.630ms
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: Retrieving snapshot for com.google.android.gms.playlog.uploader failed
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at cfsz.o(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at bwch.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at bwch.j(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at bwch.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at com.google.android.gms.clearcut.init.ClearcutInitChimeraIntentService.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at zdm.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at com.google.android.gms.clearcut.init.DefaultPriorityClearcutInitChimeraIntentService.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:08:21.906  5412  5869 E PhenotypeFlagCommitter: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:08:21.949   358  5958 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10128 0}
+12-26 12:08:21.949  3148  5373 D TrafficStats: tagSocket(115) with statsTag=0x1809, statsUid=-1
+12-26 12:08:21.951  3148  5373 D TrafficStats: tagSocket(115) with statsTag=0x1809, statsUid=-1
+12-26 12:08:21.952  3148  5373 D TrafficStats: tagSocket(115) with statsTag=0x1809, statsUid=-1
+12-26 12:08:21.971  5240  5240 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8ed45b
+12-26 12:08:21.974   542  2270 W InputManager-JNI: Input channel object 'ef64443 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:08:21.996  5412  5580 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-26 12:08:22.006  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@22763d3 in: STOPPED
+12-26 12:08:22.008  5021  5021 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@22763d3
+12-26 12:08:22.092  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@22763d3 in: DESTROYED
+12-26 12:08:22.092  5021  5021 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 12:08:22.097  5021  5021 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@f77027
+12-26 12:08:22.121   542  2435 W InputManager-JNI: Input channel object 'a8956da com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:08:22.134  5381  5389 I .gms.persistent: Background young concurrent copying GC freed 201836(11MB) AllocSpace objects, 8(1072KB) LOS objects, 31% free, 18MB/26MB, paused 25us,73us total 430.140ms
+12-26 12:08:22.135  5412  5580 W Icing   : No valid account for uploading user actions
+12-26 12:08:22.147  5412  5869 I LSRModuleInit: Attempting to change container components state to enabled: true [CONTEXT service_id=277 ]
+12-26 12:08:22.152  5021  5122 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@bc8333f]
+12-26 12:08:22.156  5021  5122 E TestRunner: failed: ana_cannot_add_a_discount(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-26 12:08:22.156  5021  5122 E TestRunner: ----- begin exception -----
+12-26 12:08:22.163  5412  5869 I Google Maps Android API: Validating conditions for requesting maps_core feature. [CONTEXT service_id=71 ]
+12-26 12:08:22.164  5412  5869 I Google Maps Android API: Is maps_core feature installed? 2 [CONTEXT service_id=71 ]
+12-26 12:08:22.164  5412  5869 I Google Maps Android API: cutoffSize=2147483648, internalFreeBytes=5219782656
+12-26 12:08:22.164  5412  5869 I Google Maps Android API: Eligible to request maps_core feature. [CONTEXT service_id=71 ]
+12-26 12:08:22.165  5412  5869 I Google Maps Android API: maps_core feature request succeeded. [CONTEXT service_id=71 ]
+12-26 12:08:22.174  5021  5122 E TestRunner: java.lang.AssertionError: Failed to inject touch input.
+12-26 12:08:22.174  5021  5122 E TestRunner: Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains '+ خصم' (ignoreCase: false))
+12-26 12:08:22.174  5021  5122 E TestRunner:
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.ActionsKt.performTouchInput(Actions.kt:394)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.Actions_androidKt.performClickImpl(Actions.android.kt:20)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.ActionsKt.performClick(Actions.kt:54)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_add_a_discount(AssistantBookCheckinTest.kt:138)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-26 12:08:22.174  5021  5122 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-26 12:08:22.174  5021  5122 E TestRunner: ----- end exception -----
+12-26 12:08:22.176  5381  5880 I LSR     : Handling LSR module init in persistent process [CONTEXT service_id=277 ]
+12-26 12:08:22.182  5412  5870 W MagicTether: [MagicTetherInitializer] Invalid account list. [CONTEXT service_id=276 ]
+12-26 12:08:22.183  5021  5122 I TestRunner: finished: ana_cannot_add_a_discount(com.drbadr.myclinic.AssistantBookCheckinTest)

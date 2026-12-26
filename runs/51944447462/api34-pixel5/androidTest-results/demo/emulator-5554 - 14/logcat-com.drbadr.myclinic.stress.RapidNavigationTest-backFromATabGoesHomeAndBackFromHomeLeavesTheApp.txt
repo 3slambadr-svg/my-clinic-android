@@ -1,0 +1,173 @@
+12-26 12:24:38.235  5021  5122 I TestRunner: started: backFromATabGoesHomeAndBackFromHomeLeavesTheApp(com.drbadr.myclinic.stress.RapidNavigationTest)
+12-26 12:24:38.248  5021  5122 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@c8563fc]
+12-26 12:24:38.261  5021  5122 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 12:24:38.302   542  1824 I ImeTracker: com.google.android.apps.nexuslauncher:ca523424: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:24:38.302   542  1824 I ImeTracker: com.google.android.apps.nexuslauncher:ca523424: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:24:38.306  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 12:24:38.306  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:24:38.306  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 12:24:38.306  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:24:38.306  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:24:38.364  5021  6648 W Firestore: (25.1.1) [WriteStream]: (f2f7797) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 43466): connect failed: ECONNREFUSED (Connection refused)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:24:38.364  5021  6648 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 12:24:38.364  5021  6648 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 12:24:38.364  5021  6648 W Firestore: 	... 15 more
+12-26 12:24:38.364  5021  6648 W Firestore: }.
+12-26 12:24:38.494  5021  5021 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@1647e7e in: PRE_ON_CREATE
+12-26 12:24:38.495  5021  5021 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 12:24:38.507  4782  4825 W TimedProcessReaper: Memory state is: 125
+12-26 12:24:38.528  5021  5021 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@1647e7e in: CREATED
+12-26 12:24:38.531  5021  5021 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@1647e7e
+12-26 12:24:38.533  5021  5021 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@1647e7e in: STARTED
+12-26 12:24:38.533  5021  5021 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@1647e7e
+12-26 12:24:38.535  5021  5021 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@1647e7e in: RESUMED
+12-26 12:24:38.536  5021  5021 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@1647e7e
+12-26 12:24:38.563  5381  7875 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_HB_ALARM type: 2 triggerAtMillis: 1153276]
+12-26 12:24:38.588   901   952 D SplashScreenView: Build android.window.SplashScreenView{91b2cad V.E...... ......ID 0,0-0,0}
+12-26 12:24:38.588   901   952 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 12:24:38.588   901   952 D SplashScreenView: Branding: view: android.view.View{2fcebe2 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 12:24:38.590  5381  8653 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_HB_ALARM type: 2 triggerAtMillis: 1653303]
+12-26 12:24:38.602  5021  5021 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 12:24:38.978   901   951 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8de42d2
+12-26 12:24:38.982  5240  5240 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@62b855e
+12-26 12:24:38.984   542   563 W ziparchive: Unable to open '/data/app/~~ZLRLXy0p7fAvU8sgIAaqhQ==/com.drbadr.myclinic.demo-lXZ6q9ewmny4pvzCW6aU-Q==/base.dm': No such file or directory
+12-26 12:24:38.985   542   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity for user 0: +666ms
+12-26 12:24:39.010   542  2040 W InputManager-JNI: Input channel object '7b645f2 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 12:24:39.030   542   560 W InputManager-JNI: Input channel object 'd91876d com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:24:39.137  1175  1175 W FrameTracker: Missed App frame:UNKNOWN: 74, 274476, 587665547, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 12:24:39.137  1175  1175 W FrameTracker: Missed SF frame:UNKNOWN: 74, 274476, 587665547, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 12:24:39.137  1175  1175 W FrameTracker: Missed App frame:UNKNOWN: 74, 274569, 518506618, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 12:24:39.137  1175  1175 W FrameTracker: Missed SF frame:UNKNOWN: 74, 274569, 518506618, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 12:24:39.143   542   560 I ImeTracker: com.drbadr.myclinic.demo:663f2d49: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:24:39.143   542   560 I ImeTracker: com.drbadr.myclinic.demo:663f2d49: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:24:39.144  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 12:24:39.148  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:24:39.148  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 12:24:39.148  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:24:39.149  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:24:39.279   901   969 D EGL_emulation: app_time_stats: avg=539.58ms min=343.88ms max=735.28ms count=2
+12-26 12:24:39.283  1175  2048 D EGL_emulation: app_time_stats: avg=137.86ms min=11.67ms max=247.12ms count=9
+12-26 12:24:39.382   901   969 D EGL_emulation: app_time_stats: avg=309.89ms min=175.64ms max=552.20ms count=4
+12-26 12:24:39.387  5021  5122 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-26 12:24:39.518  1175  2389 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 12:24:39.526  1175  1219 I ImeTracker: com.google.android.apps.nexuslauncher:34c55e5f: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 12:24:39.526  1175  1219 I ImeTracker: com.google.android.apps.nexuslauncher:34c55e5f: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 12:24:39.541   901   951 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e6ae6a9
+12-26 12:24:39.545   542  2040 W InputManager-JNI: Input channel object '614e9fe Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 12:24:39.549  1175  2598 I IPCThreadState: oneway function results for code 2 on binder at 0x7d6e32cae890 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 12:24:39.557  1972  3210 I PBSessionCacheImpl: Deleted sessionId[8674746006714921] from persistence.
+12-26 12:24:39.565  1972  2509 W SearchServiceCore: Abort, client detached.
+12-26 12:24:40.573  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onKeyDown():2444 Received KEYCODE_BACK. isAllViewsInvisible=false
+12-26 12:24:40.584  5021  5021 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@1647e7e in: PAUSED
+12-26 12:24:40.585  5021  5021 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@1647e7e
+12-26 12:24:40.597   542  1766 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 12:24:40.603  1175  2389 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=485, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@fcaec2
+12-26 12:24:40.607  1763  2209 I AiAiEcho: Predicting[0]:
+12-26 12:24:40.607  1763  2209 I AiAiEcho: EchoTargets:
+12-26 12:24:40.607  1763  2209 I AiAiEcho: Filtered by AiAi flag check:
+12-26 12:24:40.607  1763  2209 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 12:24:40.607  1763  2209 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 12:24:40.658   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 12:24:40.673   901   901 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 12:24:40.729  1972  2509 I A       : Using proto config with mendel
+12-26 12:24:40.795  1972  2509 I A       : Using proto config with mendel
+12-26 12:24:41.136  5021  5146 D EGL_emulation: app_time_stats: avg=197.49ms min=65.49ms max=1131.04ms count=11
+12-26 12:24:41.146   542  1824 I ImeTracker: com.google.android.apps.nexuslauncher:8ce898a1: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:24:41.146   542  1824 I ImeTracker: com.google.android.apps.nexuslauncher:8ce898a1: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:24:41.148  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 12:24:41.160  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:24:41.160  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 12:24:41.160  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:24:41.160  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:24:41.323  1175  1175 D SearchTargetUtil:  query= size=0
+12-26 12:24:41.352  5021  5021 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@1647e7e in: STOPPED
+12-26 12:24:41.352  5021  5021 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@1647e7e
+12-26 12:24:41.375  5021  5021 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@1647e7e in: DESTROYED
+12-26 12:24:41.375  5021  5021 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 12:24:41.375  5021  5021 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@44a9665
+12-26 12:24:41.388   542   560 W InputManager-JNI: Input channel object 'ad98381 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:24:43.623   901   901 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 12:24:43.666   901   901 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 12:24:44.613  5021  5122 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@c8563fc]
+12-26 12:24:44.613  5021  5122 E TestRunner: failed: backFromATabGoesHomeAndBackFromHomeLeavesTheApp(com.drbadr.myclinic.stress.RapidNavigationTest)
+12-26 12:24:44.613  5021  5122 E TestRunner: ----- begin exception -----
+12-26 12:24:44.615  5021  5122 E TestRunner: java.lang.AssertionError: الرجوع من تاب «الحجوزات» مارجعش للرئيسية. اللي على الشاشة: []
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at com.drbadr.myclinic.stress.RapidNavigationTest.backFromATabGoesHomeAndBackFromHomeLeavesTheApp(RapidNavigationTest.kt:191)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-26 12:24:44.615  5021  5122 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-26 12:24:44.615  5021  5122 E TestRunner: ----- end exception -----
+12-26 12:24:44.617  5021  5122 I TestRunner: finished: backFromATabGoesHomeAndBackFromHomeLeavesTheApp(com.drbadr.myclinic.stress.RapidNavigationTest)

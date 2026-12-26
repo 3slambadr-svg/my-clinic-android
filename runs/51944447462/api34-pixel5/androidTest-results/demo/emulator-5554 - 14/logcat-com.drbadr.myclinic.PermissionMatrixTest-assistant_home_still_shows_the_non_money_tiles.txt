@@ -1,0 +1,100 @@
+12-26 12:11:05.080  5021  5122 I TestRunner: started: assistant_home_still_shows_the_non_money_tiles(com.drbadr.myclinic.PermissionMatrixTest)
+12-26 12:11:05.082  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:11:05.082  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 12:11:05.082  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:11:05.082  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:11:05.091  5021  5122 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@f7c6881]
+12-26 12:11:05.110  5021  5122 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 12:11:05.467   901   969 D EGL_emulation: app_time_stats: avg=80.13ms min=1.53ms max=561.25ms count=15
+12-26 12:11:05.476  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dc7f575 in: PRE_ON_CREATE
+12-26 12:11:05.476  5021  5021 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 12:11:05.503  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dc7f575 in: CREATED
+12-26 12:11:05.503  5021  5021 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@dc7f575
+12-26 12:11:05.593  5021  6648 W Firestore: (25.1.1) [WriteStream]: (f2f7797) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 55418): connect failed: ECONNREFUSED (Connection refused)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:11:05.593  5021  6648 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 12:11:05.593  5021  6648 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 12:11:05.593  5021  6648 W Firestore: 	... 15 more
+12-26 12:11:05.593  5021  6648 W Firestore: }.
+12-26 12:11:05.599  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dc7f575 in: STARTED
+12-26 12:11:05.599  5021  5021 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@dc7f575
+12-26 12:11:05.600  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dc7f575 in: RESUMED
+12-26 12:11:05.600  5021  5021 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@dc7f575
+12-26 12:11:05.625   901   952 D SplashScreenView: Build android.window.SplashScreenView{8788ff8 V.E...... ......ID 0,0-0,0}
+12-26 12:11:05.625   901   952 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 12:11:05.625   901   952 D SplashScreenView: Branding: view: android.view.View{9030cd1 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 12:11:05.765  5240  5240 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b388222
+12-26 12:11:05.777   542   563 W ziparchive: Unable to open '/data/app/~~ZLRLXy0p7fAvU8sgIAaqhQ==/com.drbadr.myclinic.demo-lXZ6q9ewmny4pvzCW6aU-Q==/base.dm': No such file or directory
+12-26 12:11:05.777   542   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +642ms
+12-26 12:11:05.784   542  1318 W InputManager-JNI: Input channel object '58c0c85 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:11:05.886   542   567 W InputManager-JNI: Input channel object '2531a39 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 12:11:05.890   901   951 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@a750b67
+12-26 12:11:05.910   542  1318 I ImeTracker: com.drbadr.myclinic.demo:9b6bab14: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:11:05.910   542  1318 I ImeTracker: com.drbadr.myclinic.demo:9b6bab14: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:11:05.929  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 12:11:05.932  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:11:05.932  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 12:11:05.932  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:11:05.949  1651  1651 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:11:05.957   901   951 W FrameTracker: Missed App frame:UNKNOWN: 10, 96204, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 12:11:05.957   901   951 W FrameTracker: Missed SF frame:UNKNOWN: 10, 96204, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 12:11:05.957   901   951 W FrameTracker: Missing HWUI jank callback for vsyncId: 96204, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 12:11:05.986   901   901 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 12:11:06.185  5021  5122 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-26 12:11:06.189  1175  2389 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 12:11:06.190  5021  5021 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 12:11:06.194  1175  1198 I IPCThreadState: oneway function results for code 2 on binder at 0x7d6e32ccbf00 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 12:11:06.200  1972  2509 W SearchServiceCore: Abort, client detached.
+12-26 12:11:06.221  1972  2528 I PBSessionCacheImpl: Deleted sessionId[8674746006714685] from persistence.
+12-26 12:11:06.229  1175  1219 I ImeTracker: com.google.android.apps.nexuslauncher:db0c1f80: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 12:11:06.229  1175  1219 I ImeTracker: com.google.android.apps.nexuslauncher:db0c1f80: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 12:11:06.349  5381  5381 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:11:06.485   901   952 D SplashScreenView: Build android.window.SplashScreenView{faa7340 V.E...... ......ID 0,0-0,0}
+12-26 12:11:06.485   901   952 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 12:11:06.485   901   952 D SplashScreenView: Branding: view: android.view.View{e30c279 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 12:11:06.486  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dc7f575 in: PAUSED
+12-26 12:11:06.487  5021  5021 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@dc7f575
+12-26 12:11:06.502   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 12:11:06.558  5240  5268 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 12:11:06.612   901   969 D EGL_emulation: app_time_stats: avg=170.10ms min=14.39ms max=1156.69ms count=11
+12-26 12:11:06.746   542  1766 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 12:11:06.778  1175  2389 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=217, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@baaaba9
+12-26 12:11:06.801  1972  1972 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 12:11:06.826  1763  2209 I AiAiEcho: Predicting[0]:
+12-26 12:11:06.826  1763  2209 I AiAiEcho: EchoTargets:
+12-26 12:11:06.826  1763  2209 I AiAiEcho: Filtered by AiAi flag check:
+12-26 12:11:06.826  1763  2209 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 12:11:06.826  1763  2209 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 12:11:06.830  1972  2509 I A       : Using proto config with mendel
+12-26 12:11:06.830  1972  2509 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 12:11:06.879  1972  2509 I A       : Using proto config with mendel
+12-26 12:11:06.902  1175  1175 D SearchTargetUtil:  query= size=0
+12-26 12:11:06.956  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dc7f575 in: STOPPED
+12-26 12:11:06.957  5021  5021 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@dc7f575
+12-26 12:11:06.988  5021  5021 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@dc7f575 in: DESTROYED
+12-26 12:11:06.989  5021  5021 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 12:11:06.990  5021  5021 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e2e014f
+12-26 12:11:07.052   901   969 D EGL_emulation: app_time_stats: avg=171.32ms min=20.68ms max=974.05ms count=9
+12-26 12:11:07.055   542  2542 W InputManager-JNI: Input channel object 'b352af com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:11:07.072  5021  5122 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@f7c6881]
+12-26 12:11:07.090  5021  5122 I TestRunner: finished: assistant_home_still_shows_the_non_money_tiles(com.drbadr.myclinic.PermissionMatrixTest)
