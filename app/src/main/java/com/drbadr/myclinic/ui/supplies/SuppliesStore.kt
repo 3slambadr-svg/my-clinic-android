@@ -115,10 +115,11 @@ class SuppliesLocal(private val repo: ClinicRepo) {
 
     fun setStore(item: Supply, storeId: String): WriteReceipt = repo.setSupplyStore(item.id, storeId)
 
-    fun addPay(storeId: String, amount: Double, at: Instant): WriteReceipt =
+    fun addPay(storeId: String, amount: Double, at: Instant, attemptId: String = ""): WriteReceipt =
         repo.addStorePay(
             storeId, amount,
-            at.atZone(ZoneId.systemDefault()).toLocalDate().toString(), ""
+            at.atZone(ZoneId.systemDefault()).toLocalDate().toString(), "",
+            attemptId
         )
 
     fun deletePay(id: String): WriteReceipt = repo.deleteStorePay(id)

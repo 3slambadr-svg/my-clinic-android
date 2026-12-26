@@ -70,6 +70,28 @@ class PatientFileTapTest {
     }
 
     @Test
+    fun doubleTapOnPatientFileVisitSavesOneVisit() {
+        val s = doctor()
+        val before = s.repo.visitsOf("p1").size
+        rule.setContent { MaterialTheme { PatientFileScreen(s, "p1") } }
+
+        rule.onNodeWithText("+ زيارة / خدمة").performClick()
+        rule.waitForIdle()
+        // أول خدمة في قايمة الأسعار — الضغط عليها بيختارها.
+        rule.onAllNodes(hasText("كشف", substring = true) and hasClickAction()).onFirst().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("حفظ").performTouchInput { doubleClick() }
+        rule.waitForIdle()
+
+        assertEquals(
+            "دوستين على «حفظ» في حوار الزيارة سجلوا ${s.repo.visitsOf("p1").size - before} زيارة " +
+                "بدل واحدة — الزيارة بتتحسب على المريض، فاللي عليه بيتضاعف.",
+            1,
+            s.repo.visitsOf("p1").size - before
+        )
+    }
+
+    @Test
     fun doubleTapOnPatientFileDiscountSavesOneDiscount() {
         val s = doctor()
         val before = s.repo.discountsOf("p1").size
