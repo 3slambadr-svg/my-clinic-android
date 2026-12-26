@@ -15,9 +15,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Store
 import com.drbadr.myclinic.ui.AppState
-import com.drbadr.myclinic.ui.supplies.StoreDoc
-import com.drbadr.myclinic.ui.supplies.StorePayDialog
-import com.drbadr.myclinic.ui.supplies.SuppliesLocal
+import com.drbadr.myclinic.ui.StoreDoc
+import com.drbadr.myclinic.ui.StorePayDialog
+import com.drbadr.myclinic.ui.SuppliesLocal
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
