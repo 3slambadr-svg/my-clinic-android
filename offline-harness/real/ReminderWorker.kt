@@ -80,8 +80,34 @@ object ReminderSchedule {
 
     /** جولة كاملة: بتحمّل البيانات بنفسها. للشغل في الخلفية. */
     suspend fun tick(ctx: Context): Boolean {
-        val repo = loadRepo(ctx) ?: return false
-        return tickWith(ctx, repo, ZonedDateTime.now())
+        val now = ZonedDateTime.now()
+        val repo = loadRepo(ctx)
+        if (repo == null) {
+            // الشبكة مقطوعة (أو الجلسة مش جاهزة): التذكير مش بيتأخر، هو بيضيع — الشغل
+            // ده كل ٢٤ ساعة على ميعاد ثابت، فالمحاولة اللي بعدها بكرة نفس الميعاد.
+            // فبنبعت آخر حاجة اتحسبت، معلّمة إنها من آخر تحديث، بدل ما اليوم يعدي فاضي.
+            val sent = ReminderFallback.replay(ctx, now)
+            if (sent == 0) {
+                ReminderFallback.recordFailure(
+                    ctx,
+                    "مقدرتش أقرا بيانات العيادة، ومفيش تذكير محسوب حديث أتبعت بدله."
+                )
+            }
+            return false
+        }
+        return tickWith(ctx, repo, now)
+    }
+
+    /** الميعاد الجاي اللي المفروض يتخزن له تذكير. */
+    private fun nextSlot(now: ZonedDateTime): ZonedDateTime {
+        fun at(hour: Int) = now.withHour(hour).withMinute(0).withSecond(0).withNano(0)
+        val morning = at(Reminders.MORNING_HOUR)
+        val evening = at(Reminders.EVENING_HOUR)
+        return when {
+            now.isBefore(morning) -> morning
+            now.isBefore(evening) -> evening
+            else -> morning.plusDays(1)
+        }
     }
 
     /** جولة على مستودع جاهز — التطبيق بيستخدمها وهو مفتوح، من غير قراية زيادة. */
@@ -91,6 +117,9 @@ object ReminderSchedule {
             NotificationCenter.reminder(ctx, r.key, r.title, r.body, r.route, r.details)
             ReminderLog.markSent(ctx, r.key, now)
         }
+        // وبعد ما بعتنا، بنحسب اللي هيحتاجه الميعاد الجاي ونخزنه — عشان لو النت قطع
+        // وقتها، الجولة اللي بعدها تلاقي حاجة تبعتها بدل ما تفشل بصمت.
+        runCatching { ReminderFallback.remember(ctx, dueReminders(ctx, repo, nextSlot(now)), now) }
         true
     } catch (e: Exception) {
         false

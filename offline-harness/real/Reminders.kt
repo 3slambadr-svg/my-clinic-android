@@ -66,14 +66,33 @@ object Reminders {
     }
 
     /**
-     * صنف محتاج يتطلب: مش متطلب خلاص، وهو يا تحت الحد يا الصفحة كاتبة عليه «need».
-     * الصفحة بتكتب `need`، والتطبيق بيبدأ بـ `pending` — الاتنين معناهم «محتاج».
+     * صنف محتاج يتطلب: مش متطلب خلاص ومش واصل، وحالته «مطلوب» (زي الصفحة) أو تحت الحد
+     * الأدنى اللي **التطبيق** حدده (`minQty > 0`). الصفحة مالهاش `minQty` خالص، فأي صنف
+     * جاي منها بتبقى `minQty` صفر — والقاعدة دي بتخلي حكم التطبيق عليه زي حكم الصفحة.
      */
     fun supplyNeeded(s: Supply): Boolean =
-        s.status != "ordered" && s.status != "arrived" && (s.low || s.status == "need")
+        s.status != "ordered" && s.status != "arrived" &&
+            (s.status == "need" || (s.minQty > 0 && s.low))
+
+    /**
+     * حالة الصنف زي ما الصفحة بتقراها: من غير `status` = «مطلوب» (`(it.status || 'need')`)،
+     * و`pending` كانت حالة اخترعها التطبيق وماحدش بيكتبها — بتتقري «مطلوب» زي الصفحة.
+     */
+    fun supplyStatusOf(raw: String): String = when (raw.trim()) {
+        "", "pending", "need" -> "need"
+        else -> raw.trim()
+    }
 
     fun isSuppliesDay(day: DayOfWeek): Boolean =
         day == DayOfWeek.WEDNESDAY || day == DayOfWeek.SATURDAY
+
+    /**
+     * النهاردة يوم طلب والوقت عدّى ٩ بالليل — نفس `supplyDueNow` في الصفحة (app.js:4398).
+     * الشاشة بتقراها لكارت «النهاردة يوم طلب المستلزمات»، والقايمة بتقراها للشارة،
+     * فالشرط واحد في مكان واحد.
+     */
+    fun suppliesDayNow(now: ZonedDateTime = ZonedDateTime.now()): Boolean =
+        isSuppliesDay(now.dayOfWeek) && now.hour >= EVENING_HOUR
 
     /** تذكير الصبح: متابعات النهاردة. مفيش متابعات = مفيش إشعار. */
     fun morning(now: ZonedDateTime, followUps: List<Pair<String, String>>): List<Reminder> {

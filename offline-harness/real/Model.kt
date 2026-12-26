@@ -96,6 +96,8 @@ data class Booking(
     val note: String = "",
     /** اسم الخدمة اللي الحجز عليها — سطر الطابور في الصفحة بيطبعه (`app.js:1972`). */
     val serviceName: String = "",
+    /** معرّف الخدمة اللي الحجز عليها (`services/{id}`) — بيمشي لسطر الزيارة عند الحساب. */
+    val serviceId: String = "",
     /** سعر الخدمة وقت الحجز (`price` في المستند)، والخصم لو فيه (`discount`). */
     val price: Double = 0.0,
     val discount: Double = 0.0,
@@ -114,7 +116,26 @@ data class Booking(
      */
     val status: String = BookingStatus.BOOKED,
     /** `noshow` لما الإلغاء يكون «لم يحضر» — الصفحة بتعدّه لوحده في العدّادات. */
-    val cancelKind: String = ""
+    val cancelKind: String = "",
+    /**
+     * المتابعة اللي الحجز ده جاء منها (`fromFollowup` في المستند).
+     *
+     * الصفحة بتكتب معرّف المتابعة في الحقل ده (`app.js` في `fuAttended`)، والرابط هو
+     * اللي بيخلّي الحساب يسدّد باقي المتابعة بدل ما يحاسبها تاني، وبيخلّي مسح الحجز
+     * يرجّع المتابعة. التطبيق كان بيكتب boolean في نفس الحقل، فالصفحة مكانتش تعرف
+     * إن الحجز جاي من متابعة.
+     */
+    val followUpId: String = "",
+    /**
+     * النقل التلقائي (`rolloverDue`): التاريخ الأصلي بيتحفظ مرة واحدة، و`rollFrom` هو
+     * التاريخ اللي كان قبل النقل الأخير، و`rollCount` عدد مرات النقل، و`rolledAt` وقت آخر
+     * نقل. الصفحة بتكتب الأربعة (`app.js:1796-1806`)، واللي بيتحوّل بيتحوّل من غير غياب
+     * ومن غير أي فلوس.
+     */
+    val origDate: LocalDate? = null,
+    val rollFrom: LocalDate? = null,
+    val rollCount: Int = 0,
+    val rolledAt: Instant? = null
 )
 
 /** قيم حالة الحجز زي ما الصفحة بتكتبها بالظبط. */
@@ -160,6 +181,9 @@ data class FollowUp(
     val rollCount: Int = 0,
     /** التاريخ الأصلي قبل التحويل — بيتقرا في نفس السطر. */
     val origDate: java.time.LocalDate? = null,
+    /** التاريخ اللي كان قبل النقل الأخير، ووقته — نفس اللي بتكتبه الصفحة في النقل التلقائي. */
+    val rollFrom: java.time.LocalDate? = null,
+    val rolledAt: java.time.Instant? = null,
     /**
      * وقت ما المتابعة اتقفلت (خلصت أو اتلغت) — `closedAt` في المستند.
      * من غيره عدّاد التأخير بيبدأ من تاريخ الزيارة، والمواصفة بتقول من يوم القفل (SPEC 5.6/M6).
@@ -189,10 +213,22 @@ data class Supply(
     val minQty: Int,
     /** الاستور اللي البند بيتطلب منه — `storeId` عند الصفحة. */
     val storeId: String = "",
-    /** `pending` أو `ordered` — زي `status` عند الصفحة. */
-    val status: String = "pending",
+    /**
+     * حالة الصنف: `need` / `ordered` / `arrived` — زي `status` عند الصفحة بالحرف.
+     *
+     * الافتراضي `need` مش `pending`: الصفحة مالهاش حالة اسمها `pending` خالص، وهي بتقرا
+     * الصنف من غير `status` على إنه **مطلوب** (`(it.status || 'need')`). التطبيق كان بيبدأ
+     * بـ`pending`، فالصنف اللي بيتعمل من الصفحة كان بيتعدّ في شارة النواقص وبيتوه من
+     * تذكير المستلزمات — نفس الصنف، حكمين مختلفين.
+     */
+    val status: String = "need",
     /** وقت ما الطلب اتبعت للاستور (`orderedAt`). */
-    val orderedAt: String = ""
+    val orderedAt: String = "",
+    /**
+     * ملاحظة على الصنف — `note` عند الصفحة (app.js:5635). الاسم بالحرف زي الصفحة:
+     * هي اللي بتقراها وبتكتبها، فحقل باسم تاني كان هيبقى نفس ضياع الملاحظة في الاتجاه التاني.
+     */
+    val note: String = ""
 ) {
     val low: Boolean get() = qty <= minQty
 }
@@ -451,6 +487,14 @@ interface ClinicRepo {
     /** نص رسالة طلب المستلزمات من مستند العيادة — `supplyTemplate` (SPEC ح11). */
     fun supplyTemplate(): String = ""
 
+    /**
+     * حفظ نص رسالة الطلب — حقل `supplyTemplate` على مستند العيادة، زي
+     * `patchClinic({supplyTemplate})` عند الصفحة (app.js:5665). الافتراضي بيفشل:
+     * مستودع مابيكتبش لازم يقول إنه ماحفظش، مش يبان كأنه حفظ.
+     */
+    fun saveSupplyTemplate(text: String): WriteReceipt =
+        WriteReceipt("clinic", "supplyTemplate", WriteState.FAILED)
+
     /** حالة البند عند الصفحة: `need` / `ordered` / `arrived`. */
     fun setSupplyStatus(itemId: String, status: String): WriteReceipt =
         WriteReceipt("supplies", itemId, WriteState.FAILED)
@@ -626,7 +670,7 @@ class DemoRepo(
     // الأصناف موزّعة على الاستورات زي الواقع: من غير كده الشاشة التجريبية بتفتح
     // كلها تحت «أصناف من غير استور» ومحدش يشوف كارت استور.
     private val supplyList = mutableListOf(
-        Supply("sup1", "قفازات", 2, 10, "st1"),
+        Supply("sup1", "قفازات", 2, 10, "st1", note = "علبة 100"),
         Supply("sup2", "مخدر", 15, 5, "st1", "ordered", Instant.now().minusSeconds(3600).toString()),
         Supply("sup3", "حشو ضوء", 1, 4, "st2")
     )
@@ -771,7 +815,15 @@ class DemoRepo(
         return WriteReceipt("stores", id, WriteState.QUEUED)
     }
 
-    override fun supplyTemplate(): String = ""
+    private var supplyTemplateText = ""
+
+    override fun supplyTemplate(): String = supplyTemplateText
+
+    override fun saveSupplyTemplate(text: String): WriteReceipt {
+        supplyTemplateText = text.trim()
+        queue("clinic", "supplyTemplate")
+        return WriteReceipt("clinic", "supplyTemplate", WriteState.QUEUED)
+    }
 
     override fun addStorePay(
         storeId: String,
@@ -919,12 +971,11 @@ class DemoRepo(
     override fun deleteBooking(id: String): WriteReceipt {
         val b = bookingList.firstOrNull { it.id == id }
             ?: return WriteReceipt("bookings", id, WriteState.FAILED)
-        // الحجز جاي من متابعة: المتابعة ترجع مستحقة زي ما كانت، مش بتتمسح
-        val fromFollowUp = followUpList.firstOrNull { it.bookingId == id }
+        // الحجز جاي من متابعة: المتابعة ترجع مستحقة زي ما كانت، مش بتتمسح.
+        // القاعدة في `core/BookingDelete.kt` — نفسها اللي `FirestoreRepo` بينادي عليها.
+        val fromFollowUp = followUpToRestore(id, b.followUpId, followUpList)
         if (fromFollowUp != null) {
-            followUpList[followUpList.indexOf(fromFollowUp)] = fromFollowUp.copy(
-                due = b.date, done = false, cancelled = false, bookingId = ""
-            )
+            followUpList[followUpList.indexOf(fromFollowUp)] = restoredFollowUp(fromFollowUp, b.date)
         } else {
             followUpList.removeAll { it.bookingId == id }
         }

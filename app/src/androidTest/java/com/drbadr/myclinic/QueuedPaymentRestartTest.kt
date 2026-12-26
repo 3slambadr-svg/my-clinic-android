@@ -43,6 +43,19 @@ import java.util.concurrent.TimeUnit
  * بيقتل التطبيق، وإن العملية الجديدة بتبنيه من جديد. المحاكي هو المكان الوحيد اللي فيه
  * موت عملية حقيقي؛ `ActivityScenario.recreate()` مش موت ومابيثبتش حاجة.
  *
+ * ## الموت نفسه بيتقاس، مش بيتفترض
+ *
+ * أول تشغيل على اللانة طلع `KILL-MEASURED-NOTHING`: `am instrument` بتخلص وبتموت هي
+ * والعملية معاها، فـ`am force-stop` بعدها مالقاش حاجة يقتلها. يعني «الطابور عاش بعد
+ * الموت» كان كلام عن عملية ماتت لوحدها، مش عن قتل مقيس.
+ *
+ * دلوقتي: seed بتسجّل pidها في نفس ملف الطابور، واللانة بتفتح التطبيق بعدها (عملية
+ * حية)، وبعدين `am force-stop`، وبعدين read. وread بتفشل في تلات حالات:
+ *   1. مفيش pid مسجّل → مفيش دفن، مفيش موت يتقاس.
+ *   2. pid الدفن = pid العملية اللي بتقرا → التطبيق مارجعش، الفحص في نفس العملية.
+ *   3. `/proc/<pid الدفن>` لسه موجود → العملية القديمة عايشة، القتل ماضربش.
+ * لو التلاتة عدّوا، الموت حصل فعلاً والطابور عدّاه — ودي الحاجة اللي بنقيسها.
+ *
  * ## اللي اللانة لازم توفره (ومش موجود دلوقتي)
  * 1. **تشغيلين للـ instrumentation، وبينهم `adb shell am force-stop com.drbadr.myclinic.demo`**:
  *      adb shell am instrument -w -e phase seed -e class com.drbadr.myclinic.QueuedPaymentRestartTest \
@@ -87,6 +100,10 @@ class QueuedPaymentRestartTest {
 
         private fun phase(): String =
             InstrumentationRegistry.getArguments().getString("phase") ?: ""
+
+        /** نفس ملف الطابور: pid العملية اللي دفنت الشغل. */
+        private const val PREFS = "outbox"
+        private const val PID_KEY = "seed_pid"
     }
 
     @get:Rule
@@ -148,7 +165,13 @@ class QueuedPaymentRestartTest {
         queueAPayment()
         assertTrue("الدفعة لازم تكون في الطابور قبل القتل", Outbox.pendingIds("payments").contains(PAY_ID))
         assertTrue("والمريض كمان", Outbox.pendingIds("patients").contains(PATIENT_ID))
-        println("QUEUED-RESTART: اتدفنت دفعة في الطابور — اقتل العملية بـ am force-stop وابدأ مرحلة read")
+        // الـ pid اللي بيتقاس عليه الموت في المرحلة التانية. من غيره «بعد إعادة التشغيل»
+        // كلام مش مقيس — وده بالظبط اللي اللانة لقيته أول مرة.
+        val me = android.os.Process.myPid()
+        InstrumentationRegistry.getInstrumentation().targetContext
+            .getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+            .edit().putInt(PID_KEY, me).commit()
+        println("QUEUED-RESTART: seed pid=$me — اللانة لازم تفتح التطبيق، تقتله بـ am force-stop، وبعدين read")
     }
 
     /**
@@ -160,6 +183,28 @@ class QueuedPaymentRestartTest {
         assumeTrue("مش مرحلة read — اللانة لازم تشغّلها بـ -e phase read", phase() == "read")
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         Outbox.init(ctx)
+
+        // الأول: الموت حصل فعلاً؟ من غير التلاتة دول، أي كلام عن «بقاء» مش مقيس.
+        val me = android.os.Process.myPid()
+        val seedPid = ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+            .getInt(PID_KEY, -1)
+        assertTrue(
+            "مفيش pid للدفن (seedPid=$seedPid): مرحلة seed ماشتغلتش أو ماسجلتش نفسها، " +
+                "فمفيش موت عملية مقيس — والفحص ده كله عن الموت",
+            seedPid > 0
+        )
+        assertTrue(
+            "الفحص شغال في نفس العملية اللي دفنت (pid=$me): التطبيق مارجعش، فالطابور " +
+                "ماعدّاش على موت عملية أصلاً",
+            seedPid != me
+        )
+        assertFalse(
+            "العملية اللي دفنت (pid=$seedPid) لسه عايشة: am force-stop ماضربش على عملية حية، " +
+                "فالفحص بيقيس نفس العملية مش عملية جديدة",
+            java.io.File("/proc/$seedPid").exists()
+        )
+        println("QUEUED-RESTART: موت مقيس — seed pid=$seedPid، read pid=$me")
+
         assertTrue(
             "الطابور مافيش فيه الدفعة بعد موت العملية — يا إما العملية ماتت قبل ما تكتب، " +
                 "أو SharedPreferences مابيفضلوش، وده بالظبط اللي التست ده موجود عشانه",

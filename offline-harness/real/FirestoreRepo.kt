@@ -52,6 +52,19 @@ class FirestoreRepo(
         if (readOnly) throw ReadOnlyWriteRefused(action)
     }
 
+    /**
+     * السيرفر ردّ رد نهائي: الصلاحيات رفضت، أو الطلب نفسه غلط.
+     *
+     * إعادة المحاولة مش هتغيّر الكلمة، فالسجل بيتعلّم FAILED وبيقول الحقيقة، والبند
+     * مابيدخلش الطابور — دخوله كان معناه إعادة محاولة للأبد على تليفونه.
+     */
+    private fun refusedForGood(key: String, e: Exception): Boolean {
+        if (!terminalRefusal(e)) return false
+        writeStates[key] = WriteState.FAILED
+        lastError = "$key مرفوضة من السيرفر (${refusalCode(e)}) — مش هتتبعت"
+        return true
+    }
+
     private var loaded = false
     var lastError: String? = null
         private set
@@ -78,6 +91,13 @@ class FirestoreRepo(
      * بيتحط فوقه. مقصور على اللي في الطابور، مش كل المستندات.
      */
     private val cloudDocs = mutableMapOf<String, Map<String, DocumentSnapshot>>()
+    /**
+     * اللي نزل فعلًا في آخر تحميل ناجح لكل مجموعة. ده الدليل الوحيد اللي بيسمح لسطر
+     * يقول «اتحفظ»: المستند موجود في تحميل نجح، ومفيش عليه شغل في الطابور، والسحابة
+     * ماقالتش إنه معلّق. من غير الدليل ده السطر بيقول «هيتبعت لما النت يرجع» — أدق
+     * من ادعاء إن السحابة خدته.
+     */
+    private val loadedIds = mutableMapOf<String, MutableSet<String>>()
 
     /** حالة كل سجل على حدة — الشاشة بتعرض حالة السطر بتاعها، مش حالة عامة. */
     private val writeStates = mutableMapOf<String, WriteState>()
@@ -105,6 +125,26 @@ class FirestoreRepo(
 
     fun isLoaded(): Boolean = loaded
 
+    /**
+     * القراية دي جت من الكاش المحلي كله — يعني ممكن تكون ناقصة.
+     *
+     * `loaded` بيقول «مفيش قراية رمت استثناء»، وده مش نفس السؤال اللي الشاشة بتسأله.
+     * فايرستور بيرد على `get()` من الكاش المحلي بنجاح من غير ما يوصل سيرفر، فمن غير
+     * العلم ده: تليفون من غير نت وكاش فاضي = `loaded = true` و`failed = null` وقوايم
+     * فاضية — والدكتور يقراها «عيادتي فاضية» مش «مش قادر أقرا».
+     *
+     * ومابتغيّرش `loaded` بقصد: `MainActivity` بيقف على `isLoaded()`، وتحويلها لـfalse
+     * هنا كان بيحوّل القايمة الفاضية لشاشة تحميل مابتنتهيش — أسوأ من العيب.
+     */
+    @Volatile
+    var fromCacheOnly: Boolean = false
+        private set
+
+    /** عدد الصفوف اللي رجعت من السحابة/الكاش في آخر `loadAll` — من غير اللي في الطابور. */
+    @Volatile
+    var readRows: Int = 0
+        private set
+
     /** تحميل كل المجموعات. بترجع عدد اللي اتحمّل، أو -1 لو فشلت. */
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
         val collections = PENDING_COLLECTIONS
@@ -130,19 +170,30 @@ class FirestoreRepo(
             }
         var remaining = collections.size
         var failed: String? = null
+        // السؤال اللي الشاشات محتاجاه مش «فيه استثناء؟» بس: «القراية دي ممكن تكون ناقصة؟»
+        var anyFromServer = false
+        var rows = 0
         for (name in collections) {
             clinic.collection(name).limit(2000).get()
-                .addOnSuccessListener { snap -> fill(name, snap.documents) }
+                .addOnSuccessListener { snap ->
+                    if (!snap.metadata.isFromCache) anyFromServer = true
+                    rows += snap.documents.size
+                    fill(name, snap.documents)
+                }
                 .addOnFailureListener { e -> if (failed == null) failed = "$name: ${e.message}" }
                 .addOnCompleteListener {
                     remaining--
                     if (remaining == 0) {
                         loaded = failed == null
+                        readRows = rows
+                        // كله من الكاش = ممكن يكون ناقص، حتى لو مفيش استثناء واحد.
+                        fromCacheOnly = failed == null && !anyFromServer
                         lastError = failed
                         // مفيش نت ومفيش كاش: قبل كده كل الشاشات كانت تفضل فاضية والدفعة
                         // اللي في الطابور مش باينة — الدكتور يشوف عيادة فاضية ويسجل تاني.
-                        // اللي في الطابور هو العيادة دلوقتي، فبيتحط على الشاشة.
-                        if (failed != null) PENDING_COLLECTIONS.forEach { overlayPending(it) }
+                        // اللي في الطابور هو العيادة دلوقتي، فبيتحط على الشاشة. والشرط
+                        // بقى «القراية ممكن تكون ناقصة» مش «فيه استثناء» بس.
+                        if (failed != null || fromCacheOnly) PENDING_COLLECTIONS.forEach { overlayPending(it) }
                         onDone(failed == null, failed)
                     }
                 }
@@ -201,6 +252,7 @@ class FirestoreRepo(
         val queued = Outbox.pendingIds(name)
         cloudDocs[name] = if (queued.isEmpty()) emptyMap()
             else docs.filter { it.id in queued }.associateBy { it.id }
+        loadedIds[name] = docs.map { it.id }.toMutableSet()
         clearRows(name)
         docs.forEach { d -> rowOf(name, d.id, DocFields(d))?.let { mergeRow(name, it) } }
     }
@@ -401,7 +453,10 @@ class FirestoreRepo(
         if (cloudPending[key] == true) return WriteState.QUEUED
         // شوفناه في تحميل ومكانش معلّق → السحابة أكدته.
         if (cloudPending[key] == false) return WriteState.ACKED
-        // مش عارفين حاجة عنه. «اتحفظ» ادعاء، و«مستنية تتبعت» مش ادعاء — بنقول التانية.
+        // الدليل التاني: المستند كان في تحميل نجح للمجموعة دي. ده «اتحفظ» بحق.
+        if (loadedIds[collection]?.contains(id) == true) return WriteState.ACKED
+        // مش عارفين حاجة عنه: التحميل فشل أو المستند مش في المرآة. «اتحفظ» ادعاء،
+        // و«مستنية تتبعت» مش ادعاء — بنقول التانية.
         return WriteState.QUEUED
     }
 
@@ -417,7 +472,7 @@ class FirestoreRepo(
         patientList.clear(); bookingList.clear(); visitList.clear(); paymentList.clear()
         followUpList.clear(); serviceList.clear(); expenseList.clear(); supplyList.clear()
         rxList.clear(); discountList.clear(); storeList.clear(); storePayList.clear()
-        pendingWrites.clear(); writeStates.clear()
+        pendingWrites.clear(); writeStates.clear(); loadedIds.clear()
         loaded = false; lastError = null
         Outbox.parkForSignOut()
     }
@@ -485,9 +540,10 @@ class FirestoreRepo(
         clinic.collection("expenses").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("expenses", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("expenses", id, uid)
                 Outbox.schedule()
                 lastError = "حذف مصروف $id فشل: ${e.message}"
@@ -543,16 +599,7 @@ class FirestoreRepo(
         refuseWrite("حجز جديد")
         bookingList.removeAll { it.id == b.id }
         bookingList.add(b)
-        write("bookings", b.id, mapOf(
-            "patientId" to b.patientId, "patientName" to b.patientName,
-            "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
-            "status" to b.status, "phone" to (patient(b.patientId)?.phone ?: ""),
-            "price" to b.price, "serviceName" to b.serviceName, "discount" to b.discount,
-            "serviceGross" to b.serviceGross,
-            "notes" to b.note, "createdAt" to Instant.now().toString(),
-            "followUp" to b.isFollowUp, "fromFollowup" to b.isFollowUp,
-            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        write("bookings", b.id, bookingFields(b, patient(b.patientId)?.phone ?: "", hhmm(b.at), uid, Instant.now()))
     }
 
     /**
@@ -571,10 +618,11 @@ class FirestoreRepo(
         return patchExisting("bookings", b.id, mapOf(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
-            "price" to b.price, "serviceName" to b.serviceName, "discount" to b.discount,
+            "price" to b.price, "serviceName" to b.serviceName, "serviceId" to b.serviceId,
+            "discount" to b.discount,
             "serviceGross" to gross,
             "items" to listOf(
-                mapOf("serviceId" to "", "name" to b.serviceName, "price" to gross, "qty" to 1)
+                mapOf("serviceId" to b.serviceId, "name" to b.serviceName, "price" to gross, "qty" to 1)
             ),
             "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
@@ -644,9 +692,10 @@ class FirestoreRepo(
         clinic.collection("payments").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("payments", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("payments", id, uid)
                 Outbox.schedule()
                 lastError = "حذف دفعة $id فشل: ${e.message}"
@@ -666,7 +715,12 @@ class FirestoreRepo(
             "items" to v.services.map {
                 mapOf("serviceId" to it.serviceId, "name" to it.name, "price" to it.price, "qty" to it.qty)
             },
-            "followUp" to v.isFollowUp, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+            "followUp" to v.isFollowUp,
+            // الفاكت اللي القاعدة بتتحقق منه بدل ما تخمّن سعر من `items[0]`:
+            // الزيارة دي اتسعرت من القايمة بالحرف؟ الكاتب هو الوحيد اللي يعرف،
+            // والفحص في `pricedFromList` في core. خدمتين بسعر القايمة = true.
+            "pricedFromList" to pricedFromList(v, services()),
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
 
@@ -681,9 +735,11 @@ class FirestoreRepo(
         refuseWrite("مسح حجز")
         val b = bookingList.firstOrNull { it.id == id }
             ?: return WriteReceipt("bookings", id, WriteState.FAILED)
-        val fromFollowUp = followUpList.firstOrNull { it.bookingId == id }
+        // القاعدة نفسها في `core/BookingDelete.kt` — نفس الدالتين اللي `DemoRepo` بينادي عليهم،
+        // عشان مسار المسح مايبقاش ليه نسختين يقدروا يختلفوا.
+        val fromFollowUp = followUpToRestore(id, b.followUpId, followUpList)
         if (fromFollowUp != null) {
-            val back = fromFollowUp.copy(due = b.date, done = false, cancelled = false, bookingId = "")
+            val back = restoredFollowUp(fromFollowUp, b.date)
             followUpList[followUpList.indexOf(fromFollowUp)] = back
             patchExisting("followups", back.id, mapOf(
                 "date" to back.due.toString(), "done" to false, "cancelled" to false,
@@ -718,9 +774,10 @@ class FirestoreRepo(
         clinic.collection("bookings").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("bookings", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("bookings", id, uid)
                 Outbox.schedule()
                 lastError = "حذف حجز $id فشل: ${e.message}"
@@ -783,9 +840,10 @@ class FirestoreRepo(
         clinic.collection("discounts").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("discounts", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("discounts", id, uid)
                 Outbox.schedule()
                 lastError = "حذف خصم $id فشل: ${e.message}"
@@ -818,6 +876,8 @@ class FirestoreRepo(
             "everyDays" to f.everyDays, "done" to f.done, "cancelled" to f.cancelled,
             "missedCount" to f.missedCount, "rollCount" to f.rollCount,
             "origDate" to (f.origDate?.toString() ?: ""),
+            "rollFrom" to (f.rollFrom?.toString() ?: ""),
+            "rolledAt" to (f.rolledAt?.toString() ?: ""),
             "bookingId" to f.bookingId, "closedAt" to f.closedAt,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )
@@ -951,9 +1011,10 @@ class FirestoreRepo(
         clinic.collection("storePays").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("storePays", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("storePays", id, uid)
                 Outbox.schedule()
                 lastError = "حذف دفعة استور $id فشل: ${e.message}"
@@ -978,7 +1039,7 @@ class FirestoreRepo(
         if (idx >= 0) supplyList[idx] = s else supplyList.add(s)
         val supplyFields = mapOf(
             "name" to s.name, "qty" to s.qty, "minQty" to s.minQty, "storeId" to s.storeId,
-            "status" to s.status, "orderedAt" to s.orderedAt,
+            "status" to s.status, "orderedAt" to s.orderedAt, "note" to s.note,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )
         return if (idx >= 0) patchExisting("supplies", s.id, supplyFields) { supplyList.removeAll { it.id == s.id } }
@@ -997,9 +1058,10 @@ class FirestoreRepo(
         clinic.collection("supplies").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("supplies", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("supplies", id, uid)
                 Outbox.schedule()
                 lastError = "حذف صنف $id فشل: ${e.message}"
@@ -1019,9 +1081,10 @@ class FirestoreRepo(
         clinic.collection("stores").document(id).delete()
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("stores", id, queuedRev) }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
-                // المسح فشل → بيتسجل في الطابور، مش بيختفي: السجل كان بيرجع
-                // في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي: السجل
+                // كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
                 Outbox.enqueueDelete("stores", id, uid)
                 Outbox.schedule()
                 lastError = "حذف استور $id فشل: ${e.message}"
@@ -1030,6 +1093,26 @@ class FirestoreRepo(
     }
 
     override fun supplyTemplate(): String = supplyTemplateCache
+
+    /**
+     * حفظ نص رسالة المستلزمات على مستند العيادة — نفس `patchClinic({supplyTemplate})` عند
+     * الصفحة (app.js:5665): حقل واحد، فبيوصل لكل الأجهزة، والاسم واحد فالصفحة والتطبيق
+     * بيقروا نص بعض.
+     */
+    override fun saveSupplyTemplate(text: String): WriteReceipt {
+        refuseWrite("حفظ نص رسالة المستلزمات")
+        val clean = text.trim()
+        supplyTemplateCache = clean
+        val key = "clinic/supplyTemplate"
+        writeStates[key] = WriteState.QUEUED
+        clinic.set(mapOf("supplyTemplate" to clean), com.google.firebase.firestore.SetOptions.merge())
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "حفظ نص رسالة المستلزمات فشل: ${e.message}"
+            }
+        return WriteReceipt("clinic", "supplyTemplate", writeState("clinic", "supplyTemplate"))
+    }
 
     override fun setSupplyStore(itemId: String, storeId: String): WriteReceipt {
         refuseWrite("نقل مستلزمات")
@@ -1085,10 +1168,20 @@ class FirestoreRepo(
         // نجيب مستندات المريض من كل مجموعة الأول، بعدين نمسحهم كلهم في دفعة واحدة
         var pending = links.size + 1
         var failure: String? = null
+        var failureCause: Exception? = null
         fun done() {
             pending--
             if (pending > 0) return
             if (failure != null) {
+                // رفض نهائي (صلاحيات/طلب غلط): مفيش معنى لتسجيله في الطابور، كان هيفضل
+                // يتبعت للأبد والشاشة تقول «هيتنفّذ».
+                val cause = failureCause
+                if (cause != null && terminalRefusal(cause)) {
+                    writeStates["patients/$id"] = WriteState.FAILED
+                    lastError = "مسح ملف $id مرفوض من السيرفر (${refusalCode(cause)}) — مش هيتنفّذ"
+                    pendingWrites.remove(key)
+                    return
+                }
                 // القراءة نفسها فشلت (أغلب الوقت: مفيش نت). المسح بيتسجل في الطابور
                 // وينفّذ لما الشبكة ترجع — نفس اللي بيعمله مسح الدفعة والحجز.
                 lastError = failure
@@ -1102,18 +1195,23 @@ class FirestoreRepo(
                     writeStates["patients/$id"] = WriteState.ACKED
                 }
                 .addOnFailureListener { e ->
-                    lastError = "مسح ملف $id فشل: ${e.message}"
                     pendingWrites.remove(key)
+                    if (terminalRefusal(e)) {
+                        writeStates["patients/$id"] = WriteState.FAILED
+                        lastError = "مسح ملف $id مرفوض من السيرفر (${refusalCode(e)}) — مش هيتنفّذ"
+                        return@addOnFailureListener
+                    }
+                    lastError = "مسح ملف $id فشل: ${e.message}"
                     queuePatientDeletes(id, linkedIds)
                 }
         }
         clinic.collection("patients").document(id).get()
             .addOnSuccessListener { batch.delete(it.reference); done() }
-            .addOnFailureListener { failure = "قراءة المريض فشلت: ${it.message}"; done() }
+            .addOnFailureListener { failure = "قراءة المريض فشلت: ${it.message}"; failureCause = it; done() }
         links.forEach { c ->
             clinic.collection(c).whereEqualTo("patientId", id).get()
                 .addOnSuccessListener { snap -> snap.documents.forEach { batch.delete(it.reference) }; done() }
-                .addOnFailureListener { e -> failure = "قراءة $c فشلت: ${e.message}"; done() }
+                .addOnFailureListener { e -> failure = "قراءة $c فشلت: ${e.message}"; failureCause = e; done() }
         }
     }
 
@@ -1169,6 +1267,7 @@ class FirestoreRepo(
                     lastError = "$collection/$id مش موجود في السحابة — اتشال من الشاشة"
                     onMissing()
                 } else {
+                    if (refusedForGood(key, e)) return@addOnFailureListener
                     writeStates[key] = WriteState.QUEUED
                     Outbox.enqueue(collection, id, clean, uid, patch = true)
                     Outbox.schedule()
@@ -1198,6 +1297,7 @@ class FirestoreRepo(
             }
             .addOnFailureListener { e ->
                 pendingWrites.remove(key)
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
                 Outbox.enqueue(collection, id, clean, uid)
                 Outbox.schedule()
@@ -1323,14 +1423,24 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         patientName = f.str("patientName"),
         date = localDate(f.str("date")),
         at = bookingInstant(f.str("time"), f.str("at"), f.str("date")),
-        isFollowUp = f.bool("followUp"),
+        isFollowUp = f.bool("followUp") || f.str("fromFollowup").isNotBlank(),
+        // معرّف المتابعة من المستند: الصفحة بتكتبه في `fromFollowup`، والتطبيق
+        // القديم كان بيكتب boolean في نفس الحقل — «true»/«false» مش معرّف.
+        followUpId = f.str("fromFollowup").let { v ->
+            if (v == "true" || v == "false") "" else v
+        },
         note = f.str("notes").ifBlank { f.str("note") },
         serviceName = f.str("serviceName"),
+        serviceId = f.str("serviceId"),
         price = f.num("price"),
         discount = f.num("discount"),
         serviceGross = f.num("serviceGross"),
         status = f.str("status").ifBlank { BookingStatus.BOOKED },
-        cancelKind = f.str("cancelKind")
+        cancelKind = f.str("cancelKind"),
+        origDate = f.str("origDate").takeIf { it.isNotBlank() }?.let { localDate(it) },
+        rollFrom = f.str("rollFrom").takeIf { it.isNotBlank() }?.let { localDate(it) },
+        rollCount = f.num("rollCount").toInt(),
+        rolledAt = f.str("rolledAt").takeIf { it.isNotBlank() }?.let { instant(it) }
     )
     "visits" -> {
         // بنود الزيارة (`items` في SPEC 5.10) — من غيرها كشف الحساب بيفقد سطور الخدمات.
@@ -1380,6 +1490,8 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         missedCount = f.num("missedCount").toInt(),
         rollCount = f.num("rollCount").toInt(),
         origDate = f.str("origDate").takeIf { it.isNotBlank() }?.let { localDate(it) },
+        rollFrom = f.str("rollFrom").takeIf { it.isNotBlank() }?.let { localDate(it) },
+        rolledAt = f.str("rolledAt").takeIf { it.isNotBlank() }?.let { instant(it) },
         bookingId = f.str("bookingId"),
         closedAt = f.str("closedAt")
     )
@@ -1393,7 +1505,9 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
     "supplies" -> Supply(
         id, f.str("name"), f.num("qty").toInt(),
         if (f.has("minQty")) f.num("minQty").toInt() else 0,
-        f.str("storeId"), f.str("status").ifBlank { "pending" }, f.str("orderedAt")
+        f.str("storeId"), Reminders.supplyStatusOf(f.str("status")), f.str("orderedAt"),
+        // الاسم زي الصفحة: `note` (app.js:5635). صف قديم مالوش الحقل بيقرا فاضي، مش بيرمي.
+        note = f.str("note")
     )
     "prescriptions" -> {
         // البنود والملاحظات بتيجي مع الروشتة — روشتة فاضية بتطبع ورقة بيضة.
@@ -1440,4 +1554,48 @@ internal fun outboxRows(
     val id = item.optString("id")
     if (id.isBlank()) return@mapNotNull null
     rowOf(collection, id, QueuedOverDoc(cloud[id], fields))
+}
+
+
+/**
+ * مستند الحجز زي ما بيتكتب في `bookings/{id}` — في مكان واحد.
+ *
+ * ليه دالة لوحدها: الحجز كان بيتكتب مرتين بقايمتين مختلفتين (إنشاء وتعديل)، والإنشاء
+ * كان ناسي `items`. والصفحة بتحسب إجمالي الحجز من `items` (`recGross`)، وبعدين بتخصم
+ * `discount` تاني (`recNet`). التطبيق بيخزّن `price` **صافي بعد الخصم**، فمستند من غير
+ * `items` إجماليه = الصافي، والخصم بيتخصم مرتين: خدمة بـ500 وخصم 100 كانت بتتحصّل 300
+ * على الصفحة بدل 400. الرقم ده متأكد منه بتشغيل `app.js` نفسه (web-oracle).
+ *
+ * `items[].price` لازم يكون **قبل** الخصم (`serviceGross`)، و`price` يفضل الصافي.
+ */
+internal fun bookingFields(
+    b: Booking,
+    phone: String,
+    time: String,
+    by: String,
+    now: java.time.Instant
+): Map<String, Any?> {
+    val gross = if (b.serviceGross > 0.0) b.serviceGross else b.price + b.discount
+    val items: List<Map<String, Any?>> =
+        if (gross > 0.0 || b.serviceName.isNotBlank()) {
+            listOf(mapOf("serviceId" to b.serviceId, "name" to b.serviceName, "price" to gross, "qty" to 1))
+        } else emptyList()
+    return mapOf(
+        "patientId" to b.patientId, "patientName" to b.patientName,
+        "date" to b.date.toString(), "time" to time, "at" to b.at.toString(),
+        "status" to b.status, "phone" to phone,
+        "price" to b.price, "serviceName" to b.serviceName, "serviceId" to b.serviceId,
+        "discount" to b.discount,
+        "serviceGross" to gross,
+        "items" to items,
+        "notes" to b.note, "createdAt" to now.toString(),
+        "followUp" to b.isFollowUp,
+        // معرّف المتابعة زي الصفحة بالحرف؛ لو مفيش رابط بنكتب boolean زي الأول.
+        "fromFollowup" to (if (b.followUpId.isNotBlank()) b.followUpId else b.isFollowUp),
+        "origDate" to (b.origDate?.toString() ?: ""),
+        "rollFrom" to (b.rollFrom?.toString() ?: ""),
+        "rollCount" to b.rollCount,
+        "rolledAt" to (b.rolledAt?.toString() ?: ""),
+        "updatedBy" to by, "updatedAt" to now.toString()
+    )
 }
