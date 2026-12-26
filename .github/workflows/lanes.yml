@@ -148,8 +148,6 @@ jobs:
           LANE_PROFILE: ${{ matrix.profile }}
           LANE_LOCALE: ${{ matrix.locale }}
           LANE_FONT: ${{ matrix.font_scale }}
-          LANE_WM_SIZE: ${{ matrix.wm_size }}
-          LANE_WM_DENSITY: ${{ matrix.wm_density }}
         with:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
@@ -178,6 +176,25 @@ jobs:
             bash gate/lane_setup.sh
             adb logcat -c
             python3 gate/lane.py 2>&1 | tee results/driver.log
+
+      # The emulator action does not propagate the script's exit code: a lane that printed
+      # "nothing selected" and exited 2 was reported as a successful job and shipped an artifact
+      # with no frames in it (run 51949648246). An empty result under a green tick is how a
+      # promise to a person rots, so the lane is checked here instead of trusted.
+      - name: A lane that measured nothing is a failed lane
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -f results/lane.json ]; then
+            echo "::error::this lane wrote no lane.json, so it measured nothing"
+            exit 1
+          fi
+          n=$(python3 -c "import json;print(len(json.load(open('results/lane.json')).get('checks_run') or []))")
+          echo "checks_run=$n"
+          if [ "$n" -lt 1 ]; then
+            echo "::error::this lane ran zero checks; an empty result is not a pass"
+            exit 1
+          fi
 
       - name: Lane summary on the run page
         if: always()
