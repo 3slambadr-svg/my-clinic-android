@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
@@ -70,7 +71,7 @@ fun DiagnosticsPage(state: AppState) {
                                 style = TextStyle(fontSize = TS.meta, color = p.muted)
                             )
                             Text(
-                                e.guard,
+                                Guards.label(e.guard),
                                 style = TextStyle(fontSize = TS.meta, fontWeight = WeightBold, color = p.primaryDark)
                             )
                         }
