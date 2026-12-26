@@ -98,26 +98,51 @@ jobs:
       # Robolectric بيجيب `android-all` من Maven في وقت التشغيل. تلات مرات في ليلة واحدة
       # الجلب ده فشل (MavenArtifactFetcher → HttpURLConnection) وC02 طلع أحمر على كود
       # سليم. الكاش بيخلي الجلب يحصل مرة، والـretry بيغطي أول تشغيل أو كاش بايظ.
+      - name: Read the Robolectric version
+        id: roboversion
+        run: |
+          set -uo pipefail
+          V=""
+          if [ -f gradle/libs.versions.toml ]; then
+            V=$(sed -nE 's/^[[:space:]]*robolectric[[:space:]]*=[[:space:]]*"([0-9]+(\.[0-9]+)*)".*/\1/p' gradle/libs.versions.toml | head -1)
+          fi
+          if [ -z "$V" ]; then
+            V=$(grep -rhoE 'org\.robolectric:robolectric:[0-9]+(\.[0-9]+)*' app/build.gradle.kts gradle/libs.versions.toml 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)*$' | head -1)
+          fi
+          if [ -z "$V" ]; then
+            echo "::error::the Robolectric version could not be read, so the cache key would be a guess"
+            exit 1
+          fi
+          echo "robolectric=$V" >> "$GITHUB_OUTPUT"
+          echo "robolectric $V"
+
+      # المفتاح فيه نسخة Robolectric بالنص، ونسخة Gradle من ملف الـwrapper: رفع أي واحدة
+      # منهم بيغيّر المفتاح، فمافيش كاش قديم بيتعاد على أرتيفاكت مختلف.
       - name: Cache Robolectric's android-all
         uses: actions/cache@v4
         with:
           path: |
             ~/.m2/repository/org/robolectric
             ~/.cache/robolectric
-          key: robolectric-android-all-${{ runner.os }}-${{ hashFiles('app/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          key: robolectric-${{ runner.os }}-r${{ steps.roboversion.outputs.robolectric }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'app/build.gradle.kts', 'gradle/libs.versions.toml') }}
           restore-keys: |
-            robolectric-android-all-${{ runner.os }}-
+            robolectric-${{ runner.os }}-r${{ steps.roboversion.outputs.robolectric }}-
 
       - name: Unit tests
         run: |
           set -o pipefail
-          if gradle :app:testDemoUnitTest --no-daemon --stacktrace; then
-            exit 0
+          run_tests() { gradle :app:testDemoUnitTest --no-daemon --stacktrace; }
+          if run_tests; then exit 0; fi
+          # تيست فشل من غير أي ملف نتيجة ≠ جلب فشل: ده بالظبط الحالة اللي الحارس بيمنعها
+          # من إنها تعدي، فمافيش retry ليها.
+          files=$(find app/build/test-results -name '*.xml' 2>/dev/null | wc -l)
+          if [ "$files" -eq 0 ]; then
+            echo "::error::the unit-test task failed and wrote no result files at all - not a fetch flake, not retried"
+            exit 1
           fi
-          # فشل جلب مش فشل تيست: لو الأثر في النتايج، جرّب مرة واحدة تانية بنفس المهمة.
           if grep -rqs MavenArtifactFetcher app/build/test-results/; then
-            echo "::warning::the first attempt hit a Maven fetch failure (MavenArtifactFetcher); retrying once"
-            gradle :app:testDemoUnitTest --no-daemon --stacktrace
+            echo "::warning::the first attempt hit a Maven fetch failure (MavenArtifactFetcher) with $files result file(s); retrying once"
+            run_tests
           else
             exit 1
           fi
