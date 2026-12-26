@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.IdentityState
+import com.drbadr.myclinic.core.Reminders
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Supply
 import com.drbadr.myclinic.core.can
@@ -82,6 +84,7 @@ fun SuppliesTab(state: AppState) {
     var moveItem by remember { mutableStateOf<Supply?>(null) }
     var arriveAllAt by remember { mutableStateOf<StoreDoc?>(null) }
     var clearArrived by remember { mutableStateOf(false) }
+    var templateOpen by remember { mutableStateOf(false) }
 
     val pendingAll = local.pending(items)
     val orderedAll = local.ordered(items)
@@ -111,7 +114,34 @@ fun SuppliesTab(state: AppState) {
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
+            // ترس «إعدادات القسم» زي الصفحة (app.js:4444): نص رسالة الواتساب.
+            // الدكتور بس — ده كلام العيادة لاستوراتها، مش إعداد شخصي.
+            if (ready.role == Role.ADMIN) {
+                IconButton(onClick = { templateOpen = true }) {
+                    Icon(Icons.Filled.Settings, contentDescription = "إعدادات القسم")
+                }
+            }
             Button(onClick = { newItem = true }) { Text("+ نقص جديد") }
+        }
+
+        // النهاردة يوم طلب؟ نفس كارت الصفحة (`supplyBannerHTML`، app.js:4421)، بس من غير
+        // زرار: الزرار هناك كان بينقلك للمستلزمات وانت فيها. الأرقام من نفس اللي تحت.
+        if (Reminders.suppliesDayNow() && pendingAll.isNotEmpty()) {
+            val counts = local.stores.map { s -> s to local.pending(local.itemsOf(items, s.id)).size }
+                .filter { it.second > 0 }
+            SupplyCard {
+                Text(
+                    "النهاردة يوم طلب المستلزمات",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    if (counts.isEmpty()) "مفيش أصناف مطلوبة"
+                    else "محتاج تطلب: " + counts.joinToString(" · ") { "${it.first.name} ${it.second}" },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         // كارت الأرقام + التنبيه الجاي + «+ استور جديد».
@@ -289,6 +319,14 @@ fun SuppliesTab(state: AppState) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+
+    if (templateOpen) {
+        SupplyTemplateDialog(
+            local = local,
+            onClose = { templateOpen = false },
+            onSaved = { line -> message = line; templateOpen = false; state.bumpRevision() }
+        )
     }
 
     if (newItem) {
