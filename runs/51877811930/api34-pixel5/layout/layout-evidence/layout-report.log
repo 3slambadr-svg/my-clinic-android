@@ -1,0 +1,632 @@
+FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 1938.0, 810.0, 2031.0)
+TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(90.0, 1938.0, 270.0, 2031.0)
+PAYMENTS the screen reads: [د. محمود, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 24/12/2026, أحمد محمود, 200,  ج.م, 24/12/2026 1:40 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 17/12/2026, منى سعيد, 250,  ج.م, 17/12/2026 1:40 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ, مسح, الرئيسية, الحجوزات, المرضى, التقارير, المزيد]
+LAYOUTCHECK SKIP payments — «1,234,567 ج.م» is not on the list
+LAYOUTCHECK PASS payments (skipped: payments — «1,234,567 ج.م» is not on the list)
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 1938.0, 810.0, 2031.0)
+FORMAT booking dialog dateLine=«التاريخ: 26/12/2026» timeLine=«الوقت: 4:00 م» expectedDate=26/12/2026
+SHOTSIDECAR format-booking-dialog-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/format-booking-dialog-f1.0-393x777dp.json texts=48
+SHOT format-booking-dialog-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/format-booking-dialog-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS booking dialog
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 1938.0, 991.0, 2031.0)
+RTL bottom bar الرئيسية x=853.0 | الحجوزات x=666.0 | المرضى x=499.0 | التقارير x=322.0 | المزيد x=150.0
+SHOTSIDECAR rtl-bottom-bar-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/rtl-bottom-bar-f1.0-393x777dp.json texts=60
+SHOT rtl-bottom-bar-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/rtl-bottom-bar-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS bottom bar
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP drawer «سجل الأخطاء» #0/1 bounds=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+LAYOUTCHECK SKIP error log — there is no bottom bar on this screen
+LAYOUTCHECK PASS error log, font 2.0 (skipped: error log — there is no bottom bar on this screen)
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP drawer «الإشعارات» #0/1 bounds=Rect.fromLTRB(228.0, 1808.0, 1052.0, 1986.0)
+LAYOUTCHECK SKIP notifications — there is no bottom bar on this screen
+LAYOUTCHECK PASS notifications, font 2.0 (skipped: notifications — there is no bottom bar on this screen)
+FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(228.0, 1576.0, 1052.0, 1711.0)
+LAYOUTCHECK SKIP settings — there is no bottom bar on this screen
+LAYOUTCHECK PASS settings, font 1.0 (skipped: settings — there is no bottom bar on this screen)
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(228.0, 2008.0, 1052.0, 2138.0)
+LAYOUTCHECK SKIP settings — there is no bottom bar on this screen
+LAYOUTCHECK PASS settings, font 2.0 (skipped: settings — there is no bottom bar on this screen)
+FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+BARWIDTH font=1.0 393x777dp «الرئيسية» w=95 h=41 expected=95
+BARWIDTH font=1.0 393x777dp «الحجوزات» w=108 h=41 expected=108
+BARWIDTH font=1.0 393x777dp «المرضى» w=82 h=41 expected=82
+BARWIDTH font=1.0 393x777dp «التقارير» w=77 h=41 expected=77
+BARWIDTH font=1.0 393x777dp «المزيد» w=61 h=41 expected=61
+LAYOUTCHECK PASS the five bottom-bar labels at font 1.0
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+BARCUT font=2.0 393x777dp «الرئيسية» w=181 h=82 box=181x82 lines=1 ellipsized=true overflow=false
+LAYOUTCHECK FAIL bar at 393x777dp font 2.0: «الرئيسية» is cut — a tab whose word is cut is a tab the doctor cannot read
+BARCUT font=2.0 393x777dp «الحجوزات» w=180 h=82 box=180x82 lines=1 ellipsized=true overflow=false
+LAYOUTCHECK FAIL bar at 393x777dp font 2.0: «الحجوزات» is cut — a tab whose word is cut is a tab the doctor cannot read
+BARCUT font=2.0 393x777dp «المرضى» w=163 h=82 box=163x82 lines=1 ellipsized=false overflow=true
+LAYOUTCHECK FAIL bar at 393x777dp font 2.0: «المرضى» is cut — a tab whose word is cut is a tab the doctor cannot read
+BARCUT font=2.0 393x777dp «التقارير» w=153 h=82 box=153x82 lines=1 ellipsized=false overflow=true
+LAYOUTCHECK FAIL bar at 393x777dp font 2.0: «التقارير» is cut — a tab whose word is cut is a tab the doctor cannot read
+BARCUT font=2.0 393x777dp «المزيد» w=124 h=82 box=124x82 lines=1 ellipsized=false overflow=true
+LAYOUTCHECK FAIL bar at 393x777dp font 2.0: «المزيد» is cut — a tab whose word is cut is a tab the doctor cannot read
+SCREEN requested=384x640dp@320 applied=384x579dp density=320 font=1.0
+LAYOUTCHECK SKIP screen 384x640dp — the device reports 384x579dp
+LAYOUTCHECK SKIP drawer 384x640dp font 2.0 — the device would not take the configuration
+LAYOUTCHECK PASS drawer 384x640dp font 2.0 (skipped: screen 384x640dp — the device reports 384x579dp; drawer 384x640dp font 2.0 — the device would not take the configuration)
+SCREEN requested=384x640dp@320 applied=384x579dp density=320 font=1.0
+LAYOUTCHECK SKIP screen 384x640dp — the device reports 384x579dp
+LAYOUTCHECK SKIP drawer 384x640dp font 1.3 — the device would not take the configuration
+LAYOUTCHECK PASS drawer 384x640dp font 1.3 (skipped: screen 384x640dp — the device reports 384x579dp; drawer 384x640dp font 1.3 — the device would not take the configuration)
+FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 1938.0, 810.0, 2031.0)
+TAP tab «الحجوزات» #1/2 bounds=Rect.fromLTRB(630.0, 1938.0, 810.0, 2031.0)
+LAYOUTCHECK SKIP new booking — the booking dialog never opened
+SEED the mixed Latin/emoji patient was not created
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 1938.0, 991.0, 2031.0)
+LABELBOX screen=home queue font=1.0 393x777dp «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» node=0x0 box=296x260 wants=296x260 lines=5 node-ne-box
+LABEL ok-checked home queue «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 1.0
+LAYOUTCHECK SKIP «Mariam Ali مريم علي حسن 2026 😀» on home queue — not on the screen
+SHOTSIDECAR extreme-home-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/extreme-home-f1.0-f1.0-393x777dp.json texts=64
+SHOT extreme-home-f1.0-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/extreme-home-f1.0-f1.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS home queue at font 1.0 (skipped: new booking — the booking dialog never opened; «Mariam Ali مريم علي حسن 2026 😀» on home queue — not on the screen)
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 1918.0, 810.0, 2052.0)
+TAP tab «الحجوزات» #1/2 bounds=Rect.fromLTRB(630.0, 1918.0, 810.0, 2052.0)
+LAYOUTCHECK SKIP new booking — the booking dialog never opened
+SEED the mixed Latin/emoji patient was not created
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 1918.0, 991.0, 2052.0)
+LABELBOX screen=home queue font=2.0 393x777dp «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» node=0x0 box=116x2134 wants=116x2134 lines=22 node-ne-box
+LABEL ok-checked home queue «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 2.0
+LAYOUTCHECK SKIP «Mariam Ali مريم علي حسن 2026 😀» on home queue — not on the screen
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «فعّل الإشعارات على الجهاز ده» is wider than its box (paragraph 914px in a 828px box, node 828x105px): «فعّل الإشعارات على الجهاز ده»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «اسمح بالإشعارات» is wider than its box (paragraph 782px in a 459px box, node 459x98px): «اسمح بالإشعارات»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «أهلاً د. محمود» is wider than its box (paragraph 902px in a 447px box, node 447x120px): «أهلاً د. محمود»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «26/12/2026» is wider than its box (paragraph 902px in a 360px box, node 360x79px): «26/12/2026»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «حجز جديد» is wider than its box (paragraph 763px in a 282px box, node 282x98px): «حجز جديد»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «حجوزات النهاردة» is wider than its box (paragraph 424px in a 342px box, node 342x78px): «حجوزات النهاردة»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «3» is wider than its box (paragraph 424px in a 44px box, node 44x90px): «3»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «مفيش حد خلص» is wider than its box (paragraph 424px in a 331px box, node 331x78px): «مفيش حد خلص»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «مستنيين الدكتور» is wider than its box (paragraph 424px in a 337px box, node 337x78px): «مستنيين الدكتور»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «0» is wider than its box (paragraph 424px in a 44px box, node 44x90px): «0»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «مفيش حد مستني» is wider than its box (paragraph 424px in a 359px box, node 359x78px): «مفيش حد مستني»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «محصّل النهاردة» is wider than its box (paragraph 424px in a 304px box, node 304x78px): «محصّل النهاردة»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 424px in a 171px box, node 171x105px): «0 ج.م»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «مفيش تحصيل لسه» is wider than its box (paragraph 424px in a 384px box, node 384x47px): «مفيش تحصيل لسه»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «إجمالي المديونيات» is wider than its box (paragraph 424px in a 373px box, node 373x78px): «إجمالي المديونيات»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 424px in a 171px box, node 171x105px): «0 ج.م»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «الرئيسية» is taller than its box (1 lines, paragraph 181px in a 181px box, node 181x82px): «الرئيسية»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=home at font 2.0 font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=home at font 2.0 font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=home at font 2.0 font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=home at font 2.0 font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=home at font 2.0 font=2.0 size=393x777dp texts=64 truncated=24 offscreen=3
+OVERLAP screen=home at font 2.0 font=2.0 textNodes=19 overlaps=0
+SHOTSIDECAR sweep-home_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-home_at_font_2.0-f2.0-393x777dp.json texts=64
+SHOT sweep-home_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-home_at_font_2.0-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS home queue at font 2.0 (skipped: new booking — the booking dialog never opened; «Mariam Ali مريم علي حسن 2026 😀» on home queue — not on the screen)
+FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 1938.0, 810.0, 2031.0)
+TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(90.0, 1938.0, 270.0, 2031.0)
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(450.0, 1171.0, 630.0, 1264.0)
+BOUNDS patients row «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 1.0 393x777dp: 181,1372..997,1492px w=816 h=120
+BOUNDS patients row «010123456789012» at font 1.0 393x777dp: 712,1492..997,1531px w=285 h=39
+BOUNDS patients row «عليه 200 ج.م» at font 1.0 393x777dp: 83,496..274,548px w=191 h=52
+LAYOUTCHECK FAIL patients row at font 1.0: name=true amount=false — one of the two is missing, or the amount is not in the name's own vertical band, so the row cannot be judged (this is a wrong-node result, not an overlap)
+SHOTSIDECAR patients-row-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patients-row-f1.0-393x777dp.json texts=26
+SHOT patients-row-f1.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patients-row-f1.0-393x777dp.png 1080x2340
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 1918.0, 810.0, 2052.0)
+TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(90.0, 1918.0, 270.0, 2052.0)
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(450.0, 1151.0, 630.0, 1285.0)
+BOUNDS patients row «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 2.0 393x777dp: 247,1757..997,1852px w=750 h=95
+BOUNDS patients row «010123456789012» at font 2.0 393x777dp: 0,0..0,0px w=0 h=0
+BOUNDS patients row «عليه 200 ج.م» at font 2.0 393x777dp: 83,568..445,665px w=362 h=97
+LAYOUTCHECK FAIL patients row at font 2.0: name=true amount=false — one of the two is missing, or the amount is not in the name's own vertical band, so the row cannot be judged (this is a wrong-node result, not an overlap)
+SHOTSIDECAR patients-row-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patients-row-f2.0-393x777dp.json texts=26
+SHOT patients-row-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/patients-row-f2.0-393x777dp.png 1080x2340
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 1918.0, 810.0, 2052.0)
+TAP tab «الحجوزات» #1/2 bounds=Rect.fromLTRB(630.0, 1918.0, 810.0, 2052.0)
+LAYOUTCHECK SKIP new booking — the booking dialog never opened
+SEED the mixed Latin/emoji patient was not created
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(450.0, 1918.0, 630.0, 2052.0)
+LABELBOX screen=patients list font=2.0 393x777dp «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» node=750x95 box=750x210 wants=750x210 lines=2 node-ne-box
+LAYOUTCHECK FAIL patients list at 393x777dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at 247,1757..997,1852px is taller than its box (2 lines, paragraph 750px in a 750px box, node 750x95px): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+LABEL ok-checked patients list «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 2.0
+LAYOUTCHECK SKIP «Mariam Ali مريم علي حسن 2026 😀» on patients list — not on the screen
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «ابحث عن مريض بالاسم» is wider than its box (paragraph 926px in a 595px box, node 595x97px): «ابحث عن مريض بالاسم»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «أحمد محمود» is wider than its box (paragraph 530px in a 350px box, node 350x105px): «أحمد محمود»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «01000000001» is wider than its box (paragraph 530px in a 407px box, node 407x77px): «01000000001»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «عليه 200 ج.م» is wider than its box (paragraph 892px in a 362px box, node 362x97px): «عليه 200 ج.م»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «منى سعيد» is wider than its box (paragraph 750px in a 284px box, node 284x105px): «منى سعيد»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «01000000002» is wider than its box (paragraph 750px in a 407px box, node 407x77px): «01000000002»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «مسدد» is wider than its box (paragraph 892px in a 142px box, node 142x97px): «مسدد»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «كريم عبد الله» is wider than its box (paragraph 750px in a 368px box, node 368x105px): «كريم عبد الله»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «01000000003» is wider than its box (paragraph 750px in a 407px box, node 407x77px): «01000000003»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «مسدد» is wider than its box (paragraph 892px in a 142px box, node 142x97px): «مسدد»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «هدى فتحي» is wider than its box (paragraph 750px in a 310px box, node 310x105px): «هدى فتحي»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «01000000004» is wider than its box (paragraph 750px in a 407px box, node 407x77px): «01000000004»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «مسدد» is wider than its box (paragraph 892px in a 142px box, node 142x97px): «مسدد»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» is taller than its box (2 lines, paragraph 750px in a 750px box, node 750x95px): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 181px in a 179px box, node 179x82px): «الرئيسية»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 168px box, node 168x82px): «المرضى»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=patients at font 2.0 font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=patients at font 2.0 font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=patients at font 2.0 font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=patients at font 2.0 font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=patients at font 2.0 font=2.0 size=393x777dp texts=26 truncated=22 offscreen=3
+OVERLAP screen=patients at font 2.0 font=2.0 textNodes=16 overlaps=0
+SHOTSIDECAR sweep-patients_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-patients_at_font_2.0-f2.0-393x777dp.json texts=26
+SHOT sweep-patients_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-patients_at_font_2.0-f2.0-393x777dp.png 1080x2340
+FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 1938.0, 810.0, 2031.0)
+TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(90.0, 1938.0, 270.0, 2031.0)
+PAYMENTS the screen reads: [د. محمود, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 24/12/2026, أحمد محمود, 200,  ج.م, 24/12/2026 1:48 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 17/12/2026, منى سعيد, 250,  ج.م, 17/12/2026 1:48 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ, مسح, الرئيسية, الحجوزات, المرضى, التقارير, المزيد]
+LAYOUTCHECK SKIP payments — «1,234,567 ج.م» is not on the list
+LAYOUTCHECK PASS payments (skipped: payments — «1,234,567 ج.م» is not on the list)
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 1918.0, 810.0, 2052.0)
+TAP tab «الحجوزات» #1/2 bounds=Rect.fromLTRB(630.0, 1918.0, 810.0, 2052.0)
+LAYOUTCHECK SKIP new booking — the booking dialog never opened
+SEED the mixed Latin/emoji patient was not created
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(450.0, 1918.0, 630.0, 2052.0)
+LABELBOX screen=patient file font=2.0 393x777dp «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» node=278x97 box=278x97 wants=278x97 lines=1 node-eq-box
+LAYOUTCHECK FAIL patient file at 393x777dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at 757,343..1035,440px is taller than its box (1 lines, paragraph 278px in a 278px box, node 278x97px): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+LABEL ok-checked patient file «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at font 2.0
+LAYOUTCHECK FAIL patient file at 393x777dp font 2.0: «010123456789012» is nowhere on the screen
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «‹ المرضى» is wider than its box (paragraph 958px in a 241px box, node 241x98px): «‹ المرضى»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «ملف المريض» is taller than its box (1 lines, paragraph 270px in a 270px box, node 270x105px): «ملف المريض»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «تعديل البيانات» is wider than its box (paragraph 651px in a 381px box, node 381x98px): «تعديل البيانات»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» is taller than its box (1 lines, paragraph 278px in a 278px box, node 278x97px): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «واتساب» is wider than its box (paragraph 958px in a 208px box, node 208x98px): «واتساب»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «تعديل الفلوس» is wider than its box (paragraph 684px in a 372px box, node 372x98px): «تعديل الفلوس»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «مسح الملف بالكامل» is wider than its box (paragraph 958px in a 507px box, node 507x98px): «مسح الملف بالكامل»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «خدمات الزيارة الحالية» is wider than its box (paragraph 434px in a 433px box, node 433x76px): «خدمات الزيارة الحالية»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 434px in a 171px box, node 171x105px): «0 ج.م»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «مفيش زيارة» is wider than its box (paragraph 434px in a 238px box, node 238x76px): «مفيش زيارة»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «متأخر من قبل» is wider than its box (paragraph 434px in a 278px box, node 278x76px): «متأخر من قبل»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «مفيش» is wider than its box (paragraph 434px in a 176px box, node 176x105px): «مفيش»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «القديم كله متسدد» is wider than its box (paragraph 434px in a 346px box, node 346x76px): «القديم كله متسدد»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «المتبقي عليه» is wider than its box (paragraph 946px in a 245px box, node 245x76px): «المتبقي عليه»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 946px in a 171px box, node 171x105px): «0 ج.م»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «مسدد» is wider than its box (paragraph 946px in a 113px box, node 113x76px): «مسدد»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «+ زيارة / خدمة» is wider than its box (paragraph 782px in a 409px box, node 409x98px): «+ زيارة / خدمة»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «+ دفعة» is wider than its box (paragraph 782px in a 189px box, node 189x98px): «+ دفعة»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «+ خصم» is wider than its box (paragraph 782px in a 206px box, node 206x98px): «+ خصم»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «تعديل الفلوس» is wider than its box (paragraph 782px in a 372px box, node 372x98px): «تعديل الفلوس»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «+ متابعة» is wider than its box (paragraph 782px in a 229px box, node 229x98px): «+ متابعة»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «+ روشتة» is wider than its box (paragraph 782px in a 234px box, node 234x98px): «+ روشتة»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 181px in a 179px box, node 179x82px): «الرئيسية»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=patient file at font 2.0 font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=patient file at font 2.0 font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=patient file at font 2.0 font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=patient file at font 2.0 font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=patient file at font 2.0 font=2.0 size=393x777dp texts=42 truncated=30 offscreen=3
+OVERLAP screen=patient file at font 2.0 font=2.0 textNodes=21 overlaps=0
+SHOTSIDECAR sweep-patient_file_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-patient_file_at_font_2.0-f2.0-393x777dp.json texts=42
+SHOT sweep-patient_file_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-patient_file_at_font_2.0-f2.0-393x777dp.png 1080x2340
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «فعّل الإشعارات على الجهاز ده» is wider than its box (paragraph 914px in a 828px box, node 828x105px): «فعّل الإشعارات على الجهاز ده»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «اسمح بالإشعارات» is wider than its box (paragraph 782px in a 459px box, node 459x98px): «اسمح بالإشعارات»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «أهلاً د. محمود» is wider than its box (paragraph 902px in a 447px box, node 447x120px): «أهلاً د. محمود»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «26/12/2026» is wider than its box (paragraph 902px in a 360px box, node 360x79px): «26/12/2026»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «حجز جديد» is wider than its box (paragraph 763px in a 282px box, node 282x98px): «حجز جديد»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «حجوزات النهاردة» is wider than its box (paragraph 424px in a 342px box, node 342x78px): «حجوزات النهاردة»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «2» is wider than its box (paragraph 424px in a 44px box, node 44x90px): «2»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «مفيش حد خلص» is wider than its box (paragraph 424px in a 331px box, node 331x78px): «مفيش حد خلص»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «مستنيين الدكتور» is wider than its box (paragraph 424px in a 337px box, node 337x78px): «مستنيين الدكتور»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «0» is wider than its box (paragraph 424px in a 44px box, node 44x90px): «0»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «مفيش حد مستني» is wider than its box (paragraph 424px in a 359px box, node 359x78px): «مفيش حد مستني»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «محصّل النهاردة» is wider than its box (paragraph 424px in a 304px box, node 304x78px): «محصّل النهاردة»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 424px in a 171px box, node 171x105px): «0 ج.م»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «مفيش تحصيل لسه» is wider than its box (paragraph 424px in a 384px box, node 384x47px): «مفيش تحصيل لسه»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «إجمالي المديونيات» is wider than its box (paragraph 424px in a 373px box, node 373x78px): «إجمالي المديونيات»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 424px in a 171px box, node 171x105px): «0 ج.م»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «الرئيسية» is taller than its box (1 lines, paragraph 181px in a 181px box, node 181x82px): «الرئيسية»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 746px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 655px in a 242px box, node 242x106px): «الرئيسية»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «الحجوزات» is wider than its box (paragraph 655px in a 285px box, node 285x106px): «الحجوزات»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «المرضى» is wider than its box (paragraph 655px in a 213px box, node 213x106px): «المرضى»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «الحسابات» is wider than its box (paragraph 655px in a 261px box, node 261x106px): «الحسابات»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «المصروفات» is wider than its box (paragraph 655px in a 309px box, node 309x106px): «المصروفات»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «مستلزمات العيادة» is wider than its box (paragraph 655px in a 481px box, node 481x106px): «مستلزمات العيادة»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «الروشتات» is wider than its box (paragraph 655px in a 262px box, node 262x106px): «الروشتات»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «التقارير» is wider than its box (paragraph 655px in a 200px box, node 200x106px): «التقارير»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «الإشعارات» is wider than its box (paragraph 655px in a 270px box, node 270x106px): «الإشعارات»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «الإعدادات» is wider than its box (paragraph 655px in a 265px box, node 265x94px): «الإعدادات»
+TEXTS screen=drawer open at font 2.0 font=2.0 size=393x777dp texts=72 truncated=33 offscreen=0
+SHOTSIDECAR sweep-drawer_open_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_open_at_font_2.0-f2.0-393x777dp.json texts=72
+SHOT sweep-drawer_open_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_open_at_font_2.0-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS the drawer at font 2.0
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP drawer «الحسابات» #0/1 bounds=Rect.fromLTRB(228.0, 808.0, 1052.0, 986.0)
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «+ تسجيل دفعة» is wider than its box (paragraph 870px in a 397px box, node 397x98px): «+ تسجيل دفعة»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «0» is wider than its box (paragraph 260px in a 44px box, node 44x90px): «0»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp « ج.م» is wider than its box (paragraph 216px in a 87px box, node 87x75px): « ج.م»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «مفيش مرضى · 200 ج.م في المتابعة» is taller than its box (2 lines, paragraph 260px in a 260px box, node 260x150px): «مفيش مرضى · 200 ج.م في المتابعة»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «0» is wider than its box (paragraph 259px in a 44px box, node 44x90px): «0»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «450» is wider than its box (paragraph 259px in a 132px box, node 132x90px): «450»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp « ج.م» is wider than its box (paragraph 127px in a 87px box, node 87x75px): « ج.م»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «دفعتين» is wider than its box (paragraph 259px in a 141px box, node 141x75px): «دفعتين»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «كل الأرصدة» is wider than its box (paragraph 914px in a 330px box, node 330x105px): «كل الأرصدة»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «أ» is wider than its box (paragraph 94px in a 20px box, node 20x94px): «أ»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «أحمد محمود» is wider than its box (paragraph 404px in a 323px box, node 323x97px): «أحمد محمود»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «عليه 200 ج.م» is wider than its box (paragraph 798px in a 372px box, node 372x97px): «عليه 200 ج.م»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «دفعة» is wider than its box (paragraph 782px in a 113px box, node 113x90px): «دفعة»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «ملف» is wider than its box (paragraph 520px in a 100px box, node 100x90px): «ملف»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 181px in a 179px box, node 179x82px): «الرئيسية»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=drawer الحسابات font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer الحسابات font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=drawer الحسابات font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer الحسابات font=2.0 size=393x777dp texts=30 truncated=22 offscreen=3
+OVERLAP screen=drawer الحسابات font=2.0 textNodes=21 overlaps=0
+SHOTSIDECAR sweep-drawer_الحسابات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الحسابات-f2.0-393x777dp.json texts=30
+SHOT sweep-drawer_الحسابات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الحسابات-f2.0-393x777dp.png 1080x2340
+TAP drawer «المصروفات» #0/1 bounds=Rect.fromLTRB(228.0, 1008.0, 1052.0, 1186.0)
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «+ مصروف جديد» is wider than its box (paragraph 870px in a 439px box, node 439x98px): «+ مصروف جديد»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «الشهر» is wider than its box (paragraph 583px in a 125px box, node 125x90px): «الشهر»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «إجمالي الشهر» is wider than its box (paragraph 914px in a 303px box, node 303x90px): «إجمالي الشهر»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «950 ج.م» is wider than its box (paragraph 914px in a 259px box, node 259x105px): «950 ج.م»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «أنواع المصروفات» is wider than its box (paragraph 914px in a 491px box, node 491x105px): «أنواع المصروفات»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «+ نوع» is wider than its box (paragraph 291px in a 158px box, node 158x98px): «+ نوع»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «خامات ومستلزمات» is wider than its box (paragraph 858px in a 442px box, node 442x90px): «خامات ومستلزمات»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «رواتب» is wider than its box (paragraph 858px in a 144px box, node 144x90px): «رواتب»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «إيجار» is wider than its box (paragraph 858px in a 126px box, node 126x90px): «إيجار»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «كهربا ومياه» is wider than its box (paragraph 858px in a 258px box, node 258x90px): «كهربا ومياه»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «صيانة أجهزة» is wider than its box (paragraph 858px in a 295px box, node 295x90px): «صيانة أجهزة»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «إنترنت وتليفون» is wider than its box (paragraph 858px in a 358px box, node 358x90px): «إنترنت وتليفون»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «مواصلات» is wider than its box (paragraph 858px in a 220px box, node 220x90px): «مواصلات»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «أخرى» is wider than its box (paragraph 858px in a 125px box, node 125x90px): «أخرى»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «أدوات تعقيم» is wider than its box (paragraph 880px in a 287px box, node 287x90px): «أدوات تعقيم»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «×» is wider than its box (paragraph 559px in a 41px box, node 41x90px): «×»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 181px in a 179px box, node 179x82px): «الرئيسية»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=drawer المصروفات font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer المصروفات font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=drawer المصروفات font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer المصروفات font=2.0 size=393x777dp texts=39 truncated=24 offscreen=3
+OVERLAP screen=drawer المصروفات font=2.0 textNodes=19 overlaps=0
+SHOTSIDECAR sweep-drawer_المصروفات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_المصروفات-f2.0-393x777dp.json texts=39
+SHOT sweep-drawer_المصروفات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_المصروفات-f2.0-393x777dp.png 1080x2340
+TAP drawer «مستلزمات العيادة» #0/1 bounds=Rect.fromLTRB(228.0, 1208.0, 1052.0, 1386.0)
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «+ نقص جديد» is wider than its box (paragraph 870px in a 354px box, node 354x98px): «+ نقص جديد»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «2» is wider than its box (paragraph 294px in a 53px box, node 53x110px): «2»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «2 استور» is wider than its box (paragraph 294px in a 192px box, node 192x90px): «2 استور»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «اتطلب» is wider than its box (paragraph 293px in a 146px box, node 146x90px): «اتطلب»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «1» is wider than its box (paragraph 293px in a 53px box, node 53x110px): «1»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «وصل» is wider than its box (paragraph 293px in a 122px box, node 122x90px): «وصل»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «0» is wider than its box (paragraph 293px in a 53px box, node 53x110px): «0»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «لسه» is wider than its box (paragraph 293px in a 88px box, node 88x90px): «لسه»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «+ استور جديد» is wider than its box (paragraph 804px in a 376px box, node 376x98px): «+ استور جديد»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «01000000011» is wider than its box (paragraph 936px in a 407px box, node 407x73px): «01000000011»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 181px in a 179px box, node 179x82px): «الرئيسية»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=drawer مستلزمات العيادة font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer مستلزمات العيادة font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=drawer مستلزمات العيادة font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer مستلزمات العيادة font=2.0 size=393x777dp texts=70 truncated=18 offscreen=3
+OVERLAP screen=drawer مستلزمات العيادة font=2.0 textNodes=17 overlaps=0
+SHOTSIDECAR sweep-drawer_مستلزمات_العيادة-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_مستلزمات_العيادة-f2.0-393x777dp.json texts=70
+SHOT sweep-drawer_مستلزمات_العيادة-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_مستلزمات_العيادة-f2.0-393x777dp.png 1080x2340
+TAP drawer «الروشتات» #0/1 bounds=Rect.fromLTRB(228.0, 1408.0, 1052.0, 1586.0)
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «روشتة واحدة» is wider than its box (paragraph 1002px in a 318px box, node 318x90px): «روشتة واحدة»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «+ روشتة» is wider than its box (paragraph 552px in a 234px box, node 234x98px): «+ روشتة»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «أ» is wider than its box (paragraph 94px in a 20px box, node 20x94px): «أ»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «أحمد محمود» is wider than its box (paragraph 444px in a 323px box, node 323x97px): «أحمد محمود»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «23/12/2026 · 2 أدوية · Augmentin 1g» is taller than its box (1 lines, paragraph 444px in a 444px box, node 444x77px): «23/12/2026 · 2 أدوية · Augmentin 1g»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «طباعة» is wider than its box (paragraph 798px in a 166px box, node 166x98px): «طباعة»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 181px in a 179px box, node 179x82px): «الرئيسية»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=drawer الروشتات font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer الروشتات font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=drawer الروشتات font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer الروشتات font=2.0 size=393x777dp texts=16 truncated=14 offscreen=3
+OVERLAP screen=drawer الروشتات font=2.0 textNodes=8 overlaps=0
+SHOTSIDECAR sweep-drawer_الروشتات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الروشتات-f2.0-393x777dp.json texts=16
+SHOT sweep-drawer_الروشتات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الروشتات-f2.0-393x777dp.png 1080x2340
+TAP drawer «الإشعارات» #0/1 bounds=Rect.fromLTRB(228.0, 1808.0, 1052.0, 1986.0)
+TRUNCATED screen=drawer الإشعارات font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=drawer الإشعارات font=2.0 393x777dp «حالة الإشعارات والإعدادات ‹» is wider than its box (paragraph 936px in a 760px box, node 838x148px): «حالة الإشعارات والإعدادات ‹»
+TRUNCATED screen=drawer الإشعارات font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 181px in a 179px box, node 179x82px): «الرئيسية»
+TRUNCATED screen=drawer الإشعارات font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=drawer الإشعارات font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=drawer الإشعارات font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=drawer الإشعارات font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=drawer الإشعارات font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=drawer الإشعارات font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer الإشعارات font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=drawer الإشعارات font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=drawer الإشعارات font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer الإشعارات font=2.0 size=393x777dp texts=13 truncated=9 offscreen=3
+OVERLAP screen=drawer الإشعارات font=2.0 textNodes=5 overlaps=0
+SHOTSIDECAR sweep-drawer_الإشعارات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإشعارات-f2.0-393x777dp.json texts=13
+SHOT sweep-drawer_الإشعارات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإشعارات-f2.0-393x777dp.png 1080x2340
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(228.0, 2008.0, 1052.0, 2138.0)
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «حسابي» is wider than its box (paragraph 926px in a 201px box, node 201x105px): «حسابي»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «مين داخل» is wider than its box (paragraph 926px in a 233px box, node 233x90px): «مين داخل»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «doctor@clinic.demo» is wider than its box (paragraph 693px in a 592px box, node 592x77px): «doctor@clinic.demo»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «الدور» is wider than its box (paragraph 926px in a 117px box, node 117x90px): «الدور»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «مدير» is wider than its box (paragraph 809px in a 112px box, node 112x90px): «مدير»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «انت» is wider than its box (paragraph 870px in a 92px box, node 92x90px): «انت»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «📱 محلي» is wider than its box (paragraph 870px in a 234px box, node 234x90px): «📱 محلي»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «آخر مزامنة» is wider than its box (paragraph 926px in a 252px box, node 252x90px): «آخر مزامنة»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «لسه ما اتزامنتش» is wider than its box (paragraph 674px in a 401px box, node 401x90px): «لسه ما اتزامنتش»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «تعديلات مستنية» is wider than its box (paragraph 926px in a 378px box, node 378x90px): «تعديلات مستنية»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «مفيش» is wider than its box (paragraph 548px in a 151px box, node 151x90px): «مفيش»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «زامن دلوقتي» is wider than its box (paragraph 848px in a 331px box, node 409x148px): «زامن دلوقتي»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «شغالة» is wider than its box (paragraph 870px in a 142px box, node 198x8px): «شغالة»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «موقوفة» is wider than its box (paragraph 650px in a 179px box, node 235x8px): «موقوفة»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 181px in a 179px box, node 179x82px): «الرئيسية»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=drawer الإعدادات font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer الإعدادات font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=drawer الإعدادات font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer الإعدادات font=2.0 size=393x777dp texts=120 truncated=22 offscreen=3
+OVERLAP screen=drawer الإعدادات font=2.0 textNodes=19 overlaps=0
+SHOTSIDECAR sweep-drawer_الإعدادات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإعدادات-f2.0-393x777dp.json texts=120
+SHOT sweep-drawer_الإعدادات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإعدادات-f2.0-393x777dp.png 1080x2340
+TAP drawer «سجل الأخطاء» #0/2 bounds=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «حسابي» is wider than its box (paragraph 926px in a 201px box, node 201x105px): «حسابي»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «مين داخل» is wider than its box (paragraph 926px in a 233px box, node 233x90px): «مين داخل»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «doctor@clinic.demo» is wider than its box (paragraph 693px in a 592px box, node 592x77px): «doctor@clinic.demo»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «الدور» is wider than its box (paragraph 926px in a 117px box, node 117x90px): «الدور»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «مدير» is wider than its box (paragraph 809px in a 112px box, node 112x90px): «مدير»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «انت» is wider than its box (paragraph 870px in a 92px box, node 92x90px): «انت»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «📱 محلي» is wider than its box (paragraph 870px in a 234px box, node 234x90px): «📱 محلي»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «آخر مزامنة» is wider than its box (paragraph 926px in a 252px box, node 252x90px): «آخر مزامنة»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «لسه ما اتزامنتش» is wider than its box (paragraph 674px in a 401px box, node 401x90px): «لسه ما اتزامنتش»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «تعديلات مستنية» is wider than its box (paragraph 926px in a 378px box, node 378x90px): «تعديلات مستنية»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «مفيش» is wider than its box (paragraph 548px in a 151px box, node 151x90px): «مفيش»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «زامن دلوقتي» is wider than its box (paragraph 848px in a 331px box, node 409x148px): «زامن دلوقتي»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «شغالة» is wider than its box (paragraph 870px in a 142px box, node 198x8px): «شغالة»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «موقوفة» is wider than its box (paragraph 650px in a 179px box, node 235x8px): «موقوفة»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 181px in a 179px box, node 179x82px): «الرئيسية»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=drawer سجل الأخطاء font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer سجل الأخطاء font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=drawer سجل الأخطاء font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer سجل الأخطاء font=2.0 size=393x777dp texts=120 truncated=22 offscreen=3
+OVERLAP screen=drawer سجل الأخطاء font=2.0 textNodes=19 overlaps=0
+SHOTSIDECAR sweep-drawer_سجل_الأخطاء-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_سجل_الأخطاء-f2.0-393x777dp.json texts=120
+SHOT sweep-drawer_سجل_الأخطاء-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_سجل_الأخطاء-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS every drawer screen at font 2.0
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 1918.0, 991.0, 2052.0)
+LABELBOX screen=bottom bar font=2.0 393x777dp «الرئيسية» node=181x82 box=181x82 wants=181x82 lines=1 node-eq-box
+LAYOUTCHECK FAIL bottom bar at 393x777dp font 2.0: «الرئيسية» at 810,1970..991,2052px is taller than its box (1 lines, paragraph 181px in a 181px box, node 181x82px): «الرئيسية»
+LABEL ok-checked bottom bar «الرئيسية» at font 2.0
+LABELBOX screen=bottom bar font=2.0 393x777dp «الحجوزات» node=180x82 box=180x82 wants=180x82 lines=1 node-eq-box
+LAYOUTCHECK FAIL bottom bar at 393x777dp font 2.0: «الحجوزات» at 630,1970..810,2052px is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+LABEL ok-checked bottom bar «الحجوزات» at font 2.0
+LABELBOX screen=bottom bar font=2.0 393x777dp «المرضى» node=163x82 box=163x82 wants=180x82 lines=1 node-eq-box
+LAYOUTCHECK FAIL bottom bar at 393x777dp font 2.0: «المرضى» at 459,1970..622,2052px is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+LABEL ok-checked bottom bar «المرضى» at font 2.0
+LABELBOX screen=bottom bar font=2.0 393x777dp «التقارير» node=153x82 box=153x82 wants=180x82 lines=1 node-eq-box
+LAYOUTCHECK FAIL bottom bar at 393x777dp font 2.0: «التقارير» at 284,1970..437,2052px is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+LABEL ok-checked bottom bar «التقارير» at font 2.0
+LABELBOX screen=bottom bar font=2.0 393x777dp «المزيد» node=124x82 box=124x82 wants=180x82 lines=1 node-eq-box
+LAYOUTCHECK FAIL bottom bar at 393x777dp font 2.0: «المزيد» at 118,1970..242,2052px is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+LABEL ok-checked bottom bar «المزيد» at font 2.0
+SHOTSIDECAR bottom-bar-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-f2.0-f2.0-393x777dp.json texts=60
+SHOT bottom-bar-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-f2.0-f2.0-393x777dp.png 1080x2340
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 1918.0, 991.0, 2052.0)
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «فعّل الإشعارات على الجهاز ده» is wider than its box (paragraph 914px in a 828px box, node 828x105px): «فعّل الإشعارات على الجهاز ده»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «اسمح بالإشعارات» is wider than its box (paragraph 782px in a 459px box, node 459x98px): «اسمح بالإشعارات»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «أهلاً د. محمود» is wider than its box (paragraph 902px in a 447px box, node 447x120px): «أهلاً د. محمود»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «26/12/2026» is wider than its box (paragraph 902px in a 360px box, node 360x79px): «26/12/2026»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «حجز جديد» is wider than its box (paragraph 763px in a 282px box, node 282x98px): «حجز جديد»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «حجوزات النهاردة» is wider than its box (paragraph 424px in a 342px box, node 342x78px): «حجوزات النهاردة»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «2» is wider than its box (paragraph 424px in a 44px box, node 44x90px): «2»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «مفيش حد خلص» is wider than its box (paragraph 424px in a 331px box, node 331x78px): «مفيش حد خلص»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «مستنيين الدكتور» is wider than its box (paragraph 424px in a 337px box, node 337x78px): «مستنيين الدكتور»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «0» is wider than its box (paragraph 424px in a 44px box, node 44x90px): «0»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «مفيش حد مستني» is wider than its box (paragraph 424px in a 359px box, node 359x78px): «مفيش حد مستني»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «محصّل النهاردة» is wider than its box (paragraph 424px in a 304px box, node 304x78px): «محصّل النهاردة»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 424px in a 171px box, node 171x105px): «0 ج.م»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «مفيش تحصيل لسه» is wider than its box (paragraph 424px in a 384px box, node 384x47px): «مفيش تحصيل لسه»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «إجمالي المديونيات» is wider than its box (paragraph 424px in a 373px box, node 373x78px): «إجمالي المديونيات»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 424px in a 171px box, node 171x105px): «0 ج.م»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «الرئيسية» is taller than its box (1 lines, paragraph 181px in a 181px box, node 181x82px): «الرئيسية»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=tab الرئيسية font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=tab الرئيسية font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=tab الرئيسية font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=tab الرئيسية font=2.0 size=393x777dp texts=60 truncated=24 offscreen=3
+OVERLAP screen=tab الرئيسية font=2.0 textNodes=19 overlaps=0
+SHOTSIDECAR sweep-tab_الرئيسية-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_الرئيسية-f2.0-393x777dp.json texts=60
+SHOT sweep-tab_الرئيسية-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_الرئيسية-f2.0-393x777dp.png 1080x2340
+TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 1918.0, 810.0, 2052.0)
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «الحجوزات» is wider than its box (paragraph 1002px in a 306px box, node 306x111px): «الحجوزات»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «+ حجز جديد» is wider than its box (paragraph 564px in a 338px box, node 338x98px): «+ حجز جديد»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «‹ اليوم السابق» is wider than its box (paragraph 858px in a 320px box, node 320x90px): «‹ اليوم السابق»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «اليوم التالي ›» is wider than its box (paragraph 465px in a 299px box, node 299x90px): «اليوم التالي ›»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «النهاردة» is wider than its box (paragraph 858px in a 183px box, node 183x90px): «النهاردة»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «النهاردة · 26/12/2026» is wider than its box (paragraph 675px in a 570px box, node 570x90px): «النهاردة · 26/12/2026»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «بحث بالاسم أو رقم الموبايل» is wider than its box (paragraph 826px in a 657px box, node 657x92px): «بحث بالاسم أو رقم الموبايل»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «2 محجوز» is wider than its box (paragraph 858px in a 227px box, node 227x90px): «2 محجوز»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «0 في الانتظار» is wider than its box (paragraph 858px in a 318px box, node 318x90px): «0 في الانتظار»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «0 خلص» is wider than its box (paragraph 858px in a 184px box, node 184x90px): «0 خلص»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «1:50 ص» is wider than its box (paragraph 848px in a 241px box, node 241x97px): «1:50 ص»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «محجوز» is wider than its box (paragraph 798px in a 157px box, node 157x82px): «محجوز»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 543px in a 159px box, node 159x97px): «0 ج.م»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «1:50 ص» is wider than its box (paragraph 848px in a 241px box, node 241x61px): «1:50 ص»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «هدى فتحي» is wider than its box (paragraph 301px in a 298px box, node 298x61px): «هدى فتحي»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 543px in a 159px box, node 159x14px): «0 ج.م»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 181px in a 179px box, node 179x82px): «الرئيسية»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=tab الحجوزات font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=tab الحجوزات font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=tab الحجوزات font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=tab الحجوزات font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=tab الحجوزات font=2.0 size=393x777dp texts=30 truncated=24 offscreen=3
+OVERLAP screen=tab الحجوزات font=2.0 textNodes=20 overlaps=0
+SHOTSIDECAR sweep-tab_الحجوزات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_الحجوزات-f2.0-393x777dp.json texts=30
+SHOT sweep-tab_الحجوزات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_الحجوزات-f2.0-393x777dp.png 1080x2340
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(450.0, 1918.0, 630.0, 2052.0)
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «ابحث عن مريض بالاسم» is wider than its box (paragraph 926px in a 595px box, node 595x97px): «ابحث عن مريض بالاسم»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «أحمد محمود» is wider than its box (paragraph 530px in a 350px box, node 350x105px): «أحمد محمود»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «01000000001» is wider than its box (paragraph 530px in a 407px box, node 407x77px): «01000000001»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «عليه 200 ج.م» is wider than its box (paragraph 892px in a 362px box, node 362x97px): «عليه 200 ج.م»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «منى سعيد» is wider than its box (paragraph 750px in a 284px box, node 284x105px): «منى سعيد»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «01000000002» is wider than its box (paragraph 750px in a 407px box, node 407x77px): «01000000002»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «مسدد» is wider than its box (paragraph 892px in a 142px box, node 142x97px): «مسدد»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «كريم عبد الله» is wider than its box (paragraph 750px in a 368px box, node 368x105px): «كريم عبد الله»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «01000000003» is wider than its box (paragraph 750px in a 407px box, node 407x77px): «01000000003»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «مسدد» is wider than its box (paragraph 892px in a 142px box, node 142x97px): «مسدد»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «هدى فتحي» is wider than its box (paragraph 750px in a 310px box, node 310x105px): «هدى فتحي»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «01000000004» is wider than its box (paragraph 750px in a 407px box, node 407x77px): «01000000004»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «مسدد» is wider than its box (paragraph 892px in a 142px box, node 142x97px): «مسدد»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 181px in a 179px box, node 179x82px): «الرئيسية»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 168px box, node 168x82px): «المرضى»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=tab المرضى font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=tab المرضى font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=tab المرضى font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=tab المرضى font=2.0 size=393x777dp texts=23 truncated=21 offscreen=3
+OVERLAP screen=tab المرضى font=2.0 textNodes=15 overlaps=0
+SHOTSIDECAR sweep-tab_المرضى-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المرضى-f2.0-393x777dp.json texts=23
+SHOT sweep-tab_المرضى-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المرضى-f2.0-393x777dp.png 1080x2340
+TAP tab «التقارير» #0/1 bounds=Rect.fromLTRB(270.0, 1918.0, 450.0, 2052.0)
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «النهاردة» is wider than its box (paragraph 882px in a 171px box, node 171x90px): «النهاردة»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «أسبوع» is wider than its box (paragraph 882px in a 149px box, node 149x90px): «أسبوع»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «شهر» is wider than its box (paragraph 882px in a 94px box, node 94x90px): «شهر»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «فترة مخصصة» is wider than its box (paragraph 882px in a 329px box, node 329x90px): «فترة مخصصة»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «الفترة: النهاردة» is wider than its box (paragraph 914px in a 422px box, node 422x105px): «الفترة: النهاردة»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «الدخل» is wider than its box (paragraph 914px in a 153px box, node 153x97px): «الدخل»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 761px in a 153px box, node 153x97px): «0 ج.م»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «المصروفات» is wider than its box (paragraph 914px in a 280px box, node 280x97px): «المصروفات»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 634px in a 153px box, node 153x97px): «0 ج.م»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «الصافي» is wider than its box (paragraph 914px in a 212px box, node 212x105px): «الصافي»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 702px in a 171px box, node 171x105px): «0 ج.م»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «الدخل بطريقة الدفع» is wider than its box (paragraph 914px in a 562px box, node 562x105px): «الدخل بطريقة الدفع»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «كاش» is wider than its box (paragraph 914px in a 119px box, node 119x97px): «كاش»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 795px in a 153px box, node 153x97px): «0 ج.م»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «إنستاباي» is wider than its box (paragraph 914px in a 211px box, node 211x97px): «إنستاباي»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 703px in a 153px box, node 153x97px): «0 ج.م»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «محفظة» is wider than its box (paragraph 914px in a 184px box, node 184x97px): «محفظة»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 730px in a 153px box, node 153x97px): «0 ج.م»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «تحويل بنكي» is wider than its box (paragraph 914px in a 307px box, node 307x97px): «تحويل بنكي»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 607px in a 153px box, node 153x97px): «0 ج.م»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «فودافون كاش» is wider than its box (paragraph 914px in a 351px box, node 351x97px): «فودافون كاش»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 563px in a 153px box, node 153x97px): «0 ج.م»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «اتصالات كاش» is wider than its box (paragraph 914px in a 339px box, node 339x12px): «اتصالات كاش»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «0 ج.م» is wider than its box (paragraph 575px in a 153px box, node 153x12px): «0 ج.م»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 181px in a 179px box, node 179x82px): «الرئيسية»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 162px box, node 162x82px): «التقارير»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=tab التقارير font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=tab التقارير font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=tab التقارير font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=tab التقارير font=2.0 size=393x777dp texts=40 truncated=32 offscreen=3
+OVERLAP screen=tab التقارير font=2.0 textNodes=26 overlaps=0
+SHOTSIDECAR sweep-tab_التقارير-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_التقارير-f2.0-393x777dp.json texts=40
+SHOT sweep-tab_التقارير-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_التقارير-f2.0-393x777dp.png 1080x2340
+TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(90.0, 1918.0, 270.0, 2052.0)
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «د. محمود» is wider than its box (paragraph 969px in a 255px box, node 255x102px): «د. محمود»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 364px in a 245px box, node 245x98px): «اقفل الآن»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «خروج» is wider than its box (paragraph 364px in a 158px box, node 158x98px): «خروج»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 882px in a 212px box, node 212x97px): «الرئيسية»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «الحجوزات» is wider than its box (paragraph 882px in a 257px box, node 257x97px): «الحجوزات»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «المرضى» is wider than its box (paragraph 882px in a 194px box, node 194x97px): «المرضى»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «الحسابات» is wider than its box (paragraph 882px in a 237px box, node 237x97px): «الحسابات»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «الحسابات» is wider than its box (paragraph 882px in a 237px box, node 237x97px): «الحسابات»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «المدفوعات» is wider than its box (paragraph 882px in a 267px box, node 267x97px): «المدفوعات»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «المصروفات» is wider than its box (paragraph 882px in a 280px box, node 280x97px): «المصروفات»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «مستلزمات العيادة» is wider than its box (paragraph 882px in a 437px box, node 437x97px): «مستلزمات العيادة»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «الروشتات» is wider than its box (paragraph 882px in a 239px box, node 239x97px): «الروشتات»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «التقارير» is wider than its box (paragraph 882px in a 181px box, node 181x50px): «التقارير»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «الرئيسية» is wider than its box (paragraph 181px in a 179px box, node 179x82px): «الرئيسية»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «الحجوزات» is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «المرضى» is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «التقارير» is wider than its box (paragraph 180px in a 162px box, node 162x82px): «التقارير»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «المزيد» is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «🌙» is wider than its box (paragraph 746px in a 98px box, node 29x93px): «🌙»
+OFFSCREEN screen=tab المزيد font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=tab المزيد font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «اقفل الآن» is wider than its box (paragraph 655px in a 252px box, node 75x72px): «اقفل الآن»
+OFFSCREEN screen=tab المزيد font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=tab المزيد font=2.0 size=393x777dp texts=25 truncated=20 offscreen=3
+OVERLAP screen=tab المزيد font=2.0 textNodes=14 overlaps=0
+SHOTSIDECAR sweep-tab_المزيد-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المزيد-f2.0-393x777dp.json texts=25
+SHOT sweep-tab_المزيد-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المزيد-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS every bottom tab at font 2.0

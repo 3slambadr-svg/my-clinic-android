@@ -1,0 +1,979 @@
+12-26 01:35:39.996  5097  5194 I TestRunner: started: attendingAFollowUpPutsThePatientInTodaysQueue(com.drbadr.myclinic.CrossFrontEndTest)
+12-26 01:35:40.000  4623  4720 I Bugle   : Upgrading shared prefs from -1 to 2
+12-26 01:35:40.020  5097  5194 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@4122f08]
+12-26 01:35:40.026  5097  5194 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 01:35:40.037  4623  5286 I BugleRcsEngine: [77] bsgz.b: EngineBroadcaster: Broadcasting provisioning intent rcs.intent.action.rcsSimSwap to Bugle with extras redacted-pii:[chars:86] from source SIM_STATE_TRACKER
+12-26 01:35:40.038  4623  5286 I BugleRcsEngine: [77] bscd.z: (Sim): SIM changed: true. current id: redacted-pii:sim_id[chars:20,last3:897]; stored id: redacted-pii:sim_id[chars:0,last3:]; isFiDevice: false; subId: 1; slotIndex: 0
+12-26 01:35:40.044  4623  5286 I BugleRcsEngine: [77] bscd.z: (Sim): Skipping writing subId because this is main bugle process.
+12-26 01:35:40.065  1519  3966 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 01:35:40.065  1519  5186 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 01:35:40.066  4623  5286 I BugleRcsEngine: [77] bscd.z: (Sim): Updated SIM info: currentSimId: redacted-pii:sim_id[chars:20,last3:897]; imsi: redacted-pii:imsi[chars:15]; rawMsisdn: redacted-pii:phone_number[chars:12,last2:67]; formattedMsisdn: redacted-pii:phone_number[chars:0,last2:]; mccmnc: redacted-pii:sim_operator[chars:6]; gid1: redacted-pii:sim_gid[chars:0]; isFiDevice: false; subId: 1; slotIndex: 0
+12-26 01:35:40.066  4623  5286 I BugleRcsEngine: [77] bscd.z: (Sim): First update of the SIM info.
+12-26 01:35:40.069  4623  4726 I BugleRcsProvisioning: RcsProvisioningTrigger: SIM swap detected, restarting provisioning
+12-26 01:35:40.069  4623  4726 I BugleRcsProvisioning: RcsProvisioningTrigger: updateRcsAvailability : hint = SIM_SWAP
+12-26 01:35:40.069  4623  4726 I Bugle   : RcsAvailabilityUtilForProvisioningEngineV2: updateAvailabilityAsync, hint: SIM_SWAP
+12-26 01:35:40.069  4623  4726 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: updateAvailabilityAsync: scheduling updateRcsAvailability call, hint: SIM_SWAP, enableWelcomePopupWithoutGoogleTos: false, reshowSuccessPopup: false
+12-26 01:35:40.085  4623  4726 W BugleRcsEngine: [45] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-26 01:35:40.089  4623  4726 I BugleRcsEngine: [45] zzo.a: RcsAvailabilityLogWorkerScheduler is cancelled
+12-26 01:35:40.090  4623  4760 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of com.google.android.apps.messaging.rcsprovisioning.RcsProvisioningBroadcastReceiver@b51b5a3
+12-26 01:35:40.104  4623  5286 I BugleRcsEngine: [77] bscd.I: (Sim): Broadcasting Intent { act=com.google.android.ims.SIM_LOADED (has extras) }
+12-26 01:35:40.105  5097  5097 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@891454c in: PRE_ON_CREATE
+12-26 01:35:40.105  4623  5286 I BugleRcsEngine: [77] bscg.c: SIM delay is not enabled
+12-26 01:35:40.105  4623  4623 I Bugle   : SimChangeReceiver: action: com.google.android.ims.SIM_LOADED
+12-26 01:35:40.109  4623  4744 I Bugle   : RcsAvailabilityUtilForProvisioningEngineV2: updateAvailabilityAsync, hint: NO_HINT
+12-26 01:35:40.109  4623  4744 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: updateAvailabilityAsync: scheduling updateRcsAvailability call, hint: NO_HINT, enableWelcomePopupWithoutGoogleTos: false, reshowSuccessPopup: false
+12-26 01:35:40.113  5097  5097 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 01:35:40.117   904   960 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@bceb01d
+12-26 01:35:40.119  4623  4726 W BugleRcsEngine: [45] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-26 01:35:40.119  4623  4726 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: RcsAvailability configuration availability and enabled status: simId: redacted-pii:sim_id[chars:20,last3:897], SipConnectionType: DUAL_REG, isConfigurationAvailableAndEnabled: false
+12-26 01:35:40.120   548   558 I system_server: Background young concurrent copying GC freed 875452(22MB) AllocSpace objects, 22(440KB) LOS objects, 41% free, 29MB/50MB, paused 3.027ms,59us total 131.095ms
+12-26 01:35:40.135  4623  4817 I BugleRcsEngine: [68] zzl.apply: Cancel All Provisioning work operation result is: SUCCESS, trigger is SIM_SWAP
+12-26 01:35:40.135  4623  4744 W BugleRcsEngine: [51] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-26 01:35:40.140   548  1845 W InputManager-JNI: Input channel object 'f978b5c Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 01:35:40.142  4623  4769 W Bugle   : BuglePhoneNumberUtils: canonicalizeMccMnc: invalid mccmnc. mcc: null, mnc: null
+12-26 01:35:40.143  4623  5286 I BugleRcsEngine: [77] bscd.o: (Sim): Processing an intent
+12-26 01:35:40.143  4623  5286 I BugleRcsEngine: [77] bscd.z: (Sim): Ignoring duplicate SIM state: LOADED
+12-26 01:35:40.145  4623  4726 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: updateRcsAvailability, currentAvailability: 1, newAvailability: 2, hint: NO_HINT
+12-26 01:35:40.145  4623  4767 W BugleRcsEngine: [59] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-26 01:35:40.145  4623  4767 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: RcsAvailability configuration availability and enabled status: simId: redacted-pii:sim_id[chars:20,last3:897], SipConnectionType: DUAL_REG, isConfigurationAvailableAndEnabled: false
+12-26 01:35:40.145  4623  4767 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: updateRcsAvailability, currentAvailability: 1, newAvailability: 2, hint: SIM_SWAP
+12-26 01:35:40.146  4623  5290 I BugleRcsProvisioning: RcsProvisioningTrigger: onRcsAvailabilityUpdate : availability is updated to RCS is disabled for this carrier by Google, lastAvailability is RCS is disabled due to SIM absent, simId hash = 4570638372772162742, simId = redacted-pii:sim_id[chars:20,last3:897], isPev3Enabled = true
+12-26 01:35:40.147  4623  5290 I BugleRcsEngine: [80] brle.i: RcsProvisioningManager: Receive onRcsAvailabilityUpdate, SIM = redacted-pii:sim_id[chars:20,last3:897], availability = RcsAvailability{mAvailability=DISABLED_VIA_GSERVICES (RCS is disabled for this carrier by Google)}
+12-26 01:35:40.148  4623  5290 I BugleRcsProvisioning: RcsProvisioningTrigger: onRcsAvailabilityUpdate : isPreviousDisabled = true, isCurrentDisabled = true, config[simId:redacted-pii:sim_id[chars:20,last3:897]] = [Type: 0, Version: 0, Validity: 0, Last updated: 0, Remaining validity: 0, Reconfiguration requested: false, Messaging technology: SIMPLE_IM, rcsVolteSingleRegistration: false], hasToken: false, isValidAndUpdated: false
+12-26 01:35:40.148  4623  4725 I BugleRcsProvisioning: RcsProvisioningTrigger: onRcsAvailabilityUpdate : availability is updated to RCS is disabled for this carrier by Google, lastAvailability is RCS is disabled for this carrier by Google, simId hash = 4570638372772162742, simId = redacted-pii:sim_id[chars:20,last3:897], isPev3Enabled = true
+12-26 01:35:40.149  4623  4768 I BugleTransport: onRcsAvailabilityUpdate: kicking off updateActiveTransport for simId:redacted-pii:sim_id[chars:20,last3:897]
+12-26 01:35:40.151  4623  4749 W BugleAction: Null config in BugleSharedPrefs
+12-26 01:35:40.151  4623  4749 W BugleAction: Failed to get msisdn from Bugle
+12-26 01:35:40.151  4623  4749 W BugleAction: Failed to get msisdn from RcsProfileService
+12-26 01:35:40.152  4623  4768 I BugleRcsEngine: [60] brku.a: RcsProvisioningManager: AvailabilityObserver.onUpdate : Notify RcsAvailabilityListener bbob@97b3281 onRcsAvailabilityUpdate, SIM = redacted-pii:sim_id[chars:20,last3:897], availability = 2
+12-26 01:35:40.152  4623  4818 I BugleRcsEngine: [69] brnl.h: RCS Configuration storage in Bugle is disabled by p/h flag, using ProvisioningEngineStateCacheUtil.getProvisioningConfigurationForGivenSimIfExist()
+12-26 01:35:40.152  4623  4749 W BugleAction: cksi: Jibe SDK Service not available. Is the Jibe SDK service running? Did you call connect() and wait for the notification before calling an API function?
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at cksa.b(PG:2)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at com.google.android.rcs.client.profile.RcsProfileService.g(PG:1)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at com.google.android.rcs.client.profile.RcsProfileService.getMsisdn(PG:3)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at awsw.aj(PG:17)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at awsw.z(PG:2)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at aule.k(PG:1)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at aulc.call(Unknown Source:2)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at cnsg.a(PG:1)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at cnpm.a(PG:3)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at ctfv.a(PG:1)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at ctet.run(PG:4)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at ctfx.run(PG:1)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at bxfd.run(PG:1)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at bxef.run(PG:2)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.152  4623  4749 W BugleAction: 	at bxfj.run(PG:5)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: Bugle: SubscriptionMetadataUtils get: unexpected subId = -2, replacing with -1
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: cpwb: FULL
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at bdsy.h(PG:6)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at bdvp.a(PG:1)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at bgit.<init>(PG:1)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at bgiu.a(PG:1)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at awsw.ai(PG:3)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at awsw.aj(PG:25)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at awsw.z(PG:2)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at aule.k(PG:1)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at aulc.call(Unknown Source:2)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at cnsg.a(PG:1)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at cnpm.a(PG:3)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at ctfv.a(PG:1)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at ctet.run(PG:4)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at ctfx.run(PG:1)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at bxfd.run(PG:1)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at bxef.run(PG:2)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.152  4623  4749 W SubscriptionMetadataUti: 	at bxfj.run(PG:5)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: Bugle: SubscriptionMetadataUtils get: unexpected subId = -2, replacing with -1
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: cpwb: FULL
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at bdsy.h(PG:6)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at bgit.<init>(PG:2)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at bgiu.a(PG:1)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at awsw.ai(PG:3)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at awsw.aj(PG:25)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at awsw.z(PG:2)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at aule.k(PG:1)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at aulc.call(Unknown Source:2)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at cnsg.a(PG:1)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at cnpm.a(PG:3)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at ctfv.a(PG:1)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at ctet.run(PG:4)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at ctfx.run(PG:1)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at bxfd.run(PG:1)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at bxef.run(PG:2)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.153  4623  4749 W SubscriptionMetadataUti: 	at bxfj.run(PG:5)
+12-26 01:35:40.154  4623  5289 I BugleTransport: isChatAvailable: RcsAvailability is DISABLED_VIA_GSERVICES (RCS is disabled for this carrier by Google)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: Bugle: SubscriptionMetadataUtils get: unexpected subId = -2, replacing with -1
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: cpwb: FULL
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at bdsy.h(PG:6)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at awsw.ai(PG:18)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at awsw.aj(PG:25)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at awsw.z(PG:2)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at aule.k(PG:1)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at aulc.call(Unknown Source:2)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at cnsg.a(PG:1)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at cnpm.a(PG:3)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at ctfv.a(PG:1)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at ctet.run(PG:4)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at ctfx.run(PG:1)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at bxfd.run(PG:1)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at bxef.run(PG:2)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.155  4623  4749 W SubscriptionMetadataUti: 	at bxfj.run(PG:5)
+12-26 01:35:40.155  4623  4749 I Bugle   : SubscriptionUtilsAsOfLMR1: getActiveSubscriptionInfo(): empty sub info for subscription{id:-1}
+12-26 01:35:40.155  4623  4749 I Bugle   : SubscriptionUtilsAsOfLMR1: getActiveSubscriptionInfo(): empty sub info for subscription{id:-1}
+12-26 01:35:40.155  4623  4749 W Bugle   : SubscriptionUtilsAsOfLMR1: getSelfRawNumber: subInfo is null for subscription{id:-1}
+12-26 01:35:40.165   548   640 I RoleService: Granting default roles...
+12-26 01:35:40.167  5097  5097 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@891454c in: CREATED
+12-26 01:35:40.167  5097  5097 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@891454c
+12-26 01:35:40.168  5097  5097 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@891454c in: STARTED
+12-26 01:35:40.168  5097  5097 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@891454c
+12-26 01:35:40.169  5097  5097 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@891454c in: RESUMED
+12-26 01:35:40.169  5097  5097 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@891454c
+12-26 01:35:40.170  4623  4744 W BugleRcsEngine: [51] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-26 01:35:40.170  4623  4744 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: RcsAvailability configuration availability and enabled status: simId: redacted-pii:sim_id[chars:20,last3:897], SipConnectionType: DUAL_REG, isConfigurationAvailableAndEnabled: false
+12-26 01:35:40.170  4623  4744 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: updateRcsAvailability, currentAvailability: 1, newAvailability: 2, hint: NO_HINT
+12-26 01:35:40.170  4623  4744 I BugleRcsEngine: [51] zzn.apply: Skipping provisioning scheduling since RCS is disabled
+12-26 01:35:40.170  4623  4726 I BugleRcsProvisioning: RcsProvisioningTrigger: onRcsAvailabilityUpdate : availability is updated to RCS is disabled for this carrier by Google, lastAvailability is RCS is disabled for this carrier by Google, simId hash = 4570638372772162742, simId = redacted-pii:sim_id[chars:20,last3:897], isPev3Enabled = true
+12-26 01:35:40.172   426   426 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 01:35:40.176  4623  4749 W BugleAction: No default number, returning empty msisdn
+12-26 01:35:40.177  4623  5289 I BugleTransport: updateActiveTransport: refreshing chat transport
+12-26 01:35:40.177  4623  5289 I BugleTransport: RCS Configuration is empty. Enabled transport is Dual Reg [CONTEXT ratelimit_period="5 SECONDS" skipped=2 ]
+12-26 01:35:40.177  4623  5289 I BugleTransport: refreshChatTransport: isChatAvailable: false, enabledTransport: 1, configuration: <empty>
+12-26 01:35:40.178  4623  4749 I RcsClientLib: Connecting RcsEngineLifecycleService
+12-26 01:35:40.178  4623  4720 W Bugle   : BuglePhoneNumberUtils: canonicalizeMccMnc: invalid mccmnc. mcc: null, mnc: null
+12-26 01:35:40.179  4623  4749 W RcsClientLib: No CS.apk RCS service found. Is RCS running in Bugle?
+12-26 01:35:40.181   904   967 D SplashScreenView: Build android.window.SplashScreenView{8bdb416 V.E...... ......ID 0,0-0,0}
+12-26 01:35:40.181   904   967 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 01:35:40.181   904   967 D SplashScreenView: Branding: view: android.view.View{4a89197 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 01:35:40.183  4623  4749 I RcsClientLib: shouldUseCarrierServicesJibeService: false, CarrierServices rcs service found: false
+12-26 01:35:40.186   907  1091 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-26 01:35:40.196  4623  5289 I RcsClientLib: com.google.android.rcs.client.lifecycle.RcsEngineLifecycleService connected
+12-26 01:35:40.197   907  1091 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-26 01:35:40.197   907  1091 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-26 01:35:40.197  4823  4836 I BugleRcsEngine: [36] RcsEngineImpl.triggerStopRcsStack: RcsEngineImpl[DUAL_REG]:[4364ea64-54b7]: triggerStopRcsStack for msisdn:redacted-pii:phone_number[chars:0,last2:]
+12-26 01:35:40.197  4823  4898 I BugleRcsEngine: [76] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[4364ea64-54b7]>Handler: handleMessage processing message:[STOP_RCS_STACK] with [non-null]:RcsEngineImpl reference
+12-26 01:35:40.197  4823  4898 I BugleRcsEngine: [76] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[4364ea64-54b7]>Handler: RCS engine STOP RCS stack
+12-26 01:35:40.197  4823  4898 W BugleRcsEngine: [76] RcsEngineImpl.e: RcsEngineImpl[DUAL_REG]:[4364ea64-54b7]: imsModule is null, shutdown not required
+12-26 01:35:40.198  4823  4898 I BugleRcsEngine: [76] RcsEngineImpl.stopRcsStackInternal: RcsEngineImpl[DUAL_REG]:[4364ea64-54b7]: skipping imsModule.stop
+12-26 01:35:40.198  4823  4898 I BugleRcsEngine: [76] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[4364ea64-54b7]>Handler: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference
+12-26 01:35:40.199  1737  1737 I GsaVoiceInteractionSrv: Handling ACTION_STOP_HOTWORD
+12-26 01:35:40.199   907  1091 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-26 01:35:40.200  1737  2315 E HwDetectorWithState: a: 3
+12-26 01:35:40.201  4623  4743 I RcsClientLib: Disconnecting RcsEngineLifecycleService
+12-26 01:35:40.207  4823  4898 I BugleRcsEngine: [76] brnl.h: RCS Configuration storage in Bugle is disabled by p/h flag, using ProvisioningEngineStateCacheUtil.getProvisioningConfigurationForGivenSimIfExist()
+12-26 01:35:40.218  1519  5186 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 01:35:40.243  4623  4749 I Bugle   : BugleStartup: Initializing RCS availability...
+12-26 01:35:40.243  4623  4749 I Bugle   : RcsAvailabilityUtilForProvisioningEngineV2: updateAvailabilityAsync, hint: NO_HINT
+12-26 01:35:40.243  4623  4749 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: updateAvailabilityAsync: scheduling updateRcsAvailability call, hint: NO_HINT, enableWelcomePopupWithoutGoogleTos: false, reshowSuccessPopup: false
+12-26 01:35:40.243  4623  4749 I Bugle   : BugleStartup: Done with RCS availability.
+12-26 01:35:40.243  4623  4749 I Bugle   : BugleStartup: Done initializing with enabled individual init failures.
+12-26 01:35:40.254  1519  5124 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 01:35:40.266  4623  4817 W BugleRcsEngine: [68] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-26 01:35:40.266  4623  4817 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: RcsAvailability configuration availability and enabled status: simId: redacted-pii:sim_id[chars:20,last3:897], SipConnectionType: DUAL_REG, isConfigurationAvailableAndEnabled: false
+12-26 01:35:40.266  4623  4817 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: updateRcsAvailability, currentAvailability: 2, newAvailability: 2, hint: NO_HINT
+12-26 01:35:40.267  4623  4726 I BugleRcsProvisioning: RcsProvisioningTrigger: onRcsAvailabilityUpdate : availability is updated to RCS is disabled for this carrier by Google, lastAvailability is RCS is disabled for this carrier by Google, simId hash = 4570638372772162742, simId = redacted-pii:sim_id[chars:20,last3:897], isPev3Enabled = true
+12-26 01:35:40.282  4623  4749 I GnpSdk  : GrowthKit is disabled by Phenotype flag.
+12-26 01:35:40.283  4623  4735 I GnpSdk  : GrowthKit is disabled by Phenotype flag.
+12-26 01:35:40.284  4823  4855 I BugleRcsEngine: [52] ProvisioningEventReceiver.d: Received Provisioning Event: [Bugle information (100)]
+12-26 01:35:40.284  4823  4855 I BugleRcsEngine: [52] ProvisioningEventReceiver.d: JibeService is running, passing event to provisioning engine.
+12-26 01:35:40.290  4623  5289 I BugleJobs: Starts to observe table change.
+12-26 01:35:40.293   548   566 W ziparchive: Unable to open '/data/app/~~hb91HnMsIXnhCMIBDdTThQ==/com.drbadr.myclinic.demo-VlcXf-jBDbFju1Wuk_2tGg==/base.dm': No such file or directory
+12-26 01:35:40.294  1519  5124 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 01:35:40.297  4623  4720 I BugleJobs: Icing index repair service is not scheduled. [CONTEXT class_name="IcingMonitoringUtils" ]
+12-26 01:35:40.299  1519  5124 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 01:35:40.302  4623  4743 I Forking : Starting analysis.
+12-26 01:35:40.303  4623  4743 I Misthreading: Starting analysis.
+12-26 01:35:40.310  1519  5124 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 01:35:40.321   548   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +213ms
+12-26 01:35:40.323  5235  5235 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c84d7c1
+12-26 01:35:40.330   548   821 W InputManager-JNI: Input channel object '392c40 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 01:35:40.369  1734  2139 I AiAiEcho: Predicting[0]:
+12-26 01:35:40.369  1734  2139 I AiAiEcho: EchoTargets:
+12-26 01:35:40.369  1734  2139 I AiAiEcho: Filtered by AiAi flag check:
+12-26 01:35:40.369  1734  2139 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 01:35:40.369   548  2677 I ImeTracker: com.drbadr.myclinic.demo:3f0ab746: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 01:35:40.369   548  2677 I ImeTracker: com.drbadr.myclinic.demo:3f0ab746: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 01:35:40.369  1734  2139 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 01:35:40.372  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 01:35:40.373  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 01:35:40.373  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 01:35:40.373  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 01:35:40.375  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 01:35:40.378  4623  4726 W BugleAction: Null config in BugleSharedPrefs
+12-26 01:35:40.378  4623  4726 W BugleAction: Failed to get msisdn from Bugle
+12-26 01:35:40.378  4623  4726 W BugleAction: Failed to get msisdn from RcsProfileService
+12-26 01:35:40.378  4623  4726 W BugleAction: cksi: Jibe SDK Service not available. Is the Jibe SDK service running? Did you call connect() and wait for the notification before calling an API function?
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at cksa.b(PG:2)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at com.google.android.rcs.client.profile.RcsProfileService.g(PG:1)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at com.google.android.rcs.client.profile.RcsProfileService.getMsisdn(PG:3)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at awsw.aj(PG:17)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at awsw.u(PG:1)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at aule.g(PG:1)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at aule.d(PG:1)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at aops.e(PG:2)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at aopo.run(PG:4)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at cnpl.run(PG:1)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at ctfw.a(PG:1)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at ctet.run(PG:4)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at ctfx.run(PG:1)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at bxfd.run(PG:1)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at bxef.run(PG:2)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.378  4623  4726 W BugleAction: 	at bxfj.run(PG:5)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: Bugle: SubscriptionMetadataUtils get: unexpected subId = -2, replacing with -1
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: cpwb: FULL
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at bdsy.h(PG:6)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at bdvp.a(PG:1)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at bgit.<init>(PG:1)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at bgiu.a(PG:1)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at awsw.ai(PG:3)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at awsw.aj(PG:25)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at awsw.u(PG:1)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at aule.g(PG:1)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at aule.d(PG:1)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at aops.e(PG:2)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at aopo.run(PG:4)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at cnpl.run(PG:1)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at ctfw.a(PG:1)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at ctet.run(PG:4)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at ctfx.run(PG:1)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at bxfd.run(PG:1)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at bxef.run(PG:2)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.378  4623  4726 W SubscriptionMetadataUti: 	at bxfj.run(PG:5)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: Bugle: SubscriptionMetadataUtils get: unexpected subId = -2, replacing with -1
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: cpwb: FULL
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at bdsy.h(PG:6)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at bgit.<init>(PG:2)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at bgiu.a(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at awsw.ai(PG:3)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at awsw.aj(PG:25)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at awsw.u(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at aule.g(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at aule.d(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at aops.e(PG:2)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at aopo.run(PG:4)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at cnpl.run(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at ctfw.a(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at ctet.run(PG:4)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at ctfx.run(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at bxfd.run(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at bxef.run(PG:2)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at bxfj.run(PG:5)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: Bugle: SubscriptionMetadataUtils get: unexpected subId = -2, replacing with -1
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: cpwb: FULL
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at bdsy.h(PG:6)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at awsw.ai(PG:18)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at awsw.aj(PG:25)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at awsw.u(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at aule.g(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at aule.d(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at aops.e(PG:2)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at aopo.run(PG:4)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at cnpl.run(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at ctfw.a(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at ctet.run(PG:4)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at ctfx.run(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at bxfd.run(PG:1)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at bxef.run(PG:2)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.379  4623  4726 W SubscriptionMetadataUti: 	at bxfj.run(PG:5)
+12-26 01:35:40.379  4623  4726 I Bugle   : SubscriptionUtilsAsOfLMR1: getActiveSubscriptionInfo(): empty sub info for subscription{id:-1}
+12-26 01:35:40.379  4623  4726 I Bugle   : SubscriptionUtilsAsOfLMR1: getActiveSubscriptionInfo(): empty sub info for subscription{id:-1}
+12-26 01:35:40.379  4623  4726 W Bugle   : SubscriptionUtilsAsOfLMR1: getSelfRawNumber: subInfo is null for subscription{id:-1}
+12-26 01:35:40.389  4623  4726 W BugleAction: No default number, returning empty msisdn
+12-26 01:35:40.390  4623  4726 W BugleEtouffee: E2eeStartupTask: Skip prekey checking because MSISDN is empty.
+12-26 01:35:40.398  4623  4720 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+12-26 01:35:40.424  4623  4726 I BugleNetwork: FirebaseRegistrationStartupTask: Enabling Firebase component
+12-26 01:35:40.456  4623  4743 I BugleWearable: Wear Companion app is not installed on phone. Skipping sync to wear devices. [CONTEXT class_name="SyncDataToWearableAppHandler" ]
+12-26 01:35:40.460  1519  1519 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.instantapps.START pkg=com.google.android.gms }
+12-26 01:35:40.488  1519  1519 I Wear_Controller: Wearable module requires a companion app to be installed.
+12-26 01:35:40.488  1519  1519 I WearableService: onCreate: Wearable Services not starting. Wear is not available on this device.
+12-26 01:35:40.528  1519  2261 W WearableService: onGetService: Wear is not available on this device.
+12-26 01:35:40.542  1557  1557 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsInternalApiService }
+12-26 01:35:40.543  5097  5302 D ProfileInstaller: Installing profile for com.drbadr.myclinic.demo
+12-26 01:35:40.565  4623  5289 I BugleRcsProvisioning: RcsProvisioningTrigger: Schedule provisioning on app startup
+12-26 01:35:40.565  4623  5289 I BugleRcsProvisioning: scheduleProvisioning using legacy code path
+12-26 01:35:40.565  4623  5289 W BugleRcsEngine: [79] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-26 01:35:40.566  4623  5289 I BugleRcsProvisioning: RcsProvisioningTrigger: DR is active, initializing DR provisioning. DUAL_REG
+12-26 01:35:40.569  4623  4726 W BugleRcsEngine: [45] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-26 01:35:40.569  4623  4726 I BugleRcsEngine: [45] zzm.run: Skipping provisioning scheduling since RCS is disabled
+12-26 01:35:40.569  4623  4817 I BugleNetwork: Startup: registering tachyon.
+12-26 01:35:40.575  4623  4817 I BugleNetwork: Startup: registering tachyon for phone.
+12-26 01:35:40.575  4623  4817 I BugleNetwork: Profile service is not connected at startup task.
+12-26 01:35:40.581  4623  4817 I BugleNetwork: RegistrationProvider: Getting Tachyon registration
+12-26 01:35:40.585   904   995 D EGL_emulation: app_time_stats: avg=42.80ms min=1.80ms max=184.64ms count=21
+12-26 01:35:40.598  4623  4749 I BugleMDD: MddBackgroundStartupTask: Scheduled MDD periodic tasks.
+12-26 01:35:40.625  1519  1519 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.tapandpay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 01:35:40.638  5097  5097 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 01:35:40.658  1178  2464 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 01:35:40.658  1178  1223 I ImeTracker: com.google.android.apps.nexuslauncher:f5c2770e: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 01:35:40.658  1178  1223 I ImeTracker: com.google.android.apps.nexuslauncher:f5c2770e: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 01:35:40.661  1178  1482 I IPCThreadState: oneway function results for code 2 on binder at 0x7536a0a87e70 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 01:35:40.677   358  5308 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10131 0}
+12-26 01:35:40.678   358  5310 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 01:35:40.679   358  5309 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 01:35:40.686   358  5309 I resolv  : res_nsend: used send_dg 278 terrno: 0
+12-26 01:35:40.686   358  5309 I resolv  : doQuery: rcode=0, ancount=8, return value=278
+12-26 01:35:40.688   358  5310 I resolv  : res_nsend: used send_dg 182 terrno: 0
+12-26 01:35:40.689   358  5310 I resolv  : doQuery: rcode=0, ancount=8, return value=182
+12-26 01:35:40.714  4623  4726 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-26 01:35:40.715  4623  4726 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-26 01:35:40.715  4623  4623 D MddPeriodicWorker: PeriodicWorker: startWork
+12-26 01:35:40.715  4623  4623 D MddPeriodicWorker: PeriodicWorker: startWork
+12-26 01:35:40.716  4623  5305 D TrafficStats: tagSocket(88) with statsTag=0x8001, statsUid=-1
+12-26 01:35:40.733   548  2058 D ConnectivityService: requestNetwork for uid/pid:10131/4623 activeRequest: null callbackRequest: 127 [NetworkRequest [ REQUEST id=128, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-26 01:35:40.734  4623  4726 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-26 01:35:40.734   548   827 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=128, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]
+12-26 01:35:40.735   548   827 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=128, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]
+12-26 01:35:40.735   548   827 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=128, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]
+12-26 01:35:40.735   548   827 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=128, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]
+12-26 01:35:40.735   548   834 D ConnectivityService: NetReassign [128 : null → 101] [c 0] [a 0] [i 1]
+12-26 01:35:40.738  4623  4623 D MddPeriodicWorker: PeriodicWorker: startWork
+12-26 01:35:40.745  4623  5305 W DynamiteModule: Local module descriptor class for com.google.android.gms.providerinstaller.dynamite not found.
+12-26 01:35:40.755  1519  2676 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-26 01:35:40.756  4623  5305 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:0 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-26 01:35:40.756  4623  5305 W ProviderInstaller: Failed to load providerinstaller module: No acceptable module com.google.android.gms.providerinstaller.dynamite found. Local version is 0 and remote version is 0.
+12-26 01:35:40.765  4623  5305 D nativeloader: Configuring clns-8 for other apk /system/framework/com.android.media.remotedisplay.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-26 01:35:40.767  4623  5305 D nativeloader: Configuring clns-9 for other apk /system/framework/com.android.location.provider.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-26 01:35:40.767  4623  4749 W MDD     : MDDManager Clearing MDD since FilesMetadata failed or needs migration.
+12-26 01:35:40.767  4623  5305 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-26 01:35:40.767  4623  5305 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-26 01:35:40.772  4623  5305 D nativeloader: Configuring product-clns-10 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib64:/system/product/lib64
+12-26 01:35:40.778  4623  5305 V NativeCrypto: Registering com/google/android/gms/org/conscrypt/NativeCrypto's 295 native methods...
+12-26 01:35:40.787  4623  5305 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
+12-26 01:35:40.849  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.850  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.858  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.858  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.858  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.858  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.858  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.858  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.858  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.858  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.861  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.861  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.861  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.861  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.861  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.861  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.871  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.872  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.882  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.882  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.883  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.883  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.887  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.887  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.887  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.889  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.889  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.889  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.889  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.889  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.891  4623  4817 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@622b632} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.891  4623  4817 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.g(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.891  4623  4817 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@956e500} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.891  4623  4817 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.g(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.891  4623  4817 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@842037e} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.891  4623  4817 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.g(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.891  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.891  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.891  4623  4817 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@ec5512c} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.891  4623  4817 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.g(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.891  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.891  4623  4817 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@b76d98a} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.891  4623  4817 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.g(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.891  4623  4817 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@3cc5418} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.891  4623  4817 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.g(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.891  4623  4817 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@4710456} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.891  4623  4817 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cbeo.g(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.891  4623  4817 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.891  4623  4817 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.893  4623  4768 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@a478be7} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.893  4623  4768 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.g(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.893  4623  4768 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@d3e99c4} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.893  4623  4768 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.g(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.893  4623  4768 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@1110fe2} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.893  4623  4768 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.g(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.893  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.893  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.893  4623  4768 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@86d8e30} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.893  4623  4768 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.g(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.893  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.893  4623  4768 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@ab4482e} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.893  4623  4768 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.g(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.893  4623  4768 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@4555d5c} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.893  4623  4768 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.g(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.893  4623  4768 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@140b93a} with executor MoreExecutors.directExecutor()
+12-26 01:35:40.893  4623  4768 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdw.b(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpz.b(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdz.run(PG:6)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctdd.execute(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.o(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctbc.b(PG:5)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cteg.r(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnsl.k(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccdy.a(PG:15)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at atyv.a(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.o(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.s(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cbeo.g(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ccfb.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at cnpm.a(PG:3)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfv.a(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctet.run(PG:4)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at ctfx.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfd.run(PG:1)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxef.run(PG:2)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:40.893  4623  4768 E ctbc    : 	at bxfj.run(PG:5)
+12-26 01:35:40.894  4623  4768 E PhFileGroupPop: Failed to add file group
+12-26 01:35:40.902  1557  1557 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-26 01:35:40.909   358  5322 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10131 0}
+12-26 01:35:40.909   358  5323 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 01:35:40.909   358  5323 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7d8d7564d090
+12-26 01:35:40.909   358  5323 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-26 01:35:40.913   358  5324 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 01:35:40.913   358  5324 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7d8d95648450
+12-26 01:35:40.913   358  5324 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-26 01:35:40.914  4623  5321 D TrafficStats: tagSocket(101) with statsTag=0xffffffff, statsUid=-1
+12-26 01:35:40.915  1557  2771 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-26 01:35:40.916  1557  2771 I Icing   : Indexing done com.google.android.gms-apps
+12-26 01:35:40.981  5097  5097 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@891454c in: PAUSED
+12-26 01:35:40.982  5097  5097 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@891454c
+12-26 01:35:40.989   904   967 D SplashScreenView: Build android.window.SplashScreenView{40a534c V.E...... ......ID 0,0-0,0}
+12-26 01:35:40.989   904   967 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 01:35:40.989   904   967 D SplashScreenView: Branding: view: android.view.View{68ecf95 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 01:35:41.001   426   426 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 01:35:41.046  1109  1458 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 01:35:41.046  1109  1458 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 01:35:41.061  5235  5254 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: UID for network attribution might be misset for tag 805307399 [CONTEXT service_id=39 ]
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: dhwp: FULL
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at d.N(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at aobf.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at aqzt.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at aqzk.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at aqzp.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at aqzk.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at aqzk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at aqzk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at apiy.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):51)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at apit.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 01:35:41.070  1519  2154 E GmsConnectionFactory: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: UID for network attribution might be misset for tag 805307399 [CONTEXT service_id=39 ]
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: dhwp: FULL
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at d.N(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at aobf.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at aqzt.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at aqzk.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at aqzp.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at aqzk.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at aqzk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at aqzk.execute(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at apiy.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):51)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at apit.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 01:35:41.070  1519  2165 E GmsConnectionFactory: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:41.077   358  5331 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10128 0}
+12-26 01:35:41.081   358  5333 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 01:35:41.081   358  5333 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7d8d7564ced0
+12-26 01:35:41.081   358  5333 I resolv  : doQuery: rcode=0, ancount=7, return value=273
+12-26 01:35:41.085   358  5332 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 01:35:41.085   358  5332 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7d8d95647ab0
+12-26 01:35:41.085   358  5332 I resolv  : doQuery: rcode=0, ancount=5, return value=177
+12-26 01:35:41.093  1519  2165 D TrafficStats: tagSocket(309) with statsTag=0x30000407, statsUid=-1
+12-26 01:35:41.096  4623  4768 D cevx    : Starting download: https://www.gstatic.com/compose/manifest_configs/manifest_20230622.pb
+12-26 01:35:41.096  4623  4768 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/compose/manifest_configs/manifest_20230622.pb)
+12-26 01:35:41.098  4623  5335 D TrafficStats: tagSocket(100) with statsTag=0xffffffff, statsUid=-1
+12-26 01:35:41.130  1519  2165 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-26 01:35:41.130  1519  2165 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 01:35:41.130  1519  2165 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 01:35:41.144  4623  4749 E MDD     : FileGroupManager: Trying to add expired group webref-model-local-index.
+12-26 01:35:41.144  4623  4749 W MDD     : MDDManager class cbkc
+12-26 01:35:41.144  4623  4749 E PhFileGroupPop: Failed to add file group
+12-26 01:35:41.144  4623  4749 E PhFileGroupPop: cbkc
+12-26 01:35:41.144  4623  4749 E PhFileGroupPop: 	at cbqx.a(PG:90)
+12-26 01:35:41.144  4623  4749 E PhFileGroupPop: 	at cnpq.a(PG:3)
+12-26 01:35:41.144  4623  4749 E PhFileGroupPop: 	at ctbg.d(PG:2)
+12-26 01:35:41.144  4623  4749 E PhFileGroupPop: 	at ctbi.run(PG:9)
+12-26 01:35:41.144  4623  4749 E PhFileGroupPop: 	at ctfm.run(PG:4)
+12-26 01:35:41.144  4623  4749 E PhFileGroupPop: 	at bxfd.run(PG:1)
+12-26 01:35:41.144  4623  4749 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:35:41.144  4623  4749 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:35:41.144  4623  4749 E PhFileGroupPop: 	at bxef.run(PG:2)
+12-26 01:35:41.144  4623  4749 E PhFileGroupPop: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:35:41.144  4623  4749 E PhFileGroupPop: 	at bxfj.run(PG:5)
+12-26 01:35:41.146  4623  5289 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=297d6ef3-8fe9-4708-85d9-92fab21ca01f, tags={ com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker, MDD.MAINTENANCE.PERIODIC.GCM.TASK } ]
+12-26 01:35:41.214  1519  2165 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-26 01:35:41.214  1519  2165 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 01:35:41.214  1519  2165 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 01:35:41.277   548   566 W ziparchive: Unable to open '/data/app/~~7eQ7khFu_OtSFQYxl929dA==/com.drbadr.myclinic.demo.test-1_CDmD4TrzHFmGyViqnsnw==/base.dm': No such file or directory
+12-26 01:35:41.277   548   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +317ms
+12-26 01:35:41.289  1109  1458 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 01:35:41.289  1109  1458 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 01:35:41.291   904   995 D EGL_emulation: app_time_stats: avg=284.09ms min=35.97ms max=1208.23ms count=6
+12-26 01:35:41.307   548  1791 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 01:35:41.308  1178  2464 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=13, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@8b6730
+12-26 01:35:41.315  1734  2139 I AiAiEcho: Predicting[0]:
+12-26 01:35:41.315  1734  2139 I AiAiEcho: EchoTargets:
+12-26 01:35:41.315  1734  2139 I AiAiEcho: Filtered by AiAi flag check:
+12-26 01:35:41.315  1734  2139 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 01:35:41.316  1734  2139 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 01:35:41.350  4623  5341 I BugleNetwork: NewLightTickleFcmHandler: Handling firebase new token
+12-26 01:35:41.366  4623  5341 I BugleNetwork: RegistrationProvider: Refresh Tachyon Registration Now
+12-26 01:35:41.367  4623  5341 I BugleNetwork: NewLightTickleFcmHandler: Handling firebase new token
+12-26 01:35:41.367  4623  5341 I BugleNetwork: RegistrationProvider: Refresh Tachyon Registration Now
+12-26 01:35:41.371  1737  1737 I GsaVoiceInteractionSrv: Handling ACTION_START_HOTWORD
+12-26 01:35:41.371  1737  2314 I GsaVoiceInteractionSrv: disregardVoiceMatch: false
+12-26 01:35:41.371  1737  2314 I GsaVoiceInteractionSrv: Cannot start hotword, hotword has been explicitly disabled.
+12-26 01:35:41.384  4623  5343 D TrafficStats: tagSocket(110) with statsTag=0xffffffff, statsUid=-1
+12-26 01:35:41.386  1938  1938 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 01:35:41.434  1557  3629 I GCM-GMS : Registering GMS for direct boot.
+12-26 01:35:41.439  1519  2154 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService started execution. cause:1 exec_start_elapsed_seconds: 71 [CONTEXT service_id=218 ]
+12-26 01:35:41.441   548  2058 I ImeTracker: com.google.android.apps.nexuslauncher:8f44da2c: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 01:35:41.442   548  2058 I ImeTracker: com.google.android.apps.nexuslauncher:8f44da2c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 01:35:41.447  5097  5097 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@891454c in: STOPPED
+12-26 01:35:41.447  5097  5097 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@891454c
+12-26 01:35:41.449  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 01:35:41.455  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 01:35:41.455  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 01:35:41.455  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 01:35:41.456  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 01:35:41.457  1519  1528 I .gms.persistent: Background young concurrent copying GC freed 244170(14MB) AllocSpace objects, 2(40KB) LOS objects, 37% free, 20MB/33MB, paused 40us,48us total 102.762ms
+12-26 01:35:41.458  4623  4725 I BugleNetwork: RegistrationProvider: Tachyon registration token is null, ignore immediate refresh
+12-26 01:35:41.458  4623  4725 I BugleNetwork: NewLightTickleFcmHandler: Successfully handled firebase new token.
+12-26 01:35:41.459  1178  1178 D SearchTargetUtil:  query= size=15
+12-26 01:35:41.459  1178  1178 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=hailie jade son elliot christmas,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=hailie jade son elliot christmas searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 25cff0b5-61b7-4343-88a0-c9869c4a4cbc
+12-26 01:35:41.459  1178  1178 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABYCAMAAAA9bwLKAAAAq1BMVEX///8CEBjqACgAAADpAADqACMAAAoADBUAAA4ACRPqACbpAA3pABkABBDpABLqAB/4+PhucHJZXF6mp6jOz8/m5uYOFx32tbnyi5JIS05gY2U3Oz+TlJawsbLy8vO8vb6Bg4Tb3Nz72tz0oKXyhYzsPk55e3z1qa7xeYHuWmUoLTH609WcnZ75zM70mp/GxscfJCnrGzP86OrtSlfrKz3+8vPwb3jvZG73vsG0yleFAAAE5UlEQVRoge1ZWXeyOhQFEhEZFec6t2rV2mq10///ZTcJCRJyAEGevnX3U1ege3PGnERN+wfRPx23T+PJZDIOt9NZb14v+6KDKEzL8zzLZH+j8Nhr18Pe3xK6pp5AkyyMp4t+LfRtQq9LIBYse7VwUyxU+vBUG7umTWXf6DoK63EMxzL1+S20qJNe66b4m6jWz9f6KX4drWrl18Zmir9TL/9KMaDO9NHUCNfuoXMrLVBfeVG00wboaFqrgJJDJEtrFVBiXNWE7zd4XbWgapifP1/Axg4INFGljeY7wOtvdVnJIgKvVU3B9vFIWd0CJuhWNS9dsO0b76nFEyRQtaEOsWHjdWoxvReISG+rKFwDw3Cu8toUNIEoHCq46R0bhuF+SWtqLYtQVykI3yYKgaxwzFLQ0aB0Z900DGrDXlqEMlXEuuzmHAkY+CW5CLSLGCbalqoJx2YCNpZKLivOkZ/Q8v7Z7tU3Irg7aT3MUyAS0zslLtwAaoL8LwczT4FacY+jLkbDEHCG0qP2wMpVIBKdwrIYOjd+I/iRH871fBuoxDg3ad+u2L7xG42v1PP5OTcOFBYaHDOC0R5ucGAkYQfKO5NCBVIXqKPOBJfXPU56JxKw1c94Klagnjp0bx/1/Pexd7Ef2EYajQ1gqDJlg/DiVm5g7LgAOSuEdNdmOKGiUDMjxHD5G4DcUbNIbzzc5rAgXSmaTf72h5vJbxsgv6Z17jKBV93QyTZgCNL3TDDO1iAlwAviDWfxB1eQfykFObbFmyxkXcTz6DlLoNGA6qUvF4LVEcdatEqNZ2Kru2QIBO4F4J8hOb5W2J4i1IqSRs5fMRBkCLifwPw1Vzs2Je4OkImIuU9S7M2nHBfZ+Bdy/xwoY7QkDxascOV9WwgAQbb94A+MLz2MKyWA4qbQAwX+0mlq+85HBj0N8kH1UtygpSCIGLz4EnuAjZcs8giqm+IZ9cjiLVZ5Fu1uldxwsfMDd4cklN3fM+Nns3PsQ+G6jejRDfw1KmanSJ/60Szx8DTmvVB4TsQYbM0ZmMnFNpGf9rceE4imsXch4MCN5w4bpGNCvzebdmhXEsfEkStypwS/dDJnhUBqJFpm120sS8PozU8eAj8nNSHcLi+81am7HSMW04TveIxFHdu4HD+Z5+Ocpx9tNVlQE/2OO27NPeQUJL+KBVgOsWxrEL3m8zk3a+/KQfqGh4wr81u/42UmtrOMzTcX6jxvnW/pxZP0Kwqx+1NABiJUdmY0Fqq8Nv6iENuNKvyp5hkpdHgv4sXNDcDPlQQ0U53AuFG8yoaRAfi1Gr96D3az5MheaLAUcnYFPJlQM1WXDBixncDfF9BkA7rlSRgQ7fYuPPzchwwBbsCGDqVuiSatYpBxg8FS6MN5mF+beBB/VAOsyz3g/xyBqM3RNu2Aw08JgNcL0f7wS7qoU6lBJAEFudWiT16Jg3Dl/BcA73jYnTCd5qrXVwzofoQ56NuxDfdR/2vg9Yh3pg9IgJUjdgVAB1q2DdAKq9pAb1i1IH5aYntfvYQojx4Cjsvs6LqjFYwzLqlLgJ9skjAPZH1NEijAnw/zU5CTTfK0wG6zR5jQXyts8TAWk8Spn7aIEXbxz8PxTaIXih8gaYBHGI+As91joL/QNqNBaIdLz293YU7iTRNoXXVzvwNdcuKr3Tf/g+M/UrtKH8dOtBIAAAAASUVORK5CYII=,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=houston texans,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=Houston Texans searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 454ecc73-5660-4fa4-a84c-c5c87bc866cd
+12-26 01:35:41.459  1178  1178 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=russian cruise missiles finland,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=russian cruise missiles finland searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f02fdc3e-1759-46cb-a2a3-b905f3781e02
+12-26 01:35:41.459  1178  1178 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pokemon winds waves gameplay leak,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=pokemon winds waves gameplay leak searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 22b4c870-bb03-466a-b120-8668f7fbd2a2
+12-26 01:35:41.459  1178  1178 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=delta plane msp,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=delta plane msp searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 0ce1e01a-56b2-40c8-abb3-52bb49b76ced
+12-26 01:35:41.459  1178  1178 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=brad pitt movies cliff booth,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=brad pitt movies cliff booth searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: fe63a829-af39-4c55-bae8-08c708940415
+12-26 01:35:41.459  1178  1178 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=ftc fortnite refunds,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=ftc fortnite refunds searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 97ef4927-9988-4c07-844b-5fc1f3ff6ccc
+12-26 01:35:41.460  1178  1178 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIAGAAYAMBIgACEQEDEQH/xAAbAAABBQEBAAAAAAAAAAAAAAAFAAEDBAYCB//EADMQAAIBAwMBBgUCBgMAAAAAAAECAwAEEQUSITEGE0FRYYEUIjJxkSNCB2Kh0eHwFbHB/8QAGQEAAwEBAQAAAAAAAAAAAAAAAQMEAgAF/8QAHxEAAwACAwADAQAAAAAAAAAAAAECAxESISIxQVET/9oADAMBAAIRAxEAPwDxanpCmJrgHLU8Y5pjViCItyeBXBGIJ4UZPpTC3c88D7mrPC42j/NcurcnBwPShsOiEwsOmD9jUTAqeRipiSM9aW/wbn2rtg0Q01dso6r+K4onCpUqVccOaanNcmuAdRLvkC+dFre2kmZY4Y2dj0VQTVLTYu8nA+3SvT9Ct4tMgj2BQ3Ut1JNLu+I7Fj5mUTsjq8uD8KEU/udwOPtXdz2PvI8AvF7A/wB69Ae9znNVLq6yuAKT/VlKwIwb9lJztIeNMepPvVO87P3EC5Uq/mQa2F3OwbhhjHNB7q5O7gg+dBZaC8EaMjLDJC2JFI+9QMMHitFqIV7cnAz1oBMMMKfFbJMkcWR0qVKmChU3U05qe0s57twsEZbJxnwzXBLWjcT16NYzLNCq9T4Y61ik0S80xkkulCguBjPI/wB5/FHe8vI91vbMsK4BeTxPHSpcrTZXhTldmkMLMm7cq8fTjNVLiMbfmLZ9RQBobmNt3/IPk+ecUQs5Z5F7qR+8I+nHjU9aKZf6cy24f5u82jzPFB7uS2SUqJ0OK71i9Hfd3LkbeMUJjFi4bcIw3k0oB/FMhfpi670iafLxkhsqRxg8UFuQcnPUUVjjjSQPEx2HhlJqGa3U3eHXKE5I86dDSJ7ToEUqI6iqMm4RRxshx+moAI9qHU6a5LYi4cPTJ7K3N1cLHkKv7ifCjkEgXUls7CNj8hDgHIGAeRVLSB3Vpc3AZQVHieSK9D/hj2d+Fs31e+jBmnU7A/7U/wA1vjtaMquNJgj5DYwIzZLAYU84zzU95aPNGWikMeQOVHzH7VYS3iUTNGyyKkZTIO7aOQDkdR6j1onp9xbRRBnAJAx968tddM9alt7RiG0l2usoLuZiCP1Rn3BrT6Bp5s5lS4c8dcnJHpVy71aCNS2ze3QItWIUjSWOVyoDc8HPNbqmwRCkw3aKzWTUnUtjLdarposh+m3hfoNxJOKM9oXil1J+7YcnriqlpfSRSFG+ZVP1DitKml0ZqJb7Kkmltax8xoG/l4qCVMsmSdw648aKale95HQZJO8kXnjx5optoxSSa0VtYGyOPpl+vtmhVEdUDT3kUUQLFvp9STj/AMq1rnZjUNEtori8CGOQ4BU9DVWNeSPM92yPSbi3isboXMhVRg7Qud3pUnaHtjqetRLbb/hbFF2i3hJAYfzH93/XpQiZCtmpHicmqdMFGp7M9pIdOsJLO8DlAS0ZAz18Pzz70Ua4njm2ZyKxMcJxucceArYW1wJ44JSMNtB/pUmaEvSLcGRvy/oK6Wc/qycseWJOAKWqOveiSzvI9w5KByRmg19YXF5KRayHCncEJwGrXaZYaLPp8M09hqLMhAmCRCTYcruHy8nqegpan7HO9dMw+otPcS7p3RMdcGuEuYoU298vua2t1p+gsALPSNSncyFR3sTRDaRxy+OMketZPXLeGS5VYrSO2RTlgH3n7Z8KYkvhi+W30VJGZ4id2Vxx6UZ7E/BDV2j1FY3geBhtlAKlt644PvQeTCJ3a8dBj+tDb2T5ginBHPFbx/IvK/JshZ/F/wARR8QYRBDh02EBdo6CtJ2uFtq3Z6+jiuIpXiO5QD0I8K8hEkgbcJHDee45pLNKgYLI4DfUAx5+9U7JNFxgrKUI4xjFUO67qXDc+R86vOp6+NRthxtY4NcwIhLVoLNt2mWsyfVGu1h54OKzjhlOG/PnRTRLjEctuT0O4UrIvI7C/RqtNmRsPHzkcr5UUN29uC0ORu5JVip98delY6G6ezn3rnHXFaqy1K0uY1Py4I5z51Jxa7RdN/TK1xqMjx7W3k+G6Rsf7xQO6yZCxOT4eVaO5lgIb5lx4YrK6peqpITr0rU7YLrSKc0pLHnmg5cmVmJzk1eZsKWP3obVEEWRlilSQ5XB6+FKmCj/2Q==,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=darren waller,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=Darren Waller searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b18120ef-b1bd-4201-b875-a2447c4bca83
+12-26 01:35:41.460  1178  1178 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=bitcoin consecutive losing years,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=bitcoin consecutive losing years searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 530cbf26-618b-4a03-b544-c7d6450726d0
+12-26 01:35:41.460  1178  1178 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=today wordle hints,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=today wordle hints searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7bb91fe8-ddb3-408b-9a7b-4fc9702c49ff
+12-26 01:35:41.460  1178  1178 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=flights canceled,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=flights canceled searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 51872931-2f10-4ca1-9c6a-473a8671ef65
+12-26 01:35:41.460  1178  1178 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=hilary swank baby,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=hilary swank baby searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 370a5227-ae5b-470a-8bf4-8663b45e47c8
+12-26 01:35:41.460  1178  1178 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=amon ra st brown injury,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=amon ra st brown injury searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ec1eff74-fc58-4bf7-83ad-51acdad639a7
+12-26 01:35:41.460  1178  1178 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=food restaurants open on christmas day,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=food restaurants open on christmas day searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 9c5c1d81-7d64-4908-a58d-f69bd914c407
+12-26 01:35:41.460  1178  1178 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=unacceptable thrift store donations,group_id=web66580,response_id=40acb31c-4feb-46a3-9360-63af14365438,support_query_builder=false,} searchAction=unacceptable thrift store donations searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 15e61d3f-9e33-41d3-b705-48642589092e
+12-26 01:35:41.460  4623  5289 I BugleNetwork: RegistrationProvider: Tachyon registration token is null, ignore immediate refresh
+12-26 01:35:41.460  4623  5289 I BugleNetwork: NewLightTickleFcmHandler: Successfully handled firebase new token.
+12-26 01:35:41.529  5097  5097 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@891454c in: DESTROYED
+12-26 01:35:41.529  5097  5097 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 01:35:41.529  5097  5097 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@89d4850
+12-26 01:35:41.542   548  1814 W InputManager-JNI: Input channel object '25b646 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 01:35:41.565  5097  5194 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@4122f08]
+12-26 01:35:41.581  5097  5194 E TestRunner: failed: attendingAFollowUpPutsThePatientInTodaysQueue(com.drbadr.myclinic.CrossFrontEndTest)
+12-26 01:35:41.581  5097  5194 E TestRunner: ----- begin exception -----
+12-26 01:35:41.592  5097  5194 E TestRunner: java.lang.AssertionError: «حضر» on the web page puts the patient in today's queue (app.js:5055). In the app the queue stayed empty: bookings today = []
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at com.drbadr.myclinic.CrossFrontEndTest.attendingAFollowUpPutsThePatientInTodaysQueue(CrossFrontEndTest.kt:167)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-26 01:35:41.592  5097  5194 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-26 01:35:41.592  5097  5194 E TestRunner: ----- end exception -----
+12-26 01:35:41.597  3103  3120 I DynamiteModule: Considering local module com.google.android.gms.googlecertificates:7 and remote module com.google.android.gms.googlecertificates:7
+12-26 01:35:41.597  3103  3120 I DynamiteModule: Selected local version of com.google.android.gms.googlecertificates
+12-26 01:35:41.600  5097  5194 I TestRunner: finished: attendingAFollowUpPutsThePatientInTodaysQueue(com.drbadr.myclinic.CrossFrontEndTest)
