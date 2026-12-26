@@ -30,6 +30,7 @@ import com.drbadr.myclinic.core.BackupFile
 import com.drbadr.myclinic.core.BackupPayload
 import com.drbadr.myclinic.core.BackupRestore
 import com.drbadr.myclinic.core.DriveAuth
+import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.DriveBackup
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.SettingsStore
@@ -65,7 +66,10 @@ fun BackupCard(state: AppState) {
     // (`BackupPayload.build` بيرمي `require`). قبل كده كان الرفض بيحصل جوه
     // `scope.launch` — استثناء من غير معالج بيقفل التطبيق بدل ما يقول السبب.
     // الرفض دلوقتي في الشاشة، بنفس الجملة اللي في `require`.
-    if (!state.repo.canBrowsePatients) {
+    // البوابة على الهوية مش على علم المستودع: العلم ده هو نفسه اللي بيتحسب من
+    // `can("patients")` في App.kt، لكن في نسخة الـdemo المستودع بيقول false
+    // للكل — فالاعتماد عليه كان هيخلي كارت الدكتور في الـdemo يرفض برضه.
+    if (!state.identity.can("patients")) {
         SettingsCard {
             SectionTitle("النسخ الاحتياطي والاسترجاع")
             CardBody(
