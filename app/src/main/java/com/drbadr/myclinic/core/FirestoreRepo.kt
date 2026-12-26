@@ -694,7 +694,12 @@ class FirestoreRepo(
             "items" to v.services.map {
                 mapOf("serviceId" to it.serviceId, "name" to it.name, "price" to it.price, "qty" to it.qty)
             },
-            "followUp" to v.isFollowUp, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+            "followUp" to v.isFollowUp,
+            // الفاكت اللي القاعدة بتتحقق منه بدل ما تخمّن سعر من `items[0]`:
+            // الزيارة دي اتسعرت من القايمة بالحرف؟ الكاتب هو الوحيد اللي يعرف،
+            // والفحص في `pricedFromList` في core. خدمتين بسعر القايمة = true.
+            "pricedFromList" to pricedFromList(v, services()),
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
 
