@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,6 +37,10 @@ fun StorePayDialog(local: SuppliesLocal, store: StoreDoc, money: Boolean, onClos
     // (`storePayModal` app.js:4583 → `addStorePay(..., d.note)`).
     var note by remember { mutableStateOf("") }
     var line by remember { mutableStateOf<String?>(null) }
+    // عدّاد بيتزوّد مع كل كتابة في الحوار نفسه — دفعة جديدة أو مسح دفعة. الأرقام
+    // في `text` بتقراه، فأي كتابة بتعيد تركيبها. من غيره: تمسح دفعة من نفس
+    // الحوار، الصف بيفضل معروض والرصيد زي ما هو — نفس غلطة الدفع بالظبط.
+    var rev by remember { mutableIntStateOf(0) }
     // الأرقام بتتحسب جوه `text` مش فوقه. اللي فوق بيتحسب مرة عند تركيب الحوار،
     // وبعد الدفع الحوار بيعيد تركيب الـ`text` بس (عشان `line` اللي جواه) — فكان
     // بيفضل يقول «دفعت: 0» و«مفيش دفعات» وهو لسه مكتوب فيه «الدفعة اتسجلت في
@@ -45,7 +50,9 @@ fun StorePayDialog(local: SuppliesLocal, store: StoreDoc, money: Boolean, onClos
         onDismissRequest = onClose,
         title = { Text(store.name) },
         text = {
-            val pays = local.pays.filter { it.storeId == store.id }.sortedByDescending { it.at }
+            val pays = remember(rev) {
+                local.pays.filter { it.storeId == store.id }.sortedByDescending { it.at }
+            }
             val paid = pays.sumOf { it.amount }
             val left = store.opening - paid
             Column {
@@ -87,6 +94,7 @@ fun StorePayDialog(local: SuppliesLocal, store: StoreDoc, money: Boolean, onClos
                             else "الدفعة اتسجلت في المصروفات"
                             amount = ""
                             note = ""
+                            rev++
                         }
                     }
                 }) { Text("سجّل دفعة") }
@@ -103,7 +111,7 @@ fun StorePayDialog(local: SuppliesLocal, store: StoreDoc, money: Boolean, onClos
                                 Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodyMedium
                             )
-                            IconButton(onClick = { local.deletePay(p.id) }) {
+                            IconButton(onClick = { local.deletePay(p.id); rev++ }) {
                                 Icon(Icons.Filled.Delete, contentDescription = "مسح الدفعة")
                             }
                         }
