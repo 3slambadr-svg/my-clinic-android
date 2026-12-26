@@ -406,6 +406,13 @@ def main():
         if "MedicinesCard(" in line and "fun " not in line:
             if "isAdmin" not in line and "canPrices" not in line:
                 reach.append("SettingsPage.kt:%d MedicinesCard is composed for every account" % n)
+    # the backup card is the doctor's, like the worker that does the same job
+    backup = "app/src/main/java/com/drbadr/myclinic/ui/settings/BackupPage.kt"
+    if os.path.exists(os.path.join(root, backup)):
+        body = strip_comments(read(os.path.join(root, backup)))
+        head = body[:body.find("val ctx = LocalContext.current")] if "val ctx = LocalContext.current" in body else body
+        if "Role.ADMIN" not in head:
+            reach.append("BackupPage.kt: the backup card is not limited to the admin, unlike BackupWorker")
     # the patient file is reachable from the booking sheet as well as from the list
     bookings = "app/src/main/java/com/drbadr/myclinic/ui/bookings/BookingsScreen.kt"
     rows = lines_of(bookings)

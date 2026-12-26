@@ -232,7 +232,7 @@ class AssistantBookCheckinTest {
             )
         }
         render { SettingsPage(s) }
-        assertTrue("بيقول السبب", nodes("مش مسموح له بقراية المرضى") > 0)
+        assertTrue("بيقول السبب", nodes("مش مسموح له بيها") > 0)
         assertEquals("ومفيش زرار نسخة دلوقتي", 0, nodes("نسخة دلوقتي"))
     }
 
@@ -245,6 +245,25 @@ class AssistantBookCheckinTest {
     fun the_doctor_still_gets_the_backup_card() {
         render { SettingsPage(doctor()) }
         assertTrue("زرار النسخة موجود للدكتور", nodes("نسخة دلوقتي") > 0)
+        assertEquals("ومفيش رفض", 0, nodes("مش مسموح له بيها"))
+    }
+
+    /**
+     * الحساب الوحيد اللي البوابتين بيختلفوا عليه: مساعد عنده «المرضى» بس مش مدير.
+     * الكارت للدكتور بس زي `BackupWorker` بالحرف (`MembershipGate.isAdmin`)،
+     * فالكارت مايعرضش زرار الشغل في الخلفية بيرفضه.
+     */
+    @Test
+    fun a_non_admin_with_the_patients_key_still_does_not_get_the_backup_card() {
+        val s = AppState(demo = true).apply {
+            identity = IdentityState.Ready(
+                "u-assist-patients", "assist@clinic.test", Role.ASSISTANT,
+                mapOf("patients" to true, "settings" to true, "accounts" to true)
+            )
+        }
+        render { SettingsPage(s) }
+        assertEquals("مفيش زرار نسخة لغير المدير", 0, nodes("نسخة دلوقتي"))
+        assertTrue("وبيقول السبب", nodes("مش مسموح له بيها") > 0)
     }
 
     // ------------------------------------------------------------ ٧) ملف المريض

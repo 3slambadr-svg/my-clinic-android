@@ -30,9 +30,10 @@ import com.drbadr.myclinic.core.BackupFile
 import com.drbadr.myclinic.core.BackupPayload
 import com.drbadr.myclinic.core.BackupRestore
 import com.drbadr.myclinic.core.DriveAuth
-import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.DriveBackup
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Role
+import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.SettingsStore
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
@@ -66,15 +67,17 @@ fun BackupCard(state: AppState) {
     // (`BackupPayload.build` بيرمي `require`). قبل كده كان الرفض بيحصل جوه
     // `scope.launch` — استثناء من غير معالج بيقفل التطبيق بدل ما يقول السبب.
     // الرفض دلوقتي في الشاشة، بنفس الجملة اللي في `require`.
-    // البوابة على الاتنين: الهوية هي السلطة، وعلم المستودع هو اللي `require` في
-    // `BackupPayload.build` بيرمي عليه. في التطبيق الاتنين واحد (العلم بيتحسب من
-    // `can("patients")`)، ولو اختلفوا يوم الكارت بيقفل بدل ما يبان زرار بيرمي.
-    if (!state.identity.can("patients") || !state.repo.canBrowsePatients) {
+    // الكارت ده للدكتور بس، وده نفس الشرط اللي `BackupWorker` بيمشي عليه
+    // (`MembershipGate.isAdmin`) — كارت مايعرضش حاجة الشغل في الخلفية بيرفضها.
+    // وعلم المستودع شرط تاني مش نفس الشرط: `BackupPayload.build` بيرمي `require`
+    // عليه، فلو حساب مدير وصل بعلم مقفول الكارت بيقفل بدل ما يبان زرار بيرمي.
+    val admin = (state.identity as? IdentityState.Ready)?.role == Role.ADMIN
+    if (!admin || !state.repo.canBrowsePatients) {
         SettingsCard {
             SectionTitle("النسخ الاحتياطي والاسترجاع")
             CardBody(
-                "الحساب ده مش مسموح له بقراية المرضى، فمفيش نسخة احتياطية من حسابه. " +
-                    "النسخة بتتعمل من تليفون الدكتور."
+                "النسخة الاحتياطية بتتعمل من تليفون الدكتور بس — الحساب ده مش مسموح له بيها. " +
+                    "النسخة كلها بتتبني من ملفات المرضى، فمحتاجة حساب مدير عنده «عرض المرضى»."
             )
         }
         return
