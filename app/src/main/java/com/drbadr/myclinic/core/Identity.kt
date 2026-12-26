@@ -377,7 +377,7 @@ class Diagnostics(private val max: Int = 200) {
             Entry(
                 at = System.currentTimeMillis(),
                 guard = guard,
-                cause = sanitize(cause),
+                cause = sanitize(arabicCause(cause)),
                 action = sanitize(action),
                 account = account
             )
@@ -418,6 +418,71 @@ object Guards {
     const val LOCK = "lock"
     const val DATA = "data"
     const val SCREEN = "screen"
+
+    /**
+     * اسم البوابة اللي بيتكتب في سجل الأخطاء — بالعربي.
+     *
+     * الكود (`lock`, `BACKUP`, `sync`) لغة الكود ومكانه في السطور اللي فوق، لكنه كان
+     * بيترسم في الشاشة زي ما هو: الدكتور كان بيفتح «سجل الأخطاء» ويلاقي `BACKUP` و
+     * `LOCK` وسط كلام عربي. الاسم اللي بيتعرض بيتترجم هنا مرة واحدة، والكود ما بيتغيرش
+     * عشان أي حاجة بتقارن عليه.
+     */
+    fun label(code: String): String = when (code.trim().lowercase()) {
+        IDENTITY -> "الهوية"
+        SYNC -> "المزامنة"
+        NETWORK -> "الشبكة"
+        PERMISSION -> "الصلاحية"
+        LOCK -> "القفل"
+        DATA -> "البيانات"
+        SCREEN -> "الشاشة"
+        "backup" -> "النسخ الاحتياطي"
+        "notify" -> "الإشعارات"
+        "notification" -> "الإشعارات"
+        "reminder" -> "التذكيرات"
+        "reminders" -> "التذكيرات"
+        "payments" -> "الدفعات"
+        "outbox" -> "الطابور"
+        "cloud" -> "السحابة"
+        // الكود بين القوسين عن قصد: السجل بيتقرا وقت التشخيص، والكود هو اللي
+        // بيدوّر بيه. القوسين بيفرّقوه عن الكلام العربي، فمش بيتقري كإنجليزي.
+        else -> "بوابة غير معروفة (" + code.trim() + ")"
+    }
+}
+
+/**
+ * سبب الخطأ بالعربي — السجل اللي الدكتور بيقراه مش دفتر أخطاء للمبرمج.
+ *
+ * الأكواد اللي بتيجي من فايربيز (`UNAVAILABLE`, `PERMISSION_DENIED`, …) بتترجم للسبب
+ * اللي بيهم الدكتور: الشبكة، الصلاحية، الجلسة. أي إنجليزي تاني بيتحول لـ«خطأ تقني»،
+ * والكود القصير لوحده (`UNAVAILABLE`) هو الحاجة الوحيدة اللي بتفضل لاتينية — كود مش
+ * كلام. النص العربي اللي جاي أصلاً (كل اللي بينادوا `record` في التطبيق) بيعدي زي
+ * ما هو.
+ */
+fun arabicCause(raw: String): String {
+    val t = raw.trim()
+    if (t.isEmpty()) return "سبب غير معروف"
+    val low = t.lowercase()
+    fun has(vararg keys: String) = keys.any { low.contains(it) }
+    val known = when {
+        has("unavailable", "network", "timeout", "failed to connect", "unknownhost",
+            "connection") -> "الشبكة قطعت أو السيرفر ماردّش"
+        has("permission_denied", "permission denied", "insufficient permissions") -> "مفيش صلاحية على السحابة"
+        has("unauthenticated", "auth", "credential", "token") -> "الجلسة انتهت — محتاج تدخل تاني"
+        has("not_found", "not found", "no document") -> "الحاجة مش موجودة على السحابة"
+        has("deadline", "timed out") -> "السحابة اتأخرت في الرد"
+        has("resource_exhausted", "quota", "too many requests") -> "تجاوزنا الحد المسموح مؤقتًا"
+        has("invalid_argument", "invalid") -> "البيانات اللي اتبعتت مرفوضة"
+        has("already exists") -> "الحاجة موجودة بالفعل"
+        else -> null
+    }
+    if (known != null) return known
+    // مفيش ترجمة معروفة: لو فيه كلام لاتيني، بنقول إنه خطأ تقني ونسيب الكود لو الكود
+    // نفسه حاجة زي UNAVAILABLE. العربي اللي مالوش كلام لاتيني بيعدي.
+    if (Regex("[A-Za-z]{3,}").containsMatchIn(t)) {
+        val code = Regex("\\b[A-Z][A-Z0-9_]{2,}\\b").find(t)?.value
+        return if (code != null) "خطأ تقني ($code)" else "خطأ تقني غير متوقع"
+    }
+    return t
 }
 
 
