@@ -62,7 +62,17 @@ fun NotificationsPage(state: AppState) {
     val alerts = remember(rev) { AlertLog.all(ctx) }
     val unread = alerts.filter { !it.read }
     val overdue = remember(rev, state.revision) { overdueRows(state) }
-    val total = unread.size + overdue.size
+    // مفتاحين مش قايمة واحدة مخلوطة: الدكتور بيسأل سؤالين مختلفين — «مين عليه فلوس؟»
+    // و«إيه اللي حصل النهاردة؟». خلطهم في قايمة واحدة كان بيخلي الاسم اللي عليه دين
+    // يقعد جنب حدث الساعة ٣، واللي بيقرا مابيعرفش هو بيبص على أنهي حاجة.
+    var view by remember { mutableStateOf(0) }
+    val debtors = remember(rev, state.revision) { debtorsByName(overdue) }
+    val events = remember(rev) { todaysEvents(alerts, LocalDate.now()) }
+    // العنوان بيعد اللي بيتعرض فعلاً في المفتاحين. قبل كده كان بيعد «غير مقروء + متأخرات»،
+    // وبعد الفصل كان ممكن يقول ٣ واللي قدام الدكتور ٢ — رقم مش بيطابق اللي تحته.
+    val total = debtors.size + events.size
+    // إشعار أقدم من النهاردة ولسه مقروءش: مش في مفتاح اليوم، ومش من حقنا نخبّيه.
+    val olderUnread = remember(rev) { unread.filter { a -> Instant.ofEpochMilli(a.at).atZone(java.time.ZoneId.systemDefault()).toLocalDate() != LocalDate.now() } }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
 
@@ -81,7 +91,22 @@ fun NotificationsPage(state: AppState) {
                 CardHint("مفيش إشعارات دلوقتي — كل حاجة ماشية تمام.")
             }
 
-            unread.forEach { a ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SegBtn("المديونيات" + if (debtors.isNotEmpty()) " (${debtors.size})" else "", view == 0) { view = 0 }
+                SegBtn("أحداث اليوم" + if (events.isNotEmpty()) " (${events.size})" else "", view == 1) { view = 1 }
+            }
+
+            if (view == 0 && debtors.isEmpty()) {
+                CardHint("مفيش مديونيات متأخرة — كله مسدد أو لسه في المدة.")
+            }
+            if (view == 1 && events.isEmpty()) {
+                CardHint("مفيش أحداث النهاردة — أول ما يحصل حجز أو دفعة هيظهر هنا.")
+            }
+            if (view == 1 && olderUnread.isNotEmpty()) {
+                CardHint("فيه ${olderUnread.size} إشعار من أيام فاتت لسه ما اتقراش — «علّم الكل مقروء» بيشيلهم.")
+            }
+
+            if (view == 1) events.forEach { a ->
                 RowDivider()
                 Row(
                     Modifier.fillMaxWidth()
@@ -104,7 +129,7 @@ fun NotificationsPage(state: AppState) {
                 }
             }
 
-            overdue.forEach { o ->
+            if (view == 0) debtors.forEach { o ->
                 RowDivider()
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 6.dp),
@@ -252,8 +277,33 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
     }
 }
 
+/**
+ * المديونيات بالاسم — طلب الدكتور: «الجرس فيه حاجتين، واحدة بأسماء اللي عليهم فلوس».
+ *
+ * الاسم أولاً عشان اللي بيدوّر على «أحمد» يلاقيه في مكانه، واللي بعده الأيام تنازليًا
+ * عشان اللي متأخر أكتر يبان قبل اللي متأخر أقل لو الاسمين واحد. الترتيب هنا مش في
+ * الشاشة: دالة خالصة تتحاكم باختبار من غير جهاز.
+ */
+internal fun debtorsByName(rows: List<OverdueRow>): List<OverdueRow> =
+    rows.sortedWith(compareBy({ it.name }, { -it.days }))
+
+/**
+ * أحداث النهاردة بس — من سجل التنبيهات، الأحدث الأول.
+ *
+ * «يوم» هنا بتوقيت الجهاز زي كل التطبيق، و`today` بتتبعت من الكولر عشان الاختبار
+ * يحدد اليوم بدل ما يبقى مربوط بساعة الجهاز.
+ */
+internal fun todaysEvents(
+    alerts: List<AlertLog.Alert>,
+    today: LocalDate,
+    zone: java.time.ZoneId = java.time.ZoneId.systemDefault()
+): List<AlertLog.Alert> =
+    alerts
+        .filter { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() == today }
+        .sortedByDescending { it.at }
+
 /** صف مديونية متأخرة — نفس اللي في شاشة الإشعارات القديمة (للمدير/الحسابات بس). */
-private data class OverdueRow(
+internal data class OverdueRow(
     val patientId: String,
     val name: String,
     val balance: Double,
