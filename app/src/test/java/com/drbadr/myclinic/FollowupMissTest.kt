@@ -28,8 +28,17 @@ class FollowupMissTest {
         assertTrue(followupMissAllowed(today.minusDays(9), today))
     }
 
+    /**
+     * المقارنة على قيمة تاريخ مش على نص.
+     *
+     * ده مش اختبار لحالة النص: المدخلين `LocalDate` بالنوع، فمفيش «31/12/2026» يقدر
+     * يوصل هنا أصلاً — المستند بيتقري بـ `localDate()` قبل كده. الاختبار بيثبت إن
+     * الحكم على الترتيب الصح: يوم واحد بعد النهاردة مرفوض، وأي حاجة قبله مقبولة
+     * مهما بعدت. (الصفحة بتقارن نصوص، فمحتاجة اختبار غير ISO — التطبيق لأ.)
+     */
     @Test
-    fun `tomorrow is refused by one day, not by a string comparison`() {
+    fun `the decision is on the date value, so one day ahead is refused and any past day passes`() {
         assertFalse(followupMissAllowed(today.plusDays(1), today))
+        assertTrue(followupMissAllowed(today.minusDays(400), today))
     }
 }
