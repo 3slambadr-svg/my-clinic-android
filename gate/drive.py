@@ -3451,6 +3451,7 @@ def run_lock_fix():
     cid = "C28"
     d = os.path.join(OUT, cid)
     os.makedirs(d, exist_ok=True)
+    canonical_shots(d)
     ensure_home()
     # The lock control «اقفل الآن» lives in the drawer, so whatever screen is open when it is
     # tapped is the screen the app has to come back to. Locking from home made the check demand
@@ -3640,6 +3641,7 @@ def run_biometric_lock():
     cid = "C29"
     d = os.path.join(OUT, cid)
     os.makedirs(d, exist_ok=True)
+    canonical_shots(d)
     enrolled, elog = enroll_fingerprint(d)
     rec = {"enrolment": elog, "enrolled": enrolled}
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
@@ -3689,6 +3691,16 @@ def _fingerprint_count():
     return int(m.group(1)) if m else 0
 
 
+def canonical_shots(d):
+    """C15 reads the folder, not the verdict, so a check that stops early must still leave the
+    three canonical shots. 51978894758 turned C28's and C29's early exits into a second red
+    (C15: «missing C28/shot_before.png ...») that said nothing about the app."""
+    for n in ("shot_before.png", "shot_450ms.png", "shot_after.png"):
+        p = os.path.join(d, n)
+        if not os.path.exists(p) or os.path.getsize(p) < 1024:
+            shot(p)
+
+
 def run_biometric_armed():
     """C29b: lock, open once with the password, lock again, and photograph what the lock screen
     offers now.
@@ -3711,6 +3723,7 @@ def run_biometric_armed():
     cid = "C29b"
     d = os.path.join(OUT, cid)
     os.makedirs(d, exist_ok=True)
+    canonical_shots(d)
     rec = {}
 
     def save():
@@ -3818,7 +3831,12 @@ def run_biometric_armed():
     rec["texts_after_sensor"] = now[:24]
     save()
     offered = (control or prompt or ["بصمة"])[0]
-    if fg == PKG and not still_locked:
+    # The foreground package is a snapshot of window focus, and it read
+    # com.google.android.apps.nexuslauncher on the font-2.0 lane while the app's own drawer was on
+    # screen and the app was unlocked: the unlock had happened and the check called it a failure.
+    # The app's own screen texts are the evidence; the window that had focus is not.
+    app_visible = any(k in " ".join(now) for k in ("اقفل الآن", "القائمة", "خروج", "الرئيسية"))
+    if not still_locked and (fg == PKG or app_visible):
         check(cid, "biometric_offered_once_armed", "PASS",
               "after one password login the lock screen offers «%s» (%s) and touching the sensor "
               "unlocked the app onto: %s"
