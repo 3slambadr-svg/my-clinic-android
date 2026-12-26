@@ -29,4 +29,4 @@ internal fun terminalRefusal(e: Throwable): Boolean {
 
 /** كود الرفض اللي بيتقال للمستخدم — قصير ومقروء، من غير نص المكتبة الإنجليزي. */
 internal fun refusalCode(e: Throwable): String =
-    if (e is FirebaseFirestoreException) e.code.name() else e::class.java.simpleName
+    if (e is FirebaseFirestoreException) e.code.name else e::class.java.simpleName
