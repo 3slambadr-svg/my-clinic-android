@@ -44,8 +44,9 @@ data class PeriodSummary(
  * - **الخصومات مش خلية** في الصفحة (الخلية الرابعة هي المصروفات). SPEC سطر 501
  *   (4 خلايا) وسطر 1215 (ي5، خمسة وفيها الخصومات) متعارضين، والقرار للدكتور.
  */
-fun Money.periodSummary(from: LocalDate, to: LocalDate): PeriodSummary {
-    val totals = periodTotals(from, to)
+fun ClinicRepo.periodSummary(from: LocalDate, to: LocalDate): PeriodSummary {
+    val money = Money(this)
+    val totals = money.periodTotals(from, to)
     val fromIso = from.toString()
     val toIso = to.toString()
     val zone = ZoneId.systemDefault()
@@ -54,40 +55,40 @@ fun Money.periodSummary(from: LocalDate, to: LocalDate): PeriodSummary {
     var expenseCount = 0
     val patientIds = linkedSetOf<String>()
 
-    for (p in repo.patients()) {
-        for (v in repo.visitsOf(p.id)) {
+    for (p in patients()) {
+        for (v in visitsOf(p.id)) {
             val d = v.at.atZone(zone).toLocalDate()
             if (!d.isBefore(from) && !d.isAfter(to)) {
                 visits++
                 patientIds += p.id
             }
         }
-        for (d0 in repo.discountsOf(p.id)) {
+        for (d0 in discountsOf(p.id)) {
             val day = d0.date.take(10)
             if (day.length == 10 && day >= fromIso && day <= toIso) patientIds += p.id
         }
     }
-    for (e in repo.expenses()) {
+    for (e in expenses()) {
         val d = e.at.atZone(zone).toLocalDate()
         if (!d.isBefore(from) && !d.isAfter(to)) expenseCount++
     }
     // المتابعة اللي اتحضرت: الحقل في التطبيق `done` + `closedAt` (الصفحة بتقرا
     // `lastAction === 'attended'` و`lastActionAt`) — نفس المعنى، والحقل اللي موجود.
-    for (f in repo.followUps()) {
+    for (f in followUps()) {
         if (!f.done || f.cancelled) continue
         val day = f.closedAt.take(10)
         if (day.length == 10 && day >= fromIso && day <= toIso) patientIds += f.patientId
     }
 
     val net = totals.netCash
-    val netText = if (net < 0L) "−" + text(-net) else text(net)
+    val netText = if (net < 0L) "−" + money.text(-net) else money.text(net)
 
     return PeriodSummary(
         cells = listOf(
             SummaryCell("مريض مختلف", patientIds.size.toString(), Ar.visits(visits)),
-            SummaryCell("قيمة الخدمات", text(totals.charged), "إجمالي الأسعار"),
-            SummaryCell("المحصّل", text(totals.collected), Ar.payments(totals.payments), SummaryTone.OK),
-            SummaryCell("المصروفات", text(totals.expenses), Ar.expenses(expenseCount))
+            SummaryCell("قيمة الخدمات", money.text(totals.charged), "إجمالي الأسعار"),
+            SummaryCell("المحصّل", money.text(totals.collected), Ar.payments(totals.payments), SummaryTone.OK),
+            SummaryCell("المصروفات", money.text(totals.expenses), Ar.expenses(expenseCount))
         ),
         net = SummaryCell(
             "صافي الكاش", netText, "المحصّل − المصروفات",

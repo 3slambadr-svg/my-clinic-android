@@ -950,7 +950,7 @@ fun ReportsScreen(state: AppState) {
             // ملخص الفترة: نفس الصفحة بالحرف (SPEC §4.10، `app.js:2807-2820`) — أربع خلايا
             // وتحتها صافي الكاش. الأرقام والعناوين جاية من `periodSummary` في الكور، عشان
             // الاختبار يقيسها من غير جهاز، والشاشة ماتقررش رقم لوحدها.
-            val summary = Money(state.repo).periodSummary(range.first, range.second)
+            val summary = state.repo.periodSummary(range.first, range.second)
             if (period != "النهاردة") CardBox {
                 Text(
                     Ar.patientsEntered(summary.patients) +

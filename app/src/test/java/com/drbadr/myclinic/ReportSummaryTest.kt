@@ -95,7 +95,7 @@ class ReportSummaryTest {
             .visit("v3", "p2", 15, 100.0)
             .pay("pay1", "p1", 400.0, 3)
             .expense("e1", 50.0, 4)
-        val s = Money(r).periodSummary(from, to)
+        val s = r.periodSummary(from, to)
 
         assertEquals("أربع خلايا زي الصفحة", 4, s.cells.size)
         assertEquals("مريض مختلف", s.cells[0].label)
@@ -129,7 +129,7 @@ class ReportSummaryTest {
     @Test
     fun a_month_that_lost_money_shows_a_minus_sign_and_red() {
         val r = repo("p1").visit("v1", "p1", 2, 100.0).pay("pay1", "p1", 400.0, 3).expense("e1", 1000.0, 4)
-        val s = Money(r).periodSummary(from, to)
+        val s = r.periodSummary(from, to)
         assertEquals("الاستثناء الوحيد لقاعدة مفيش سالب (SPEC §5.7)", "−600 ج.م", s.net.value)
         assertEquals(SummaryTone.DANGER, s.net.tone)
         assertEquals("الصافي = 400 − 1000", -60000L, Money(r).periodTotals(from, to).netCash)
@@ -138,7 +138,7 @@ class ReportSummaryTest {
     @Test
     fun an_empty_period_says_there_is_no_data_instead_of_zero_rows() {
         val r = repo("p1", "p2")
-        val s = Money(r).periodSummary(from, to)
+        val s = r.periodSummary(from, to)
         assertTrue("مفيش زيارة ولا دفعة ولا مصروف", s.empty)
         assertEquals(0, s.visits)
         assertEquals(0, s.patients)
@@ -149,7 +149,7 @@ class ReportSummaryTest {
     @Test
     fun a_patient_with_two_visits_is_one_patient_and_two_visits() {
         val r = repo("p1").visit("v1", "p1", 2, 100.0).visit("v2", "p1", 20, 100.0)
-        val s = Money(r).periodSummary(from, to)
+        val s = r.periodSummary(from, to)
         assertEquals("زيارتين", 2, s.visits)
         assertEquals("ومريض واحد (SPEC ي6)", 1, s.patients)
         assertEquals("2 زيارات", s.cells[0].hint)
@@ -162,7 +162,7 @@ class ReportSummaryTest {
         r.followUps.add(
             FollowUp("f1", "p2", "مريض p2", LocalDate.of(2026, 12, 5), "", true, closedAt = "2026-12-11T09:00:00Z")
         )
-        val s = Money(r).periodSummary(from, to)
+        val s = r.periodSummary(from, to)
         assertEquals("مفيش زيارة", 0, s.visits)
         assertEquals("بس المريض اتحسب مرة واحدة (SPEC §5.7)", 1, s.patients)
         assertFalse("فيها حركة، مش فاضية", s.empty)
@@ -171,7 +171,7 @@ class ReportSummaryTest {
     @Test
     fun a_patient_outside_the_period_is_not_counted() {
         val r = repo("p1").visit("v1", "p1", 2, 100.0)
-        val s = Money(r).periodSummary(LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 31))
+        val s = r.periodSummary(LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 31))
         assertTrue(s.empty)
         assertEquals(0, s.visits)
     }
