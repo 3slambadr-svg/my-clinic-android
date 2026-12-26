@@ -43,6 +43,14 @@ function die(msg) {
   process.exit(2);
 }
 
+// الشبكة مش الفحص. لما الملف نفسه مايجيبش (503 من GitHub مرة، ووقت تاني timeout)،
+// ده «الفحص ماقدرش يشتغل» مش «الفحص فشل» — والفرق ده هو اللي بيخلي الحكم الأحمر
+// قابل للتصرف بدل ما يتحسب على التطبيق. الـexit يفضل غير صفر.
+function unavailable(msg) {
+  console.error('WEB-ORACLE|UNAVAILABLE|' + msg);
+  process.exit(3);
+}
+
 function get(url, depth) {
   if ((depth || 0) > 3) return Promise.reject(new Error('too many redirects'));
   return new Promise((resolve, reject) => {
@@ -159,7 +167,7 @@ async function main() {
     try {
       src = await get(SOURCE_URL, 0);
     } catch (e) {
-      die('could not fetch app.js at ' + PIN_COMMIT + ': ' + e.message);
+      unavailable('could not fetch app.js at ' + PIN_COMMIT + ': ' + e.message);
     }
   }
   const sha = crypto.createHash('sha256').update(src, 'utf8').digest('hex');
