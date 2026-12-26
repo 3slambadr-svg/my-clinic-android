@@ -1451,9 +1451,27 @@ def run_lock():
     with open(os.path.join(d, "ui_locked.xml"), "w", encoding="utf-8") as f:
         f.write(xml)
     hits = find(xml, cfg["tabToTapUnderLock"])
-    if hits:
-        tap(*hits[0]["tap"])
-        time.sleep(1.5)
+    if not hits:
+        # تاب تحت القفل مش في الشجرة = مفيش دوسة. بعدها C12 بينجح لأنه «مادوسش حاجة
+        # فمفتحش حاجة» — نجاح فاضي — وC12d بيفتح على الرئيسية لأن مفيش مسار اتسجل.
+        # الصمت في الخطوة اللي الاتنين بيعتمدوا عليها هو اللي بيصنع أخضر كاذب.
+        # ui_locked.xml اتكتب فوق بالفعل، فالشجرة اللي الحكم ده بيشاور عليها موجودة.
+        shot(os.path.join(d, "shot_no_tab_under_lock.png"))
+        bar = texts(xml)[:20]
+        check(cfg["id"], "lock_holds_without_password", "FAIL",
+              "the tab under the lock «%s» is not in the accessibility tree, so nothing was tapped "
+              "and neither the lock hold nor the tapped-screen check can say anything about the app. "
+              "Labels on the bar: %s"
+              % (cfg["tabToTapUnderLock"], " | ".join(bar) or "none"), d)
+        for cid, nm in ((cfg["id"] + "b", "biometric_prompt"),
+                        (cfg["id"] + "c", "wrong_password_stays_locked"),
+                        (cfg["id"] + "d", "right_password_opens_tapped_screen")):
+            check(cid, nm, "NOT-TESTED",
+                  "stopped at lock_holds_without_password: «%s» is not in the tree while locked"
+                  % cfg["tabToTapUnderLock"], d)
+        return
+    tap(*hits[0]["tap"])
+    time.sleep(1.5)
     shot(os.path.join(d, "shot_450ms.png"))
     t = texts(ui())
     refusal = [f for f in cfg["forbid"] if any(f in x for x in t)]
@@ -1537,7 +1555,12 @@ def run_lock():
             # 4. the right password opens the screen that was tapped under the lock
             still, new, note = password_route(cfg, cfg["testPassword"], d, "right")
             t = texts(ui())
-            on_target = any(cfg["expectedScreenText"] in x for x in t)
+            # مساواة، مش احتواء: «ابحث عن مريض بالاسم» كانت جزء من «ابحث عن مريض بالاسم
+            # أو الرقم»، فاختبار جزئي بيفضل أخضر بعد ما الشاشة تتغير، وأول ما حد يشدّده
+            # لمساواة بيحمرّ على تغيير في النص مش في المسار. القايمة بتقبل الاسم الحالي
+            # والقديم، والحكم بيطبع اللي لاقاه عشان اللي يقرا يعرف الشاشة اللي وصلها.
+            wanted = [cfg["expectedScreenText"]] + list(cfg.get("expectedScreenTextAliases") or [])
+            on_target = any(x.strip() in wanted for x in t)
             rec["right_password"] = {"still_locked": still, "on_target": on_target, "texts": t[:12]}
             shot(os.path.join(d, "shot_after_unlock.png"))
             if still is None:
@@ -1566,6 +1589,93 @@ def run_lock():
     shot(os.path.join(d, "shot_after.png"))
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump(rec, f, ensure_ascii=False, indent=1)
+
+
+def run_lock_button():
+    """«دخول» على شاشة القفل عند خط 1.3: الزرار على الشاشة، والدوسة توصل، والباسورد الصح يفتح.
+
+    C12d كان بيسأل سؤال تاني: «الشاشة اللي اتلمست **تحت القفل** رجعت بعد الباسورد؟» — والسؤال
+    ده محتاج تاب تحت القفل. الشريط خرج من شاشة القفل بقرار الدكتور (٢٦/١٢)، فـC12d اتقاعد
+    (LANES.md بيقول ليه). اللي الدكتور قابله فعلاً حاجة تانية: عند خط 1.3 على ٧٦٨×١٢٨٠ كتب
+    الباسورد الصح ومكانش فيه حاجة يدوس عليها، لأن «دخول» كان تحت شريط النظام أو ورا الكيبورد.
+
+    الحكم سلوكي بقصد: الدوسة بتروح على المركز اللي شجرة الوصول بتقوله، والكيبورد لسه مفتوح.
+    لو الزرار تحت شريط النظام أو ورا الكيبورد، الدوسة تروح للنظام مش للتطبيق، والتطبيق يفضل
+    مقفول — وده بالظبط العيب. مفيش حساب insets، فمفيش فرصة لفحص مستحيل يفشل.
+    """
+    cfg = CFG["lock"]
+    cid = cfg["id"] + "e"
+    name = "lock_button_tap_unlocks_at_font_13"
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    before_font = (dev_sh("settings get system font_scale").strip() or "1.0")
+    try:
+        sh("settings", "put", "system", "font_scale", "1.3")
+        time.sleep(1.5)
+        # ensure_home بيعمل force-stop ويفتح التطبيق تاني، فمقياس الخط بيتطبّق فعلاً على العملية
+        # الجديدة. من غير الخطوة دي الفحص بيقيس خط 1.0 وينجح وهو مابيقيسش اللي اتطلب.
+        if not ensure_home():
+            check(cid, name, "NOT-TESTED",
+                  "the app did not come back to its home screen after the font scale was set to 1.3", d)
+            return
+        applied = (dev_sh("settings get system font_scale").strip() or "?")
+        ok, why = lock_app(cfg)
+        if not ok:
+            check(cid, name, "NOT-TESTED",
+                  "could not reach the locked state at font %s: %s" % (applied, why), d)
+            return
+        shot(os.path.join(d, "shot_locked_font13.png"))
+        hits, _ = find_scroll(cfg["passwordRoute"])
+        if not hits:
+            check(cid, name, "NOT-TESTED",
+                  "no «%s» control on the lock screen at font %s" % (cfg["passwordRoute"], applied), d)
+            return
+        tap(*hits[0]["tap"])
+        time.sleep(1.5)
+        edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
+        if not edits:
+            check(cid, name, "NOT-TESTED",
+                  "the password route opened with no field to type in at font %s" % applied, d)
+            return
+        tap(*center(edits[0]["bounds"]))
+        time.sleep(0.4)
+        sh("input", "text", cfg["testPassword"])
+        time.sleep(0.6)
+        shot(os.path.join(d, "shot_filled_font13.png"))
+        xml = ui()
+        with open(os.path.join(d, "ui_filled_font13.xml"), "w", encoding="utf-8") as f:
+            f.write(xml)
+        submit = cfg["submitLabels"][0]
+        subs = find(xml, submit)
+        h = screen_height()
+        w = screen_width()
+        if not subs:
+            check(cid, name, "FAIL",
+                  "at font %s with the keyboard up there is no «%s» control in the tree at all: "
+                  "the doctor types the right password and has nothing to press. screen %dx%d. "
+                  "texts: %s"
+                  % (applied, submit, w, h, " | ".join(texts(xml)[:14])), d)
+            return
+        b = subs[0]["bounds"]
+        m = re.findall(r"\[(\d+),(\d+)\]", b or "")
+        bottom = int(m[1][1]) if len(m) >= 2 else -1
+        tap(*subs[0]["tap"])
+        time.sleep(2.5)
+        after = texts(ui())
+        still = any(cfg["lockedText"] in x for x in after)
+        shot(os.path.join(d, "shot_after_tap_font13.png"))
+        detail = ("font %s, «%s» at %s (bottom %d of %d px), tapped with the keyboard up: "
+                  % (applied, submit, b, bottom, h))
+        if still:
+            check(cid, name, "FAIL",
+                  detail + "the app stayed locked, so the tap never reached the control - the button "
+                  "is under the system navigation bar or behind the keyboard. texts: %s"
+                  % " | ".join(after[:10]), d)
+        else:
+            check(cid, name, "PASS", detail + "the right password opened the app", d)
+    finally:
+        sh("settings", "put", "system", "font_scale", before_font)
+        time.sleep(1.2)
 
 
 # ---------------------------------------------------------------- the prescription
@@ -3231,6 +3341,9 @@ def main():
         guarded(run_visit_items, CFG.get("visits", {}).get("id", "C21"), "visit_items")
     if want("lock"):
         guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
+        # شاشة القفل بقت من غير شريط، فـC12d (الشاشة اللي اتلمست تحت القفل) اتقاعد —
+        # والحكم الجديد على العيب اللي الدكتور قابله: «دخول» على الشاشة والدوسة توصل.
+        guarded(run_lock_button, CFG["lock"]["id"] + "e", "lock_button_tap_unlocks_at_font_13")
     # C30 asks whether the build he would install reaches its first screen. On the demo package
     # there is no sign-in to reach, so running it there is a red that says nothing about the app
     # — and a red that always burns teaches everyone to ignore red.

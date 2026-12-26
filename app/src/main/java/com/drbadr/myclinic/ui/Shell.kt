@@ -411,9 +411,45 @@ fun ClinicBottomBar(
         ) {
             BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
                 val cell = maxWidth / items.size
+                // ---- E: بيتقاس قبل ما يتقرر ----------------------------------
+                // القرار مش على مقياس الخط ولا على عرض الشاشة: بنقيس الكلمات الخمسة
+                // بالخط اللي التطبيق بيرسمه بيه (11sp، وبالتقيل bold لأنه أسوأ حالة)
+                // ونقارنها بالخلية. لو كلهم بيدخلوا، الشريط زي ما هو بالحرف — ده اللي
+                // بيخلّي 1.0 و1.3 مايتغيّروش ولا بيكسل. لو واحد مايدخلش، التاب النشط
+                // بس بياخد عرض كلمته (بحد أقصى 40% من الشريط) والباقي أيقونات.
+                val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                val labelStyle = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                val needsPx = items.map { it ->
+                    measurer.measure(
+                        androidx.compose.ui.text.AnnotatedString(it.label),
+                        labelStyle,
+                        maxLines = 1,
+                        softWrap = false
+                    ).size.width
+                }
+                val cellPx = with(density) { cell.toPx() }
+                val allFit = needsPx.all { it <= cellPx }
+                val degraded = !allFit
+                val cap = maxWidth * 0.40f
+                val activeNeedsDp = with(density) {
+                    (needsPx.getOrNull(activeIdx) ?: 0).toDp()
+                }
+                // الحد مش زينة: كلمة أطول من 40% بتتقص بنقط، مش بتزقّ الأربع أيقونات
+                // بره الشريط. من غير الحد ده، كلمة واحدة طويلة بتفضّي البار.
+                val activeW = minOf(activeNeedsDp, cap)
+                val restW = if (items.size > 1) (maxWidth - activeW) / (items.size - 1) else maxWidth
+                val widths = items.indices.map { i ->
+                    if (!degraded || activeIdx < 0) cell else if (i == activeIdx) activeW else restW
+                }
+                val xOf: (Int) -> androidx.compose.ui.unit.Dp = { i ->
+                    widths.take(i.coerceIn(0, widths.size)).fold(0.dp) { a, b -> a + b }
+                }
                 if (activeIdx >= 0 && slide >= 0f) {
-                    val indW = cell * 0.86f
-                    val x0 = cell * slide + (cell - indW) / 2f
+                    val ai = activeIdx.coerceIn(0, widths.size - 1)
+                    val indW = (if (degraded) widths[ai] else cell) * 0.86f
+                    val x0 = if (degraded) xOf(ai) + (widths[ai] - indW) / 2f
+                    else cell * slide + (cell - indW) / 2f
                     Box(
                         Modifier
                             .graphicsLayer {
@@ -431,13 +467,13 @@ fun ClinicBottomBar(
                     )
                 }
                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                    items.forEach { item ->
+                    items.forEachIndexed { i, item ->
                         val route = item.route
                         val label = item.label
                         val icon = item.icon
                         val active = route != null && route.id == current.id
                         Column(
-                            Modifier.weight(1f).clickable {
+                            (if (degraded) Modifier.width(widths[i]) else Modifier.weight(1f)).clickable {
                                 if (route == null) onMore() else state.open(route)
                             },
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -447,12 +483,13 @@ fun ClinicBottomBar(
                             // على أسوأ قياس، والحد للرسومات 3:1. الذهبي الفاتح
                             // E8C77A على الأبيض بيسقط لـ1.9، فمينفعش هنا.
                             LineIcon(
-                                icon, 19,
+                                // أيقونة لوحدها من غير كلمة بتكبر شوية عشان تفضل مقاس إصبع
+                                icon, if (degraded && !active) 22 else 19,
                                 if (active) androidx.compose.ui.graphics.Color(0xFFA67F26)
                                 else p.iconInk,
                                 label
                             )
-                            Text(
+                            if (!degraded || active) Text(
                                 label,
                                 style = TextStyle(
                                     // 11sp بدل 10.2: القراية على 3.7:1 كانت متعبة في
