@@ -233,7 +233,14 @@ open class ClinicStressBase {
      * بيدوس تاني. ده مش تسهيل للاختبار: الشرط اللي بنقيسه (الفورم بيتقفل ومفيش حجز شبح)
      * زي ما هو.
      */
-    protected fun backOutOfForm(maxPresses: Int = 2) {
+    protected fun backOutOfForm(maxPresses: Int = 4) {
+        // الكيبورد بياكل الرجوع: اللوج من #185 بيوري KEYCODE_BACK واصل للـIME
+        // (HIDE_SOFT_INPUT_BY_BACK_KEY / onFinishInputView) والدوسة اللي وصلت
+        // لـViewRootImpl هي التالتة. فالحد فوق اتنين مش تسامح — دي الحقيقة اللي
+        // اللوج بيقولها، والرجوع اللي بياكله الكيبورد مش رجوع للتطبيق.
+        // وبنقفل الكيبورد الأول عشان أول رجوع يفضل للفورم.
+        runCatching { androidx.test.espresso.Espresso.closeSoftKeyboard() }
+        rule.waitForIdle()
         var presses = 0
         while (presses < maxPresses && formOpen()) {
             pressBack()
