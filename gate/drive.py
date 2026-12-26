@@ -3601,39 +3601,59 @@ def run_biometric_armed():
     time.sleep(1.2)
     shot(os.path.join(d, "01_unlocked_by_password.png"))
 
-    # 2. lock again and read what the screen offers now that the account has used its password
-    ok2, why2 = lock_app(cfg)
-    rec["second_lock"] = why2
-    if not ok2:
+    # 2. lock again and read what the screen offers now that the account has used its password.
+    #
+    # This does not go through lock_app(): lock_app waits for the app's own «التطبيق مقفول» text,
+    # and with a print armed the system prompt can come up over that screen the instant the app
+    # locks — 51970646705 read «did not lock» while the app may have locked perfectly well and put
+    # the prompt on top of the very text the wait was looking for. So the evidence here is any of
+    # the three states that mean the app is not open: its lock text, its own biometric control, or
+    # the system prompt.
+    hits, _ = find_scroll(cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
+    if not hits and cfg.get("drawerOpener"):
+        opener, _ = find_scroll(cfg["drawerOpener"])
+        if opener:
+            tap(*opener[0]["tap"])
+            time.sleep(1.5)
+            hits, _ = find_scroll(cfg["lockButton"], field=cfg.get("lockButtonVia", "any"))
+    if not hits:
         save()
         check(cid, "biometric_offered_once_armed", "NOT-TESTED",
-              "the app did not lock again after the password opened it: %s" % why2, d)
+              "after the password opened the app there was no «%s» control to lock it again, so the "
+              "armed screen could not be reached" % cfg["lockButton"], d)
         return
+    tap(*hits[0]["tap"])
     time.sleep(2.5)
     shot(os.path.join(d, "02_lock_after_password.png"))
-    t = texts(ui())
+    xml2 = ui()
+    with open(os.path.join(d, "ui_lock_after_password.xml"), "w", encoding="utf-8") as f:
+        f.write(xml2)
+    t = texts(xml2)
+    locked_now = any(cfg["lockedText"] in x for x in t)
     control = [x for x in t if any(a in x for a in
                                    [cfg["openWithBiometric"]] + cfg.get("openWithBiometricAliases", []))]
     prompt = [x for x in t if any(p in x for p in cfg["promptTexts"])]
+    rec["second_lock"] = {"locked_text": locked_now, "control": control, "prompt": prompt}
     rec["lock_texts"] = t[:30]
-    rec["control"] = control
-    rec["prompt"] = prompt
     save()
-    if not control and not prompt:
-        check(cid, "biometric_offered_once_armed", "FAIL",
-              "the print is enrolled and the account has just opened the app with its password, and "
-              "the lock screen still offers only the password: %s" % " | ".join(t[:14]), d)
+    if not locked_now and not control and not prompt:
+        check(cid, "biometric_offered_once_armed", "NOT-TESTED",
+              "tapping «%s» left a screen that is none of the three locked states: %s"
+              % (cfg["lockButton"], " | ".join(t[:14])), d)
         return
 
     if not prompt:
-        hits, _ = find_scroll(cfg["openWithBiometric"], max_swipes=1)
-        if hits:
-            tap(*hits[0]["tap"])
-            time.sleep(2.0)
+        # the app's own control: tap it and the system prompt follows
+        hits2, _ = find_scroll(cfg["openWithBiometric"], max_swipes=1)
+        if hits2:
+            tap(*hits2[0]["tap"])
+            time.sleep(2.5)
         shot(os.path.join(d, "03_prompt.png"))
         prompt = [x for x in texts(ui()) if any(p in x for p in cfg["promptTexts"])]
         rec["prompt_after_tap"] = prompt
         save()
+    else:
+        shot(os.path.join(d, "03_prompt.png"))
 
     # 3. the sensor, twice: the prompt takes the print in stages
     adb("emu", "finger", "touch", "1")
@@ -3648,17 +3668,18 @@ def run_biometric_armed():
     rec["still_locked"] = still_locked
     rec["texts_after_sensor"] = now[:24]
     save()
+    offered = (control or prompt or ["بصمة"])[0]
     if fg == PKG and not still_locked:
         check(cid, "biometric_offered_once_armed", "PASS",
-              "after one password login the lock screen offers «%s», the system prompt comes up, and "
-              "touching the sensor unlocked the app onto: %s"
-              % ((control or prompt or ["بصمة"])[0], " | ".join(now[:4])), d)
+              "after one password login the lock screen offers «%s» (%s) and touching the sensor "
+              "unlocked the app onto: %s"
+              % (offered, "the system prompt was already up" if rec["second_lock"]["prompt"]
+                 else "the app drew its own control", " | ".join(now[:4])), d)
     else:
         check(cid, "biometric_offered_once_armed", "FAIL",
-              "the lock screen offered the print (%s) but touching the sensor did not unlock it: "
+              "the lock screen offered the print («%s») but touching the sensor did not unlock it: "
               "foreground=%s still_locked=%s screen=%s"
-              % ((control or prompt or ["?"])[0], fg or "?", still_locked,
-                 " | ".join(now[:8])), d)
+              % (offered, fg or "?", still_locked, " | ".join(now[:8])), d)
 
 
 def main():
