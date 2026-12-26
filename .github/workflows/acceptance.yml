@@ -118,8 +118,9 @@ jobs:
 
       # المفتاح فيه نسخة Robolectric بالنص، ونسخة Gradle من ملف الـwrapper: رفع أي واحدة
       # منهم بيغيّر المفتاح، فمافيش كاش قديم بيتعاد على أرتيفاكت مختلف.
-      - name: Cache Robolectric's android-all
-        uses: actions/cache@v4
+      - name: Restore Robolectric's android-all
+        id: robocache
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.m2/repository/org/robolectric
@@ -146,6 +147,17 @@ jobs:
           else
             exit 1
           fi
+
+      # الرفع على main بس: كل نسخة 337 ميجا من حد الـ10 جيجا للريبو، وكل فرع بياخد
+      # نسخته، فأسبوع فروع مزحوم بيطرد نسخة main وقت ما تكون هي المحتاجة.
+      - name: Save Robolectric's android-all (default branch only)
+        if: always() && github.ref == 'refs/heads/main' && steps.robocache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.m2/repository/org/robolectric
+            ~/.cache/robolectric
+          key: ${{ steps.robocache.outputs.cache-primary-key }}
 
       - name: Locate the APK
         id: apk
