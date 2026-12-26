@@ -115,6 +115,20 @@ jobs:
             adb shell am force-stop com.drbadr.myclinic.demo || true;
             set +e;
             gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true; rc=$?;
+            if [ "$LANE_NAME" = "api34-small" ]; then Q_RUNNER=com.drbadr.myclinic.demo.test/androidx.test.runner.AndroidJUnitRunner;
+            Q_CLASS=com.drbadr.myclinic.QueuedPaymentRestartTest;
+            Q_PKG=com.drbadr.myclinic.demo;
+            mkdir -p results/queued;
+            adb shell am instrument -w -r -e phase seed -e class "$Q_CLASS" "$Q_RUNNER" > results/queued/phase-seed.txt 2>&1; q_seed_rc=$?;
+            adb shell am force-stop "$Q_PKG"; q_kill_rc=$?;
+            adb shell pidof "$Q_PKG" > results/queued/pid-after-kill.txt 2>&1; q_pid_rc=$?;
+            adb shell am instrument -w -r -e phase read -e class "$Q_CLASS" "$Q_RUNNER" > results/queued/phase-read.txt 2>&1; q_read_rc=$?;
+            q_fail=0;
+            for q_phase in seed read; do q_file="results/queued/phase-$q_phase.txt"; if grep -q 'FAILURES!!!' "$q_file" || grep -q 'INSTRUMENTATION_FAILED' "$q_file" || grep -q 'INSTRUMENTATION_STATUS_CODE: -2' "$q_file" || grep -q 'OK (0' "$q_file" || ! grep -q 'OK (' "$q_file"; then q_fail=1; fi; done;
+            if [ "$q_seed_rc" -ne 0 ] || [ "$q_read_rc" -ne 0 ]; then q_fail=1; fi;
+            printf 'queued seed_rc=%s kill_rc=%s pid_rc=%s read_rc=%s verdict=%s\n' "$q_seed_rc" "$q_kill_rc" "$q_pid_rc" "$q_read_rc" "$q_fail" | tee results/queued/verdict.txt;
+            if [ "$q_fail" -ne 0 ]; then rc=1; fi;
+            fi;
             if [ "${{ matrix.lane.name }}" = "api34-pixel5" ]; then TRACE_OUT="$GITHUB_WORKSPACE/results" python3 gate/probe_se.py || true; fi;
             adb exec-out run-as com.drbadr.myclinic.demo sh -c 'cd files && tar -cf - layout-evidence' > /tmp/le.tar;
             tar_bytes=$(wc -c < /tmp/le.tar);
@@ -140,6 +154,13 @@ jobs:
             app/build/outputs/androidTest-results/connected/
             app/build/reports/androidTests/connected/
           if-no-files-found: warn
+      - name: Keep the queued-payment evidence
+        if: always() && matrix.lane.name == 'api34-small'
+        uses: actions/upload-artifact@v4
+        with:
+          name: queued-payment-${{ github.sha }}
+          path: results/queued
+          if-no-files-found: error
 
 
   publish-evidence:
