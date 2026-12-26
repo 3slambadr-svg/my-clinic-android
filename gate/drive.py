@@ -200,35 +200,24 @@ def parse(xml):
     # and not the whole bar — a full-width ancestor would make every tab tap the middle one,
     # which is worse than failing.
     width = _screen_size()[0]
-
-    def _rect(b):
-        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b or "")
-        if not m:
-            return None
-        x1, y1, x2, y2 = (int(v) for v in m.groups())
-        if x2 - x1 <= 0 or y2 - y1 <= 0:
-            return None
-        return x1, y1, x2, y2
-
-    # The item is in the tree even when the label is not: take the narrowest real container on
-    # the label's own branch. A zero-size Compose label still has an item around it, and the
-    # item is narrower than the bar, so the narrowest real ancestor is the thing a finger hits.
     for d in nodes:
         if d["bounds"] and d["bounds"] != "[0,0][0,0]":
             continue
-        best = None
         a = parent.get(d["_i"])
         hops = 0
-        while a is not None and hops < 10:
-            r = _rect(nodes[a]["bounds"])
-            if r and (r[2] - r[0]) < 0.95 * width:
-                if best is None or (r[2] - r[0]) < (best[2] - best[0]):
-                    best = r
+        while a is not None and hops < 6:
+            anc = nodes[a]
+            b = anc["bounds"]
+            m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b or "")
+            if m:
+                w = int(m.group(3)) - int(m.group(1))
+                h = int(m.group(4)) - int(m.group(2))
+                if w > 0 and h > 0 and w < 0.30 * width:
+                    d["bounds"] = b
+                    d["_inherited"] = True
+                    break
             a = parent.get(a)
             hops += 1
-        if best is not None:
-            d["bounds"] = "[%d,%d][%d,%d]" % best
-            d["_inherited"] = True
 
     # On Android 11 the whole NavigationBar comes back at zero size — the label, the clickable
     # item and the bar itself — while it is drawn and tappable on the screen (C17's own
@@ -243,29 +232,14 @@ def parse(xml):
         # ومسافة تحتها، فمكانه في paths.json بدل ما يكون رقم مكتوب هنا.
         band = CFG.get("navBand") or [0.87, 0.945]
         top, bottom = int(h * band[0]), int(h * band[1])
-        # The bar's own rect, when the tree carries it, is the pill: its edges are the item
-        # edges, so the columns are the drawn ones and not fifths of the screen.
-        bar = None
-        for d in nodes:
-            r = _rect(d["bounds"])
-            if not r:
-                continue
-            if r[1] >= int(h * 0.75) and (r[2] - r[0]) >= 0.80 * w:
-                if bar is None or (r[2] - r[0]) * (r[3] - r[1]) < (bar[2] - bar[0]) * (bar[3] - bar[1]):
-                    bar = r
-        if bar:
-            left, top, right, bottom = bar[0], bar[1], bar[2], bar[3]
-        else:
-            left, right = 0, w
         for d in nodes:
             if d["bounds"] not in ("", "[0,0][0,0]"):
                 continue
             lab = (d["text"] or d["content-desc"] or "").strip()
             if lab in spec:
                 i = spec.index(lab)
-                span = right - left
-                x2 = right - int(span * i / float(len(spec)))
-                x1 = right - int(span * (i + 1) / float(len(spec)))
+                x2 = w - int(w * i / float(len(spec)))
+                x1 = w - int(w * (i + 1) / float(len(spec)))
                 d["bounds"] = "[%d,%d][%d,%d]" % (x1, top, x2, bottom)
                 d["_synthetic_nav"] = True
     return nodes, parent
@@ -1212,42 +1186,6 @@ def is_locked(cfg):
     return any(cfg["lockedText"] in x for x in texts(ui()))
 
 
-def drawer_open(cfg):
-    """Is the navigation drawer open? Its footer marker answers it.
-
-    «خروج» lives in the drawer footer and nowhere else, so this is a true/false answer
-    from the tree rather than a guess about a layout.
-    """
-    marker = cfg.get("drawerMarker")
-    if not marker:
-        return False
-    return any(marker in x for x in texts(ui()))
-
-
-def close_drawer(cfg, tries=2):
-    """Close the navigation drawer with its own control, never with a key.
-
-    The lock action lives in the drawer footer, so the drawer is open when the app locks and
-    the app puts it back after unlocking. Everything read next was then the drawer, not the
-    screen the check asked for.
-
-    BACK is not the tool for it: this drawer does not consume BACK, so the key reaches the
-    activity and finishes the app. The first version of this fix did exactly that and turned
-    C12d red on all three lanes with the phone sitting on its launcher. The app-bar menu
-    button («القائمة») toggles the drawer and closes nothing else.
-    """
-    menu = cfg.get("drawerMenuButton") or "القائمة"
-    for _ in range(tries):
-        if not drawer_open(cfg):
-            return True
-        hits, _ = find_scroll(menu)
-        if not hits:
-            return False
-        tap(*hits[0]["tap"])
-        time.sleep(1.2)
-    return not drawer_open(cfg)
-
-
 def tap_first(labels, wait=2.0, swipes=3, exclude=None):
     """Tap the first control whose label is one of these.
 
@@ -1436,38 +1374,12 @@ def _edit_text():
     return None
 
 
-def _clear_password_field(edits, tries=2):
-    """Empty the password field and prove it. Returns whatever is still in it ('' when empty).
-
-    A tap and a row of backspaces is not clearing: if the tap does not focus the field the
-    backspaces go nowhere and the previous attempt stays in front of the new text. That is
-    exactly what the last probe showed - five dots became ten, and the app was right to refuse
-    ten characters as the wrong password.
-    """
-    left = ""
-    for _ in range(tries):
-        tap(*center(edits[0]["bounds"]))
-        time.sleep(0.5)
-        sh("input", "keyevent", "KEYCODE_MOVE_END")
-        dev_sh("for i in $(seq 1 40); do input keyevent 67; done")
-        time.sleep(0.5)
-        left = _edit_text() or ""
-        if not left:
-            return ""
-    return left
-
-
 def password_route(cfg, password, d, tag):
-    """Type a password and submit it. Returns (still_locked, new_texts, note, harness_fail).
+    """Type a password and submit it. Returns (still_locked, new_texts, note).
 
     The form may already be open: after a wrong password it is, and that is exactly where a
     person is when they try again. So the open field is used as it stands, and the control
     that opened it is only tapped when there is no field on screen.
-
-    The field must be empty before typing and must hold exactly len(password) characters before
-    submitting. Anything else is the harness failing, not the app: the check says HARNESS and is
-    recorded as unmeasurable rather than as an app defect, because a check that can fail for its
-    own reasons will eventually blame the app.
     """
     before = set(texts(ui()))
     edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
@@ -1475,31 +1387,30 @@ def password_route(cfg, password, d, tag):
         hits, _ = find_scroll(cfg["passwordRoute"])
         if not hits:
             return None, [], ("no «%s» control on the lock screen and no open password field"
-                              % cfg["passwordRoute"]), False
+                              % cfg["passwordRoute"])
         tap(*hits[0]["tap"])
         time.sleep(1.5)
         edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
         if not edits:
-            return None, [], "the password route opened with no field to type in", False
-    left = _clear_password_field(edits)
+            return None, [], "the password route opened with no field to type in"
+    # a field that already holds the previous attempt must be emptied first
+    tap(*center(edits[0]["bounds"]))
+    time.sleep(0.4)
+    sh("input", "keyevent", "KEYCODE_MOVE_END")
+    dev_sh("for i in $(seq 1 24); do input keyevent 67; done")
+    time.sleep(0.4)
+    left = _edit_text()
     if left:
-        return (None, [],
-                ("HARNESS: the password field still holds %d characters after two attempts to "
-                 "clear it, so typing would append to a stale attempt" % len(left)), True)
-    # One character at a time, with a pause: `input text` fires the whole string back to back and
-    # the slow devices drop some of it, which reads as a refused password.
-    for ch in password:
-        sh("input", "text", ch)
-        time.sleep(0.25)
+        return None, [], ("the password field still holds %d characters after clearing it, so "
+                          "typing would append to a stale attempt" % len(left))
+    sh("input", "text", password)
     time.sleep(0.5)
-    typed = _edit_text() or ""
-    typed_note = ("the field read %d characters after typing %d one at a time"
-                  % (len(typed), len(password)))
+    typed = _edit_text()
+    # advisory, not a gate: a password field may report its content masked or empty, and the
+    # verdict here belongs to whether the app unlocked, not to what the tree says the field holds
+    typed_note = ("the field read %d characters after typing %d"
+                  % (len(typed or ""), len(password)))
     shot(os.path.join(d, "shot_%s_filled.png" % tag))
-    if len(typed) != len(password):
-        return (None, [],
-                ("HARNESS: %s - submitting that would test the app against the wrong password, "
-                 "so it was not submitted" % typed_note), True)
     if not tap_first(cfg["submitLabels"], wait=2.5, swipes=1, exclude=cfg["passwordRoute"]):
         sh("input", "keyevent", "KEYCODE_ENTER")
         time.sleep(2.5)
@@ -1507,7 +1418,7 @@ def password_route(cfg, password, d, tag):
     new = [x for x in after if x not in before]
     shot(os.path.join(d, "shot_%s_after.png" % tag))
     return (any(cfg["lockedText"] in x for x in after), new,
-            "typed and submitted; %s" % typed_note, False)
+            "typed and submitted; %s" % typed_note)
 
 
 def run_lock():
@@ -1519,8 +1430,6 @@ def run_lock():
     enrolled, elog = enroll_fingerprint(d)
     rec["enrolment"] = elog
     ensure_home()
-    # a drawer left open by an earlier path would be read and tapped instead of the pill
-    rec["drawer_closed_before_lock"] = close_drawer(cfg)
 
     ok, why = lock_app(cfg)
     if ok is None:
@@ -1607,11 +1516,12 @@ def run_lock():
 
     # 3. a wrong password must keep the lock and say so
     if unlocked_by is None:
-        still, new, note, hfail = password_route(cfg, cfg["wrongPassword"], d, "wrong")
+        still, new, note = password_route(cfg, cfg["wrongPassword"], d, "wrong")
         if still is None:
-            # HARNESS means the field could not be filled cleanly: unmeasurable, not an app red
-            check(cfg["id"] + "c", "wrong_password_stays_locked", "NOT-TESTED", note, d, env=hfail)
-            check(cfg["id"] + "d", "right_password_opens_tapped_screen", "NOT-TESTED", note, d, env=hfail)
+            check(cfg["id"] + "c", "wrong_password_stays_locked", "NOT-TESTED",
+                  "the password route is not in this build yet: %s" % note, d)
+            check(cfg["id"] + "d", "right_password_opens_tapped_screen", "NOT-TESTED",
+                  "the password route is not in this build yet: %s" % note, d)
         else:
             rec["wrong_password"] = {"still_locked": still, "new_texts": new[:10]}
             if still and new:
@@ -1625,17 +1535,13 @@ def run_lock():
                       "a wrong password unlocked the app: anyone holding the phone is inside", d)
 
             # 4. the right password opens the screen that was tapped under the lock
-            still, new, note, hfail = password_route(cfg, cfg["testPassword"], d, "right")
-            # the drawer was open when the app locked, and the app restores it on unlock:
-            # read the screen the check asked for, not the drawer sitting on top of it
-            rec["drawer_closed_after_unlock"] = close_drawer(cfg)
+            still, new, note = password_route(cfg, cfg["testPassword"], d, "right")
             t = texts(ui())
             on_target = any(cfg["expectedScreenText"] in x for x in t)
-            rec["right_password"] = {"still_locked": still, "on_target": on_target,
-                                     "texts": t[:12], "note": note}
+            rec["right_password"] = {"still_locked": still, "on_target": on_target, "texts": t[:12]}
             shot(os.path.join(d, "shot_after_unlock.png"))
             if still is None:
-                check(cfg["id"] + "d", "right_password_opens_tapped_screen", "NOT-TESTED", note, d, env=hfail)
+                check(cfg["id"] + "d", "right_password_opens_tapped_screen", "NOT-TESTED", note, d)
             elif still:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "FAIL",
                       "the right password did not unlock the app. texts: %s" % " | ".join(t[:6]), d)

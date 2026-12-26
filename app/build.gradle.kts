@@ -265,3 +265,10 @@ val robolectricClassesRan = tasks.register("robolectricClassesRan") {
 }
 
 tasks.withType<Test>().configureEach { finalizedBy(robolectricClassesRan) }
+
+// ---------------------------------------------------------------------------------------
+// الـandroidTest هو اللي بيشتغل على التليفون، ومحدش كان بيترجمه غير شريحة الجهاز.
+// C02 كان بيطلع أخضر (146/0/20) والمصدر اللي بيتشغّل على جهاز مش بيترجم أصلاً — تلات
+// مراجع مش محلولة في 4ce49b6، والتليفون عمره ما شاف تيست. المهمة دي بتربط ترجمة
+// androidTest على أي Test، فأول ما المصدر يتكسر الـC02 يبقى أحمر مش أخضر.
+tasks.withType<Test>().configureEach { dependsOn("compileDemoAndroidTestKotlin") }

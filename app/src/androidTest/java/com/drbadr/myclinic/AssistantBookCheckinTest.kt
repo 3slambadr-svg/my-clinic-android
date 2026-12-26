@@ -19,7 +19,7 @@ import com.drbadr.myclinic.ui.expenses.ExpensesTab
 import com.drbadr.myclinic.ui.patients.PatientFileScreen
 import com.drbadr.myclinic.ui.patients.PatientTabs
 import com.drbadr.myclinic.ui.settings.SettingsPage
-import com.drbadr.myclinic.ui.supplies.SuppliesTab
+import com.drbadr.myclinic.ui.SuppliesTab
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -222,7 +222,12 @@ class AssistantBookCheckinTest {
     @Test
     fun ana_cannot_restore_or_export_a_backup() {
         render { SettingsPage(ana()) }
-        assertEquals("النسخ الاحتياطي والاسترجاع مقفول", 0, nodes("النسخ الاحتياطي والاسترجاع"))
+        // الشاشة بترفض الكارت وبتقول اسمه — «ممنوع يختفي» — فعدّ الاسم بيلقط الرفض نفسه
+        // (SectionTitle + الجملة) وبيقرا رفض صح على إنه كارت مفتوح. اللي بيتقاس
+        // هو أزرار الكارت: تصدير واستيراد. نفس اللي بيقيسه C32 في settings-lane.
+        assertEquals("النسخ الاحتياطي والاسترجاع مقفول: مفيش تصدير", 0, nodes("تصدير نسخة"))
+        assertEquals("النسخ الاحتياطي والاسترجاع مقفول: مفيش استيراد", 0, nodes("استيراد نسخة"))
+        assertTrue("وبيقول السبب", nodes("مش مسموح له") > 0)
     }
 
     /** قايمة الأدوية بيانات مشتركة، ومفتاحها مفتاح الخدمات والأسعار. */
