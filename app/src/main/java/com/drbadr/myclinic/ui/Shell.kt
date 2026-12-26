@@ -190,7 +190,9 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 // أندرويد 15 (targetSdk 35) بيمدد السطح تحت شريط الحالة: من غير
                 // الحجز ده زرار القائمة بيتغطى بشريط النظام والضغطة بتروحله.
                 // تحت 35 الشريط محجوز من النظام، والقيمة بتبقى صفر.
-                Modifier.fillMaxWidth().statusBarsPadding().height(60.dp).padding(horizontal = 6.dp),
+                // ارتفاع أدنى مش ارتفاع ثابت: الاسم وتحته الدور عند خط 2.0 محتاجين ٦٠dp+
+                // للاتنين، والصف الثابت كان بيقص «مدير» جوه صندوق 73x45.
+                Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 60.dp).padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
