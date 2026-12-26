@@ -65,10 +65,15 @@ def main():
     out.append("")
     for r in sorted(rows, key=lambda r: (str(r.get("lane")), str(r.get("group")))):
         if r.get("failed") or r.get("error"):
-            out.append("- **%s / %s failed**: %s%s" % (
+            reds = r.get("reds") or {}
+            # The id alone costs a reader an artifact download to learn what failed. When the
+            # lane kept the red's own words, they go in the row.
+            said = "; ".join("%s: %s" % (k, str(v)[:200]) for k, v in reds.items())
+            out.append("- **%s / %s failed**: %s%s%s" % (
                 r.get("lane"), r.get("group") or "",
                 ", ".join(r.get("failed") or []),
-                (" — " + r["error"]) if r.get("error") else ""))
+                (" — " + r["error"]) if r.get("error") else "",
+                (" — " + said) if said else ""))
     for r in sorted(rows, key=lambda r: (str(r.get("lane")), str(r.get("group")))):
         if r.get("not_tested"):
             out.append("- %s / %s not tested (not a pass): %s"
