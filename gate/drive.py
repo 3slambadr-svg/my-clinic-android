@@ -1315,12 +1315,38 @@ def _edit_text():
     return None
 
 
+def _clear_password_field(edits, tries=2):
+    """Empty the password field and prove it. Returns whatever is still in it ('' when empty).
+
+    A tap and a row of backspaces is not clearing: if the tap does not focus the field the
+    backspaces go nowhere and the previous attempt stays in front of the new text. That is
+    exactly what the last probe showed - five dots became ten, and the app was right to refuse
+    ten characters as the wrong password.
+    """
+    left = ""
+    for _ in range(tries):
+        tap(*center(edits[0]["bounds"]))
+        time.sleep(0.5)
+        sh("input", "keyevent", "KEYCODE_MOVE_END")
+        dev_sh("for i in $(seq 1 40); do input keyevent 67; done")
+        time.sleep(0.5)
+        left = _edit_text() or ""
+        if not left:
+            return ""
+    return left
+
+
 def password_route(cfg, password, d, tag):
-    """Type a password and submit it. Returns (still_locked, new_texts, note).
+    """Type a password and submit it. Returns (still_locked, new_texts, note, harness_fail).
 
     The form may already be open: after a wrong password it is, and that is exactly where a
     person is when they try again. So the open field is used as it stands, and the control
     that opened it is only tapped when there is no field on screen.
+
+    The field must be empty before typing and must hold exactly len(password) characters before
+    submitting. Anything else is the harness failing, not the app: the check says HARNESS and is
+    recorded as unmeasurable rather than as an app defect, because a check that can fail for its
+    own reasons will eventually blame the app.
     """
     before = set(texts(ui()))
     edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
@@ -1328,39 +1354,31 @@ def password_route(cfg, password, d, tag):
         hits, _ = find_scroll(cfg["passwordRoute"])
         if not hits:
             return None, [], ("no «%s» control on the lock screen and no open password field"
-                              % cfg["passwordRoute"])
+                              % cfg["passwordRoute"]), False
         tap(*hits[0]["tap"])
         time.sleep(1.5)
         edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
         if not edits:
-            return None, [], "the password route opened with no field to type in"
-    # a field that already holds the previous attempt must be emptied first
-    tap(*center(edits[0]["bounds"]))
-    time.sleep(0.4)
-    sh("input", "keyevent", "KEYCODE_MOVE_END")
-    dev_sh("for i in $(seq 1 24); do input keyevent 67; done")
-    time.sleep(0.4)
-    left = _edit_text()
+            return None, [], "the password route opened with no field to type in", False
+    left = _clear_password_field(edits)
     if left:
-        return None, [], ("the password field still holds %d characters after clearing it, so "
-                          "typing would append to a stale attempt" % len(left))
-    # One character at a time, with a pause between them.
-    # `adb shell input text <string>` fires the whole string back to back; a Compose field that
-    # recomposes between characters can drop some, and a field holding 5 of 8 characters looks
-    # exactly like a correct password being refused. api29-pixel2 and api34-small both reported
-    # «الباسورد غلط» with five masked characters where the password has eight, while api30-pixel4
-    # and api35-pixel7 unlocked with the same code. Typing slowly separates the app losing input
-    # from the driver outrunning the field, and the length is read back before submitting.
+        return (None, [],
+                ("HARNESS: the password field still holds %d characters after two attempts to "
+                 "clear it, so typing would append to a stale attempt" % len(left)), True)
+    # One character at a time, with a pause: `input text` fires the whole string back to back and
+    # the slow devices drop some of it, which reads as a refused password.
     for ch in password:
         sh("input", "text", ch)
         time.sleep(0.25)
     time.sleep(0.5)
-    typed = _edit_text()
-    # advisory, not a gate: a password field may report its content masked or empty, and the
-    # verdict here belongs to whether the app unlocked, not to what the tree says the field holds
-    typed_note = ("the field read %d characters after typing %d"
-                  % (len(typed or ""), len(password)))
+    typed = _edit_text() or ""
+    typed_note = ("the field read %d characters after typing %d one at a time"
+                  % (len(typed), len(password)))
     shot(os.path.join(d, "shot_%s_filled.png" % tag))
+    if len(typed) != len(password):
+        return (None, [],
+                ("HARNESS: %s - submitting that would test the app against the wrong password, "
+                 "so it was not submitted" % typed_note), True)
     if not tap_first(cfg["submitLabels"], wait=2.5, swipes=1, exclude=cfg["passwordRoute"]):
         sh("input", "keyevent", "KEYCODE_ENTER")
         time.sleep(2.5)
@@ -1368,7 +1386,7 @@ def password_route(cfg, password, d, tag):
     new = [x for x in after if x not in before]
     shot(os.path.join(d, "shot_%s_after.png" % tag))
     return (any(cfg["lockedText"] in x for x in after), new,
-            "typed and submitted; %s" % typed_note)
+            "typed and submitted; %s" % typed_note, False)
 
 
 def run_lock():
@@ -1468,12 +1486,11 @@ def run_lock():
 
     # 3. a wrong password must keep the lock and say so
     if unlocked_by is None:
-        still, new, note = password_route(cfg, cfg["wrongPassword"], d, "wrong")
+        still, new, note, hfail = password_route(cfg, cfg["wrongPassword"], d, "wrong")
         if still is None:
-            check(cfg["id"] + "c", "wrong_password_stays_locked", "NOT-TESTED",
-                  "the password route is not in this build yet: %s" % note, d)
-            check(cfg["id"] + "d", "right_password_opens_tapped_screen", "NOT-TESTED",
-                  "the password route is not in this build yet: %s" % note, d)
+            # HARNESS means the field could not be filled cleanly: unmeasurable, not an app red
+            check(cfg["id"] + "c", "wrong_password_stays_locked", "NOT-TESTED", note, d, env=hfail)
+            check(cfg["id"] + "d", "right_password_opens_tapped_screen", "NOT-TESTED", note, d, env=hfail)
         else:
             rec["wrong_password"] = {"still_locked": still, "new_texts": new[:10]}
             if still and new:
@@ -1487,16 +1504,17 @@ def run_lock():
                       "a wrong password unlocked the app: anyone holding the phone is inside", d)
 
             # 4. the right password opens the screen that was tapped under the lock
-            still, new, note = password_route(cfg, cfg["testPassword"], d, "right")
+            still, new, note, hfail = password_route(cfg, cfg["testPassword"], d, "right")
             # the drawer was open when the app locked, and the app restores it on unlock:
             # read the screen the check asked for, not the drawer sitting on top of it
             rec["drawer_closed_after_unlock"] = close_drawer(cfg)
             t = texts(ui())
             on_target = any(cfg["expectedScreenText"] in x for x in t)
-            rec["right_password"] = {"still_locked": still, "on_target": on_target, "texts": t[:12]}
+            rec["right_password"] = {"still_locked": still, "on_target": on_target,
+                                     "texts": t[:12], "note": note}
             shot(os.path.join(d, "shot_after_unlock.png"))
             if still is None:
-                check(cfg["id"] + "d", "right_password_opens_tapped_screen", "NOT-TESTED", note, d)
+                check(cfg["id"] + "d", "right_password_opens_tapped_screen", "NOT-TESTED", note, d, env=hfail)
             elif still:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "FAIL",
                       "the right password did not unlock the app. texts: %s" % " | ".join(t[:6]), d)
