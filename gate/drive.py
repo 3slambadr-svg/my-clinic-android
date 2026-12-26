@@ -2240,6 +2240,19 @@ def press(labels, max_swipes=1, above=None, exclude=None):
         labels, " | ".join(seen[:6]) or "nothing")
 
 
+def foreground_package():
+    """Which package owns the window on top. «Is the app still there» has to be asked of the
+    window manager, not guessed from the app's own labels: after a BACK on the root screen the
+    launcher is on screen and every app label is simply absent, which reads exactly like a
+    screen the app failed to reach.
+    """
+    out = sh("dumpsys", "window")
+    m = re.search(r"mCurrentFocus=Window\{[^}]*?\s([\w\.]+)/", out)
+    if not m:
+        m = re.search(r"mFocusedApp=.*?\s([\w\.]+)/", out)
+    return m.group(1) if m else ""
+
+
 def ime_top():
     """The y where the keyboard panel starts, or None when no panel is up.
 
@@ -3448,20 +3461,28 @@ def run_lock_fix():
         return stop("the tap on «%s» at its own centre did not unlock the app; the screen still "
                     "says «%s»" % (rec["submit_label"], cfg["lockedText"]))
     rec["unlocked"] = True
-    # the drawer is how the lock was reached, and the app puts it back as it was: close it the
-    # way a person would before asking what screen they are on.
-    if any(cfg["drawerMarker"] in x for x in after):
-        sh("input", "keyevent", "4")
-        time.sleep(1.0)
-        after = texts(ui())
-        rec["closed_the_drawer"] = True
+    # No BACK here. On the root screen BACK exits the app — normal Android, and on run
+    # 51956412057 it put the launcher on screen after a successful unlock, which the check then
+    # reported as «did not come back to المرضى». What has to be true after an unlock is that the
+    # app is still there and still on the screen it was locked on, so ask those two questions.
+    fg = foreground_package()
+    rec["foreground_after_unlock"] = fg
     rec["after_texts"] = after[:25]
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump(rec, f, ensure_ascii=False, indent=1)
+    if fg and PKG not in fg:
+        return stop("the app was not on screen after unlocking: the foreground was «%s», so the "
+                    "unlock did not bring the app back" % fg)
+    back_to_where_it_was = any(cfg["drawerMarker"] in x or cfg["lockButton"] in x for x in after)
     want_screen = [cfg["expectedScreenText"]] + list(cfg.get("expectedScreenTextAliases") or [])
-    if not any(any(w in x for w in want_screen) for x in after):
-        return stop("the app unlocked but did not come back to «%s», the screen it was locked on: "
-                    "%s" % (cfg["expectedTitleAfterUnlock"], " | ".join(after[:12])))
+    on_patients = any(any(w in x for w in want_screen) for x in after)
+    rec["came_back_to_the_locked_state"] = back_to_where_it_was
+    rec["patients_screen_after_unlock"] = on_patients
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump(rec, f, ensure_ascii=False, indent=1)
+    if not (back_to_where_it_was or on_patients):
+        return stop("the app is on screen after unlocking but not on the screen it was locked on: "
+                    "%s" % " | ".join(after[:12]))
     if kb is None:
         kdetail = ("the keyboard edge could not be read from the dump, so what proves nothing was "
                    "covering it is that the tap at its centre unlocked the app")
@@ -3470,11 +3491,13 @@ def run_lock_fix():
                    % (box[3], kb, ksrc))
     check(cid, "lock_screen_usable", "PASS",
           "locked while «%s» was on screen, and no bar drawn on the lock screen; «%s» is "
-          "[%d,%d][%d,%d], %s; a tap at its centre with the right password unlocked and came "
-          "back to «%s»"
+          "[%d,%d][%d,%d], %s; a tap at its centre with the right password unlocked, the app "
+          "stayed in front (%s) and came back to the state it was locked in%s"
           % (cfg["expectedTitleAfterUnlock"], rec["submit_label"],
-             box[0], box[1], box[2], box[3], kdetail,
-             cfg["expectedTitleAfterUnlock"]), d)
+             box[0], box[1], box[2], box[3], kdetail, fg,
+             (", with «%s» on screen" % cfg["expectedTitleAfterUnlock"])
+             if on_patients else " (the drawer over home, «%s» reachable in it)"
+             % cfg["expectedTitleAfterUnlock"]), d)
 
 
 def main():
