@@ -80,6 +80,8 @@ fun AddVisitDialog(
     val gross = services.filter { it.id in picked.value }.sumOf { it.price }
     val disc = (numberOf(discText) ?: 0.0).coerceAtLeast(0.0)
     val net = Math.round(Math.max(0.0, gross - disc) * 100.0) / 100.0
+    // الزيارة بتتحسب على حساب المريض: معرّف واحد للمحاولة، ودوسة تانية مش زيارة تانية.
+    val attempt = rememberWriteAttempt("v")
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("زيارة / خدمة") },
@@ -124,15 +126,19 @@ fun AddVisitDialog(
         },
         confirmButton = {
             TextButton(onClick = {
+                // معرّف الزيارة + حارس: الزيارة بتتحسب على المريض، فدوسة مزدوجة كانت
+                // بتسجّل زيارتين وتضاعف اللي عليه.
+                if (!attempt.begin()) return@TextButton
                 val lines = services.filter { it.id in picked.value }
                     .map { VisitLine(it.id, it.name, it.price) }
                 if (lines.isEmpty()) {
+                    attempt.end()
                     onDone("اختار خدمة واحدة على الأقل")
                 } else {
                     // الصافي هو اللي بيتخزّن كسعر الزيارة، والخصم في خانته
                     repo.addVisit(
                         Visit(
-                            newId("v"), patient.id, Instant.now(), lines,
+                            attempt.id, patient.id, Instant.now(), lines,
                             discount = disc, priceOverride = net
                         )
                     )
