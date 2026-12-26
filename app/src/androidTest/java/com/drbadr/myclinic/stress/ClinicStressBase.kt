@@ -13,6 +13,13 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.Lifecycle
+import androidx.test.platform.app.InstrumentationRegistry
+import com.drbadr.myclinic.MainActivity
+import org.junit.Rule
+
 /**
  * Scroll the control into view when the screen has something to scroll, and carry on when it does not.
  *
@@ -31,12 +38,6 @@ internal fun androidx.compose.ui.test.SemanticsNodeInteraction.scrollIntoViewIfS
     }
     return this
 }
-import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTextReplacement
-import androidx.lifecycle.Lifecycle
-import androidx.test.platform.app.InstrumentationRegistry
-import com.drbadr.myclinic.MainActivity
-import org.junit.Rule
 
 /**
  * القاعدة المشتركة لاختبارات «المقاطعة والضغط السريع».
