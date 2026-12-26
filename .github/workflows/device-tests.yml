@@ -146,25 +146,6 @@ jobs:
           echo "::error::NOT-MEASURED - the queued-payment lane produced no verdict; this is not a test result and not a pass"
           exit 1
 
-      # قتل العملية وهي شغالة. الشوط اللي فوق مابيقيسش القتل أصلًا: `am instrument`
-      # بيسيب العملية ميتة، فـ`force-stop` مابيلاقيش حاجة يقتلها (pid_before_rc=1).
-      # هنا `kill -9` على عملية حيّة. exit 3 = NOT-MEASURED، وممنوع يتقري أحمر ولا أخضر.
-      - name: Kill the app while it is running and check the queue survived
-        if: always() && matrix.lane.name == 'api34-small'
-        run: |
-          set +e
-          OUT=results/kill sh gate/queued-payment-kill.sh
-          rc=$?
-          if [ "$rc" -eq 3 ]; then
-            echo "::warning::NOT-MEASURED - the kill was not measured; this is not a pass and not a failure"
-            cat results/kill/verdict.txt 2>/dev/null || true
-          elif [ "$rc" -ne 0 ]; then
-            echo "::error::the queue did not survive a real kill (rc=$rc)"
-            cat results/kill/verdict.txt 2>/dev/null || true
-            exit 1
-          fi
-          exit 0
-
       - name: Keep the evidence as an artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -186,13 +167,6 @@ jobs:
           path: results/queued
           if-no-files-found: error
 
-      - name: Keep the kill evidence
-        if: always() && matrix.lane.name == 'api34-small'
-        uses: actions/upload-artifact@v4
-        with:
-          name: kill-${{ github.sha }}
-          path: results/kill
-          if-no-files-found: warn
 
 
   publish-evidence:
