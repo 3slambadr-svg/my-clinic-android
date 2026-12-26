@@ -175,6 +175,8 @@ object DeviceRegistry {
         }
         prefs(ctx).edit().clear().apply()
         EventFeed.stop()
+        // الخروج بيمسح الجلسة: مفيش خدمة دايمة على حساب مافيش.
+        ClinicLiveService.stop(ctx)
         EventLog.clear(ctx)
         ReminderSchedule.cancel(ctx)
         NotificationCenter.cancelAll(ctx)

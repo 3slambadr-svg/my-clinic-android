@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.core.BioArm
 import com.drbadr.myclinic.core.ClinicDoc
+import com.drbadr.myclinic.core.ClinicLiveService
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.DemoRepo
@@ -416,6 +417,10 @@ class AppState(
         if (!shouldStartSession(identity)) return
         val ready = identity as IdentityState.Ready
         EventFeed.start(ctx, ready.uid)
+        // الخدمة الدايمة: بتخلّي العملية عايشة فالليسنر مابيقطعش. الدكتور وافق على
+        // الإشعار الدايم بنصه، وأندرويد ١٥ بيحدّها ٦ ساعات لكل ٢٤ — والعدّاد بيرجع
+        // كل مرة التطبيق يرجع للمقدمة.
+        ClinicLiveService.start(ctx)
     }
 
     private fun scheduleBackgroundWork(uid: String) {
