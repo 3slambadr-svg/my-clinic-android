@@ -60,7 +60,8 @@ class BottomBarLabelsTest : LayoutTestBase() {
             // الأرقام دي متقاسة على pixel5 (393x777dp). على شاشة تانية العرض بيختلف
             // لسبب مش عيب، فبنطبع الرقم وبنسيب المقارنة للشاشة اللي اتقاس عليها.
             if (screenDp() != "393x777dp") {
-                skippedStep("«$label» at font 1.0 on ${screenDp()}", "the baseline was measured on 393x777dp")
+                // اختيارية عن قصد: الرقم بيطبع، والمقارنة بتحصل على الشاشة اللي اتقاس عليها.
+                skippedStep("«$label» at font 1.0 on ${screenDp()}", "the baseline was measured on 393x777dp", required = false)
                 return@forEach
             }
             if (w != baseline[label]) {

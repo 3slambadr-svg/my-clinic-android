@@ -87,10 +87,11 @@ class BottomBarInsetTest : LayoutTestBase() {
             return
         }
         val b = last.boundsInRoot
+        val winH = (window() as? WindowRead.Measured)?.h
         log(
             "INSET $screen font=${config().fontScale} lastRow=«${textOf(last)}» " +
                 "lastBottom=${b.bottom / density}dp pillTop=${pillTop / density}dp " +
-                "window=${windowPx().second / density}dp"
+                "window=${winH?.let { "${it / density}dp" } ?: "NOT MEASURED"}"
         )
         if (b.bottom > pillTop) {
             problem(

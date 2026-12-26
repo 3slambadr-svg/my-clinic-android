@@ -140,7 +140,7 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
                     "ROWSPLIT font $scale: name " +
                         "${n.left.toInt()},${n.top.toInt()}..${n.right.toInt()},${n.bottom.toInt()}px " +
                         "amount ${a.left.toInt()},${a.top.toInt()}..${a.right.toInt()},${a.bottom.toInt()}px " +
-                        "window ${windowPx()}"
+                        "window ${window()}"
                 )
             }
             shot("patients-row")

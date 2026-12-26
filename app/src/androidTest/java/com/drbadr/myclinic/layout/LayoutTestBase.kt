@@ -91,9 +91,21 @@ abstract class LayoutTestBase {
         log("LAYOUTCHECK FAIL $what")
     }
 
-    protected fun skippedStep(what: String, why: String) {
-        skips += "$what — $why"
-        log("LAYOUTCHECK SKIP $what — $why")
+    /**
+     * خطوة ماتمتّش. الافتراضي إنها **لازمة**: لو ماكانتش حصلت، مفيش قياس، و«مفيش قياس»
+     * مش أخضر. قبل كده كل تخطي كان بيتكتب في [skips] و`finish` بتعدّي طول ما مفيش
+     * problems — فلانة بتفشل في إعداد الجهاز كانت بتخلّي السويت كله أخضر من غير قياس واحد.
+     * `required = false` للخطوات الاختيارية بس (خط أساس لمقارنة، أو خطوة المتصل بيقول
+     * حكمها بنفسه).
+     */
+    protected fun skippedStep(what: String, why: String, required: Boolean = true) {
+        if (required) {
+            problems += "prerequisite not met: $what — $why"
+            log("LAYOUTCHECK FAIL (prerequisite) $what — $why")
+        } else {
+            skips += "$what — $why"
+            log("LAYOUTCHECK SKIP $what — $why")
+        }
     }
 
     /** Every @Test ends here: the failures are collected, then thrown together. */
@@ -110,34 +122,93 @@ abstract class LayoutTestBase {
 
     // ------------------------------------------------------------------ device
 
-    protected fun shell(cmd: String): String = try {
+    /** أمر شل: الفشل مش سترينج فاضي — المتصل لازم يقرر يعني إيه. */
+    protected fun shell(cmd: String): Result<String> = try {
         val pfd = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(cmd)
-        ParcelFileDescriptor.AutoCloseInputStream(pfd).use { it.readBytes().toString(Charsets.UTF_8) }
+        Result.success(ParcelFileDescriptor.AutoCloseInputStream(pfd).use { it.readBytes().toString(Charsets.UTF_8) })
     } catch (t: Throwable) {
         log("shell failed: $cmd -> ${t.message}")
-        ""
+        Result.failure(t)
     }
 
     protected fun config() = rule.activity.resources.configuration
 
     protected fun screenDp(): String = "${config().screenWidthDp}x${config().screenHeightDp}dp"
 
-    /** The app window in pixels: what "on the screen" is measured against. */
-    protected fun windowPx(): Pair<Int, Int> {
+    /** نتيجة قراءة نافذة التطبيق: مقاسة، أو لسه ماتحطّتش، أو القراءة نفسها فشلت. */
+    sealed interface WindowRead {
+        data class Measured(val w: Int, val h: Int) : WindowRead
+        data object NotLaidOut : WindowRead
+        data class ReadFailed(val why: String) : WindowRead
+    }
+
+    /**
+     * نافذة التطبيق بالبكسل — اللي «على الشاشة» بيتقاس عليها.
+     *
+     * قبل كده: `runCatching { decorView.width }.getOrDefault(0)`، ولو طلع صفر بترجع
+     * `displayMetrics` — يعني الشاشة كلها بدل النافذة، من غير أي علامة في اللوج. وده
+     * بيغيّر موضوع القياس في السر: `offscreen()` تعتبر اللي تحت شريط التنقل «جوّه»،
+     * و`reachRow()` تعد صف الدرج تحت الشريط «ظاهر» فتتخطى السحب وتقيس على ارتفاع أكبر.
+     * دلوقتي: صفر = لسه ماتحطّتش (بنستنى ٥ ثواني)، والاستثناء = فشل بيتقال، ومفيش بديل
+     * بياخد مكان القياس.
+     */
+    protected fun window(): WindowRead {
+        var failure: String? = null
+        fun read(): Pair<Int, Int>? = try {
+            rule.activity.window.decorView.width to rule.activity.window.decorView.height
+        } catch (t: Throwable) {
+            failure = t.message ?: t.javaClass.simpleName
+            null
+        }
+        val first = read()
+        val firstFailure = failure
+        if (firstFailure != null) return WindowRead.ReadFailed(firstFailure)
+        if (first != null && first.first > 0 && first.second > 0) {
+            return WindowRead.Measured(first.first, first.second)
+        }
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline) {
+            Thread.sleep(100)
+            runCatching { rule.waitForIdle() }
+            val again = read()
+            val againFailure = failure
+            if (againFailure != null) return WindowRead.ReadFailed(againFailure)
+            if (again != null && again.first > 0 && again.second > 0) {
+                return WindowRead.Measured(again.first, again.second)
+            }
+        }
         val dm = rule.activity.resources.displayMetrics
-        val w = runCatching { rule.activity.window.decorView.width }.getOrDefault(0)
-        val h = runCatching { rule.activity.window.decorView.height }.getOrDefault(0)
-        return if (w > 0 && h > 0) w to h else dm.widthPixels to dm.heightPixels
+        log(
+            "WINDOW NOT LAID OUT after 5s: decorView is still 0x0. displayMetrics=" +
+                "${dm.widthPixels}x${dm.heightPixels}px was NOT used in its place — anything " +
+                "measured against the window on this screen has no verdict."
+        )
+        return WindowRead.NotLaidOut
+    }
+
+    /** النافذة، أو null مع فشل صريح. اللي بيقيس لازم يتعامل مع الـnull. */
+    protected fun windowPxOrFail(what: String): Pair<Int, Int>? = when (val w = window()) {
+        is WindowRead.Measured -> w.w to w.h
+        WindowRead.NotLaidOut -> {
+            problem("$what: the app window was never laid out (decorView 0x0 for 5s), so nothing here was measured")
+            null
+        }
+        is WindowRead.ReadFailed -> {
+            problem("$what: reading the app window failed (${w.why}), so nothing here was measured")
+            null
+        }
     }
 
     protected fun setFontScale(scale: Float): Boolean {
         touchedDevice = true
-        shell("settings put system font_scale $scale")
+        shell("settings put system font_scale $scale").onFailure {
+            problem("font scale $scale: the shell command failed (${it.message})")
+        }
         Thread.sleep(1200)
         runCatching { rule.activityRule.scenario.recreate() }
         rule.waitForIdle()
         val applied = config().fontScale
-        log("FONT requested=$scale applied=$applied screen=${screenDp()} window=${windowPx()}")
+        log("FONT requested=$scale applied=$applied screen=${screenDp()} window=${window()}")
         if (kotlin.math.abs(applied - scale) > 0.05f) {
             skippedStep("font scale $scale", "the device reports $applied")
             return false
@@ -149,12 +220,16 @@ abstract class LayoutTestBase {
      *  not depend on which device profile the lane happens to boot. */
     protected fun setScreenDp(widthDp: Int, heightDp: Int, densityDpi: Int = 320): Boolean {
         touchedDevice = true
-        shell("wm size ${widthDp * densityDpi / 160}x${heightDp * densityDpi / 160}")
-        shell("wm density $densityDpi")
+        shell("wm size ${widthDp * densityDpi / 160}x${heightDp * densityDpi / 160}").onFailure {
+            problem("screen ${widthDp}x${heightDp}dp: `wm size` failed (${it.message})")
+        }
+        shell("wm density $densityDpi").onFailure {
+            problem("screen ${widthDp}x${heightDp}dp: `wm density` failed (${it.message})")
+        }
         Thread.sleep(2500)
         runCatching { rule.activityRule.scenario.recreate() }
         rule.waitForIdle()
-        log("SCREEN requested=${widthDp}x${heightDp}dp@${densityDpi} applied=${screenDp()} density=${config().densityDpi} font=${config().fontScale}")
+        log("SCREEN requested=${widthDp}x${heightDp}dp@${densityDpi} applied=${screenDp()} density=${config().densityDpi} font=${config().fontScale} window=${window()}")
         if (config().screenWidthDp != widthDp || config().screenHeightDp != heightDp) {
             skippedStep("screen ${widthDp}x${heightDp}dp", "the device reports ${screenDp()}")
             return false
@@ -170,7 +245,8 @@ abstract class LayoutTestBase {
         // موثّق (docs/ACCEPTANCE.md، test1234) ومالوش علاقة بحساب الدكتور.
         unlockIfNeeded()
         if (!waitForText("طابور النهاردة", 10_000)) {
-            log("HOME never appeared; the screen reads: " + allTexts().take(20))
+            // من غير الشاشة الرئيسية مفيش قياس — وده كان بيتكتب في اللوج وبس.
+            problem("the home screen never appeared, so nothing on it was measured; the screen reads: " + allTexts().take(20))
         }
     }
 
@@ -195,9 +271,9 @@ abstract class LayoutTestBase {
     @After
     fun restoreDevice() {
         if (!touchedDevice) return
-        runCatching { shell("settings put system font_scale 1.0") }
-        runCatching { shell("wm size reset") }
-        runCatching { shell("wm density reset") }
+        shell("settings put system font_scale 1.0").onFailure { log("restore font_scale failed: ${it.message}") }
+        shell("wm size reset").onFailure { log("restore wm size failed: ${it.message}") }
+        shell("wm density reset").onFailure { log("restore wm density failed: ${it.message}") }
         Thread.sleep(1500)
         runCatching { rule.activityRule.scenario.recreate() }
     }
@@ -288,7 +364,7 @@ abstract class LayoutTestBase {
     protected fun clickText(label: String): Boolean {
         val all = rule.onAllNodesWithText(label)
         if (all.fetchSemanticsNodes().isEmpty()) {
-            skippedStep("tap «$label»", "not on this screen")
+            skippedStep("tap «$label»", "not on this screen", required = false)
             return false
         }
         return runCatching {
@@ -311,7 +387,7 @@ abstract class LayoutTestBase {
         val all = rule.onAllNodesWithText(label)
         val nodes = all.fetchSemanticsNodes()
         if (nodes.isEmpty()) {
-            skippedStep("tab «$label»", "no node with that text")
+            skippedStep("tab «$label»", "no node with that text", required = false)
             return false
         }
         val i = nodes.indices.maxByOrNull { nodes[it].boundsInRoot.bottom }!!
@@ -328,7 +404,7 @@ abstract class LayoutTestBase {
             true
         }.getOrDefault(false)
         if (!ok) {
-            skippedStep("open the drawer", "no «القائمة» button")
+            skippedStep("open the drawer", "no «القائمة» button", required = false)
             return false
         }
         rule.waitForIdle()
@@ -341,7 +417,7 @@ abstract class LayoutTestBase {
         val all = rule.onAllNodesWithText(label)
         val nodes = all.fetchSemanticsNodes()
         if (nodes.isEmpty()) {
-            skippedStep("drawer row «$label»", "not in the drawer")
+            skippedStep("drawer row «$label»", "not in the drawer", required = false)
             return false
         }
         val i = nodes.indices.maxByOrNull { nodes[it].boundsInRoot.left }!!
@@ -380,7 +456,7 @@ abstract class LayoutTestBase {
         // the search field now holds the same text; it is not the row to tap
         val candidates = nodes.indices.filter { !nodes[it].config.contains(SemanticsActions.SetText) }
         if (candidates.isEmpty()) {
-            skippedStep("tap the row containing «$part»", "not on the screen")
+            skippedStep("tap the row containing «$part»", "not on the screen", required = false)
             return false
         }
         val i = candidates.minByOrNull { nodes[it].boundsInRoot.height }!!
@@ -447,8 +523,8 @@ abstract class LayoutTestBase {
         }
     }
 
-    protected fun offscreen(n: SemanticsNode): String? {
-        val (w, h) = windowPx()
+    protected fun offscreen(n: SemanticsNode, win: Pair<Int, Int>): String? {
+        val (w, h) = win
         val b = n.boundsInRoot
         return if (b.left < -1f || b.top < -1f || b.right > w + 1f || b.bottom > h + 1f)
             "is off the window (${b.left.toInt()},${b.top.toInt()}..${b.right.toInt()},${b.bottom.toInt()} in ${w}x$h): «${textOf(n)}»"
@@ -516,9 +592,11 @@ abstract class LayoutTestBase {
     protected fun checkLabel(screen: String, label: String) {
         val hits = flatten().filter { textOf(it) == label }
         if (hits.isEmpty()) {
-            skippedStep("«$label» on $screen", "not on the screen")
+            // التسمية مش على الشاشة: checkLabelStrict هي اللي بتعتبرها فشل.
+            skippedStep("«$label» on $screen", "not on the screen", required = false)
             return
         }
+        val win = windowPxOrFail("«$label» on $screen") ?: return
         hits.forEach { n ->
             // الإحداثيات في الرسالة: «الرئيسية» اللي في البار و«الرئيسية» اللي عنوان
             // صفحة بيطبعوا نفس السطر، والرقم اللي ورا «أطول من صندوقها» مالوش معنى
@@ -527,7 +605,7 @@ abstract class LayoutTestBase {
             val where = "at ${b.left.toInt()},${b.top.toInt()}..${b.right.toInt()},${b.bottom.toInt()}px"
             labelBox(screen, n)
             clipped(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $where $it") }
-            offscreen(n)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $where $it") }
+            offscreen(n, win)?.let { problem("$screen at ${screenDp()} font ${config().fontScale}: «$label» $where $it") }
         }
         log("LABEL ok-checked $screen «$label» at font ${config().fontScale}")
     }
@@ -546,15 +624,27 @@ abstract class LayoutTestBase {
         checkLabel(screen, label)
     }
 
-    /** Every text on this screen, judged; the cut ones are logged for the report. */
-    protected fun recordClippedTexts(screen: String) {
+    /**
+     * Every text on this screen, judged. The counts used to be logged only — a screen
+     * where every text was cut printed `truncated=40` and passed. The count is now the
+     * verdict.
+     */
+    protected fun checkEveryText(screen: String) {
+        val win = windowPxOrFail("every text on $screen")
         val texts = flatten().filter { textOf(it).isNotBlank() }
         var cut = 0
         var off = 0
-        texts.forEach { n ->
-            clipped(n)?.let { cut++; log("TRUNCATED screen=$screen font=${config().fontScale} ${screenDp()} «${textOf(n)}» $it") }
-            offscreen(n)?.let { off++; log("OFFSCREEN screen=$screen font=${config().fontScale} ${screenDp()} $it") }
+        var listed = 0
+        fun report(text: String) {
+            // أول ٢٠ نص بالاسم، والباقي مجموع في سطر واحد: القائمة كلها بتطبع في رسالة الفشل.
+            if (listed++ < 20) problem(text)
         }
+        texts.forEach { n ->
+            clipped(n)?.let { cut++; report("$screen at ${screenDp()} font ${config().fontScale}: «${textOf(n)}» $it") }
+            if (win != null) offscreen(n, win)?.let { off++; report("$screen at ${screenDp()} font ${config().fontScale}: «${textOf(n)}» $it") }
+        }
+        val total = cut + off
+        if (total > 20) problem("$screen at ${screenDp()} font ${config().fontScale}: ${total - 20} more cut/off-window texts are not listed above (truncated=$cut offscreen=$off)")
         log("TEXTS screen=$screen font=${config().fontScale} size=${screenDp()} texts=${texts.size} truncated=$cut offscreen=$off")
     }
 
@@ -564,7 +654,7 @@ abstract class LayoutTestBase {
      *  pass underneath them, so a text that meets either band is left out of the
      *  comparison — otherwise every long list reports the same false overlap. */
     protected fun checkOverlap(screen: String) {
-        val (_, winH) = windowPx()
+        val (_, winH) = windowPxOrFail("overlap on $screen") ?: return
         val topBand = winH * 0.09f
         val bottomBand = winH * 0.86f
         val leaves = flatten().filter {
@@ -594,7 +684,7 @@ abstract class LayoutTestBase {
 
     /** The invariants that hold on every screen, at every scale. */
     protected fun sweepScreen(screen: String, overlap: Boolean = true) {
-        recordClippedTexts(screen)
+        checkEveryText(screen)
         if (overlap) checkOverlap(screen)
         shot("sweep-" + screen.replace(' ', '_'))
     }
@@ -741,7 +831,7 @@ abstract class LayoutTestBase {
             problem("the drawer has no «$label» at all")
             return false
         }
-        val (w, h) = windowPx()
+        val (w, h) = windowPxOrFail("drawer row «$label»") ?: return false
         val b = nodes[0].boundsInRoot
         val visibleBefore = b.top >= 0f && b.bottom <= h && b.height > 1f
         log("DRAWERROW «$label» before scroll bounds=${b} window=${w}x$h visible=$visibleBefore")

@@ -72,7 +72,9 @@ class DrawerReachTest : LayoutTestBase() {
         }
         val top = nodes.minOf { it.boundsInRoot.top }
         val bottom = nodes.maxOf { it.boundsInRoot.bottom }
-        val (w, h) = windowPx()
+        // النافذة أو فشل صريح: القياس على الشاشة بدلها هو اللي كان بيخلّي الصف تحت
+        // شريط التنقل يبان «ظاهر» والسحب مايحصلش.
+        val (w, h) = windowPxOrFail("drawer height on $screen") ?: return
         val density = config().densityDpi / 160f
         log(
             "DRAWER $screen rows=${nodes.size} span=${(bottom - top) / density}dp " +
