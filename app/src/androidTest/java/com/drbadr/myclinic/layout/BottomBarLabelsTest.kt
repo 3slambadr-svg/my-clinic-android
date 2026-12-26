@@ -56,11 +56,26 @@ class BottomBarLabelsTest : LayoutTestBase() {
             val n = hits.first()
             val w = n.boundsInRoot.width.toInt()
             val h = n.boundsInRoot.height.toInt()
-            log("BARWIDTH font=1.0 ${screenDp()} «$label» w=$w h=$h expected=${baseline[label]}")
+            val layout = layoutOfNode(n)
+            val ellipsized = layout != null && (0 until layout.lineCount).any { layout.isLineEllipsized(it) }
+            val overflowH = layout?.didOverflowHeight == true
+            log(
+                "BARWIDTH font=1.0 ${screenDp()} «$label» w=$w h=$h expected=${baseline[label]} " +
+                    "lines=${layout?.lineCount ?: -1} ellipsized=$ellipsized overflowH=$overflowH"
+            )
+            // القطع عيب على أي شاشة، مش على pixel5 بس: ده الثابت اللي بيتقاس هنا.
+            // قبل كده كان الاختبار بيتخطى أي شاشة مش 393x777dp، يعني الشاشة اللي
+            // بتقطع (384x640 عند 1.3) كانت بتعدّي من غير ما حد يبصلها.
+            if (ellipsized || overflowH) {
+                problem(
+                    "bar at ${screenDp()} font 1.0: «$label» is cut — a tab whose word is cut " +
+                        "is a tab the doctor cannot read, on any screen"
+                )
+            }
             // الأرقام دي متقاسة على pixel5 (393x777dp). على شاشة تانية العرض بيختلف
-            // لسبب مش عيب، فبنطبع الرقم وبنسيب المقارنة للشاشة اللي اتقاس عليها.
+            // لسبب مش عيب، فبنطبع الرقم وبنسيب مقارنة العرض للشاشة اللي اتقاس عليها.
             if (screenDp() != "393x777dp") {
-                skippedStep("«$label» at font 1.0 on ${screenDp()}", "the baseline was measured on 393x777dp")
+                skippedStep("«$label» width baseline at font 1.0 on ${screenDp()}", "the baseline was measured on 393x777dp")
                 return@forEach
             }
             if (w != baseline[label]) {
@@ -92,6 +107,9 @@ class BottomBarLabelsTest : LayoutTestBase() {
             // didOverflowHeight فضل صادق على الشجرة اللي فيها الإصلاح (صفر سطر
             // «taller» على البار) وعلى اللي مفيهاش (تسميتين) — فده اللي بيتسأل.
             val wantW = layout?.multiParagraph?.width?.toInt() ?: -1
+            // `multiParagraph.width` هو قيد التخطيط مش عرض النص، فالمقارنة دي
+            // مابتفيرش أبداً (size.width == القيد على أي Text متقيّد). سايبها
+            // مسجّلة عشان العمى ده يبان، واللي بيحكم فعلاً هو ellipsized/overflowH.
             val overflow = layout != null && wantW > 0 && layout.size.width > wantW + 1
             val overflowH = layout?.didOverflowHeight == true
             log(
