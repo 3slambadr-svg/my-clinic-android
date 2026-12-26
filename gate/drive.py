@@ -2248,27 +2248,49 @@ def patient_balance(name, d, tag):
     tap(*hits[0]["tap"])
     time.sleep(2.0)
     shot(os.path.join(d, "shot_balance_%s.png" % tag))
+
+    def _parse(lines):
+        for line in lines:
+            norm = line.translate(AR_DIGITS)
+            m = re.search(r"الرصيد\s*:?\s*(عليه|له)?\s*([\d,]+(?:\.\d+)?)", norm)
+            if m:
+                val = float(m.group(2).replace(",", ""))
+                return -val if m.group(1) == "له" else val
+        # الملف بعد إعادة الشكل بيعرض الرصيد في مربع «المتبقي عليه» / «رصيد له» / «مسدد»،
+        # والقيمة سطر لوحدها تحته — مش سطر «الرصيد: عليه ٢٠٠ ج.م» زي الأول.
+        for i, line in enumerate(lines):
+            norm = line.translate(AR_DIGITS)
+            if "مسدد" == norm.strip() and "القديم كله متسدد" not in norm:
+                return 0.0
+            if "المتبقي عليه" in norm or "رصيد له" in norm:
+                sign = -1.0 if "رصيد له" else 1.0
+                for nxt in lines[i:i + 4]:
+                    m2 = re.search(r"([\d,]+(?:\.\d+)?)\s*ج", nxt.translate(AR_DIGITS))
+                    if m2:
+                        return sign * float(m2.group(1).replace(",", ""))
+        return None
+
     lines = texts(ui())
-    for line in lines:
-        norm = line.translate(AR_DIGITS)
-        m = re.search(r"الرصيد\s*:?\s*(عليه|له)?\s*([\d,]+(?:\.\d+)?)", norm)
-        if m:
-            val = float(m.group(2).replace(",", ""))
-            return -val if m.group(1) == "له" else val
-    # الملف بعد إعادة الشكل بيعرض الرصيد في مربع «المتبقي عليه» / «رصيد له» / «مسدد»،
-    # والقيمة سطر لوحدها تحته — مش سطر «الرصيد: عليه ٢٠٠ ج.م» زي الأول.
-    for i, line in enumerate(lines):
-        norm = line.translate(AR_DIGITS)
-        if "مسدد" == norm.strip() and "القديم كله متسدد" not in norm:
-            return 0.0
-        if "المتبقي عليه" in norm or "رصيد له" in norm:
-            sign = -1.0 if "رصيد له" in norm else 1.0
-            for nxt in lines[i:i + 4]:
-                m2 = re.search(r"([\d,]+(?:\.\d+)?)\s*ج", nxt.translate(AR_DIGITS))
-                if m2:
-                    return sign * float(m2.group(1).replace(",", ""))
-    near = [l for l in lines if "رصيد" in l][:3]
-    print("BALANCE unreadable on «%s»: %s"
+    val = _parse(lines)
+    if val is not None:
+        return val
+
+    # مربع الرصيد بيقعد تحت الطية على ٣٨٤×٦٤٠: ملف المريض فيه هيدر واسم ومربعات فلوس
+    # وكشف حساب، والقراءة كانت من أول شاشة بس، فالفحص قال «مش قادر أقرا الرصيد» على
+    # api34-small والتطبيق سليم. فحص مش قادر يقرا مش دليل على عيب. نفس اللي اتعمل في
+    # C24 وC21e: نمشي الصفحة قبل ما نحكم، وعدد السحبات يتكتب في السجل.
+    seen = list(lines)
+    for i in range(1, 4):
+        swipe_up()
+        seen.extend(texts(ui()))
+        val = _parse(seen)
+        if val is not None:
+            print("BALANCE read on «%s» after %d swipe(s)" % (name, i), flush=True)
+            shot(os.path.join(d, "shot_balance_%s_scrolled.png" % tag))
+            return val
+
+    near = [l for l in seen if "رصيد" in l][:3]
+    print("BALANCE unreadable on «%s» after 3 swipe(s): %s"
           % (name, " | ".join(near) if near else "no line on the screen carries «رصيد»"), flush=True)
     return None
 
@@ -2808,6 +2830,28 @@ def run_visit_items():
                      "the moment of this verdict is ui_visits.xml)"
                  % (cfg["visitsTab"], tab_swipes, why))
         return
+    # الضغط على التاب مش دليل إنه اشتغل. C21e كان بيحكم على السطور والاسكرين اللي
+    # بيحكم عليه هو كشف الحساب: التاب مفتحش، والفحص اتهم التطبيق بسطور ناقصة وهو سليم.
+    # العلامة سلبية عن قصد: كشف الحساب بيبان من عمود «الرصيد بعدها» وسطر «بيوريك فاضل
+    # كام بعد كل سطر» — الاتنين محتوى الكشف مش أسماء تابات، فوجودهم معناه إن الشاشة
+    # لسه الكشف. العلامة الموجبة ممكن تتحقق بشاشة نص مرسومة، السلبية لأ.
+    STATEMENT_MARKERS = ("الرصيد بعدها", "بيوريك فاضل كام بعد كل سطر")
+    t_switch = time.time()
+    left = []
+    while True:
+        now = texts(ui())
+        left = [m for m in STATEMENT_MARKERS if any(m in x for x in now)]
+        if not left or time.time() - t_switch > 5.0:
+            break
+        time.sleep(0.5)
+    if left:
+        save_tree(os.path.join(d, "ui_visits.xml"))
+        labels = texts(ui())[:24]
+        stop_at("e", "the «%s» tab did not become active: after %d swipe(s) and pressing it, the "
+                     "statement's own content is still on screen (%s). It says: %s"
+                 % (cfg["visitsTab"], tab_swipes, " · ".join(left), " | ".join(labels)[:400]))
+        return
+
     exp = cfg["expect"]
 
     def _visits_missing(rows=None):
