@@ -6,11 +6,13 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -238,8 +240,11 @@ open class ClinicStressBase {
         // (HIDE_SOFT_INPUT_BY_BACK_KEY / onFinishInputView) والدوسة اللي وصلت
         // لـViewRootImpl هي التالتة. فالحد فوق اتنين مش تسامح — دي الحقيقة اللي
         // اللوج بيقولها، والرجوع اللي بياكله الكيبورد مش رجوع للتطبيق.
-        // وبنقفل الكيبورد الأول عشان أول رجوع يفضل للفورم.
-        runCatching { androidx.test.espresso.Espresso.closeSoftKeyboard() }
+        // وبنحاول نقفل الكيبورد الأول عشان أول رجوع يفضل للفورم. مفيش espresso في
+        // المشروع (الاعتماد مش موجود، والترجمة فشلت بسببه)، فبنستخدم إجراء الـIME
+        // على أول خانة نص. لو الخانة مالهاش إجراء، runCatching بيسيبها والحلقة
+        // بسقف ٤ هي اللي بتضمن الوصول.
+        runCatching { rule.onAllNodes(hasSetTextAction()).onFirst().performImeAction() }
         rule.waitForIdle()
         var presses = 0
         while (presses < maxPresses && formOpen()) {
