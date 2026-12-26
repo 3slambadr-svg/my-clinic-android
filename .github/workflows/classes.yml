@@ -1,0 +1,127 @@
+# classes — run one or two androidTest classes on the head, at two font scales.
+#
+# Why it exists: device-tests.yml runs the whole androidTest suite on three lanes, and it does
+# not trigger on fix/integration, so the tree that would ship had no device verdict at all. When
+# one question decides a delivery date (the ten ComposeTimeoutException in InterruptionTest and
+# RapidInputTest), two lanes asking only that question answer it in half an hour instead of
+# running a hundred tests to read ten lines.
+#
+# Two lanes, same device, only the font scale differs: that is the comparison. If the classes
+# pass at 1.0 and hang at 2.0 it is a large-font app bug; if they hang at both, it is not about
+# the font at all, and that answer is just as useful.
+#
+# The branch this runs from carries the head's tree plus this file and nothing else, so the app
+# under test is the head: the job prints the tree it checked out and the files it changed.
+name: classes
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ 'classes/**' ]
+
+permissions:
+  contents: read
+
+jobs:
+  classes:
+    name: ${{ matrix.lane.name }} · font ${{ matrix.lane.font }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        lane:
+          - name: small
+            profile: 'Nexus 4'
+            font: '1.0'
+          - name: small
+            profile: 'Nexus 4'
+            font: '2.0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: What tree is this
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          {
+            echo "sha=$(git rev-parse HEAD)"
+            echo "parent=$(git rev-parse HEAD^)"
+            echo "changed in this commit:"
+            git diff --name-only HEAD^ HEAD
+          } | tee results/tree.txt
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /usr/local/lib/android/sdk/sources \
+            /opt/hostedtoolcache/CodeQL /usr/share/swift || true
+          sudo apt-get clean
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Run the two classes at this font scale
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          LANE_NAME: ${{ matrix.lane.name }}
+          LANE_PROFILE: ${{ matrix.lane.profile }}
+          LANE_FONT: ${{ matrix.lane.font }}
+          CLASSES: com.drbadr.myclinic.stress.InterruptionTest,com.drbadr.myclinic.stress.RapidInputTest
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.lane.profile }}
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: >-
+            adb wait-for-device;
+            mkdir -p results;
+            adb shell settings put system font_scale "$LANE_FONT" || true;
+            printf 'lane=%s profile=%s asked_font=%s\n' "$LANE_NAME" "$LANE_PROFILE" "$LANE_FONT" | tee results/lane-profile.txt;
+            adb shell wm size | sed 's/^/wm_size=/' | tee -a results/lane-profile.txt;
+            adb shell wm density | sed 's/^/wm_density=/' | tee -a results/lane-profile.txt;
+            adb shell settings get system font_scale | sed 's/^/effective_font_scale=/' | tee -a results/lane-profile.txt;
+            set +e;
+            gradle :app:connectedDemoAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class="$CLASSES" > results/tests.txt 2>&1;
+            rc=$?;
+            grep -aE "> [A-Za-z0-9_]+\[|ComposeTimeoutException|Tests on |tests completed|BUILD " results/tests.txt > results/summary.txt;
+            grep -acE "ComposeTimeoutException" results/tests.txt | sed 's/^/compose_timeouts=/' | tee -a results/summary.txt;
+            grep -acE "FAILED " results/tests.txt | sed 's/^/failed_lines=/' | tee -a results/summary.txt;
+            cat results/summary.txt;
+            exit $rc
+
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: classes-${{ matrix.lane.name }}-font${{ matrix.lane.font }}-${{ github.run_id }}
+          path: |
+            results/
+            app/build/outputs/androidTest-results/connected/
+            app/build/reports/androidTests/connected/
+          if-no-files-found: warn
+          retention-days: 14
