@@ -1,5 +1,5 @@
 {
-  "lanes": "api29-pixel2,api34-small",
+  "lanes": "api29-pixel2,api34-small,api34-bigfont",
   "checks": "all",
-  "why": "C12d keystroke probe: type the password one character at a time on the two lanes that refused a correct password. api30-pixel4 and api35-pixel7 already unlocked with the same code, so the comparison is built in."
+  "why": "read-below-fold walk (gate-read-below-fold.patch, sha256 c7f7301d, off 89f6098, self-test 18/18 offline): acceptance is api34-small C20 rows 0 -> 1 like api29, plus C21e on api29 and bigfont and C24 on small judged across the whole page with the swipe count in the verdict."
 }

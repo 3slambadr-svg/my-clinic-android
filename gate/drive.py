@@ -403,6 +403,83 @@ def find_scroll(needle, field="any", max_swipes=4):
     return [], max_swipes
 
 
+# ---------------------------------------------------------------- reading below the fold
+#
+# Compose does not put what is off screen in the accessibility tree, so one dump can only ever
+# judge the first viewport. Three checks read a lane where the content was on the page and
+# below the fold - C20c counted payment rows 0 -> 0, C21e called the visit lines missing, C24
+# called «بيانات العيادة» missing - and each of them read the same dump again and called it
+# patience. These are the only two places a swipe for reading happens in this file, so there
+# is one shape of reading-swipe and one place to fix it.
+
+def walk_back(swipes):
+    """Put the screen back where the walk started."""
+    for _ in range(swipes):
+        swipe_down()
+
+
+def save_tree(path):
+    """Dump the screen and save it beside the verdict, and return the dump.
+
+    A verdict that says «missing» without leaving what it saw is an absence of evidence, not
+    evidence of absence. On api29 C21 concluded the tab was not on the file and wrote no tree
+    at all, so the next reader had only its word for it. Every stage that can conclude
+    «absent» now saves the tree it concluded from.
+    """
+    xml = ui()
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(xml)
+    return xml
+
+
+def read_below_fold(complete, max_swipes=3, restore=True):
+    """Walk a scrolling screen until `complete()` is satisfied, or the walk is spent.
+
+    `complete()` re-reads the screen and returns (ok, detail). Returns (ok, swipes, detail).
+    A True with swipes > 0 means the content was on the page and the instrument had not
+    looked. A False means it was not on the page after the walk either. Those two are
+    different answers about the app, so every caller records the swipes and says which one it
+    got instead of letting them read the same in a verdict.
+    """
+    swipes = 0
+    while True:
+        ok, detail = complete()
+        if ok or swipes >= max_swipes:
+            break
+        swipe_up()
+        swipes += 1
+    if restore:
+        walk_back(swipes)
+    return ok, swipes, detail
+
+
+def rows_below_fold(match, max_swipes=3):
+    """Every distinct row on a scrolling list that `match` accepts, over the whole list.
+
+    A count taken from one viewport is not a count: the row a payment has just added can land
+    below the fold. The union over the walk is the count, and the swipes come back with it so
+    the verdict can say the number came from a walk. Returns (rows, swipes).
+    """
+    seen, swipes = [], 0
+    prev = None
+    for i in range(max_swipes + 1):
+        now = texts(ui())
+        for x in now:
+            if match(x) and x not in seen:
+                seen.append(x)
+        # a swipe that changes nothing on the screen means the list has no more below it:
+        # spending the rest of the budget there buys no rows, only a longer run
+        if prev is not None and now == prev:
+            break
+        prev = now
+        if i == max_swipes:
+            break
+        swipe_up()
+        swipes += 1
+    walk_back(swipes)
+    return seen, swipes
+
+
 TAP_ERRORS = []
 
 # كل ضغطة السواق بيبعتها بتتسجل هنا بالرقم اللي اتبعت فعلاً.
@@ -523,17 +600,65 @@ def evaluate(xml, expect):
     return ok, missing, alias, forb, edits
 
 
-def wait_expect(expect, timeout=20.0):
+def evaluate_seen(seen, expect):
+    """Judge an expectation against every text seen along a walk, not one viewport.
+
+    `seen` is the set of texts collected while the page was walked. The question a check asks
+    is whether the label is on the page, and the page is the whole walk: a card the walk
+    scrolled past is still on it.
+    """
+    missing, alias = [], {}
+    for want in expect.get("all", []):
+        if any(want in x for x in seen):
+            continue
+        alts = expect.get("aliases", {}).get(want, [])
+        got = [a for a in alts if any(a in x for x in seen)]
+        if got:
+            alias[want] = got[0]
+        else:
+            missing.append(want)
+    forb = [f for f in expect.get("forbid", []) if any(f in x for x in seen)]
+    return (not missing) and (not forb), missing, alias, forb
+
+
+LAST_EXPECT = {"swipes": 0, "missing_before_walk": [], "missing_after_walk": []}
+
+
+def wait_expect(expect, timeout=20.0, max_swipes=0):
     """Poll until the expected labels are on screen, accepting a documented alias so a
-    wording difference costs one poll instead of the whole timeout."""
+    wording difference costs one poll instead of the whole timeout.
+
+    With max_swipes the poll also walks the page once the timeout is spent on a miss: a long
+    settings page has its third card below the fold and the dump stops at the viewport, so a
+    label that is on the page read as missing. The walk is read_below_fold - the same walker
+    C20c and C21e use - and the screen is left where the labels were found, so the shot and
+    the texts describe the same screen. LAST_EXPECT keeps what the walk found: a label missing
+    before the walk and one missing after it are different answers about the app.
+    """
     t0 = time.time()
     xml = ui()
     while True:
         ok, missing, alias, forb, edits = evaluate(xml, expect)
         if not missing or (time.time() - t0) * 1000 > timeout:
-            return ok, int((time.time() - t0) * 1000), xml, missing, alias, forb, edits
+            break
         time.sleep(0.5)
         xml = ui()
+    LAST_EXPECT.update({"swipes": 0, "missing_before_walk": list(missing),
+                        "missing_after_walk": []})
+    if missing and max_swipes:
+        seen = set()
+
+        def _complete():
+            x = ui()
+            seen.update(texts(x))
+            return (not evaluate_seen(seen, expect)[1]), x
+
+        _, swipes, xml = read_below_fold(_complete, max_swipes=max_swipes, restore=False)
+        ok, missing, alias, forb = evaluate_seen(seen, expect)
+        edits = evaluate(xml, expect)[4]
+        LAST_EXPECT["swipes"] = swipes
+        LAST_EXPECT["missing_after_walk"] = list(missing)
+    return ok, int((time.time() - t0) * 1000), xml, missing, alias, forb, edits
 
 
 def classify(rec, sl, ok, missing, alias, forb, xml_before, xml_450, xml_after):
@@ -892,25 +1017,21 @@ def run_path(cfg, phase, round_no):
         f.write(xml_450)
     shot(os.path.join(d, "shot_450ms.png"))
 
-    ok, ms, xml_after, missing, alias, forb, edits = wait_expect(
-        cfg["expect"], cfg.get("timeoutMs", 20000))
-
     # الشاشة الأولى بقت أطول من الشاشة: الطابور تحت الأرقام والاختصارات زي التطبيق القديم،
-    # فمش لازم يكون في أول شاشة. بدل ما الفحص يفشل — أو ensure_home يعمل force-stop
-    # (والـ force-stop بيمسح البيانات التجريبية اللي في الذاكرة) — بنسحب لتحت ونقرا تاني.
-    # الفحص بيقيس إن المحتوى موجود على الشاشة الأولى اللي بيوصلها الدكتور، مش أول شاشة حرفيًا.
-    scrolled = 0
-    if not ok and missing and cfg.get("scrollToFind"):
-        for _ in range(int(cfg["scrollToFind"])):
-            sh("input", "swipe", str(screen_width() // 2), str(int(screen_height() * 0.73)), str(screen_width() // 2), str(int(screen_height() * 0.30)), "250")
-            time.sleep(1.0)
-            scrolled += 1
-            xml_after = ui()
-            t = texts(xml_after)
-            missing = [x for x in missing if not any(x in y for y in t)]
-            if not missing:
-                ok = True
-                break
+    # فمش لازم يكون في أول شاشة. الفحص بيقيس إن المحتوى موجود على الشاشة اللي بيوصلها
+    # الدكتور، فبيتسحب لها. السحب بقى في read_below_fold، وعدد السحبات بيتكتب في الـverdict
+    # مع الفرق بين «مش موجود قبل السحب» و«مش موجود بعده» — الاتنين مش نفس الحاجة عن التطبيق.
+    walk = int(cfg.get("scrollToExpect", cfg.get("scrollToFind", 0)) or 0)
+    ok, ms, xml_after, missing, alias, forb, edits = wait_expect(
+        cfg["expect"], cfg.get("timeoutMs", 20000), max_swipes=walk)
+    scrolled = LAST_EXPECT["swipes"]
+    if scrolled:
+        # الشجرة اللي الحكم اتبنى عليها محفوظة، مش بس آخر شاشة
+        with open(os.path.join(d, "ui_before_walk.xml"), "w", encoding="utf-8") as f:
+            f.write(xml_450)
+    rec["expect_swipes"] = LAST_EXPECT["swipes"]
+    rec["missing_before_walk"] = LAST_EXPECT["missing_before_walk"]
+    rec["missing_after_walk"] = LAST_EXPECT["missing_after_walk"]
     with open(os.path.join(d, "ui_after.xml"), "w", encoding="utf-8") as f:
         f.write(xml_after)
     shot(os.path.join(d, "shot_after.png"))
@@ -2241,10 +2362,16 @@ def patient_balance(name, d, tag):
     return None
 
 
-def method_rows(cfg):
+def method_rows(cfg, max_swipes=3):
     """Rows on the payments list that carry the chosen method. Never called while a dialog
-    is open: a chip inside the dialog reads exactly like a row and once did."""
-    return [x for x in texts(ui()) if cfg["method"] in x]
+    is open: a chip inside the dialog reads exactly like a row and once did.
+
+    The count walks the list. Counting one viewport read 0 -> 0 on the small lane while the
+    verdict's own texts showed the payment on the screen: the row had been added below the
+    fold, and check f forty lines below already swiped for exactly that reason. Returns
+    (rows, swipes).
+    """
+    return rows_below_fold(lambda x: cfg["method"] in x, max_swipes)
 
 
 def fill_payment_dialog(cfg, name, amount, d, tag):
@@ -2387,7 +2514,9 @@ def run_money():
         for k in "abcdefgh":
             check(ids[k], names[k], "NOT-TESTED", "the payments screen could not be reached", d)
         return
-    before_rows = len(method_rows(cfg))
+    save_tree(os.path.join(d, "ui_rows_before.xml"))
+    rows_before_walk, before_swipes = method_rows(cfg)
+    before_rows = len(rows_before_walk)
     shot(os.path.join(d, "shot_before.png"))
     # the record exists from the first moment the chain has anything to say, so a stop at a
     # precondition still leaves a verdict.json behind instead of a folder C15 calls incomplete
@@ -2422,18 +2551,27 @@ def run_money():
         return
     check(ids["b"], names["b"], "PASS", "the dialog closed after «%s»" % pressed, d)
 
-    after_rows = len(method_rows(cfg))
+    save_tree(os.path.join(d, "ui_rows_after.xml"))
+    rows_after_walk, after_swipes = method_rows(cfg)
+    after_rows = len(rows_after_walk)
     shot(os.path.join(d, "shot_after.png"))
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump({"before_balance": before, "amount": amount, "submit": pressed,
                    "rows_before": before_rows, "rows_after": after_rows,
+                   "row_count_swipes_before": before_swipes,
+                   "row_count_swipes_after": after_swipes,
+                   "rows_absent_after_walk": after_rows != before_rows + 1,
                    "texts": texts(ui())[:40]}, f, ensure_ascii=False, indent=1)
+    walked = before_swipes or after_swipes
     if after_rows != before_rows + 1:
-        stop_at("c", "rows carrying «%s» went %d -> %d, expected exactly one more"
-                % (method, before_rows, after_rows))
+        stop_at("c", "rows carrying «%s» went %d -> %d, counted over the whole list (%d swipe(s)): "
+                     "the row is not on the page after the walk either"
+                % (method, before_rows, after_rows, walked))
         return
     check(ids["c"], names["c"], "PASS",
-          "rows carrying «%s» went %d -> %d" % (method, before_rows, after_rows), d)
+          "rows carrying «%s» went %d -> %d%s"
+          % (method, before_rows, after_rows,
+             (" after walking the list (%d swipe(s))" % walked) if walked else " on the first screen"), d)
 
     mid = patient_balance(name, d, "after")
     moved = None if mid is None else round(before - mid, 2)
@@ -2487,7 +2625,8 @@ def run_money():
 
     ensure_home()
     open_nav(cfg["navPayments"], d, "payments_delete")
-    rows_now = len(method_rows(cfg))
+    rows_now_walk, _ = method_rows(cfg)
+    rows_now = len(rows_now_walk)
     hits, _ = find_scroll(cfg["deleteRow"])
     if not hits:
         # the row only draws its delete control when the signed-in identity carries the
@@ -2742,14 +2881,19 @@ def run_visit_items():
 
     # the visits tab: two service lines with their own prices, the discount line, the gross,
     # and the net the row carries.
+    save_tree(os.path.join(d, "ui_before_visits.xml"))
     got, why = press([cfg["visitsTab"]])
     if not got:
-        stop_at("e", "no «%s» tab on the patient file: %s" % (cfg["visitsTab"], why))
+        # the tree is saved before this verdict: on api29 this stage stopped here and left a
+        # screenshot and a find result, so «no tab» was an absence of evidence and read as one
+        save_tree(os.path.join(d, "ui_visits.xml"))
+        stop_at("e", "no «%s» tab on the patient file: %s (the tree at the moment of this "
+                     "verdict is ui_visits.xml)" % (cfg["visitsTab"], why))
         return
     exp = cfg["expect"]
 
-    def _visits_missing():
-        rows = _rows()
+    def _visits_missing(rows=None):
+        rows = _rows() if rows is None else rows
         miss = []
         for word, price in zip(exp["serviceLines"], exp["prices"]):
             if _has(rows, word, price) is None:
@@ -2763,23 +2907,44 @@ def run_visit_items():
         return rows, miss
 
     # التاب بيتعاد رسمه بعد الضغط، والقراءة الفورية بتشوف نصه القديم. بنستنى لحد ما
-    # السطور تظهر (أو عشر ثواني) قبل ما نحكم — مش بنقرا مرة واحدة ونقول ناقص.
+    # السطور تظهر (أو تلات ثواني) قبل ما نحكم — مش بنقرا مرة واحدة ونقول ناقص.
     t0 = time.time()
     while True:
         lines, missing = _visits_missing()
-        if not missing or time.time() - t0 > 10.0:
+        if not missing or time.time() - t0 > 3.0:
             break
         time.sleep(0.6)
-    shot(os.path.join(d, "shot_visits.png"))
-    with open(os.path.join(d, "ui_visits.xml"), "w", encoding="utf-8") as f:
-        f.write(ui())
+
+    # وبعدين بنمشي الصفحة. السطور بتفتح تحت الهيدر ومربعات الفلوس وكارت الأزرار وكشف
+    # الحساب، وCompose مابيحطش اللي برّه الشاشة في الشجرة — فالحكم على أول شاشة كان
+    # بيقول «السطور ناقصة» والصفحة لسه ماسحبتهاش. عشر ثواني استنى في نفس المكان مش سحب.
+    # والحكم على الصفحة كلها مش على آخر شاشة: سطرين الخدمة والخصم والصافي ممكن مايجتمعوش
+    # في شاشة واحدة على الخط الكبير، فاللي بيتراكم عبر السحب هو اللي بيتحاكم.
+    visit_swipes = 0
     if missing:
-        stop_at("e", "the الزيارات tab is missing %s. It says: %s"
-                 % ("; ".join(missing), " | ".join(lines[:24])[:500]))
+        seen_rows = list(lines)
+
+        def _walk_complete():
+            seen_rows.extend(_rows())
+            return (not _visits_missing(seen_rows)[1]), None
+
+        _, visit_swipes, _ = read_below_fold(_walk_complete, max_swipes=3, restore=False)
+        lines, missing = _visits_missing(seen_rows)
+    shot(os.path.join(d, "shot_visits.png"))
+    save_tree(os.path.join(d, "ui_visits.xml"))
+    rec({"stage": "visits", "visit_swipes": visit_swipes,
+         "visit_lines_absent_after_walk": bool(missing),
+         "visit_lines_seen": lines[:24]})
+    if missing:
+        stop_at("e", "the الزيارات tab is missing %s after %d swipe(s) of the file, so they are not "
+                 "on the page and not merely below the first screen. It says: %s"
+                 % ("; ".join(missing), visit_swipes, " | ".join(lines[:24])[:500]))
         return
     check(ids["e"], names["e"], "PASS",
-          "two service lines with their prices, the discount line, «%s», and net %s"
-          % (exp["gross"], exp["net"]), d)
+          "two service lines with their prices, the discount line, «%s», and net %s%s"
+          % (exp["gross"], exp["net"],
+             (" — after %d swipe(s) of the file" % visit_swipes) if visit_swipes else
+             " on the first screen"), d)
 
     # the statement: one row for the visit, both services named, the arithmetic under it, and
     # the net in the amount column.
