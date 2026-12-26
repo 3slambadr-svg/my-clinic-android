@@ -92,6 +92,15 @@ jobs:
           set -euo pipefail
           gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon
 
+      # ⚠️ السكربت اللي تحت بيتنفّذ كسطر واحد (sh -c). أي `#` جوّه بيتحوّل لتعليق
+      # بياكل باقي السكربت كله: «Syntax error: end of file unexpected (expecting "fi")».
+      # ده اللي حصل في device-tests#254 على 1ff2557 — اللينة ماشغّلتش ولا اختبار،
+      # وملف results/queued ماتعملش، فخطوة رفع الدليل فشلت.
+      # فالتعليقات هنا بره السكربت، والسكربت كله أوامر بس.
+      #
+      # pid-before-kill موجود عشان «الطابور عدّى القتل» مايبقاش كلام من غير قتل:
+      # pid-after-kill الفاضي هو النتيجة **الصح** لقتل شغال، فلوحده مايثبتش إن في
+      # عملية اتقتلت. لازم عملية موجودة قبله، ومش موجودة بعده.
       - name: Boot the emulator and run the tests
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -134,9 +143,6 @@ jobs:
             Q_PKG=com.drbadr.myclinic.demo;
             mkdir -p results/queued;
             adb shell am instrument -w -r -e phase seed -e class "$Q_CLASS" "$Q_RUNNER" > results/queued/phase-seed.txt 2>&1; q_seed_rc=$?;
-            # لازم نشوف العملية **قبل** القتل: `pid-after-kill.txt` فاضي هو النتيجة
-            # الصح لقتل شغال، فمابيقلش إن القتل حصل. غير كده القتل بيعدّي وهو مابيقيسش
-            # حاجة — وده اللي حصل: pid_rc=1 والملف فاضي، والعملية كانت خرجت خلاص.
             adb shell pidof "$Q_PKG" > results/queued/pid-before-kill.txt 2>&1; q_pid_before_rc=$?;
             adb shell am force-stop "$Q_PKG"; q_kill_rc=$?;
             adb shell pidof "$Q_PKG" > results/queued/pid-after-kill.txt 2>&1; q_pid_rc=$?;
@@ -144,7 +150,6 @@ jobs:
             q_fail=0;
             for q_phase in seed read; do q_file="results/queued/phase-$q_phase.txt"; if grep -q 'FAILURES!!!' "$q_file" || grep -q 'INSTRUMENTATION_FAILED' "$q_file" || grep -q 'INSTRUMENTATION_STATUS_CODE: -2' "$q_file" || grep -q 'OK (0' "$q_file" || ! grep -q 'OK (' "$q_file"; then q_fail=1; fi; done;
             if [ "$q_seed_rc" -ne 0 ] || [ "$q_read_rc" -ne 0 ]; then q_fail=1; fi;
-            # القتل لازم يثبت إنه قتل حاجة: عملية موجودة قبله، ومش موجودة بعده.
             if [ "$q_pid_before_rc" -ne 0 ] || [ ! -s results/queued/pid-before-kill.txt ]; then
               echo "KILL-MEASURED-NOTHING: the app process was not running when the kill ran, so 'the queue survived' proves nothing" | tee results/queued/kill-not-measured.txt;
               q_fail=1;
