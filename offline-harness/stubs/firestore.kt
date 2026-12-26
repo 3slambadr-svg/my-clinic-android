@@ -191,13 +191,28 @@ class QuerySnapshot(val documents: List<DocumentSnapshot>) {
 
 class WriteBatch {
     private val deletes = mutableListOf<String>()
+    private val updates = mutableListOf<Pair<String, Map<String, Any?>>>()
     fun delete(ref: DocumentReference): WriteBatch { deletes.add(ref.path); return this }
+    /** `update(ref, "visitId", "")` — توقيع الحزمة اللي `deleteVisit` بيستخدمه عشان يفك
+     *  ربط الدفعات بالزيارة قبل ما يمسحها. الاستب كان فيه `delete` بس، فالملف المنسوخ
+     *  مابيتصرّفش. */
+    fun update(ref: DocumentReference, field: String, value: Any?): WriteBatch {
+        updates.add(ref.path to mapOf(field to value))
+        return this
+    }
     fun commit(): Task<Void?> {
         val t = Task<Void?>()
         when (FakeServer.mode) {
             FakeServer.Mode.PENDING -> {}
             FakeServer.Mode.ERROR -> t.fail(FirebaseFirestoreException("UNAVAILABLE"))
-            FakeServer.Mode.ONLINE -> { deletes.forEach { FakeServer.docs.remove(it) }; t.succeed(null) }
+            FakeServer.Mode.ONLINE -> {
+                updates.forEach { (path, fields) ->
+                    val cur = FakeServer.docs[path]
+                    if (cur != null) FakeServer.docs[path] = cur + fields
+                }
+                deletes.forEach { FakeServer.docs.remove(it) }
+                t.succeed(null)
+            }
         }
         return t
     }
