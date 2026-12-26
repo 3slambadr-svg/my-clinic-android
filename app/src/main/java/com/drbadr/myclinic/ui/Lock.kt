@@ -37,6 +37,7 @@ import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.PasswordGate
 import kotlinx.coroutines.launch
 import androidx.fragment.app.FragmentActivity
+import com.drbadr.myclinic.core.BioArm
 import com.drbadr.myclinic.core.Guards
 
 /**
@@ -64,6 +65,8 @@ fun LockScreen(state: AppState) {
                 val v = PasswordGate.verify(email, password)
                 checking = false
                 if (v.ok) {
+                    // الباسورد الصح بيفتح البصمة للحساب ده من المرة الجاية (SPEC 249).
+                    (state.identity as? IdentityState.Ready)?.let { BioArm.arm(ctx, it.uid) }
                     state.onUnlocked()
                 } else {
                     message = v.message
