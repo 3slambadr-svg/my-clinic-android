@@ -2273,6 +2273,31 @@ def patient_balance(name, d, tag):
     return None
 
 
+# الصف اللي عليه «اتمسح» مش دفعة: التطبيق بيسيب الصف الممسوح معروض كأثر، والحذف نفسه
+# لسه في الطابور («اتمسحت من الجهاز — والمسح مستني يتبعت»). عدّه كصف حي هو اللي خلّى
+# C20g يقرا حذف صح على إنه صف زيادة: الباقي رجع 200 والفلوس صح، والعدّ هو اللي غلط.
+DELETED_MARKS = ("اتمسح",)
+
+
+def _is_tombstone(row_texts):
+    joined = " ".join(row_texts)
+    return any(m in joined for m in DELETED_MARKS)
+
+
+# كارت الشهر على شاشة المدفوعات: الرقم وعدد الدفعات. لو الحذف نصّه نجح (المبلغ اتشال
+# والعدّ لأ) الكارت بيتغيّر — فمقارنته قبل وبعد بتقيس اللي المستخدم بيشوفه، مش عدّ صفوف.
+MONTH_CARD = "تحصيل الشهر"
+
+
+def month_card():
+    """«تحصيل الشهر | 450 ج.م | دفعتين» — النصوص التلاتة اللي بعد عنوان الكارت."""
+    t = texts(ui())
+    for i, line in enumerate(t):
+        if MONTH_CARD in line:
+            return " | ".join(t[i:i + 3])
+    return None
+
+
 def method_rows(cfg, max_swipes=3):
     """Rows on the payments list that carry the chosen method. Never called while a dialog
     is open: a chip inside the dialog reads exactly like a row and once did.
@@ -2280,9 +2305,9 @@ def method_rows(cfg, max_swipes=3):
     The count walks the list. Counting one viewport read 0 -> 0 on the small lane while the
     verdict's own texts showed the payment on the screen: the row had been added below the
     fold, and check f forty lines below already swiped for exactly that reason. Returns
-    (rows, swipes).
+    (rows, swipes). A row carrying the deleted marker is not counted: it is a tombstone.
     """
-    return rows_below_fold(lambda x: cfg["method"] in x, max_swipes)
+    return rows_below_fold(lambda x: (not _is_tombstone(x)) and cfg["method"] in x, max_swipes)
 
 
 def fill_payment_dialog(cfg, name, amount, d, tag):
@@ -2426,6 +2451,7 @@ def run_money():
             check(ids[k], names[k], "NOT-TESTED", "the payments screen could not be reached", d)
         return
     save_tree(os.path.join(d, "ui_rows_before.xml"))
+    month_before = month_card()
     rows_before_walk, before_swipes = method_rows(cfg)
     before_rows = len(rows_before_walk)
     shot(os.path.join(d, "shot_before.png"))
@@ -2585,13 +2611,22 @@ def run_money():
     shot(os.path.join(d, "shot_after_delete.png"))
     rows_after_delete = len(method_rows(cfg))
     after = patient_balance(name, d, "deleted")
+    # الحذف مش «الصف اختفى»: التطبيق بيسيب الصف وعليه «اتمسح» لحد ما الحذف يتبعت، وده
+    # نفس مبدأ «المسح مستني يتبعت» في الشاشة. اللي بيتقاس: الفلوس رجعت زي ما كانت،
+    # والصف عليه علامة مسح. صف حي بدل الممسوح بيفضل أحمر، فالحكم ده مش أضعف من العدّ.
+    tomb = any(m in t for t in texts(ui()) for m in DELETED_MARKS)
+    money_back = after is not None and abs(after - before) < 0.01
+    month_after = month_card()
+    month_same = (month_before is not None and month_after == month_before)
     check(ids["g"], names["g"],
-          "PASS" if (after is not None and abs(after - before) < 0.01 and rows_after_delete < rows_now)
-          else "FAIL",
-          ("the row is gone and the balance is back to %s" % before)
-          if (after is not None and abs(after - before) < 0.01 and rows_after_delete < rows_now)
-          else "after delete: balance %s (was %s), rows %d -> %d; delete press: %s; confirm: %s"
-               % (after, before, rows_now, rows_after_delete, why_delete, confirmed), d)
+          "PASS" if (money_back and tomb and month_same) else "FAIL",
+          ("the balance is back to %s, the row is marked deleted, and the month card is unchanged "
+           "(%s) - a tombstone stays on screen until the delete is sent"
+           % (before, month_before)) if (money_back and tomb and month_same)
+          else "after delete: balance %s (was %s), rows %d -> %d, deleted marker on screen=%s, "
+               "month card %r -> %r; delete press: %s; confirm: %s"
+               % (after, before, rows_now, rows_after_delete, tomb, month_before, month_after,
+                  why_delete, confirmed), d)
 
     ensure_home()
     open_nav(cfg["navPayments"], d, "payments_zero")

@@ -1,5 +1,5 @@
 {
   "lanes": "api29-pixel2,api34-small,api34-bigfont",
   "checks": "all",
-  "why": "read-below-fold walk (gate-read-below-fold.patch, sha256 c7f7301d, off 89f6098, self-test 18/18 offline): acceptance is api34-small C20 rows 0 -> 1 like api29, plus C21e on api29 and bigfont and C24 on small judged across the whole page with the swipe count in the verdict."
+  "why": "C20g tombstone fix from 50a974b (gate only) on the head app code ad51f27: a deleted payment keeps a row carrying the deleted marker, so method_rows must not count it, C20g must judge the money and the marker, and the month card must come back unchanged."
 }
