@@ -426,6 +426,8 @@ class MoneyRulesTest {
             "u-doctor", readOnly = true, canBrowsePatients = true
         )
         assertTrue("العلم مفتوح", doctor.canBrowsePatients)
+    }
+
     // ------------------------------------------------------------------ زيارة صفر
 
     /**
