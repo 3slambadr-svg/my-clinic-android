@@ -3164,7 +3164,8 @@ def run_settings_capture():
     tap(*hits[0]["tap"])
     time.sleep(1.5)
     seen, items, frames, prev = [], [], 0, None
-    for step in range(1, 9):
+    ended = "step ceiling"
+    for step in range(1, 17):
         xml = ui()
         key = hashlib_md5("\n".join(texts(xml)))
         fresh = [t for t in texts(xml) if t.strip() and t not in seen]
@@ -3173,14 +3174,16 @@ def run_settings_capture():
         shot(os.path.join(d, "step_%02d.png" % step))
         frames += 1
         if prev is not None and key == prev:
+            ended = "the screen stopped changing"
             break
         prev = key
         swipe_up()
         time.sleep(0.9)
     with open(os.path.join(d, "items.json"), "w", encoding="utf-8") as f:
-        json.dump({"frames": frames, "items": items}, f, ensure_ascii=False, indent=1)
-    check(cid, "settings_full_capture", "PASS",
-          "%d frame(s), %d distinct text(s), in the order they appeared" % (frames, len(items)), d)
+        json.dump({"frames": frames, "items": items, "ended": ended}, f, ensure_ascii=False, indent=1)
+    check(cid, "settings_full_capture", "PASS" if ended != "step ceiling" else "NOT-TESTED",
+          "%d frame(s), %d distinct text(s); the walk ended because %s"
+          % (frames, len(items), ended), d)
 
 
 def hashlib_md5(s):
