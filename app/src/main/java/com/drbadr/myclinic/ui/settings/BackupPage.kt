@@ -61,6 +61,21 @@ import java.time.format.DateTimeFormatter
  */
 @Composable
 fun BackupCard(state: AppState) {
+    // النسخة بتبني من `patients()`، فحساب مش مسموح له بقراية المرضى مالوش نسخة
+    // (`BackupPayload.build` بيرمي `require`). قبل كده كان الرفض بيحصل جوه
+    // `scope.launch` — استثناء من غير معالج بيقفل التطبيق بدل ما يقول السبب.
+    // الرفض دلوقتي في الشاشة، بنفس الجملة اللي في `require`.
+    if (!state.repo.canBrowsePatients) {
+        SettingsCard {
+            SectionTitle("النسخ الاحتياطي والاسترجاع")
+            CardBody(
+                "الحساب ده مش مسموح له بقراية المرضى، فمفيش نسخة احتياطية من حسابه. " +
+                    "النسخة بتتعمل من تليفون الدكتور."
+            )
+        }
+        return
+    }
+
     val ctx = LocalContext.current
     val p = LocalPalette.current
     val activity = ctx as? FragmentActivity
