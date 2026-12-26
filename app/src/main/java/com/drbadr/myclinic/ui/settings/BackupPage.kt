@@ -66,10 +66,10 @@ fun BackupCard(state: AppState) {
     // (`BackupPayload.build` بيرمي `require`). قبل كده كان الرفض بيحصل جوه
     // `scope.launch` — استثناء من غير معالج بيقفل التطبيق بدل ما يقول السبب.
     // الرفض دلوقتي في الشاشة، بنفس الجملة اللي في `require`.
-    // البوابة على الهوية مش على علم المستودع: العلم ده هو نفسه اللي بيتحسب من
-    // `can("patients")` في App.kt، لكن في نسخة الـdemo المستودع بيقول false
-    // للكل — فالاعتماد عليه كان هيخلي كارت الدكتور في الـdemo يرفض برضه.
-    if (!state.identity.can("patients")) {
+    // البوابة على الاتنين: الهوية هي السلطة، وعلم المستودع هو اللي `require` في
+    // `BackupPayload.build` بيرمي عليه. في التطبيق الاتنين واحد (العلم بيتحسب من
+    // `can("patients")`)، ولو اختلفوا يوم الكارت بيقفل بدل ما يبان زرار بيرمي.
+    if (!state.identity.can("patients") || !state.repo.canBrowsePatients) {
         SettingsCard {
             SectionTitle("النسخ الاحتياطي والاسترجاع")
             CardBody(
