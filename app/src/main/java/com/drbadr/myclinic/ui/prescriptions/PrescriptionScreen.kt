@@ -120,12 +120,20 @@ fun PrescriptionsTab(state: AppState) {
                             canDelete = ready.can("delete"),
                             onOpen = { viewing = rx },
                             onPrint = {
-                                val notes = store.notesOf[rx.id] ?: ""
-                                // نفس ورقته (هيدر العيادة المطبوع في الصورة) على A4 حقيقي
-                                val sheet = RxPaper.a4Pages(ctx, rx, age = null, notes = notes)
+                                // ملاحظات الروشتة: الجلسة الأول، وبعدين المحفوظة مع الروشتة
+                                // نفسها — الروشتة اللي جاية من السحابة ملاحظاتها في `rx.notes`،
+                                // وكانت بتتطبع فاضية ورسالة الدكتور بتضيع.
+                                val notes = store.notesOf[rx.id] ?: rx.notes
+                                // نفس ورقته (هيدر العيادة المطبوع في الصورة) على A4 حقيقي،
+                                // ورقة ورقة (ورقة A4 = 34.8 ميجا في الرام).
                                 RxPdf.print(
-                                    ctx, sheet, "روشتة-${rx.patientName}",
-                                    RxPaper.A4_W_PX, RxPaper.A4_H_PX, 300
+                                    ctx = ctx,
+                                    pageCount = RxPaper.pageCount(ctx, rx),
+                                    render = { i -> RxPaper.a4Page(ctx, rx, age = null, notes = notes, index = i) },
+                                    jobName = "روشتة-${rx.patientName}",
+                                    pxW = RxPaper.A4_W_PX,
+                                    pxH = RxPaper.A4_H_PX,
+                                    dpi = 300
                                 )
                             },
                             onDelete = { askDelete = rx }

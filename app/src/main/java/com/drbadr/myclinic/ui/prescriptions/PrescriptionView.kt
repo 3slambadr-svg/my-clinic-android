@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Prescription
 import com.drbadr.myclinic.core.Patient
+import com.drbadr.myclinic.core.Wa
 
 /** نص الروشتة — نسخة واحدة بس، «نسخ» والواتساب بياخدوا منها نفس الحاجة (SPEC 8.4). */
 object RxText {
@@ -75,13 +76,6 @@ object RxText {
     }.trim()
 }
 
-/** رقم مصري للصيغة الدولية: نشيل الصفر الأول ونحط 20 (01033590390 → 201033590390). */
-fun international(phone: String): String? {
-    val digits = phone.filter { it.isDigit() }
-    if (digits.length < 9) return null
-    val noZero = if (digits.startsWith("0")) digits.substring(1) else digits
-    return if (noZero.startsWith("20")) noZero else "20$noZero"
-}
 
 /**
  * شاشة الروشتة (SPEC 4.9): الورقة فوق، وتحتها تلات أزرار بس — واتساب · نسخ · إغلاق.
@@ -105,7 +99,7 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
         }
         return
     }
-    val notes = RxStore.of(state).notesOf[rx.id] ?: ""
+    val notes = RxStore.of(state).notesOf[rx.id] ?: rx.notes
     val pages = remember(rx.id, notes) { RxPaper.pages(ctx, rx, age = null, notes = notes) }
     val patient: Patient? = state.repo.patient(rx.patientId)
     var line by remember { mutableStateOf<String?>(null) }
@@ -122,14 +116,17 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
             ) {
                 Text(rx.patientName, style = MaterialTheme.typography.titleMedium)
                 TextButton(onClick = {
-                    // «طباعة» = ورقة الطباعة بجدولها وهيدر العيادة (زي زرار الطباعة في الصفحة)،
-                    // مش صورة الورقة — دي مسار الواتساب.
                     // اللي بيتطبع هو ورقته نفسها (هيدر العيادة المطبوع في الصورة) على A4
-                    // حقيقي — زي القديم: نفس اللي بيتبعت على واتساب، مش ورقة بهيدر تاني.
-                    val sheet = RxPaper.a4Pages(ctx, rx, age = null, notes = notes)
+                    // حقيقي — نفس اللي بيتبعت على واتساب، مش ورقة بهيدر تاني.
+                    // ورقة ورقة: الورق مابيترسمش كله قبل الطباعة (ورقة A4 = 34.8 ميجا).
                     RxPdf.print(
-                        ctx, sheet, "روشتة-${rx.patientName}",
-                        RxPaper.A4_W_PX, RxPaper.A4_H_PX, 300
+                        ctx = ctx,
+                        pageCount = RxPaper.pageCount(ctx, rx),
+                        render = { i -> RxPaper.a4Page(ctx, rx, age = null, notes = notes, index = i) },
+                        jobName = "روشتة-${rx.patientName}",
+                        pxW = RxPaper.A4_W_PX,
+                        pxH = RxPaper.A4_H_PX,
+                        dpi = 300
                     )
                 }) { Text("طباعة") }
             }
@@ -183,8 +180,8 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
             Modifier.fillMaxWidth().padding(14.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            val intl = international(patient?.phone ?: "")
-            if (intl == null) {
+            val hasNumber = Wa.number(patient?.phone ?: "").isNotEmpty()
+            if (!hasNumber) {
                 Text("المريض ملوش رقم مسجّل", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 OutlinedButton(onClick = { state.open(Route.PatientFile(rx.patientId)) }) { Text("ضيف رقم") }
             } else {
@@ -198,15 +195,20 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                             line = "الصورة ماتحفظتش في المعرض: ${saved.exceptionOrNull()?.message}"
                         } else {
                             line = "الصورة اتحفظت في المعرض — دوس + في واتساب وارفقها"
-                            val text = Uri.encode(
+                            // الرقم والباكدج من Wa لوحده (SPEC 8.4): واتساب بزنس العيادة بس،
+                            // ومفيش chooser ومفيش ACTION_SEND ومفيش رجوع للواتساب الشخصي.
+                            val intent = Wa.intent(
+                                patient?.phone ?: "",
                                 RxText.forPatient(rx, notes, state.repo.clinicName(), state.repo.clinicPhone())
                             )
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$intl?text=$text"))
-                                .setPackage("com.whatsapp.w4b")
-                            try {
-                                ctx.startActivity(intent)
-                            } catch (e: ActivityNotFoundException) {
-                                missingBiz = true
+                            if (intent == null) {
+                                line = "رقم المريض مش صالح للإرسال — صحّحه من ملفه"
+                            } else {
+                                try {
+                                    ctx.startActivity(intent)
+                                } catch (e: ActivityNotFoundException) {
+                                    missingBiz = true
+                                }
                             }
                         }
                     }

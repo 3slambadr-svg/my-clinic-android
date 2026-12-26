@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Patient
+import com.drbadr.myclinic.core.Wa
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Guards
@@ -104,12 +105,11 @@ fun PatientFileScreen(state: AppState, patientId: String) {
             canMoney = canMoney,
             onBack = { state.open(Route.Patients) },
             onWhatsapp = {
-                val intl = international(p.phone)
-                if (intl == null) {
+                // نفس قاعدة واتساب في التطبيق كله (Wa): الرقم والباكدج في مكان واحد
+                val i = Wa.intent(p.phone, "")
+                if (i == null) {
                     notice = "المريض ملوش رقم مسجّل"
                 } else {
-                    val i = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$intl"))
-                        .setPackage("com.whatsapp.w4b")
                     try {
                         ctx.startActivity(i)
                     } catch (e: ActivityNotFoundException) {

@@ -49,13 +49,19 @@ object RxPaper {
         return sized.copy(Bitmap.Config.ARGB_8888, true) ?: sized
     }
 
-    /** خط الورقة: Cairo لو مضموم في assets، وإلا خط النظام. */
+    /**
+     * خط الورقة: Cairo من `assets/fonts` (نفس خط الصفحة)، وإلا خط النظام.
+     *
+     * الوجه بيتختار من الملف نفسه (Bold / Regular)، واللي بنطلبه من أندرويد هو
+     * **الميل بس**: لو طلبنا BOLD على ملف عريض أصلاً، أندرويد بيعرّض فوق العريض
+     * والاسم بيطلع أتخن من اللي في الصفحة. وCairo مالوش وجه مائل، فالميل بيتعمل
+     * على الوجه اللي فوقه زي ما الـ canvas بيعمله بالظبط.
+     */
     private fun typeface(ctx: Context, bold: Boolean, italic: Boolean): Typeface {
-        val style = if (bold && italic) Typeface.BOLD_ITALIC else if (bold) Typeface.BOLD else Typeface.NORMAL
-        val cairo = runCatching {
-            Typeface.createFromAsset(ctx.assets, if (bold) "fonts/Cairo-Bold.ttf" else "fonts/Cairo-Regular.ttf")
-        }.getOrNull()
-        return Typeface.create(cairo ?: Typeface.SANS_SERIF, style)
+        val file = if (bold) "fonts/Cairo-Bold.ttf" else "fonts/Cairo-Regular.ttf"
+        val cairo = runCatching { Typeface.createFromAsset(ctx.assets, file) }.getOrNull()
+        val base = cairo ?: Typeface.SANS_SERIF
+        return Typeface.create(base, if (italic) Typeface.ITALIC else Typeface.NORMAL)
     }
 
     private fun paint(ctx: Context, size: Float, bold: Boolean = false, italic: Boolean = false): TextPaint {
@@ -112,14 +118,12 @@ object RxPaper {
     /** التاريخ المطبوع: 16 / 12 / 2026 — بمسافة حوالين الشرطة، مش 16/12/2026 ملزوقة. */
     fun dateSpaced(at: java.time.Instant): String = Fmt.date(at).replace("/", " / ")
 
-    /** الورق الناتج: ورقة لكل صفحة، بنفس مقاس الورقة. ممنوع دوا يتقطع بين ورقتين. */
-    fun pages(
-        ctx: Context,
-        rx: Prescription,
-        age: String?,
-        notes: String,
-        scale: Float = 1f
-    ): List<Bitmap> {
+    /**
+     * تقسيم الأدوية على الورق — نفس `paginate` في الصفحة: بنحسب ارتفاع كل سطر
+     * الأول، وبعدين بنقطع قبل ما السطر الجديد يعدّي سعة الورقة. ممنوع دوا يتقطع
+     * بين ورقتين، عشان كده التقطيع على حدود السطور مش على ارتفاع ثابت.
+     */
+    private fun layout(ctx: Context, rx: Prescription): List<List<Row>> {
         val rows = rx.lines
             .filter { it.drugEn.isNotBlank() }
             .mapIndexed { i, l -> row(ctx, i, l.drugEn, l.doseAr) }
@@ -133,6 +137,24 @@ object RxPaper {
             current.add(r); used += r.height
         }
         split.add(current)
+        return split
+    }
+
+    /**
+     * عدد ورق الطباعة من غير ما نرسم ورقة واحدة. الطباعة محتاجة الرقم ده قبل
+     * ما ترسم (PrintDocumentInfo)، ورسم الورق كله مقدمًا هو اللي كان بياكل الرام.
+     */
+    fun pageCount(ctx: Context, rx: Prescription): Int = layout(ctx, rx).size
+
+    /** الورق الناتج: ورقة لكل صفحة، بنفس مقاس الورقة. ممنوع دوا يتقطع بين ورقتين. */
+    fun pages(
+        ctx: Context,
+        rx: Prescription,
+        age: String?,
+        notes: String,
+        scale: Float = 1f
+    ): List<Bitmap> {
+        val split = layout(ctx, rx)
         val base = letterhead(ctx)
         return split.mapIndexed { i, pageRows ->
             drawPage(ctx, base, rx, age, notes, pageRows, i, split.size, scale)
@@ -231,22 +253,30 @@ object RxPaper {
     const val A4_H_PX = 3508   // 297mm × 300dpi
 
     /**
-     * صفحات زرار «طباعة»: نفس ورقة الواتساب بالظبط (هيدر العيادة المطبوع في الصورة،
-     * من غير أي هيدر مرسوم فوقه)، بس على ورقة A4 حقيقية 2480×3508 عند 300dpi،
-     * والورقة في نص الورقة بنسبها زي التطبيق القديم (204.4×297 جوّه 210×297).
+     * ورقة طباعة واحدة (صفحة رقم [index]): نفس ورقة الواتساب بالظبط (هيدر العيادة
+     * المطبوع في الصورة، من غير أي هيدر مرسوم فوقه)، بس على ورقة A4 حقيقية
+     * 2480×3508 عند 300dpi، والورقة في نص الورقة بنسبها زي التطبيق القديم
+     * (204.4×297 جوّه 210×297).
      *
      * الرسم بيتم على مقاس الطباعة نفسه (مش تكبير صورة)، فالنص بيطلع حاد.
+     *
+     * **ورقة واحدة في المرة، مش الورق كله**: ورقة A4 عند 300dpi = 34.8 ميجا في
+     * الرام. روشتة 3 ورق كانت بتترسم كلها قبل الطباعة = 105 ميجا، وده اللي بيوقف
+     * الطباعة على تليفونه قبل أول بايت. اللي بيطبع بينده على الدالة دي ورقة ورقة.
      */
-    fun a4Pages(ctx: Context, rx: Prescription, age: String?, notes: String): List<Bitmap> {
+    fun a4Page(ctx: Context, rx: Prescription, age: String?, notes: String, index: Int): Bitmap {
+        val split = layout(ctx, rx)
+        val i = index.coerceIn(0, split.size - 1)
         val scale = A4_H_PX / H.toFloat()
-        return pages(ctx, rx, age, notes, scale).map { inner ->
-            val sheet = Bitmap.createBitmap(A4_W_PX, A4_H_PX, Bitmap.Config.ARGB_8888)
-            val c = Canvas(sheet)
-            c.drawColor(Color.WHITE)
-            val left = (A4_W_PX - inner.width) / 2f
-            c.drawBitmap(inner, left, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
-            inner.recycle()
-            sheet
-        }
+        val base = letterhead(ctx)
+        val inner = drawPage(ctx, base, rx, age, notes, split[i], i, split.size, scale)
+        base.recycle()
+        val sheet = Bitmap.createBitmap(A4_W_PX, A4_H_PX, Bitmap.Config.ARGB_8888)
+        val c = Canvas(sheet)
+        c.drawColor(Color.WHITE)
+        val left = (A4_W_PX - inner.width) / 2f
+        c.drawBitmap(inner, left, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
+        inner.recycle()
+        return sheet
     }
 }
