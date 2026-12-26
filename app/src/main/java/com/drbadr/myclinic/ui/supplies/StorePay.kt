@@ -113,8 +113,6 @@ fun StorePayDialog(
                             }
                         }
                     }) { Text("سجّل دفعة") }
-                        }
-                    }) { Text("سجّل دفعة") }
                     line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 }
                 Spacer(Modifier.height(8.dp))
