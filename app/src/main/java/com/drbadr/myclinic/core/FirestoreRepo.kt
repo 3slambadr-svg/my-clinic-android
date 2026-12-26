@@ -568,17 +568,7 @@ class FirestoreRepo(
         refuseWrite("حجز جديد")
         bookingList.removeAll { it.id == b.id }
         bookingList.add(b)
-        write("bookings", b.id, mapOf(
-            "patientId" to b.patientId, "patientName" to b.patientName,
-            "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
-            "status" to b.status, "phone" to (patient(b.patientId)?.phone ?: ""),
-            "price" to b.price, "serviceName" to b.serviceName, "serviceId" to b.serviceId,
-            "discount" to b.discount,
-            "serviceGross" to b.serviceGross,
-            "notes" to b.note, "createdAt" to Instant.now().toString(),
-            "followUp" to b.isFollowUp, "fromFollowup" to b.isFollowUp,
-            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        ))
+        write("bookings", b.id, bookingFields(b, patient(b.patientId)?.phone ?: "", hhmm(b.at), uid, Instant.now()))
     }
 
     /**
@@ -1518,4 +1508,41 @@ internal fun outboxRows(
     val id = item.optString("id")
     if (id.isBlank()) return@mapNotNull null
     rowOf(collection, id, QueuedOverDoc(cloud[id], fields))
+}
+
+/**
+ * مستند الحجز زي ما بيتكتب في `bookings/{id}` — في مكان واحد.
+ *
+ * ليه دالة لوحدها: الحجز كان بيتكتب بقايمتين مختلفتين (إنشاء وتعديل)، والإنشاء كان ناسي
+ * `items`. والصفحة بتحسب إجمالي الحجز من `items` (`recGross`)، وبعدين بتخصم `discount`
+ * تاني (`recNet`). التطبيق بيخزّن `price` **صافي بعد الخصم**، فمستند من غير `items`
+ * إجماليه = الصافي، والخصم بيتخصم مرتين: خدمة بـ500 وخصم 100 كانت بتتحصّل 300 على
+ * الصفحة بدل 400. الرقم ده متأكد منه بتشغيل `app.js` نفسه (`offline-harness/cross/web-oracle.js`).
+ *
+ * `items[].price` لازم يكون **قبل** الخصم (`serviceGross`)، و`price` يفضل الصافي.
+ */
+internal fun bookingFields(
+    b: Booking,
+    phone: String,
+    time: String,
+    by: String,
+    now: java.time.Instant
+): Map<String, Any?> {
+    val gross = if (b.serviceGross > 0.0) b.serviceGross else b.price + b.discount
+    val items: List<Map<String, Any?>> =
+        if (gross > 0.0 || b.serviceName.isNotBlank()) {
+            listOf(mapOf("serviceId" to b.serviceId, "name" to b.serviceName, "price" to gross, "qty" to 1))
+        } else emptyList()
+    return mapOf(
+        "patientId" to b.patientId, "patientName" to b.patientName,
+        "date" to b.date.toString(), "time" to time, "at" to b.at.toString(),
+        "status" to b.status, "phone" to phone,
+        "price" to b.price, "serviceName" to b.serviceName, "serviceId" to b.serviceId,
+        "discount" to b.discount,
+        "serviceGross" to gross,
+        "items" to items,
+        "notes" to b.note, "createdAt" to now.toString(),
+        "followUp" to b.isFollowUp, "fromFollowup" to b.isFollowUp,
+        "updatedBy" to by, "updatedAt" to now.toString()
+    )
 }
