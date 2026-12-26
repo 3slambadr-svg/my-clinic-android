@@ -1,0 +1,386 @@
+12-26 10:12:21.602  5569  5663 I TestRunner: started: missingAFutureFollowUpDoesNotMoveItEarlier(com.drbadr.myclinic.CrossFrontEndTest)
+12-26 10:12:21.606   906  1002 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-26 10:12:21.606   906  1002 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-26 10:12:21.613   543   553 I system_server: Background young concurrent copying GC freed 698142(21MB) AllocSpace objects, 20(2044KB) LOS objects, 38% free, 30MB/50MB, paused 114us,66us total 104.508ms
+12-26 10:12:21.617  1741  1741 I AiAiEcho: AppFetcherImpl onPackageChanged com.drbadr.myclinic.demo.
+12-26 10:12:21.599  3296  3296 W binder:3296_4: type=1400 audit(0.0:128): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-26 10:12:21.627  1741  3319 I AiAiEcho: AppIndexer Package:[com.drbadr.myclinic.demo] UserProfile:[0] Enabled:[true].
+12-26 10:12:21.628  1741  3319 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.drbadr.myclinic.demo], userId:[0], reason:[package is updated.].
+12-26 10:12:21.693  5569  5663 W FileTestStorage: Output properties is not supported.
+12-26 10:12:21.693  5569  5663 I Tracing : Tracer added: class androidx.test.platform.tracing.AndroidXTracer
+12-26 10:12:21.716  5569  5569 D EventInjectionStrategy: Creating injection strategy with input manager.
+12-26 10:12:21.717  5569  5569 W r.myclinic.demo: Accessing hidden method Landroid/hardware/input/InputManager;->getInstance()Landroid/hardware/input/InputManager; (unsupported, reflection, allowed)
+12-26 10:12:21.717  5569  5569 W r.myclinic.demo: Accessing hidden method Landroid/hardware/input/InputManager;->injectInputEvent(Landroid/view/InputEvent;I)Z (unsupported, reflection, allowed)
+12-26 10:12:21.718  5569  5569 W r.myclinic.demo: Accessing hidden field Landroid/hardware/input/InputManager;->INJECT_INPUT_EVENT_MODE_WAIT_FOR_FINISH:I (unsupported, reflection, allowed)
+12-26 10:12:21.738  5569  5569 W r.myclinic.demo: Accessing hidden method Landroid/os/MessageQueue;->next()Landroid/os/Message; (unsupported, reflection, allowed)
+12-26 10:12:21.747  5569  5569 W r.myclinic.demo: Accessing hidden field Landroid/os/MessageQueue;->mMessages:Landroid/os/Message; (unsupported, reflection, allowed)
+12-26 10:12:21.747  5569  5569 W r.myclinic.demo: Accessing hidden method Landroid/os/Message;->recycleUnchecked()V (unsupported, reflection, allowed)
+12-26 10:12:21.759  5569  5663 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@7ca0444]
+12-26 10:12:21.789  5569  5663 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 10:12:21.817  5081  5193 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 84 [CONTEXT service_id=218 ]
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: Retrieving snapshot for com.google.android.gms.playlog.uploader failed
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at cfsz.o(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at bwch.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at bwch.j(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at bwch.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at com.google.android.gms.clearcut.init.ClearcutInitChimeraIntentService.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at zdm.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at com.google.android.gms.clearcut.init.DefaultPriorityClearcutInitChimeraIntentService.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 10:12:21.823  5182  5305 E PhenotypeFlagCommitter: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 10:12:21.830  5081  5132 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 54 uptime_millis: 54 exec_start_elapsed_seconds: 84 [CONTEXT service_id=218 ]
+12-26 10:12:21.849  5182  5531 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-26 10:12:21.850  5182  5531 I Icing   : Indexing done com.google.android.gms-apps
+12-26 10:12:21.905  5182  5531 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-26 10:12:21.906  5182  5531 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-26 10:12:21.925  5182  5531 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-26 10:12:21.931  5182  5531 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-26 10:12:21.937  5081  5185 W SystemServiceRegistry: No service published for: contexthub
+12-26 10:12:21.943  5182  5531 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-26 10:12:21.944  5182  5531 I Icing   : Indexing done com.google.android.gms-apps
+12-26 10:12:21.972  5081  5478 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 10:12:21.982  5569  5569 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@797479d in: PRE_ON_CREATE
+12-26 10:12:21.983  5569  5569 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 10:12:21.999  5569  5674 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-26 10:12:22.000  5569  5674 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-26 10:12:22.001  5569  5674 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-26 10:12:22.012  5081  5478 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 10:12:22.012  5081  5180 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 10:12:22.020   358  5677 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10128 0}
+12-26 10:12:22.020  3296  3574 D TrafficStats: tagSocket(117) with statsTag=0x1809, statsUid=-1
+12-26 10:12:22.022  3296  3574 D TrafficStats: tagSocket(117) with statsTag=0x1809, statsUid=-1
+12-26 10:12:22.025  5081  5180 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 10:12:22.026   906   982 D SplashScreenView: Build android.window.SplashScreenView{55c8c82 V.E...... ......ID 0,0-0,0}
+12-26 10:12:22.026   906   982 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 10:12:22.026   906   982 D SplashScreenView: Branding: view: android.view.View{9c39f93 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 10:12:22.028  3296  3574 D TrafficStats: tagSocket(117) with statsTag=0x1809, statsUid=-1
+12-26 10:12:22.046  5569  5569 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@797479d in: CREATED
+12-26 10:12:22.046  5569  5569 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@797479d
+12-26 10:12:22.050  5569  5569 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@797479d in: STARTED
+12-26 10:12:22.051  5569  5569 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@797479d
+12-26 10:12:22.052  5081  5478 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 10:12:22.053  5569  5569 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@797479d in: RESUMED
+12-26 10:12:22.053  5569  5569 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@797479d
+12-26 10:12:22.061  5081  5180 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 10:12:22.069  5182  5205 I PeopleGalProvider: Gal directories started.
+12-26 10:12:22.070  5182  5205 I PeopleGalProvider: Method 1 completed.
+12-26 10:12:22.070  5182  5205 I PeopleGalProvider: Method 1 finished successfully.
+12-26 10:12:22.078   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 10:12:22.081  5569  5569 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-26 10:12:22.110  5081  5089 I .gms.persistent: Background young concurrent copying GC freed 152068(9074KB) AllocSpace objects, 2(40KB) LOS objects, 36% free, 13MB/21MB, paused 38us,20us total 116.874ms
+12-26 10:12:22.112  5569  5569 W OpenGLRenderer: Unknown dataspace 0
+12-26 10:12:22.135  5182  5268 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-26 10:12:22.139   543  1070 I WifiService: startScan uid=1000
+12-26 10:12:22.146   425   649 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10192 pid=0
+12-26 10:12:22.146   425   649 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10192 => denied (253 us)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: Failed to set whitelist for augmented autofill service.
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: java.lang.SecurityException: caller is not user's Augmented Autofill Service
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at android.view.autofill.AutofillManager.setAugmentedAutofillWhitelist(AutofillManager.java:2676)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at cjj.c(PG:7)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at cju.g(PG:8)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at ckd.c(PG:18)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at eoz.g(PG:3)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at fde.a(PG:3)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at jen.t(PG:18)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at jen.c(PG:35)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at gfo.run(PG:14)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:307)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at dgq.run(PG:67)
+12-26 10:12:22.150  1741  2709 W AiAiAutofill: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 10:12:22.158   425   436 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10192 pid=5569
+12-26 10:12:22.158   425   649 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10192 pid=0
+12-26 10:12:22.158   425   649 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10192 => denied (12518 us)
+12-26 10:12:22.158   425   436 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10192 => denied (12597 us)
+12-26 10:12:22.158   425   649 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10192 pid=0
+12-26 10:12:22.158   425   649 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10192 => denied (88 us)
+12-26 10:12:22.158   425   436 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10192 pid=5569
+12-26 10:12:22.158   425   436 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10192 => denied (246 us)
+12-26 10:12:22.239   906  1010 D EGL_emulation: app_time_stats: avg=6943.22ms min=6943.22ms max=6943.22ms count=1
+12-26 10:12:22.347   358  5684 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10128 0}
+12-26 10:12:22.347   358  5685 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 10:12:22.348   358  5685 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7b452e825950
+12-26 10:12:22.348   358  5685 I resolv  : doQuery: rcode=0, ancount=8, return value=260
+12-26 10:12:22.348   358  5686 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 10:12:22.352   358  5686 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7b46be8236f0
+12-26 10:12:22.352   358  5686 I resolv  : doQuery: rcode=0, ancount=8, return value=164
+12-26 10:12:22.353  5182  5271 D TrafficStats: tagSocket(129) with statsTag=0x30003000, statsUid=-1
+12-26 10:12:22.363   358  5687 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10128 0}
+12-26 10:12:22.364   358  5689 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 10:12:22.364   358  5689 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7b46be823170
+12-26 10:12:22.364   358  5689 I resolv  : doQuery: rcode=0, ancount=8, return value=168
+12-26 10:12:22.369  5182  5271 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-26 10:12:22.369  5182  5271 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-26 10:12:22.369  5182  5271 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-26 10:12:22.370   358  5688 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 10:12:22.370   358  5688 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7b452e8224d0
+12-26 10:12:22.370   358  5688 I resolv  : doQuery: rcode=0, ancount=8, return value=264
+12-26 10:12:22.371  5182  5288 D TrafficStats: tagSocket(130) with statsTag=0x30000408, statsUid=-1
+12-26 10:12:22.372  5569  5673 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 10:12:22.379  5182  5271 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-26 10:12:22.379  5182  5271 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 10:12:22.379  5182  5271 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 10:12:22.382  5182  5531 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.gms/shared_prefs/proxy-apps-corpus.xml: [<1: 0, <2: 1, <4: 4, <8: 2, <16: 2, <32: 1, <64: 1, <128: 0, <256: 0, <512: 1, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-26 10:12:22.386  5182  5288 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-26 10:12:22.386  5182  5288 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 10:12:22.386  5182  5288 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 10:12:22.405  5182  5271 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-26 10:12:22.405  5182  5271 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 10:12:22.405  5182  5271 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 10:12:22.441  5182  5288 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-26 10:12:22.442  5182  5288 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 10:12:22.442  5182  5288 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 10:12:22.624  5081  5112 I GCoreUlr: WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction init
+12-26 10:12:22.697  5081  5112 I GCoreUlr: WorldUpdater:init: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-26 10:12:22.698  5081  5112 I GCoreUlr: Unbound from all signal providers.
+12-26 10:12:22.739  5182  5288 I Checkin : [CheckinRequestProcessor] updateCheckinIdTokenFileFromResponse, Reading existing AID
+12-26 10:12:22.742  5081  5152 W .gms.persistent: Long monitor contention with owner lowpool[3] (5132) at void bytb.n(byps, byps, int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6) waiters=0 in int bytb.l(bysm, aphn) for 454ms
+12-26 10:12:22.753   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-26 10:12:22.754  5182  5288 I Checkin : [CheckinRequestProcessor] Default Task : Checkin Succeeded: https://android.googleapis.com/checkin (fragment #1).
+12-26 10:12:22.754  5569  5673 I Gralloc4: mapper 4.x is not supported
+12-26 10:12:22.776  5081  5081 I GCoreUlr: Unbound from all signal providers.
+12-26 10:12:22.794  5081  5081 I GCoreUlr: Stopping handler for UlrDispSvcFast
+12-26 10:12:22.805  5081  5112 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 85 [CONTEXT service_id=218 ]
+12-26 10:12:22.816  5081  5120 I TapAndPay: Disabling TapAndPay HCE service [CONTEXT service_id=79 ]
+12-26 10:12:22.816  5182  5264 I AccountSeedingPrefetchI: AccountSeedingPrefetchInit intent operation started. [CONTEXT service_id=42 ]
+12-26 10:12:22.820  5182  5288 I Checkin : [CheckinOperation] Checkin Operation finished with result: SUCCESS finish time: 85807.
+12-26 10:12:22.848  5081  5132 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 81 uptime_millis: 81 exec_start_elapsed_seconds: 85 [CONTEXT service_id=218 ]
+12-26 10:12:22.878  5081  5112 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 85 [CONTEXT service_id=218 ]
+12-26 10:12:22.883  5081  5132 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 11 uptime_millis: 11 exec_start_elapsed_seconds: 85 [CONTEXT service_id=218 ]
+12-26 10:12:22.920  5081  5120 I TapAndPay: Disabling TapAndPay HCE service [CONTEXT service_id=79 ]
+12-26 10:12:22.920  5081  5112 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 85 [CONTEXT service_id=218 ]
+12-26 10:12:22.921  5182  5271 W Pay     : Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-26 10:12:22.921  5182  5271 W Pay     : No account found on the task or the device. Notification task will not be rescheduled. [CONTEXT service_id=198 ]
+12-26 10:12:22.924  5081  5112 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 12 uptime_millis: 12 exec_start_elapsed_seconds: 85 [CONTEXT service_id=218 ]
+12-26 10:12:22.959  5081  5132 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 85 [CONTEXT service_id=218 ]
+12-26 10:12:22.969  5081  5112 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 29 uptime_millis: 29 exec_start_elapsed_seconds: 85 [CONTEXT service_id=218 ]
+12-26 10:12:22.977  5569  5569 I Choreographer: Skipped 48 frames!  The application may be doing too much work on its main thread.
+12-26 10:12:22.978   543  2527 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10192 pid=0
+12-26 10:12:22.978   543  2527 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10192 => denied (44 us)
+12-26 10:12:22.978   543  2527 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10192 pid=0
+12-26 10:12:22.978   543  2527 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10192 => denied (11 us)
+12-26 10:12:22.978   543  2527 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10192 pid=0
+12-26 10:12:22.978   543  2527 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10192 => denied (10 us)
+12-26 10:12:22.990  1188  2529 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 10:12:22.991  1116  1457 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 10:12:22.998  1188  1235 I ImeTracker: com.google.android.apps.nexuslauncher:46bc68f8: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 10:12:23.000  1116  1457 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 2
+12-26 10:12:23.000  1116  1457 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 10:12:23.000   543  1898 I ImeTracker: com.google.android.apps.nexuslauncher:46bc68f8: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 10:12:23.001  1116  1457 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 2
+12-26 10:12:23.003  1188  1212 I IPCThreadState: oneway function results for code 2 on binder at 0x7c15af3f4a40 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 10:12:23.005   543   563 W ziparchive: Unable to open '/data/app/~~sZbhq4ctFJbERhlKYz3NNA==/com.drbadr.myclinic.demo-b4MXXv9YzwwXvPWNhfvVdA==/base.dm': No such file or directory
+12-26 10:12:23.007  5569  5595 I OpenGLRenderer: Davey! duration=865ms; Flags=1, FrameTimelineVsyncId=9029, IntendedVsync=85110502672, Vsync=85110502672, InputEventId=0, HandleInputStart=85115854856, AnimationStart=85115858011, PerformTraversalsStart=85115859843, DrawStart=85786780293, FrameDeadline=85127169338, FrameInterval=85115839413, FrameStartTime=16666666, SyncQueued=85787586483, SyncStart=85789866656, IssueDrawCommandsStart=85792879932, SwapBuffers=85813353295, FrameCompleted=85978097471, DequeueBufferDuration=2533, QueueBufferDuration=168351, GpuCompleted=85978097471, SwapBuffersCompleted=85963113367, DisplayPresentTime=16496969387776, CommandSubmissionCompleted=85813353295,
+12-26 10:12:23.024   543   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +1s170ms
+12-26 10:12:23.096  1794  2692 W SearchServiceCore: Abort, client detached.
+12-26 10:12:23.178  5081  5132 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 86 [CONTEXT service_id=218 ]
+12-26 10:12:23.195  5081  5120 I TapAndPay: Disabling TapAndPay HCE service [CONTEXT service_id=79 ]
+12-26 10:12:23.207  5182  5271 W Pay     : Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-26 10:12:23.207  5182  5271 E Pay     : [Migration operation] Active tapandpay account not found! [CONTEXT service_id=198 ]
+12-26 10:12:23.219  5182  5182 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.pay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-26 10:12:23.219  5182  5182 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.pay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-26 10:12:23.240  5182  5271 I Pay     : Migration flag not enabled. [CONTEXT service_id=198 ]
+12-26 10:12:23.252  5182  5271 I Pay     : Migration already completed. [CONTEXT service_id=198 ]
+12-26 10:12:23.255  5182  5271 I Pay     : Migration already completed. [CONTEXT service_id=198 ]
+12-26 10:12:23.255  5182  5271 I Pay     : Migration flag not enabled. [CONTEXT service_id=198 ]
+12-26 10:12:23.255  5182  5271 I Pay     : Migration flag not enabled. [CONTEXT service_id=198 ]
+12-26 10:12:23.256  5182  5271 I Pay     : Migration flag not enabled. [CONTEXT service_id=198 ]
+12-26 10:12:23.256  5182  5271 I Pay     : Migration flag not enabled. [CONTEXT service_id=198 ]
+12-26 10:12:23.256  5182  5271 I Pay     : [SeTosMigration] walletJpEligibility is not enabled [CONTEXT service_id=198 ]
+12-26 10:12:23.257  5182  5271 I Pay     : Wallet install state NOT_INSTALLED [CONTEXT service_id=198 ]
+12-26 10:12:23.257  5182  5271 I Pay     : Migration flag not enabled. [CONTEXT service_id=198 ]
+12-26 10:12:23.261  1794  2782 I PBSessionCacheImpl: Deleted sessionId[7891893720809362] from persistence.
+12-26 10:12:23.269  5081  5112 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 207 uptime_millis: 207 exec_start_elapsed_seconds: 86 [CONTEXT service_id=218 ]
+12-26 10:12:23.337  5081  5161 I FontLog : Updating from directory version 0 to 25 from disk [CONTEXT service_id=132 ]
+12-26 10:12:23.339  5081  5120 I FontLog : Using directory in FlatBuffer format [CONTEXT service_id=132 ]
+12-26 10:12:23.343  5081  5161 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-26 10:12:23.355  5081  5161 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 10:12:23.357  5081  5161 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-26 10:12:23.373  1741  1741 D AugmentedAutofillService: handleOnConnected(): debug=true, verbose=false
+12-26 10:12:23.379  5081  5541 I FontLog : Pulling font file for id = 1, cache size = 1 [CONTEXT service_id=132 ]
+12-26 10:12:23.383  1741  2710 I AiAiAutofill: Connected AiAiAugmentedAutofillService.
+12-26 10:12:23.409  4566  4566 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_EXECUTE_QUEUED_FixupMessageStatusOnStartupAction elapsedRealTime: 86395 currentTimeMillis: 1798279943409
+12-26 10:12:23.409  4566  4566 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_EXECUTE_QUEUED_ProcessPendingMessagesAction elapsedRealTime: 86396 currentTimeMillis: 1798279943409
+12-26 10:12:23.416  4566  4724 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@7b49918
+12-26 10:12:23.421  5081  5541 I FontLog : Pulling font file for id = 1, cache size = 1 [CONTEXT service_id=132 ]
+12-26 10:12:23.440  4566  5401 I BugleDataModel: FixupMessageStatusOnStartupAction: sendFailedCnt: 0, downloadFailedCnt: 0, partsProcessingFailedCnt: 0
+12-26 10:12:23.448  5081  5132 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 86 [CONTEXT service_id=218 ]
+12-26 10:12:23.457  5182  5531 I Pay     : Device does not support HCE. [CONTEXT service_id=198 ]
+12-26 10:12:23.459  4566  5401 I BugleDataModel: PendingMessagesProcessor: process from FixupMessageStatusOnStartupAction due to connectivity changed with delay 0 with queues:
+12-26 10:12:23.459  4566  5401 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel sms_send
+12-26 10:12:23.459  4566  5401 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel mms_send
+12-26 10:12:23.459  4566  5401 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel mms_download
+12-26 10:12:23.459  4566  5401 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel rcs_send
+12-26 10:12:23.459  4566  5401 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel rcs_ft_upload
+12-26 10:12:23.459  4566  5401 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel rcs_ft_download
+12-26 10:12:23.459  4566  5401 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel cloud_sync_send
+12-26 10:12:23.459  4566  5401 I BugleDataModel: ProcessPendingMessagesTimers: cleared next retry time for channel cloud_sync_attachment_download
+12-26 10:12:23.466  5182  5271 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-26 10:12:23.468  1657  1675 I id.ext.services: Background concurrent copying GC freed 14513(708KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2062KB/4125KB, paused 34.663ms,5us total 105.529ms
+12-26 10:12:23.468  5081  5112 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 107 uptime_millis: 107 exec_start_elapsed_seconds: 86 [CONTEXT service_id=218 ]
+12-26 10:12:23.472  5182  5271 I Icing   : Indexing done com.google.android.gms-apps
+12-26 10:12:23.477  5569  5569 W r.myclinic.demo: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-26 10:12:23.477  5569  5569 W r.myclinic.demo: Common causes for lock verification issues are non-optimized dex code
+12-26 10:12:23.477  5569  5569 W r.myclinic.demo: and incorrect proguard optimizations.
+12-26 10:12:23.477  5569  5569 W r.myclinic.demo: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-26 10:12:23.477  5569  5569 W r.myclinic.demo: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-26 10:12:23.477  5569  5569 W r.myclinic.demo: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-26 10:12:23.477  5569  5569 W r.myclinic.demo: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-26 10:12:23.479  4566  5401 I BugleDataModel: PendingMessagesProcessor: process from ProcessPendingMessagesAction due to scheduled processing with delay 0 with queues:
+12-26 10:12:23.483  4566  4706 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 10:12:23.496  5081  5132 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:5 exec_start_elapsed_seconds: 86 [CONTEXT service_id=218 ]
+12-26 10:12:23.553  5081  5132 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:5 result: 3 elapsed_millis: 54 uptime_millis: 54 exec_start_elapsed_seconds: 86 [CONTEXT service_id=218 ]
+12-26 10:12:23.615  4566  4566 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_EXECUTE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 86601 currentTimeMillis: 1798279943615
+12-26 10:12:23.615  4566  5401 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_BACKGROUND_QUEUED_GenericWorkerQueueAction elapsedRealTime: 86601 currentTimeMillis: 1798279943615
+12-26 10:12:23.629  5182  5271 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-26 10:12:23.630  5182  5271 I Icing   : Indexing done com.google.android.gms-apps
+12-26 10:12:23.631  4566  5400 I BugleJobs: GenericWorkerQueueAction: Work found
+12-26 10:12:23.653   906   981 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@24aeece
+12-26 10:12:23.670   543  2527 W InputManager-JNI: Input channel object '5afe8d Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 10:12:23.671  5182  5271 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-26 10:12:23.703   906   981 W FrameTracker: Missed App frame:UNKNOWN: 10, 9270, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 10:12:23.703   906   981 W FrameTracker: Missed SF frame:UNKNOWN: 10, 9270, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 10:12:23.703   906   981 W FrameTracker: Missing HWUI jank callback for vsyncId: 9270, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 10:12:23.703   906   981 W FrameTracker: Missed App frame:UNKNOWN: 74, 9278, 533454202, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 10:12:23.703   906   981 W FrameTracker: Missed SF frame:UNKNOWN: 74, 9278, 533454202, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 10:12:23.703   906   981 W FrameTracker: Missed App frame:UNKNOWN: 74, 9308, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 10:12:23.703   906   981 W FrameTracker: Missed SF frame:UNKNOWN: 74, 9308, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 10:12:23.703   906   981 W FrameTracker: Missing HWUI jank callback for vsyncId: 9308, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 10:12:23.703   906   971 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-39 - not enough time since last trigger
+12-26 10:12:23.728  5081  5112 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.udc.service.UdcContextInitService started execution. cause:5 exec_start_elapsed_seconds: 86 [CONTEXT service_id=218 ]
+12-26 10:12:23.756  5182  5271 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-26 10:12:23.762  5182  5253 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-26 10:12:23.763  5182  5253 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-26 10:12:23.793  5081  5089 I .gms.persistent: Background concurrent copying GC freed 256706(13MB) AllocSpace objects, 6(396KB) LOS objects, 49% free, 14MB/29MB, paused 491us,17us total 293.130ms
+12-26 10:12:23.807  5569  5569 I Choreographer: Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-26 10:12:23.849  5081  5091 W System  : A resource failed to call close.
+12-26 10:12:23.858  4566  5401 I BugleJobs: GenericWorkerQueueAction: Rescheduling immediately to continue processing since we didn't yet reach the end.
+12-26 10:12:23.864  4566  5400 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_RESPONSE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 86850 currentTimeMillis: 1798279943864
+12-26 10:12:23.866  4566  4706 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 10:12:23.878  4566  4566 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_EXECUTE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 86864 currentTimeMillis: 1798279943878
+12-26 10:12:23.878  4566  5401 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_BACKGROUND_QUEUED_GenericWorkerQueueAction elapsedRealTime: 86864 currentTimeMillis: 1798279943878
+12-26 10:12:23.879  4566  5400 I BugleJobs: GenericWorkerQueueAction: Bailing early, no work found, no failed work found
+12-26 10:12:23.880  4566  5400 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_RESPONSE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 86866 currentTimeMillis: 1798279943880
+12-26 10:12:23.902  4566  4695 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 10:12:23.959  5182  5264 I Authzen : [DeviceStateSyncManager] Device state updated successfully.
+12-26 10:12:23.965  5081  5132 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.udc.service.UdcContextInitService finished executing. cause:5 result: 1 elapsed_millis: 284 uptime_millis: 284 exec_start_elapsed_seconds: 86 [CONTEXT service_id=218 ]
+12-26 10:12:24.512  5081  5173 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.513  5081  5173 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.540  5081  5122 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.545  5081  5122 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.546  5081  5122 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.571  5081  5120 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.576  5081  5120 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.578  5081  5120 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.599  5081  5173 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.612  5081  5173 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.614  5081  5173 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.686  5569  5595 I OpenGLRenderer: Davey! duration=1552ms; Flags=0, FrameTimelineVsyncId=9322, IntendedVsync=86060502634, Vsync=86777169272, InputEventId=0, HandleInputStart=86796227094, AnimationStart=86796230139, PerformTraversalsStart=86809797704, DrawStart=87053435429, FrameDeadline=86077169300, FrameInterval=86793375049, FrameStartTime=16666666, SyncQueued=87076114706, SyncStart=87076133604, IssueDrawCommandsStart=87076214565, SwapBuffers=87490744497, FrameCompleted=87612686573, DequeueBufferDuration=3375, QueueBufferDuration=130835, GpuCompleted=87612686573, SwapBuffersCompleted=87603945762, DisplayPresentTime=20401094660746, CommandSubmissionCompleted=87490744497,
+12-26 10:12:24.722   906   982 D SplashScreenView: Build android.window.SplashScreenView{1899230 V.E...... ......ID 0,0-0,0}
+12-26 10:12:24.722   906   982 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 10:12:24.722   906   982 D SplashScreenView: Branding: view: android.view.View{33e0ea9 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 10:12:24.734  5569  5569 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@797479d in: PAUSED
+12-26 10:12:24.734  5569  5569 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@797479d
+12-26 10:12:24.741   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 10:12:24.749  5081  5122 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.759   359   359 D Zygote  : Forked child process 5704
+12-26 10:12:24.770  5081  5122 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.771  5081  5122 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.785  5704  5704 I linic.demo.test: Late-enabling -Xcheck:jni
+12-26 10:12:24.806  5704  5704 I linic.demo.test: Using CollectorTypeCC GC.
+12-26 10:12:24.807  5704  5704 W linic.demo.test: Unexpected CPU variant for x86: x86_64.
+12-26 10:12:24.807  5704  5704 W linic.demo.test: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 10:12:24.863   435   454 I adbd    : jdwp connection from 5704
+12-26 10:12:24.944   543   619 W system_server: Long monitor contention with owner android.anim (567) at void com.android.server.wm.WindowSurfacePlacer$Traverser.run()(WindowSurfacePlacer.java:58) waiters=0 in android.app.ActivityTaskManager$RootTaskInfo com.android.server.wm.ActivityTaskManagerService.getRootTaskInfo(int, int) for 102ms
+12-26 10:12:24.962  5704  5704 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10193; state: ENABLED
+12-26 10:12:24.963  5704  5704 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10193; state: ENABLED
+12-26 10:12:24.981  5704  5704 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-26 10:12:24.984  5081  5173 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.986  5081  5173 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.987  5704  5704 D nativeloader: Configuring clns-6 for other apk /system/framework/android.test.mock.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/data/app/~~zLDMkMEQMWNELa8BfUAXtg==/com.drbadr.myclinic.demo.test-NpwnbT_SIr0CXYATISaYqA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.drbadr.myclinic.demo.test
+12-26 10:12:24.988  5704  5704 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-26 10:12:24.992  5081  5173 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:24.997  5704  5704 D nativeloader: Configuring clns-7 for other apk /system/framework/android.test.runner.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/data/app/~~zLDMkMEQMWNELa8BfUAXtg==/com.drbadr.myclinic.demo.test-NpwnbT_SIr0CXYATISaYqA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.drbadr.myclinic.demo.test
+12-26 10:12:24.998  5704  5704 W ziparchive: Unable to open '/data/app/~~zLDMkMEQMWNELa8BfUAXtg==/com.drbadr.myclinic.demo.test-NpwnbT_SIr0CXYATISaYqA==/base.dm': No such file or directory
+12-26 10:12:24.998  5704  5704 W ziparchive: Unable to open '/data/app/~~zLDMkMEQMWNELa8BfUAXtg==/com.drbadr.myclinic.demo.test-NpwnbT_SIr0CXYATISaYqA==/base.dm': No such file or directory
+12-26 10:12:25.058  5081  5122 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:25.062  5081  5122 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:25.062  5704  5704 D nativeloader: Configuring clns-8 for other apk /data/app/~~zLDMkMEQMWNELa8BfUAXtg==/com.drbadr.myclinic.demo.test-NpwnbT_SIr0CXYATISaYqA==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~zLDMkMEQMWNELa8BfUAXtg==/com.drbadr.myclinic.demo.test-NpwnbT_SIr0CXYATISaYqA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.drbadr.myclinic.demo.test
+12-26 10:12:25.065  5081  5122 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:25.080  5704  5704 V GraphicsEnvironment: Currently set values for:
+12-26 10:12:25.080  5704  5704 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-26 10:12:25.080  5704  5704 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-26 10:12:25.081  5704  5704 V GraphicsEnvironment: ANGLE GameManagerService for com.drbadr.myclinic.demo.test: false
+12-26 10:12:25.081  5704  5704 V GraphicsEnvironment: com.drbadr.myclinic.demo.test is not listed in per-application setting
+12-26 10:12:25.081  5704  5704 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-26 10:12:25.102  5704  5726 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-26 10:12:25.107  5704  5726 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-26 10:12:25.108  5704  5726 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-26 10:12:25.176  1116  1457 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 10:12:25.176  1116  1457 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 2
+12-26 10:12:25.184  5704  5704 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10193; state: DISABLED
+12-26 10:12:25.187  5704  5704 W OpenGLRenderer: Unknown dataspace 0
+12-26 10:12:25.217   425  1226 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10193 pid=5704
+12-26 10:12:25.217   425  1226 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10193 => denied (2156 us)
+12-26 10:12:25.218   425   650 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10193 pid=0
+12-26 10:12:25.218   425   650 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10193 => denied (1354 us)
+12-26 10:12:25.219   425   650 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10193 pid=0
+12-26 10:12:25.219   425   650 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10193 => denied (1593 us)
+12-26 10:12:25.219   425  1226 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10193 pid=5704
+12-26 10:12:25.219   425  1226 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10193 => denied (2219 us)
+12-26 10:12:25.220   425   650 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10193 pid=0
+12-26 10:12:25.220   425   650 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10193 => denied (425 us)
+12-26 10:12:25.224   425  1226 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10193 pid=5704
+12-26 10:12:25.224   425  1226 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10193 => denied (4776 us)
+12-26 10:12:25.304   906   906 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 10:12:25.392  5704  5724 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 10:12:25.441  5081  5089 I .gms.persistent: Background young concurrent copying GC freed 239637(13MB) AllocSpace objects, 0(0B) LOS objects, 47% free, 15MB/29MB, paused 6.895ms,23us total 66.539ms
+12-26 10:12:25.553   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-26 10:12:25.554  5704  5724 I Gralloc4: mapper 4.x is not supported
+12-26 10:12:25.617  5081  5120 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:25.628  5081  5120 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:25.628  5081  5120 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:25.661  5081  5173 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:25.680  5081  5173 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:25.681  5081  5173 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:25.794  1116  1457 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 10:12:25.794  1116  1457 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 2
+12-26 10:12:25.801  5569  5569 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@797479d in: STOPPED
+12-26 10:12:25.801  5569  5569 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@797479d
+12-26 10:12:25.847  1741  2144 I AiAiEcho: Predicting[0]:
+12-26 10:12:25.847  1741  2144 I AiAiEcho: EchoTargets:
+12-26 10:12:25.847  1741  2144 I AiAiEcho: Filtered by AiAi flag check:
+12-26 10:12:25.848  1741  2144 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 10:12:25.849  1741  2144 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 10:12:25.890  5081  5120 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:25.892  5081  5120 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:25.892   543  1739 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 10:12:25.894  5081  5120 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 10:12:25.906   543  1070 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10193 pid=0
+12-26 10:12:25.909  1188  2529 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=13, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@ac8a4e4
+12-26 10:12:25.909  5569  5569 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@797479d in: DESTROYED
+12-26 10:12:25.909  5569  5569 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 10:12:25.912   543  1070 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10193 => denied (5952 us)
+12-26 10:12:25.912   543  1070 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10193 pid=0
+12-26 10:12:25.912   543  1070 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10193 => denied (56 us)
+12-26 10:12:25.912   543  1070 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10193 pid=0
+12-26 10:12:25.913   543  1070 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10193 => denied (105 us)
+12-26 10:12:25.915  5569  5569 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@2023d96
+12-26 10:12:25.919  5704  5719 I OpenGLRenderer: Davey! duration=717ms; Flags=1, FrameTimelineVsyncId=9732, IntendedVsync=88177169216, Vsync=88177169216, InputEventId=0, HandleInputStart=88188074095, AnimationStart=88188077580, PerformTraversalsStart=88188080074, DrawStart=88573192719, FrameDeadline=88193835882, FrameInterval=88188043620, FrameStartTime=16666666, SyncQueued=88574113740, SyncStart=88574692641, IssueDrawCommandsStart=88576694772, SwapBuffers=88647849213, FrameCompleted=88894892156, DequeueBufferDuration=2294, QueueBufferDuration=98907, GpuCompleted=88894892156, SwapBuffersCompleted=88890437105, DisplayPresentTime=16496969387776, CommandSubmissionCompleted=88647849213,
+12-26 10:12:25.939   543  2350 W InputManager-JNI: Input channel object 'f71251e com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 10:12:25.943  5704  5704 I Choreographer: Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-26 10:12:25.951  1794  1794 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 10:12:26.017  1794  2692 I A       : Using proto config with mendel
+12-26 10:12:26.017  1794  2692 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 10:12:26.019  5569  5663 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@7ca0444]
+12-26 10:12:26.019  5569  5663 I TestRunner: finished: missingAFutureFollowUpDoesNotMoveItEarlier(com.drbadr.myclinic.CrossFrontEndTest)
