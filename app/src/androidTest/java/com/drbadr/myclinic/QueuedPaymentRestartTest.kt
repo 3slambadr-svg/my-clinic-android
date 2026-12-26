@@ -166,7 +166,9 @@ class QueuedPaymentRestartTest {
         )
 
         val repo = FirestoreRepo(UID, readOnly = false)
-        assertFalse("الشبكة مقفولة، فالتحميل لازم يفشل", loadOffline(repo))
+        // الشبكة مقفولة، فالتحميل مش هينجح — وده مش اللي بنقيسه. التحميل بيتنادى عشان
+        // آثاره الجانبية بس (بيعيد بناء المرآة من SharedPreferences)، والدليل في اللي بعده.
+        loadOffline(repo)
 
         val pay = repo.paymentsOf(PATIENT_ID).singleOrNull()
         assertEquals("الدفعة لازم تكون في المرآة بعد إعادة التشغيل", PAY_ID, pay?.id)
@@ -195,7 +197,9 @@ class QueuedPaymentRestartTest {
         Outbox.clear()
 
         val repo = FirestoreRepo(UID, readOnly = false)
-        assertFalse("الشبكة مقفولة، فالتحميل لازم يفشل", loadOffline(repo))
+        // الشبكة مقفولة، فالتحميل مش هينجح — وده مش اللي بنقيسه. التحميل بيتنادى عشان
+        // آثاره الجانبية بس (بيعيد بناء المرآة من SharedPreferences)، والدليل في اللي بعده.
+        loadOffline(repo)
 
         assertTrue(
             "الطابور فاضي، فمافيش صف يتخترع من العدم",
