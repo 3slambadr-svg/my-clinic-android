@@ -1,5 +1,7 @@
 {
-  "lanes": "api34-small",
-  "checks": "C29b",
-  "why": "the armed lock screen only, on the smallest device: the app arms the print on the first password login, so this walks that path and photographs the screen afterwards. One job, so it does not queue behind the nine-lane round already running."
+  "lanes": "all",
+  "checks": "all",
+  "proof": "C29b",
+  "proof_lane": "api34-small",
+  "why": "the nine walks that were cancelled at 16:04 are re-run on the current head, plus the reserved proof job for the armed lock screen."
 }
