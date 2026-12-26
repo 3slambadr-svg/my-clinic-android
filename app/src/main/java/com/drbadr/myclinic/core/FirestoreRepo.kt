@@ -245,6 +245,7 @@ class FirestoreRepo(
                             isFollowUp = bool(d, "followUp"),
                             note = str(d, "notes").ifBlank { str(d, "note") },
                             serviceName = str(d, "serviceName"),
+                            serviceId = str(d, "serviceId"),
                             price = num(d, "price"),
                             discount = num(d, "discount"),
                             serviceGross = num(d, "serviceGross"),
@@ -690,7 +691,8 @@ class FirestoreRepo(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
             "status" to b.status, "phone" to (patient(b.patientId)?.phone ?: ""),
-            "price" to b.price, "serviceName" to b.serviceName, "discount" to b.discount,
+            "price" to b.price, "serviceName" to b.serviceName, "serviceId" to b.serviceId,
+            "discount" to b.discount,
             "serviceGross" to b.serviceGross,
             "notes" to b.note, "createdAt" to Instant.now().toString(),
             "followUp" to b.isFollowUp, "fromFollowup" to b.isFollowUp,
@@ -714,10 +716,11 @@ class FirestoreRepo(
         return patchExisting("bookings", b.id, mapOf(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
-            "price" to b.price, "serviceName" to b.serviceName, "discount" to b.discount,
+            "price" to b.price, "serviceName" to b.serviceName, "serviceId" to b.serviceId,
+            "discount" to b.discount,
             "serviceGross" to gross,
             "items" to listOf(
-                mapOf("serviceId" to "", "name" to b.serviceName, "price" to gross, "qty" to 1)
+                mapOf("serviceId" to b.serviceId, "name" to b.serviceName, "price" to gross, "qty" to 1)
             ),
             "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()

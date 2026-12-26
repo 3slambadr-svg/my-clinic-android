@@ -96,6 +96,8 @@ data class Booking(
     val note: String = "",
     /** اسم الخدمة اللي الحجز عليها — سطر الطابور في الصفحة بيطبعه (`app.js:1972`). */
     val serviceName: String = "",
+    /** معرّف الخدمة اللي الحجز عليها (`services/{id}`) — بيمشي لسطر الزيارة عند الحساب. */
+    val serviceId: String = "",
     /** سعر الخدمة وقت الحجز (`price` في المستند)، والخصم لو فيه (`discount`). */
     val price: Double = 0.0,
     val discount: Double = 0.0,
