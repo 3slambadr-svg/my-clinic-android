@@ -27,7 +27,7 @@ import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.core.VisitLine
-import com.drbadr.myclinic.core.visitLineLimitRefusal
+import com.drbadr.myclinic.core.visitWriteRefusal
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.ui.LocalPalette
 import java.time.Instant
@@ -126,21 +126,18 @@ fun AddVisitDialog(
             TextButton(onClick = {
                 val lines = services.filter { it.id in picked.value }
                     .map { VisitLine(it.id, it.name, it.price) }
+                // الحارس المحلي: بيقول أي سبب بالاسم (بنود أكتر من الحد، كمية مش 1،
+                // أو سعر مش من القايمة) قبل ما الكتابة تروح للسحابة وتترفض في صمت
+                // والطابور يعيد للأبد. صاحب accounts مش داخل في الحارس.
+                val draft = Visit(newId("v"), patient.id, Instant.now(), lines, discount = disc, priceOverride = net)
+                val refusal = visitWriteRefusal(draft, services, allowed)
                 if (lines.isEmpty()) {
                     onDone("اختار خدمة واحدة على الأقل")
-                } else if (visitLineLimitRefusal(lines.size, allowed) != null) {
-                    // القاعدة بتسمح بأربع بنود بالكتير (أربع get لكل طلب). فوق كده
-                    // السحابة بترفض والطابور بيعيد للأبد من غير رسالة — فبنرفض هنا
-                    // وبنقول السبب، بدل جدار مش باين.
-                    onDone(visitLineLimitRefusal(lines.size, allowed)!!)
+                } else if (refusal != null) {
+                    onDone(refusal)
                 } else {
                     // الصافي هو اللي بيتخزّن كسعر الزيارة، والخصم في خانته
-                    repo.addVisit(
-                        Visit(
-                            newId("v"), patient.id, Instant.now(), lines,
-                            discount = disc, priceOverride = net
-                        )
-                    )
+                    repo.addVisit(draft)
                     onDone("الزيارة اتسجلت")
                     onClose()
                 }

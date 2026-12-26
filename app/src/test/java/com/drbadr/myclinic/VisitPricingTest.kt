@@ -5,6 +5,7 @@ import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.core.VisitLine
 import com.drbadr.myclinic.core.pricedFromList
 import com.drbadr.myclinic.core.visitLineLimitRefusal
+import com.drbadr.myclinic.core.visitWriteRefusal
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -119,5 +120,51 @@ class VisitLineLimitTest {
     @Test
     fun one_line_is_allowed() {
         assertNull(visitLineLimitRefusal(1, hasAccounts = false))
+    }
+}
+
+/** الحارس المحلي: تلات أسباب، وكل واحد بيتقال بالاسم. */
+class VisitWriteRefusalTest {
+
+    private val services = listOf(
+        Service("s1", "حشو", 300.0),
+        Service("s2", "تنظيف", 150.0)
+    )
+
+    private fun v(lines: List<VisitLine>, discount: Double = 0.0, override: Double? = null) =
+        Visit("v1", "p1", Instant.parse("2026-12-26T10:00:00Z"), lines, discount, override)
+
+    @Test
+    fun a_clean_two_line_visit_is_allowed() {
+        assertNull(visitWriteRefusal(v(listOf(VisitLine("s1", "حشو", 300.0), VisitLine("s2", "تنظيف", 150.0))), services, false))
+    }
+
+    @Test
+    fun five_lines_is_refused_and_the_message_names_the_limit() {
+        val lines = List(5) { VisitLine("s1", "حشو", 300.0) }
+        val why = visitWriteRefusal(v(lines), services, false)
+        assertNotNull(why)
+        assertTrue("لازم تقول الحد", why!!.contains("4"))
+    }
+
+    @Test
+    fun a_quantity_other_than_one_is_refused_and_the_message_names_it() {
+        val why = visitWriteRefusal(v(listOf(VisitLine("s1", "حشو", 300.0, qty = 2))), services, false)
+        assertNotNull(why)
+        assertTrue("لازم تقول الكمية", why!!.contains("2"))
+        assertTrue("ولازم تقول إن الحل سطرين", why.contains("سطرين"))
+    }
+
+    @Test
+    fun a_price_off_the_list_is_refused_and_the_message_names_it() {
+        val why = visitWriteRefusal(v(listOf(VisitLine("s1", "حشو", 250.0))), services, false)
+        assertNotNull(why)
+        assertTrue("لازم تقول إن السعر مش من القايمة", why!!.contains("قايمة الأسعار"))
+    }
+
+    @Test
+    fun the_accounts_owner_is_never_refused_locally() {
+        val lines = List(6) { VisitLine("s1", "حشو", 300.0, qty = 2) }
+        assertNull("القاعدة بتسمح له مباشرة", visitWriteRefusal(v(lines), services, true))
     }
 }

@@ -40,6 +40,10 @@ fun pricedFromList(v: Visit, services: List<Service>): Boolean {
         if (line.price <= 0.0) return false
         // المقارنة بالقروش مش بـDouble: 100.0 و100.00000001 مش نفس السعر.
         if (Money.piastersOf(line.price) != Money.piastersOf(svc.price)) return false
+        // v8: الكمية 1 بالظبط. الكمية كلها بإيد الكاتب ومفيش حاجة تربطها باللي اتعمل
+        // فعلاً — سطر بسعر القايمة وqty=3 بيضاعف الحساب، وده تحكم في السعر مش من حق
+        // المساعد. الغياب = 1، فالصفحة مش متأثرة.
+        if (line.qty != 1) return false
     }
     return true
 }
@@ -66,4 +70,33 @@ fun visitLineLimitRefusal(lineCount: Int, hasAccounts: Boolean): String? {
     if (lineCount <= MAX_LIST_CHECKED_LINES) return null
     return "الزيارة فيها $lineCount بنود — الحد $MAX_LIST_CHECKED_LINES بنود للكتابة من غير " +
         "صلاحية الحسابات. اقسمها على أكتر من زيارة، أو خلي الدكتور يسجلها."
+}
+
+/**
+ * أول سبب يمنع كتابة الزيارة محليًا — بالاسم، مش رفض صامت.
+ *
+ * تلات أسباب، وكل واحد ليه رسالة بتقول هو إيه:
+ * 1. **أكتر من [MAX_LIST_CHECKED_LINES] بنود** — القاعدة بتسمح بأربع `get()`.
+ * 2. **بند بكمية مش 1** — v8 بيثبّت الكمية على 1 لغير صاحب `accounts`.
+ * 3. **سعر مش من القايمة** — مفيش إثبات إن الرقم جه من `services`.
+ *
+ * `null` معناها اكتب. وصاحب `accounts` مش داخل في أي واحدة منهم: القاعدة بتسمح له
+ * مباشرة، ومنعه هنا كان هيبقى عيب في التطبيق مش حرص.
+ */
+fun visitWriteRefusal(v: Visit, services: List<Service>, hasAccounts: Boolean): String? {
+    if (hasAccounts) return null
+    if (v.services.size > MAX_LIST_CHECKED_LINES) {
+        return "الزيارة فيها ${v.services.size} بنود — الحد $MAX_LIST_CHECKED_LINES بنود للكتابة من غير " +
+            "صلاحية الحسابات. اقسمها على أكتر من زيارة، أو خلي الدكتور يسجلها."
+    }
+    val many = v.services.firstOrNull { it.qty != 1 }
+    if (many != null) {
+        return "«${many.name}» بكمية ${many.qty} — من غير صلاحية الحسابات الكمية 1 بس. " +
+            "سجّل الخدمة مرتين كسطرين بدل كمية."
+    }
+    if (!pricedFromList(v, services)) {
+        return "الزيارة دي فيها سعر مش من قايمة الأسعار (أو خصم/سعر مكتوب بالإيد) — " +
+            "الكتابة من غير صلاحية الحسابات بسعر القايمة بالحرف. خلي الدكتور يسجلها."
+    }
+    return null
 }
