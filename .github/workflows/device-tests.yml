@@ -175,6 +175,26 @@ jobs:
             printf '\nrun=%s lane=%s font=%s sha=%s\n' "$GITHUB_RUN_ID" "${{ matrix.lane.name }}" "$LANE_FONT" "$GITHUB_SHA" >> results/layout/layout-report.log || true;
             exit $rc
 
+      # A lane that never got to the queued-payment phases used to look like a lane
+      # that ran them and passed, because nothing asserted the verdict file existed.
+      # NOT-MEASURED is a third outcome: not a pass, not a test failure.
+      - name: The queued-payment lane must produce a verdict or say NOT-MEASURED
+        if: always() && matrix.lane.name == 'api34-small'
+        run: |
+          if [ -s results/queued/verdict.txt ]; then
+            echo "queued-payment verdict: $(cat results/queued/verdict.txt)"
+            exit 0
+          fi
+          mkdir -p results/queued
+          {
+            echo "NOT-MEASURED"
+            echo "api34-small produced no results/queued/verdict.txt."
+            echo "The queued-payment phases did not run, so money persistence across a kill was NOT measured."
+            echo "run=$GITHUB_RUN_ID sha=$GITHUB_SHA"
+          } > results/queued/NOT-MEASURED.txt
+          echo "::error::NOT-MEASURED - the queued-payment lane produced no verdict; this is not a test result and not a pass"
+          exit 1
+
       - name: Keep the evidence as an artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -183,6 +203,7 @@ jobs:
           path: |
             results/layout/
             results/probe/
+            results/queued/
             results/biometric/
             app/build/outputs/androidTest-results/connected/
             app/build/reports/androidTests/connected/
