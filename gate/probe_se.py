@@ -560,6 +560,83 @@ def expenses_add_and_delete():
                 else "no confirmation after delete, and the 250 row is still on the screen"))
 
 
+AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+
+
+def money_value(text):
+    """«1,200 ج.م» → 1200.0 — الرقم اللي على الشاشة، مش اللي في الكود."""
+    digits = "".join(ch for ch in (text or "").translate(AR_DIGITS) if ch.isdigit() or ch in ".,")
+    digits = digits.replace(",", "")
+    try:
+        return float(digits)
+    except Exception:
+        return None
+
+
+def value_after(label):
+    """النص اللي تحت اللافتة مباشرة — زي «إجمالي الشهر» وفوقه الرقم."""
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        return None
+    texts = [(n["text"] or "").strip() for n in nodes]
+    for i, t in enumerate(texts):
+        if t == label:
+            for nxt in texts[i + 1:i + 4]:
+                if nxt:
+                    return nxt
+    return None
+
+
+def expenses_amount_on_screen():
+    """P23 المصروف اللي بيتسجل: الرقم بيتقرا من الشاشة، مش من رسالة نجاح.
+
+    الفحص اللي قبله كان بيقف عند «المصروف اتسجل»، والرسالة دي بتقول إن الحفظ رجع
+    مش إن الرقم اللي دخل هو اللي ظهر. نفس درس P22: اقرا اللي الشاشة بتقوله.
+    بيسجّل 250 رواتب ويسأل تلات حاجات: الإجمالي زاد 250، والصف الجديد مكتوب عليه
+    250، والصفحة لسه فيها «آخر المصروفات».
+    """
+    goto("المصروفات", ["إجمالي الشهر", "أنواع المصروفات"], "expenses")
+    scroll_to_top()
+    before_txt = value_after("إجمالي الشهر")
+    before = money_value(before_txt)
+    shot("23a_total_before.png")
+    if not tap_label("+ مصروف جديد"):
+        return rec("P23", "expense_amount_on_screen", False, "«+ مصروف جديد» not on the screen")
+    tap_label("رواتب", exact=True)
+    type_into("المبلغ", "250")
+    if not save_dialog():
+        return rec("P23", "expense_amount_on_screen", False, "«حفظ» was not on the dialog")
+    scroll_to_top()
+    wait_any(["المصروف اتسجل"], 8.0)
+    time.sleep(1.0)
+    after_txt = value_after("إجمالي الشهر")
+    after = money_value(after_txt)
+    moved = before is not None and after is not None and abs((after - before) - 250.0) < 0.51
+    shot("23b_total_after.png")
+    row = None
+    for _ in range(6):
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            nodes = []
+        texts = [(n["text"] or "").strip() for n in nodes]
+        row = next((t for t in texts if money_value(t) == 250.0 and "ج.م" in t), None)
+        if row:
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+    shot("23c_expense_row.png")
+    ok = bool(moved and row)
+    if ok:
+        detail = ("the month total moved %s → %s (250 exactly) and the row reads «%s»"
+                  % (before_txt, after_txt, row))
+    else:
+        detail = ("total before=«%s» after=«%s» moved_by_250=%s · row «250 ج.م» on screen=%s"
+                  % (before_txt, after_txt, moved, row))
+    return rec("P23", "expense_amount_on_screen", ok, detail)
+
+
 def supplies_screen():
     ok = rec("P10", "supplies_opens",
              goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies"),
@@ -984,6 +1061,7 @@ def main():
             drawer_rows_navigate()
             expenses_screen()
             expenses_add_and_delete()
+            expenses_amount_on_screen()
             supplies_screen()
             supplies_item_cycle()
             supplies_order_button()
