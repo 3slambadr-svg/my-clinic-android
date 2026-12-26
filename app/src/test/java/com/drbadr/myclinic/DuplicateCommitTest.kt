@@ -94,6 +94,31 @@ class DuplicateCommitTest {
         assertTrue("والحارس بيفضل مقفول بعد الدوران", restored.isBusy())
     }
 
+    @Test
+    fun oneAttemptWritesOneStorePaymentAndOneExpense() {
+        val repo = repo()
+        val paysBefore = repo.storePaysOf("st1").size
+        val expBefore = repo.expenses().size
+        val attempt = WriteAttempt.fresh("sp")
+
+        assertTrue(attempt.begin())
+        repo.addStorePay("st1", 300.0, "2026-12-25", "قفازات", attempt.id)
+        if (attempt.begin()) repo.addStorePay("st1", 300.0, "2026-12-25", "قفازات", attempt.id)
+
+        assertEquals("محاولة واحدة = دفعة استور واحدة", paysBefore + 1, repo.storePaysOf("st1").size)
+        assertEquals("ومصروفها واحد كمان", expBefore + 1, repo.expenses().size)
+        assertEquals(1, repo.storePaysOf("st1").count { it.id == attempt.id })
+    }
+
+    @Test
+    fun aStorePaymentWithoutAnAttemptStillWrites() {
+        // المنادين القدام بيبعتوا أربعة أرچيومنتس، ولازم يفضلوا شغالين.
+        val repo = repo()
+        val before = repo.storePaysOf("st1").size
+        repo.addStorePay("st1", 120.0, "2026-12-25", "")
+        assertEquals(before + 1, repo.storePaysOf("st1").size)
+    }
+
     private fun booking(id: String, day: LocalDate) = Booking(
         id = id,
         patientId = "p1",
