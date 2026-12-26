@@ -1,0 +1,438 @@
+12-26 15:39:40.490  5146  5254 I TestRunner: started: sevenDigitMoneyKeepsItsCurrencyOnTheLeft(com.drbadr.myclinic.layout.BidiAndFormatTest)
+12-26 15:39:40.516  5146  5254 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@4403b78]
+12-26 15:39:40.516  5146  6644 W Firestore: (25.1.1) [WriteStream]: (56d3fe5) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 34474): connect failed: ECONNREFUSED (Connection refused)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 15:39:40.516  5146  6644 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 15:39:40.516  5146  6644 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 15:39:40.516  5146  6644 W Firestore: 	... 15 more
+12-26 15:39:40.516  5146  6644 W Firestore: }.
+12-26 15:39:40.558  5146  5254 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 15:39:40.697  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@e06a6bc in: PRE_ON_CREATE
+12-26 15:39:40.698  5146  5146 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 15:39:40.713  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@e06a6bc in: CREATED
+12-26 15:39:40.714  5146  5146 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@e06a6bc
+12-26 15:39:40.716  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@e06a6bc in: STARTED
+12-26 15:39:40.716  5146  5146 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@e06a6bc
+12-26 15:39:40.717  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@e06a6bc in: RESUMED
+12-26 15:39:40.717  5146  5146 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@e06a6bc
+12-26 15:39:40.724   909   963 D SplashScreenView: Build android.window.SplashScreenView{bb132d6 V.E...... ......ID 0,0-0,0}
+12-26 15:39:40.724   909   963 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 15:39:40.724   909   963 D SplashScreenView: Branding: view: android.view.View{f740957 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 15:39:40.733   909   962 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8df8377
+12-26 15:39:40.735   546  2142 W InputManager-JNI: Input channel object 'f9f194a Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 15:39:40.746  5146  5146 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 15:39:40.880  1179  1179 D SearchTargetUtil:  query= size=15
+12-26 15:39:40.880  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=merry christmas blessings,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=merry christmas blessings searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 8264ad8c-9c5d-4a3d-8a6d-083321eb9d57
+12-26 15:39:40.880  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=warren buffett successor cash signal,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=warren buffett successor cash signal searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f5bf5cc7-3b0c-42fe-9a08-49a03c55d453
+12-26 15:39:40.881  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=denver broncos vs buffalo bills,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=denver broncos vs buffalo bills searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: edc0eeb7-cab5-42d0-bf2b-ba32c0df7d01
+12-26 15:39:40.881  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=doj epstein files,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=doj epstein files searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 42614481-07f4-4e05-a91c-32dc07a417b5
+12-26 15:39:40.881  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=plastic warhound titan,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=plastic warhound titan searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 06064099-95c3-41d6-87ad-c4668d06fb09
+12-26 15:39:40.881  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=lukas tomka hockey,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=lukas tomka hockey searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 14467154-da93-4aff-abb3-beac07f020b8
+12-26 15:39:40.881  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=vanguard morningstar growth etf performance,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=vanguard morningstar growth etf performance searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f595a863-f121-4016-81a4-e07b72899312
+12-26 15:39:40.881  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=best boxing day sales deals,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=best boxing day sales deals searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: fd1233b0-322e-450f-aed3-ad91d64958ff
+12-26 15:39:40.881  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=keke palmer son leo christmas,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=keke palmer son leo christmas searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 815cfe06-bfd3-4c79-95d3-813c9f317d46
+12-26 15:39:40.881  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=restaurants open on christmas eve,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=restaurants open on christmas eve searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 02d132ac-bf4c-440f-bf0d-97cdf0cb0473
+12-26 15:39:40.881  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nfl football playoff picture,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=nfl football playoff picture searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: cab25cdc-3261-4a81-a52a-b8f6963a0ed8
+12-26 15:39:40.881  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=maldives bans christmas celebrations,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=maldives bans christmas celebrations searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 6dd7dea4-4a22-467c-98e0-cb7c66bff967
+12-26 15:39:40.881  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=kingdom hearts anniversary collectibles,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=kingdom hearts anniversary collectibles searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 8840d83e-fb05-4c77-81b1-292ed94e3d09
+12-26 15:39:40.881  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=shah rukh khan king movie review,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=shah rukh khan king movie review searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b39e9d41-9a61-4926-bc03-cd7fc8034d44
+12-26 15:39:40.881  1179  1179 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=electric vehicle,group_id=web406389,response_id=ef5bbb48-ce67-4a31-b62a-c3b9dd3a3847,support_query_builder=false,} searchAction=electric vehicle searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 504fb6f0-53d7-4ad1-938a-b67309f34350
+12-26 15:39:41.149   546   565 W ziparchive: Unable to open '/data/app/~~dMD_xeVdaYDL7Co26IfhZA==/com.drbadr.myclinic.demo-1zRMh8uSJBOsVde02rin8g==/base.dm': No such file or directory
+12-26 15:39:41.157   546   565 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity for user 0: +588ms
+12-26 15:39:41.318   909   909 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 15:39:41.479  1112  1414 D BtGatt.ScanManager: uid 10124 isForeground true scanMode -1
+12-26 15:39:41.481  1112  1414 D BtGatt.ScanManager: uid 10124 isForeground true scanMode -1
+12-26 15:39:41.539  5146  5254 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-26 15:39:41.540  1179  2558 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 15:39:41.563  1870  2565 W SearchServiceCore: Abort, client detached.
+12-26 15:39:41.566  1179  1216 I ImeTracker: com.google.android.apps.nexuslauncher:a9fb6b: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 15:39:41.566  1179  1216 I ImeTracker: com.google.android.apps.nexuslauncher:a9fb6b: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 15:39:41.567  1179  1194 I IPCThreadState: oneway function results for code 2 on binder at 0x785bff6e1f70 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 15:39:41.567  1870  3295 I PBSessionCacheImpl: Deleted sessionId[8226145274969053] from persistence.
+12-26 15:39:41.739  5281  5281 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e3469e9
+12-26 15:39:41.745   909   962 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@a65a662
+12-26 15:39:41.747   546  2335 W InputManager-JNI: Input channel object '741537c Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 15:39:41.755   546  1859 W InputManager-JNI: Input channel object '2602bf0 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 15:39:42.517  6001  6001 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 15:39:43.403  5146  5146 I ActivityThread: Schedule relaunch activity: com.drbadr.myclinic.MainActivity
+12-26 15:39:43.405  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@e06a6bc in: PAUSED
+12-26 15:39:43.405  5146  5146 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@e06a6bc
+12-26 15:39:43.406  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@e06a6bc in: STOPPED
+12-26 15:39:43.406  5146  5146 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@e06a6bc
+12-26 15:39:43.419  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@e06a6bc in: DESTROYED
+12-26 15:39:43.420  5146  5146 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 15:39:43.423  5146  5146 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@a10e897
+12-26 15:39:43.424  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@75dad88 in: PRE_ON_CREATE
+12-26 15:39:43.425  5146  5146 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was DESTROYED
+12-26 15:39:43.432  5146  5146 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 15:39:43.462  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@75dad88 in: CREATED
+12-26 15:39:43.462  5146  5146 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@75dad88
+12-26 15:39:43.465  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@75dad88 in: STARTED
+12-26 15:39:43.465  5146  5146 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@75dad88
+12-26 15:39:43.466  5146  6653 D TrafficStats: tagSocket(133) with statsTag=0xffffffff, statsUid=-1
+12-26 15:39:43.466  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@75dad88 in: RESUMED
+12-26 15:39:43.467  5146  5146 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@75dad88
+12-26 15:39:43.508  5146  5267 D EGL_emulation: app_time_stats: avg=1180.57ms min=1084.71ms max=1276.42ms count=2
+12-26 15:39:43.750  5146  5254 I layout-test: FONT requested=1.0 applied=1.0 screen=393x777dp window=Measured(w=1080, h=2340)
+12-26 15:39:43.783  5146  5254 I layout-test: TAP tab «الحجوزات» #0/1 bounds=Rect.fromLTRB(630.0, 1938.0, 810.0, 2031.0)
+12-26 15:39:44.169   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 15:39:44.328   909   909 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 15:39:44.547  5146  5267 D EGL_emulation: app_time_stats: avg=168.55ms min=107.93ms max=342.79ms count=6
+12-26 15:39:44.867  5146  5146 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-26 15:39:44.867  5146  5146 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-26 15:39:45.549  5146  5267 D EGL_emulation: app_time_stats: avg=121.30ms min=88.70ms max=149.95ms count=8
+12-26 15:39:45.786  5146  5160 I OpenGLRenderer: Davey! duration=742ms; Flags=1, FrameTimelineVsyncId=125030, IntendedVsync=418837732185, Vsync=419104398841, InputEventId=0, HandleInputStart=419113437944, AnimationStart=419113448174, PerformTraversalsStart=419113681460, DrawStart=419506211945, FrameDeadline=418854398851, FrameInterval=419111325869, FrameStartTime=16666666, SyncQueued=419531249690, SyncStart=419626244235, IssueDrawCommandsStart=419626305078, SwapBuffers=419646652771, FrameCompleted=419675559876, DequeueBufferDuration=2935, QueueBufferDuration=145492, GpuCompleted=419675559876, SwapBuffersCompleted=419661807763, DisplayPresentTime=1, CommandSubmissionCompleted=419646652771,
+12-26 15:39:45.800  5146  5146 I Choreographer: Skipped 45 frames!  The application may be doing too much work on its main thread.
+12-26 15:39:45.990  5146  5161 I OpenGLRenderer: Davey! duration=833ms; Flags=0, FrameTimelineVsyncId=125076, IntendedVsync=419121065507, Vsync=419871065477, InputEventId=0, HandleInputStart=419874139874, AnimationStart=419874143020, PerformTraversalsStart=419874181833, DrawStart=419879493706, FrameDeadline=419704398817, FrameInterval=419873848610, FrameStartTime=16666666, SyncQueued=419879694942, SyncStart=419884043946, IssueDrawCommandsStart=419886253084, SwapBuffers=419889896350, FrameCompleted=419959285525, DequeueBufferDuration=3727, QueueBufferDuration=300912, GpuCompleted=419959285525, SwapBuffersCompleted=419899727176, DisplayPresentTime=0, CommandSubmissionCompleted=419889896350,
+12-26 15:39:46.123  5146  5161 I OpenGLRenderer: Davey! duration=895ms; Flags=0, FrameTimelineVsyncId=125076, IntendedVsync=419121065507, Vsync=419871065477, InputEventId=0, HandleInputStart=419874139874, AnimationStart=419874143020, PerformTraversalsStart=419874181833, DrawStart=419884385094, FrameDeadline=419904398809, FrameInterval=419873848610, FrameStartTime=16666666, SyncQueued=419886025088, SyncStart=419945196924, IssueDrawCommandsStart=419945382581, SwapBuffers=419947717313, FrameCompleted=420076154942, DequeueBufferDuration=2576, QueueBufferDuration=156522, GpuCompleted=420076154942, SwapBuffersCompleted=420055471882, DisplayPresentTime=132340928723248, CommandSubmissionCompleted=419947717313,
+12-26 15:39:46.623  5146  5267 D EGL_emulation: app_time_stats: avg=148.86ms min=102.78ms max=208.73ms count=7
+12-26 15:39:46.742  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:f1637966: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 15:39:46.743  5146  5146 D InsetsController: show(ime(), fromIme=false)
+12-26 15:39:46.753  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:f1637966: onFailed at PHASE_CLIENT_REQUEST_IME_SHOW
+12-26 15:39:46.967  5146  5267 D EGL_emulation: app_time_stats: avg=344.88ms min=166.84ms max=647.76ms count=4
+12-26 15:39:47.241  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:574f41f2: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 15:39:47.241  5146  5146 D InsetsController: show(ime(), fromIme=false)
+12-26 15:39:47.242  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:574f41f2: onFailed at PHASE_CLIENT_REQUEST_IME_SHOW
+12-26 15:39:47.332   909   909 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 15:39:47.440  5146  5146 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@3fadeb9
+12-26 15:39:47.467  5146  5267 D OpenGLRenderer: endAllActiveAnimators on 0x785b2f710c20 (UnprojectedRipple) with handle 0x785bff6f5e00
+12-26 15:39:47.468   546  2344 W InputManager-JNI: Input channel object '42a3de0 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 15:39:47.505  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:d06896f0: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 15:39:47.505  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:d06896f0: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 15:39:47.578  5146  5254 I layout-test: TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(90.0, 1938.0, 270.0, 2031.0)
+12-26 15:39:47.787  5146  5267 D EGL_emulation: app_time_stats: avg=578.15ms min=143.75ms max=1012.56ms count=2
+12-26 15:39:48.098  5146  5155 I r.myclinic.demo: Background concurrent copying GC freed 263313(10MB) AllocSpace objects, 9(316KB) LOS objects, 49% free, 13MB/27MB, paused 803us,20us total 276.432ms
+12-26 15:39:48.294  5146  6644 W Firestore: (25.1.1) [WriteStream]: (56d3fe5) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 34474): connect failed: ECONNREFUSED (Connection refused)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 15:39:48.294  5146  6644 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 15:39:48.294  5146  6644 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 15:39:48.294  5146  6644 W Firestore: 	... 15 more
+12-26 15:39:48.294  5146  6644 W Firestore: }.
+12-26 15:39:48.869  5146  5267 D EGL_emulation: app_time_stats: avg=103.26ms min=59.65ms max=160.43ms count=10
+12-26 15:39:50.336   909   909 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 15:39:51.548  1870  2565 I WorkerManager: dispose()
+12-26 15:39:51.548  1870  2565 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 15:39:54.164   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 15:39:55.237  5146  6644 W Firestore: (25.1.1) [WriteStream]: (56d3fe5) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 34474): connect failed: ECONNREFUSED (Connection refused)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 15:39:55.237  5146  6644 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 15:39:55.237  5146  6644 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 15:39:55.237  5146  6644 W Firestore: 	... 15 more
+12-26 15:39:55.237  5146  6644 W Firestore: }.
+12-26 15:39:57.141  5146  5146 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-26 15:39:57.141  5146  5146 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-26 15:39:57.145  5146  5267 D EGL_emulation: app_time_stats: avg=2063.58ms min=63.23ms max=7971.10ms count=4
+12-26 15:39:57.751  5146  5146 I Choreographer: Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-26 15:39:58.275  5146  5267 D EGL_emulation: app_time_stats: avg=137.22ms min=102.88ms max=213.17ms count=8
+12-26 15:39:58.536  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:bb891d73: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 15:39:58.536  5146  5146 D InsetsController: show(ime(), fromIme=false)
+12-26 15:39:58.537  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:bb891d73: onFailed at PHASE_CLIENT_REQUEST_IME_SHOW
+12-26 15:39:58.936  5146  5267 D EGL_emulation: app_time_stats: avg=254.07ms min=126.60ms max=571.12ms count=5
+12-26 15:39:58.965  5146  5154 I r.myclinic.demo: JIT allocated 50KB for compiled code of void com.drbadr.myclinic.ui.PaymentsScreenKt$PaymentDialog$4$1.invoke(androidx.compose.runtime.Composer, int)
+12-26 15:39:58.965  5146  5154 I r.myclinic.demo: Compiler allocated 7876KB to compile void com.drbadr.myclinic.ui.PaymentsScreenKt$PaymentDialog$4$1.invoke(androidx.compose.runtime.Composer, int)
+12-26 15:39:59.056  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:b7d66da: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 15:39:59.056  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:b7d66da: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 15:39:59.059  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:63ce8812: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-26 15:39:59.059  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:63ce8812: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 15:39:59.059  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:63ce8812: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-26 15:39:59.060   546  2344 I ImeTracker: com.drbadr.myclinic.demo:63ce8812: setFinished on previously finished token at PHASE_CLIENT_APPLY_ANIMATION with STATUS_CANCEL
+12-26 15:39:59.162  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:84ad1987: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-26 15:39:59.162  5146  5146 D InsetsController: show(ime(), fromIme=false)
+12-26 15:39:59.163  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:84ad1987: onFailed at PHASE_CLIENT_REQUEST_IME_SHOW
+12-26 15:39:59.350   909   909 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 15:39:59.950  5146  5267 D EGL_emulation: app_time_stats: avg=67.69ms min=26.89ms max=130.41ms count=14
+12-26 15:40:00.011  1782  2140 I AiAiEcho: Predicting[0]:
+12-26 15:40:00.011  1782  2140 I AiAiEcho: EchoTargets:
+12-26 15:40:00.011  1782  2140 I AiAiEcho: Filtered by AiAi flag check:
+12-26 15:40:00.011  1782  2140 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 15:40:00.012  1782  2140 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-26 15:40:00.025   909   909 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-26 15:40:00.035   909   983 D EGL_emulation: app_time_stats: avg=3428.96ms min=34.81ms max=26815.01ms count=8
+12-26 15:40:01.002  5146  5267 D EGL_emulation: app_time_stats: avg=70.53ms min=53.80ms max=108.31ms count=13
+12-26 15:40:01.015  5146  5155 I r.myclinic.demo: Background young concurrent copying GC freed 401808(12MB) AllocSpace objects, 1(24KB) LOS objects, 45% free, 14MB/27MB, paused 11.687ms,16us total 52.112ms
+12-26 15:40:02.081  5146  5267 D EGL_emulation: app_time_stats: avg=75.63ms min=51.10ms max=96.00ms count=13
+12-26 15:40:03.128  5146  5267 D EGL_emulation: app_time_stats: avg=73.23ms min=40.50ms max=93.97ms count=13
+12-26 15:40:04.146  5146  5267 D EGL_emulation: app_time_stats: avg=76.53ms min=56.92ms max=93.64ms count=12
+12-26 15:40:04.183   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 15:40:05.159  5146  6644 W Firestore: (25.1.1) [WriteStream]: (56d3fe5) Stream closed with status: Status{code=UNAVAILABLE, description=null, cause=java.net.ConnectException: failed to connect to /10.0.2.2 (port 8080) from /:: (port 34474): connect failed: ECONNREFUSED (Connection refused)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:187)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at java.net.Socket.connect(Socket.java:646)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at java.net.Socket.connect(Socket.java:595)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at java.net.Socket.<init>(Socket.java:475)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at java.net.Socket.<init>(Socket.java:275)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:285)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at io.grpc.okhttp.OkHttpClientTransport$3.run(OkHttpClientTransport.java:536)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 15:40:05.159  5146  6644 W Firestore: Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at libcore.io.Linux.connect(Native Method)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:158)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:201)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at libcore.io.IoBridge.connectErrno(IoBridge.java:201)
+12-26 15:40:05.159  5146  6644 W Firestore: 	at libcore.io.IoBridge.connect(IoBridge.java:179)
+12-26 15:40:05.159  5146  6644 W Firestore: 	... 15 more
+12-26 15:40:05.159  5146  6644 W Firestore: }.
+12-26 15:40:05.191  5146  5267 D EGL_emulation: app_time_stats: avg=70.26ms min=49.73ms max=91.41ms count=13
+12-26 15:40:08.300  4168  4168 I GH.IconVerifyService: triggerSource = BOOT_COMPLETE, componentState = 2
+12-26 15:40:08.313  5934  6072 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 442 [CONTEXT service_id=218 ]
+12-26 15:40:08.314  5934  7456 V NFC     : this device does not have NFC support
+12-26 15:40:08.314  5934  7456 W TapAndPay: NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-26 15:40:08.314  5934  7456 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-26 15:40:08.314  5934  7456 W TapAndPay: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+12-26 15:40:08.314  5934  7456 W TapAndPay: 	at cdoy.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 15:40:08.314  5934  7456 W TapAndPay: 	at com.google.android.gms.tapandpay.hce.task.TapAndPayAidRegistrationTaskOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 15:40:08.314  5934  7456 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 15:40:08.314  5934  7456 W TapAndPay: 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 15:40:08.314  5934  7456 W TapAndPay: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 15:40:08.314  5934  7456 W TapAndPay: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 15:40:08.314  5934  7456 W TapAndPay: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 15:40:08.314  5934  7456 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 15:40:08.314  5934  7456 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 15:40:08.314  5934  7456 W TapAndPay: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 15:40:08.314  5934  7456 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 15:40:08.317  5934  7456 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 9 uptime_millis: 9 exec_start_elapsed_seconds: 442 [CONTEXT service_id=218 ]
+12-26 15:40:08.320  6001  7572 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-26 15:40:08.331  6001  7572 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-26 15:40:08.336  5934  6072 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:5 exec_start_elapsed_seconds: 442 [CONTEXT service_id=218 ]
+12-26 15:40:08.337  6001  7572 I GmsDebugLogger: [73] 1801
+12-26 15:40:08.339  6001  7572 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-26 15:40:08.339  6001  7572 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-26 15:40:08.343  6001  7572 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 15:40:08.343  6001  7572 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-26 15:40:08.345  6001  7571 W Vision  : Request for optional module download of ocr failed. Request again.
+12-26 15:40:08.345  6001  7571 W Vision  : Would have logged:
+12-26 15:40:08.345  6001  7571 W Vision  : # dsae@37884fe7
+12-26 15:40:08.345  6001  7571 I Vision  : Schedule retrying download ocr at 442418 with backoff 160 seconds
+12-26 15:40:08.417  2784  7576 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-26 15:40:08.418  2784  7576 W libc    : Access denied finding property "service.adb.tls.port"
+12-26 15:40:08.421   358  7579 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10124 0}
+12-26 15:40:08.421  2784  7576 D TrafficStats: tagSocket(68) with statsTag=0x1809, statsUid=-1
+12-26 15:40:08.414  2784  2784 W binder:2784_C: type=1400 audit(0.0:137): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-26 15:40:08.414  2784  2784 W binder:2784_C: type=1400 audit(0.0:138): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-26 15:40:08.436  5934  5977 W GmsUrlRequestImpl: Content-Type header is overwritten.
+12-26 15:40:08.438   358  7580 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10124 0}
+12-26 15:40:08.439   358  7581 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 15:40:08.439   358  7582 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 15:40:08.459   358  7581 I resolv  : res_nsend: used send_dg 440 terrno: 0
+12-26 15:40:08.459   358  7581 I resolv  : doQuery: rcode=0, ancount=8, return value=440
+12-26 15:40:08.461   358  7582 I resolv  : res_nsend: used send_dg 344 terrno: 0
+12-26 15:40:08.461   358  7582 I resolv  : doQuery: rcode=0, ancount=8, return value=344
+12-26 15:40:08.463  5934  6255 D TrafficStats: tagSocket(180) with statsTag=0x401, statsUid=10124
+12-26 15:40:08.541  5934  5977 W GLSUser : [AppCertManager] Exception while requesting key:
+12-26 15:40:08.541  5934  5977 W GLSUser : java.util.concurrent.ExecutionException: avvw: Parse Proto Exception.
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at dlnv.s(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at dlnv.get(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at oub.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at otz.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at otu.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at otx.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at lzq.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 15:40:08.541  5934  5977 W GLSUser : Caused by: avvw: Parse Proto Exception.
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at avxk.onSucceeded(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at jf.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):0)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at ie.run(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):4)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	... 6 more
+12-26 15:40:08.541  5934  5977 W GLSUser : Caused by: dzfz: Protocol message contained an invalid tag (zero).
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at dzdb.k(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at dzha.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):47)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at dzha.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):45)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at dzfd.A(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at dzex.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at dzcx.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at dzcx.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at dzcx.n(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at avwn.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 15:40:08.541  5934  5977 W GLSUser : 	... 9 more
+12-26 15:40:08.545  5934  6072 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:5 result: 3 elapsed_millis: 213 uptime_millis: 213 exec_start_elapsed_seconds: 442 [CONTEXT service_id=218 ]
+12-26 15:40:09.812  5146  5254 I layout-test: PAYMENTS the screen reads: [د. محمود, مدير, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 24/12/2026, أحمد محمود, 200,  ج.م, 24/12/2026 3:39 م · كاش · سجّلها: د. محمود, اتحفظ, مسح, 17/12/2026, منى سعيد, 250,  ج.م, 17/12/2026 3:39 م · إنستاباي · سجّلها: منى (مساعد), اتحفظ, مسح, الرئيسية, الحجوزات, المرضى, التقارير]
+12-26 15:40:09.813  5146  5254 I layout-test: LAYOUTCHECK FAIL (prerequisite) payments — «1,234,567 ج.م» is not on the list
+12-26 15:40:11.351  5146  5146 I ActivityThread: Schedule relaunch activity: com.drbadr.myclinic.MainActivity
+12-26 15:40:11.353  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@75dad88 in: PAUSED
+12-26 15:40:11.353  5146  5146 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@75dad88
+12-26 15:40:11.354  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@75dad88 in: STOPPED
+12-26 15:40:11.354  5146  5146 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@75dad88
+12-26 15:40:11.372   909   909 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-26 15:40:11.375  5146  5146 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c457c20
+12-26 15:40:11.379   546  2359 W InputManager-JNI: Input channel object '1092427 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 15:40:11.385  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@75dad88 in: DESTROYED
+12-26 15:40:11.385  5146  5146 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 15:40:11.395  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a270903 in: PRE_ON_CREATE
+12-26 15:40:11.395  5146  5146 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was DESTROYED
+12-26 15:40:11.413  5146  5146 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 15:40:11.459  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a270903 in: CREATED
+12-26 15:40:11.459  5146  5146 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@a270903
+12-26 15:40:11.462  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a270903 in: STARTED
+12-26 15:40:11.462  5146  5146 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@a270903
+12-26 15:40:11.467  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a270903 in: RESUMED
+12-26 15:40:11.467  5146  5146 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@a270903
+12-26 15:40:11.477  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:515adeb7: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 15:40:11.477  5146  5146 I ImeTracker: com.drbadr.myclinic.demo:515adeb7: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 15:40:11.539  5146  5267 D EGL_emulation: app_time_stats: avg=4418.40ms min=159.25ms max=12912.04ms count=3
+12-26 15:40:11.559   909   963 D SplashScreenView: Build android.window.SplashScreenView{a676e2b V.E...... ......ID 0,0-0,0}
+12-26 15:40:11.559   909   963 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 15:40:11.559   909   963 D SplashScreenView: Branding: view: android.view.View{1dd3288 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 15:40:11.562  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a270903 in: PAUSED
+12-26 15:40:11.563  5146  5146 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@a270903
+12-26 15:40:11.660   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 15:40:11.946   909   936 I ndroid.systemui: NativeAlloc concurrent copying GC freed 425078(19MB) AllocSpace objects, 5(100KB) LOS objects, 49% free, 20MB/41MB, paused 28us,37us total 121.103ms
+12-26 15:40:12.071  5281  5307 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 15:40:12.736  5281  5281 I Choreographer: Skipped 52 frames!  The application may be doing too much work on its main thread.
+12-26 15:40:12.747  5281  7602 I OpenGLRenderer: Davey! duration=938ms; Flags=1, FrameTimelineVsyncId=130152, IntendedVsync=445821064439, Vsync=445904397769, InputEventId=0, HandleInputStart=445917974606, AnimationStart=445917978173, PerformTraversalsStart=445917980858, DrawStart=446408899284, FrameDeadline=445837731105, FrameInterval=445917951664, FrameStartTime=16666666, SyncQueued=446411629785, SyncStart=446461458896, IssueDrawCommandsStart=446461630386, SwapBuffers=446580509051, FrameCompleted=446809252662, DequeueBufferDuration=3897, QueueBufferDuration=220491, GpuCompleted=446809252662, SwapBuffersCompleted=446801371055, DisplayPresentTime=0, CommandSubmissionCompleted=446580509051,
+12-26 15:40:12.751  1112  1414 D BtGatt.ScanManager: uid 10124 isForeground true scanMode -1
+12-26 15:40:12.751  1112  1414 D BtGatt.ScanManager: uid 10124 isForeground true scanMode -1
+12-26 15:40:12.753   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 15:40:12.763  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a270903 in: STOPPED
+12-26 15:40:12.764  5146  5146 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@a270903
+12-26 15:40:12.776   546  1795 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 15:40:12.780  1179  2558 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=341, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@8f03a74
+12-26 15:40:12.798  1782  2140 I AiAiEcho: Predicting[0]:
+12-26 15:40:12.800  5146  5146 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a270903 in: DESTROYED
+12-26 15:40:12.801  5146  5146 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 15:40:12.805  1782  2140 I AiAiEcho: EchoTargets:
+12-26 15:40:12.805  1782  2140 I AiAiEcho: Filtered by AiAi flag check:
+12-26 15:40:12.806  1782  2140 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 15:40:12.807  1782  2140 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 15:40:12.812  5146  5254 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@4403b78]
+12-26 15:40:12.820   546  2359 W InputManager-JNI: Input channel object 'f6e6c49 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 15:40:12.846  5146  5254 E TestRunner: failed: sevenDigitMoneyKeepsItsCurrencyOnTheLeft(com.drbadr.myclinic.layout.BidiAndFormatTest)
+12-26 15:40:12.846  5146  5254 E TestRunner: ----- begin exception -----
+12-26 15:40:12.870  5146  5254 E TestRunner: java.lang.AssertionError: payments
+12-26 15:40:12.870  5146  5254 E TestRunner: prerequisite not met: payments — «1,234,567 ج.م» is not on the list
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:117)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at com.drbadr.myclinic.layout.BidiAndFormatTest.sevenDigitMoneyKeepsItsCurrencyOnTheLeft(BidiAndFormatTest.kt:31)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-26 15:40:12.870  5146  5254 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-26 15:40:12.870  5146  5254 E TestRunner: ----- end exception -----
+12-26 15:40:12.882  1870  2451 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 15:40:12.883  5146  5254 I TestRunner: finished: sevenDigitMoneyKeepsItsCurrencyOnTheLeft(com.drbadr.myclinic.layout.BidiAndFormatTest)
