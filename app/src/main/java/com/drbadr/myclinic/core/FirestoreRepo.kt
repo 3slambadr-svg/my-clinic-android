@@ -470,12 +470,23 @@ class FirestoreRepo(
         refuseWrite("تعديل بيانات مريض")
         val idx = patientList.indexOfFirst { it.id == p.id }
         if (idx < 0) return WriteReceipt("patients", p.id, WriteState.FAILED)
+        val before = patientList[idx]
         patientList[idx] = p
         // `update()` زي الحجز: مريض اتمسح من الصفحة مايرجعش ملف فاضي باسم ورقم تليفون بس.
-        return patchExisting("patients", p.id, mapOf(
-            "name" to p.name, "phone" to p.phone, "address" to p.address, "notes" to p.note,
-            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        )) { patientList.removeAll { it.id == p.id } }
+        // وبس الحقول اللي المستخدم غيّرها فعلاً: قبل كده كان بيبعت الاسم والتليفون والعنوان
+        // والملاحظات كلهم من نسخة الموبايل، فأي تعديل على الصفحة في حقل المستخدم مالمسوش
+        // كان بيتمسح في صمت. اتقاس: تليفون اتغيّر أوفلاين لـ0101، والصفحة كتبت 0202 وملاحظة،
+        // وبعد المشي السحابة بقت phone=0101 و notes فاضية.
+        val fields = mutableMapOf<String, Any?>()
+        if (p.name != before.name) fields["name"] = p.name
+        if (p.phone != before.phone) fields["phone"] = p.phone
+        if (p.address != before.address) fields["address"] = p.address
+        if (p.note != before.note) fields["notes"] = p.note
+        // مفيش حقل اتغيّر: مفيش كتابة، ومفيش «تم» كدب.
+        if (fields.isEmpty()) return WriteReceipt("patients", p.id, WriteState.ACKED)
+        fields["updatedBy"] = uid
+        fields["updatedAt"] = Instant.now().toString()
+        return patchExisting("patients", p.id, fields) { patientList.removeAll { it.id == p.id } }
     }
 
     /** مصروف — نفس حقول الصفحة: `category` (مش `type`)، `amount`، `date` يوم، `note`. */
