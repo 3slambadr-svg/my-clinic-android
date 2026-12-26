@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -663,7 +664,10 @@ fun PatientsScreen(state: AppState) {
             value = query,
             onValueChange = { query = it },
             label = { Text("ابحث عن مريض بالاسم أو الرقم") },
-            modifier = Modifier.fillMaxWidth().padding(12.dp)
+            // علامة ثابتة للفحوص: الـdump بتاع البوابة مابيحملش resource-id ولا tag،
+            // فالمقبض الوحيد على الخانة دي كان نص الليبل — ونص الليبل بيتغيّر
+            // («ابحث عن مريض بالاسم» بقى «…أو الرقم») والفحص بيسقط معاه.
+            modifier = Modifier.fillMaxWidth().padding(12.dp).testTag("patients_search")
         )
         LazyColumn(
             Modifier.fillMaxSize(),
