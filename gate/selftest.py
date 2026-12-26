@@ -109,6 +109,22 @@ def main():
     ok("verdict_am_crash_is_a_crash",
        verdict("", False, PATIENTS, PATIENTS, events="12-23 22:00:00.100  545  571 I am_crash: [1234,0,com.drbadr.myclinic.demo,1]") == "CRASH")
 
+    # the pre-push rule: a harness-only commit must not start a lane round by accident
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "gate"))
+    import prepush
+    LANE = "refs/heads/lanes/anything"
+    ok_pp = lambda files, msg, ref=LANE: prepush.verdict(files, msg, ref)[0]
+    ok("prepush_harness_only_without_ci_is_refused",
+       not ok_pp(["gate/drive.py"], "gate: fix a check"))
+    ok("prepush_harness_only_with_ci_is_allowed",
+       ok_pp(["gate/drive.py"], "ci: fix a check"))
+    ok("prepush_app_change_is_allowed_without_ci",
+       ok_pp(["app/src/main/java/A.kt"], "app: real change"))
+    ok("prepush_other_branch_is_never_refused",
+       ok_pp(["gate/drive.py"], "gate: fix", ref="refs/heads/harness/x"))
+    ok("prepush_unreadable_commit_is_not_refused",
+       ok_pp(None, "gate: fix"))
+
     # a verdict that disagrees with its own evidence is its own failure
     drive.CONTRADICTIONS.clear()
     bad = drive.contradiction("C08", "CRASH", PATIENTS, [], {}, [])
