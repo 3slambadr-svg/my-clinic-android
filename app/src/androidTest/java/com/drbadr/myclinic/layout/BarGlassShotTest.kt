@@ -15,6 +15,9 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class BarGlassShotTest : LayoutTestBase() {
 
+    private fun drawerOpen(): Boolean =
+        allTexts().any { it == "خروج" } || allTexts().any { it == "اقفل الآن" }
+
     private fun nightMode(row: String): Boolean {
         if (!fromDrawer(row)) return false
         rule.waitForIdle()
@@ -40,12 +43,28 @@ class BarGlassShotTest : LayoutTestBase() {
 
         if (!nightMode("الوضع الليلي")) {
             skippedStep("night mode", "«الوضع الليلي» was not in the drawer")
+            finish("bar glass, both themes")
+            return
+        }
+        // التبديل نفسه لازم يتأكد قبل التصوير: أول تشغيل طلّع صورة «ليل» فاتحة،
+        // لأن الدوسة مشيت والثيم ماجاش. الصورة اللي بتطلع فاتحة باسم «ليل» أسوأ
+        // من مفيش صورة، فالحكم هنا: لو التسمية في الدرج لسه «الوضع الليلي»
+        // يبقى الثيم مابدّلش، والاختبار يقولها بدل ما ياخد صورة غلط.
+        val flipped = runCatching {
+            openDrawer() && allTexts().any { it.contains("الوضع النهاري") }
+        }.getOrDefault(false)
+        if (!flipped) {
+            problem("the drawer still offers «الوضع الليلي» after tapping it, so the theme never switched - the night frame would have been a light frame")
+            if (drawerOpen()) pressBack()
         } else {
+            if (drawerOpen()) pressBack()
+            rule.waitForIdle()
+            Thread.sleep(700)
             shot("bar-glass-night")
-            // رجّع النهاري عشان مايسمّمش اللين لباقي الاختبارات
-            if (!nightMode("الوضع النهاري")) {
-                log("could not switch back to the day theme")
-            }
+        }
+        // رجّع النهاري عشان مايسمّمش اللين لباقي الاختبارات
+        if (flipped) {
+            if (!nightMode("الوضع النهاري")) log("could not switch back to the day theme")
         }
         finish("bar glass, both themes")
     }
