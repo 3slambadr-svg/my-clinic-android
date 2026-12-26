@@ -1,0 +1,512 @@
+12-26 12:12:51.412  5308  5340 I TestRunner: started: ana_cannot_open_a_patient_file_without_the_patients_key(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-26 12:12:51.423  6012  6264 I TapAndPay: Disabling TapAndPay HCE service [CONTEXT service_id=79 ]
+12-26 12:12:51.436  5308  5340 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@3316cb5]
+12-26 12:12:51.438  6027  6183 W Pay     : Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-26 12:12:51.438  6027  6183 W Pay     : [eMoney card recovery task] exiting without init: active tapandpay account not found! [CONTEXT service_id=198 ]
+12-26 12:12:51.439  6012  6264 I TapAndPay: Disabling TapAndPay HCE service [CONTEXT service_id=79 ]
+12-26 12:12:51.441  6027  6183 W Pay     : Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-26 12:12:51.441  6027  6183 W Pay     : [eMoney txn sync] exiting without init: active tapandpay account not found! [CONTEXT service_id=198 ]
+12-26 12:12:51.441  6027  6183 I Pay     : Requested check of feature migrations. [CONTEXT service_id=198 ]
+12-26 12:12:51.446  6027  6183 W Pay     : Mdl not supported. Not triggering periodic MSO refresh task. [CONTEXT service_id=198 ]
+12-26 12:12:51.449  6027  6164 W PeoplePU: getComponentEnabledSetting failed.
+12-26 12:12:51.449  6027  6164 W PeoplePU: java.lang.IllegalArgumentException: Unknown component: ComponentInfo{com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3061)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at android.content.pm.IPackageManager$Stub$Proxy.getComponentEnabledSetting(IPackageManager.java:6034)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at android.app.ApplicationPackageManager.getComponentEnabledSetting(ApplicationPackageManager.java:3097)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at bvox.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at buru.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at com.google.android.gms.people.api.init.PeopleModuleInitIntentOperation.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at zdm.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at zhv.onHandleIntent(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at hjm.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at hjl.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):11)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:12:51.449  6027  6164 W PeoplePU: Caused by: android.os.RemoteException: Remote stack trace:
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at com.android.server.pm.ComputerEngine.getComponentEnabledSettingInternal(ComputerEngine.java:5159)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at com.android.server.pm.ComputerEngine.getComponentEnabledSetting(ComputerEngine.java:5141)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at com.android.server.pm.IPackageManagerBase.getComponentEnabledSetting(IPackageManagerBase.java:388)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:3012)
+12-26 12:12:51.449  6027  6164 W PeoplePU: 	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
+12-26 12:12:51.449  6027  6164 W PeoplePU:
+12-26 12:12:51.454  6027  6183 I Pay     : Requested immediate check to see whether to show pay module downloading complete notification. [CONTEXT service_id=198 ]
+12-26 12:12:51.468  6027  6508 W ChimeraUtils: Module com.google.android.gms.phonesky_recovery missing resource null(0)
+12-26 12:12:51.483  6027  6027 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:12:51.483  6027  6027 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:12:51.497  6027  6027 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:12:51.498  5308  5340 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 12:12:51.528  6027  6027 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:12:51.528  6027  6027 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:12:51.545  6027  6356 I GmsSyncPolicyEngine: Periodic sync 1 disabled by policy, cancelled.
+12-26 12:12:51.545  6027  6356 I GmsSyncPolicyEngine: Periodic sync 2 disabled by policy, cancelled.
+12-26 12:12:51.545  6027  6356 I GmsSyncPolicyEngine: Periodic sync 3 disabled by policy, cancelled.
+12-26 12:12:51.583  6027  6027 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-26 12:12:51.637  4627  4635 W .apps.messaging: Suspending all threads took: 85.587ms
+12-26 12:12:51.646   422   422 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 12:12:51.652  4627  4635 I .apps.messaging: Background concurrent copying GC freed 17999(1469KB) AllocSpace objects, 414(26MB) LOS objects, 35% free, 43MB/67MB, paused 1.063ms,85.677ms total 820.160ms
+12-26 12:12:51.687   356   378 I netd    : tetherGetStats() -> {[]} <0.28ms>
+12-26 12:12:51.700  1153  1191 I s.nexuslauncher: NativeAlloc concurrent copying GC freed 35693(2156KB) AllocSpace objects, 2(264KB) LOS objects, 49% free, 6101KB/11MB, paused 28us,16us total 853.440ms
+12-26 12:12:51.705  1153  1195 W System  : A resource failed to call release.
+12-26 12:12:51.705  1153  1195 W System  : A resource failed to call release.
+12-26 12:12:51.705  1153  1195 W System  : A resource failed to call release.
+12-26 12:12:51.705  1153  1195 W System  : A resource failed to call release.
+12-26 12:12:51.705  1153  1195 W System  : A resource failed to call release.
+12-26 12:12:51.705  1153  1195 W System  : A resource failed to call release.
+12-26 12:12:51.705  1153  1195 W System  : A resource failed to call release.
+12-26 12:12:51.705  1153  1195 W System  : A resource failed to call release.
+12-26 12:12:51.705  1153  1195 W System  : A resource failed to call release.
+12-26 12:12:51.705  1153  1195 W System  : A resource failed to call release.
+12-26 12:12:51.762  6027  6172 I AlarmManager: setExactAndAllowWhileIdle [name: RemindersNSREFRESH_TIME_REMINDERS_ALARM type: 0 triggerAtMillis: 1798329600000]
+12-26 12:12:51.775   904   972 D EGL_emulation: app_time_stats: avg=133.67ms min=5.99ms max=625.59ms count=8
+12-26 12:12:51.780  5424  5424 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@21b9574
+12-26 12:12:51.789   545  1866 W InputManager-JNI: Input channel object '453b03c com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:12:51.795   904   960 D SplashScreenView: Build android.window.SplashScreenView{f6b69d0 V.E...... ......ID 0,0-0,0}
+12-26 12:12:51.795   904   960 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 12:12:51.795   904   960 D SplashScreenView: Branding: view: android.view.View{1d99dc9 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 12:12:51.821   904  1710 I OpenGLRenderer: Davey! duration=764ms; Flags=0, FrameTimelineVsyncId=43476, IntendedVsync=135735712110, Vsync=136152378760, InputEventId=0, HandleInputStart=136175891595, AnimationStart=136175892226, PerformTraversalsStart=136176262862, DrawStart=136428842786, FrameDeadline=135969045434, FrameInterval=136169027794, FrameStartTime=16666666, SyncQueued=136428871880, SyncStart=136536778913, IssueDrawCommandsStart=136537098373, SwapBuffers=136538696221, FrameCompleted=136607896454, DequeueBufferDuration=3015, QueueBufferDuration=107832, GpuCompleted=136607896454, SwapBuffersCompleted=136540860589, DisplayPresentTime=0, CommandSubmissionCompleted=136538696221,
+12-26 12:12:51.838  2519  2519 W binder:2519_8: type=1400 audit(0.0:125): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-26 12:12:51.861  2519  5762 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-26 12:12:51.878  2519  2519 W binder:2519_8: type=1400 audit(0.0:126): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-26 12:12:51.899  6027  6508 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: mlkit.barcode.ui:0
+12-26 12:12:51.905  1153  1153 D SearchTargetUtil:  query= size=15
+12-26 12:12:51.912   904   958 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@1357a6c
+12-26 12:12:51.920  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=reality movie showtimes,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=reality movie showtimes searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3acb7473-b539-4a79-ac76-c1a09dddc2e1
+12-26 12:12:51.920  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=full moon supermoon,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=full moon supermoon searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c10a0a30-352f-43a5-a42d-688267a4c2b4
+12-26 12:12:51.920  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=lions clinch playoffs,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=lions clinch playoffs searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: bb79b9c7-fdba-4d52-b0da-ea9ccc5b00ee
+12-26 12:12:51.920  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=starbucks open christmas day,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=starbucks open christmas day searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 32a4b6ea-11c9-4d8f-980d-54b1f2f9aa4c
+12-26 12:12:51.920   545  1866 W InputManager-JNI: Input channel object '81a6635 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 12:12:51.929   545   831 D ConnectivityService: releasing NetworkRequest [ REQUEST id=121, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10132 RequestorUid: 10132 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+12-26 12:12:51.935   545   831 I ConnectivityService: Update capabilities for net 101 : -FOREGROUND
+12-26 12:12:51.936   356   378 I netd    : networkSetPermissionForNetwork(101, 1) <1.33ms>
+12-26 12:12:51.955  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=australian snowfall,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=australian snowfall searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3a23fdb2-fa7a-4b6c-b9ca-f89be9f73a8d
+12-26 12:12:51.955  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pokemon winds waves,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=pokemon winds waves searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 4a832268-5abc-4e45-b3e3-f89fe3468a16
+12-26 12:12:51.955  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=new hampshire river flooding today,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=new hampshire river flooding today searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 0ee13dd1-2b80-404c-ade8-85f4a529c522
+12-26 12:12:51.955  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=travolta ella ben festive photo,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=travolta ella ben festive photo searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b4ffd5bc-ad59-465c-808e-2b59098be02d
+12-26 12:12:51.955  1153  1153 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=georgia football,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=Georgia Bulldogs football searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 13ca5904-181d-4e15-9fcd-5a1aede2ef41
+12-26 12:12:51.955  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=christmas day fast food restaurants open,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=christmas day fast food restaurants open searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 715155a3-f68e-4c04-8ed3-05f4899f471f
+12-26 12:12:51.955  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=buffalo ny weather forecast,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=buffalo ny weather forecast searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 063b202d-19da-40c0-84e8-64966770e5fa
+12-26 12:12:51.956  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=chiquita canyon landfill explosion,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=chiquita canyon landfill explosion searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 35d1236a-8f91-42ff-b6ab-0acc1cd859dd
+12-26 12:12:51.956  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=hbo harry potter series jk rowling,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=hbo harry potter series jk rowling searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 1633d8dd-86a2-415d-be5f-c782b41e2535
+12-26 12:12:51.956  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=jake paul cedric doumbe boxing match,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=jake paul cedric doumbe boxing match searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3db2e6e9-4bf8-40d1-9ee5-e9eb58b1a4a3
+12-26 12:12:51.956  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nasa sr 71,group_id=web66942,response_id=81e4fc69-7b2a-49a0-a9aa-a2ed39b8738d,support_query_builder=false,} searchAction=nasa sr 71 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 92309786-8587-453d-abf8-14be0e4ee4a1
+12-26 12:12:51.969  2519  5762 W libc    : Access denied finding property "service.adb.tls.port"
+12-26 12:12:51.994   356   378 I netd    : bandwidthSetGlobalAlert(2097152) <0.11ms>
+12-26 12:12:51.995   545   823 W system_server: Long monitor contention with owner NetworkStats (820) at void android.net.connectivity.com.android.server.net.NetworkStatsService.performPoll(int)(NetworkStatsService.java:2333) waiters=0 in void android.net.connectivity.com.android.server.net.NetworkStatsService.noteUidForeground(int, boolean) for 116ms
+12-26 12:12:52.048  1794  1794 I GsaVoiceInteractionSrv: Handling ACTION_STOP_HOTWORD
+12-26 12:12:52.049  1794  1946 E HwDetectorWithState: a: 3
+12-26 12:12:52.081  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.storevisits.StoreVisitsProcessingService.StoreVisitsProcessing is scheduled to run EVERY_6_HOURS [CONTEXT service_id=173 ]
+12-26 12:12:52.081  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.wifi.WifiPlaceVisitProcessingService.WifiPlaceVisit is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.081  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.uploads.BatchDeidentifiedDataUploadService.BatchDeidentifiedDataUpload is scheduled to run EVERY_6_HOURS [CONTEXT service_id=173 ]
+12-26 12:12:52.081  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.geller.GellerCleanupService.GellerCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.081  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.settings.LocationHistoryActiveProcessingService.LocationHistoryActiveProcessing is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.081  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.pulp.PulpInferenceService.PulpInference is scheduled to run EVERY_7_DAYS [CONTEXT service_id=173 ]
+12-26 12:12:52.081  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.pulp.PulpMddDownloadScheduleService.PulpMddRefreshDownloadTask is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.081  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.pulp.PulpMddMaintenanceService.PulpMddMaintenanceTask is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.081  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedScheduleService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.081  6027  6356 W GmsTaskScheduler: com.google.android.gms.semanticlocationhistory.federated.FederatedTaskIdentityDataService is not available. This may cause the task to be lost.
+12-26 12:12:52.081  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedTaskIdentityDataService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.081  6027  6356 W GmsTaskScheduler: com.google.android.gms.semanticlocationhistory.federated.FederatedJobHistoryService is not available. This may cause the task to be lost.
+12-26 12:12:52.081  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedJobHistoryService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.082  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.db.OdlhDatabaseCleanupJob.OdlhDatabaseCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.082  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.edit.EditMergeJob.EditMergeJob is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.082  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.edit.EditUploadJob.EditUploadJob is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.082  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.historicalbusyness.HistoricalBusynessProcessingService.HistoricalBusyness is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.082  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.db.OdlhRemovedAccountsCleanupJob.OdlhRemovedAccountsCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.082  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.db.OdlhUserEditSyncJob.OdlhUserEditSync is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.086  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.regionfetcher.RegionMddMaintenanceService.RegionMddMaintenanceTask is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
+12-26 12:12:52.086  6027  6356 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.regionfetcher.RegionMddDownloadScheduleService.RegionMddRefreshDownloadTask is scheduled to run EVERY_6_HOURS [CONTEXT service_id=173 ]
+12-26 12:12:52.088  6027  6356 V SmartDevice: [ModuleInitializer] ModuleInitializer got intent Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) } with flag 2
+12-26 12:12:52.088  6027  6356 W ChimeraUtils: Module com.google.android.gms.smartdevice missing resource null(0)
+12-26 12:12:52.089  6027  6356 D SmartDevice: [ModuleInitializer] Module init - scheduling buffered logs cleanup task
+12-26 12:12:52.089  6027  6356 I SmartDevice: [CleanBufferedLogsService] Periodic task upload_buffered_logs_periodic scheduled!
+12-26 12:12:52.094  6012  6304 I TapAndPay: Disabling TapAndPay HCE service [CONTEXT service_id=79 ]
+12-26 12:12:52.099  6027  6356 I TelephonySpamInit: On boot completed TelephonySpam module initialized [CONTEXT service_id=150 ]
+12-26 12:12:52.099  6027  6356 I TelephonySpamInit: onModuleUpdated TelephonySpam module initialized [CONTEXT service_id=150 ]
+12-26 12:12:52.099  6027  6356 I SpamListSync: scheduleSyncTasks [CONTEXT service_id=150 ]
+12-26 12:12:52.099  6027  6356 I SpamListSync: schedulePeriodicTask [CONTEXT service_id=150 ]
+12-26 12:12:52.100  6027  6356 I SpamListSync: scheduleOneTimeTask [CONTEXT service_id=150 ]
+12-26 12:12:52.103  6027  6356 I ThreadNetworkModuleInit: Initializing runtime states: 2 [CONTEXT service_id=305 ]
+12-26 12:12:52.103  6027  6356 I ThreadNetworkModuleInit: Enabled component com.google.android.gms.threadnetwork.ui.ShareCredentialsActivity [CONTEXT service_id=305 ]
+12-26 12:12:52.103  6027  6356 I ThreadBrSynchronizer: Scheduled periodic Border Router sync task: PeriodicBrSync [CONTEXT service_id=305 ]
+12-26 12:12:52.108  6027  6356 I TrustedTime: Skip initializing when trusted time feature disabled. [CONTEXT service_id=326 ]
+12-26 12:12:52.114  5308  5308 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a938369 in: PRE_ON_CREATE
+12-26 12:12:52.114  5308  5308 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 12:12:52.123  5308  5308 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a938369 in: CREATED
+12-26 12:12:52.124  5308  5308 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@a938369
+12-26 12:12:52.124  5308  5308 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a938369 in: STARTED
+12-26 12:12:52.125  5308  5308 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@a938369
+12-26 12:12:52.130  6027  6164 I PeopleGalProvider: Gal directories started.
+12-26 12:12:52.130  6027  6164 I PeopleGalProvider: Method 1 completed.
+12-26 12:12:52.130  6027  6164 I PeopleGalProvider: Method 1 finished successfully.
+12-26 12:12:52.131  5308  5308 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a938369 in: RESUMED
+12-26 12:12:52.131  5308  5308 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@a938369
+12-26 12:12:52.135  6027  6507 W ActiveUnlock: Tried to set empty triggers [CONTEXT service_id=327 ]
+12-26 12:12:52.136  6027  6507 W ChimeraUtils: Module com.google.android.gms.activeunlock_primary missing resource null(0)
+12-26 12:12:52.144  6027  6507 I SystemUpdate: [Control,UpdateReminderDialogControl] Received action: android.intent.action.BOOT_COMPLETED
+12-26 12:12:52.145  4627  4635 I .apps.messaging: Background young concurrent copying GC freed 7989(866KB) AllocSpace objects, 329(21MB) LOS objects, 15% free, 57MB/67MB, paused 346us,20us total 175.024ms
+12-26 12:12:52.157  1110  1110 D BluetoothPbapService:  onChange on contact uri
+12-26 12:12:52.185  6027  6164 I GalProviderController: setting component enabled=1 for com.google.android.gms.people.service.galprovider.PeopleGalProvider
+12-26 12:12:52.198  6027  6185 I Checkin : [CheckinOperation] Starting Checkin: Default Task Reason : 1 Force : false UserId : 0 Start time : 137016
+12-26 12:12:52.202  1153  2166 D EGL_emulation: app_time_stats: avg=240.63ms min=102.28ms max=478.36ms count=6
+12-26 12:12:52.204   904   972 D EGL_emulation: app_time_stats: avg=347.15ms min=26.12ms max=622.37ms count=4
+12-26 12:12:52.223  6027  6508 I ChimeraConfigurator: Detected pending changes for urgent request: [mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite
+12-26 12:12:52.228  1110  6602 D BluetoothPbapUtils: primaryVersionCounter = 0, secondaryVersionCounter=0
+12-26 12:12:52.233  6027  6164 I GalProviderController: Setting component enabled succeeds.
+12-26 12:12:52.238  6027  6164 I PeopleGalProvider: Gal directories started.
+12-26 12:12:52.238  6027  6164 I PeopleGalProvider: Method 1 completed.
+12-26 12:12:52.238  6027  6164 I PeopleGalProvider: Method 1 finished successfully.
+12-26 12:12:52.239  6027  6164 I DeletedNullContactsCleanup: Scheduling the service.
+12-26 12:12:52.240  6027  6164 I BackupAndSyncValidation: Scheduling the service.
+12-26 12:12:52.384   545  2319 W system_server: Long monitor contention with owner binder:545_A (1065) at android.window.TaskSnapshot com.android.server.wm.ActivityTaskManagerService.takeTaskSnapshot(int, boolean)(ActivityTaskManagerService.java:3820) waiters=2 in int com.android.server.wm.WindowManagerService.relayoutWindow(com.android.server.wm.Session, android.view.IWindow, android.view.WindowManager$LayoutParams, int, int, int, int, int, int, android.window.ClientWindowFrames, android.util.MergedConfiguration, android.view.SurfaceControl, android.view.InsetsState, android.view.InsetsSourceControl$Array, android.os.Bundle) for 101ms
+12-26 12:12:52.395  1064  1088 I rkstack.process: Background young concurrent copying GC freed 45921(2722KB) AllocSpace objects, 0(0B) LOS objects, 45% free, 3262KB/5944KB, paused 31us,9us total 188.551ms
+12-26 12:12:52.413  6027  6508 I GmsDebugLogger: [73] 1801
+12-26 12:12:52.416  6027  6508 W ZappDownloader: No successful module downloads for requested features [mlkit.barcode.ui].
+12-26 12:12:52.416  6027  6508 I GmsDebugLogger: [30] [VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitBarcodeUi.optional:231818100000]
+12-26 12:12:52.439  6027  6039 W gle.android.gms: Cleared Reference was only reachable from finalizer (only reported once)
+12-26 12:12:52.443  6027  6164 I PeopleInitIntentOp: Not initializing debuggability [CONTEXT service_id=5 ]
+12-26 12:12:52.445  6027  6508 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 12:12:52.445  6027  6508 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui]
+12-26 12:12:52.458  6027  6185 I CheckinUtil: Classify the device as Phone. [CONTEXT service_id=130 ]
+12-26 12:12:52.476  1138  1138 D CarrierSvcBindHelper: onPackageModified: com.google.android.gms
+12-26 12:12:52.476  1138  1138 D CarrierSvcBindHelper: No carrier app for: 0
+12-26 12:12:52.490  1110  1110 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 12:12:52.495  1110  1110 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 12:12:52.532   545   651 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 12:12:52.562   904   970 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-26 12:12:52.567  6027  6507 I Wear_Controller: Wearable module requires a companion app to be installed.
+12-26 12:12:52.567  6027  6507 I Wear_Controller: onStartup - Wear is not available on this device.
+12-26 12:12:52.569  1138  1464 D ImsResolver: maybeAddedImsService, packageName: com.google.android.gms
+12-26 12:12:52.571   905  1039 I PermissionControllerServiceImpl: Updating user sensitive for uid 10128
+12-26 12:12:52.578   904   970 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-26 12:12:52.584   904   970 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-26 12:12:52.589   904   970 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-26 12:12:52.597   904   904 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-26 12:12:52.608   904   970 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-26 12:12:52.616  5308  5308 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 12:12:52.631  1110  1427 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 12:12:52.641  1110  1427 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 12:12:52.667   904   970 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-26 12:12:52.721  6027  6039 I gle.android.gms: Background concurrent copying GC freed 134852(6278KB) AllocSpace objects, 70(2284KB) LOS objects, 49% free, 14MB/28MB, paused 20us,19us total 2.171s
+12-26 12:12:52.743  1138  1177 I m.android.phone: Background concurrent copying GC freed 76634(3659KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 3629KB/7259KB, paused 29us,15us total 263.598ms
+12-26 12:12:52.745   545   564 W ziparchive: Unable to open '/data/app/~~253GBoiEq2Z0AtJ8OBovuA==/com.drbadr.myclinic.demo-KS3QfccSiL_BzUpbtMQjoQ==/base.dm': No such file or directory
+12-26 12:12:52.757  6027  6186 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-26 12:12:52.771   904   970 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-26 12:12:52.776   904   970 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-26 12:12:52.777   904   970 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-26 12:12:52.789   904   970 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-26 12:12:52.790  6012  6578 I SemanticLocation: [MDD] ModelBundleMetadata: File not found [CONTEXT service_id=173 ]
+12-26 12:12:52.790  6012  6578 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at android.app.ContextImpl.openFileInput(ContextImpl.java:745)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at bzxt.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at bzxd.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at bzxd.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at cadn.j(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at cadn.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):36)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at cadn.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at com.google.android.gms.semanticlocation.service.SemanticLocationChimeraService.k(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at com.google.android.gms.semanticlocation.service.SemanticLocationChimeraService.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at cacs.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):68)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8063)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-26 12:12:52.790  6012  6578 I SemanticLocation: 	... 22 more
+12-26 12:12:52.795  6012  6157 W .gms.persistent: Long monitor contention with owner netscheduler-queue-handler (6141) at void bysh.d(avza, android.net.Uri, int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9) waiters=0 in void bysh.b(byps, byps, int) for 341ms
+12-26 12:12:52.863  1153  2473 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 12:12:52.869  1153  2810 I IPCThreadState: oneway function results for code 2 on binder at 0x7787d825d860 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 12:12:52.875   904   972 D EGL_emulation: app_time_stats: avg=274.34ms min=56.23ms max=776.41ms count=4
+12-26 12:12:52.901   545   564 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +1s40ms
+12-26 12:12:52.910   904   970 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-26 12:12:52.929   545   621 I ImeTracker: com.drbadr.myclinic.demo:423e1102: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:12:52.930   545   621 I ImeTracker: com.drbadr.myclinic.demo:423e1102: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:12:52.931  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 12:12:52.939  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:12:52.939  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-26 12:12:52.939  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:12:52.939  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:12:52.961   545  1859 W system_server: Long monitor contention with owner binder:545_1B (2314) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String)(ActivityManagerService.java:13195) waiters=0 in void com.android.server.am.ActivityManagerService.serviceDoneExecuting(android.os.IBinder, int, int, int) for 154ms
+12-26 12:12:52.964  6012  6350 I NearbyDiscovery: DiscoveryNearbyMessagesManager failed to background subscribe [CONTEXT service_id=265 ]
+12-26 12:12:52.964  6012  6350 I NearbyDiscovery: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-26 12:12:52.964  6012  6350 I NearbyDiscovery: 	at cfsz.o(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 12:12:52.964  6012  6350 I NearbyDiscovery: 	at bbhk.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):25)
+12-26 12:12:52.964  6012  6350 I NearbyDiscovery: 	at bbhe.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 12:12:52.964  6012  6350 I NearbyDiscovery: 	at dtjy.handleMessage(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 12:12:52.964  6012  6350 I NearbyDiscovery: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-26 12:12:52.964  6012  6350 I NearbyDiscovery: 	at avye.ll(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:12:52.964  6012  6350 I NearbyDiscovery: 	at avye.dispatchMessage(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-26 12:12:52.964  6012  6350 I NearbyDiscovery: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 12:12:52.964  6012  6350 I NearbyDiscovery: 	at android.os.Looper.loop(Looper.java:294)
+12-26 12:12:52.964  6012  6350 I NearbyDiscovery: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-26 12:12:52.983  4627  4745 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@80a1e5c
+12-26 12:12:53.018  1153  1216 I ImeTracker: com.google.android.apps.nexuslauncher:be089cec: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 12:12:53.018  1153  1216 I ImeTracker: com.google.android.apps.nexuslauncher:be089cec: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 12:12:53.021  6027  6558 I PeopleGalProvider: Gal directories started.
+12-26 12:12:53.021  6027  6558 I PeopleGalProvider: Method 1 completed.
+12-26 12:12:53.021  6027  6558 I PeopleGalProvider: Method 1 finished successfully.
+12-26 12:12:53.093  5308  5308 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a938369 in: PAUSED
+12-26 12:12:53.093  5308  5308 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@a938369
+12-26 12:12:53.105   422   422 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 12:12:53.122  6012  6578 I SemanticLocation: [MDD] ModelBundleMetadata: File not found [CONTEXT service_id=173 ]
+12-26 12:12:53.122  6012  6578 I SemanticLocation: java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at android.app.ContextImpl.openFileInput(ContextImpl.java:745)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at bzxt.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at bzxd.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at cadb.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8063)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-26 12:12:53.122  6012  6578 I SemanticLocation: 	... 14 more
+12-26 12:12:53.125  6027  6186 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-26 12:12:53.131  6027  6186 I GmsDebugLogger: [73] 1801
+12-26 12:12:53.135  6027  6186 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-26 12:12:53.135  6027  6186 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-26 12:12:53.163  6012  6157 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService started execution. cause:7 exec_start_elapsed_seconds: 134 [CONTEXT service_id=218 ]
+12-26 12:12:53.206  6027  6186 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 12:12:53.207  6027  6186 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-26 12:12:53.216  6027  6508 W Vision  : Request for optional module download of ocr failed. Request again.
+12-26 12:12:53.216  6027  6508 W Vision  : Would have logged:
+12-26 12:12:53.216  6027  6508 W Vision  : # dsae@44f943d5
+12-26 12:12:53.216  6027  6508 I Vision  : Schedule retrying download ocr at 138034 with backoff 10 seconds
+12-26 12:12:53.285   904   960 D SplashScreenView: Build android.window.SplashScreenView{438ddf4 V.E...... ......ID 0,0-0,0}
+12-26 12:12:53.285   904   960 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 12:12:53.285   904   960 D SplashScreenView: Branding: view: android.view.View{e8f091d G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 12:12:53.298   904   972 D EGL_emulation: app_time_stats: avg=217.98ms min=86.84ms max=604.79ms count=5
+12-26 12:12:53.299  1789  1789 I AiAiEcho: AppFetcherImpl onPackageChanged com.google.android.gms.
+12-26 12:12:53.313  1789  3112 I AiAiEcho: AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-26 12:12:53.313  1789  3112 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-26 12:12:53.321  6027  6186 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: tflite_dynamite:-1
+12-26 12:12:53.381  6027  6186 I ChimeraConfigurator: Detected pending changes for urgent request: [tflite_dynamite]. Pending module sets: container:2318189190800,tflite_dynamite:2640104055100800+tflite_dynamite
+12-26 12:12:53.388  6027  6186 I GmsDebugLogger: [73] 1801
+12-26 12:12:53.390  6027  6186 W ZappDownloader: No successful module downloads for requested features [tflite_dynamite].
+12-26 12:12:53.390  6027  6186 I GmsDebugLogger: [30] [TfliteDynamiteDynamite.integ:264010405100800]
+12-26 12:12:53.391  6027  6186 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 12:12:53.391  6027  6186 I GmsDebugLogger: [83] 1 [tflite_dynamite]
+12-26 12:12:53.458  6027  6185 I Checkin : [AndroidCheckinProtoModule] Checkin reason type: 1 attempt count: 1.
+12-26 12:12:53.478  6012  6157 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService finished executing. cause:7 result: 3 elapsed_millis: 457 uptime_millis: 457 exec_start_elapsed_seconds: 134 [CONTEXT service_id=218 ]
+12-26 12:12:53.483  5424  5463 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 12:12:53.504  6012  6529 W SystemServiceRegistry: No service published for: contexthub
+12-26 12:12:53.508   904   958 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e552fc
+12-26 12:12:53.527  6012  6288 I Nearby  : [MBleClient] Start ble scanning from NearbyDirect:BluetoothAdapterWrapper, context tag = nearby_messages [CONTEXT service_id=49 ]
+12-26 12:12:53.531  6012  6288 D BluetoothAdapter: isLeEnabled(): ON
+12-26 12:12:53.532  6012  6127 I GCoreUlr: WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction init
+12-26 12:12:53.533   545  1870 W InputManager-JNI: Input channel object 'e0de6f9 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 12:12:53.538  1110  1711 D BtGatt.GattService: stopScan() - queue size =2
+12-26 12:12:53.541  6012  6530 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 12:12:53.556  1110  1711 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+12-26 12:12:53.556  1110  1711 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-26 12:12:53.564  1110  1711 D BtGatt.GattService: unregisterScanner() - scannerId=2
+12-26 12:12:53.565  1110  1711 I bt_stack: [INFO:le_scanning_manager.cc(162)] Unregister in shim layer, scanner_id:2
+12-26 12:12:53.569  1110  1427 D BtGatt.ScanManager: handling stopping scan  [ScanClient scanModeApp -1 scanModeUsed -1 [appScanStats com.google.uid.shared:10128]]
+12-26 12:12:53.569  6012  6288 I Nearby  : [MBleClient] M hardware scan: 1 clients, scanMode= LOW_LATENCY, filters size = 5 [CONTEXT service_id=49 ]
+12-26 12:12:53.570  6012  6288 D BluetoothAdapter: isLeEnabled(): ON
+12-26 12:12:53.581  6027  6209 I Icing   : updateResources: need to parse arkh{com.google.android.gms}
+12-26 12:12:53.597  1110  1427 D BtGatt.ScanManager: stop gattClientScanNative
+12-26 12:12:53.604  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer stopped
+12-26 12:12:53.604  1110  1427 W bt_shim_scanner: packages/modules/Bluetooth/system/main/shim/le_scanning_manager.cc:190 Scan: Invalid state: start:0, current scan state: 0
+12-26 12:12:53.607  1110  1427 W BtGatt.ScanManager: There is no scan radio to stop
+12-26 12:12:53.621  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:588 stop_scan: Scanning already stopped, return!
+12-26 12:12:53.660  1110  1711 D BtGatt.GattService: registerScanner() - UUID=cbb6ef38-0a66-42be-be4d-ec80ee0d2765
+12-26 12:12:53.664  1110  1711 I bt_stack: [INFO:le_scanning_manager.cc(155)] RegisterScanner in shim layer
+12-26 12:12:53.664  1110  1386 D BtGatt.GattService: onScannerRegistered() - UUID=cbb6ef38-0a66-42be-be4d-ec80ee0d2765, scannerId=2, status=0
+12-26 12:12:53.681  6012  6101 D BluetoothLeScanner: onScannerRegistered() - status=0 scannerId=2 mScannerId=0
+12-26 12:12:53.682  1110  1711 D BtGatt.GattService: start scan with filters
+12-26 12:12:53.683  1110  1711 D BtGatt.GattService: enforcePrivilegedPermissionIfNeeded([BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=224, mManufacturerData=[0, 0, 0], mManufacturerDataMask=[0, 0, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fef3-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000feaa-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fea0-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=76, mManufacturerData=[2, 21], mManufacturerDataMask=[-1, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null]])
+12-26 12:12:53.685  1110  1711 D BtGatt.ScanManager: startScan()  [ScanClient scanModeApp 2 scanModeUsed 2 [appScanStats com.google.uid.shared:10128]]
+12-26 12:12:53.685  1110  1711 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+12-26 12:12:53.685  1110  1711 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-26 12:12:53.685  1110  1427 D BtGatt.ScanManager: handling starting scan
+12-26 12:12:53.685  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(268)] ScanFilterEnable in shim layer
+12-26 12:12:53.685  1110  1386 D BtGatt.GattService: onScanFilterEnableDisabled() - clientIf=2, status=0, action=1
+12-26 12:12:53.685  1110  1386 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-26 12:12:53.686  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-26 12:12:53.687  1110  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 12:12:53.687  1110  1386 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-26 12:12:53.687  1110  1427 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 12:12:53.687  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-26 12:12:53.687  1110  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 12:12:53.687  1110  1386 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-26 12:12:53.687  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-26 12:12:53.687  1110  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 12:12:53.687  1110  1386 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-26 12:12:53.687  1110  1427 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 12:12:53.687  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-26 12:12:53.687  1110  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 12:12:53.687  1110  1386 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-26 12:12:53.687  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-26 12:12:53.687  1110  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 12:12:53.687  1110  1386 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-26 12:12:53.687  1110  1427 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 12:12:53.687  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-26 12:12:53.687  1110  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 12:12:53.687  1110  1386 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-26 12:12:53.687  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-26 12:12:53.687  1110  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 12:12:53.687  1110  1386 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-26 12:12:53.687  1110  1427 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 12:12:53.687  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-26 12:12:53.687  1110  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 12:12:53.687  1110  1386 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-26 12:12:53.687  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-26 12:12:53.687  1110  1386 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 12:12:53.687  1110  1386 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-26 12:12:53.687  1110  1427 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 12:12:53.687  4627  4627 W JobService: onNetworkChanged() not implemented in androidx.work.impl.background.systemjob.SystemJobService. Must override in a subclass.
+12-26 12:12:53.687  2179  2179 W JobService: onNetworkChanged() not implemented in com.android.providers.downloads.DownloadJobService. Must override in a subclass.
+12-26 12:12:53.687  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-26 12:12:53.687  1110  1386 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-26 12:12:53.687  1110  1386 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-26 12:12:53.687  1110  1427 D BtGatt.ScanManager: start gattClientScanNative from startRegularScan()
+12-26 12:12:53.688  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer started
+12-26 12:12:53.688  1110  1427 D BtGatt.ScanManager: configureRegularScanParams() - queue=2
+12-26 12:12:53.688  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:588 stop_scan: Scanning already stopped, return!
+12-26 12:12:53.688  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:175 register_client: Scheduled address rotation for first client registered
+12-26 12:12:53.688  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:178 register_client: Client registered
+12-26 12:12:53.688  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer stopped
+12-26 12:12:53.688  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:193 unregister_client: Client unregistered
+12-26 12:12:53.688  1110  1427 D BtGatt.ScanManager: Start gattClientScanNative with old scanMode -1 new scanMode 2 ( in MS: 100 / 100, in scan unit: 160 / 160 ) [ScanClient scanModeApp 2 scanModeUsed 2 [appScanStats com.google.uid.shared:10128]]
+12-26 12:12:53.688  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(346)] SetScanParameters in shim layer
+12-26 12:12:53.688  1110  1427 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer started
+12-26 12:12:53.688  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:197 unregister_client: Cancelled address rotation alarm
+12-26 12:12:53.688  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:588 stop_scan: Scanning already stopped, return!
+12-26 12:12:53.688  1110  1427 D BtGatt.ScanManager: apply scan timeout (300000)to scannerId 2
+12-26 12:12:53.688  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:175 register_client: Scheduled address rotation for first client registered
+12-26 12:12:53.688  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:178 register_client: Client registered
+12-26 12:12:53.688  1110  1386 D BtGatt.GattService: onScanParamSetupCompleted : 0
+12-26 12:12:53.688  3102  3102 W JobService: onNetworkChanged() not implemented in com.android.voicemail.impl.scheduling.TaskSchedulerJobService. Must override in a subclass.
+12-26 12:12:53.688  3846  3846 W JobService: onNetworkChanged() not implemented in com.google.android.apps.gsa.tasks.BackgroundTasksJobService. Must override in a subclass.
+12-26 12:12:53.694  6012  6304 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 12:12:53.696  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-26 12:12:53.712  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-26 12:12:53.726  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-26 12:12:53.738  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-26 12:12:53.775  1110  1368 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-26 12:12:53.829  6012  6021 I .gms.persistent: Background young concurrent copying GC freed 208130(11MB) AllocSpace objects, 8(288KB) LOS objects, 42% free, 14MB/24MB, paused 22us,21us total 114.026ms
+12-26 12:12:53.834   904   904 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 12:12:53.869  1789  1979 I AiAiEcho: Predicting[0]:
+12-26 12:12:53.869  1789  1979 I AiAiEcho: EchoTargets:
+12-26 12:12:53.869  1789  1979 I AiAiEcho: Filtered by AiAi flag check:
+12-26 12:12:53.869  1789  1979 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 12:12:53.870  1789  1979 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 12:12:53.917   545  1796 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 12:12:53.930  6012  6012 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.presencemanager.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:12:53.932  1110  1427 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-26 12:12:53.932  1110  1427 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 2
+12-26 12:12:53.932  6012  6012 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.presencemanager.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:12:53.932  1794  1794 I GsaVoiceInteractionSrv: Handling ACTION_START_HOTWORD
+12-26 12:12:53.949  1153  2473 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=81, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@d443ba2
+12-26 12:12:53.951  1794  1982 I GsaVoiceInteractionSrv: disregardVoiceMatch: false
+12-26 12:12:53.951  1794  1982 I GsaVoiceInteractionSrv: Cannot start hotword, hotword has been explicitly disabled.
+12-26 12:12:53.971  6012  6127 I GCoreUlr: WorldUpdater:init: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-26 12:12:53.971  6012  6127 I GCoreUlr: Unbound from all signal providers.
+12-26 12:12:53.972  3846  3846 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 12:12:53.980  6012  6012 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.presencemanager.service.INTERNAL_IDENTITY dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:12:53.980  6012  6012 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.presencemanager.service.INTERNAL_IDENTITY dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 12:12:53.997  6012  6012 I GCoreUlr: Unbound from all signal providers.
+12-26 12:12:53.997  6012  6012 I GCoreUlr: Stopping handler for UlrDispSvcFast
+12-26 12:12:54.098   356  6633 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10128 0}
+12-26 12:12:54.099   356  6635 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 12:12:54.099   356  6635 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7f4d0ee6a2f0
+12-26 12:12:54.099   356  6635 I resolv  : doQuery: rcode=0, ancount=8, return value=168
+12-26 12:12:54.110   356  6634 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 12:12:54.110   356  6634 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7f4e1ee6c410
+12-26 12:12:54.110   356  6634 I resolv  : doQuery: rcode=0, ancount=8, return value=264
+12-26 12:12:54.127  6027  6185 D TrafficStats: tagSocket(122) with statsTag=0x30000408, statsUid=-1
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil:  query= size=15
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=reality movie showtimes,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=reality movie showtimes searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b409edda-8d57-466e-9b3f-7e3042dc5f7f
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=full moon supermoon,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=full moon supermoon searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 21d1cd01-c449-48c7-850d-5578214c9f79
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=lions clinch playoffs,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=lions clinch playoffs searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: af7d6f48-ca54-4b74-b4de-e6d097756016
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=starbucks open christmas day,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=starbucks open christmas day searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 0cd1ee2d-613b-40ec-956f-34ac43f09eca
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=australian snowfall,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=australian snowfall searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3987110f-bbe0-425c-9fda-aa43ca49fc64
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pokemon winds waves,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=pokemon winds waves searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 36a882c8-368a-4dbb-9b5a-79e3545652d5
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=new hampshire river flooding today,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=new hampshire river flooding today searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 14b0de02-d3eb-4375-97c5-c7a9e0fb05ae
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=travolta ella ben festive photo,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=travolta ella ben festive photo searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 600b5c3b-d7bc-4996-998f-caa5a9dc4448
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=georgia football,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=Georgia Bulldogs football searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 58c0fc22-9728-4d92-9173-f6413274e6e4
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=christmas day fast food restaurants open,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=christmas day fast food restaurants open searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3879c110-f6ac-48a1-9496-c14d2561822a
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=buffalo ny weather forecast,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=buffalo ny weather forecast searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b45bc56f-1255-4277-addb-0217ac3b7e1a
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=chiquita canyon landfill explosion,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=chiquita canyon landfill explosion searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 97db7bdd-e0ad-4135-930d-4997c51ce53e
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=hbo harry potter series jk rowling,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=hbo harry potter series jk rowling searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 9ff270b8-288f-46b6-9d26-f82a7b786408
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=jake paul cedric doumbe boxing match,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=jake paul cedric doumbe boxing match searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 0042479f-1935-4831-a1cd-2c8d2fa8c65d
+12-26 12:12:54.145  1153  1153 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nasa sr 71,group_id=web66942,response_id=44acc2b7-6139-460b-8e42-d183ba50eb22,support_query_builder=false,} searchAction=nasa sr 71 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d7d9ac08-493a-4600-9aa1-7e4c2868c8d7
+12-26 12:12:54.183  6027  6185 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-26 12:12:54.183  6027  6185 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-26 12:12:54.183  6027  6185 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-26 12:12:54.210  6027  6185 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-26 12:12:54.210  6027  6185 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:12:54.210  6027  6185 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:12:54.218   356   378 I netd    : tetherGetStats() -> {[]} <1.36ms>
+12-26 12:12:54.330   356   378 I netd    : bandwidthSetGlobalAlert(2097152) <0.09ms>
+12-26 12:12:54.349   356   378 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.42ms>
+12-26 12:12:54.349   356   378 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.20ms>
+12-26 12:12:54.373  6012  6553 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 12:12:54.383  6012  6553 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 12:12:54.387   545   556 I system_server: Background young concurrent copying GC freed 890610(21MB) AllocSpace objects, 26(584KB) LOS objects, 39% free, 31MB/52MB, paused 33us,49us total 254.922ms
+12-26 12:12:54.431   545  1870 I ImeTracker: com.google.android.apps.nexuslauncher:6a7a2c56: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:12:54.432   545  1870 I ImeTracker: com.google.android.apps.nexuslauncher:6a7a2c56: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:12:54.432  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-26 12:12:54.437   904   972 D EGL_emulation: app_time_stats: avg=37.44ms min=3.72ms max=163.43ms count=25
+12-26 12:12:54.440  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 12:12:54.440  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-26 12:12:54.440  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 12:12:54.441  1673  1673 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 12:12:54.473  6012  6141 W .gms.persistent: Long monitor contention with owner lowpool[8] (6157) at void bytb.n(byps, byps, int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6) waiters=0 in int bytb.l(bysm, aphn) for 569ms
+12-26 12:12:54.476  4627  4987 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.apps.messaging/shared_prefs/gms_icing_mdd_shared_files.xml: [<1: 55, <2: 191, <4: 313, <8: 459, <16: 489, <32: 316, <64: 121, <128: 58, <256: 37, <512: 9, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-26 12:12:54.509  6027  6185 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-26 12:12:54.509  6027  6185 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 12:12:54.509  6027  6185 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 12:12:54.683  6012  6264 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 12:12:54.741   904   958 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@fffe560
+12-26 12:12:54.742   545   561 W InputManager-JNI: Input channel object '17049ed Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 12:12:54.750  6027  6185 I Checkin : [CheckinRequestProcessor] updateCheckinIdTokenFileFromResponse, Reading existing AID
+12-26 12:12:54.781  6027  6185 I Checkin : [CheckinRequestProcessor] Default Task : Checkin Succeeded: https://android.googleapis.com/checkin (fragment #1).
+12-26 12:12:54.828   422   648 W VsyncModulator: setTransactionSchedule: Unexpected EarlyEnd
+12-26 12:12:54.835  6027  6209 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-26 12:12:54.857  6027  6185 I Checkin : [CheckinOperation] Checkin Operation finished with result: SUCCESS finish time: 139674.
+12-26 12:12:54.892  5308  5308 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a938369 in: STOPPED
+12-26 12:12:54.893  5308  5308 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@a938369
+12-26 12:12:54.901  5308  5308 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a938369 in: DESTROYED
+12-26 12:12:54.902  5308  5308 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 12:12:54.936  5308  5308 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e779bdd
+12-26 12:12:54.937  5424  5424 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@5e5f50d
+12-26 12:12:54.937  6027  6613 I AccountSeedingPrefetchI: AccountSeedingPrefetchInit intent operation started. [CONTEXT service_id=42 ]
+12-26 12:12:54.942   545  2301 W InputManager-JNI: Input channel object '9305625 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:12:54.944  6027  6209 I Icing   : Indexing done com.google.android.gms-apps
+12-26 12:12:54.970   545   621 W InputManager-JNI: Input channel object 'a0c6e94 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:12:54.976  5308  5340 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@3316cb5]
+12-26 12:12:54.978  5308  5340 I TestRunner: finished: ana_cannot_open_a_patient_file_without_the_patients_key(com.drbadr.myclinic.AssistantBookCheckinTest)
