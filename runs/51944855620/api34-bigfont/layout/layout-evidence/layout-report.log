@@ -1,0 +1,224 @@
+FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP payments — the patient or the payment was not recorded
+LAYOUTCHECK PASS payments (skipped: tab «الحجوزات» — no node with that text; payments — the patient or the payment was not recorded)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP tap «+ حجز جديد» — not on this screen
+LAYOUTCHECK SKIP booking dialog — the dialog never opened
+LAYOUTCHECK PASS booking dialog (skipped: tab «الحجوزات» — no node with that text; tap «+ حجز جديد» — not on this screen; booking dialog — the dialog never opened)
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 1938.0, 991.0, 2031.0)
+RTL bottom bar الرئيسية x=853.0 | المرضى x=499.0 | التقارير x=322.0 | المزيد x=150.0
+LAYOUTCHECK SKIP bottom bar — only 4 of the five tab labels are on the screen
+LAYOUTCHECK PASS bottom bar (skipped: bottom bar — only 4 of the five tab labels are on the screen)
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP drawer «سجل الأخطاء» #0/1 bounds=Rect.fromLTRB(228.0, 2008.0, 1052.0, 2138.0)
+LAYOUTCHECK SKIP error log — there is no bottom bar on this screen
+LAYOUTCHECK PASS error log, font 2.0 (skipped: error log — there is no bottom bar on this screen)
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP drawer «الإشعارات» #0/1 bounds=Rect.fromLTRB(228.0, 1808.0, 1052.0, 1986.0)
+LAYOUTCHECK SKIP notifications — there is no bottom bar on this screen
+LAYOUTCHECK PASS notifications, font 2.0 (skipped: notifications — there is no bottom bar on this screen)
+FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(228.0, 1733.0, 1052.0, 1868.0)
+LAYOUTCHECK SKIP settings — there is no bottom bar on this screen
+LAYOUTCHECK PASS settings, font 1.0 (skipped: settings — there is no bottom bar on this screen)
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+LAYOUTCHECK SKIP settings — there is no bottom bar on this screen
+LAYOUTCHECK PASS settings, font 2.0 (skipped: settings — there is no bottom bar on this screen)
+FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+BARWIDTH font=1.0 393x777dp «الرئيسية» w=95 h=41 expected=95
+LAYOUTCHECK FAIL bar at 393x777dp font 1.0: «الحجوزات» is nowhere in the bottom bar
+BARWIDTH font=1.0 393x777dp «المرضى» w=82 h=41 expected=82
+BARWIDTH font=1.0 393x777dp «التقارير» w=77 h=41 expected=77
+BARWIDTH font=1.0 393x777dp «المزيد» w=61 h=41 expected=61
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+BARCUT font=2.0 393x777dp «الرئيسية» w=181 h=82 box=181x82 lines=1 ellipsized=true overflowW=false overflowH=true wants=181
+LAYOUTCHECK FAIL bar at 393x777dp font 2.0: «الرئيسية» is cut — a tab whose word is cut is a tab the doctor cannot read
+LAYOUTCHECK FAIL bar at 393x777dp font 2.0: «الحجوزات» is nowhere in the bottom bar
+BARCUT font=2.0 393x777dp «المرضى» w=163 h=82 box=163x82 lines=1 ellipsized=false overflowW=false overflowH=false wants=180
+BARCUT font=2.0 393x777dp «التقارير» w=153 h=82 box=153x82 lines=1 ellipsized=false overflowW=false overflowH=false wants=180
+BARCUT font=2.0 393x777dp «المزيد» w=124 h=82 box=124x82 lines=1 ellipsized=false overflowW=false overflowH=false wants=180
+SCREEN requested=384x640dp@320 applied=384x579dp density=320 font=1.0
+LAYOUTCHECK SKIP screen 384x640dp — the device reports 384x579dp
+LAYOUTCHECK SKIP drawer 384x640dp font 2.0 — the device would not take the configuration
+LAYOUTCHECK PASS drawer 384x640dp font 2.0 (skipped: screen 384x640dp — the device reports 384x579dp; drawer 384x640dp font 2.0 — the device would not take the configuration)
+SCREEN requested=384x640dp@320 applied=384x579dp density=320 font=1.0
+LAYOUTCHECK SKIP screen 384x640dp — the device reports 384x579dp
+LAYOUTCHECK SKIP drawer 384x640dp font 1.3 — the device would not take the configuration
+LAYOUTCHECK PASS drawer 384x640dp font 1.3 (skipped: screen 384x640dp — the device reports 384x579dp; drawer 384x640dp font 1.3 — the device would not take the configuration)
+FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+SEED the long Arabic patient was not created
+SEED the mixed Latin/emoji patient was not created
+LAYOUTCHECK SKIP home queue — the patients were not created
+LAYOUTCHECK PASS home queue at font 1.0 (skipped: tab «الحجوزات» — no node with that text; tab «الحجوزات» — no node with that text; home queue — the patients were not created)
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+SEED the long Arabic patient was not created
+SEED the mixed Latin/emoji patient was not created
+LAYOUTCHECK SKIP home queue — the patients were not created
+LAYOUTCHECK PASS home queue at font 2.0 (skipped: tab «الحجوزات» — no node with that text; tab «الحجوزات» — no node with that text; home queue — the patients were not created)
+FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP patients row at font 1.0 — the long-named patient was not created
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP patients row at font 2.0 — the long-named patient was not created
+LAYOUTCHECK PASS patients row (skipped: tab «الحجوزات» — no node with that text; patients row at font 1.0 — the long-named patient was not created; tab «الحجوزات» — no node with that text; patients row at font 2.0 — the long-named patient was not created)
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+SEED the long Arabic patient was not created
+SEED the mixed Latin/emoji patient was not created
+LAYOUTCHECK SKIP patients list — the patients were not created
+LAYOUTCHECK PASS patients list at font 2.0 (skipped: tab «الحجوزات» — no node with that text; tab «الحجوزات» — no node with that text; patients list — the patients were not created)
+FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+SEED the long Arabic patient was not created
+SEED the mixed Latin/emoji patient was not created
+LAYOUTCHECK SKIP patient file at font 1.0 — the patients were not created
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+SEED the long Arabic patient was not created
+SEED the mixed Latin/emoji patient was not created
+LAYOUTCHECK SKIP patient file at font 2.0 — the patients were not created
+LAYOUTCHECK PASS patient file (skipped: tab «الحجوزات» — no node with that text; tab «الحجوزات» — no node with that text; patient file at font 1.0 — the patients were not created; tab «الحجوزات» — no node with that text; tab «الحجوزات» — no node with that text; patient file at font 2.0 — the patients were not created)
+FONT requested=1.0 applied=1.0 screen=393x777dp window=(1080, 2340)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP payments — the patient was not created
+LAYOUTCHECK PASS payments (skipped: tab «الحجوزات» — no node with that text; payments — the patient was not created)
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=407x82 box=99x63 node=99x63): «مدير»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 393x777dp «الرئيسية» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=181x82 box=181x82 node=181x82): «الرئيسية»
+TEXTS screen=drawer open at font 2.0 font=2.0 size=393x777dp texts=73 truncated=2 offscreen=0
+SHOTSIDECAR sweep-drawer_open_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_open_at_font_2.0-f2.0-393x777dp.json texts=73
+SHOT sweep-drawer_open_at_font_2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_open_at_font_2.0-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS the drawer at font 2.0
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP drawer «الحسابات» #0/1 bounds=Rect.fromLTRB(228.0, 808.0, 1052.0, 986.0)
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=407x82 box=99x63 node=99x63): «مدير»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «مفيش مرضى · 200 ج.م في المتابعة» overflows its height (flags overflowW=false overflowH=true lines=2 ellipsized=false paragraph=260x150 box=260x150 node=260x150): «مفيش مرضى · 200 ج.م في المتابعة»
+TRUNCATED screen=drawer الحسابات font=2.0 393x777dp «أ» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=94x97 box=20x94 node=20x94): «أ»
+OFFSCREEN screen=drawer الحسابات font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer الحسابات font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+OFFSCREEN screen=drawer الحسابات font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer الحسابات font=2.0 size=393x777dp texts=31 truncated=3 offscreen=3
+OVERLAP screen=drawer الحسابات font=2.0 textNodes=21 overlaps=0
+SHOTSIDECAR sweep-drawer_الحسابات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الحسابات-f2.0-393x777dp.json texts=31
+SHOT sweep-drawer_الحسابات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الحسابات-f2.0-393x777dp.png 1080x2340
+TAP drawer «المصروفات» #0/1 bounds=Rect.fromLTRB(228.0, 1008.0, 1052.0, 1186.0)
+TRUNCATED screen=drawer المصروفات font=2.0 393x777dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=407x82 box=99x63 node=99x63): «مدير»
+OFFSCREEN screen=drawer المصروفات font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer المصروفات font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+OFFSCREEN screen=drawer المصروفات font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer المصروفات font=2.0 size=393x777dp texts=40 truncated=1 offscreen=3
+OVERLAP screen=drawer المصروفات font=2.0 textNodes=19 overlaps=0
+SHOTSIDECAR sweep-drawer_المصروفات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_المصروفات-f2.0-393x777dp.json texts=40
+SHOT sweep-drawer_المصروفات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_المصروفات-f2.0-393x777dp.png 1080x2340
+TAP drawer «مستلزمات العيادة» #0/1 bounds=Rect.fromLTRB(228.0, 1208.0, 1052.0, 1386.0)
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 393x777dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=407x82 box=99x63 node=99x63): «مدير»
+OFFSCREEN screen=drawer مستلزمات العيادة font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer مستلزمات العيادة font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+OFFSCREEN screen=drawer مستلزمات العيادة font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer مستلزمات العيادة font=2.0 size=393x777dp texts=71 truncated=1 offscreen=3
+OVERLAP screen=drawer مستلزمات العيادة font=2.0 textNodes=17 overlaps=0
+SHOTSIDECAR sweep-drawer_مستلزمات_العيادة-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_مستلزمات_العيادة-f2.0-393x777dp.json texts=71
+SHOT sweep-drawer_مستلزمات_العيادة-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_مستلزمات_العيادة-f2.0-393x777dp.png 1080x2340
+TAP drawer «الروشتات» #0/1 bounds=Rect.fromLTRB(228.0, 1408.0, 1052.0, 1586.0)
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=407x82 box=99x63 node=99x63): «مدير»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «أ» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=94x97 box=20x94 node=20x94): «أ»
+TRUNCATED screen=drawer الروشتات font=2.0 393x777dp «23/12/2026 · 2 أدوية · Augmentin 1g» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=444x77 box=444x77 node=444x77): «23/12/2026 · 2 أدوية · Augmentin 1g»
+OFFSCREEN screen=drawer الروشتات font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer الروشتات font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+OFFSCREEN screen=drawer الروشتات font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer الروشتات font=2.0 size=393x777dp texts=17 truncated=3 offscreen=3
+OVERLAP screen=drawer الروشتات font=2.0 textNodes=8 overlaps=0
+SHOTSIDECAR sweep-drawer_الروشتات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الروشتات-f2.0-393x777dp.json texts=17
+SHOT sweep-drawer_الروشتات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الروشتات-f2.0-393x777dp.png 1080x2340
+TAP drawer «الإشعارات» #0/1 bounds=Rect.fromLTRB(228.0, 1808.0, 1052.0, 1986.0)
+TRUNCATED screen=drawer الإشعارات font=2.0 393x777dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=407x82 box=99x63 node=99x63): «مدير»
+OFFSCREEN screen=drawer الإشعارات font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer الإشعارات font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+OFFSCREEN screen=drawer الإشعارات font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer الإشعارات font=2.0 size=393x777dp texts=14 truncated=1 offscreen=3
+OVERLAP screen=drawer الإشعارات font=2.0 textNodes=5 overlaps=0
+SHOTSIDECAR sweep-drawer_الإشعارات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإشعارات-f2.0-393x777dp.json texts=14
+SHOT sweep-drawer_الإشعارات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإشعارات-f2.0-393x777dp.png 1080x2340
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+TRUNCATED screen=drawer الإعدادات font=2.0 393x777dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=407x82 box=99x63 node=99x63): «مدير»
+OFFSCREEN screen=drawer الإعدادات font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer الإعدادات font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+OFFSCREEN screen=drawer الإعدادات font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer الإعدادات font=2.0 size=393x777dp texts=14 truncated=1 offscreen=3
+OVERLAP screen=drawer الإعدادات font=2.0 textNodes=5 overlaps=0
+SHOTSIDECAR sweep-drawer_الإعدادات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإعدادات-f2.0-393x777dp.json texts=14
+SHOT sweep-drawer_الإعدادات-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإعدادات-f2.0-393x777dp.png 1080x2340
+TAP drawer «سجل الأخطاء» #0/1 bounds=Rect.fromLTRB(228.0, 2008.0, 1052.0, 2138.0)
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 393x777dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=407x82 box=99x63 node=99x63): «مدير»
+OFFSCREEN screen=drawer سجل الأخطاء font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=drawer سجل الأخطاء font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+OFFSCREEN screen=drawer سجل الأخطاء font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=drawer سجل الأخطاء font=2.0 size=393x777dp texts=81 truncated=1 offscreen=3
+OVERLAP screen=drawer سجل الأخطاء font=2.0 textNodes=12 overlaps=0
+SHOTSIDECAR sweep-drawer_سجل_الأخطاء-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_سجل_الأخطاء-f2.0-393x777dp.json texts=81
+SHOT sweep-drawer_سجل_الأخطاء-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_سجل_الأخطاء-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS every drawer screen at font 2.0
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 1918.0, 991.0, 2052.0)
+LABELBOX screen=bottom bar font=2.0 393x777dp «الرئيسية» node=181x82 box=181x82 wants=181x82 lines=1 node-eq-box
+LAYOUTCHECK FAIL bottom bar at 393x777dp font 2.0: «الرئيسية» at 810,1970..991,2052px ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=181x82 box=181x82 node=181x82): «الرئيسية»
+LABEL ok-checked bottom bar «الرئيسية» at font 2.0
+LAYOUTCHECK SKIP «الحجوزات» on bottom bar — not on the screen
+LABELBOX screen=bottom bar font=2.0 393x777dp «المرضى» node=163x82 box=163x82 wants=180x82 lines=1 node-eq-box
+LABEL ok-checked bottom bar «المرضى» at font 2.0
+LABELBOX screen=bottom bar font=2.0 393x777dp «التقارير» node=153x82 box=153x82 wants=180x82 lines=1 node-eq-box
+LABEL ok-checked bottom bar «التقارير» at font 2.0
+LABELBOX screen=bottom bar font=2.0 393x777dp «المزيد» node=124x82 box=124x82 wants=180x82 lines=1 node-eq-box
+LABEL ok-checked bottom bar «المزيد» at font 2.0
+SHOTSIDECAR bottom-bar-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-f2.0-f2.0-393x777dp.json texts=61
+SHOT bottom-bar-f2.0-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-f2.0-f2.0-393x777dp.png 1080x2340
+FONT requested=2.0 applied=2.0 screen=393x777dp window=(1080, 2340)
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(810.0, 1918.0, 991.0, 2052.0)
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=407x82 box=99x63 node=99x63): «مدير»
+TRUNCATED screen=tab الرئيسية font=2.0 393x777dp «الرئيسية» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=181x82 box=181x82 node=181x82): «الرئيسية»
+OFFSCREEN screen=tab الرئيسية font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=tab الرئيسية font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+OFFSCREEN screen=tab الرئيسية font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=tab الرئيسية font=2.0 size=393x777dp texts=61 truncated=2 offscreen=3
+OVERLAP screen=tab الرئيسية font=2.0 textNodes=19 overlaps=0
+SHOTSIDECAR sweep-tab_الرئيسية-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_الرئيسية-f2.0-393x777dp.json texts=61
+SHOT sweep-tab_الرئيسية-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_الرئيسية-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(450.0, 1918.0, 630.0, 2052.0)
+TRUNCATED screen=tab المرضى font=2.0 393x777dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=407x82 box=99x63 node=99x63): «مدير»
+OFFSCREEN screen=tab المرضى font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=tab المرضى font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+OFFSCREEN screen=tab المرضى font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=tab المرضى font=2.0 size=393x777dp texts=24 truncated=1 offscreen=3
+OVERLAP screen=tab المرضى font=2.0 textNodes=15 overlaps=0
+SHOTSIDECAR sweep-tab_المرضى-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المرضى-f2.0-393x777dp.json texts=24
+SHOT sweep-tab_المرضى-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المرضى-f2.0-393x777dp.png 1080x2340
+TAP tab «التقارير» #0/1 bounds=Rect.fromLTRB(270.0, 1918.0, 450.0, 2052.0)
+TRUNCATED screen=tab التقارير font=2.0 393x777dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=407x82 box=99x63 node=99x63): «مدير»
+OFFSCREEN screen=tab التقارير font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=tab التقارير font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+OFFSCREEN screen=tab التقارير font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=tab التقارير font=2.0 size=393x777dp texts=41 truncated=1 offscreen=3
+OVERLAP screen=tab التقارير font=2.0 textNodes=26 overlaps=0
+SHOTSIDECAR sweep-tab_التقارير-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_التقارير-f2.0-393x777dp.json texts=41
+SHOT sweep-tab_التقارير-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_التقارير-f2.0-393x777dp.png 1080x2340
+TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(90.0, 1918.0, 270.0, 2052.0)
+TRUNCATED screen=tab المزيد font=2.0 393x777dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=407x82 box=99x63 node=99x63): «مدير»
+OFFSCREEN screen=tab المزيد font=2.0 393x777dp is off the window (1910,1895..1939,1988 in 1080x2340): «🌙»
+OFFSCREEN screen=tab المزيد font=2.0 393x777dp is off the window (1757,1888..1902,1994 in 1080x2340): «الوضع الليلي»
+OFFSCREEN screen=tab المزيد font=2.0 393x777dp is off the window (1837,2066..1912,2138 in 1080x2340): «اقفل الآن»
+TEXTS screen=tab المزيد font=2.0 size=393x777dp texts=26 truncated=1 offscreen=3
+OVERLAP screen=tab المزيد font=2.0 textNodes=14 overlaps=0
+SHOTSIDECAR sweep-tab_المزيد-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المزيد-f2.0-393x777dp.json texts=26
+SHOT sweep-tab_المزيد-f2.0-393x777dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المزيد-f2.0-393x777dp.png 1080x2340
+LAYOUTCHECK PASS every bottom tab at font 2.0 (skipped: tab «الحجوزات» — no node with that text)

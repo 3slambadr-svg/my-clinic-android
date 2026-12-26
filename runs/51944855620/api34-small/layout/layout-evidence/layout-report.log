@@ -1,0 +1,201 @@
+FONT requested=1.0 applied=1.0 screen=384x592dp window=(768, 1280)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP payments — the patient or the payment was not recorded
+LAYOUTCHECK PASS payments (skipped: tab «الحجوزات» — no node with that text; payments — the patient or the payment was not recorded)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP tap «+ حجز جديد» — not on this screen
+LAYOUTCHECK SKIP booking dialog — the dialog never opened
+LAYOUTCHECK PASS booking dialog (skipped: tab «الحجوزات» — no node with that text; tap «+ حجز جديد» — not on this screen; booking dialog — the dialog never opened)
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(580.0, 1038.0, 712.0, 1106.0)
+RTL bottom bar الرئيسية x=612.0 | المرضى x=354.0 | التقارير x=224.0 | المزيد x=99.0
+LAYOUTCHECK SKIP bottom bar — only 4 of the five tab labels are on the screen
+LAYOUTCHECK PASS bottom bar (skipped: bottom bar — only 4 of the five tab labels are on the screen)
+FONT requested=2.0 applied=2.0 screen=384x592dp window=(768, 1280)
+TAP drawer «سجل الأخطاء» #0/1 bounds=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+LAYOUTCHECK SKIP error log — there is no bottom bar on this screen
+LAYOUTCHECK PASS error log, font 2.0 (skipped: error log — there is no bottom bar on this screen)
+FONT requested=2.0 applied=2.0 screen=384x592dp window=(768, 1280)
+TAP drawer «الإشعارات» #0/1 bounds=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+LAYOUTCHECK SKIP notifications — there is no bottom bar on this screen
+LAYOUTCHECK PASS notifications, font 2.0 (skipped: notifications — there is no bottom bar on this screen)
+FONT requested=1.0 applied=1.0 screen=384x592dp window=(768, 1280)
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+LAYOUTCHECK SKIP settings — there is no bottom bar on this screen
+LAYOUTCHECK PASS settings, font 1.0 (skipped: settings — there is no bottom bar on this screen)
+FONT requested=2.0 applied=2.0 screen=384x592dp window=(768, 1280)
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+LAYOUTCHECK SKIP settings — there is no bottom bar on this screen
+LAYOUTCHECK PASS settings, font 2.0 (skipped: settings — there is no bottom bar on this screen)
+FONT requested=1.0 applied=1.0 screen=384x592dp window=(768, 1280)
+BARWIDTH font=1.0 384x592dp «الرئيسية» w=68 h=30 expected=95
+LAYOUTCHECK SKIP «الرئيسية» at font 1.0 on 384x592dp — the baseline was measured on 393x777dp
+LAYOUTCHECK FAIL bar at 384x592dp font 1.0: «الحجوزات» is nowhere in the bottom bar
+BARWIDTH font=1.0 384x592dp «المرضى» w=60 h=30 expected=82
+LAYOUTCHECK SKIP «المرضى» at font 1.0 on 384x592dp — the baseline was measured on 393x777dp
+BARWIDTH font=1.0 384x592dp «التقارير» w=58 h=30 expected=77
+LAYOUTCHECK SKIP «التقارير» at font 1.0 on 384x592dp — the baseline was measured on 393x777dp
+BARWIDTH font=1.0 384x592dp «المزيد» w=46 h=30 expected=61
+LAYOUTCHECK SKIP «المزيد» at font 1.0 on 384x592dp — the baseline was measured on 393x777dp
+FONT requested=2.0 applied=2.0 screen=384x592dp window=(768, 1280)
+BARCUT font=2.0 384x592dp «الرئيسية» w=132 h=60 box=132x60 lines=1 ellipsized=true overflowW=false overflowH=true wants=132
+LAYOUTCHECK FAIL bar at 384x592dp font 2.0: «الرئيسية» is cut — a tab whose word is cut is a tab the doctor cannot read
+LAYOUTCHECK FAIL bar at 384x592dp font 2.0: «الحجوزات» is nowhere in the bottom bar
+BARCUT font=2.0 384x592dp «المرضى» w=119 h=60 box=119x60 lines=1 ellipsized=false overflowW=false overflowH=false wants=131
+BARCUT font=2.0 384x592dp «التقارير» w=111 h=60 box=111x60 lines=1 ellipsized=false overflowW=false overflowH=false wants=131
+BARCUT font=2.0 384x592dp «المزيد» w=90 h=60 box=90x60 lines=1 ellipsized=false overflowW=false overflowH=false wants=131
+SCREEN requested=384x640dp@320 applied=384x592dp density=320 font=1.0
+LAYOUTCHECK SKIP screen 384x640dp — the device reports 384x592dp
+LAYOUTCHECK SKIP drawer 384x640dp font 2.0 — the device would not take the configuration
+LAYOUTCHECK PASS drawer 384x640dp font 2.0 (skipped: screen 384x640dp — the device reports 384x592dp; drawer 384x640dp font 2.0 — the device would not take the configuration)
+SCREEN requested=384x640dp@320 applied=384x592dp density=320 font=1.0
+LAYOUTCHECK SKIP screen 384x640dp — the device reports 384x592dp
+LAYOUTCHECK SKIP drawer 384x640dp font 1.3 — the device would not take the configuration
+LAYOUTCHECK PASS drawer 384x640dp font 1.3 (skipped: screen 384x640dp — the device reports 384x592dp; drawer 384x640dp font 1.3 — the device would not take the configuration)
+FONT requested=1.0 applied=1.0 screen=384x592dp window=(768, 1280)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+SEED the long Arabic patient was not created
+SEED the mixed Latin/emoji patient was not created
+LAYOUTCHECK SKIP home queue — the patients were not created
+LAYOUTCHECK PASS home queue at font 1.0 (skipped: tab «الحجوزات» — no node with that text; tab «الحجوزات» — no node with that text; home queue — the patients were not created)
+FONT requested=2.0 applied=2.0 screen=384x592dp window=(768, 1280)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+SEED the long Arabic patient was not created
+SEED the mixed Latin/emoji patient was not created
+LAYOUTCHECK SKIP home queue — the patients were not created
+LAYOUTCHECK PASS home queue at font 2.0 (skipped: tab «الحجوزات» — no node with that text; tab «الحجوزات» — no node with that text; home queue — the patients were not created)
+FONT requested=1.0 applied=1.0 screen=384x592dp window=(768, 1280)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP patients row at font 1.0 — the long-named patient was not created
+FONT requested=2.0 applied=2.0 screen=384x592dp window=(768, 1280)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP patients row at font 2.0 — the long-named patient was not created
+LAYOUTCHECK PASS patients row (skipped: tab «الحجوزات» — no node with that text; patients row at font 1.0 — the long-named patient was not created; tab «الحجوزات» — no node with that text; patients row at font 2.0 — the long-named patient was not created)
+FONT requested=2.0 applied=2.0 screen=384x592dp window=(768, 1280)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+SEED the long Arabic patient was not created
+SEED the mixed Latin/emoji patient was not created
+LAYOUTCHECK SKIP patients list — the patients were not created
+LAYOUTCHECK PASS patients list at font 2.0 (skipped: tab «الحجوزات» — no node with that text; tab «الحجوزات» — no node with that text; patients list — the patients were not created)
+FONT requested=1.0 applied=1.0 screen=384x592dp window=(768, 1280)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+SEED the long Arabic patient was not created
+SEED the mixed Latin/emoji patient was not created
+LAYOUTCHECK SKIP patient file at font 1.0 — the patients were not created
+FONT requested=2.0 applied=2.0 screen=384x592dp window=(768, 1280)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+SEED the long Arabic patient was not created
+SEED the mixed Latin/emoji patient was not created
+LAYOUTCHECK SKIP patient file at font 2.0 — the patients were not created
+LAYOUTCHECK PASS patient file (skipped: tab «الحجوزات» — no node with that text; tab «الحجوزات» — no node with that text; patient file at font 1.0 — the patients were not created; tab «الحجوزات» — no node with that text; tab «الحجوزات» — no node with that text; patient file at font 2.0 — the patients were not created)
+FONT requested=1.0 applied=1.0 screen=384x592dp window=(768, 1280)
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+LAYOUTCHECK SKIP payments — the patient was not created
+LAYOUTCHECK PASS payments (skipped: tab «الحجوزات» — no node with that text; payments — the patient was not created)
+FONT requested=2.0 applied=2.0 screen=384x592dp window=(768, 1280)
+TRUNCATED screen=drawer open at font 2.0 font=2.0 384x592dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=296x60 box=73x45 node=73x45): «مدير»
+TRUNCATED screen=drawer open at font 2.0 font=2.0 384x592dp «الرئيسية» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=132x60 box=132x60 node=132x60): «الرئيسية»
+TEXTS screen=drawer open at font 2.0 font=2.0 size=384x592dp texts=73 truncated=2 offscreen=0
+SHOTSIDECAR sweep-drawer_open_at_font_2.0-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_open_at_font_2.0-f2.0-384x592dp.json texts=73
+SHOT sweep-drawer_open_at_font_2.0-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_open_at_font_2.0-f2.0-384x592dp.png 768x1280
+LAYOUTCHECK PASS the drawer at font 2.0
+FONT requested=2.0 applied=2.0 screen=384x592dp window=(768, 1280)
+TAP drawer «الحسابات» #0/1 bounds=Rect.fromLTRB(148.0, 589.0, 748.0, 719.0)
+TRUNCATED screen=drawer الحسابات font=2.0 384x592dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=296x60 box=73x45 node=73x45): «مدير»
+TRUNCATED screen=drawer الحسابات font=2.0 384x592dp «مفيش مرضى · 200 ج.م في المتابعة» overflows its height (flags overflowW=false overflowH=true lines=2 ellipsized=false paragraph=184x110 box=184x110 node=184x110): «مفيش مرضى · 200 ج.م في المتابعة»
+TRUNCATED screen=drawer الحسابات font=2.0 384x592dp «أ» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=68x71 box=15x68 node=15x3): «أ»
+TEXTS screen=drawer الحسابات font=2.0 size=384x592dp texts=31 truncated=3 offscreen=0
+OVERLAP screen=drawer الحسابات font=2.0 textNodes=17 overlaps=0
+SHOTSIDECAR sweep-drawer_الحسابات-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الحسابات-f2.0-384x592dp.json texts=31
+SHOT sweep-drawer_الحسابات-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الحسابات-f2.0-384x592dp.png 768x1280
+TAP drawer «المصروفات» #0/1 bounds=Rect.fromLTRB(148.0, 735.0, 748.0, 865.0)
+TRUNCATED screen=drawer المصروفات font=2.0 384x592dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=296x60 box=73x45 node=73x45): «مدير»
+TEXTS screen=drawer المصروفات font=2.0 size=384x592dp texts=40 truncated=1 offscreen=0
+OVERLAP screen=drawer المصروفات font=2.0 textNodes=13 overlaps=0
+SHOTSIDECAR sweep-drawer_المصروفات-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_المصروفات-f2.0-384x592dp.json texts=40
+SHOT sweep-drawer_المصروفات-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_المصروفات-f2.0-384x592dp.png 768x1280
+TAP drawer «مستلزمات العيادة» #0/1 bounds=Rect.fromLTRB(148.0, 881.0, 748.0, 1011.0)
+TRUNCATED screen=drawer مستلزمات العيادة font=2.0 384x592dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=296x60 box=73x45 node=73x45): «مدير»
+TEXTS screen=drawer مستلزمات العيادة font=2.0 size=384x592dp texts=71 truncated=1 offscreen=0
+OVERLAP screen=drawer مستلزمات العيادة font=2.0 textNodes=13 overlaps=0
+SHOTSIDECAR sweep-drawer_مستلزمات_العيادة-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_مستلزمات_العيادة-f2.0-384x592dp.json texts=71
+SHOT sweep-drawer_مستلزمات_العيادة-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_مستلزمات_العيادة-f2.0-384x592dp.png 768x1280
+TAP drawer «الروشتات» #0/1 bounds=Rect.fromLTRB(148.0, 1027.0, 748.0, 1157.0)
+TRUNCATED screen=drawer الروشتات font=2.0 384x592dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=296x60 box=73x45 node=73x45): «مدير»
+TRUNCATED screen=drawer الروشتات font=2.0 384x592dp «أ» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=68x71 box=15x68 node=15x68): «أ»
+TRUNCATED screen=drawer الروشتات font=2.0 384x592dp «23/12/2026 · 2 أدوية · Augmentin 1g» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=306x57 box=306x57 node=306x57): «23/12/2026 · 2 أدوية · Augmentin 1g»
+TEXTS screen=drawer الروشتات font=2.0 size=384x592dp texts=17 truncated=3 offscreen=0
+OVERLAP screen=drawer الروشتات font=2.0 textNodes=6 overlaps=0
+SHOTSIDECAR sweep-drawer_الروشتات-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الروشتات-f2.0-384x592dp.json texts=17
+SHOT sweep-drawer_الروشتات-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الروشتات-f2.0-384x592dp.png 768x1280
+TAP drawer «الإشعارات» #0/1 bounds=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+TRUNCATED screen=drawer الإشعارات font=2.0 384x592dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=296x60 box=73x45 node=73x45): «مدير»
+TRUNCATED screen=drawer الإشعارات font=2.0 384x592dp «أ» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=68x71 box=15x68 node=15x68): «أ»
+TRUNCATED screen=drawer الإشعارات font=2.0 384x592dp «23/12/2026 · 2 أدوية · Augmentin 1g» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=306x57 box=306x57 node=306x57): «23/12/2026 · 2 أدوية · Augmentin 1g»
+TEXTS screen=drawer الإشعارات font=2.0 size=384x592dp texts=17 truncated=3 offscreen=0
+OVERLAP screen=drawer الإشعارات font=2.0 textNodes=6 overlaps=0
+SHOTSIDECAR sweep-drawer_الإشعارات-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإشعارات-f2.0-384x592dp.json texts=17
+SHOT sweep-drawer_الإشعارات-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإشعارات-f2.0-384x592dp.png 768x1280
+TAP drawer «الإعدادات» #0/1 bounds=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+TRUNCATED screen=drawer الإعدادات font=2.0 384x592dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=296x60 box=73x45 node=73x45): «مدير»
+TRUNCATED screen=drawer الإعدادات font=2.0 384x592dp «أ» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=68x71 box=15x68 node=15x68): «أ»
+TRUNCATED screen=drawer الإعدادات font=2.0 384x592dp «23/12/2026 · 2 أدوية · Augmentin 1g» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=306x57 box=306x57 node=306x57): «23/12/2026 · 2 أدوية · Augmentin 1g»
+TEXTS screen=drawer الإعدادات font=2.0 size=384x592dp texts=17 truncated=3 offscreen=0
+OVERLAP screen=drawer الإعدادات font=2.0 textNodes=6 overlaps=0
+SHOTSIDECAR sweep-drawer_الإعدادات-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإعدادات-f2.0-384x592dp.json texts=17
+SHOT sweep-drawer_الإعدادات-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_الإعدادات-f2.0-384x592dp.png 768x1280
+TAP drawer «سجل الأخطاء» #0/1 bounds=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 384x592dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=296x60 box=73x45 node=73x45): «مدير»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 384x592dp «أ» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=68x71 box=15x68 node=15x68): «أ»
+TRUNCATED screen=drawer سجل الأخطاء font=2.0 384x592dp «23/12/2026 · 2 أدوية · Augmentin 1g» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=306x57 box=306x57 node=306x57): «23/12/2026 · 2 أدوية · Augmentin 1g»
+TEXTS screen=drawer سجل الأخطاء font=2.0 size=384x592dp texts=17 truncated=3 offscreen=0
+OVERLAP screen=drawer سجل الأخطاء font=2.0 textNodes=6 overlaps=0
+SHOTSIDECAR sweep-drawer_سجل_الأخطاء-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_سجل_الأخطاء-f2.0-384x592dp.json texts=17
+SHOT sweep-drawer_سجل_الأخطاء-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_سجل_الأخطاء-f2.0-384x592dp.png 768x1280
+LAYOUTCHECK PASS every drawer screen at font 2.0
+FONT requested=2.0 applied=2.0 screen=384x592dp window=(768, 1280)
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(580.0, 1023.0, 712.0, 1121.0)
+LABELBOX screen=bottom bar font=2.0 384x592dp «الرئيسية» node=132x60 box=132x60 wants=132x60 lines=1 node-eq-box
+LAYOUTCHECK FAIL bottom bar at 384x592dp font 2.0: «الرئيسية» at 580,1061..712,1121px ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=132x60 box=132x60 node=132x60): «الرئيسية»
+LABEL ok-checked bottom bar «الرئيسية» at font 2.0
+LAYOUTCHECK SKIP «الحجوزات» on bottom bar — not on the screen
+LABELBOX screen=bottom bar font=2.0 384x592dp «المرضى» node=119x60 box=119x60 wants=131x60 lines=1 node-eq-box
+LABEL ok-checked bottom bar «المرضى» at font 2.0
+LABELBOX screen=bottom bar font=2.0 384x592dp «التقارير» node=111x60 box=111x60 wants=131x60 lines=1 node-eq-box
+LABEL ok-checked bottom bar «التقارير» at font 2.0
+LABELBOX screen=bottom bar font=2.0 384x592dp «المزيد» node=90x60 box=90x60 wants=131x60 lines=1 node-eq-box
+LABEL ok-checked bottom bar «المزيد» at font 2.0
+SHOTSIDECAR bottom-bar-f2.0-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-f2.0-f2.0-384x592dp.json texts=61
+SHOT bottom-bar-f2.0-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/bottom-bar-f2.0-f2.0-384x592dp.png 768x1280
+FONT requested=2.0 applied=2.0 screen=384x592dp window=(768, 1280)
+TAP tab «الرئيسية» #0/1 bounds=Rect.fromLTRB(580.0, 1023.0, 712.0, 1121.0)
+TRUNCATED screen=tab الرئيسية font=2.0 384x592dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=296x60 box=73x45 node=73x45): «مدير»
+TRUNCATED screen=tab الرئيسية font=2.0 384x592dp «الرئيسية» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=132x60 box=132x60 node=132x60): «الرئيسية»
+TEXTS screen=tab الرئيسية font=2.0 size=384x592dp texts=61 truncated=2 offscreen=0
+OVERLAP screen=tab الرئيسية font=2.0 textNodes=8 overlaps=0
+SHOTSIDECAR sweep-tab_الرئيسية-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_الرئيسية-f2.0-384x592dp.json texts=61
+SHOT sweep-tab_الرئيسية-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_الرئيسية-f2.0-384x592dp.png 768x1280
+LAYOUTCHECK SKIP tab «الحجوزات» — no node with that text
+TAP tab «المرضى» #0/1 bounds=Rect.fromLTRB(318.0, 1023.0, 449.0, 1121.0)
+TRUNCATED screen=tab المرضى font=2.0 384x592dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=296x60 box=73x45 node=73x45): «مدير»
+TEXTS screen=tab المرضى font=2.0 size=384x592dp texts=21 truncated=1 offscreen=0
+OVERLAP screen=tab المرضى font=2.0 textNodes=10 overlaps=0
+SHOTSIDECAR sweep-tab_المرضى-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المرضى-f2.0-384x592dp.json texts=21
+SHOT sweep-tab_المرضى-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المرضى-f2.0-384x592dp.png 768x1280
+TAP tab «التقارير» #0/1 bounds=Rect.fromLTRB(187.0, 1023.0, 318.0, 1121.0)
+TRUNCATED screen=tab التقارير font=2.0 384x592dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=296x60 box=73x45 node=73x45): «مدير»
+TEXTS screen=tab التقارير font=2.0 size=384x592dp texts=41 truncated=1 offscreen=0
+OVERLAP screen=tab التقارير font=2.0 textNodes=14 overlaps=0
+SHOTSIDECAR sweep-tab_التقارير-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_التقارير-f2.0-384x592dp.json texts=41
+SHOT sweep-tab_التقارير-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_التقارير-f2.0-384x592dp.png 768x1280
+TAP tab «المزيد» #0/1 bounds=Rect.fromLTRB(56.0, 1023.0, 187.0, 1121.0)
+TRUNCATED screen=tab المزيد font=2.0 384x592dp «مدير» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=296x60 box=73x45 node=73x45): «مدير»
+TEXTS screen=tab المزيد font=2.0 size=384x592dp texts=26 truncated=1 offscreen=0
+OVERLAP screen=tab المزيد font=2.0 textNodes=8 overlaps=0
+SHOTSIDECAR sweep-tab_المزيد-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المزيد-f2.0-384x592dp.json texts=26
+SHOT sweep-tab_المزيد-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-tab_المزيد-f2.0-384x592dp.png 768x1280
+LAYOUTCHECK PASS every bottom tab at font 2.0 (skipped: tab «الحجوزات» — no node with that text)
