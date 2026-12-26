@@ -208,7 +208,7 @@ class WriteBatch {
             FakeServer.Mode.ONLINE -> {
                 updates.forEach { (path, fields) ->
                     val cur = FakeServer.docs[path]
-                    if (cur != null) FakeServer.docs[path] = cur + fields
+                    if (cur != null) FakeServer.docs[path] = (cur + fields).toMutableMap()
                 }
                 deletes.forEach { FakeServer.docs.remove(it) }
                 t.succeed(null)
