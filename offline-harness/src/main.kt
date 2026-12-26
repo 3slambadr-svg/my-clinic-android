@@ -188,12 +188,105 @@ fun main() {
     }
     println("queue = ${Outbox.size()} | cloud docs = ${FakeServer.docs.size}")
 
+    // ---------------------------------------------------------------- P
+    // التلاتة اللي على الجهاز، بنفس الكود ده: دفعة في الطابور باينة على الشاشة بعد
+    // إعادة التشغيل، والتحميل الفاشل بيوري اللي في الطابور مش عيادة فاضية، والدفعة
+    // نفسها مابتتسجلش مرتين.
+    hdr("P", "queued work on screen: after a restart, after a failed load, entered once")
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p-queue", "name" to "سارة", "phone" to "0100")
+    seed("visits/v-queue", "patientId" to "p-queue", "price" to 150.0, "discount" to 0.0,
+        "date" to day.toString())
+    val q1 = FirestoreRepo("uid-doctor", readOnly = false)
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    q1.loadAll { _, _ -> }
+    FakeServer.mode = FakeServer.Mode.ERROR
+    q1.addPayment(Payment("pay-9", "p-queue", 150.0, PayMethod.CASH, at, "د/ إسلام"))
+
+    // التطبيق اتقفل واتفتح تاني، والنت لسه واقع: مش من المرآة، من الطابور.
+    val q2 = FirestoreRepo("uid-doctor", readOnly = false)
+    var okQ: Boolean? = null
+    q2.loadAll { o, _ -> okQ = o }
+    val onScreen = q2.paymentsOf("p-queue")
+    println("failed load=$okQ | on screen = ${onScreen.map { it.id }} | " +
+        "amount=${onScreen.firstOrNull()?.amount} | method=${onScreen.firstOrNull()?.method} | " +
+        "state=${q2.writeState("payments", "pay-9")}")
+    pcheck("queued_payment.on_screen_after_restart", onScreen.map { it.id }.toString(), "[pay-9]")
+    pcheck("queued_payment.real_state_after_restart",
+        q2.writeState("payments", "pay-9").toString(), "QUEUED")
+    pcheck("queued_payment.fields_kept",
+        "${onScreen.firstOrNull()?.patientId}|${onScreen.firstOrNull()?.amount}|${onScreen.firstOrNull()?.method?.label}",
+        "p-queue|150.0|كاش")
+
+    // الشبكة رجعت والتحميل نجح: الدفعة ممنوعة تختفي من الشاشة وهي لسه في الطابور.
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    q2.loadAll { _, _ -> }
+    println("after load online: on screen = ${q2.paymentsOf("p-queue").map { it.id }} | state = ${q2.writeState("payments", "pay-9")}")
+    pcheck("queued_payment.survives_a_load", q2.paymentsOf("p-queue").map { it.id }.toString(), "[pay-9]")
+
+    // نفس الدفعة تاني: الحساب مسدد بالدفعة اللي في الطابور، فلازم تترفض بسبب التكرار
+    // نفسه (مش «المريض مش موجود») — يعني الدفعة المعلّقة بتمنع الإدخال المزدوج.
+    val again = Payment("pay-9b", "p-queue", 150.0, PayMethod.CASH, at, "د/ إسلام")
+    val refusal = q2.paymentRefusal(again) ?: ""
+    println("second entry refusal = $refusal")
+    pcheck("queued_payment.blocks_second_entry",
+        if (refusal.contains("مسجلة النهاردة")) "duplicate" else if (refusal.isBlank()) "accepted" else refusal,
+        "duplicate")
+
+    // تعديل حالة اتسجل والشبكة واقعة، وبعدها تحميل ناجح: الصف لازم يفضل كامل
+    // (اسم وسعر من السحابة) وحالته الجديدة من الطابور — مش حجز من غير اسم.
+    seed("bookings/bk-q", "patientId" to "p-queue", "patientName" to "سارة",
+        "date" to day.toString(), "time" to "17:30", "status" to "booked",
+        "price" to 300.0, "serviceName" to "حشو")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val q3 = FirestoreRepo("uid-doctor", readOnly = false)
+    q3.loadAll { _, _ -> }
+    FakeServer.mode = FakeServer.Mode.ERROR
+    q3.setBookingStatus("bk-q", BookingStatus.ARRIVED, "")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    q3.loadAll { _, _ -> }
+    val bq = q3.bookings().firstOrNull { it.id == "bk-q" }
+    println("patched booking on screen = ${bq?.patientName}|${bq?.price}|${bq?.status}")
+    pcheck("queued_patch.keeps_cloud_fields", "${bq?.patientName}|${bq?.price}|${bq?.status}", "سارة|300.0|arrived")
+
+    // دفعة استور اتسجلت والشبكة واقعة: الاستورات ودفعاتها بتتقري لوحدها (`loadStores`)
+    // مش مع `loadAll`، فمن غير نفس المسار كانت بتختفي بعد إعادة التشغيل وهي في الطابور.
+    FakeServer.reset(); Outbox.clear()
+    seed("stores/s1", "name" to "النور", "phone" to "0100", "opening" to 0.0)
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val s1 = FirestoreRepo("uid-doctor", readOnly = false)
+    s1.loadStores { }
+    FakeServer.mode = FakeServer.Mode.ERROR
+    s1.addStorePay("s1", 200.0, day.toString(), "قفازات")
+    val spId = s1.storePaysOf("s1").firstOrNull()?.id ?: "MISSING"
+    val s2 = FirestoreRepo("uid-doctor", readOnly = false)
+    var okStore: Boolean? = null
+    s2.loadStores { okStore = it }
+    println("loadStores ok=$okStore | store payments on screen = ${s2.storePaysOf("s1").map { it.id }} | " +
+        "amount=${s2.storePaysOf("s1").firstOrNull()?.amount} | state=${s2.writeState("storePays", spId)}")
+    pcheck("queued_store_payment.on_screen_after_restart",
+        "${s2.storePaysOf("s1").map { it.id }}|${s2.storePaysOf("s1").firstOrNull()?.amount}",
+        "[$spId]|200.0")
+    pcheck("queued_store_payment.state", s2.writeState("storePays", spId).toString(), "QUEUED")
+
+    // وبعد ما الطابور يمشي: مرة واحدة على الشاشة، والدفعة في السحابة، وحالتها ACKED.
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    q2.loadAll { _, _ -> }
+    println("after replay: queue=${Outbox.size()} | on screen = ${q2.paymentsOf("p-queue").map { it.id }} | state = ${q2.writeState("payments", "pay-9")} | cloud = ${FakeServer.docs.containsKey("$CLINIC/payments/pay-9")}")
+    pcheck("queued_payment.once_after_replay", q2.paymentsOf("p-queue").map { it.id }.toString(), "[pay-9]")
+    pcheck("queued_payment.state_after_replay",
+        q2.writeState("payments", "pay-9").toString(), "ACKED")
+
     // ---------------------------------------------------------------- CROSS
     val crossFailures = crossFrontEnd()
 
     println("\n===== done =====")
     // A harness that prints and exits 0 is how a divergence reaches the doctor. If the two
     // front ends disagree about a record, this job is red.
+    if (offlineFails > 0) {
+        println("QUEUED-WORK: $offlineFails assertion(s) failed")
+        kotlin.system.exitProcess(1)
+    }
     if (crossFailures > 0) {
         println("CROSS-FRONT-END: $crossFailures assertion(s) failed")
         kotlin.system.exitProcess(1)
@@ -210,6 +303,18 @@ fun main() {
 // =====================================================================================
 
 private var crossFails = 0
+
+/**
+ * فحوصات بلوك P: نفس شكل CROSS، وبتفشّل الشغل زيه. بلوك بيطبع من غير حكم هو بلوك
+ * مايقيسش حاجة.
+ */
+private var offlineFails = 0
+
+private fun pcheck(name: String, app: String, want: String) {
+    val ok = app == want
+    if (!ok) offlineFails++
+    println("P|$name|app=$app|want=$want|" + if (ok) "PASS" else "FAIL")
+}
 
 private fun check(name: String, app: String, web: String) {
     val ok = app == web
