@@ -250,7 +250,10 @@ open class ClinicStressBase {
         while (presses < maxPresses && formOpen()) {
             pressBack()
             presses++
-            rule.waitForIdle()
+            // بعد كل دوسة بنستنى لحد ١.٥ ثانية الفورم يقفل. من غير الانتظار ده،
+            // الدوسة اللي بعدها بتروح للشاشة اللي ورا الحوار لو الحوار قفل من
+            // الدوسة اللي فاتت — والحلقة بسقف ٤ تبقى بتدوس على حاجة تانية خالص.
+            if (waitFormClosed(1_500)) break
         }
     }
 
