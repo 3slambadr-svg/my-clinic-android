@@ -81,6 +81,7 @@ import com.drbadr.myclinic.ui.LineIcon
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.PaymentResult
 import com.drbadr.myclinic.ui.Route
+import com.drbadr.myclinic.ui.rememberShownDay
 import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.recordPayment
 import com.drbadr.myclinic.ui.rememberWriteAttemptFor
@@ -138,9 +139,14 @@ private fun round2(value: Double): Double = Math.round(value * 100.0) / 100.0
 @OptIn(ExperimentalLayoutApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun BookingsPage(state: AppState) {
-    val today = LocalDate.now()
+    // «النهاردة» بتتحرك لوحدها: الدكتور بيشتغل بعد نص الليل، والشاشة كانت بتاخد اليوم
+    // مرة واحدة عند أول رسم فطابور النهاردة يفضل على يوم فات. `rememberShownDay` بتحرّك
+    // المعروض لو كان واقف على النهاردة، وبتحترم اليوم اللي الدكتور اختاره بنفسه.
+    val shown = rememberShownDay()
+    val day = shown.day
+    val today = shown.today
+    val setDay: (LocalDate) -> Unit = shown.pick
     val p = LocalPalette.current
-    var day by remember { mutableStateOf(today) }
     var query by rememberSaveable { mutableStateOf("") }
     var refresh by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -228,13 +234,13 @@ fun BookingsPage(state: AppState) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    SmallButton("‹ اليوم السابق", "bookings_prev") { day = day.minusDays(1) }
+                    SmallButton("‹ اليوم السابق", "bookings_prev") { setDay(day.minusDays(1)) }
                     Text(
                         Fmt.date(day),
                         style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text),
-                        modifier = Modifier.weight(1f).clickable { day = today }
+                        modifier = Modifier.weight(1f).clickable { setDay(today) }
                     )
-                    SmallButton("اليوم التالي ›", "bookings_next") { day = day.plusDays(1) }
+                    SmallButton("اليوم التالي ›", "bookings_next") { setDay(day.plusDays(1)) }
                 }
                 Row(
                     Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -243,7 +249,7 @@ fun BookingsPage(state: AppState) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
                         color = p.primaryWeak,
-                        modifier = Modifier.clickable { day = today }.testTag("bookings_today")
+                        modifier = Modifier.clickable { setDay(today) }.testTag("bookings_today")
                     ) {
                         Text(
                             "النهاردة",

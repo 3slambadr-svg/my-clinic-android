@@ -82,7 +82,9 @@ private fun CardBox(content: @Composable () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(state: AppState) {
-    val today = LocalDate.now()
+    // نفس مصدر «النهاردة» اللي شاشة الحجوزات بتستخدمه — الحجز اللي بيتاخد بعد نص الليل
+    // بيتكتب بتاريخ النهاردة الجديدة، والطابور بيقراها من نفس المصدر.
+    val today = rememberToday()
     // «حجوزات النهاردة» وطابور النهاردة زي `todayBookings()` في الصفحة (`app.js:1694`):
     // حجوزات النهاردة اللي مش ملغية. الكارت والطابور كانوا بيعدّوا الملغي وبيعرضوه
     // بشارة «ملغي» في الطابور، والصفحة بتشيله من الاتنين.
