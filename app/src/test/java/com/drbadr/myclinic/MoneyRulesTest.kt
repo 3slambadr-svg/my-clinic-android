@@ -401,4 +401,65 @@ class MoneyRulesTest {
         assertEquals(0L, t.charged)
         assertEquals(0L, t.collected)
     }
+    // ------------------------------------------------------------------ زيارة صفر
+
+    /**
+     * زيارة صفر من غير فلوس: «مدفعش» — مش «مسدد» (SPEC §5.3). الحالة دي كانت موجودة،
+     * والتيست اللي بعدها هي الجديدة على `cf1035d`، والاتنين مع بعض بيقولوا القاعدة:
+     * زيارة من غير فلوس مدفعش، وزيارة اتاخد عليها فلوس مسدد حتى لو سعرها صفر.
+     */
+    @Test
+    fun aZeroPriceVisitWithNoMoneyIsUnpaid() {
+        val r = repo("p1").visit("v1", "p1", 4, 0.0, override = 0.0)
+        val m = Money(r)
+        val v = r.visitsOf("p1").single()
+        assertEquals(VisitState.UNPAID, m.visitState(v))
+        assertEquals("مدفعش", m.visitStateText(v))
+        assertEquals("مسدد", m.owed(m.balance("p1")))
+        assertEquals(0L, m.accountPaid("p1"))
+    }
+
+    /**
+     * زيارة صفر (متابعة) اتاخد عليها 100 مربوطة بيها: «مسدد» مش «مدفعش»، والـ100 credit
+     * على الحساب. ده سلوك `cf1035d` — قبل كده كانت بتقرا «مدفعش» والفلوس معلّقة في الهوا.
+     */
+    @Test
+    fun aZeroPriceVisitWithMoneyTakenAgainstItIsPaid() {
+        val r = repo("p1")
+            .visit("v1", "p1", 4, 0.0, override = 0.0)
+            .pay("pay1", "p1", 100.0, 4, visitId = "v1")
+        val m = Money(r)
+        val v = r.visitsOf("p1").single()
+        assertEquals(VisitState.PAID, m.visitState(v))
+        assertEquals("مسدد", m.visitStateText(v))
+        assertEquals(10000L, m.visitPaid(v))
+        assertEquals(0L, m.visitRemaining(v))
+        assertEquals("له 100 ج.م", m.owed(m.balance("p1")))
+    }
+
+    /**
+     * الرقمين اللي تاب الزيارات بيقفل بيهم الفرق: دفعة على الحساب 300 + زيارة 500
+     * (مربوطة بـ200) → الزيارة عليها 300، الحساب عليه 400، والدفعات اللي من غير زيارة 300.
+     */
+    @Test
+    fun theAccountLineReconcilesTheVisitsWithTheBalance() {
+        // v3 اتدفع عليها أكتر من سعرها: الزيادة 50 بتظهر credit في الرصيد ومش في عمود
+        // الزيارات (الباقي بيقف عند صفر) — فالسطر لازم يسميها عشان المعادلة تفضل صح.
+        val r = repo("p1")
+            .visit("v1", "p1", 1, 500.0).pay("pay1", "p1", 200.0, 1, visitId = "v1")
+            .visit("v2", "p1", 2, 400.0).pay("pay2", "p1", 300.0, 2)
+            .visit("v3", "p1", 3, 300.0).pay("pay3", "p1", 350.0, 3, visitId = "v3")
+        val m = Money(r)
+        val v1 = r.visitsOf("p1").first { it.id == "v1" }
+        assertEquals(30000L, m.visitRemaining(v1))
+        assertEquals(30000L, m.accountPaid("p1"))
+        assertEquals(5000L, m.visitCredit("p1"))
+        assertEquals(35000L, m.balance("p1"))
+        // Σ فاضل الزيارات − دفعات الحساب − خصم الحساب − الزيادة المدفوعة = الرصيد
+        assertEquals(
+            m.balance("p1"),
+            m.unpaidVisits("p1").sumOf { m.visitRemaining(it) } - m.accountPaid("p1") -
+                m.discountTotal("p1") - m.visitCredit("p1")
+        )
+    }
 }
