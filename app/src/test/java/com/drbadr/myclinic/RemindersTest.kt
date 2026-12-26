@@ -79,6 +79,27 @@ class RemindersTest {
         assertFalse(Reminders.supplyNeeded(Supply("s6", "كولجن", 1, 0, status = "stocked")))
     }
 
+    /**
+     * «وصل» مش نهاية الحكاية: لو الكمية نزلت تحت الحد الأدنى اللي الدكتور حدده،
+     * الصنف محتاج يتطلب تاني. قبل كده `status != "arrived"` كان بيمنع الحكم ده
+     * نهائيًا — يعني الحد الأدنى كان ميّت بالظبط للأصناف اللي اتعمل عشانها.
+     */
+    @Test
+    fun anArrivedItemBelowItsMinimumIsNeededAgain() {
+        assertTrue(
+            "وصل وتحت الحد: لازم يتطلب تاني",
+            Reminders.supplyNeeded(Supply("s7", "كولجن", 1, 2, status = "arrived"))
+        )
+        assertFalse(
+            "وصل وفوق الحد: مش محتاج",
+            Reminders.supplyNeeded(Supply("s8", "كولجن", 10, 2, status = "arrived"))
+        )
+        assertFalse(
+            "«اتطلب» بيقفل الحكاية حتى لو تحت الحد",
+            Reminders.supplyNeeded(Supply("s9", "كولجن", 1, 2, status = "ordered"))
+        )
+    }
+
     @Test
     fun supplies_day_is_wednesday_and_saturday() {
         assertTrue(Reminders.isSuppliesDay(wednesday.dayOfWeek))
