@@ -42,8 +42,36 @@ object Outbox {
     /** علامة على بند في الطابور معناه «امسح المستند ده من السحابة». */
     const val DELETE = "__delete"
 
+    /**
+     * المجموعة الوحيدة اللي كتابتها لازم تكون على القرص قبل ما الشاشة تعلن النجاح.
+     * الكاش مابيتعوّضش؛ الحجز بيتكتب تاني.
+     */
+    private const val MONEY = "payments"
+
     private fun prefs(): android.content.SharedPreferences? =
         ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /**
+     * اللي بيمثل فلوس لازم يكون على القرص قبل ما الشاشة تقول «اتسجلت».
+     *
+     * `apply()` بترجع فورًا والكتابة بتحصل بعدين؛ الخروج العادي بيستنّى الكتابة،
+     * لكن `am force-stop` وموت العملية من نظام الذاكرة مابيستنّوش. يعني دفعة اتاخدت
+     * من مريض في عيادة من غير شبكة كانت ممكن تضيع لو التليفون قفل في الثانية اللي
+     * بعديها — والسجل الوحيد اللي بيمثل كاش مابيتعوّضش، فبنسجّله بـ`commit()`.
+     *
+     * الحجز والمريض والتعديلات بيفضلوا `apply()`: أسرع، واللي يضيع منهم بيتكتب تاني.
+     * المفتاح هنا هو **المجموعة**: دفعات بس.
+     */
+    private fun persist(p: android.content.SharedPreferences, json: String, sync: Boolean) {
+        val e = p.edit().putString(KEY, json)
+        if (sync) e.commit() else e.apply()
+        lastPersistSync = sync
+    }
+
+    /** آخر كتابة للطابور: متزامنة ولا لأ. للتست بس — الحقل نفسه مش بيأثر على حاجة. */
+    @Volatile
+    internal var lastPersistSync: Boolean = false
+        private set
 
     /** بيضيف كتابة، وبيشيل أي نسخة قديمة لنفس السجل — سجل واحد في الطابور لكل مستند. */
     @Synchronized
@@ -105,7 +133,7 @@ object Outbox {
         if (isPatch) obj.put("patch", true)
         obj.put("fields", merged)
         out.put(obj)
-        p.edit().putString(KEY, out.toString()).apply()
+        persist(p, out.toString(), sync = collection == MONEY)
     }
 
     /**
@@ -136,7 +164,7 @@ object Outbox {
         obj.put(DELETE, true)
         obj.put("fields", JSONObject())
         out.put(obj)
-        p.edit().putString(KEY, out.toString()).apply()
+        persist(p, out.toString(), sync = collection == MONEY)
     }
 
     /** آخر الرفوضات: السيرفر رفض الكتابة، والبند اتشال من الطابور بدل ما يفضل للأبد. */
