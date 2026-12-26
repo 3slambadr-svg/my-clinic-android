@@ -19,7 +19,7 @@ import com.drbadr.myclinic.ui.expenses.ExpensesTab
 import com.drbadr.myclinic.ui.patients.PatientFileScreen
 import com.drbadr.myclinic.ui.patients.PatientTabs
 import com.drbadr.myclinic.ui.settings.SettingsPage
-import com.drbadr.myclinic.ui.supplies.SuppliesTab
+import com.drbadr.myclinic.ui.SuppliesTab
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
