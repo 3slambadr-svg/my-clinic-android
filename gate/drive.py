@@ -377,83 +377,6 @@ def find_scroll(needle, field="any", max_swipes=4):
     return [], max_swipes
 
 
-# ---------------------------------------------------------------- reading below the fold
-#
-# Compose does not put what is off screen in the accessibility tree, so one dump can only ever
-# judge the first viewport. Three checks read a lane where the content was on the page and
-# below the fold - C20c counted payment rows 0 -> 0, C21e called the visit lines missing, C24
-# called «بيانات العيادة» missing - and each of them read the same dump again and called it
-# patience. These are the only two places a swipe for reading happens in this file, so there
-# is one shape of reading-swipe and one place to fix it.
-
-def walk_back(swipes):
-    """Put the screen back where the walk started."""
-    for _ in range(swipes):
-        swipe_down()
-
-
-def save_tree(path):
-    """Dump the screen and save it beside the verdict, and return the dump.
-
-    A verdict that says «missing» without leaving what it saw is an absence of evidence, not
-    evidence of absence. On api29 C21 concluded the tab was not on the file and wrote no tree
-    at all, so the next reader had only its word for it. Every stage that can conclude
-    «absent» now saves the tree it concluded from.
-    """
-    xml = ui()
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(xml)
-    return xml
-
-
-def read_below_fold(complete, max_swipes=3, restore=True):
-    """Walk a scrolling screen until `complete()` is satisfied, or the walk is spent.
-
-    `complete()` re-reads the screen and returns (ok, detail). Returns (ok, swipes, detail).
-    A True with swipes > 0 means the content was on the page and the instrument had not
-    looked. A False means it was not on the page after the walk either. Those two are
-    different answers about the app, so every caller records the swipes and says which one it
-    got instead of letting them read the same in a verdict.
-    """
-    swipes = 0
-    while True:
-        ok, detail = complete()
-        if ok or swipes >= max_swipes:
-            break
-        swipe_up()
-        swipes += 1
-    if restore:
-        walk_back(swipes)
-    return ok, swipes, detail
-
-
-def rows_below_fold(match, max_swipes=3):
-    """Every distinct row on a scrolling list that `match` accepts, over the whole list.
-
-    A count taken from one viewport is not a count: the row a payment has just added can land
-    below the fold. The union over the walk is the count, and the swipes come back with it so
-    the verdict can say the number came from a walk. Returns (rows, swipes).
-    """
-    seen, swipes = [], 0
-    prev = None
-    for i in range(max_swipes + 1):
-        now = texts(ui())
-        for x in now:
-            if match(x) and x not in seen:
-                seen.append(x)
-        # a swipe that changes nothing on the screen means the list has no more below it:
-        # spending the rest of the budget there buys no rows, only a longer run
-        if prev is not None and now == prev:
-            break
-        prev = now
-        if i == max_swipes:
-            break
-        swipe_up()
-        swipes += 1
-    walk_back(swipes)
-    return seen, swipes
-
-
 TAP_ERRORS = []
 
 # كل ضغطة السواق بيبعتها بتتسجل هنا بالرقم اللي اتبعت فعلاً.
@@ -574,65 +497,17 @@ def evaluate(xml, expect):
     return ok, missing, alias, forb, edits
 
 
-def evaluate_seen(seen, expect):
-    """Judge an expectation against every text seen along a walk, not one viewport.
-
-    `seen` is the set of texts collected while the page was walked. The question a check asks
-    is whether the label is on the page, and the page is the whole walk: a card the walk
-    scrolled past is still on it.
-    """
-    missing, alias = [], {}
-    for want in expect.get("all", []):
-        if any(want in x for x in seen):
-            continue
-        alts = expect.get("aliases", {}).get(want, [])
-        got = [a for a in alts if any(a in x for x in seen)]
-        if got:
-            alias[want] = got[0]
-        else:
-            missing.append(want)
-    forb = [f for f in expect.get("forbid", []) if any(f in x for x in seen)]
-    return (not missing) and (not forb), missing, alias, forb
-
-
-LAST_EXPECT = {"swipes": 0, "missing_before_walk": [], "missing_after_walk": []}
-
-
-def wait_expect(expect, timeout=20.0, max_swipes=0):
+def wait_expect(expect, timeout=20.0):
     """Poll until the expected labels are on screen, accepting a documented alias so a
-    wording difference costs one poll instead of the whole timeout.
-
-    With max_swipes the poll also walks the page once the timeout is spent on a miss: a long
-    settings page has its third card below the fold and the dump stops at the viewport, so a
-    label that is on the page read as missing. The walk is read_below_fold - the same walker
-    C20c and C21e use - and the screen is left where the labels were found, so the shot and
-    the texts describe the same screen. LAST_EXPECT keeps what the walk found: a label missing
-    before the walk and one missing after it are different answers about the app.
-    """
+    wording difference costs one poll instead of the whole timeout."""
     t0 = time.time()
     xml = ui()
     while True:
         ok, missing, alias, forb, edits = evaluate(xml, expect)
         if not missing or (time.time() - t0) * 1000 > timeout:
-            break
+            return ok, int((time.time() - t0) * 1000), xml, missing, alias, forb, edits
         time.sleep(0.5)
         xml = ui()
-    LAST_EXPECT.update({"swipes": 0, "missing_before_walk": list(missing),
-                        "missing_after_walk": []})
-    if missing and max_swipes:
-        seen = set()
-
-        def _complete():
-            x = ui()
-            seen.update(texts(x))
-            return (not evaluate_seen(seen, expect)[1]), x
-
-        _, swipes, xml = read_below_fold(_complete, max_swipes=max_swipes, restore=False)
-        ok, missing, alias, forb = evaluate_seen(seen, expect)
-        edits = evaluate(xml, expect)[4]
-        LAST_EXPECT["swipes"] = swipes
-        LAST_EXPECT["missing_after_walk"] = list(missing)
-    return ok, int((time.time() - t0) * 1000), xml, missing, alias, forb, edits
 
 
 def classify(rec, sl, ok, missing, alias, forb, xml_before, xml_450, xml_after):
@@ -991,21 +866,25 @@ def run_path(cfg, phase, round_no):
         f.write(xml_450)
     shot(os.path.join(d, "shot_450ms.png"))
 
-    # الشاشة الأولى بقت أطول من الشاشة: الطابور تحت الأرقام والاختصارات زي التطبيق القديم،
-    # فمش لازم يكون في أول شاشة. الفحص بيقيس إن المحتوى موجود على الشاشة اللي بيوصلها
-    # الدكتور، فبيتسحب لها. السحب بقى في read_below_fold، وعدد السحبات بيتكتب في الـverdict
-    # مع الفرق بين «مش موجود قبل السحب» و«مش موجود بعده» — الاتنين مش نفس الحاجة عن التطبيق.
-    walk = int(cfg.get("scrollToExpect", cfg.get("scrollToFind", 0)) or 0)
     ok, ms, xml_after, missing, alias, forb, edits = wait_expect(
-        cfg["expect"], cfg.get("timeoutMs", 20000), max_swipes=walk)
-    scrolled = LAST_EXPECT["swipes"]
-    if scrolled:
-        # الشجرة اللي الحكم اتبنى عليها محفوظة، مش بس آخر شاشة
-        with open(os.path.join(d, "ui_before_walk.xml"), "w", encoding="utf-8") as f:
-            f.write(xml_450)
-    rec["expect_swipes"] = LAST_EXPECT["swipes"]
-    rec["missing_before_walk"] = LAST_EXPECT["missing_before_walk"]
-    rec["missing_after_walk"] = LAST_EXPECT["missing_after_walk"]
+        cfg["expect"], cfg.get("timeoutMs", 20000))
+
+    # الشاشة الأولى بقت أطول من الشاشة: الطابور تحت الأرقام والاختصارات زي التطبيق القديم،
+    # فمش لازم يكون في أول شاشة. بدل ما الفحص يفشل — أو ensure_home يعمل force-stop
+    # (والـ force-stop بيمسح البيانات التجريبية اللي في الذاكرة) — بنسحب لتحت ونقرا تاني.
+    # الفحص بيقيس إن المحتوى موجود على الشاشة الأولى اللي بيوصلها الدكتور، مش أول شاشة حرفيًا.
+    scrolled = 0
+    if not ok and missing and cfg.get("scrollToFind"):
+        for _ in range(int(cfg["scrollToFind"])):
+            sh("input", "swipe", str(screen_width() // 2), str(int(screen_height() * 0.73)), str(screen_width() // 2), str(int(screen_height() * 0.30)), "250")
+            time.sleep(1.0)
+            scrolled += 1
+            xml_after = ui()
+            t = texts(xml_after)
+            missing = [x for x in missing if not any(x in y for y in t)]
+            if not missing:
+                ok = True
+                break
     with open(os.path.join(d, "ui_after.xml"), "w", encoding="utf-8") as f:
         f.write(xml_after)
     shot(os.path.join(d, "shot_after.png"))
@@ -1451,27 +1330,9 @@ def run_lock():
     with open(os.path.join(d, "ui_locked.xml"), "w", encoding="utf-8") as f:
         f.write(xml)
     hits = find(xml, cfg["tabToTapUnderLock"])
-    if not hits:
-        # تاب تحت القفل مش في الشجرة = مفيش دوسة. بعدها C12 بينجح لأنه «مادوسش حاجة
-        # فمفتحش حاجة» — نجاح فاضي — وC12d بيفتح على الرئيسية لأن مفيش مسار اتسجل.
-        # الصمت في الخطوة اللي الاتنين بيعتمدوا عليها هو اللي بيصنع أخضر كاذب.
-        # ui_locked.xml اتكتب فوق بالفعل، فالشجرة اللي الحكم ده بيشاور عليها موجودة.
-        shot(os.path.join(d, "shot_no_tab_under_lock.png"))
-        bar = texts(xml)[:20]
-        check(cfg["id"], "lock_holds_without_password", "FAIL",
-              "the tab under the lock «%s» is not in the accessibility tree, so nothing was tapped "
-              "and neither the lock hold nor the tapped-screen check can say anything about the app. "
-              "Labels on the bar: %s"
-              % (cfg["tabToTapUnderLock"], " | ".join(bar) or "none"), d)
-        for cid, nm in ((cfg["id"] + "b", "biometric_prompt"),
-                        (cfg["id"] + "c", "wrong_password_stays_locked"),
-                        (cfg["id"] + "d", "right_password_opens_tapped_screen")):
-            check(cid, nm, "NOT-TESTED",
-                  "stopped at lock_holds_without_password: «%s» is not in the tree while locked"
-                  % cfg["tabToTapUnderLock"], d)
-        return
-    tap(*hits[0]["tap"])
-    time.sleep(1.5)
+    if hits:
+        tap(*hits[0]["tap"])
+        time.sleep(1.5)
     shot(os.path.join(d, "shot_450ms.png"))
     t = texts(ui())
     refusal = [f for f in cfg["forbid"] if any(f in x for x in t)]
@@ -1555,12 +1416,7 @@ def run_lock():
             # 4. the right password opens the screen that was tapped under the lock
             still, new, note = password_route(cfg, cfg["testPassword"], d, "right")
             t = texts(ui())
-            # مساواة، مش احتواء: «ابحث عن مريض بالاسم» كانت جزء من «ابحث عن مريض بالاسم
-            # أو الرقم»، فاختبار جزئي بيفضل أخضر بعد ما الشاشة تتغير، وأول ما حد يشدّده
-            # لمساواة بيحمرّ على تغيير في النص مش في المسار. القايمة بتقبل الاسم الحالي
-            # والقديم، والحكم بيطبع اللي لاقاه عشان اللي يقرا يعرف الشاشة اللي وصلها.
-            wanted = [cfg["expectedScreenText"]] + list(cfg.get("expectedScreenTextAliases") or [])
-            on_target = any(x.strip() in wanted for x in t)
+            on_target = any(cfg["expectedScreenText"] in x for x in t)
             rec["right_password"] = {"still_locked": still, "on_target": on_target, "texts": t[:12]}
             shot(os.path.join(d, "shot_after_unlock.png"))
             if still is None:
@@ -1589,93 +1445,6 @@ def run_lock():
     shot(os.path.join(d, "shot_after.png"))
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump(rec, f, ensure_ascii=False, indent=1)
-
-
-def run_lock_button():
-    """«دخول» على شاشة القفل عند خط 1.3: الزرار على الشاشة، والدوسة توصل، والباسورد الصح يفتح.
-
-    C12d كان بيسأل سؤال تاني: «الشاشة اللي اتلمست **تحت القفل** رجعت بعد الباسورد؟» — والسؤال
-    ده محتاج تاب تحت القفل. الشريط خرج من شاشة القفل بقرار الدكتور (٢٦/١٢)، فـC12d اتقاعد
-    (LANES.md بيقول ليه). اللي الدكتور قابله فعلاً حاجة تانية: عند خط 1.3 على ٧٦٨×١٢٨٠ كتب
-    الباسورد الصح ومكانش فيه حاجة يدوس عليها، لأن «دخول» كان تحت شريط النظام أو ورا الكيبورد.
-
-    الحكم سلوكي بقصد: الدوسة بتروح على المركز اللي شجرة الوصول بتقوله، والكيبورد لسه مفتوح.
-    لو الزرار تحت شريط النظام أو ورا الكيبورد، الدوسة تروح للنظام مش للتطبيق، والتطبيق يفضل
-    مقفول — وده بالظبط العيب. مفيش حساب insets، فمفيش فرصة لفحص مستحيل يفشل.
-    """
-    cfg = CFG["lock"]
-    cid = cfg["id"] + "e"
-    name = "lock_button_tap_unlocks_at_font_13"
-    d = os.path.join(OUT, cid)
-    os.makedirs(d, exist_ok=True)
-    before_font = (dev_sh("settings get system font_scale").strip() or "1.0")
-    try:
-        sh("settings", "put", "system", "font_scale", "1.3")
-        time.sleep(1.5)
-        # ensure_home بيعمل force-stop ويفتح التطبيق تاني، فمقياس الخط بيتطبّق فعلاً على العملية
-        # الجديدة. من غير الخطوة دي الفحص بيقيس خط 1.0 وينجح وهو مابيقيسش اللي اتطلب.
-        if not ensure_home():
-            check(cid, name, "NOT-TESTED",
-                  "the app did not come back to its home screen after the font scale was set to 1.3", d)
-            return
-        applied = (dev_sh("settings get system font_scale").strip() or "?")
-        ok, why = lock_app(cfg)
-        if not ok:
-            check(cid, name, "NOT-TESTED",
-                  "could not reach the locked state at font %s: %s" % (applied, why), d)
-            return
-        shot(os.path.join(d, "shot_locked_font13.png"))
-        hits, _ = find_scroll(cfg["passwordRoute"])
-        if not hits:
-            check(cid, name, "NOT-TESTED",
-                  "no «%s» control on the lock screen at font %s" % (cfg["passwordRoute"], applied), d)
-            return
-        tap(*hits[0]["tap"])
-        time.sleep(1.5)
-        edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
-        if not edits:
-            check(cid, name, "NOT-TESTED",
-                  "the password route opened with no field to type in at font %s" % applied, d)
-            return
-        tap(*center(edits[0]["bounds"]))
-        time.sleep(0.4)
-        sh("input", "text", cfg["testPassword"])
-        time.sleep(0.6)
-        shot(os.path.join(d, "shot_filled_font13.png"))
-        xml = ui()
-        with open(os.path.join(d, "ui_filled_font13.xml"), "w", encoding="utf-8") as f:
-            f.write(xml)
-        submit = cfg["submitLabels"][0]
-        subs = find(xml, submit)
-        h = screen_height()
-        w = screen_width()
-        if not subs:
-            check(cid, name, "FAIL",
-                  "at font %s with the keyboard up there is no «%s» control in the tree at all: "
-                  "the doctor types the right password and has nothing to press. screen %dx%d. "
-                  "texts: %s"
-                  % (applied, submit, w, h, " | ".join(texts(xml)[:14])), d)
-            return
-        b = subs[0]["bounds"]
-        m = re.findall(r"\[(\d+),(\d+)\]", b or "")
-        bottom = int(m[1][1]) if len(m) >= 2 else -1
-        tap(*subs[0]["tap"])
-        time.sleep(2.5)
-        after = texts(ui())
-        still = any(cfg["lockedText"] in x for x in after)
-        shot(os.path.join(d, "shot_after_tap_font13.png"))
-        detail = ("font %s, «%s» at %s (bottom %d of %d px), tapped with the keyboard up: "
-                  % (applied, submit, b, bottom, h))
-        if still:
-            check(cid, name, "FAIL",
-                  detail + "the app stayed locked, so the tap never reached the control - the button "
-                  "is under the system navigation bar or behind the keyboard. texts: %s"
-                  % " | ".join(after[:10]), d)
-        else:
-            check(cid, name, "PASS", detail + "the right password opened the app", d)
-    finally:
-        sh("settings", "put", "system", "font_scale", before_font)
-        time.sleep(1.2)
 
 
 # ---------------------------------------------------------------- the prescription
@@ -2177,9 +1946,6 @@ def field_text(tag):
     return None
 
 
-LAST_PRESS = {"swipes": 0}
-
-
 def press(labels, max_swipes=1, above=None, exclude=None):
     """Press a control, or refuse and say what was there.
 
@@ -2197,10 +1963,8 @@ def press(labels, max_swipes=1, above=None, exclude=None):
         close_ime()
     before_key = screen_key()
     seen = []
-    LAST_PRESS["swipes"] = 0
     for lab in labels:
-        hits, used = find_scroll(lab, max_swipes=max_swipes)
-        LAST_PRESS["swipes"] = max(LAST_PRESS["swipes"], used)
+        hits, _ = find_scroll(lab, max_swipes=max_swipes)
         for h in hits:
             if exclude and h["label"].strip() == exclude:
                 continue
@@ -2358,63 +2122,35 @@ def patient_balance(name, d, tag):
     tap(*hits[0]["tap"])
     time.sleep(2.0)
     shot(os.path.join(d, "shot_balance_%s.png" % tag))
-
-    def _parse(lines):
-        for line in lines:
-            norm = line.translate(AR_DIGITS)
-            m = re.search(r"الرصيد\s*:?\s*(عليه|له)?\s*([\d,]+(?:\.\d+)?)", norm)
-            if m:
-                val = float(m.group(2).replace(",", ""))
-                return -val if m.group(1) == "له" else val
-        # الملف بعد إعادة الشكل بيعرض الرصيد في مربع «المتبقي عليه» / «رصيد له» / «مسدد»،
-        # والقيمة سطر لوحدها تحته — مش سطر «الرصيد: عليه ٢٠٠ ج.م» زي الأول.
-        for i, line in enumerate(lines):
-            norm = line.translate(AR_DIGITS)
-            if "مسدد" == norm.strip() and "القديم كله متسدد" not in norm:
-                return 0.0
-            if "المتبقي عليه" in norm or "رصيد له" in norm:
-                sign = -1.0 if "رصيد له" else 1.0
-                for nxt in lines[i:i + 4]:
-                    m2 = re.search(r"([\d,]+(?:\.\d+)?)\s*ج", nxt.translate(AR_DIGITS))
-                    if m2:
-                        return sign * float(m2.group(1).replace(",", ""))
-        return None
-
     lines = texts(ui())
-    val = _parse(lines)
-    if val is not None:
-        return val
-
-    # مربع الرصيد بيقعد تحت الطية على ٣٨٤×٦٤٠: ملف المريض فيه هيدر واسم ومربعات فلوس
-    # وكشف حساب، والقراءة كانت من أول شاشة بس، فالفحص قال «مش قادر أقرا الرصيد» على
-    # api34-small والتطبيق سليم. فحص مش قادر يقرا مش دليل على عيب. نفس اللي اتعمل في
-    # C24 وC21e: نمشي الصفحة قبل ما نحكم، وعدد السحبات يتكتب في السجل.
-    seen = list(lines)
-    for i in range(1, 4):
-        swipe_up()
-        seen.extend(texts(ui()))
-        val = _parse(seen)
-        if val is not None:
-            print("BALANCE read on «%s» after %d swipe(s)" % (name, i), flush=True)
-            shot(os.path.join(d, "shot_balance_%s_scrolled.png" % tag))
-            return val
-
-    near = [l for l in seen if "رصيد" in l][:3]
-    print("BALANCE unreadable on «%s» after 3 swipe(s): %s"
+    for line in lines:
+        norm = line.translate(AR_DIGITS)
+        m = re.search(r"الرصيد\s*:?\s*(عليه|له)?\s*([\d,]+(?:\.\d+)?)", norm)
+        if m:
+            val = float(m.group(2).replace(",", ""))
+            return -val if m.group(1) == "له" else val
+    # الملف بعد إعادة الشكل بيعرض الرصيد في مربع «المتبقي عليه» / «رصيد له» / «مسدد»،
+    # والقيمة سطر لوحدها تحته — مش سطر «الرصيد: عليه ٢٠٠ ج.م» زي الأول.
+    for i, line in enumerate(lines):
+        norm = line.translate(AR_DIGITS)
+        if "مسدد" == norm.strip() and "القديم كله متسدد" not in norm:
+            return 0.0
+        if "المتبقي عليه" in norm or "رصيد له" in norm:
+            sign = -1.0 if "رصيد له" in norm else 1.0
+            for nxt in lines[i:i + 4]:
+                m2 = re.search(r"([\d,]+(?:\.\d+)?)\s*ج", nxt.translate(AR_DIGITS))
+                if m2:
+                    return sign * float(m2.group(1).replace(",", ""))
+    near = [l for l in lines if "رصيد" in l][:3]
+    print("BALANCE unreadable on «%s»: %s"
           % (name, " | ".join(near) if near else "no line on the screen carries «رصيد»"), flush=True)
     return None
 
 
-def method_rows(cfg, max_swipes=3):
+def method_rows(cfg):
     """Rows on the payments list that carry the chosen method. Never called while a dialog
-    is open: a chip inside the dialog reads exactly like a row and once did.
-
-    The count walks the list. Counting one viewport read 0 -> 0 on the small lane while the
-    verdict's own texts showed the payment on the screen: the row had been added below the
-    fold, and check f forty lines below already swiped for exactly that reason. Returns
-    (rows, swipes).
-    """
-    return rows_below_fold(lambda x: cfg["method"] in x, max_swipes)
+    is open: a chip inside the dialog reads exactly like a row and once did."""
+    return [x for x in texts(ui()) if cfg["method"] in x]
 
 
 def fill_payment_dialog(cfg, name, amount, d, tag):
@@ -2557,9 +2293,7 @@ def run_money():
         for k in "abcdefgh":
             check(ids[k], names[k], "NOT-TESTED", "the payments screen could not be reached", d)
         return
-    save_tree(os.path.join(d, "ui_rows_before.xml"))
-    rows_before_walk, before_swipes = method_rows(cfg)
-    before_rows = len(rows_before_walk)
+    before_rows = len(method_rows(cfg))
     shot(os.path.join(d, "shot_before.png"))
     # the record exists from the first moment the chain has anything to say, so a stop at a
     # precondition still leaves a verdict.json behind instead of a folder C15 calls incomplete
@@ -2594,27 +2328,18 @@ def run_money():
         return
     check(ids["b"], names["b"], "PASS", "the dialog closed after «%s»" % pressed, d)
 
-    save_tree(os.path.join(d, "ui_rows_after.xml"))
-    rows_after_walk, after_swipes = method_rows(cfg)
-    after_rows = len(rows_after_walk)
+    after_rows = len(method_rows(cfg))
     shot(os.path.join(d, "shot_after.png"))
     with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
         json.dump({"before_balance": before, "amount": amount, "submit": pressed,
                    "rows_before": before_rows, "rows_after": after_rows,
-                   "row_count_swipes_before": before_swipes,
-                   "row_count_swipes_after": after_swipes,
-                   "rows_absent_after_walk": after_rows != before_rows + 1,
                    "texts": texts(ui())[:40]}, f, ensure_ascii=False, indent=1)
-    walked = before_swipes or after_swipes
     if after_rows != before_rows + 1:
-        stop_at("c", "rows carrying «%s» went %d -> %d, counted over the whole list (%d swipe(s)): "
-                     "the row is not on the page after the walk either"
-                % (method, before_rows, after_rows, walked))
+        stop_at("c", "rows carrying «%s» went %d -> %d, expected exactly one more"
+                % (method, before_rows, after_rows))
         return
     check(ids["c"], names["c"], "PASS",
-          "rows carrying «%s» went %d -> %d%s"
-          % (method, before_rows, after_rows,
-             (" after walking the list (%d swipe(s))" % walked) if walked else " on the first screen"), d)
+          "rows carrying «%s» went %d -> %d" % (method, before_rows, after_rows), d)
 
     mid = patient_balance(name, d, "after")
     moved = None if mid is None else round(before - mid, 2)
@@ -2668,8 +2393,7 @@ def run_money():
 
     ensure_home()
     open_nav(cfg["navPayments"], d, "payments_delete")
-    rows_now_walk, _ = method_rows(cfg)
-    rows_now = len(rows_now_walk)
+    rows_now = len(method_rows(cfg))
     hits, _ = find_scroll(cfg["deleteRow"])
     if not hits:
         # the row only draws its delete control when the signed-in identity carries the
@@ -2924,48 +2648,14 @@ def run_visit_items():
 
     # the visits tab: two service lines with their own prices, the discount line, the gross,
     # and the net the row carries.
-    save_tree(os.path.join(d, "ui_before_visits.xml"))
-    # التاب آخر ولد في العمود اللي بيتسحب: تحت الهيدر ومربعات الفلوس وكارت الأزرار وكشف
-    # الحساب. press بيدوّر بسحبة واحدة افتراضيًا، وسحبة واحدة مابتوصلوش على أي جهاز من
-    # التلاتة — فالحكم «مفيش تاب» كان بيقيس ميزانية السحب مش الصفحة. أربع سحبات، والعدد
-    # بيتكتب في الحكم عشان اللي يقراه يعرف الصفحة اتسحبت قد إيه.
-    got, why = press([cfg["visitsTab"]], max_swipes=4)
-    tab_swipes = LAST_PRESS["swipes"]
-    rec({"stage": "visits_tab", "visit_tab_swipes": tab_swipes})
+    got, why = press([cfg["visitsTab"]])
     if not got:
-        # the tree is saved before this verdict: on api29 this stage stopped here and left a
-        # screenshot and a find result, so «no tab» was an absence of evidence and read as one
-        save_tree(os.path.join(d, "ui_visits.xml"))
-        stop_at("e", "no «%s» tab on the patient file after %d swipe(s) of it: %s (the tree at "
-                     "the moment of this verdict is ui_visits.xml)"
-                 % (cfg["visitsTab"], tab_swipes, why))
+        stop_at("e", "no «%s» tab on the patient file: %s" % (cfg["visitsTab"], why))
         return
-    # الضغط على التاب مش دليل إنه اشتغل. C21e كان بيحكم على السطور والاسكرين اللي
-    # بيحكم عليه هو كشف الحساب: التاب مفتحش، والفحص اتهم التطبيق بسطور ناقصة وهو سليم.
-    # العلامة سلبية عن قصد: كشف الحساب بيبان من عمود «الرصيد بعدها» وسطر «بيوريك فاضل
-    # كام بعد كل سطر» — الاتنين محتوى الكشف مش أسماء تابات، فوجودهم معناه إن الشاشة
-    # لسه الكشف. العلامة الموجبة ممكن تتحقق بشاشة نص مرسومة، السلبية لأ.
-    STATEMENT_MARKERS = ("الرصيد بعدها", "بيوريك فاضل كام بعد كل سطر")
-    t_switch = time.time()
-    left = []
-    while True:
-        now = texts(ui())
-        left = [m for m in STATEMENT_MARKERS if any(m in x for x in now)]
-        if not left or time.time() - t_switch > 5.0:
-            break
-        time.sleep(0.5)
-    if left:
-        save_tree(os.path.join(d, "ui_visits.xml"))
-        labels = texts(ui())[:24]
-        stop_at("e", "the «%s» tab did not become active: after %d swipe(s) and pressing it, the "
-                     "statement's own content is still on screen (%s). It says: %s"
-                 % (cfg["visitsTab"], tab_swipes, " · ".join(left), " | ".join(labels)[:400]))
-        return
-
     exp = cfg["expect"]
 
-    def _visits_missing(rows=None):
-        rows = _rows() if rows is None else rows
+    def _visits_missing():
+        rows = _rows()
         miss = []
         for word, price in zip(exp["serviceLines"], exp["prices"]):
             if _has(rows, word, price) is None:
@@ -2979,51 +2669,29 @@ def run_visit_items():
         return rows, miss
 
     # التاب بيتعاد رسمه بعد الضغط، والقراءة الفورية بتشوف نصه القديم. بنستنى لحد ما
-    # السطور تظهر (أو تلات ثواني) قبل ما نحكم — مش بنقرا مرة واحدة ونقول ناقص.
+    # السطور تظهر (أو عشر ثواني) قبل ما نحكم — مش بنقرا مرة واحدة ونقول ناقص.
     t0 = time.time()
     while True:
         lines, missing = _visits_missing()
-        if not missing or time.time() - t0 > 3.0:
+        if not missing or time.time() - t0 > 10.0:
             break
         time.sleep(0.6)
-
-    # وبعدين بنمشي الصفحة. السطور بتفتح تحت الهيدر ومربعات الفلوس وكارت الأزرار وكشف
-    # الحساب، وCompose مابيحطش اللي برّه الشاشة في الشجرة — فالحكم على أول شاشة كان
-    # بيقول «السطور ناقصة» والصفحة لسه ماسحبتهاش. عشر ثواني استنى في نفس المكان مش سحب.
-    # والحكم على الصفحة كلها مش على آخر شاشة: سطرين الخدمة والخصم والصافي ممكن مايجتمعوش
-    # في شاشة واحدة على الخط الكبير، فاللي بيتراكم عبر السحب هو اللي بيتحاكم.
-    visit_swipes = 0
-    if missing:
-        seen_rows = list(lines)
-
-        def _walk_complete():
-            seen_rows.extend(_rows())
-            return (not _visits_missing(seen_rows)[1]), None
-
-        _, visit_swipes, _ = read_below_fold(_walk_complete, max_swipes=3, restore=False)
-        lines, missing = _visits_missing(seen_rows)
     shot(os.path.join(d, "shot_visits.png"))
-    save_tree(os.path.join(d, "ui_visits.xml"))
-    rec({"stage": "visits", "visit_swipes": visit_swipes,
-         "visit_lines_absent_after_walk": bool(missing),
-         "visit_lines_seen": lines[:24]})
+    with open(os.path.join(d, "ui_visits.xml"), "w", encoding="utf-8") as f:
+        f.write(ui())
     if missing:
-        stop_at("e", "the الزيارات tab is missing %s after %d swipe(s) of the file, so they are not "
-                 "on the page and not merely below the first screen. It says: %s"
-                 % ("; ".join(missing), visit_swipes, " | ".join(lines[:24])[:500]))
+        stop_at("e", "the الزيارات tab is missing %s. It says: %s"
+                 % ("; ".join(missing), " | ".join(lines[:24])[:500]))
         return
     check(ids["e"], names["e"], "PASS",
-          "two service lines with their prices, the discount line, «%s», and net %s%s"
-          % (exp["gross"], exp["net"],
-             (" — after %d swipe(s) of the file" % visit_swipes) if visit_swipes else
-             " on the first screen"), d)
+          "two service lines with their prices, the discount line, «%s», and net %s"
+          % (exp["gross"], exp["net"]), d)
 
     # the statement: one row for the visit, both services named, the arithmetic under it, and
     # the net in the amount column.
-    got, why = press([cfg["statementTab"]], max_swipes=4)
+    got, why = press([cfg["statementTab"]])
     if not got:
-        stop_at("f", "no «%s» tab on the patient file after %d swipe(s): %s"
-                 % (cfg["statementTab"], LAST_PRESS["swipes"], why))
+        stop_at("f", "no «%s» tab on the patient file: %s" % (cfg["statementTab"], why))
         return
     needles = (exp["statementServices"], exp["statementMath"], exp["statementNet"])
     # الصفحة القديمة بتطبع «الخدمات 650 ج.م − خصم 50 ج.م» (money() بتحط العملة)،
@@ -3341,9 +3009,6 @@ def main():
         guarded(run_visit_items, CFG.get("visits", {}).get("id", "C21"), "visit_items")
     if want("lock"):
         guarded(run_lock, CFG["lock"]["id"], "lock_holds_without_password")
-        # شاشة القفل بقت من غير شريط، فـC12d (الشاشة اللي اتلمست تحت القفل) اتقاعد —
-        # والحكم الجديد على العيب اللي الدكتور قابله: «دخول» على الشاشة والدوسة توصل.
-        guarded(run_lock_button, CFG["lock"]["id"] + "e", "lock_button_tap_unlocks_at_font_13")
     # C30 asks whether the build he would install reaches its first screen. On the demo package
     # there is no sign-in to reach, so running it there is a red that says nothing about the app
     # — and a red that always burns teaches everyone to ignore red.

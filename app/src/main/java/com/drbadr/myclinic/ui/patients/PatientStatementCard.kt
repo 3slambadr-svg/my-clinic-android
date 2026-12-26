@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.TS
@@ -103,7 +104,10 @@ fun PatientStatementCard(rows: List<StatementRow>, balance: Double) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("كشف الحساب", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text(
-                text = if (balance > 0.001) "عليه " + Fmt.money(balance) else "مسدد",
+                // «عليه X» / «له X» / «مسدد» من `Money.owed` — نفس اللي كشف الحساب
+                // التاني بيعمله. قبل كده الرصيد السالب (مريض دافع زيادة) كان بيتكتب
+                // «مسدد»، يعني الشاشة بتقول للي دفع أكتر إنه خلص.
+                text = Money.owed(Money.piastersOf(balance)),
                 style = MaterialTheme.typography.labelSmall,
                 color = if (balance > 0.001) p.danger else p.ok
             )
@@ -161,8 +165,10 @@ fun PatientStatementCard(rows: List<StatementRow>, balance: Double) {
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                     AmountText(r.amount, r.charge)
                 }
+                // الرصيد بعد كل سطر: بالسالب معناه «له»، وممنوع يطلع رقم من غير إشارة —
+                // `Fmt.money` بياخد abs فكان 50 ليه و50 عليه بيقروا نفس الحاجة.
                 Text(
-                    Fmt.money(r.after),
+                    Money.owed(Money.piastersOf(r.after)),
                     Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.End
