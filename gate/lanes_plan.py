@@ -99,7 +99,20 @@ def main():
             entry["checks"] = ",".join(GROUPS.get(g, [])) if g in GROUPS else g
             include.append(entry)
 
-    label = "%d lane(s) x %s" % (len(lanes), "+".join(groups))
+    # A reserved proof job: the proof-of-the-hour checks on one lane, on its own runner, so a
+    # twenty-minute walk can never sit in front of the answer someone is waiting for. Asked for
+    # with "proof" in the request file (or the workflow input), as a check list.
+    proof = (os.environ.get("PROOF") or "").strip() or str(req.get("proof") or "").strip()
+    if proof:
+        pl = str(req.get("proof_lane") or "api34-small").strip()
+        entry = next((dict(l) for l in CAT["lanes"] if l["name"] == pl), None)
+        if entry is None:
+            fail("proof lane %r is not in gate/lanes.json" % pl)
+        entry["group"] = "proof"
+        entry["checks"] = proof
+        include.append(entry)
+
+    label = "%d lane(s) x %s%s" % (len(lanes), "+".join(groups), " + proof" if proof else "")
     print("count=%d" % len(include))
     print("label=%s" % label)
     print("matrix<<LANES_MATRIX")

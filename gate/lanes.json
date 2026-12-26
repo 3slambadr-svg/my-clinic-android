@@ -3,7 +3,8 @@
  "_rules": [
   "A lane is a device profile, not a check: the same walk runs on every lane, which is the only way two lanes can be compared.",
   "groups split the walk by screen. 'all' is the whole gate. Keep group ids to checks the driver really runs.",
-  "cores/ram are per emulator. One emulator per runner gets all 4 vCPU; that is the whole point of a lane."
+  "cores/ram are per emulator. One emulator per runner gets all 4 vCPU; that is the whole point of a lane.",
+  "A lane must add a shape, not a copy: api29-pixel2 is the oldest API, api35-pixel7 the newest, api34-small the smallest screen, api34-small-bigfont that screen at font 1.3, api34-font2 the largest font, api34-arabic the RTL locale, api34-pixel5 the reference. Two lanes on the same AVD with the same locale and font are one lane, and the second one costs a runner for nothing."
  ],
  "applicationId": "com.drbadr.myclinic.demo",
  "_policy": [
@@ -15,12 +16,17 @@
  "policy": {
   "head_ref": "fix/integration",
   "head_lanes": [
-   "api34-pixel5",
    "api34-small",
-   "api34-small-bigfont"
+   "api34-small-bigfont",
+   "api34-arabic",
+   "api35-pixel7",
+   "api29-pixel2",
+   "api34-pixel5"
   ],
   "branch_lanes": [
-   "api34-small"
+   "api34-small",
+   "api34-small-bigfont",
+   "api34-arabic"
   ]
  },
  "groups": {
@@ -73,7 +79,7 @@
    "target": "google_apis",
    "profile": "pixel_5",
    "cores": 4,
-   "ram": "2048M",
+   "ram": "3072M",
    "locale": "en-US",
    "font_scale": "1.0",
    "why": "the control: exactly the device the gate has used since it started, so a lane result can be read against the old numbers"
@@ -117,7 +123,7 @@
    "target": "google_apis",
    "profile": "pixel_5",
    "cores": 4,
-   "ram": "2048M",
+   "ram": "3072M",
    "locale": "ar-EG",
    "font_scale": "1.0",
    "why": "Arabic system locale: RTL system dialogs, Arabic dates in the print and file sheets, Arabic number formatting"
@@ -128,7 +134,7 @@
    "target": "google_apis",
    "profile": "pixel_5",
    "cores": 4,
-   "ram": "2048M",
+   "ram": "3072M",
    "locale": "en-US",
    "font_scale": "1.3",
    "why": "font scale 1.3, the accessibility setting a doctor with bad eyesight turns on: clips Arabic labels that fit at 1.0"
@@ -156,30 +162,15 @@
    "why": "384x640 dp at font scale 1.3: the smallest viewport at the largest accessibility text, where a screen that fits at 1.0 has to overflow"
   },
   {
-   "name": "vivo-v19",
+   "name": "api34-font2",
    "api": 34,
    "target": "google_apis",
-   "profile": "pixel_7",
+   "profile": "pixel_5",
    "cores": 4,
-   "ram": "2048M",
+   "ram": "3072M",
    "locale": "en-US",
-   "font_scale": "1.0",
-   "wm_size": "1080x2400",
-   "wm_density": "420",
-   "why": "his phone: vivo V19 is 1080x2400 at 420 dpi, which is 411x914 dp. No AVD is that phone, so the lane boots the Pixel 7 AVD (same panel) and then sets wm size 1080x2400 and wm density 420, and setup.json reads both back from the device. font 1.0"
-  },
-  {
-   "name": "vivo-v19-bigfont",
-   "api": 34,
-   "target": "google_apis",
-   "profile": "pixel_7",
-   "cores": 4,
-   "ram": "2048M",
-   "locale": "en-US",
-   "font_scale": "1.3",
-   "wm_size": "1080x2400",
-   "wm_density": "420",
-   "why": "his phone: vivo V19 is 1080x2400 at 420 dpi, which is 411x914 dp. No AVD is that phone, so the lane boots the Pixel 7 AVD (same panel) and then sets wm size 1080x2400 and wm density 420, and setup.json reads both back from the device. font 1.3"
+   "font_scale": 2.0,
+   "why": "the largest font the system offers: every fixed-height row and every bar that sits over a label breaks here first"
   }
  ]
 }

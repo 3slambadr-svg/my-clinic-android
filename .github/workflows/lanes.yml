@@ -195,6 +195,23 @@ jobs:
             echo "::error::this lane ran zero checks; an empty result is not a pass"
             exit 1
           fi
+          # ... and a lane that ran its checks and saw them fail is not a green job either. The
+          # emulator action does not propagate the walk's exit code, and this guard used to look
+          # only for an empty artifact: run 51968241188 walked C29, wrote verdict FAIL with the
+          # frame to prove it, and the job still showed a green tick. A tick over a FAIL teaches
+          # everyone to trust the tick.
+          failed=$(python3 -c "import json;print(','.join(json.load(open('results/lane.json')).get('failed') or []))")
+          verdict=$(python3 -c "import json;print(json.load(open('results/lane.json')).get('verdict') or '')")
+          gaps=$(python3 -c "import json;print(','.join(json.load(open('results/lane.json')).get('not_tested') or []))")
+          echo "verdict=$verdict failed=$failed not_tested=$gaps"
+          if [ -n "$failed" ]; then
+            echo "::error::this lane failed: $failed"
+            exit 1
+          fi
+          if [ "$verdict" = "NOT-TESTED" ]; then
+            echo "::error::this lane could not judge $gaps on this device: red job, no verdict counted"
+            exit 1
+          fi
 
       - name: Lane summary on the run page
         if: always()

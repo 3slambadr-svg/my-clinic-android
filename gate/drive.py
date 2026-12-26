@@ -3533,6 +3533,160 @@ def run_biometric_lock():
               % " | ".join(t[:14]), d)
 
 
+def _fingerprint_count():
+    """How many prints the sensor itself says it has. The only proof of enrolment accepted."""
+    dump = sh("dumpsys", "fingerprint")
+    m = re.search(r'"count"\s*:\s*(\d+)', dump)
+    return int(m.group(1)) if m else 0
+
+
+def _stored_uid():
+    """The account id the app itself persisted — what a password login leaves behind.
+
+    DeviceRegistry keeps it in shared_prefs/clinic_device.xml under "uid". Reading it from the
+    app's own store means the value written for the arm flag is the value the app will compare
+    against, not a guess at it.
+    """
+    xml = adb("shell", "run-as", PKG, "cat", "shared_prefs/clinic_device.xml")
+    m = re.search(r'<string name="uid">([^<]+)</string>', xml or "")
+    return m.group(1).strip() if m else ""
+
+
+def run_biometric_armed():
+    """C29b: the same lock screen, with the print armed the way a password login arms it.
+
+    C29 photographs what the doctor sees on a fresh install: password only. That is not a missing
+    feature — `bioMode` returns null unless `BioArm.armedFor(ctx, session.uid)` (App.kt:278), and
+    that flag is written only after a successful password sign-in (Lock.kt:69, SignInScreen.kt:141,
+    BioArm.kt). Both fingerprint switches already default to on. So the question «does the lock
+    screen offer his fingerprint» can only be answered with the flag present.
+
+    The lane has no account to log in with, so it writes the flag the login writes: same prefs
+    file, same key, the uid the app itself stored. Then it force-stops the app so the in-memory
+    SharedPreferences copy is not the stale one, locks it, photographs the button and the system
+    prompt, touches the sensor, and photographs the screen the doctor lands on.
+
+    Honest label in the verdict: the arm flag is written by the lane, not by a password login.
+    """
+    cfg = CFG["lock"]
+    cid = "C29b"
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    rec = {}
+
+    def save():
+        with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+            json.dump(rec, f, ensure_ascii=False, indent=1)
+
+    if _fingerprint_count() < 1:
+        enrolled, elog = enroll_fingerprint(d)
+        rec["enrolment"] = elog
+        rec["enrolled"] = enrolled
+        save()
+        if not enrolled:
+            check(cid, "biometric_offered_once_armed", "NOT-TESTED",
+                  "ENV: no print could be enrolled on this device, so the armed lock screen "
+                  "cannot be judged. Last steps: %s" % " || ".join(elog[-4:])[:400], d)
+            return
+    rec["enrolled"] = True
+    rec["prints"] = _fingerprint_count()
+
+    ensure_home()
+    uid = _stored_uid()
+    rec["uid_present"] = bool(uid)
+    if not uid:
+        save()
+        check(cid, "biometric_offered_once_armed", "NOT-TESTED",
+              "a print is enrolled but no account is signed in on this device, so there is no uid "
+              "for the arm flag to name — the armed screen needs one password login first", d)
+        return
+
+    sh("am", "force-stop", PKG)
+    time.sleep(1.5)
+    xml = ("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n"
+           "<map>\n    <string name=\"armed_uid\">%s</string>\n</map>\n" % uid)
+    adb("shell", "run-as", PKG, "sh", "-c", "cat > shared_prefs/clinic_bio.xml", data=xml)
+    back = adb("shell", "run-as", PKG, "cat", "shared_prefs/clinic_bio.xml")
+    rec["armed_written"] = uid in (back or "")
+    if not rec["armed_written"]:
+        save()
+        check(cid, "biometric_offered_once_armed", "NOT-TESTED",
+              "the arm flag could not be written into the app's private prefs through run-as "
+              "(the build may not be debuggable): %s" % (back or "")[:200], d)
+        return
+
+    out = sh("cmd", "package", "resolve-activity", "--brief", "-a",
+             "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", PKG)
+    comp = [l.strip() for l in out.splitlines() if "/" in l]
+    if comp:
+        sh("am", "start", "-n", comp[-1])
+    time.sleep(3.5)
+    ok, why = lock_app(cfg)
+    rec["locked"] = ok
+    rec["lock_why"] = why
+    if not ok:
+        save()
+        check(cid, "biometric_offered_once_armed", "NOT-TESTED",
+              "a print is enrolled and the arm flag is written, but the app did not lock: %s"
+              % why, d)
+        return
+
+    time.sleep(2.0)
+    shot(os.path.join(d, "01_lock_armed.png"))
+    t = texts(ui())
+    control = [x for x in t if any(a in x for a in
+                                    [cfg["openWithBiometric"]] + cfg.get("openWithBiometricAliases", []))]
+    prompt = [x for x in t if any(p in x for p in cfg["promptTexts"])]
+    rec["lock_texts"] = t[:30]
+    rec["control"] = control
+    rec["prompt"] = prompt
+    save()
+
+    if not control and not prompt:
+        check(cid, "biometric_offered_once_armed", "FAIL",
+              "the print is enrolled and the arm flag is written for this account, and the lock "
+              "screen still offers only the password: %s" % " | ".join(t[:14]), d)
+        return
+
+    if not prompt:
+        # The app draws its own button; the system sheet follows the tap.
+        hits, _ = find_scroll(cfg["openWithBiometric"], max_swipes=1)
+        if hits:
+            tap(*hits[0]["tap"])
+            time.sleep(2.0)
+        shot(os.path.join(d, "02_prompt.png"))
+        prompt = [x for x in texts(ui()) if any(p in x for p in cfg["promptTexts"])]
+        rec["prompt_after_tap"] = prompt
+        save()
+    else:
+        shot(os.path.join(d, "02_prompt.png"))
+
+    adb("emu", "finger", "touch", "1")
+    time.sleep(2.5)
+    adb("emu", "finger", "touch", "1")
+    time.sleep(2.0)
+    shot(os.path.join(d, "03_after_sensor.png"))
+    fg = foreground_package()
+    still_locked = is_locked(cfg)
+    now = texts(ui())
+    rec["foreground_after_sensor"] = fg
+    rec["still_locked"] = still_locked
+    rec["texts_after_sensor"] = now[:24]
+    save()
+    if fg == PKG and not still_locked:
+        check(cid, "biometric_offered_once_armed", "PASS",
+              "with a print enrolled and the account armed the way a password login arms it, the "
+              "lock screen offers «%s», the system prompt comes up, and touching the sensor "
+              "unlocked the app onto: %s"
+              % ((control or prompt or ["بصمة"])[0], " | ".join(now[:4])), d)
+    else:
+        check(cid, "biometric_offered_once_armed", "FAIL",
+              "the lock screen offered the print (%s) but touching the sensor did not unlock: "
+              "foreground=%s still_locked=%s screen=%s"
+              % ((control or prompt or ["?"])[0], fg or "?", still_locked,
+                 " | ".join(now[:8])), d)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     if not APK or not os.path.exists(APK):
@@ -3631,6 +3785,7 @@ def main():
         guarded(run_lock_fix, "C28", "lock_screen_usable")
     if want("bio"):
         guarded(run_biometric_lock, "C29", "biometric_prompt_before_password")
+        guarded(run_biometric_armed, "C29b", "biometric_offered_once_armed")
     # C30 asks whether the build he would install reaches its first screen. On the demo package
     # there is no sign-in to reach, so running it there is a red that says nothing about the app
     # — and a red that always burns teaches everyone to ignore red.

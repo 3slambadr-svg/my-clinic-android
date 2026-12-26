@@ -31,7 +31,7 @@ GROUPS = CAT["groups"]
 
 # Stages main() runs outside the paths list. A requested id that starts with one
 # of these switches that stage on (C19b -> C19, C20f -> C20, C12c -> C12).
-STAGES = ("C17", "C19", "C20", "C21", "C12", "C28", "C29")
+STAGES = ("C17", "C19", "C20", "C21", "C12", "C28", "C29", "C29b")
 
 # No total is asserted here. A hard number went stale the moment C29 joined STAGES: this branch
 # said 29 while a full walk reported 30, and a lane's own honesty line is the last place a wrong
@@ -123,7 +123,16 @@ def write_lane_json(out, lane, ids, ran, rc, secs, setup):
     # C29 was the only non-PASS and its own detail was «no fingerprint could be enrolled on this
     # device»: rc was non-zero, no row said FAIL, and the lane still printed FAIL. Keep the lane
     # job's own failure visible in rc, and name the lane by what it could judge.
-    if rc == 0:
+    # A device that never answered adb measured nothing about the app. lane_setup.sh writes
+    # device.json when the liveness gate fails, and that is a verdict about the runner.
+    dev = {}
+    try:
+        dev = json.load(open(os.path.join(out, "device.json"), encoding="utf-8"))
+    except Exception:
+        dev = {}
+    if dev.get("device_never_usable"):
+        verdict = "NOT-TESTED"
+    elif rc == 0:
         verdict = "PASS"
     elif not [r for r in drive.RESULTS if str(r.get("status", "")).startswith("FAIL")] \
             and any(str(r.get("status", "")) == "NOT-TESTED" for r in drive.RESULTS):
@@ -151,6 +160,7 @@ def write_lane_json(out, lane, ids, ran, rc, secs, setup):
         "commit": os.environ.get("GITHUB_SHA", ""),
         "run_id": os.environ.get("GITHUB_RUN_ID", ""),
         "setup": setup,
+        "device_never_usable": bool(dev.get("device_never_usable")),
     }
     path = os.environ.get("LANE_JSON") or os.path.join(out, "lane.json")
     with open(path, "w", encoding="utf-8") as f:
@@ -207,6 +217,13 @@ def main():
         if not stage_on("C28", ids):
             drive.run_lock_fix = lambda: None
         if not stage_on("C29", ids):
+            drive.run_biometric_lock = lambda: None
+        if not stage_on("C29b", ids):
+            drive.run_biometric_armed = lambda: None
+        # stage_on matches by prefix, so asking for C29b also switches C29 on. The proof lane
+        # wants the armed screen only; it enrols for itself, and C29's password-only frame is
+        # not a second finding worth paying 90 seconds for in a job that exists to be fast.
+        if any(i == "C29b" for i in ids) and not any(i == "C29" for i in ids):
             drive.run_biometric_lock = lambda: None
     else:
         drive.ONLY[:] = []

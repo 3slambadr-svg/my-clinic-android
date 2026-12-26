@@ -18,6 +18,24 @@ REBOOT_SECONDS=0
 
 warn() { echo "::warning::$*"; echo "lane_setup: $*"; }
 
+# ---- the device has to answer before anything else is worth doing ----------
+# 51958096214: the pixel5 emulator's launcher ANR'd, every adb call hung for seconds, and the
+# lane burned four minutes before reporting «2 failed» as if it had measured the app. The
+# dialog is also suppressed at the source, because an ANR dialog over the app is the device
+# talking, never the app.
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
+adb shell settings put secure anr_show_background 0 >/dev/null 2>&1 || true
+live=0
+for i in 1 2 3 4 5 6; do
+  if timeout 20 adb shell echo ok 2>/dev/null | grep -q ok; then live=1; break; fi
+  sleep 5
+done
+if [ "$live" != "1" ]; then
+  echo "lane_setup: the device never became usable (adb shell did not answer in 2 minutes)" >&2
+  echo "{\"device_never_usable\": true, \"why\": \"adb shell echo ok did not answer\"}" > "$OUT/device.json"
+  warn "the device never became usable: adb shell did not answer"
+fi
+
 adb wait-for-device || warn "adb never came up"
 
 # ---- locale -----------------------------------------------------------------
