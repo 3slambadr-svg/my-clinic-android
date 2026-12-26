@@ -172,7 +172,15 @@ class DocumentChange(val type: Type, val document: DocumentSnapshot) {
  *  دايماً — التعديل المعلّق في الفحص بييجي من الطابور (Outbox) مش من هنا. */
 class SnapshotMetadata(val pendingWrites: Boolean = false, val fromCache: Boolean = false) {
     fun hasPendingWrites(): Boolean = pendingWrites
-    fun isFromCache(): Boolean = fromCache
+
+    /**
+     * خاصية مش دالة، وده مقصود: `SnapshotMetadata` في الـSDK الحقيقي كلاس **Java**،
+     * فـ`isFromCache()` بتظهر في كوتلن كخاصية `.isFromCache`. الستب لما كان بيعرّفها
+     * `fun` كان بيخلّي كود التطبيق اللي بيقول `.isFromCache` مايتجمّعش هنا وهو صح
+     * على الـSDK الحقيقي — يعني الستب كان بيقول للتطبيق إنه غلط وهو مش غلط.
+     * (offline-harness#256 على a99a702: `function invocation 'isFromCache()' expected`.)
+     */
+    val isFromCache: Boolean get() = fromCache
 }
 
 class DocumentSnapshot(val id: String, private val data: Map<String, Any?>?, val reference: DocumentReference) {
