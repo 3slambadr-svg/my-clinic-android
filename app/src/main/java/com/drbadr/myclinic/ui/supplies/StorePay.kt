@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.ui.rememberWriteAttempt
 
 /**
  * دفعات الاستور (SPEC ح8): «كان عليا / دفعت / يتبقى» وسجل الدفعات، وحذف دفعة بيرجّع الرصيد.
@@ -45,6 +46,8 @@ fun StorePayDialog(
     // (`storePayModal` app.js:4583 → `addStorePay(..., d.note)`).
     var note by remember { mutableStateOf("") }
     var line by remember { mutableStateOf<String?>(null) }
+    // معرّف الدفعة + حارس، بيتحفظوا مع الدوران: دوسة تانية مش دفعة تانية ومصروف تاني.
+    val attempt = rememberWriteAttempt("sp")
     val pays = local.pays.filter { it.storeId == store.id }.sortedByDescending { it.at }
     val paid = pays.sumOf { it.amount }
     val left = store.opening - paid
@@ -81,11 +84,13 @@ fun StorePayDialog(
                         modifier = Modifier.fillMaxWidth()
                     )
                     TextButton(onClick = {
+                        // دفعة الاستور فلوس خارجة ومصروفها معاها: معرّف واحد للمحاولة + حارس.
+                        if (!attempt.begin()) return@TextButton
                         val v = Fmt.amount(amount)
                         when {
-                            v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
+                            v == null || v <= 0.0 -> { attempt.end(); line = "المبلغ لازم يبقى رقم أكبر من صفر" }
                             else -> {
-                                val r = local.addPay(store.id, v, java.time.Instant.now(), note)
+                                val r = local.addPay(store.id, v, java.time.Instant.now(), note, attempt.id)
                                 // الرقم بقى متحفوظ بجد: الدفعة ومصروفها في فايربيز. لو الرفض
                                 // حصل (نسخة قراءة فقط) بنقولها، مش بنقول «اتسجلت».
                                 line = if (r.state == com.drbadr.myclinic.core.WriteState.FAILED)

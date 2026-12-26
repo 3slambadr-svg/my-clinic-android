@@ -82,6 +82,7 @@ import com.drbadr.myclinic.ui.PaymentResult
 import com.drbadr.myclinic.ui.Route
 import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.recordPayment
+import com.drbadr.myclinic.ui.rememberWriteAttemptFor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -840,7 +841,9 @@ private fun CheckoutDialog(
     var paidText by rememberSaveable { mutableStateOf(if (price > 0) price.toLong().toString() else "") }
     var method by remember { mutableStateOf(PayMethod.CASH) }
     var error by remember { mutableStateOf<String?>(null) }
-    var done by remember { mutableStateOf(false) }
+    // مع «الدوران»: الزيارة والدفعة معرّفهم من الحجز أصلاً (v…/pay…)، فالسجل واحد؛
+    // اللي لازم يفضل محفوظ هو إن الحوار خلص، مش العلم في الذاكرة.
+    var done by rememberSaveable { mutableStateOf(false) }
     // خدمات زيادة على الحجز. «خلص وحساب» كان بيبني الزيارة من خدمة الحجز وبس، فمفيش
     // طريقة تسجّل خدمة تانية اتعملت في نفس الزيارة — ودي نص «خلص وحساب» عند الدكتور.
     // النص بيتخزن سطر لكل خدمة («اسم\tسعر») عشان يفضل مع الدوران زي باقي الحقول.
@@ -1122,7 +1125,10 @@ private fun BookingFormDialog(
     var hour by rememberSaveable { mutableStateOf(editing?.at?.atZone(zone())?.hour ?: 16) }
     var minute by rememberSaveable { mutableStateOf(editing?.at?.atZone(zone())?.minute ?: 0) }
     var error by remember { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
+    // المحاولة: معرّف السجل + الحارس. الاتنين بيتحفظوا مع الدوران، فدوسة تانية بعد
+    // الدوران بتكتب نفس المستند بدل ما تعمل حجز تاني (المعرّف كان `newId` جوه الضغطة).
+    val attempt = rememberWriteAttemptFor(editing?.id, "bk")
+    var saving by rememberSaveable { mutableStateOf(false) }
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
 
     val patient = patientId?.let { state.repo.patient(it) }
@@ -1146,6 +1152,7 @@ private fun BookingFormDialog(
             error = "اختار مريض أو اكتب اسم مريض جديد"
             return
         }
+        if (!attempt.begin()) return
         saving = true
         // الاسم الجديد بيكسب على المريض المختار — مفيش حجز على المريض الغلط.
         val target: Patient? = if (typedName.isNotEmpty()) {
@@ -1162,6 +1169,7 @@ private fun BookingFormDialog(
         }
         if (target == null) {
             error = "المريض مش موجود — اختار مريض تاني"
+            attempt.end()
             saving = false
             return
         }
@@ -1171,7 +1179,8 @@ private fun BookingFormDialog(
         }
         val at = atOf(date, hour, minute)
         val booking = Booking(
-            id = editing?.id ?: newId("bk"),
+            // معرّف المحاولة: كل كوميت للفورم ده بيكتب نفس الحجز.
+            id = attempt.id,
             patientId = target.id,
             patientName = target.name,
             date = date,
@@ -1190,6 +1199,7 @@ private fun BookingFormDialog(
             val receipt = state.repo.updateBooking(booking)
             if (receipt.state == WriteState.FAILED) {
                 error = "التعديل متحفظش — جرّب تاني"
+                attempt.end()
                 saving = false
                 return
             }
@@ -1198,6 +1208,7 @@ private fun BookingFormDialog(
             state.repo.addBooking(booking)
             if (state.repo.bookings().none { it.id == booking.id }) {
                 error = "الحجز متسجلش — جرّب تاني"
+                attempt.end()
                 saving = false
                 return
             }

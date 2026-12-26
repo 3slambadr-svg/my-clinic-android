@@ -35,6 +35,7 @@ import com.drbadr.myclinic.core.Expense
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.ReadOnlyWriteRefused
 import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.rememberWriteAttemptFor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -86,6 +87,8 @@ internal fun ExpenseDialog(
     }
     var note by remember { mutableStateOf(editing?.note ?: "") }
     var line by remember { mutableStateOf<String?>(null) }
+    // المصروف فلوس خارجة: معرّف واحد للمحاولة + حارس، بيتحفظوا مع الدوران.
+    val attempt = rememberWriteAttemptFor(editing?.id, "ex")
 
     AlertDialog(
         onDismissRequest = onClose,
@@ -176,15 +179,17 @@ internal fun ExpenseDialog(
         },
         confirmButton = {
             TextButton(onClick = {
+                // المصروف فلوس خارجة: معرّف واحد للمحاولة، ودوسة مزدوجة مش مصروفين.
+                if (!attempt.begin()) return@TextButton
                 val v = Fmt.amount(amount)
                 val day = parseDayText(dateText)
                 when {
-                    v == null || v <= 0.0 -> line = "المبلغ لازم يبقى رقم أكبر من صفر"
-                    day == null -> line = "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026"
+                    v == null || v <= 0.0 -> { attempt.end(); line = "المبلغ لازم يبقى رقم أكبر من صفر" }
+                    day == null -> { attempt.end(); line = "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026" }
                     else -> {
                         val at = day.atStartOfDay(ZoneId.systemDefault()).toInstant()
                         val rec = Expense(
-                            id = editing?.id ?: ("ex-" + System.currentTimeMillis()),
+                            id = editing?.id ?: attempt.id,
                             type = cat,
                             amount = v,
                             at = at,
