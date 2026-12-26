@@ -576,7 +576,10 @@ class FirestoreRepo(
             "discount" to b.discount,
             "serviceGross" to b.serviceGross,
             "notes" to b.note, "createdAt" to Instant.now().toString(),
-            "followUp" to b.isFollowUp, "fromFollowup" to b.isFollowUp,
+            "followUp" to b.isFollowUp,
+            // معرّف المتابعة زي الصفحة بالحرف؛ لو مفيش رابط بنكتب boolean زي الأول
+            // عشان أي حجز قديم يفضل مقروء.
+            "fromFollowup" to (if (b.followUpId.isNotBlank()) b.followUpId else b.isFollowUp),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
     }
@@ -1398,7 +1401,7 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         patientName = f.str("patientName"),
         date = localDate(f.str("date")),
         at = bookingInstant(f.str("time"), f.str("at"), f.str("date")),
-        isFollowUp = f.bool("followUp"),
+        isFollowUp = f.bool("followUp") || f.str("fromFollowup").isNotBlank(),
         note = f.str("notes").ifBlank { f.str("note") },
         serviceName = f.str("serviceName"),
         serviceId = f.str("serviceId"),
@@ -1430,7 +1433,7 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
             services = lines,
             discount = f.num("discount"),
             priceOverride = if (f.has("price")) f.num("price") else null,
-            isFollowUp = f.bool("followUp"),
+            isFollowUp = f.bool("followUp") || f.str("fromFollowup").isNotBlank(),
             bookingId = f.str("bookingId")
         )
     }
