@@ -150,6 +150,25 @@ class Money(private val repo: ClinicRepo) {
         return sum
     }
 
+    /** الباقي على الزيارة نفسها = صافي الزيارة − المدفوع عليها. الدفع الزيادة بيبقى صفر. */
+    fun visitRemaining(v: Visit): Long = (visitNet(v) - visitPaid(v)).coerceAtLeast(0L)
+
+    /**
+     * الفلوس اللي على الحساب من غير زيارة ظاهرة: كل المدفوع ناقص اللي مربوط بزيارة موجودة.
+     * ده الفرق اللي بيخلي «فاضل» الزيارات مايساويش الرصيد، وبيتعرض في تاب الزيارات عشان
+     * الرقمين يتفقوا على نفس الشاشة.
+     */
+    fun accountPaid(patientId: String): Long =
+        paid(patientId) - repo.visitsOf(patientId).sumOf { visitPaid(it) }
+
+    /**
+     * الزيادة المدفوعة: اللي اتدفع على زيارة أكتر من صافيها. `visitRemaining` بيقف عند صفر
+     * (ممنوع «فاضل −100»)، فالزيادة دي بتظهر في الرصيد كcredit ومش في عمود الزيارات —
+     * السطر في تاب الزيارات بيسميها عشان المعادلة تفضل صح في كل الحالات.
+     */
+    fun visitCredit(patientId: String): Long =
+        repo.visitsOf(patientId).sumOf { (visitPaid(it) - visitNet(it)).coerceAtLeast(0L) }
+
     /**
      * الزيارات اللي لسه عليها فلوس، الأحدث الأول — دي اللي حوار الدفعة بيعرضها كافتراضي
      * (`PaymentsScreen`). الدفعة اللي على الحساب مابتشيلهاش من القايمة: الفلوس لسه على

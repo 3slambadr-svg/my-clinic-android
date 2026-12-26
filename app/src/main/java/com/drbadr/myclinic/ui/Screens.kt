@@ -82,7 +82,12 @@ private fun CardBox(content: @Composable () -> Unit) {
 @Composable
 fun HomeScreen(state: AppState) {
     val today = LocalDate.now()
-    val bookings = state.repo.bookingsOn(today)
+    // «حجوزات النهاردة» وطابور النهاردة زي `todayBookings()` في الصفحة (`app.js:1694`):
+    // حجوزات النهاردة اللي مش ملغية. الكارت والطابور كانوا بيعدّوا الملغي وبيعرضوه
+    // بشارة «ملغي» في الطابور، والصفحة بتشيله من الاتنين.
+    val bookings = state.repo.bookingsOn(today).filter {
+        it.status != com.drbadr.myclinic.core.BookingStatus.CANCELLED
+    }
     val followUps = state.repo.followUps().filter { !it.done && !it.cancelled }
     // نفس رقم «إجمالي المديونيات» في الحسابات، من نفس الدالة.
     val money = Money(state.repo)
@@ -148,7 +153,11 @@ fun HomeScreen(state: AppState) {
             Column(Modifier.padding(18.dp)) {
                 Text(
                     "أهلاً " + displayName(state),
-                    style = TextStyle(fontSize = TS.hero, fontWeight = FontWeight.ExtraBold, color = p.onFill)
+                    // أبيض في الوضعين، مش onFill: الهيرو تدرّجه ثابت غامق في النهار والليل،
+                    // وonFill بيقلب غامق في الليل — فالتحية كانت 2.70 على آخر التدرّج.
+                    // أبيض = 5.47 عند أول التدرّج و6.37 عند آخره.
+                    style = TextStyle(fontSize = TS.hero, fontWeight = FontWeight.ExtraBold,
+                        color = androidx.compose.ui.graphics.Color.White)
                 )
                 Text(
                     Fmt.date(today.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()),
@@ -352,7 +361,13 @@ fun HomeScreen(state: AppState) {
                     Text("$head (${items.size})", style = TextStyle(fontSize = TS.meta, fontWeight = FontWeight.Bold, color = p.muted))
                     items.forEach { f ->
                         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                            Text(f.patientName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text))
+                            // الصفحة مابتكتبش `patientName` على مستند المتابعة (`app.js:6029`)،
+                            // فالمتابعة اللي جاية من الصفحة كانت بتطلع في التطبيق من غير اسم.
+                            // الاسم بيتقرا من سجل المريض زي ما الصفحة بتعمله.
+                            val fuName = f.patientName.ifBlank {
+                                state.repo.patient(f.patientId)?.name ?: ""
+                            }
+                            Text(fuName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text))
                             val bits = buildList {
                                 if (f.note.isNotBlank()) add(f.note)
                                 val bal = Money(state.repo).balance(f.patientId)
@@ -376,20 +391,45 @@ fun HomeScreen(state: AppState) {
                                 // لبكره. «إلغاء المتابعة»: خلاص. نفس التلات أفعال في الصفحة
                                 // (app.js:1726-1729، 5002-5034).
                                 TextButton(onClick = {
-                                    state.repo.addFollowUp(f.copy(done = true))
-                                    if (f.everyDays > 0) {
-                                        val nextDue = f.due.plusDays(f.everyDays.toLong())
-                                        state.repo.addFollowUp(
-                                            com.drbadr.myclinic.core.FollowUp(
-                                                id = f.id + "-next-" + nextDue,
+                                    // «حضر» زي الصفحة (`app.js:5002-5034`): المريض يدخل طابور
+                                    // النهاردة على طول بحجز «وصل» جاي من المتابعة، **ونفس** مستند
+                                    // المتابعة بيتقدّم للميعاد الجاي (تاريخ + المدة، والغياب بيتصفّر).
+                                    // التطبيق كان بيقفل المتابعة ويكتب مستند جديد، فالمريض ماكانش
+                                    // بيوصل الطابور أصلًا، وقايمة المتابعات كانت بتزيد سطر «خلصت»
+                                    // مع كل زيارة.
+                                    val repo = state.repo
+                                    val live = repo.bookingsOn(today).firstOrNull {
+                                        it.patientId == f.patientId &&
+                                            it.status != com.drbadr.myclinic.core.BookingStatus.DONE &&
+                                            it.status != com.drbadr.myclinic.core.BookingStatus.CANCELLED
+                                    }
+                                    if (live == null) {
+                                        val fuService = repo.services().firstOrNull { it.name == "متابعة" }
+                                        repo.addBooking(
+                                            com.drbadr.myclinic.core.Booking(
+                                                id = com.drbadr.myclinic.core.newId("bk"),
                                                 patientId = f.patientId,
-                                                patientName = f.patientName,
-                                                due = nextDue,
+                                                patientName = fuName,
+                                                date = today,
+                                                at = Instant.now(),
+                                                isFollowUp = true,
                                                 note = f.note,
-                                                everyDays = f.everyDays
+                                                serviceName = "متابعة",
+                                                price = fuService?.price ?: 0.0,
+                                                status = com.drbadr.myclinic.core.BookingStatus.ARRIVED
                                             )
                                         )
+                                    } else if (live.status == com.drbadr.myclinic.core.BookingStatus.BOOKED) {
+                                        repo.setBookingStatus(live.id, com.drbadr.myclinic.core.BookingStatus.ARRIVED)
                                     }
+                                    val every = if (f.everyDays > 0) f.everyDays else 0
+                                    repo.addFollowUp(
+                                        f.copy(
+                                            due = today.plusDays(every.toLong()),
+                                            everyDays = every,
+                                            missedCount = 0
+                                        )
+                                    )
                                     state.bumpRevision()
                                 }) { Text("حضر", style = TextStyle(fontSize = TS.pill)) }
                                 TextButton(onClick = {
@@ -415,20 +455,51 @@ fun HomeScreen(state: AppState) {
         }
 
         // ---- مديونيات متأخرة
-        val debtors = state.repo.patients().map { it to money.debt(it.id) }.filter { it.second > 0L }
-            .sortedByDescending { it.second }
-        if (canSeeMoney && debtors.isNotEmpty()) ClinicCard {
+        // الصفحة القديمة بتسمّي الكارت «متأخرين» وتحط فيه اللي عدّى عليهم overdueDays
+        // من غير سداد بس، ومعه عدد الأيام والكام واحد وزرارين: «سداد» وواتساب
+        // (app.js:1770-1790). الكارت هنا كان بيحط كل اللي عليهم فلوس تحت عنوان
+        // «متأخرة» — اللي عليه 100 من امبارح مش متأخر، والرقم اللي فوق العنوان
+        // كان بيقول حاجة غير اللي تحته.
+        val overdueLimit = money.overdueThreshold()
+        val overdueRows = if (canSeeMoney) {
+            money.rows().filter { it.debt > 0L && it.overdueDays >= overdueLimit }
+                .sortedByDescending { it.debt }
+        } else emptyList()
+        if (canSeeMoney && overdueRows.isNotEmpty()) ClinicCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("مديونيات متأخرة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
                 TextButton(onClick = { state.open(Route.Accounts) }) { Text("عرض الكل", style = TextStyle(fontSize = TS.secondary, color = p.primaryDark)) }
             }
-            debtors.take(4).forEach { (pat, bal) ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(pat.name, style = TextStyle(fontSize = TS.body, color = p.text))
-                    Text(
-                        Money(state.repo).owed(bal),
-                        style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.danger)
-                    )
+            Text(
+                "دي مديونيات عدّى عليها ${Ar.days(overdueLimit.toInt())} من غير سداد — ${overdueRows.size} مستنيين.",
+                style = TextStyle(fontSize = TS.meta, color = p.muted)
+            )
+            overdueRows.take(4).forEach { row ->
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Avatar(row.patient.name)
+                    Column(Modifier.weight(1f)) {
+                        Text(row.patient.name, style = TextStyle(fontSize = TS.body, color = p.text))
+                        Text(
+                            "عليه ${money.text(row.balance)} · ${Ar.overdueByDays(row.overdueDays.toInt())}",
+                            style = TextStyle(fontSize = TS.meta, color = p.danger)
+                        )
+                    }
+                    // «سداد» في الصفحة بيفتح حوار الدفعة على المريض ده. الرئيسية هنا
+                    // مالهاش حوار دفعة، فبيفتح «الحسابات» اللي فيها نفس الصف بنفس
+                    // الزرار — لحد ما يتحوّل لمسار «حسابات + المريض ده» (شوف README).
+                    TextButton(onClick = { state.open(Route.Accounts) }) {
+                        Text("سداد", style = TextStyle(fontSize = TS.pill, color = p.primaryDark))
+                    }
+                    WhatsAppButton(onClick = {
+                        openClinicWhatsApp(
+                            ctx, row.patient.phone,
+                            reminderText(row.patient.name, money.text(row.balance))
+                        )
+                    })
                 }
             }
         }
@@ -581,13 +652,17 @@ fun PatientsScreen(state: AppState) {
         return
     }
     var query by remember { mutableStateOf("") }
-    val patients = state.repo.patients().filter { query.isBlank() || it.name.contains(query) }
+    // الصفحة القديمة بتدور بالاسم أو بالرقم (app.js:2113): الدكتور على المكتب
+    // بيلاقي المريض برقم الموبايل اللي في الواتساب، مش بالاسم بالظبط.
+    val patients = state.repo.patients().filter {
+        query.isBlank() || it.name.contains(query, ignoreCase = true) || it.phone.contains(query)
+    }
 
     Column(Modifier.fillMaxSize()) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text("ابحث عن مريض بالاسم") },
+            label = { Text("ابحث عن مريض بالاسم أو الرقم") },
             modifier = Modifier.fillMaxWidth().padding(12.dp)
         )
         LazyColumn(

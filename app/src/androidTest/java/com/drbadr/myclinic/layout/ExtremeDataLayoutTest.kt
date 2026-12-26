@@ -148,34 +148,43 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
         finish(screen)
     }
 
+    /**
+     * ملف المريض: الاسم الطويل كامل — على 1.0 وعلى 2.0.
+     *
+     * الرقم مش على الشاشة دي ومالوش مكان في التصميم: HeadRow بيرسم الاسم بس،
+     * والتليفون موجود كوسيط لواتساب. الفحص القديم كان بيسأل الملف عن الرقم،
+     * والفشل ده مابيقولش حاجة عن التخطيط — ده كان سؤال للتصميم مش للشاشة.
+     */
     @Test
-    fun patientFileHoldsTheNameAndTheFifteenDigitPhone() {
+    fun patientFileShowsTheLongNameWholeAtBothScales() {
         val screen = "patient file"
-        setFontScale(2.0f)
-        if (!seedTwoPatients()) {
-            skippedStep(screen, "the patients were not created")
-            finish("$screen at font 2.0")
-            return
+        listOf(1.0f, 2.0f).forEach { scale ->
+            // حجم الخط الأول، وبعده الزرع: إعادة الإنشاء بتعمل AppState جديد والديمو بيرجع فاضي.
+            setFontScale(scale)
+            if (!seedTwoPatients()) {
+                skippedStep("$screen at font $scale", "the patients were not created")
+                return@forEach
+            }
+            tapTab("المرضى")
+            rule.waitForIdle()
+            if (!clickText(Extreme.LONG_AR)) {
+                skippedStep("$screen at font $scale", "the long-named patient row is not on the list")
+                return@forEach
+            }
+            if (!waitForText("ملف المريض", 8_000)) {
+                problem("$screen at font $scale: the patient file never opened, so nothing about it was measured")
+                shot("patient-file-did-not-open")
+                return@forEach
+            }
+            logBounds(screen, Extreme.LONG_AR)
+            // كامل = مفيش «…» ومش بره الشاشة. checkLabelStrict بيفشل كمان لو الاسم مش موجود.
+            checkLabelStrict(screen, Extreme.LONG_AR)
+            shot("patient-file")
+            sweepScreen("patient file at font $scale")
         }
-        tapTab("المرضى")
-        rule.waitForIdle()
-        if (!clickText(Extreme.LONG_AR)) {
-            skippedStep(screen, "the long-named patient row is not on the list")
-            finish("$screen at font 2.0")
-            return
-        }
-        if (!waitForText("ملف المريض", 8_000)) {
-            problem("$screen: the patient file never opened, so nothing about it was measured")
-            shot("patient-file-did-not-open")
-            finish("$screen at font 2.0")
-            return
-        }
-        // على ملف المريض الاسم والرقم لازم يكونوا موجودين: غيابهم نتيجة، مش "متقاسش".
-        checkLabelStrict(screen, Extreme.LONG_AR)
-        checkLabelStrict(screen, Extreme.PHONE15)
-        sweepScreen("patient file at font 2.0")
-        finish("$screen at font 2.0")
+        finish(screen)
     }
+
 
     @Test
     fun sevenDigitAmountKeepsItsCurrencyOnTheLeft() {

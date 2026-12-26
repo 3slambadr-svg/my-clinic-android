@@ -3,8 +3,17 @@ package com.google.firebase.firestore
 import com.google.android.gms.tasks.Task
 
 class FirebaseFirestoreException(m: String, val code: Code = Code.UNKNOWN) : Exception(m) {
-    /** نفس الشكل اللي التطبيق بيقرا منه: `e.code == FirebaseFirestoreException.Code.NOT_FOUND`. */
-    enum class Code { NOT_FOUND, UNKNOWN }
+    /**
+     * نفس الشكل اللي التطبيق بيقرا منه: `e.code == FirebaseFirestoreException.Code.NOT_FOUND`.
+     * القايمة كاملة زي الـ SDK الحقيقي: الكود بيصنّف الرد النهائي من المؤقت بالكود،
+     * فـ stub ناقص بيخلّي ملف المنتج مابيكومپايلش (وده اللي حصل مع Refusal.kt).
+     */
+    enum class Code {
+        OK, CANCELLED, UNKNOWN, INVALID_ARGUMENT, DEADLINE_EXCEEDED, NOT_FOUND,
+        ALREADY_EXISTS, PERMISSION_DENIED, RESOURCE_EXHAUSTED, FAILED_PRECONDITION,
+        ABORTED, OUT_OF_RANGE, UNIMPLEMENTED, INTERNAL, UNAVAILABLE, DATA_LOSS,
+        UNAUTHENTICATED
+    }
 }
 
 /** The whole "cloud" the test talks to. */
@@ -14,8 +23,11 @@ object FakeServer {
     val docs = linkedMapOf<String, MutableMap<String, Any?>>()
     /** المستمعين اللي اتفتحوا — الفحص بيسأل «اتفتح مستمع ولا لأ»، مش «وصل حدث ولا لأ». */
     val listeners = mutableListOf<ListenerRegistration>()
+    /** المستندات اللي السحابة لسه شايفة كتابتها معلّقة (بالمسار الكامل). الفحص بيحط فيها
+     *  مستند بعينه عشان `metadata.hasPendingWrites()` تقدر تقول true ليه و false لغيره. */
+    val pendingDocs = mutableSetOf<String>()
     val log = mutableListOf<String>()
-    fun reset() { docs.clear(); log.clear(); listeners.clear(); mode = Mode.ONLINE }
+    fun reset() { docs.clear(); log.clear(); listeners.clear(); pendingDocs.clear(); mode = Mode.ONLINE }
 
     private fun check(v: Any?) {
         when (v) {
@@ -156,7 +168,15 @@ class DocumentChange(val type: Type, val document: DocumentSnapshot) {
     enum class Type { ADDED, MODIFIED, REMOVED }
 }
 
+/** رأي السحابة في المستند: معلّق ولا متأكد. الستب بيقول «مفيش كتابة معلّقة عند السحابة»
+ *  دايماً — التعديل المعلّق في الفحص بييجي من الطابور (Outbox) مش من هنا. */
+class SnapshotMetadata(val pendingWrites: Boolean = false, val fromCache: Boolean = false) {
+    fun hasPendingWrites(): Boolean = pendingWrites
+    fun isFromCache(): Boolean = fromCache
+}
+
 class DocumentSnapshot(val id: String, private val data: Map<String, Any?>?, val reference: DocumentReference) {
+    val metadata: SnapshotMetadata get() = SnapshotMetadata(pendingWrites = FakeServer.pendingDocs.contains(reference.path))
     fun exists(): Boolean = data != null
     fun get(k: String): Any? = data?.get(k)
     fun getString(k: String): String? = data?.get(k) as? String

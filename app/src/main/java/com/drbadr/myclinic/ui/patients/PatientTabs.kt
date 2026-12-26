@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.Discount
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.Payment
@@ -56,6 +57,7 @@ fun PatientTabs(
     val fus = remember(state.revision, patient.id) { repo.followUps().filter { it.patientId == patient.id } }
     val rxs = remember(state.revision, patient.id) { repo.prescriptions().filter { it.patientId == patient.id } }
     val pal = LocalPalette.current
+    val money = remember(state.repo) { Money(state.repo) }
     // فلوس التابات: المدفوعات والخصومات دفاتر فلوس («الحسابات»)، وأسعار الزيارات
     // قراية (الحسابات أو «شوف الأسعار والأرصدة»). غير كده مفيش رقم فلوس في التاب.
     val canMoney = state.identity.can("accounts")
@@ -83,7 +85,26 @@ fun PatientTabs(
             // الزيارة زي جدول الزيارات في الصفحة (app.js:2251): بنودها بسعر كل واحد
             // (`recItemsHTML`)، وبعدها سطر الخصم لو فيه، والسعر في الآخر — مش رقم واحد
             // مكان اللي اتعمل.
-            "visits" -> visits.forEach { v -> VisitRow(v, canSeeMoney) }
+            "visits" -> {
+                visits.forEach { v -> VisitRow(v, canSeeMoney) }
+                // الزيارات بتحسب الباقي من الدفعات المربوطة بيها بس (cf1035d)، فمجموع
+                // «فاضل» فيها مايساويش رصيد الحساب لما فيه دفعات على الحساب. السطر ده
+                // بيقفل الفرق على نفس الشاشة اللي الدكتور بيقرا منها المطلوب.
+                if (canSeeMoney) {
+                    val acct = money.accountPaid(patient.id)
+                    val acctDisc = money.discountTotal(patient.id)
+                    val credit = money.visitCredit(patient.id)
+                    if (acct != 0L || acctDisc != 0L || credit != 0L) Text(
+                        "على الحساب: دفعات " + money.text(acct) +
+                            " · خصم " + money.text(acctDisc) +
+                            (if (credit != 0L) " · زيادة مدفوعة " + money.text(credit) else "") +
+                            " · رصيد الحساب: " + money.owed(money.balance(patient.id)),
+                        Modifier.padding(top = 8.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = pal.muted
+                    )
+                }
+            }
             "payments" -> if (!canMoney) {
                 Text(
                     "المدفوعات محتاجة صلاحية الحسابات — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",

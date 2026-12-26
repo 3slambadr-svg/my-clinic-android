@@ -14,10 +14,76 @@ val CLINIC = "clinics/main2"
 
 fun hdr(n: String, t: String) = println("\n===== $n: $t =====")
 
+
+/**
+ * النسخ في real/ هي اللي الهارنس بيترجمها، والهارنس بيعيش جوه الريبو نفسه — فأول حاجة
+ * بيعملها إنه يتأكد من نسخه: كل نسخة ليها أصل في core/، وكل ملف في core/ الكود ده
+ * بيستخدم منه اسم ومالوش نسخة بيتسمّى بالاسم. من غير كده الكومبايل بيفشل بعشر
+ * unresolved reference ويبان كأن المنتج هو اللي باظ. وده الفحص الوحيد اللي بيشوف
+ * ال drift ده قبل ما الكومبايل يضيع فيه.
+ */
+fun verifyRealSources(core: File, real: File, stubs: File, compiled: List<File>): List<String> {
+    val problems = mutableListOf<String>()
+    val realFiles = real.listFiles { f -> f.isFile && f.name.endsWith(".kt") }?.sortedBy { it.name } ?: emptyList()
+    val coreFiles = core.listFiles { f -> f.isFile && f.name.endsWith(".kt") }?.sortedBy { it.name } ?: emptyList()
+    val coreByName = coreFiles.associateBy { it.name }
+    val realNames = realFiles.map { it.name }.toSet()
+
+    for (f in realFiles) {
+        if (f.name !in coreByName) {
+            problems += "offline-harness/real/${f.name} has no source in core/ - delete it or restore the source"
+        }
+    }
+
+    val code = compiled.filter { it.isFile }.joinToString("\n") { it.readText() }
+        .lines()
+        .filterNot { line ->
+            val t = line.trimStart()
+            t.startsWith("//") || t.startsWith("*") || t.startsWith("/*")
+        }
+        .joinToString("\n")
+    val stubbed = (stubs.listFiles { f -> f.isFile && f.name.endsWith(".kt") }?.toList() ?: emptyList())
+        .flatMap { declarations(it.readText()) }
+        .toSet()
+
+    for (f in coreFiles) {
+        if (f.name in realNames) continue
+        val used = declarations(f.readText())
+            .filter { it.length >= 6 && it !in stubbed }
+            .firstOrNull { Regex("(^|[^A-Za-z0-9_])${Regex.escape(it)}([^A-Za-z0-9_]|$)").containsMatchIn(code) }
+        if (used != null) {
+            problems += "core/${f.name} has no twin in offline-harness/real/, but the harness uses " +
+                "'$used' from it - add offline-harness/real/${f.name} as a copy of this file"
+        }
+    }
+    return problems
+}
+
+private val DECL = Regex(
+    "^(?:internal |private |public )?(?:fun|class|object|interface|val|const val|var) +([A-Za-z_][A-Za-z0-9_]*)",
+    RegexOption.MULTILINE
+)
+
+private fun declarations(body: String): Set<String> = DECL.findAll(body).map { it.groupValues[1] }.toSet()
+
 fun main() {
     // The comparison is on Arabic text ("5:30 م", a patient name). A POSIX default charset
     // would turn both sides into '?' and hide a real difference, or invent one.
     System.setOut(java.io.PrintStream(java.io.FileOutputStream(java.io.FileDescriptor.out), true, "UTF-8"))
+    // أول حاجة: نسخ real/ اللي بنترجمها فعلاً — قبل أي سيناريو، وقبل أي ضجيج.
+    val drift = verifyRealSources(
+        core = File("app/src/main/java/com/drbadr/myclinic/core"),
+        real = File("offline-harness/real"),
+        stubs = File("offline-harness/stubs"),
+        compiled = listOf(File("offline-harness/src/main.kt")) +
+            (File("offline-harness/real").listFiles()?.toList() ?: emptyList())
+    )
+    if (drift.isNotEmpty()) {
+        drift.forEach { println("::error::$it") }
+        println("real/ drift: ${drift.size} problem(s) - the harness is compiling a stale copy of core/")
+        kotlin.system.exitProcess(1)
+    }
+    println("real/ matches core/ - the harness is compiling this branch's own sources")
     val ctx = Context()
     Outbox.init(ctx)
     val day = LocalDate.of(2026, 12, 25)
@@ -188,12 +254,160 @@ fun main() {
     }
     println("queue = ${Outbox.size()} | cloud docs = ${FakeServer.docs.size}")
 
+    // ---------------------------------------------------------------- P
+    // التلاتة اللي على الجهاز، بنفس الكود ده: دفعة في الطابور باينة على الشاشة بعد
+    // إعادة التشغيل، والتحميل الفاشل بيوري اللي في الطابور مش عيادة فاضية، والدفعة
+    // نفسها مابتتسجلش مرتين.
+    hdr("P", "queued work on screen: after a restart, after a failed load, entered once")
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p-queue", "name" to "سارة", "phone" to "0100")
+    seed("visits/v-queue", "patientId" to "p-queue", "price" to 150.0, "discount" to 0.0,
+        "date" to day.toString())
+    val q1 = FirestoreRepo("uid-doctor", readOnly = false)
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    q1.loadAll { _, _ -> }
+    FakeServer.mode = FakeServer.Mode.ERROR
+    q1.addPayment(Payment("pay-9", "p-queue", 150.0, PayMethod.CASH, at, "د/ إسلام"))
+
+    // التطبيق اتقفل واتفتح تاني، والنت لسه واقع: مش من المرآة، من الطابور.
+    val q2 = FirestoreRepo("uid-doctor", readOnly = false)
+    var okQ: Boolean? = null
+    q2.loadAll { o, _ -> okQ = o }
+    val onScreen = q2.paymentsOf("p-queue")
+    println("failed load=$okQ | on screen = ${onScreen.map { it.id }} | " +
+        "amount=${onScreen.firstOrNull()?.amount} | method=${onScreen.firstOrNull()?.method} | " +
+        "state=${q2.writeState("payments", "pay-9")}")
+    pcheck("queued_payment.on_screen_after_restart", onScreen.map { it.id }.toString(), "[pay-9]")
+    pcheck("queued_payment.real_state_after_restart",
+        q2.writeState("payments", "pay-9").toString(), "QUEUED")
+    pcheck("queued_payment.fields_kept",
+        "${onScreen.firstOrNull()?.patientId}|${onScreen.firstOrNull()?.amount}|${onScreen.firstOrNull()?.method?.label}",
+        "p-queue|150.0|كاش")
+
+    // الشبكة رجعت والتحميل نجح: الدفعة ممنوعة تختفي من الشاشة وهي لسه في الطابور.
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    q2.loadAll { _, _ -> }
+    println("after load online: on screen = ${q2.paymentsOf("p-queue").map { it.id }} | state = ${q2.writeState("payments", "pay-9")}")
+    pcheck("queued_payment.survives_a_load", q2.paymentsOf("p-queue").map { it.id }.toString(), "[pay-9]")
+
+    // نفس الدفعة تاني: الحساب مسدد بالدفعة اللي في الطابور، فلازم تترفض بسبب التكرار
+    // نفسه (مش «المريض مش موجود») — يعني الدفعة المعلّقة بتمنع الإدخال المزدوج.
+    val again = Payment("pay-9b", "p-queue", 150.0, PayMethod.CASH, at, "د/ إسلام")
+    val refusal = q2.paymentRefusal(again) ?: ""
+    println("second entry refusal = $refusal")
+    pcheck("queued_payment.blocks_second_entry",
+        if (refusal.contains("مسجلة النهاردة")) "duplicate" else if (refusal.isBlank()) "accepted" else refusal,
+        "duplicate")
+
+    // الطابور بيمشي والشبكة راجعة: الدفعة تتحط في السحابة مرة واحدة، وحالتها ACKED.
+    // الفحص ده في نفس سيناريو الدفعة بقصد — السيناريوهات اللي بعده بتعمل reset على
+    // السحابة وعلى الطابور، فمستحيل يفضل معتمد على حالة جايبها من بره.
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    q2.loadAll { _, _ -> }
+    println("after replay: queue=${Outbox.size()} | on screen = ${q2.paymentsOf("p-queue").map { it.id }} | state = ${q2.writeState("payments", "pay-9")} | cloud = ${FakeServer.docs.containsKey("$CLINIC/payments/pay-9")}")
+    pcheck("queued_payment.once_after_replay", q2.paymentsOf("p-queue").map { it.id }.toString(), "[pay-9]")
+    pcheck("queued_payment.state_after_replay",
+        q2.writeState("payments", "pay-9").toString(), "ACKED")
+
+    // الفرع التاني من حكم السحابة: السحابة نفسها بتقول «الكتابة دي لسه معلّقة».
+    // الحالة QUEUED هنا من غير أي بند في الطابور — الدليل من المستند مش من Outbox —
+    // وبعد ما السحابة تأكّدها وبنقرا تاني، بترجع ACKED.
+    seed("payments/pay-cloud", "patientId" to "p-queue", "amount" to 80.0, "method" to "كاش",
+        "date" to day.toString())
+    FakeServer.pendingDocs.add("$CLINIC/payments/pay-cloud")
+    val cp = FirestoreRepo("uid-doctor", readOnly = false)
+    cp.loadAll { _, _ -> }
+    println("cloud pending: queue=${Outbox.size()} | state=${cp.writeState("payments", "pay-cloud")}")
+    pcheck("cloud_pending.reads_queued", cp.writeState("payments", "pay-cloud").toString(), "QUEUED")
+    FakeServer.pendingDocs.remove("$CLINIC/payments/pay-cloud")
+    val cp2 = FirestoreRepo("uid-doctor", readOnly = false)
+    cp2.loadAll { _, _ -> }
+    pcheck("cloud_pending.reads_acked_after_cleared", cp2.writeState("payments", "pay-cloud").toString(), "ACKED")
+
+    // مين يكسب لما التطبيق نفسه كتب الدفعة، والسحابة بعدها قالت إن الكتابة لسه معلّقة؟
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val sess = FirestoreRepo("uid-doctor", readOnly = false)
+    sess.loadAll { _, _ -> }
+    sess.addPayment(Payment("pay-sess", "p-queue", 60.0, PayMethod.CASH, at, "د/ إسلام"))
+    val sessAcked = sess.writeState("payments", "pay-sess")
+    FakeServer.pendingDocs.add("$CLINIC/payments/pay-sess")
+    sess.loadAll { _, _ -> }
+    println("session vs cloud: after write=$sessAcked | same instance reload=${sess.writeState("payments", "pay-sess")} | cloud says pending=true")
+    pcheck("cloud_pending.session_result_wins", sess.writeState("payments", "pay-sess").toString(), "ACKED")
+    val sess2 = FirestoreRepo("uid-doctor", readOnly = false)
+    sess2.loadAll { _, _ -> }
+    pcheck("cloud_pending.fresh_instance_says_queued", sess2.writeState("payments", "pay-sess").toString(), "QUEUED")
+    FakeServer.pendingDocs.remove("$CLINIC/payments/pay-sess")
+
+    // نفس القاعدة بعد إعادة تشغيل والتحميل فشل: مستند موجود في السحابة، والنسخة دي
+    // ماشافتهوش في أي تحميل. ممنوع تقول ACKED — «اتحفظ» ادعاء محتاج دليل حالي.
+    // الضابط في الاتجاه التاني هو cloud_pending.reads_acked_after_cleared فوق.
+    FakeServer.mode = FakeServer.Mode.ERROR
+    val nf = FirestoreRepo("uid-doctor", readOnly = false)
+    nf.loadAll { _, _ -> }
+    println("failed load: state=${nf.writeState("payments", "pay-cloud")} | in mirror=${nf.paymentsOf("p-queue").map { it.id }}")
+    pcheck("restart_after_failed_load.unknown_row_is_queued",
+        nf.writeState("payments", "pay-cloud").toString(), "QUEUED")
+    pcheck("restart_after_failed_load.no_acked_claim",
+        (nf.writeState("payments", "pay-cloud") != WriteState.ACKED).toString(), "true")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+
+    // تعديل حالة اتسجل والشبكة واقعة، وبعدها تحميل ناجح: الصف لازم يفضل كامل
+    // (اسم وسعر من السحابة) وحالته الجديدة من الطابور — مش حجز من غير اسم.
+    seed("bookings/bk-q", "patientId" to "p-queue", "patientName" to "سارة",
+        "date" to day.toString(), "time" to "17:30", "status" to "booked",
+        "price" to 300.0, "serviceName" to "حشو")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val q3 = FirestoreRepo("uid-doctor", readOnly = false)
+    q3.loadAll { _, _ -> }
+    FakeServer.mode = FakeServer.Mode.ERROR
+    q3.setBookingStatus("bk-q", BookingStatus.ARRIVED, "")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    q3.loadAll { _, _ -> }
+    val bq = q3.bookings().firstOrNull { it.id == "bk-q" }
+    println("patched booking on screen = ${bq?.patientName}|${bq?.price}|${bq?.status}")
+    pcheck("queued_patch.keeps_cloud_fields", "${bq?.patientName}|${bq?.price}|${bq?.status}", "سارة|300.0|arrived")
+
+    // دفعة استور اتسجلت والشبكة واقعة: الاستورات ودفعاتها بتتقري لوحدها (`loadStores`)
+    // مش مع `loadAll`، فمن غير نفس المسار كانت بتختفي بعد إعادة التشغيل وهي في الطابور.
+    // سيناريو جديد: بنمشّي الطابور الأول وبعدها بنمسح. reset على طابور فيه شغل
+    // بيضيّع الشغل من غير ما حد يقول، وبيخلّي فحص في سيناريو تاني يفشل في مكان تالت.
+    val pendingBefore = Outbox.all().map { it.optString("collection") + "/" + it.optString("id") }
+    if (pendingBefore.isNotEmpty()) {
+        FakeServer.mode = FakeServer.Mode.ONLINE
+        runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+    }
+    println("new scenario: pending before reset = $pendingBefore | after flush = ${Outbox.size()}")
+    FakeServer.reset(); Outbox.clear()
+    seed("stores/s1", "name" to "النور", "phone" to "0100", "opening" to 0.0)
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val s1 = FirestoreRepo("uid-doctor", readOnly = false)
+    s1.loadStores { }
+    FakeServer.mode = FakeServer.Mode.ERROR
+    s1.addStorePay("s1", 200.0, day.toString(), "قفازات")
+    val spId = s1.storePaysOf("s1").firstOrNull()?.id ?: "MISSING"
+    val s2 = FirestoreRepo("uid-doctor", readOnly = false)
+    var okStore: Boolean? = null
+    s2.loadStores { okStore = it }
+    println("loadStores ok=$okStore | store payments on screen = ${s2.storePaysOf("s1").map { it.id }} | " +
+        "amount=${s2.storePaysOf("s1").firstOrNull()?.amount} | state=${s2.writeState("storePays", spId)}")
+    pcheck("queued_store_payment.on_screen_after_restart",
+        "${s2.storePaysOf("s1").map { it.id }}|${s2.storePaysOf("s1").firstOrNull()?.amount}",
+        "[$spId]|200.0")
+    pcheck("queued_store_payment.state", s2.writeState("storePays", spId).toString(), "QUEUED")
+
+
     // ---------------------------------------------------------------- CROSS
     val crossFailures = crossFrontEnd()
 
     println("\n===== done =====")
     // A harness that prints and exits 0 is how a divergence reaches the doctor. If the two
     // front ends disagree about a record, this job is red.
+    if (offlineFails > 0) {
+        println("QUEUED-WORK: $offlineFails assertion(s) failed")
+        kotlin.system.exitProcess(1)
+    }
     if (crossFailures > 0) {
         println("CROSS-FRONT-END: $crossFailures assertion(s) failed")
         kotlin.system.exitProcess(1)
@@ -211,7 +425,34 @@ fun main() {
 
 private var crossFails = 0
 
+/**
+ * فحوصات بلوك P: نفس شكل CROSS، وبتفشّل الشغل زيه. بلوك بيطبع من غير حكم هو بلوك
+ * مايقيسش حاجة.
+ */
+private var offlineFails = 0
+
+private fun pcheck(name: String, app: String, want: String) {
+    val ok = app == want
+    if (!ok) offlineFails++
+    println("P|$name|app=$app|want=$want|" + if (ok) "PASS" else "FAIL")
+}
+
+/**
+ * أوراكل مامتحملش ≠ خلاف بين الطرفين.
+ *
+ * لو الصفحة نفسها ماقرتش (fetch فشل، الصفحة فاضية، timeout)، كل فحص بيقارن معاها بيطلع
+ * web=MISSING — وده بيتحسب «خلاف» وبيطلع عشرات الفحوص الحمرا على كود سليم. الفرق:
+ * app=X|web=Y خلاف حقيقي، وweb=MISSING والأوراكل واقع يعني الفحص ماتقاش.
+ */
+private var oracleFailure: String? = null
+private val oracleSkipped = mutableListOf<String>()
+
 private fun check(name: String, app: String, web: String) {
+    if (web == "MISSING" && oracleFailure != null) {
+        oracleSkipped.add(name)
+        println("CROSS|$name|app=$app|web=NOT_EVALUATED|SKIP")
+        return
+    }
     val ok = app == web
     if (!ok) crossFails++
     println("CROSS|$name|app=$app|web=$web|" + if (ok) "PASS" else "FAIL")
@@ -276,6 +517,16 @@ private fun oracle(pid: String): Map<String, String> {
         out["__exit"] = p.exitValue().toString()
     } finally {
         f.delete()
+    }
+    val why = when {
+        out["__error"] != null -> out["__error"]
+        out["__exit"] != "0" -> "web-oracle exit=" + out["__exit"] +
+            (out["__noise"]?.let { " — " + it.take(200) } ?: "")
+        else -> null
+    }
+    if (why != null) {
+        oracleFailure = why
+        println("ORACLE|failed|$why")
     }
     return out
 }
@@ -958,5 +1209,12 @@ fun crossFrontEnd(): Int {
     check("sequence.4.visit_paid", pounds(Money(repo).visitPaid(repo.visitsOf(pid).first())),
         web["visit.v-seq.paid"] ?: "MISSING")
 
+    oracleFailure?.let { why ->
+        check(
+            "cross.oracle_loaded",
+            "oracle did not load: $why | not evaluated (" + oracleSkipped.size + "): " + oracleSkipped.joinToString(","),
+            "oracle loaded"
+        )
+    }
     return crossFails
 }
