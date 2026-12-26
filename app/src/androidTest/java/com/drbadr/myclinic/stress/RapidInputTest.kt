@@ -38,7 +38,6 @@ class RapidInputTest : ClinicStressBase() {
         openBookingForm()
         pickPatient()
         rule.onAllNodes(hasText("حفظ الحجز") and hasClickAction()).onFirst()
-            .performScrollTo()
             .performTouchInput { doubleClick() }
         val closed = waitFormClosed()
         val after = counter("محجوز")
@@ -58,7 +57,6 @@ class RapidInputTest : ClinicStressBase() {
         openBookingForm()
         pickPatient()
         rule.onAllNodes(hasText("حفظ الحجز") and hasClickAction()).onFirst()
-            .performScrollTo()
             .performTouchInput { doubleClick(); click() }
         val closed = waitFormClosed()
         val after = counter("محجوز")
@@ -81,7 +79,6 @@ class RapidInputTest : ClinicStressBase() {
         // اللي بيقفل الباب حاجة واحدة بس: قفل الحفظ وهو شغال (in-flight guard)، زي اللي
         // في فورم الحجز (saving) وفي «خلص» (done). حوار الدفعة هو اللي ناقصه.
         rule.onAllNodes(hasText("احفظ") and hasClickAction()).onFirst()
-            .performScrollTo()
             .performTouchInput { doubleClick() }
 
         val deadline = System.currentTimeMillis() + 20_000
@@ -118,7 +115,6 @@ class RapidInputTest : ClinicStressBase() {
         )
         rule.onAllNodes(hasTestTag("checkout_paid")).onFirst().performTextReplacement("37")
         rule.onAllNodes(hasText("حفظ") and hasClickAction()).onFirst()
-            .performScrollTo()
             .performTouchInput { doubleClick() }
 
         val deadline = System.currentTimeMillis() + 20_000

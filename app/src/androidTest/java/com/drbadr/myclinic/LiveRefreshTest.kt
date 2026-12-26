@@ -16,6 +16,7 @@ import com.google.firebase.FirebaseOptions
 import com.google.firebase.firestore.FirebaseFirestore
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
+import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
@@ -105,6 +106,7 @@ class LiveRefreshTest {
         )
     }
 
+    @Ignore("needs a Firestore emulator on the runner; the lane has none - see the class header")
     @Test
     fun aPaymentTakenOnAnotherClientReachesTheOpenScreen() {
         val clinic = peer().collection("clinics").document("main2")
@@ -178,6 +180,7 @@ class LiveRefreshTest {
      * already measured at the document level in the offline harness (CROSS W5); this asserts it
      * at the level he sees, on a real server, in the same run.
      */
+    @Ignore("needs a Firestore emulator on the runner; the lane has none - see the class header")
     @Test
     fun aBookingDeletedOnAnotherClientStopsBeingOfferedHere() {
         val clinic = peer().collection("clinics").document("main2")
