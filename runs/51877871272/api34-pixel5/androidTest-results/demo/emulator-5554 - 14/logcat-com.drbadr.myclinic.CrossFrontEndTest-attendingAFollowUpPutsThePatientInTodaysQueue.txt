@@ -1,0 +1,782 @@
+12-26 01:38:17.304  5499  5540 I TestRunner: started: attendingAFollowUpPutsThePatientInTodaysQueue(com.drbadr.myclinic.CrossFrontEndTest)
+12-26 01:38:17.350  5704  5801 I Dck     : doesDeviceHaveSupportedWirelessCapabilities: wccSysProp:0, wccMendel:1, deviceWccOverride:false [CONTEXT service_id=289 ]
+12-26 01:38:17.351  5704  5801 I Dck     : isDckModuleEligible: isAtLeastR:true, hasWccSupport:false, downloadAllowed:false [CONTEXT service_id=289 ]
+12-26 01:38:17.351  5704  5801 W Dck     : Dck module not eligible for asynchronous downloading [CONTEXT service_id=289 ]
+12-26 01:38:17.359  4795  5201 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074761
+12-26 01:38:17.361  4795  4942 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_templates_cont_grammar.pb
+12-26 01:38:17.361  4795  4942 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_templates_cont_grammar.pb)
+12-26 01:38:17.377  1933  2620 I A       : Using proto config with mendel
+12-26 01:38:17.379  1933  2620 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-26 01:38:17.392  4795  4942 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074762
+12-26 01:38:17.397  1933  2620 I A       : Using proto config with mendel
+12-26 01:38:17.400  1809  2103 I AiAiEcho: Predicting[0]:
+12-26 01:38:17.400  1809  2103 I AiAiEcho: EchoTargets:
+12-26 01:38:17.400  1809  2103 I AiAiEcho: Filtered by AiAi flag check:
+12-26 01:38:17.400  1809  2103 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-26 01:38:17.408   546   568 W system_server: Long monitor contention with owner binder:546_16 (2341) at android.content.Intent com.android.server.am.ActivityManagerService.registerReceiverWithFeature(android.app.IApplicationThread, java.lang.String, java.lang.String, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int)(ActivityManagerService.java:13940) waiters=2 in void com.android.server.am.ProcessRecord.updateProcessInfo(boolean, boolean, boolean) for 202ms
+12-26 01:38:17.431  1933  1933 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 355 seconds.
+12-26 01:38:17.431  5499  5540 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@d23ee59]
+12-26 01:38:17.443  4795  5201 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_complete_03312020.pb
+12-26 01:38:17.443  4795  5201 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_complete_03312020.pb)
+12-26 01:38:17.450  1933  1933 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPLOAD_ASSISTANT_DEVICE_SETTINGS.
+12-26 01:38:17.454  5499  5540 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-26 01:38:17.457  4806  4806 I ChimeraModuleLdr: Module config changed, forcing restart due to module com.google.android.gms.core_download
+12-26 01:38:17.457  4806  4806 I Process : Sending signal. PID: 4806 SIG: 9
+12-26 01:38:17.459  5704  5704 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 01:38:17.460  5704  5704 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-26 01:38:17.467   911   911 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 01:38:17.468  1933  2742 I NetworkRecognitionRnr: Using pair HTTP connection
+12-26 01:38:17.468  1933  3373 W LocationOracle: getBestLocation(): no location is available
+12-26 01:38:17.477  5704  5784 I BlockstoreStorage: Keyless data not found or its IsLastInstallationData = false. [CONTEXT service_id=258 ]
+12-26 01:38:17.480  4795  5201 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074763
+12-26 01:38:17.486   546  1803 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-26 01:38:17.512  1183  2464 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=9, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@4f61213
+12-26 01:38:17.515  4795  4942 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_007_confidence.pb
+12-26 01:38:17.515  4795  4942 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_007_confidence.pb)
+12-26 01:38:17.529  1933  3375 I A       : [Upload] Connected
+12-26 01:38:17.531   911   986 D EGL_emulation: app_time_stats: avg=9238.82ms min=9238.82ms max=9238.82ms count=1
+12-26 01:38:17.544  4795  4942 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074764
+12-26 01:38:17.556  1809  2103 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-26 01:38:17.596  4795  5201 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_009_confidence.pb
+12-26 01:38:17.596  4795  5201 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_009_confidence.pb)
+12-26 01:38:17.635  1933  2543 I A       : group apa_head_suggest not present without account in *
+12-26 01:38:17.637  1933  2533 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.202S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT1M22.111S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT53.111S (THIRTY_SECONDS_TO_ONE_MINUTE))
+12-26 01:38:17.638  1933  2533 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-26 01:38:17.659  4795  5201 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074765
+12-26 01:38:17.661  1933  1933 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-26 01:38:17.676  5704  5806 I GmsDebugLogger: [73] 1801
+12-26 01:38:17.678  4795  4942 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_011_confidence.pb
+12-26 01:38:17.678  4795  4942 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_011_confidence.pb)
+12-26 01:38:17.726  4795  4942 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074766
+12-26 01:38:17.737  1933  2352 W LocationOracle: No location returned by GMS core getLastLocation()
+12-26 01:38:17.738  1933  3375 I NetworkRecognitionRnr: Using pair HTTP connection
+12-26 01:38:17.740  1933  3371 I A       : [Upload] Connected
+12-26 01:38:17.750  5704  5806 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-26 01:38:17.750  5704  5806 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-26 01:38:17.778  4795  5201 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_012_confidence.pb
+12-26 01:38:17.778  4795  5201 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_012_confidence.pb)
+12-26 01:38:17.801  4795  5201 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074767
+12-26 01:38:17.804  4795  4942 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_complete_013_confidence.pb
+12-26 01:38:17.804  4795  4942 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotions_complete_013_confidence.pb)
+12-26 01:38:17.826  5704  5784 I GmscoreIpa: Using regular flags by method 2 [CONTEXT service_id=255 ]
+12-26 01:38:17.835  4795  4942 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074768
+12-26 01:38:17.843  1933  1933 E A       : onError
+12-26 01:38:17.843  1933  1933 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-26 01:38:17.843  1933  1933 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 01:38:17.843  1933  1933 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-26 01:38:17.843  1933  1933 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:38:17.843  1933  1933 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:38:17.843  1933  1933 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-26 01:38:17.843  1933  1933 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-26 01:38:17.843  1933  1933 E A       : 	... 15 more
+12-26 01:38:17.843  1933  1933 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-26 01:38:17.843  1933  1933 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-26 01:38:17.843  1933  1933 E A       : 	... 12 more
+12-26 01:38:17.843  1933  1933 W A       : Failed to sync device settings.
+12-26 01:38:17.843  1933  1933 I A       : Retrying to sync device settings.
+12-26 01:38:17.854  5676  5676 I NearbySharing: ReceiveSurfaceService created [CONTEXT service_id=194 ]
+12-26 01:38:17.855  5676  5676 I NearbySharing: ReceiveSurfaceService started [CONTEXT service_id=194 ]
+12-26 01:38:17.970   546   579 I libprocessgroup: Successfully killed process cgroup uid 10128 pid 4806 in 0ms
+12-26 01:38:17.970  5676  5676 W ctxmgr  : [ContextManagerPersistentService]Received null intent [CONTEXT service_id=47 ]
+12-26 01:38:17.976  5676  5676 E GCM     : Compat called without init
+12-26 01:38:17.982  5676  5736 W .gms.persistent: Accessing hidden method Landroid/net/ConnectivityManager;->isNetworkTypeMobile(I)Z (max-target-p, reflection, denied)
+12-26 01:38:17.982  5676  5736 W .gms.persistent: Accessing hidden method Landroid/os/PowerManager;->isLightDeviceIdleMode()Z (max-target-s, reflection, denied)
+12-26 01:38:18.095  5676  5732 W BpBinder: Large outgoing transaction of 355504 bytes, interface descriptor , code 4
+12-26 01:38:18.162  5704  5806 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 01:38:18.162  5704  5806 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-26 01:38:18.162  5704  5782 W gle.android.gms: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] processing com.google.android.gms.chimera.container.InitConfigOperation for action com.google.android.chimera.container.REQUESTED_FEATURES_CHANGED (5806) at java.util.Map cvdh.c()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6) waiters=0 in java.util.Map cvdh.c() for 203ms
+12-26 01:38:18.164   359   359 I Zygote  : Process 4806 exited due to signal 9 (Killed)
+12-26 01:38:18.177  4795  4942 W .apps.messaging: Long monitor contention with owner OkHttp ConnectionPool (5860) at void dggm.run()(PG:25) waiters=0 in void dghq.a() for 338ms
+12-26 01:38:18.237  4795  4907 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_combined_011_confidence.pb
+12-26 01:38:18.237  4795  4907 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_combined_011_confidence.pb)
+12-26 01:38:18.249  1933  2729 W earchbox:search: Long monitor contention with owner Blocking Thread #14 (2742) at void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c)(PG:16) waiters=0 in void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c) for 188ms
+12-26 01:38:18.318  5704  5806 E IPCThreadState: Binder transaction failure: 447862/29189/-22
+12-26 01:38:18.318  5704  5806 E ChimeraUPLUtils: Failed to invoke updateComplete: android.os.DeadObjectException
+12-26 01:38:18.332   911   957 D SplashScreenView: Build android.window.SplashScreenView{e2461a8 V.E...... ......ID 0,0-0,0}
+12-26 01:38:18.332   911   957 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 01:38:18.332   911   957 D SplashScreenView: Branding: view: android.view.View{b2ef4c1 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 01:38:18.338   911   956 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c1495c
+12-26 01:38:18.339   546  2076 W InputManager-JNI: Input channel object '6334ec6 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 01:38:18.350  4795  4907 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074769
+12-26 01:38:18.389  4795  4942 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_combined_013_confidence.pb
+12-26 01:38:18.389  4795  4942 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_combined_013_confidence.pb)
+12-26 01:38:18.423  4795  4942 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074770
+12-26 01:38:18.470  5499  5499 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@df913cd in: PRE_ON_CREATE
+12-26 01:38:18.470  5499  5499 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-26 01:38:18.502  5704  5785 I Icing   : Indexing com.google.android.gms-postals_data_id from com.google.android.gms
+12-26 01:38:18.511  5704  5794 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 01:38:18.515  5704  5794 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 01:38:18.516  5704  5794 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 01:38:18.516  5704  5794 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 01:38:18.516  5704  5794 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-26 01:38:18.516  5704  5794 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 01:38:18.516  5704  5794 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 01:38:18.521  4795  4907 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_individual_011_confidence.pb
+12-26 01:38:18.521  4795  4907 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_individual_011_confidence.pb)
+12-26 01:38:18.521  5704  5794 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 01:38:18.525   911   956 W FrameTracker: Missed App frame:UNKNOWN: 10, 10210, 480265555, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:18.525   911   956 W FrameTracker: Missed SF frame:UNKNOWN: 10, 10210, 480265555, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:18.525   911   950 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-39 - not enough time since last trigger
+12-26 01:38:18.532  5499  5499 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@df913cd in: CREATED
+12-26 01:38:18.532  5499  5499 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@df913cd
+12-26 01:38:18.548  5499  5499 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@df913cd in: STARTED
+12-26 01:38:18.558  5499  5499 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@df913cd
+12-26 01:38:18.560  5499  5499 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@df913cd in: RESUMED
+12-26 01:38:18.564  5499  5499 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@df913cd
+12-26 01:38:18.615  4795  4907 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074771
+12-26 01:38:18.679  4795  4929 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_individual_013_confidence.pb
+12-26 01:38:18.679  4795  4929 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/emotion_complete_individual_013_confidence.pb)
+12-26 01:38:18.708  5704  5801 W gle.android.gms: Long monitor contention with owner GoogleApiHandler (5782) at boolean android.app.ActivityThread.releaseProvider(android.content.IContentProvider, boolean)(ActivityThread.java:7551) waiters=0 in android.content.IContentProvider android.app.ActivityThread.acquireExistingProvider(android.content.Context, java.lang.String, int, boolean) for 179ms
+12-26 01:38:18.718  5704  5704 W gle.android.gms: Long monitor contention with owner GoogleApiHandler (5782) at java.util.Map cvdh.c()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6) waiters=0 in java.util.Map cvdh.c() for 368ms
+12-26 01:38:18.778  5704  5841 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=ContactsIndexer serviceId=33
+12-26 01:38:18.805  4795  4929 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074772
+12-26 01:38:18.811  4795  4907 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_complete_model_replicate.tflite_1589263783992
+12-26 01:38:18.811  4795  4907 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_complete_model_replicate.tflite_1589263783992)
+12-26 01:38:18.812  5676  5736 I NetworkScheduler: Using standalone scheduling engine [CONTEXT service_id=218 ]
+12-26 01:38:18.933  5704  5803 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-26 01:38:18.997  5704  5839 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=36
+12-26 01:38:18.999   546   565 W ziparchive: Unable to open '/data/app/~~Y9F5vWYHJwJd5QYKE64Uow==/com.drbadr.myclinic.demo-kHijtAnGDofdJb9D8vD0Mw==/base.dm': No such file or directory
+12-26 01:38:19.001   546   565 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +1s304ms
+12-26 01:38:19.006  4795  4907 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074773
+12-26 01:38:19.020  5676  5676 I Thunderbird: starting outgoing sms listener [CONTEXT service_id=226 ]
+12-26 01:38:19.051  5676  5676 W SystemServiceRegistry: No service published for: persistent_data_block
+12-26 01:38:19.087  5704  5704 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.checkin.START pkg=com.google.android.gms }
+12-26 01:38:19.087  5704  5704 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.checkin.START pkg=com.google.android.gms }
+12-26 01:38:19.108  5604  5604 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@fc408b1
+12-26 01:38:19.113   546   972 W InputManager-JNI: Input channel object '63f3f68 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-26 01:38:19.115  4795  4929 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/Sticker_android.far_1693340267672
+12-26 01:38:19.115  4795  4929 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/Sticker_android.far_1693340267672)
+12-26 01:38:19.128  5704  5815 W gle.android.gms: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] processing com.google.android.gms.platformconfigurator.PackageUpdateIntentOperation for action android.intent.action.PACKAGE_ADDED (5801) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 565ms
+12-26 01:38:19.174  4795  4929 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074774
+12-26 01:38:19.187  5704  5803 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-26 01:38:19.266   911   927 I ndroid.systemui: NativeAlloc concurrent copying GC freed 171814(9198KB) AllocSpace objects, 8(160KB) LOS objects, 50% free, 14MB/29MB, paused 36us,42us total 1.668s
+12-26 01:38:19.278  4795  4908 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker.pb
+12-26 01:38:19.278  4795  4908 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker.pb)
+12-26 01:38:19.312  4795  4908 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074775
+12-26 01:38:19.317  4795  4929 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_configs_pumpkin_sticker.pb
+12-26 01:38:19.317  4795  4929 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_configs_pumpkin_sticker.pb)
+12-26 01:38:19.337  5704  5841 W Icing   : Failed to get Lockbox signed-in status: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-26 01:38:19.337  5704  5841 W Icing   : getSignedInAccountName: Falling back to default value
+12-26 01:38:19.343  5704  5803 I GmsDebugLogger: [73] 1801
+12-26 01:38:19.355  4795  4929 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074776
+12-26 01:38:19.362  4795  5201 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.apps.messaging/shared_prefs/gms_icing_mdd_shared_files.xml: [<1: 5, <2: 78, <4: 219, <8: 328, <16: 231, <32: 102, <64: 39, <128: 18, <256: 4, <512: 0, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-26 01:38:19.379  5704  5803 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-26 01:38:19.379  5704  5803 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-26 01:38:19.397  5704  5803 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 01:38:19.397  5704  5803 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-26 01:38:19.408  5704  5799 W Vision  : Request for optional module download of ocr failed. Request again.
+12-26 01:38:19.408  5704  5799 W Vision  : Would have logged:
+12-26 01:38:19.408  5704  5799 W Vision  : # dsae@37884fe7
+12-26 01:38:19.408  5704  5799 I Vision  : Schedule retrying download ocr at 120015 with backoff 10 seconds
+12-26 01:38:19.471  4795  4908 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_complete_model_replicate_extended.tflite
+12-26 01:38:19.471  4795  4908 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_complete_model_replicate_extended.tflite)
+12-26 01:38:19.494  4795  4908 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074777
+12-26 01:38:19.532  5499  5499 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-26 01:38:19.643  1183  1221 I ImeTracker: com.google.android.apps.nexuslauncher:202f5505: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 01:38:19.645   546   971 I ImeTracker: com.google.android.apps.nexuslauncher:202f5505: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 01:38:19.647  1183  1183 W FrameTracker: Missed App frame:UNKNOWN: 74, 10238, 432629499, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 01:38:19.647  1183  1183 W FrameTracker: Missed SF frame:UNKNOWN: 74, 10238, 432629499, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 01:38:19.647  1183  1183 W FrameTracker: Missed App frame:UNKNOWN: 74, 10246, 470632228, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 01:38:19.647  1183  1183 W FrameTracker: Missed SF frame:UNKNOWN: 74, 10246, 470632228, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 01:38:19.647  1183  1183 W FrameTracker: Missing SF jank callback for vsyncId: 10291, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-26 01:38:19.648  1183  2464 D OneSearchSuggestProvider: Shut down the binder channel
+12-26 01:38:19.649  1183  2566 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-9 - not enough time since last trigger
+12-26 01:38:19.726  1933  3371 I PBSessionCacheImpl: Deleted sessionId[8503222154982095] from persistence.
+12-26 01:38:19.730  1933  2620 W SearchServiceCore: Abort, client detached.
+12-26 01:38:19.730  1933  2620 W SearchServiceCore: Abort, client detached.
+12-26 01:38:19.747  1933  2620 W SearchServiceCore: Abort, client detached.
+12-26 01:38:19.750  1933  2620 W SearchServiceCore: Abort, client detached.
+12-26 01:38:19.765   546   838 D ConnectivityService: NetReassign [no changes] [c 0] [a 1] [i 7]
+12-26 01:38:19.781  1933  2620 W SearchServiceCore: Abort, client detached.
+12-26 01:38:19.800   911   956 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@d31f054
+12-26 01:38:19.819   546   624 W InputManager-JNI: Input channel object 'ea627 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-26 01:38:19.849  5704  5841 W Icing   : Failed to get Lockbox signed-in status: java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-26 01:38:19.849  5704  5841 W Icing   : getSignedInAccountName: Falling back to default value
+12-26 01:38:19.850   911   956 W FrameTracker: Missed App frame:UNKNOWN: 10, 10644, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:19.850   911   956 W FrameTracker: Missed SF frame:UNKNOWN: 10, 10644, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:19.853   911   956 W FrameTracker: Missing HWUI jank callback for vsyncId: 10644, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:19.853   911   956 W FrameTracker: Missed App frame:UNKNOWN: 74, 10679, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:19.853   911   956 W FrameTracker: Missed SF frame:UNKNOWN: 74, 10679, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:19.853   911   956 W FrameTracker: Missing HWUI jank callback for vsyncId: 10679, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:19.853   911   956 W FrameTracker: Missed App frame:UNKNOWN: 74, 10708, 235979420, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:19.853   911   956 W FrameTracker: Missed SF frame:UNKNOWN: 74, 10708, 235979420, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:19.853   911   950 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-39 - not enough time since last trigger
+12-26 01:38:19.859  5704  5840 W gle.android.gms: Long monitor contention with owner highpool[3] (5841) at arkh arkj.f(java.lang.String)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0) waiters=0 in long asbw.d(java.lang.String) for 1.038s
+12-26 01:38:19.862  5704  5839 W gle.android.gms: Long monitor contention with owner highpool[3] (5841) at arkh arkj.f(java.lang.String)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0) waiters=1 in arkh arkj.e(java.lang.String) for 865ms
+12-26 01:38:19.863  5704  5785 W gle.android.gms: Long monitor contention with owner highpool[3] (5841) at arkh arkj.f(java.lang.String)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0) waiters=2 in void arkz.A(arlx, java.util.List, java.lang.Integer, area) for 550ms
+12-26 01:38:19.863  5704  5785 I Icing   : Indexing done com.google.android.gms-postals_data_id
+12-26 01:38:19.863  5704  5785 I Icing   : Indexing com.google.android.gms-contacts_contact_id from com.google.android.gms
+12-26 01:38:19.870  5704  5817 W gle.android.gms: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] idle (5816) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 1.294s
+12-26 01:38:19.909  5704  5785 I Icing   : Indexing done com.google.android.gms-contacts_contact_id
+12-26 01:38:19.909  5704  5785 I Icing   : Indexing com.google.android.gms-emails_data_id from com.google.android.gms
+12-26 01:38:19.916  5704  5785 I Icing   : Indexing done com.google.android.gms-emails_data_id
+12-26 01:38:19.918  5704  5785 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-26 01:38:19.967  5676  5676 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.pseudonymous.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 01:38:19.968  5676  5676 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.pseudonymous.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 01:38:19.969  4795  4929 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_complete_model_replicate_winter.tflite
+12-26 01:38:19.969  4795  4929 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/emotion_complete_model_replicate_winter.tflite)
+12-26 01:38:19.987  5676  5676 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.clearcut.bootcount.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-26 01:38:19.987  5676  5676 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.clearcut.bootcount.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-26 01:38:19.993   358  5904 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10128 0}
+12-26 01:38:19.996  5676  5676 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.clearcut.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentDirectBootAwareApiService }
+12-26 01:38:19.996  5676  5676 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.clearcut.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentDirectBootAwareApiService }
+12-26 01:38:20.014  5676  5676 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 01:38:20.014  5676  5676 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.scheduler.ACTION_PROXY_SCHEDULE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 01:38:20.018   358  5905 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 01:38:20.019  5499  5499 I Choreographer: Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-26 01:38:20.019   358  5906 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 01:38:20.023  4795  4929 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074778
+12-26 01:38:20.040   358  5906 I resolv  : res_nsend: used send_dg 79 terrno: 0
+12-26 01:38:20.040   358  5906 I resolv  : doQuery: rcode=0, ancount=2, return value=79
+12-26 01:38:20.044   358  5905 I resolv  : res_nsend: used send_dg 91 terrno: 0
+12-26 01:38:20.044   358  5905 I resolv  : doQuery: rcode=0, ancount=2, return value=91
+12-26 01:38:20.055  5676  5757 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-26 01:38:20.059  5676  5757 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-26 01:38:20.064  5676  5757 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-26 01:38:20.150   359   359 D Zygote  : Forked child process 5907
+12-26 01:38:20.158  5676  5757 D TrafficStats: tagSocket(-1) with statsTag=0x30000407, statsUid=-1
+12-26 01:38:20.158  5676  5757 I TrafficStats: tagSocketFd(-1, 805307399, -1) failed with errno-9
+12-26 01:38:20.162  5676  5676 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 01:38:20.163  5907  5907 I .android.gms.ui: Using CollectorTypeCC GC.
+12-26 01:38:20.164  5907  5907 W .android.gms.ui: Unexpected CPU variant for x86: x86_64.
+12-26 01:38:20.164  5907  5907 W .android.gms.ui: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 01:38:20.166  5676  5676 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 01:38:20.172  5907  5907 E .android.gms.ui: Not starting debugger since process cannot load the jdwp agent.
+12-26 01:38:20.194  5676  5757 D TrafficStats: tagSocket(151) with statsTag=0x30000407, statsUid=-1
+12-26 01:38:20.217   546   838 D ConnectivityService: reportNetworkConnectivity(100, false) by 10132
+12-26 01:38:20.221  1082  2885 D NetworkMonitor/100: Forcing reevaluation for UID 10132. Dns signal count: 0
+12-26 01:38:20.222  1082  5922 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-26 01:38:20.222  1082  5922 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-26 01:38:20.223  1082  5923 D TrafficStats: tagSocket(68) with statsTag=0xffffff81, statsUid=-1
+12-26 01:38:20.227   358  5924 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-26 01:38:20.227   358  5924 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76e80a852f50
+12-26 01:38:20.230  1082  5923 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-26 01:38:20.230  5676  5738 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 01:38:20.231   358  5927 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-26 01:38:20.231   358  5927 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76e8ca8507f0
+12-26 01:38:20.237   358  5928 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-26 01:38:20.237   358  5928 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76e8ca852310
+12-26 01:38:20.241   358  5925 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-26 01:38:20.241   358  5925 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76e6fa8533d0
+12-26 01:38:20.262  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.264  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.269  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.269  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.275  5704  5785 I Icing   : Indexing com.google.android.gms-phones_data_id from com.google.android.gms
+12-26 01:38:20.277  5704  5840 I Icing   : Query from package: com.google.android.gms, component: AppsCorpus, restrict package: com.google.android.gms, start: 0, num: 100
+12-26 01:38:20.277  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.282  5676  5738 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 01:38:20.283  5676  5738 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 01:38:20.284  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.285  5907  5907 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10128; state: ENABLED
+12-26 01:38:20.285  5907  5907 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10128; state: DISABLED
+12-26 01:38:20.294  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.295  5907  5907 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-26 01:38:20.297  5907  5907 D nativeloader: Configuring clns-7 for other apk /system/framework/com.android.media.remotedisplay.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-26 01:38:20.298  5907  5907 D nativeloader: Configuring clns-8 for other apk /system/framework/com.android.location.provider.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-26 01:38:20.299  5907  5907 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-26 01:38:20.299  5907  5907 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-26 01:38:20.299  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.305  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.312  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.313  1933  2533 W A       : GetSuggestions failed
+12-26 01:38:20.313  1933  2533 W A       : com.google.common.util.concurrent.dv: Timed out: h@6ccdba0[status=PENDING, setFuture=[h@de47359[status=PENDING, setFuture=[h@5406b1e[status=PENDING, info=[inputFuture=[h@444efff[status=PENDING, info=[inputFuture=[kotlinx.coroutines.d.b@b411cc[status=PENDING, delegate=[SettableFuture@9dfec15[status=PENDING]]]], function=[propagating=[com.google.android.apps.search.googleapp.search.suggest.sources.a.aj@b841b2a]]]]], function=[propagating=[com.google.android.apps.search.googleapp.search.suggest.sources.a.be@4028d1b]]]]]]]]
+12-26 01:38:20.315  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.316  1183  5881 E OneSearchSuggestProvider: Unable to get suggestions from AGA
+12-26 01:38:20.316  1183  5881 E OneSearchSuggestProvider: io.grpc.StatusRuntimeException: UNKNOWN
+12-26 01:38:20.316  1183  5881 E OneSearchSuggestProvider: 	at S2.d.a(Unknown Source:68)
+12-26 01:38:20.316  1183  5881 E OneSearchSuggestProvider: 	at io.grpc.internal.p.b(Unknown Source:32)
+12-26 01:38:20.316  1183  5881 E OneSearchSuggestProvider: 	at io.grpc.internal.p.a(Unknown Source:14)
+12-26 01:38:20.316  1183  5881 E OneSearchSuggestProvider: 	at io.grpc.internal.C.run(Unknown Source:6)
+12-26 01:38:20.316  1183  5881 E OneSearchSuggestProvider: 	at io.grpc.internal.y2.run(Unknown Source:18)
+12-26 01:38:20.316  1183  5881 E OneSearchSuggestProvider: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:38:20.316  1183  5881 E OneSearchSuggestProvider: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:38:20.316  1183  5881 E OneSearchSuggestProvider: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:38:20.317  1183  1204 I IPCThreadState: oneway function results for code 2 on binder at 0x7da97a8319f0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 01:38:20.320  5907  5907 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-26 01:38:20.320  5907  5907 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib64:/system/product/lib64
+12-26 01:38:20.320  5907  5907 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-26 01:38:20.321  1183  1183 D SearchTargetUtil:  query= size=0
+12-26 01:38:20.325  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.328  5907  5907 V GraphicsEnvironment: Currently set values for:
+12-26 01:38:20.328  5907  5907 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-26 01:38:20.328  5907  5907 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-26 01:38:20.328  5907  5907 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.gms: false
+12-26 01:38:20.328  5907  5907 V GraphicsEnvironment: com.google.android.gms is not listed in per-application setting
+12-26 01:38:20.328  5907  5907 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-26 01:38:20.332  5676  5676 W ctxmgr  : [ContextManagerPersistentService]Unable to start system_memory_cache. [CONTEXT service_id=47 ]
+12-26 01:38:20.333  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.335  5676  5739 I GoogleLocationManager: loading FLP PI cache [CONTEXT service_id=6 ]
+12-26 01:38:20.344  4795  4907 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models//emotions_tflite_model_1579310142.tflite
+12-26 01:38:20.344  4795  4907 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models//emotions_tflite_model_1579310142.tflite)
+12-26 01:38:20.344  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.348  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.353  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.357  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.357  1082  5922 D NetworkMonitor/100: PROBE_DNS www.google.com 134ms OK 142.251.152.119,142.251.156.119,142.251.151.119,142.251.153.119,142.251.155.119,142.251.150.119,142.251.157.119,142.251.154.119,2001:4860:482a:7700::,2001:4860:482b:7700::,2001:4860:4826:7700::,2001:4860:482d:7700::,2001:4860:4829:7700::,2001:4860:4827:7700::,2001:4860:4828:7700::,2001:4860:482c:7700::
+12-26 01:38:20.358  1082  1082 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-26 01:38:20.361   358  5939 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+12-26 01:38:20.362   358  5942 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 01:38:20.362   358  5942 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76e6fa8533d0
+12-26 01:38:20.362   358  5941 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 01:38:20.362   358  5942 I resolv  : doQuery: rcode=0, ancount=8, return value=160
+12-26 01:38:20.362   358  5941 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76e80a852f50
+12-26 01:38:20.362   358  5941 I resolv  : doQuery: rcode=0, ancount=8, return value=256
+12-26 01:38:20.363  1082  5922 D TrafficStats: tagSocket(108) with statsTag=0xffffff81, statsUid=-1
+12-26 01:38:20.369  1082  5923 D NetworkMonitor/100: PROBE_DNS connectivitycheck.gstatic.com 146ms OK 142.251.150.120,2001:4860:4826:7800::
+12-26 01:38:20.373  4795  4907 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074779
+12-26 01:38:20.374   358  5944 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+12-26 01:38:20.375   358  5945 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 01:38:20.376   358  5945 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76e8ca8507f0
+12-26 01:38:20.376   358  5945 I resolv  : doQuery: rcode=0, ancount=1, return value=75
+12-26 01:38:20.379  5907  5907 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10128; state: ENABLED
+12-26 01:38:20.380   358  5946 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 01:38:20.380   358  5946 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76e8ca852310
+12-26 01:38:20.380   358  5946 I resolv  : doQuery: rcode=0, ancount=1, return value=63
+12-26 01:38:20.380  1082  5923 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-26 01:38:20.401  5704  5785 I Icing   : Indexing done com.google.android.gms-phones_data_id
+12-26 01:38:20.407  5907  5907 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-26 01:38:20.407  5907  5907 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-26 01:38:20.407  5907  5907 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-26 01:38:20.440  1082  5923 D NetworkMonitor/100: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=66ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sat, 26 Dec 2026 01:38:20 GMT], X-Android-Received-Millis=[1798249100439], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798249100397]}
+12-26 01:38:20.448  1082  5922 D NetworkMonitor/100: PROBE_HTTPS https://www.google.com/generate_204 time=90ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sat, 26 Dec 2026 01:38:20 GMT], X-Android-Received-Millis=[1798249100448], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798249100440]}
+12-26 01:38:20.452  5704  5785 W Icing   : No valid account for uploading user actions
+12-26 01:38:20.457  1082  5921 D NetworkMonitor/100: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=236ms
+12-26 01:38:20.462  5499  5882 I OpenGLRenderer: Davey! duration=1000ms; Flags=0, FrameTimelineVsyncId=10725, IntendedVsync=120058232753, Vsync=120624899397, InputEventId=0, HandleInputStart=120651213067, AnimationStart=120651217956, PerformTraversalsStart=120651221132, DrawStart=120946624166, FrameDeadline=120074899419, FrameInterval=120625956696, FrameStartTime=16666666, SyncQueued=121000724860, SyncStart=121000747302, IssueDrawCommandsStart=121000848210, SwapBuffers=121007566094, FrameCompleted=121058794057, DequeueBufferDuration=3086, QueueBufferDuration=408452, GpuCompleted=121058794057, SwapBuffersCompleted=121047696469, DisplayPresentTime=0, CommandSubmissionCompleted=121007566094,
+12-26 01:38:20.462  5907  5907 V NativeCrypto: Registering com/google/android/gms/org/conscrypt/NativeCrypto's 295 native methods...
+12-26 01:38:20.467   546   838 D ConnectivityService: [100 WIFI] validation passed
+12-26 01:38:20.491   911   957 D SplashScreenView: Build android.window.SplashScreenView{5b3052b V.E...... ......ID 0,0-0,0}
+12-26 01:38:20.491   911   957 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-26 01:38:20.491   911   957 D SplashScreenView: Branding: view: android.view.View{30e7d88 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-26 01:38:20.504  5704  5785 E native  : E0000 00:00:1798249100.504637    5785 document-store.cc:1358] Failed to update per-doc-data with usage report
+12-26 01:38:20.506  5704  5785 E native  : E0000 00:00:1798249100.506669    5785 document-store.cc:1358] Failed to update per-doc-data with usage report
+12-26 01:38:20.509  4795  4929 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/halloween_templates.pb
+12-26 01:38:20.509  4795  4929 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/halloween_templates.pb)
+12-26 01:38:20.510  5499  5499 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@df913cd in: PAUSED
+12-26 01:38:20.511  5499  5499 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@df913cd
+12-26 01:38:20.519   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-26 01:38:20.526  5907  5907 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
+12-26 01:38:20.533  5704  5785 I Icing   : Usage reports ok 0, Failed Usage reports 2, indexed 0, rejected 0
+12-26 01:38:20.536  1082  1091 I rkstack.process: Background young concurrent copying GC freed 42169(2377KB) AllocSpace objects, 0(0B) LOS objects, 38% free, 3511KB/5750KB, paused 28us,10us total 120.675ms
+12-26 01:38:20.583  4795  4929 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074780
+12-26 01:38:20.614  4795  4908 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Halloween_android.far
+12-26 01:38:20.614  4795  4908 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Halloween_android.far)
+12-26 01:38:20.623   358   391 I netd    : tetherGetStats() -> {[]} <4.27ms>
+12-26 01:38:20.623  5676  5676 I Wear_Controller: Wearable module requires a companion app to be installed.
+12-26 01:38:20.623  5676  5676 I WearableService: onCreate: Wearable Services not starting. Wear is not available on this device.
+12-26 01:38:20.635  5676  5786 W .gms.persistent: Long monitor contention with owner highpool[1] (5738) at java.util.Map cvdh.c()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6) waiters=0 in java.util.Map cvdh.c() for 181ms
+12-26 01:38:20.639  4795  4908 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074781
+12-26 01:38:20.655  5704  5785 W Icing   : No valid account for uploading user actions
+12-26 01:38:20.661  5676  5787 W NearbyMessages: Runnable[resetNearbyDirect] ran for 00:05.013 [CONTEXT service_id=62 ]
+12-26 01:38:20.662  5676  5787 W NearbyMessages: Runnable[resubscribeOnGmsCoreRestart] was delayed for 00:04.946 [CONTEXT service_id=62 ]
+12-26 01:38:20.693  5907  5907 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10128; state: ENABLED
+12-26 01:38:20.693  5907  5907 I GmsApplication: [gms_startup_benchmark] Static start time (ms): 120937, Startup latency (ms): 363, Is system user: true
+12-26 01:38:20.693  5907  5907 I cuir    : Primes not initialized, returning default (no-op) Primes instance which will ignore all calls. Please call Primes.initialize(...) before using any Primes API.
+12-26 01:38:20.707  4795  4929 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker_halloween.pb
+12-26 01:38:20.707  4795  4929 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker_halloween.pb)
+12-26 01:38:20.732  5907  5959 I GMS_MM_Logger: Start time: 216120
+12-26 01:38:20.733  5907  5959 I GMS_MM_Logger: Started.
+12-26 01:38:20.766  4795  4929 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074782
+12-26 01:38:20.768   358   391 I netd    : bandwidthSetGlobalAlert(2097152) <0.19ms>
+12-26 01:38:20.769  4795  4908 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_configs_pumpkin_sticker_halloween.pb
+12-26 01:38:20.769  4795  4908 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_configs_pumpkin_sticker_halloween.pb)
+12-26 01:38:20.773  5704  5785 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-26 01:38:20.785  5704  5785 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-26 01:38:20.797  4795  4908 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074783
+12-26 01:38:20.810  4795  4929 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Thanksgiving_android.far
+12-26 01:38:20.810  4795  4929 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Thanksgiving_android.far)
+12-26 01:38:20.830  4795  4929 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074784
+12-26 01:38:20.839  4795  4908 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker_thanksgiving.pb
+12-26 01:38:20.839  4795  4908 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker_thanksgiving.pb)
+12-26 01:38:20.858  5676  5774 W .gms.persistent: Long monitor contention with owner main (5676) at cvdh cvdh.a(android.content.ContentResolver, android.net.Uri, java.lang.Runnable)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in cvdh cvdh.a(android.content.ContentResolver, android.net.Uri, java.lang.Runnable) for 109ms
+12-26 01:38:20.866  5704  5785 W Icing   : No valid account for uploading user actions
+12-26 01:38:20.875  4795  4908 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074785
+12-26 01:38:20.878  5676  5676 D CompatibilityChangeReporter: Compat change id reported: 148180766; UID 10128; state: ENABLED
+12-26 01:38:20.890  4795  4929 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_config_pumpkin_sticker_thanksgiving.pb
+12-26 01:38:20.890  4795  4929 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_config_pumpkin_sticker_thanksgiving.pb)
+12-26 01:38:20.902  4795  4908 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/thanksgiving_templates.pb
+12-26 01:38:20.902  4795  4908 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/thanksgiving_templates.pb)
+12-26 01:38:20.906  5676  5676 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.nearby.exposurenotification.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+12-26 01:38:20.906  5676  5676 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.nearby.exposurenotification.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+12-26 01:38:20.908  5676  5676 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.nearby.sharing.START_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+12-26 01:38:20.908  5676  5676 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.nearby.sharing.START_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+12-26 01:38:20.911  5604  5635 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 01:38:20.911  5676  5676 I NearbySharing: NearbySharingService onCreate [CONTEXT service_id=194 ]
+12-26 01:38:20.916  4795  4929 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074786
+12-26 01:38:20.922  4795  4908 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074787
+12-26 01:38:20.923  4795  4907 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Hanukkah_android.far
+12-26 01:38:20.923  4795  4907 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Hanukkah_android.far)
+12-26 01:38:20.925  5676  5676 I NearbySharing: NearbySharingService created [CONTEXT service_id=194 ]
+12-26 01:38:20.926  5676  5676 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.auth.account.data.service.START pkg=com.google.android.gms }
+12-26 01:38:20.926  5676  5676 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.auth.account.data.service.START pkg=com.google.android.gms }
+12-26 01:38:20.937  4795  4929 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/hanukkah_templates.pb
+12-26 01:38:20.937  4795  4929 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/hanukkah_templates.pb)
+12-26 01:38:20.942  4795  4907 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074788
+12-26 01:38:20.943  5676  5787 I NearbyMessages: OfflineCache: old scanner cache is not enabled [CONTEXT service_id=62 ]
+12-26 01:38:20.952  4795  4908 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker_hanukkah.pb
+12-26 01:38:20.952  4795  4908 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker_hanukkah.pb)
+12-26 01:38:20.959  4795  4929 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074789
+12-26 01:38:20.961  4795  4907 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_config_pumpkin_sticker_hanukkah.pb
+12-26 01:38:20.961  4795  4907 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_config_pumpkin_sticker_hanukkah.pb)
+12-26 01:38:20.964  5704  5785 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-26 01:38:20.967  4795  4908 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074790
+12-26 01:38:20.968  4795  4929 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Winter_android.far
+12-26 01:38:20.968  4795  4929 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Winter_android.far)
+12-26 01:38:20.980  4795  4907 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074791
+12-26 01:38:20.982  4795  4908 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/winter_templates.pb
+12-26 01:38:20.982  4795  4908 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/winter_templates.pb)
+12-26 01:38:21.004  4795  4929 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074792
+12-26 01:38:21.004  4795  4908 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074793
+12-26 01:38:21.006  4795  4907 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker_winter.pb
+12-26 01:38:21.006  4795  4907 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker_winter.pb)
+12-26 01:38:21.011  4795  4908 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_config_pumpkin_sticker_winter.pb
+12-26 01:38:21.011  4795  4908 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_config_pumpkin_sticker_winter.pb)
+12-26 01:38:21.026  4795  4907 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074794
+12-26 01:38:21.028  4795  4929 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Valentines_android.far
+12-26 01:38:21.028  4795  4929 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Valentines_android.far)
+12-26 01:38:21.036  4795  4908 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074795
+12-26 01:38:21.038  4795  4907 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/valentines_templates_1.pb
+12-26 01:38:21.038  4795  4907 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/valentines_templates_1.pb)
+12-26 01:38:21.047  1933  2533 I A       : GMSCore Auth returned 0 accounts.
+12-26 01:38:21.047  1933  2533 I A       : GoogleOwnersProvider returned 0 accounts.
+12-26 01:38:21.058  4795  4929 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074796
+12-26 01:38:21.059  4795  4907 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074797
+12-26 01:38:21.067  4795  4908 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker_valentines.pb
+12-26 01:38:21.067  4795  4908 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_sticker_valentines.pb)
+12-26 01:38:21.068  4795  4929 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_config_valentines.pb
+12-26 01:38:21.068  4795  4929 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_providers_config_valentines.pb)
+12-26 01:38:21.101  4795  4908 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074798
+12-26 01:38:21.104  4795  4907 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/Back_To_School_android.far_1692662523829
+12-26 01:38:21.104  4795  4907 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/Back_To_School_android.far_1692662523829)
+12-26 01:38:21.110  4795  4929 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074799
+12-26 01:38:21.111  4795  4908 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/back_to_school_templates.pb_1692146826909
+12-26 01:38:21.111  4795  4908 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/back_to_school_templates.pb_1692146826909)
+12-26 01:38:21.128  5676  5890 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_CONN_ALARM type: 2 triggerAtMillis: 125145]
+12-26 01:38:21.136  4795  4908 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074801
+12-26 01:38:21.137  4795  4907 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074800
+12-26 01:38:21.140  4795  4929 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/pumpkin_model_config_sticker_back_to_school.pb_1691774075224
+12-26 01:38:21.140  4795  4929 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/pumpkin_model_config_sticker_back_to_school.pb_1691774075224)
+12-26 01:38:21.158  4795  4907 D cevx    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/model_based_provider_configs_pumpkin_sticker_back_to_school.pb_1691530161128
+12-26 01:38:21.159  4795  4907 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_emotive_models/model_based_provider_configs_pumpkin_sticker_back_to_school.pb_1691530161128)
+12-26 01:38:21.182  5676  5738 I NearbySharing: Removed active account [CONTEXT service_id=194 ]
+12-26 01:38:21.185  4795  4907 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074803
+12-26 01:38:21.202  4795  4929 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798249074802
+12-26 01:38:21.221  5676  5676 W Nearby  : Bind call too late - someone already tried to get: interface dtvj [CONTEXT service_id=49 ]
+12-26 01:38:21.221  5676  5738 I NearbySharing: Broadcasting NearbySharing state change. [CONTEXT service_id=194 ]
+12-26 01:38:21.222  5704  5785 W Icing   : No valid account for uploading user actions
+12-26 01:38:21.244  5676  5828 W SystemServiceRegistry: No service published for: wifirtt
+12-26 01:38:21.316  4795  4908 D cevx    : Starting download: https://c.tenor.com/7w6B3fFBeFMAAAAk/tenor.gif
+12-26 01:38:21.316  4795  4908 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/7w6B3fFBeFMAAAAk/tenor.gif)
+12-26 01:38:21.327   358  5976 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10131 0}
+12-26 01:38:21.340  4795  4907 D cevx    : Starting download: https://c.tenor.com/7DechusmE40AAAAk/tenor.gif
+12-26 01:38:21.340  4795  4907 V cevx    : Is http uri, downloading (uri: https://c.tenor.com/7DechusmE40AAAAk/tenor.gif)
+12-26 01:38:21.377   546   969 W system_server: Long monitor contention with owner binder:546_15 (2340) at android.content.ComponentName com.android.server.am.ActivityManagerService$LocalService.startServiceInPackage(int, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, android.app.BackgroundStartPrivileges)(ActivityManagerService.java:18140) waiters=1 in void com.android.server.am.ContentProviderHelper.removeContentProvider(android.os.IBinder, boolean) for 152ms
+12-26 01:38:21.379   358  5978 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 01:38:21.421  5676  5786 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_HB_ALARM type: 2 triggerAtMillis: 652028]
+12-26 01:38:21.422   358  5977 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 01:38:21.436  5704  5839 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-26 01:38:21.438  5676  5737 W WearableService: onGetService: Wear is not available on this device.
+12-26 01:38:21.444  5676  5737 I NearbySharing: A new client has bound to the NearbySharingService ClientBridge for calling package com.google.android.gms [CONTEXT service_id=194 ]
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: GmsPipelineLogger Failed to obtain device id [CONTEXT service_id=256 ]
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: java.lang.NullPointerException
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: 	at dhat.y(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: 	at avot.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: 	at avot.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: 	at avor.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 01:38:21.485  5676  5734 W GmsPipelineLogger: 	at java.lang.Thread.run(Thread.java:1012)
+12-26 01:38:21.517  5604  5604 I Choreographer: Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-26 01:38:21.527   358  5978 I resolv  : res_nsend: used send_dg 92 terrno: 0
+12-26 01:38:21.527   358  5978 I resolv  : doQuery: rcode=0, ancount=2, return value=92
+12-26 01:38:21.534  5676  5734 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_HB_ALARM type: 2 triggerAtMillis: 652141]
+12-26 01:38:21.558  5704  5785 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-26 01:38:21.569  4795  4828 I .apps.messaging: Background concurrent copying GC freed 101230(4778KB) AllocSpace objects, 88(4520KB) LOS objects, 49% free, 11MB/23MB, paused 118us,21us total 394.929ms
+12-26 01:38:21.573  5604  5621 I OpenGLRenderer: Davey! duration=904ms; Flags=1, FrameTimelineVsyncId=11066, IntendedVsync=121241566039, Vsync=121341566035, InputEventId=0, HandleInputStart=121354589045, AnimationStart=121354593222, PerformTraversalsStart=121354595978, DrawStart=121855262788, FrameDeadline=121258232705, FrameInterval=121349778251, FrameStartTime=16666666, SyncQueued=121855818725, SyncStart=121856049585, IssueDrawCommandsStart=121856346650, SwapBuffers=121932821478, FrameCompleted=122146089135, DequeueBufferDuration=3326, QueueBufferDuration=170809, GpuCompleted=122146089135, SwapBuffersCompleted=122123954818, DisplayPresentTime=0, CommandSubmissionCompleted=121932821478,
+12-26 01:38:21.583  5676  5738 W Nearby  : Failed to open content://com.android.contacts/profile because the Cursor was empty [CONTEXT service_id=49 ]
+12-26 01:38:21.589  5676  5738 W NearbySharing: Cannot set visibility on DisabledNearbySharingProvider. [CONTEXT service_id=194 ]
+12-26 01:38:21.606   546   565 W ziparchive: Unable to open '/data/app/~~Di-OQaYvSOg8D2VxTf8B6g==/com.drbadr.myclinic.demo.test-IQCfxyTVUkpwGBLy5FmVeg==/base.dm': No such file or directory
+12-26 01:38:21.616   358  5979 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10131 0}
+12-26 01:38:21.617   358  5980 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-26 01:38:21.617   358  5980 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-26 01:38:21.617   358  5981 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-26 01:38:21.618   546   565 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +1s117ms
+12-26 01:38:21.621   358  5981 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76e8ca850b70
+12-26 01:38:21.621   358  5981 I resolv  : doQuery: rcode=0, ancount=2, return value=92
+12-26 01:38:21.702  5499  5499 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@df913cd in: STOPPED
+12-26 01:38:21.703  5499  5499 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@df913cd
+12-26 01:38:21.707  5676  5890 W NetworkScheduler.Filter: Ignored malformed rule:
+12-26 01:38:21.715  5676  5739 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 01:38:21.769  5704  5785 W Icing   : No valid account for uploading user actions
+12-26 01:38:21.773  5676  5738 I NearbySharing: Broadcasting NearbySharing state change. [CONTEXT service_id=194 ]
+12-26 01:38:21.773  5676  5738 I NearbySharing: Screen is unlocked [CONTEXT service_id=194 ]
+12-26 01:38:21.776  5676  5734 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_HB_ALARM type: 2 triggerAtMillis: 652383]
+12-26 01:38:21.795  5676  5739 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 01:38:21.799  5676  5739 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 01:38:21.800  5676  5926 I Nearby  : [MBleClient] Start ble scanning from NearbyDirect:BluetoothAdapterWrapper, context tag = nearby_messages [CONTEXT service_id=49 ]
+12-26 01:38:21.807  5676  5926 I Nearby  : [MBleClient] M hardware scan: 1 clients, scanMode= LOW_LATENCY, filters size = 5 [CONTEXT service_id=49 ]
+12-26 01:38:21.807  5676  5926 D BluetoothAdapter: isLeEnabled(): ON
+12-26 01:38:21.811  1110  4466 D BtGatt.GattService: registerScanner() - UUID=fa4a85a6-e851-4b3b-b8ee-3b41ff2c38b9
+12-26 01:38:21.812  1110  4466 I bt_stack: [INFO:le_scanning_manager.cc(155)] RegisterScanner in shim layer
+12-26 01:38:21.814  5676  5738 I NearbySharing: Stopping scanning because Bluetooth is disabled. [CONTEXT service_id=194 ]
+12-26 01:38:21.819  5676  5738 I NearbySharing: Failed to stop scanning because we're not scanning. [CONTEXT service_id=194 ]
+12-26 01:38:21.819  5676  5738 I NearbySharing: Can't stop advertising FastInitiation. Not advertising. [CONTEXT service_id=194 ]
+12-26 01:38:21.819  5676  5738 I NearbySharing: Stopping Fast Init advertisement because Bluetooth is off. [CONTEXT service_id=194 ]
+12-26 01:38:21.819  5676  5738 I NearbySharing: Stopping advertising because Bluetooth is disabled. [CONTEXT service_id=194 ]
+12-26 01:38:21.825  1110  1337 D BtGatt.GattService: onScannerRegistered() - UUID=fa4a85a6-e851-4b3b-b8ee-3b41ff2c38b9, scannerId=1, status=0
+12-26 01:38:21.825  5676  5982 D BluetoothLeScanner: onScannerRegistered() - status=0 scannerId=1 mScannerId=0
+12-26 01:38:21.825  1110  4466 D BtGatt.GattService: start scan with filters
+12-26 01:38:21.827  1110  4466 D BtGatt.GattService: enforcePrivilegedPermissionIfNeeded([BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=224, mManufacturerData=[0, 0, 0], mManufacturerDataMask=[0, 0, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fef3-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000feaa-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fea0-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=76, mManufacturerData=[2, 21], mManufacturerDataMask=[-1, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null]])
+12-26 01:38:21.835  5676  5738 I NearbySharing: Can't stop scanning for FastInitiation. Not scanning. [CONTEXT service_id=194 ]
+12-26 01:38:21.836  5676  5738 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-26 01:38:21.836  5676  5738 I NearbySharing: Fast Initiation Scanning has stopped [CONTEXT service_id=194 ]
+12-26 01:38:21.836  5676  5738 I NearbySharing: Stopping FastInitiation scanning because Bluetooth is disabled. [CONTEXT service_id=194 ]
+12-26 01:38:21.840  5676  5738 I NearbySharing: Dismissing HUN as there's no device nearby. [CONTEXT service_id=194 ]
+12-26 01:38:21.844  5676  5738 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-26 01:38:21.872  5676  5738 I NearbySharing: Location is enabled [CONTEXT service_id=194 ]
+12-26 01:38:21.876  5676  5738 I NearbySharing: Stopping scanning because Bluetooth is disabled. [CONTEXT service_id=194 ]
+12-26 01:38:21.876  5676  5738 I NearbySharing: Failed to stop scanning because we're not scanning. [CONTEXT service_id=194 ]
+12-26 01:38:21.888  5676  5738 I NearbySharing: Can't stop advertising FastInitiation. Not advertising. [CONTEXT service_id=194 ]
+12-26 01:38:21.888  5676  5738 I NearbySharing: Stopping Fast Init advertisement because Bluetooth is off. [CONTEXT service_id=194 ]
+12-26 01:38:21.895  5676  5738 I NearbySharing: Stopping advertising because Bluetooth is disabled. [CONTEXT service_id=194 ]
+12-26 01:38:21.915  5676  5738 I NearbySharing: Can't stop scanning for FastInitiation. Not scanning. [CONTEXT service_id=194 ]
+12-26 01:38:21.918  5676  5738 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-26 01:38:21.920  5676  5738 I NearbySharing: Fast Initiation Scanning has stopped [CONTEXT service_id=194 ]
+12-26 01:38:21.925  1110  4466 D BtGatt.ScanManager: startScan()  [ScanClient scanModeApp 2 scanModeUsed 2 [appScanStats com.google.uid.shared:10128]]
+12-26 01:38:21.925  1110  4466 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+12-26 01:38:21.925  1110  4466 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-26 01:38:21.933  5676  5738 I NearbySharing: Stopping FastInitiation scanning because Bluetooth is disabled. [CONTEXT service_id=194 ]
+12-26 01:38:21.934  5676  5738 I NearbySharing: Dismissing HUN as there's no device nearby. [CONTEXT service_id=194 ]
+12-26 01:38:21.934  5676  5738 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-26 01:38:21.944  5676  5738 I NearbySharing: Bluetooth is enabled [CONTEXT service_id=194 ]
+12-26 01:38:21.944  5676  5738 I NearbySharing: Stopping scanning because Nearby Sharing is disabled. [CONTEXT service_id=194 ]
+12-26 01:38:21.944  5676  5738 I NearbySharing: Failed to stop scanning because we're not scanning. [CONTEXT service_id=194 ]
+12-26 01:38:21.945  5676  5738 I NearbySharing: Can't stop advertising FastInitiation. Not advertising. [CONTEXT service_id=194 ]
+12-26 01:38:21.945  5676  5738 I NearbySharing: Stopping Fast Init advertisement because we're not scanning in the foreground. [CONTEXT service_id=194 ]
+12-26 01:38:21.945  5676  5738 I NearbySharing: Stopping advertising because Nearby Sharing is disabled. [CONTEXT service_id=194 ]
+12-26 01:38:21.952  5676  5738 I NearbySharing: Starting scanning for Fast Initiation. [CONTEXT service_id=194 ]
+12-26 01:38:21.960  5676  5738 D BluetoothAdapter: isLeEnabled(): ON
+12-26 01:38:21.964  1110  4466 D BtGatt.GattService: registerScanner() - UUID=8c1d6332-ed7f-4cee-b474-b3a19d27330e
+12-26 01:38:21.965  1110  1395 D BtGatt.ScanManager: handling starting scan
+12-26 01:38:21.965  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(268)] ScanFilterEnable in shim layer
+12-26 01:38:21.966  1110  1337 D BtGatt.GattService: onScanFilterEnableDisabled() - clientIf=1, status=0, action=1
+12-26 01:38:21.969  1110  1337 D BtGatt.ScanManager: callback done for scannerId - 1 status - 0
+12-26 01:38:21.969  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-26 01:38:21.969  1110  1337 D BtGatt.GattService: onScanFilterConfig() - clientIf=1, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 01:38:21.969  1110  1337 D BtGatt.ScanManager: callback done for scannerId - 1 status - 0
+12-26 01:38:21.969  1110  1395 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 01:38:21.969  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-26 01:38:21.969  1110  1337 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=1, status=0, action=0, availableSpace=0
+12-26 01:38:21.969  1110  1337 D BtGatt.ScanManager: callback done for scannerId - 1 status - 0
+12-26 01:38:21.969  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-26 01:38:21.970  1110  4466 I bt_stack: [INFO:le_scanning_manager.cc(155)] RegisterScanner in shim layer
+12-26 01:38:21.981  1110  1337 D BtGatt.GattService: onScanFilterConfig() - clientIf=1, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 01:38:21.981  1110  1337 D BtGatt.ScanManager: callback done for scannerId - 1 status - 0
+12-26 01:38:21.981  1110  1337 D BtGatt.GattService: onScannerRegistered() - UUID=8c1d6332-ed7f-4cee-b474-b3a19d27330e, scannerId=2, status=0
+12-26 01:38:21.981  1110  1395 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 01:38:21.981  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-26 01:38:21.994  5704  5704 I NearbySharing: SharingTileService created. [CONTEXT service_id=194 ]
+12-26 01:38:22.045  1110  1337 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=1, status=0, action=0, availableSpace=0
+12-26 01:38:22.045  1110  1337 D BtGatt.ScanManager: callback done for scannerId - 1 status - 0
+12-26 01:38:22.045  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-26 01:38:22.045  5676  5694 D BluetoothLeScanner: onScannerRegistered() - status=0 scannerId=2 mScannerId=0
+12-26 01:38:22.046  1110  1945 D BtGatt.GattService: start scan with filters
+12-26 01:38:22.046  1110  1337 D BtGatt.GattService: onScanFilterConfig() - clientIf=1, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 01:38:22.046  1110  1337 D BtGatt.ScanManager: callback done for scannerId - 1 status - 0
+12-26 01:38:22.047  1110  1395 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 01:38:22.047  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-26 01:38:22.047  1110  1337 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=1, status=0, action=0, availableSpace=0
+12-26 01:38:22.047  1110  1337 D BtGatt.ScanManager: callback done for scannerId - 1 status - 0
+12-26 01:38:22.047  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-26 01:38:22.049  1110  1337 D BtGatt.GattService: onScanFilterConfig() - clientIf=1, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 01:38:22.049  1110  1337 D BtGatt.ScanManager: callback done for scannerId - 1 status - 0
+12-26 01:38:22.049  1110  1395 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 01:38:22.049  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-26 01:38:22.049  1110  1945 D BtGatt.GattService: enforcePrivilegedPermissionIfNeeded([BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=0000fe2c-0000-1000-8000-00805f9b34fb, mServiceData=[-4, 18, -114], mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null]])
+12-26 01:38:22.049  1110  1337 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=1, status=0, action=0, availableSpace=0
+12-26 01:38:22.049  1110  1337 D BtGatt.ScanManager: callback done for scannerId - 1 status - 0
+12-26 01:38:22.050  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-26 01:38:22.050  1110  1337 D BtGatt.GattService: onScanFilterConfig() - clientIf=1, action = 0 status = 0, filterType=0, availableSpace=0
+12-26 01:38:22.050  1110  1337 D BtGatt.ScanManager: callback done for scannerId - 1 status - 0
+12-26 01:38:22.050  1110  1395 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-26 01:38:22.050  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-26 01:38:22.051  1110  1337 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=1, status=0, action=0, availableSpace=0
+12-26 01:38:22.051  1110  1337 D BtGatt.ScanManager: callback done for scannerId - 1 status - 0
+12-26 01:38:22.051  1110  1945 D BtGatt.ScanManager: startScan()  [ScanClient scanModeApp -1 scanModeUsed -1 [appScanStats com.google.uid.shared:10128]]
+12-26 01:38:22.051  1110  1945 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+12-26 01:38:22.051  1110  1945 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-26 01:38:22.051  1110  1395 D BtGatt.ScanManager: start gattClientScanNative from startRegularScan()
+12-26 01:38:22.051  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer started
+12-26 01:38:22.051  1110  1283 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:588 stop_scan: Scanning already stopped, return!
+12-26 01:38:22.051  1110  1283 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:175 register_client: Scheduled address rotation for first client registered
+12-26 01:38:22.051  1110  1283 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:178 register_client: Client registered
+12-26 01:38:22.051  1110  1395 D BtGatt.ScanManager: configureRegularScanParams() - queue=1
+12-26 01:38:22.055  5676  5983 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 01:38:22.056  5676  5738 I NearbySharing: Started scanning for FastInitiation with mode: SCAN_MODE_OPPORTUNISTIC [CONTEXT service_id=194 ]
+12-26 01:38:22.061  5676  5983 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 01:38:22.066  1110  1283 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-26 01:38:22.066  5704  5785 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-26 01:38:22.066  1933  3373 W A       : [Download] response code: 400
+12-26 01:38:22.067  5704  5785 I Icing   : Indexing done com.google.android.gms-apps
+12-26 01:38:22.069  5676  5983 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 01:38:22.069  5676  5983 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 01:38:22.070  5676  5983 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-26 01:38:22.070  5676  5983 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 01:38:22.078  5676  5983 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 01:38:22.078  1110  1283 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-26 01:38:22.080  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer stopped
+12-26 01:38:22.080  1110  1395 D BtGatt.ScanManager: Start gattClientScanNative with old scanMode -1 new scanMode 2 ( in MS: 100 / 100, in scan unit: 160 / 160 ) [ScanClient scanModeApp 2 scanModeUsed 2 [appScanStats com.google.uid.shared:10128]]
+12-26 01:38:22.080  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(346)] SetScanParameters in shim layer
+12-26 01:38:22.080  1110  1395 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer started
+12-26 01:38:22.080  1110  1395 D BtGatt.ScanManager: apply scan timeout (600000)to scannerId 1
+12-26 01:38:22.080  1110  1395 D BtGatt.ScanManager: handling starting scan
+12-26 01:38:22.080  1110  1283 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:193 unregister_client: Client unregistered
+12-26 01:38:22.082  1110  1283 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:197 unregister_client: Cancelled address rotation alarm
+12-26 01:38:22.082  1110  1283 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:588 stop_scan: Scanning already stopped, return!
+12-26 01:38:22.082  1110  1283 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:175 register_client: Scheduled address rotation for first client registered
+12-26 01:38:22.082  1110  1283 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:178 register_client: Client registered
+12-26 01:38:22.082  1110  1337 D BtGatt.GattService: onScanParamSetupCompleted : 0
+12-26 01:38:22.082  5676  5983 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 01:38:22.090  1110  1283 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-26 01:38:22.100  1110  1283 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-26 01:38:22.100  5704  5704 D CompatibilityChangeReporter: Compat change id reported: 263076149; UID 10128; state: DISABLED
+12-26 01:38:22.107  5676  6006 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-26 01:38:22.107  5676  6006 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-26 01:38:22.108  5676  6006 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 01:38:22.109  5676  6006 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-26 01:38:22.112  5676  6006 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-26 01:38:22.114  5676  6006 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-26 01:38:22.115  5676  6006 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-26 01:38:22.115  5676  6006 I NamespaceManager: Package 1 name not found! Using module version.
+12-26 01:38:22.115  1110  1283 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-26 01:38:22.135  5676  5738 I NearbySharing: Fast Initiation Scanning has started [CONTEXT service_id=194 ]
+12-26 01:38:22.145  5676  5738 I NearbySharing: Dismissing HUN as there's no device nearby. [CONTEXT service_id=194 ]
+12-26 01:38:22.145  5676  5738 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-26 01:38:22.146  5676  5738 I NearbySharing: Not allowed to auto turn on device settings. [CONTEXT service_id=194 ]
+12-26 01:38:22.146  5676  5738 I NearbySharing: A ReceiveSurface(BACKGROUND) has been registered [CONTEXT service_id=194 ]
+12-26 01:38:22.149  5676  5738 I NearbySharing: Stopping advertising because Nearby Sharing is disabled. [CONTEXT service_id=194 ]
+12-26 01:38:22.151  5676  5738 I NearbySharing: Failed to scan for fast initiation because we're already scanning with isHighPowerAllowed=false. [CONTEXT service_id=194 ]
+12-26 01:38:22.151  5676  5738 I NearbySharing: Dismissing HUN as there's no device nearby. [CONTEXT service_id=194 ]
+12-26 01:38:22.151  5676  5738 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-26 01:38:22.155  5676  5738 I NearbySharing: Broadcasting NearbySharing state change. [CONTEXT service_id=194 ]
+12-26 01:38:22.156  5676  5738 I NearbySharing: Not allowed to auto turn on device settings. [CONTEXT service_id=194 ]
+12-26 01:38:22.156  5676  5738 W NearbySharing: Cannot get discovered share targets on DisabledNearbySharingProvider. [CONTEXT service_id=194 ]
+12-26 01:38:22.156  5676  5738 I NearbySharing: A SendSurface(BACKGROUND) has been registered [CONTEXT service_id=194 ]
+12-26 01:38:22.156  5676  5738 I NearbySharing: Stopping scanning because Nearby Sharing is disabled. [CONTEXT service_id=194 ]
+12-26 01:38:22.157  5676  5738 I NearbySharing: Failed to stop scanning because we're not scanning. [CONTEXT service_id=194 ]
+12-26 01:38:22.157  5676  5738 I NearbySharing: Can't stop advertising FastInitiation. Not advertising. [CONTEXT service_id=194 ]
+12-26 01:38:22.157  5676  5738 I NearbySharing: Stopping Fast Init advertisement because we're not scanning in the foreground. [CONTEXT service_id=194 ]
+12-26 01:38:22.158   911   956 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c06dd2
+12-26 01:38:22.160  5676  5738 I NearbySharing: Stopping advertising because Nearby Sharing is disabled. [CONTEXT service_id=194 ]
+12-26 01:38:22.161   546   624 W InputManager-JNI: Input channel object 'dc2567c Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-26 01:38:22.167  5676  5738 I NearbySharing: Failed to scan for fast initiation because we're already scanning with isHighPowerAllowed=false. [CONTEXT service_id=194 ]
+12-26 01:38:22.169  5676  5738 I NearbySharing: Dismissing HUN as there's no device nearby. [CONTEXT service_id=194 ]
+12-26 01:38:22.170  5676  5738 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-26 01:38:22.178  5676  5738 I NearbySharing: Broadcasting NearbySharing state change. [CONTEXT service_id=194 ]
+12-26 01:38:22.183  5676  5740 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 01:38:22.195  5676  5984 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 01:38:22.208   911   956 W FrameTracker: Missed App frame:UNKNOWN: 10, 11356, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:22.209   911   956 W FrameTracker: Missed SF frame:UNKNOWN: 10, 11356, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:22.209   911   956 W FrameTracker: Missing HWUI jank callback for vsyncId: 11356, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:22.209   911   956 W FrameTracker: Missed App frame:UNKNOWN: 74, 11370, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:22.209   911   956 W FrameTracker: Missed SF frame:UNKNOWN: 74, 11370, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:22.209   911   956 W FrameTracker: Missing HWUI jank callback for vsyncId: 11370, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:22.209   911   956 W FrameTracker: Missed App frame:UNKNOWN: 74, 11393, 177940571, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:22.209   911   956 W FrameTracker: Missed SF frame:UNKNOWN: 74, 11393, 177940571, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:22.209   911   956 W FrameTracker: Missed App frame:UNKNOWN: 74, 11400, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:22.209   911   956 W FrameTracker: Missed SF frame:UNKNOWN: 74, 11400, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:22.209   911   956 W FrameTracker: Missing HWUI jank callback for vsyncId: 11400, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:22.210   911   956 W FrameTracker: Missed App frame:UNKNOWN: 88, 11432, 328055758, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:22.210   911   956 W FrameTracker: Missed SF frame:UNKNOWN: 88, 11432, 328055758, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-26 01:38:22.212   911   950 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-39 - not enough time since last trigger
+12-26 01:38:22.224   546  2348 D WifiNl80211Manager: Scan result ready event
+12-26 01:38:22.224   546  2348 D WifiNative: Scan result ready event
+12-26 01:38:22.228  5676  5740 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 01:38:22.241  5676  5886 I GmsCoreVoilaTileGrpc: grpc compression enabled: gzip
+12-26 01:38:22.250  5676  6003 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 01:38:22.253  5676  5982 I NearbySharing: A new client has bound to the NearbySharingService ClientBridge for calling package com.google.android.gms [CONTEXT service_id=194 ]
+12-26 01:38:22.285  5676  5740 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 01:38:22.323  5499  5499 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@df913cd in: DESTROYED
+12-26 01:38:22.329  5499  5499 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-26 01:38:22.329  5499  5499 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@6527b83
+12-26 01:38:22.360   546  2348 W InputManager-JNI: Input channel object '360dd4f com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-26 01:38:22.386  5499  5540 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@d23ee59]
+12-26 01:38:22.391  5499  5540 E TestRunner: failed: attendingAFollowUpPutsThePatientInTodaysQueue(com.drbadr.myclinic.CrossFrontEndTest)
+12-26 01:38:22.391  5499  5540 E TestRunner: ----- begin exception -----
+12-26 01:38:22.399  5499  5540 E TestRunner: java.lang.AssertionError: «حضر» on the web page puts the patient in today's queue (app.js:5055). In the app the queue stayed empty: bookings today = []
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.Assert.fail(Assert.java:89)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.Assert.assertTrue(Assert.java:42)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at com.drbadr.myclinic.CrossFrontEndTest.attendingAFollowUpPutsThePatientInTodaysQueue(CrossFrontEndTest.kt:167)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-26 01:38:22.399  5499  5540 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-26 01:38:22.400  5499  5540 E TestRunner: ----- end exception -----
+12-26 01:38:22.403  5499  5540 I TestRunner: finished: attendingAFollowUpPutsThePatientInTodaysQueue(com.drbadr.myclinic.CrossFrontEndTest)

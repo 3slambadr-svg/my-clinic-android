@@ -1,0 +1,313 @@
+INFO: Constructing runner from config.
+INFO: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "com.drbadr.myclinic.demo"
+    test_package: "com.drbadr.myclinic.demo.test"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+INFO: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk"
+  install_options {
+  }
+}
+apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk"
+  install_options {
+  }
+}
+
+INFO: No installables found in test fixture. Nothing to install.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk] on device emulator-5554.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk] on device emulator-5554.
+INFO: Start logcat streaming.
+INFO: Running Android Instrumentation driver.
+INFO: Copying files from device to host: /sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output to /home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/connected_android_test_additional_output/demoAndroidTest/connected/emulator-5554 - 14
+INFO: Stop logcat streaming.
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.missingAFutureFollowUpDoesNotMoveItEarlier: PASSED
+SEVERE: Execute com.drbadr.myclinic.CrossFrontEndTest.aFollowUpCreatedOnTheWebPageShowsThePatientsName: FAILED
+java.lang.AssertionError: java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'سارة منصور' (ignoreCase: false))
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+at com.drbadr.myclinic.CrossFrontEndTest.aFollowUpCreatedOnTheWebPageShowsThePatientsName(CrossFrontEndTest.kt:224)
+
+java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'سارة منصور' (ignoreCase: false))
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+at com.drbadr.myclinic.CrossFrontEndTest.aFollowUpCreatedOnTheWebPageShowsThePatientsName(CrossFrontEndTest.kt:224)
+SEVERE: Execute com.drbadr.myclinic.CrossFrontEndTest.attendingAFollowUpPutsThePatientInTodaysQueue: FAILED
+java.lang.AssertionError: java.lang.AssertionError: «حضر» on the web page puts the patient in today's queue (app.js:5055). In the app the queue stayed empty: bookings today = []
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.CrossFrontEndTest.attendingAFollowUpPutsThePatientInTodaysQueue(CrossFrontEndTest.kt:167)
+
+java.lang.AssertionError: «حضر» on the web page puts the patient in today's queue (app.js:5055). In the app the queue stayed empty: bookings today = []
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.CrossFrontEndTest.attendingAFollowUpPutsThePatientInTodaysQueue(CrossFrontEndTest.kt:167)
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.homeShowsTodaysBooking: PASSED
+SEVERE: Execute com.drbadr.myclinic.CrossFrontEndTest.aCancelledBookingLeavesTodaysQueue: FAILED
+java.lang.AssertionError: java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: ((Text + EditableText contains 'حجوزات النهاردة' (ignoreCase: false)) && (Text + EditableText contains '1' (ignoreCase: false)))
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+at com.drbadr.myclinic.CrossFrontEndTest.aCancelledBookingLeavesTodaysQueue(CrossFrontEndTest.kt:116)
+
+java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: ((Text + EditableText contains 'حجوزات النهاردة' (ignoreCase: false)) && (Text + EditableText contains '1' (ignoreCase: false)))
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+at com.drbadr.myclinic.CrossFrontEndTest.aCancelledBookingLeavesTodaysQueue(CrossFrontEndTest.kt:116)
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.totalDebtTreatsALateOpenFollowUpAsStillInFollowUp: PASSED
+SEVERE: Execute com.drbadr.myclinic.LiveRefreshTest.aBookingDeletedOnAnotherClientStopsBeingOfferedHere: FAILED
+java.util.concurrent.TimeoutException: java.util.concurrent.TimeoutException: Timed out waiting for Task
+at com.google.android.gms.tasks.Tasks.await(com.google.android.gms:play-services-tasks@@18.1.0:19)
+at com.drbadr.myclinic.LiveRefreshTest.aBookingDeletedOnAnotherClientStopsBeingOfferedHere(LiveRefreshTest.kt:184)
+
+java.util.concurrent.TimeoutException: Timed out waiting for Task
+at com.google.android.gms.tasks.Tasks.await(com.google.android.gms:play-services-tasks@@18.1.0:19)
+at com.drbadr.myclinic.LiveRefreshTest.aBookingDeletedOnAnotherClientStopsBeingOfferedHere(LiveRefreshTest.kt:184)
+SEVERE: Execute com.drbadr.myclinic.LiveRefreshTest.aPaymentTakenOnAnotherClientReachesTheOpenScreen: FAILED
+java.lang.IllegalStateException: java.lang.IllegalStateException: Cannot call useEmulator() after instance has already been initialized.
+at com.google.firebase.firestore.FirebaseFirestore.useEmulator(FirebaseFirestore.java:285)
+at com.drbadr.myclinic.LiveRefreshTest.peer(LiveRefreshTest.kt:93)
+at com.drbadr.myclinic.LiveRefreshTest.aPaymentTakenOnAnotherClientReachesTheOpenScreen(LiveRefreshTest.kt:110)
+
+java.lang.IllegalStateException: Cannot call useEmulator() after instance has already been initialized.
+at com.google.firebase.firestore.FirebaseFirestore.useEmulator(FirebaseFirestore.java:285)
+at com.drbadr.myclinic.LiveRefreshTest.peer(LiveRefreshTest.kt:93)
+at com.drbadr.myclinic.LiveRefreshTest.aPaymentTakenOnAnotherClientReachesTheOpenScreen(LiveRefreshTest.kt:110)
+INFO: Execute com.drbadr.myclinic.PatientListPermissionTest.assistant_without_patients_cannot_browse_the_patient_list: PASSED
+INFO: Execute com.drbadr.myclinic.PatientListPermissionTest.assistant_with_patients_but_no_accounts_sees_no_balances_in_the_list: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_with_prescribe_opens_the_prescriptions: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_cannot_record_a_payment_from_the_patient_file: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_payments_tab_shows_no_amounts: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.doctor_can_record_a_payment: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_home_with_the_prices_toggle_shows_balances: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistantWithTheGrantSeesExpenses: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_cannot_add_a_discount: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_visits_tab_shows_no_prices: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistantWithoutTheGrantCannotOpenExpenses: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.doctor_home_shows_the_money_tiles: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_home_shows_no_money_at_all: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.doctor_payments_tab_shows_amounts: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_cannot_edit_money: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_patient_file_shows_no_money: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.doctor_opens_reports_with_numbers: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_cannot_open_accounts: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_can_start_a_booking: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_cannot_open_reports: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_cannot_add_a_priced_visit: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_without_prescribe_is_refused: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_patient_file_shows_the_patient: PASSED
+INFO: Execute com.drbadr.myclinic.PermissionMatrixTest.assistant_home_still_shows_the_non_money_tiles: PASSED
+INFO: Execute com.drbadr.myclinic.SmokeTest.theAppOpensAndShowsTheFirstTab: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BidiAndFormatTest.sevenDigitMoneyKeepsItsCurrencyOnTheLeft: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BidiAndFormatTest.theBookingDialogShowsTheDateAsNumbersAndTheTimeAsTwelveHour: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BidiAndFormatTest.theFiveTabsStartAtTheRightEdge: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BottomBarInsetTest.errorLogLastRowIsNotUnderTheBarAtFont2: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BottomBarInsetTest.notificationsLastRowIsNotUnderTheBarAtFont2: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BottomBarInsetTest.settingsLastRowIsNotUnderTheBarAtFont1: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BottomBarInsetTest.settingsLastRowIsNotUnderTheBarAtFont2: PASSED
+INFO: Execute com.drbadr.myclinic.layout.BottomBarLabelsTest.theFiveLabelsAtFontOneAreTheOnesWeMeasured: PASSED
+SEVERE: Execute com.drbadr.myclinic.layout.BottomBarLabelsTest.theFiveLabelsAtFontTwoAreNotCut: FAILED
+java.lang.AssertionError: java.lang.AssertionError: the five bottom-bar labels at font 2.0
+bar at 393x777dp font 2.0: «الرئيسية» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «الحجوزات» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «المرضى» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «التقارير» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «المزيد» is cut — a tab whose word is cut is a tab the doctor cannot read
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.BottomBarLabelsTest.theFiveLabelsAtFontTwoAreNotCut(BottomBarLabelsTest.kt:104)
+
+java.lang.AssertionError: the five bottom-bar labels at font 2.0
+bar at 393x777dp font 2.0: «الرئيسية» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «الحجوزات» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «المرضى» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «التقارير» is cut — a tab whose word is cut is a tab the doctor cannot read
+bar at 393x777dp font 2.0: «المزيد» is cut — a tab whose word is cut is a tab the doctor cannot read
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.BottomBarLabelsTest.theFiveLabelsAtFontTwoAreNotCut(BottomBarLabelsTest.kt:104)
+INFO: Execute com.drbadr.myclinic.layout.DrawerReachTest.drawerAt640dpAndFontScale2: PASSED
+INFO: Execute com.drbadr.myclinic.layout.DrawerReachTest.drawerAt640dpAndFontScale13: PASSED
+INFO: Execute com.drbadr.myclinic.layout.ExtremeDataLayoutTest.queueRowHoldsTheLongNameAtNormalSize: PASSED
+INFO: Execute com.drbadr.myclinic.layout.ExtremeDataLayoutTest.queueRowHoldsTheLongNameAtFontScale2: PASSED
+SEVERE: Execute com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsRowKeepsTheNameAndTheAmountApartAtBothScales: FAILED
+java.lang.AssertionError: java.lang.AssertionError: patients row
+patients row at font 1.0: name=true amount=false — one of the two is missing, or the amount is not in the name's own vertical band, so the row cannot be judged (this is a wrong-node result, not an overlap)
+patients row at font 2.0: name=true amount=false — one of the two is missing, or the amount is not in the name's own vertical band, so the row cannot be judged (this is a wrong-node result, not an overlap)
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsRowKeepsTheNameAndTheAmountApartAtBothScales(ExtremeDataLayoutTest.kt:148)
+
+java.lang.AssertionError: patients row
+patients row at font 1.0: name=true amount=false — one of the two is missing, or the amount is not in the name's own vertical band, so the row cannot be judged (this is a wrong-node result, not an overlap)
+patients row at font 2.0: name=true amount=false — one of the two is missing, or the amount is not in the name's own vertical band, so the row cannot be judged (this is a wrong-node result, not an overlap)
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsRowKeepsTheNameAndTheAmountApartAtBothScales(ExtremeDataLayoutTest.kt:148)
+SEVERE: Execute com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsListHoldsBothExtremeNamesAtFontScale2: FAILED
+java.lang.AssertionError: java.lang.AssertionError: patients list at font 2.0
+patients list at 393x777dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at 247,1757..997,1852px is taller than its box (2 lines, paragraph 750px in a 750px box, node 750x95px): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+skipped: new booking — the booking dialog never opened; «Mariam Ali مريم علي حسن 2026 😀» on patients list — not on the screen
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsListHoldsBothExtremeNamesAtFontScale2(ExtremeDataLayoutTest.kt:76)
+
+java.lang.AssertionError: patients list at font 2.0
+patients list at 393x777dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at 247,1757..997,1852px is taller than its box (2 lines, paragraph 750px in a 750px box, node 750x95px): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+skipped: new booking — the booking dialog never opened; «Mariam Ali مريم علي حسن 2026 😀» on patients list — not on the screen
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsListHoldsBothExtremeNamesAtFontScale2(ExtremeDataLayoutTest.kt:76)
+INFO: Execute com.drbadr.myclinic.layout.ExtremeDataLayoutTest.sevenDigitAmountKeepsItsCurrencyOnTheLeft: PASSED
+SEVERE: Execute com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientFileHoldsTheNameAndTheFifteenDigitPhone: FAILED
+java.lang.AssertionError: java.lang.AssertionError: patient file at font 2.0
+patient file at 393x777dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at 757,343..1035,440px is taller than its box (1 lines, paragraph 278px in a 278px box, node 278x97px): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+patient file at 393x777dp font 2.0: «010123456789012» is nowhere on the screen
+skipped: new booking — the booking dialog never opened
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientFileHoldsTheNameAndTheFifteenDigitPhone(ExtremeDataLayoutTest.kt:177)
+
+java.lang.AssertionError: patient file at font 2.0
+patient file at 393x777dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at 757,343..1035,440px is taller than its box (1 lines, paragraph 278px in a 278px box, node 278x97px): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+patient file at 393x777dp font 2.0: «010123456789012» is nowhere on the screen
+skipped: new booking — the booking dialog never opened
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientFileHoldsTheNameAndTheFifteenDigitPhone(ExtremeDataLayoutTest.kt:177)
+INFO: Execute com.drbadr.myclinic.layout.FontScaleSweepTest.theDrawerItselfAtFontScale2: PASSED
+INFO: Execute com.drbadr.myclinic.layout.FontScaleSweepTest.everyDrawerScreenAtFontScale2: PASSED
+SEVERE: Execute com.drbadr.myclinic.layout.FontScaleSweepTest.bottomBarLabelsAreWholeAtFontScale2: FAILED
+java.lang.AssertionError: java.lang.AssertionError: the five tab labels at font 2.0
+bottom bar at 393x777dp font 2.0: «الرئيسية» at 810,1970..991,2052px is taller than its box (1 lines, paragraph 181px in a 181px box, node 181x82px): «الرئيسية»
+bottom bar at 393x777dp font 2.0: «الحجوزات» at 630,1970..810,2052px is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+bottom bar at 393x777dp font 2.0: «المرضى» at 459,1970..622,2052px is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+bottom bar at 393x777dp font 2.0: «التقارير» at 284,1970..437,2052px is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+bottom bar at 393x777dp font 2.0: «المزيد» at 118,1970..242,2052px is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.bottomBarLabelsAreWholeAtFontScale2(FontScaleSweepTest.kt:69)
+
+java.lang.AssertionError: the five tab labels at font 2.0
+bottom bar at 393x777dp font 2.0: «الرئيسية» at 810,1970..991,2052px is taller than its box (1 lines, paragraph 181px in a 181px box, node 181x82px): «الرئيسية»
+bottom bar at 393x777dp font 2.0: «الحجوزات» at 630,1970..810,2052px is taller than its box (1 lines, paragraph 180px in a 180px box, node 180x82px): «الحجوزات»
+bottom bar at 393x777dp font 2.0: «المرضى» at 459,1970..622,2052px is wider than its box (paragraph 180px in a 163px box, node 163x82px): «المرضى»
+bottom bar at 393x777dp font 2.0: «التقارير» at 284,1970..437,2052px is wider than its box (paragraph 180px in a 153px box, node 153x82px): «التقارير»
+bottom bar at 393x777dp font 2.0: «المزيد» at 118,1970..242,2052px is wider than its box (paragraph 180px in a 124px box, node 124x82px): «المزيد»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:104)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.bottomBarLabelsAreWholeAtFontScale2(FontScaleSweepTest.kt:69)
+INFO: Execute com.drbadr.myclinic.layout.FontScaleSweepTest.everyTabAtFontScale2: PASSED
+INFO: Execute com.drbadr.myclinic.money.MoneyOnDeviceTest.moneyAndDateTextKeepTheClinicShape: PASSED
+INFO: Execute com.drbadr.myclinic.money.MoneyOnDeviceTest.owedTextNeverShowsAMinus: PASSED
+INFO: Execute com.drbadr.myclinic.money.MoneyOnDeviceTest.aPaymentJustAfterMidnightBelongsToItsOwnLocalDay: PASSED
+INFO: Execute com.drbadr.myclinic.money.MoneyOnDeviceTest.smallPaymentsAddUpToTheExactPiasterOnDevice: PASSED
+INFO: Execute com.drbadr.myclinic.money.MoneyOnDeviceTest.theOverdueCounterUsesLocalDates: PASSED
+SEVERE: Execute com.drbadr.myclinic.stress.InterruptionTest.backOnHalfFilledFormLeavesNoGhost: FAILED
+androidx.compose.ui.test.ComposeTimeoutException: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openBookingForm(ClinicStressBase.kt:149)
+at com.drbadr.myclinic.stress.InterruptionTest.backOnHalfFilledFormLeavesNoGhost(InterruptionTest.kt:54)
+
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openBookingForm(ClinicStressBase.kt:149)
+at com.drbadr.myclinic.stress.InterruptionTest.backOnHalfFilledFormLeavesNoGhost(InterruptionTest.kt:54)
+SEVERE: Execute com.drbadr.myclinic.stress.InterruptionTest.rotationMidPaymentDialogKeepsTheAmount: FAILED
+androidx.compose.ui.test.ComposeTimeoutException: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openPayments(ClinicStressBase.kt:140)
+at com.drbadr.myclinic.stress.InterruptionTest.rotationMidPaymentDialogKeepsTheAmount(InterruptionTest.kt:103)
+
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openPayments(ClinicStressBase.kt:140)
+at com.drbadr.myclinic.stress.InterruptionTest.rotationMidPaymentDialogKeepsTheAmount(InterruptionTest.kt:103)
+INFO: Execute com.drbadr.myclinic.stress.InterruptionTest.backgroundedWithUnsavedInputKeepsIt: PASSED
+INFO: Execute com.drbadr.myclinic.stress.InterruptionTest.rotationMidFormKeepsTheFormAndItsText: PASSED
+SEVERE: Execute com.drbadr.myclinic.stress.RapidInputTest.tripleTapOnSaveMakesOneBooking: FAILED
+java.lang.AssertionError: java.lang.AssertionError: Semantic Node has no parent layout with a Scroll SemanticsAction
+at androidx.compose.ui.test.ActionsKt.scrollToNode(Actions.kt:92)
+at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:77)
+at com.drbadr.myclinic.stress.RapidInputTest.tripleTapOnSaveMakesOneBooking(RapidInputTest.kt:61)
+
+java.lang.AssertionError: Semantic Node has no parent layout with a Scroll SemanticsAction
+at androidx.compose.ui.test.ActionsKt.scrollToNode(Actions.kt:92)
+at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:77)
+at com.drbadr.myclinic.stress.RapidInputTest.tripleTapOnSaveMakesOneBooking(RapidInputTest.kt:61)
+SEVERE: Execute com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnNewBookingOpensOneForm: FAILED
+java.lang.AssertionError: java.lang.AssertionError: رجوع واحد من الفورم مارجعش لليستة: الفورم لسه على الشاشة، يعني فيه شاشة تانية متكدسة تحته.
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnNewBookingOpensOneForm(RapidInputTest.kt:208)
+
+java.lang.AssertionError: رجوع واحد من الفورم مارجعش لليستة: الفورم لسه على الشاشة، يعني فيه شاشة تانية متكدسة تحته.
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnNewBookingOpensOneForm(RapidInputTest.kt:208)
+SEVERE: Execute com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnCheckoutMakesOneVisitAndOnePayment: FAILED
+androidx.compose.ui.test.ComposeTimeoutException: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openPayments(ClinicStressBase.kt:140)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnCheckoutMakesOneVisitAndOnePayment(RapidInputTest.kt:109)
+
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openPayments(ClinicStressBase.kt:140)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnCheckoutMakesOneVisitAndOnePayment(RapidInputTest.kt:109)
+SEVERE: Execute com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnSaveMakesOneBooking: FAILED
+java.lang.AssertionError: java.lang.AssertionError: Semantic Node has no parent layout with a Scroll SemanticsAction
+at androidx.compose.ui.test.ActionsKt.scrollToNode(Actions.kt:92)
+at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:77)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnSaveMakesOneBooking(RapidInputTest.kt:41)
+
+java.lang.AssertionError: Semantic Node has no parent layout with a Scroll SemanticsAction
+at androidx.compose.ui.test.ActionsKt.scrollToNode(Actions.kt:92)
+at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:77)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnSaveMakesOneBooking(RapidInputTest.kt:41)
+SEVERE: Execute com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnSavePaymentMakesOnePayment: FAILED
+androidx.compose.ui.test.ComposeTimeoutException: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openPayments(ClinicStressBase.kt:140)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnSavePaymentMakesOnePayment(RapidInputTest.kt:75)
+
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.stress.ClinicStressBase.openPayments(ClinicStressBase.kt:140)
+at com.drbadr.myclinic.stress.RapidInputTest.doubleTapOnSavePaymentMakesOnePayment(RapidInputTest.kt:75)
+SEVERE: Execute com.drbadr.myclinic.stress.RapidInputTest.samePatientFileFromTwoPathsIsOneScreen: FAILED
+java.lang.AssertionError: java.lang.AssertionError: Semantic Node has no parent layout with a Scroll SemanticsAction
+at androidx.compose.ui.test.ActionsKt.scrollToNode(Actions.kt:92)
+at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:77)
+at com.drbadr.myclinic.stress.ClinicStressBase.saveBookingOnce(ClinicStressBase.kt:174)
+at com.drbadr.myclinic.stress.RapidInputTest.samePatientFileFromTwoPathsIsOneScreen(RapidInputTest.kt:167)
+
+java.lang.AssertionError: Semantic Node has no parent layout with a Scroll SemanticsAction
+at androidx.compose.ui.test.ActionsKt.scrollToNode(Actions.kt:92)
+at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:77)
+at com.drbadr.myclinic.stress.ClinicStressBase.saveBookingOnce(ClinicStressBase.kt:174)
+at com.drbadr.myclinic.stress.RapidInputTest.samePatientFileFromTwoPathsIsOneScreen(RapidInputTest.kt:167)
