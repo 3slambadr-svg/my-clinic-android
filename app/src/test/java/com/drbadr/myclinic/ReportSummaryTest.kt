@@ -152,7 +152,7 @@ class ReportSummaryTest {
         val s = r.periodSummary(from, to)
         assertEquals("زيارتين", 2, s.visits)
         assertEquals("ومريض واحد (SPEC ي6)", 1, s.patients)
-        assertEquals("2 زيارات", s.cells[0].hint)
+        assertEquals("المثنى مش «2 زيارات»", "زيارتين", s.cells[0].hint)
     }
 
     @Test
