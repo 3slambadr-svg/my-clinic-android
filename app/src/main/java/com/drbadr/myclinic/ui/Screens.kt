@@ -442,7 +442,7 @@ fun HomeScreen(state: AppState) {
                                     if (!com.drbadr.myclinic.core.followupMissAllowed(f.due, today)) {
                                         android.widget.Toast.makeText(
                                             ctx,
-                                            "الميعاد لسه ${Ar.date(f.due)} — الغياب بيتسجل يوم الميعاد",
+                                            "الميعاد لسه ${Fmt.date(f.due)} — الغياب بيتسجل يوم الميعاد",
                                             android.widget.Toast.LENGTH_SHORT
                                         ).show()
                                     } else {
