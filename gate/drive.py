@@ -1054,10 +1054,12 @@ def run_path(cfg, phase, round_no):
         detail += "; refusal text on screen: %s" % ", ".join(forb)
     if rec.get("start_lines"):
         detail += "; START lines: %d" % len(rec["start_lines"])
-    # C26 reads this screen too: the tree the verdict was built on is the one to measure
-    reach_sample(cid, xml_after)
     check(cid, cfg["name"] + ("" if round_no == 1 else " (round 2)"),
           "PASS" if passed else "FAIL", detail, d)
+    # C26 reads this screen too, and it reads it after the verdict: the tree the verdict was
+    # built on is the one to measure, and the one-swipe probe must not move a screen that has
+    # not been judged yet.
+    reach_sample(cid, xml_after, probe=True)
 
 
 # ---------------------------------------------------------------- reachability
@@ -1148,7 +1150,7 @@ def bar_box(nodes):
     return (max(0, union[0] - pad), max(0, union[1] - pad), union[2] + pad, union[3] + pad)
 
 
-def reach_scan(xml, tag, ime=False):
+def reach_scan(xml, tag, ime=False, record=True):
     """Every control on this screen against the top of the bar. One sample per screen.
 
     A control counts when it is on screen and its top is above the bar's bottom: that is a
@@ -1207,14 +1209,37 @@ def reach_scan(xml, tag, ime=False):
             "control": ((n["text"] or n["content-desc"] or cls).strip())[:60],
             "bottom": b[3], "bar_top": bar[1], "overlap": b[3] - bar[1],
             "scrollable": scrollable})
-    REACH.append(sample)
+    if record:
+        REACH.append(sample)
     return sample
 
 
-def reach_sample(tag, xml=None, ime=False):
+def reach_probe(tag):
+    """One swipe, then the same question again.
+
+    The static rule ("is there a scrollable above it") is the shape that hid the lock screen's
+    «دخول»: the card sits in a verticalScroll, so the rule named the control and could never
+    redden it. A thumb does not care what the tree says; it cares whether one swipe brings the
+    control clear. So the probe swipes once and re-measures. It runs only on a screen where a
+    covered control was already found, and only after that screen's verdict is recorded, because
+    a check that moves the screen and then judges it is measuring its own interference.
+    """
+    swipe_up()
+    time.sleep(0.9)
+    after = reach_scan(ui(), tag + " after one swipe", ime=False, record=False)
+    clear = bool(after) and not after["covered"]
+    swipe_down()
+    time.sleep(0.7)
+    return clear
+
+
+def reach_sample(tag, xml=None, ime=False, probe=False):
     """Take one reachability sample. Never raises: a broken sample must not cost a verdict."""
     try:
-        return reach_scan(xml if xml is not None else ui(), tag, ime=ime)
+        s = reach_scan(xml if xml is not None else ui(), tag, ime=ime)
+        if probe and s and s["covered"]:
+            s["one_swipe"] = "clear" if reach_probe(tag) else "still covered"
+        return s
     except Exception as e:
         print("EVIDENCE reach sample failed for %s: %s" % (tag, e), flush=True)
         return None
@@ -1236,8 +1261,17 @@ def check_reach():
     with open(os.path.join(d, "reach.json"), "w", encoding="utf-8") as f:
         json.dump(REACH, f, ensure_ascii=False, indent=1)
     covered = [(s, c) for s in REACH for c in s["covered"]]
-    stuck = [(s, c) for s, c in covered if not c["scrollable"]]
-    scrolls = [(s, c) for s, c in covered if c["scrollable"]]
+    # A covered control is stuck when nothing above it scrolls, or when one swipe did not clear
+    # it. The swipe answer wins where it exists: it is what a thumb would find.
+    def stuck_now(s, c):
+        if s.get("one_swipe") == "still covered":
+            return True
+        if s.get("one_swipe") == "clear":
+            return False
+        return not c["scrollable"]
+
+    stuck = [(s, c) for s, c in covered if stuck_now(s, c)]
+    scrolls = [(s, c) for s, c in covered if not stuck_now(s, c)]
     if not covered:
         check(cid, "controls_clear_of_the_bar", "PASS",
               "%d screen(s) sampled, the lowest control on every one ends above the bar"
@@ -1259,12 +1293,13 @@ def check_reach():
                "and clear with a swipe: %s")
               % (len(REACH), len(scrolls), " | ".join(line(s, c) for s, c in scrolls[:6])), d)
         return
-    parts = [line(s, c) + (", and nothing above it scrolls" if not c["scrollable"] else "")
+    parts = [line(s, c) + (", and nothing above it scrolls" if not c["scrollable"]
+                           else ", and one swipe did not clear it")
              for s, c in (stuck + scrolls)[:8]]
     more = "" if len(covered) <= 8 else "; and %d more" % (len(covered) - 8)
     screens = sorted({s["screen"] for s, _ in stuck})
     check(cid, "controls_clear_of_the_bar", "FAIL",
-          "%d of %d sampled screen(s) draw a control under the bar with nothing to scroll it "
+          "%d of %d sampled screen(s) draw a control under the bar that a swipe does not "
           "clear (%s): %s%s"
           % (len(screens), len(REACH), ", ".join(screens[:6]), " | ".join(parts), more), d)
 

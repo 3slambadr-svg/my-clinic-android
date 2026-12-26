@@ -40,12 +40,16 @@ reachability check. For every screen the walk lands on, it reads the floating bo
 out of the tree and measures the controls against it. A control drawn under the bar is a
 control a thumb cannot reach, and the bar is drawn over the content on every screen.
 
-- A control with **no scroll above it** under the bar is a `FAIL`, because nothing brings it
-  clear. This is the lock screen's «دخول» at font 1.3, where the right password leaves the
-  app locked because the tap lands on the bar.
-- A control inside a **scrolling list** under the bar is named in the `PASS` detail and not
-  reddened, because a floating bar over a list always covers the last visible row and a swipe
-  clears it. A gate that reddens on that on every lane teaches everyone to ignore red.
+- When a covered control is found, the sample is followed by **one swipe and a re-measure**,
+  taken only after that screen's verdict is already recorded (a check that moves the screen
+  and then judges it measures its own interference). A control the swipe clears is reachable
+  and is named in the `PASS` detail. A control that is **still covered after one swipe**, or
+  that has nothing scrollable above it, is a `FAIL`, because nothing a thumb can do brings it
+  clear. This is the lock screen's «دخول» at font 1.3, where the right password leaves the app
+  locked because the tap lands on the bar.
+- The swipe answer wins wherever it exists. The static rule ("is there a scrollable above
+  it") is only the fallback, and it is exactly the shape that hid this bug: the login card
+  sits in a `verticalScroll`, so the static rule could name «دخول» and never redden it.
 
   That is the same line as "the reader could not see the whole screen" versus "the screen was
   the one next door": the check fails on what no action of the reader's can fix, and names

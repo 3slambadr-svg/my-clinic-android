@@ -158,6 +158,34 @@ def main():
        bool(s) and s["covered"] and all(c["scrollable"] for c in s["covered"]),
        str(s["covered"])[:120] if s else "no bar read")
 
+    # the decision, with the one-swipe answer in hand: a covered control that one swipe cleared
+    # is not a red, and one that stayed covered is, whatever the tree says about scrolling
+    import tempfile
+    drive.OUT = tempfile.mkdtemp()
+    drive.RESULTS[:] = []
+    drive.REACH[:] = [
+        {"screen": "cleared", "ime": False, "bar": [0, 1000, 768, 1200], "controls": 3,
+         "one_swipe": "clear",
+         "covered": [{"control": "row", "bottom": 1020, "bar_top": 1000, "overlap": 20,
+                      "scrollable": True}]},
+        {"screen": "stuck", "ime": False, "bar": [0, 1000, 768, 1200], "controls": 2,
+         "one_swipe": "still covered",
+         "covered": [{"control": "دخول", "bottom": 1060, "bar_top": 1000, "overlap": 60,
+                      "scrollable": True}]}]
+    drive.check_reach()
+    last = drive.RESULTS[-1]
+    ok("reach_one_swipe_decides", last["status"] == "FAIL" and "دخول" in last["detail"]
+       and "stuck" in last["detail"], last["status"] + ": " + last["detail"][:110])
+    drive.REACH[:] = [
+        {"screen": "cleared", "ime": False, "bar": [0, 1000, 768, 1200], "controls": 3,
+         "one_swipe": "clear",
+         "covered": [{"control": "row", "bottom": 1020, "bar_top": 1000, "overlap": 20,
+                      "scrollable": True}]}]
+    drive.RESULTS[:] = []
+    drive.check_reach()
+    ok("reach_cleared_by_one_swipe_passes", drive.RESULTS[-1]["status"] == "PASS",
+       drive.RESULTS[-1]["detail"][:110])
+
     total = sum(1 for l in _LINES if l.startswith("SELFTEST"))
     print("::notice::selftest: %d checks, %d failed" % (total, len(FAILED)))
     return 0 if not FAILED else 1
