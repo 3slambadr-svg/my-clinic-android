@@ -116,9 +116,15 @@ for the same reasons the gate is red; the check ids in `lane.json` say which.
   Every partial lane's `summary.md` says so in its header, on purpose.
 - **No real phones.** Lanes are emulators. His vivo V19 and the assistant's phone
   can only be reached by sending them an APK, which is a separate job.
-- **No biometrics.** C12b stays `NOT-TESTED` on every emulator: enrolment never
-  completes, so the system prompt never appears. It is marked unmeasurable, not
-  failed.
+- **Biometrics are measurable, with one exception.** C29 and C29b do enrol a
+  print on the emulator (PIN, the real Settings enrolment walk, `dumpsys
+  fingerprint` count 1) and C29b gets the system prompt and unlocks the app with
+  `adb emu finger touch`. What a lane still cannot give you is a *picture* of the
+  prompt: the system biometric sheet blocks screenshots, so the frames come back
+  as `.png.failed` and the evidence is the accessibility tree, not an image.
+  And the lock screen only offers the print after that account has used its
+  password once on the device (`BioArm`, SPEC 239/249) — C29 photographs the
+  password-only state a fresh install has, C29b photographs the armed one.
 - **No real push.** FCM delivery to a real device is not covered by any lane; the
   emulator has Google APIs but no account, so a notification is checked by the
   app's own code path, not by a notification arriving.
@@ -128,6 +134,33 @@ for the same reasons the gate is red; the check ids in `lane.json` say which.
   zygote, so `api34-arabic` reboots once (about a minute) and records what the
   device actually reports in `setup.json`. If the locale did not stick, the lane
   says so and must be read as a plain API 34 lane.
+
+## What a green lane has to be able to say
+
+A lane that reports `PASS` has to be able to say what it would have reported on a
+tree *without* the thing it is testing. If the answer is also `PASS`, the check is
+decoration: it is measuring the absence of a failure, not the presence of a fix.
+
+- **Pass-by-absence is the failure mode to look for.** `CrossFrontEndTest` went
+  green on a tree where both of its assertions had to fail, because that tree
+  lacked the sweep that presses the button — nothing was pressed, so nothing
+  disagreed. `BarGlassShotTest`'s night frame was byte-identical to its day frame
+  apart from one pixel: the test did not switch the theme, so its green said
+  nothing about the dark theme. The gate's own shard bug matched no checks and
+  reported success. Same shape, three times in one day.
+- **So a check states its own discriminator.** Either a positive control in the
+  same run (C29b first proves a print is enrolled and the password opens the app,
+  and only then judges the armed screen), or a detail that names the thing it saw
+  (the exact label, the measured pixel band, the sensor's own count). "It did not
+  fail" is never a detail.
+- **A patch gets its slice, not a round.** A nine-lane whole-gate round is for a
+  head before a ship decision. For a patch, ask for the slice that the patch
+  touches on one lane, by name in `lanes-request.json`. Nine lanes re-proving 29
+  green checks is nine of the twenty concurrent jobs this account has, spent to
+  learn something a single lane would have said.
+- **The proof-of-the-hour gets its own job.** `"proof": "<check ids>"` in
+  `lanes-request.json` adds one lane job that runs only those checks, so a
+  twenty-minute walk can never sit in front of the answer someone is waiting for.
 
 ## Adding a lane
 
