@@ -56,10 +56,17 @@ fun statementRows(repo: ClinicRepo, patientId: String): List<StatementRow> {
     }
     // الخصومات داخلة الحركات بتاريتها، بترتيب المستودع نفسه (تاريخ ثم createdAt) —
     // نفس ترتيب الصفحة، عشان «الرصيد بعدها» يطلع زي ورقه.
+    // خصم تاريخه مش مفهوم مابيتشالش: `balance()` بيطرحه، فشيله كان بيخلّي آخر «الرصيد
+    // بعدها» هنا مش هو رصيد الكارت. بيتحط ١٩٧٠ والسطر بيقول إن تاريخه مش مفهوم.
     repo.discountsOf(patientId).forEach { d ->
         val at = runCatching { java.time.Instant.parse(d.date) }.getOrNull()
             ?: runCatching { java.time.LocalDate.parse(d.date.take(10)).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant() }.getOrNull()
-        if (at != null) moves.add(Triple(at, ("خصم" + (if (d.note.isBlank()) "" else " · " + d.note)) to false, d.amount))
+        val label = "خصم" + (if (d.note.isBlank()) "" else " · " + d.note)
+        moves.add(Triple(
+            at ?: java.time.Instant.EPOCH,
+            (if (at == null) "$label · تاريخ مش مفهوم" else label) to false,
+            d.amount
+        ))
     }
     var running = 0.0
     return moves.sortedWith(compareBy({ it.first })).map { (at, pair, amount) ->

@@ -78,6 +78,7 @@ import com.drbadr.myclinic.core.shouldStartSession
 import com.drbadr.myclinic.core.Refusal
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Session
+import com.drbadr.myclinic.core.unreadableDates
 import com.drbadr.myclinic.core.SyncSchedule
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
@@ -333,7 +334,13 @@ class AppState(
     var revision by mutableStateOf(0)
         private set
 
-    fun bumpRevision() { revision++ }
+    /**
+     * عدد السجلات اللي تاريخها مش مفهوم في آخر تحميل. بيتحدّث لما التحميل يخلص —
+     * المرآة قايمة عادية مش observable، فالشريط لازم يقرا حالة Compose تتغيّر.
+     */
+    var badDates by mutableStateOf(0)
+
+    fun bumpRevision() { revision++; badDates = repo.unreadableDates() }
 
     /**
      * البداية: الهوية من مستندين بس، ومفيش بوابة تقدر توقفها.
@@ -380,7 +387,7 @@ class AppState(
             if (repo !is FirestoreRepo) {
                 val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
                 repo = r
-                r.loadAll { _, _ -> }
+                r.loadAll { _, _ -> badDates = r.unreadableDates() }
             }
             scheduleBackgroundWork(id.uid)
             locked = true
@@ -396,7 +403,7 @@ class AppState(
         session.signIn(ready.uid)
         val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
         repo = r
-        r.loadAll { _, _ -> }
+        r.loadAll { _, _ -> badDates = r.unreadableDates() }
         // بقى فيه حساب مفعّل: دلوقتي بس يبقى فيه حاجة تتزامن وتتنسخ وتتفكّر.
         scheduleBackgroundWork(ready.uid)
         locked = true
@@ -672,6 +679,18 @@ fun MyClinicApp(state: AppState) {
                         "مفيش نت — بتبص على آخر نسخة محفوظة على الجهاز",
                         Modifier.fillMaxWidth()
                             .background(LocalPalette.current.warnWeak)
+                            .padding(horizontal = 14.dp, vertical = 5.dp),
+                        style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.text)
+                    )
+                }
+                // سجلات تاريخها مش مفهوم: السطر بيتعرض بتاريخ ١٩٧٠ ومكتوب عليه إن
+                // تاريخه مش مفهوم، والشريط ده بيقول للدكتور إن فيه سجلات محتاجة تصحيح —
+                // بدل ما تاريخ النهاردة يتحط عليها بهدوء والسجل يبان كأنه جديد.
+                if (state.badDates > 0 && !state.locked) {
+                    Text(
+                        "${state.badDates} سجل فيهم تاريخ مش مفهوم — بيتعرضوا بتاريخ ١٩٧٠ لحد ما يتصلحوا",
+                        Modifier.fillMaxWidth()
+                            .background(LocalPalette.current.dangerWeak)
                             .padding(horizontal = 14.dp, vertical = 5.dp),
                         style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.text)
                     )

@@ -69,6 +69,16 @@ class FirestoreRepo(
     var lastError: String? = null
         private set
 
+    /**
+     * عدد السجلات اللي تاريخها مش مفهوم في آخر تحميل. صفر = كل التواريخ اتقرت.
+     *
+     * قبل كده النص اللي مايتقراش كان بياخد تاريخ النهاردة بهدوء، فسجل قديم كان بيطلع
+     * في نص الكشف كأنه النهاردة. دلوقتي بيتحفظ ١٩٧٠ (واضح إنه غلط) والعدد ده بيطلع في
+     * شريط فوق الشاشات — السجل بيفضل باين، والغلط بيبان.
+     */
+    var unreadableDates: Int = 0
+        private set
+
     private val patientList = mutableListOf<Patient>()
     private val bookingList = mutableListOf<Booking>()
     private val visitList = mutableListOf<Visit>()
@@ -127,6 +137,7 @@ class FirestoreRepo(
 
     /** تحميل كل المجموعات. بترجع عدد اللي اتحمّل، أو -1 لو فشلت. */
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
+        unreadableDates = 0
         val collections = PENDING_COLLECTIONS
         // مستند العيادة: إعداد واحد بنحتاجه (overdueDays). قراءة مستند واحد، مرة عند الفتح.
         clinic.get()
@@ -223,7 +234,10 @@ class FirestoreRepo(
             else docs.filter { it.id in queued }.associateBy { it.id }
         loadedIds[name] = docs.map { it.id }.toMutableSet()
         clearRows(name)
-        docs.forEach { d -> rowOf(name, d.id, DocFields(d))?.let { mergeRow(name, it) } }
+        docs.forEach { d ->
+            rowOf(name, d.id, DocFields(d), onUnreadableDate = { unreadableDates++ })
+                ?.let { mergeRow(name, it) }
+        }
     }
 
     /** المرآة بتتصفّر للمجموعة اللي جاية من السحابة، قبل ما تتعبى. */
@@ -298,8 +312,8 @@ class FirestoreRepo(
 
     /** الوقت ممكن يكون ISO كامل، أو «HH:mm» زي ما الصفحة بتكتب، أو مفيش. */
     private fun instantOrTime(iso: String, time: String, date: String): Instant {
-        if (iso.isNotBlank()) return instant(iso)
-        val d = localDate(date)
+        if (iso.isNotBlank()) return instant(iso) ?: unknownInstant("bookings.at") { unreadableDates++ }
+        val d = localDate(date) ?: unknownDate("bookings.date") { unreadableDates++ }
         val m = Regex("^(\\d{1,2}):(\\d{2})").find(com.drbadr.myclinic.core.Fmt.latinDigits(time.trim()))
         if (m != null) {
             val h = m.groupValues[1].toIntOrNull() ?: 0
@@ -442,7 +456,7 @@ class FirestoreRepo(
         followUpList.clear(); serviceList.clear(); expenseList.clear(); supplyList.clear()
         rxList.clear(); discountList.clear(); storeList.clear(); storePayList.clear()
         pendingWrites.clear(); writeStates.clear(); loadedIds.clear()
-        loaded = false; lastError = null
+        loaded = false; lastError = null; unreadableDates = 0
         Outbox.parkForSignOut()
     }
 
@@ -1337,18 +1351,34 @@ private fun itemRows(v: Any?): List<*> = when (v) {
     else -> emptyList<Any>()
 }
 
-internal fun localDate(s: String): LocalDate =
-    runCatching { LocalDate.parse(s.take(10)) }.getOrDefault(LocalDate.now())
+/**
+ * تاريخ، أو null لو النص مش تاريخ.
+ *
+ * قبل كده كان بيرجع تاريخ النهاردة لما النص مايتقراش: سجل قديم كان بيظهر النهاردة،
+ * وسطر خصم كان بيتشال من الكشف خالص. «مش عارف» لازم تفضل «مش عارف» — النداء اللي
+ * مش قادر يقرا التاريخ لازم يعرف إنه مش قادر، مش يستلم بديل بهدوء.
+ */
+internal fun localDate(s: String): LocalDate? =
+    runCatching { LocalDate.parse(s.take(10)) }.getOrNull()
 
-internal fun instant(s: String): Instant =
-    runCatching { Instant.parse(s) }
-        .recoverCatching { localDate(s).atStartOfDay(ZoneId.systemDefault()).toInstant() }
-        .getOrDefault(Instant.now())
+internal fun instant(s: String): Instant? {
+    runCatching { Instant.parse(s) }.getOrNull()?.let { return it }
+    return localDate(s)?.atStartOfDay(ZoneId.systemDefault())?.toInstant()
+}
 
-internal fun bookingInstant(time: String, iso: String, date: String): Instant {
+/** اللي بيتحفظ مكان تاريخ مش مفهوم: ١٩٧٠ — مستحيل حد يفتكره تاريخ حجز حقيقي. */
+internal val unknownDay: LocalDate = LocalDate.of(1970, 1, 1)
+internal val unknownTime: Instant = Instant.EPOCH
+
+internal fun unknownDate(what: String, note: () -> Unit): LocalDate { note(); return unknownDay }
+internal fun unknownInstant(what: String, note: () -> Unit): Instant { note(); return unknownTime }
+
+internal fun bookingInstant(time: String, iso: String, date: String): Instant? {
     val d = localDate(date)
     val m = Regex("^(\\d{1,2}):(\\d{2})").find(Fmt.latinDigits(time.trim()))
-    if (m != null) {
+    // الساعة لوحدها مالهاش معنى من غير يوم: لو اليوم مش مفهوم بنروح لـ`at`، ولو
+    // `at` كمان مش مفهوم النداء بياخد ١٩٧٠ ويعدّ السجل. مش بنخترع يوم.
+    if (m != null && d != null) {
         val h = m.groupValues[1].toIntOrNull() ?: -1
         val mi = m.groupValues[2].toIntOrNull() ?: -1
         if (h in 0..23 && mi in 0..59) {
@@ -1356,7 +1386,7 @@ internal fun bookingInstant(time: String, iso: String, date: String): Instant {
         }
     }
     if (iso.isNotBlank()) return instant(iso)
-    return d.atStartOfDay(ZoneId.systemDefault()).toInstant()
+    return d?.atStartOfDay(ZoneId.systemDefault())?.toInstant()
 }
 
 internal fun methodOf(s: String): PayMethod {
@@ -1384,7 +1414,13 @@ private fun fuzzyMethodOf(s: String): PayMethod = when {
  * مستند أو بند طابور → صف المرآة. نفس أسماء الحقول اللي الصفحة والتطبيق بيكتبوها،
  * ومكان واحد بس لكل مجموعة.
  */
-internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (collection) {
+internal fun rowOf(
+    collection: String,
+    id: String,
+    f: RowFields,
+    /** بيتنده لما تاريخ في المستند مايتقراش. المستودع بيعدّهم؛ الاختبار بيسيبها فاضية. */
+    onUnreadableDate: () -> Unit = {}
+): Any? = when (collection) {
     "patients" -> Patient(
         id = id,
         name = f.str("name"),
@@ -1396,8 +1432,9 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         id = id,
         patientId = f.str("patientId"),
         patientName = f.str("patientName"),
-        date = localDate(f.str("date")),
-        at = bookingInstant(f.str("time"), f.str("at"), f.str("date")),
+        date = localDate(f.str("date")) ?: unknownDate("$collection/$id.date", onUnreadableDate),
+        at = bookingInstant(f.str("time"), f.str("at"), f.str("date"))
+            ?: unknownInstant("$collection/$id.at", onUnreadableDate),
         isFollowUp = f.bool("followUp"),
         note = f.str("notes").ifBlank { f.str("note") },
         serviceName = f.str("serviceName"),
@@ -1426,7 +1463,7 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         Visit(
             id = id,
             patientId = f.str("patientId"),
-            at = instant(f.str("date")),
+            at = instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),
             services = lines,
             discount = f.num("discount"),
             priceOverride = if (f.has("price")) f.num("price") else null,
@@ -1439,7 +1476,7 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         patientId = f.str("patientId"),
         amount = f.num("amount"),
         method = methodOf(f.str("method")),
-        at = instant(f.str("date")),
+        at = instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),
         recordedBy = f.str("by").ifBlank { f.str("recordedBy") },
         note = f.str("note"),
         visitId = f.str("visitId")
@@ -1448,14 +1485,16 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         id = id,
         patientId = f.str("patientId"),
         patientName = f.str("patientName"),
-        due = localDate(f.str("date").ifBlank { f.str("due") }),
+        due = localDate(f.str("date").ifBlank { f.str("due") })
+            ?: unknownDate("$collection/$id.date", onUnreadableDate),
         note = f.str("notes").ifBlank { f.str("note") },
         done = f.bool("done"),
         cancelled = f.bool("cancelled"),
         everyDays = f.num("everyDays").toInt(),
         missedCount = f.num("missedCount").toInt(),
         rollCount = f.num("rollCount").toInt(),
-        origDate = f.str("origDate").takeIf { it.isNotBlank() }?.let { localDate(it) },
+        origDate = f.str("origDate").takeIf { it.isNotBlank() }
+            ?.let { localDate(it) ?: unknownDate("$collection/$id.origDate", onUnreadableDate) },
         bookingId = f.str("bookingId"),
         closedAt = f.str("closedAt")
     )
@@ -1464,7 +1503,8 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
     )
     "services" -> Service(id, f.str("name"), f.num("price"), f.bool("active", true))
     "expenses" -> Expense(
-        id, f.str("category").ifBlank { f.str("type") }, f.num("amount"), instant(f.str("date"))
+        id, f.str("category").ifBlank { f.str("type") }, f.num("amount"),
+        instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate)
     )
     "supplies" -> Supply(
         id, f.str("name"), f.num("qty").toInt(),
@@ -1484,7 +1524,8 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         }
         Prescription(
             id, f.str("patientId"), f.str("patientName"),
-            instant(f.str("date").ifBlank { f.str("createdAt") }),
+            instant(f.str("date").ifBlank { f.str("createdAt") })
+                ?: unknownInstant("$collection/$id.date", onUnreadableDate),
             items,
             f.str("notes").ifBlank { f.str("note") }
         )
@@ -1493,7 +1534,8 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
     // المسار: السحابة الأول وبعدها الطابور.
     "stores" -> Store(id, f.str("name"), f.str("phone"), f.num("opening"))
     "storePays" -> StorePay(
-        id, f.str("storeId"), f.num("amount"), instant(f.str("date")),
+        id, f.str("storeId"), f.num("amount"),
+        instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),
         f.str("note"), f.str("expenseId").ifBlank { null }
     )
     else -> null

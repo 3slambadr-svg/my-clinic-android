@@ -402,10 +402,18 @@ class Money(private val repo: ClinicRepo) {
             events.add(Triple(p.at, "دفعة " + p.method.label, piasters(p.amount) to false))
         }
         // الخصومات سطور في الكشف كمان، وإلا آخر «الرصيد بعدها» مش هو رصيد الكارت (SPEC M12).
+        // خصم تاريخه مش مفهوم **مابيتشالش** من الكشف: `balance()` بيطرحه
+        // (`discountTotal` مابيفلترش بالتاريخ)، فشيله كان بيخلّي آخر «الرصيد بعدها»
+        // في الكشف حاجة والرصيد اللي في الكارت حاجة تانية — نفس الغلطة اللي السطر
+        // اللي فوق بيمنعها. بيتحط بتاريخ ١٩٧٠ والسطر بيقول إن تاريخه مش مفهوم.
         for (d in repo.discountsOf(patientId)) {
-            val at = discountInstant(d) ?: continue
+            val at = discountInstant(d)
             val label = "خصم" + if (d.note.isBlank()) "" else " · " + d.note
-            events.add(Triple(at, label, piasters(d.amount) to false))
+            events.add(Triple(
+                at ?: unknownTime,
+                if (at == null) "$label · تاريخ مش مفهوم" else label,
+                piasters(d.amount) to false
+            ))
         }
         events.sortWith(compareBy({ it.first }, { if (it.third.second) 0 else 1 }))
         var running = 0L
@@ -476,6 +484,9 @@ fun ClinicRepo.isReady(): Boolean = when (this) {
 }
 
 fun ClinicRepo.loadError(): String? = (this as? FirestoreRepo)?.lastError
+
+/** عدد السجلات اللي تاريخها مش مفهوم — الشاشات بتعرضه، مش بتصلّحه. */
+fun ClinicRepo.unreadableDates(): Int = (this as? FirestoreRepo)?.unreadableDates ?: 0
 
 /** تاريخ سطر الخصم: `date` نص ISO يوم أو وقت كامل، زي اللي الصفحة بتكتبه. */
 private fun discountInstant(d: Discount): Instant? {
