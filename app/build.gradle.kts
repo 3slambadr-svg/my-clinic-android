@@ -141,12 +141,4 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
-    // شاشة بالدور على الـ JVM: نفس الـ lane اللي بيشتغل على كل فرع، من غير إيميوليتور.
-    // الـ BOM لازم يتكرر هنا: platform() بتسري على الـ configuration اللي اتكتبت فيه بس،
-    // ومن غيرها ui-test-junit4 بييجي بلا نسخة ويفشل وقت التقييم.
-    testImplementation(platform(libs.androidx.compose.bom))
-    testImplementation("androidx.compose.ui:ui-test-junit4")
-    // createComposeRule() بيدوّر على Activity في المانيفست، والاختبارات بتشتغل على demo،
-    // فـ demoImplementation مش debugImplementation.
-    "demoImplementation"("androidx.compose.ui:ui-test-manifest")
 }
