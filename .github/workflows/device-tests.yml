@@ -134,13 +134,26 @@ jobs:
             Q_PKG=com.drbadr.myclinic.demo;
             mkdir -p results/queued;
             adb shell am instrument -w -r -e phase seed -e class "$Q_CLASS" "$Q_RUNNER" > results/queued/phase-seed.txt 2>&1; q_seed_rc=$?;
+            # لازم نشوف العملية **قبل** القتل: `pid-after-kill.txt` فاضي هو النتيجة
+            # الصح لقتل شغال، فمابيقلش إن القتل حصل. غير كده القتل بيعدّي وهو مابيقيسش
+            # حاجة — وده اللي حصل: pid_rc=1 والملف فاضي، والعملية كانت خرجت خلاص.
+            adb shell pidof "$Q_PKG" > results/queued/pid-before-kill.txt 2>&1; q_pid_before_rc=$?;
             adb shell am force-stop "$Q_PKG"; q_kill_rc=$?;
             adb shell pidof "$Q_PKG" > results/queued/pid-after-kill.txt 2>&1; q_pid_rc=$?;
             adb shell am instrument -w -r -e phase read -e class "$Q_CLASS" "$Q_RUNNER" > results/queued/phase-read.txt 2>&1; q_read_rc=$?;
             q_fail=0;
             for q_phase in seed read; do q_file="results/queued/phase-$q_phase.txt"; if grep -q 'FAILURES!!!' "$q_file" || grep -q 'INSTRUMENTATION_FAILED' "$q_file" || grep -q 'INSTRUMENTATION_STATUS_CODE: -2' "$q_file" || grep -q 'OK (0' "$q_file" || ! grep -q 'OK (' "$q_file"; then q_fail=1; fi; done;
             if [ "$q_seed_rc" -ne 0 ] || [ "$q_read_rc" -ne 0 ]; then q_fail=1; fi;
-            printf 'queued seed_rc=%s kill_rc=%s pid_rc=%s read_rc=%s verdict=%s\n' "$q_seed_rc" "$q_kill_rc" "$q_pid_rc" "$q_read_rc" "$q_fail" | tee results/queued/verdict.txt;
+            # القتل لازم يثبت إنه قتل حاجة: عملية موجودة قبله، ومش موجودة بعده.
+            if [ "$q_pid_before_rc" -ne 0 ] || [ ! -s results/queued/pid-before-kill.txt ]; then
+              echo "KILL-MEASURED-NOTHING: the app process was not running when the kill ran, so 'the queue survived' proves nothing" | tee results/queued/kill-not-measured.txt;
+              q_fail=1;
+            fi;
+            if [ "$q_pid_rc" -eq 0 ]; then
+              echo "SURVIVED-FORCE-STOP: the process is still alive after am force-stop" | tee results/queued/kill-not-measured.txt;
+              q_fail=1;
+            fi;
+            printf 'queued seed_rc=%s kill_rc=%s pid_before_rc=%s pid_rc=%s read_rc=%s verdict=%s\n' "$q_seed_rc" "$q_kill_rc" "$q_pid_before_rc" "$q_pid_rc" "$q_read_rc" "$q_fail" | tee results/queued/verdict.txt;
             if [ "$q_fail" -ne 0 ]; then rc=1; fi;
             fi;
             if [ "${{ matrix.lane.name }}" = "api34-pixel5" ]; then TRACE_OUT="$GITHUB_WORKSPACE/results" python3 gate/probe_se.py || true; fi;

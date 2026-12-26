@@ -12,6 +12,7 @@ import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.WriteState
+import com.drbadr.myclinic.core.couldNotRead
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
@@ -166,7 +167,17 @@ class QueuedPaymentRestartTest {
         )
 
         val repo = FirestoreRepo(UID, readOnly = false)
-        assertFalse("الشبكة مقفولة، فالتحميل لازم يفشل", loadOffline(repo))
+        // الشبكة مقفولة، وفايرستور بيرد على `get()` من الكاش المحلي **بنجاح**. يعني
+        // `loaded` بيبقى true والقراية ناقصة — والفحص القديم هنا كان بيعتبر ده فشل
+        // (`assertFalse(loadOffline(repo))`)، وده كان بيوصف تطبيق سحابي مش تطبيق
+        // الدكتور: التليفون هو الأصل والسحابة للاسترجاع. اللي بيتقاس بدله: التطبيق
+        // يقول إن القراية ناقصة بدل ما يعرض عيادة فاضية كأنها الحقيقة.
+        loadOffline(repo)
+        assertTrue(
+            "قراية كلها من الكاش لازم تتعلّم إنها ناقصة — من غير كده قايمة فاضية " +
+                "بتتقري «عيادة فاضية» مش «مش قادر أقرا»",
+            repo.couldNotRead()
+        )
 
         val pay = repo.paymentsOf(PATIENT_ID).singleOrNull()
         assertEquals("الدفعة لازم تكون في المرآة بعد إعادة التشغيل", PAY_ID, pay?.id)
@@ -175,10 +186,12 @@ class QueuedPaymentRestartTest {
         assertEquals("وحالتها الحقيقية", WriteState.QUEUED, repo.writeState("payments", PAY_ID))
         println("QUEUED-RESTART: العملية الجديدة شافت الدفعة ${pay.id} بحالة ${repo.writeState("payments", PAY_ID)}")
 
-        // والشاشة: الصف مرسوم، وعلامته بتقول إنه مستني — مش صف مسدد.
+        // والشاشة: الصف مرسوم، وعلامته بتقول إنه مستني — مش صف مسدد. والصف ده
+        // موجود **رغم** إن القراية ناقصة، لأن اللي في الطابور بيتحط فوق القايمة.
         renderPayments(repo)
         rule.onNode(hasText("منى", substring = true)).assertIsDisplayed()
         rule.onNodeWithText("هيتبعت لما النت يرجع").assertIsDisplayed()
+        rule.onNode(hasText("مفيش نت ومفيش حاجة محفوظة", substring = true)).assertIsDisplayed()
     }
 
     /**
@@ -195,7 +208,13 @@ class QueuedPaymentRestartTest {
         Outbox.clear()
 
         val repo = FirestoreRepo(UID, readOnly = false)
-        assertFalse("الشبكة مقفولة، فالتحميل لازم يفشل", loadOffline(repo))
+        // نفس قراية المرحلة اللي فوق بالحرف — والفرق الوحيد إن الطابور فضي.
+        loadOffline(repo)
+        assertTrue(
+            "الضابط ده بيقيس إن الشاشة بتفرّق بين «مفيش صفوف» و«مش قادر أقرا» — " +
+                "ولو couldNotRead رجعت false يبقى القراية نجحت فعلاً والفحص مالوش معنى",
+            repo.couldNotRead()
+        )
 
         assertTrue(
             "الطابور فاضي، فمافيش صف يتخترع من العدم",
@@ -209,7 +228,7 @@ class QueuedPaymentRestartTest {
 
         // والشاشة: سطر الخطأ بيقول الحقيقة، ومفيش صف مستني بيتخترع.
         renderPayments(repo)
-        rule.onNode(hasText("البيانات ما اتحمّلتش", substring = true)).assertIsDisplayed()
+        rule.onNode(hasText("مفيش نت ومفيش حاجة محفوظة", substring = true)).assertIsDisplayed()
         rule.onNodeWithText("هيتبعت لما النت يرجع").assertDoesNotExist()
     }
 }
