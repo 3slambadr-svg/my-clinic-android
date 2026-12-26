@@ -3327,6 +3327,33 @@ def run_lock_fix():
     d = os.path.join(OUT, cid)
     os.makedirs(d, exist_ok=True)
     ensure_home()
+    # The lock control «اقفل الآن» lives in the drawer, so whatever screen is open when it is
+    # tapped is the screen the app has to come back to. Locking from home made the check demand
+    # «المرضى» of a screen that was never on display: it went red on 51954543781 while the app
+    # behaved correctly. So stand on the patients screen first, and say which screen that was.
+    tab, _ = find_scroll(cfg["tabToTapUnderLock"])
+    if not tab and cfg.get("drawerOpener"):
+        # at a big font the bar may keep the label only on the tab that is active, so the way to
+        # the patients screen can be the drawer instead of the bar. Same screen either way.
+        opener, _ = find_scroll(cfg["drawerOpener"])
+        if opener:
+            tap(*opener[0]["tap"])
+            time.sleep(1.5)
+            tab, _ = find_scroll(cfg["tabToTapUnderLock"])
+    if not tab:
+        check(cid, "lock_screen_usable", "NOT-TESTED",
+              "no «%s» control to stand on before locking, so the landing could not be judged"
+              % cfg["tabToTapUnderLock"], d)
+        return
+    tap(*tab[0]["tap"])
+    time.sleep(1.5)
+    under = texts(ui())
+    want_screen = [cfg["expectedScreenText"]] + list(cfg.get("expectedScreenTextAliases") or [])
+    if not any(any(w in x for w in want_screen) for x in under):
+        check(cid, "lock_screen_usable", "NOT-TESTED",
+              "could not reach «%s» before locking, so the landing could not be judged; on "
+              "screen: %s" % (cfg["expectedTitleAfterUnlock"], " | ".join(under[:12])), d)
+        return
     ok, why = lock_app(cfg)
     if ok is None:
         check(cid, "lock_screen_usable", "NOT-TESTED",
@@ -3420,9 +3447,21 @@ def run_lock_fix():
     if any(cfg["lockedText"] in x for x in after):
         return stop("the tap on «%s» at its own centre did not unlock the app; the screen still "
                     "says «%s»" % (rec["submit_label"], cfg["lockedText"]))
-    if not any(cfg["expectedScreenText"] in x for x in after):
-        return stop("the app unlocked but did not land on the patients screen: %s"
-                    % " | ".join(after[:12]))
+    rec["unlocked"] = True
+    # the drawer is how the lock was reached, and the app puts it back as it was: close it the
+    # way a person would before asking what screen they are on.
+    if any(cfg["drawerMarker"] in x for x in after):
+        sh("input", "keyevent", "4")
+        time.sleep(1.0)
+        after = texts(ui())
+        rec["closed_the_drawer"] = True
+    rec["after_texts"] = after[:25]
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump(rec, f, ensure_ascii=False, indent=1)
+    want_screen = [cfg["expectedScreenText"]] + list(cfg.get("expectedScreenTextAliases") or [])
+    if not any(any(w in x for w in want_screen) for x in after):
+        return stop("the app unlocked but did not come back to «%s», the screen it was locked on: "
+                    "%s" % (cfg["expectedTitleAfterUnlock"], " | ".join(after[:12])))
     if kb is None:
         kdetail = ("the keyboard edge could not be read from the dump, so what proves nothing was "
                    "covering it is that the tap at its centre unlocked the app")
@@ -3430,9 +3469,11 @@ def run_lock_fix():
         kdetail = ("the control ends at y=%d, above the keyboard at y=%d (%s)"
                    % (box[3], kb, ksrc))
     check(cid, "lock_screen_usable", "PASS",
-          "no bar on the lock screen; «%s» is [%d,%d][%d,%d], %s; a tap at its centre with the "
-          "right password unlocked and landed on «%s»"
-          % (rec["submit_label"], box[0], box[1], box[2], box[3], kdetail,
+          "locked while «%s» was on screen, and no bar drawn on the lock screen; «%s» is "
+          "[%d,%d][%d,%d], %s; a tap at its centre with the right password unlocked and came "
+          "back to «%s»"
+          % (cfg["expectedTitleAfterUnlock"], rec["submit_label"],
+             box[0], box[1], box[2], box[3], kdetail,
              cfg["expectedTitleAfterUnlock"]), d)
 
 
