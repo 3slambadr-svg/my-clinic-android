@@ -26,6 +26,7 @@ import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Discount
 import com.drbadr.myclinic.core.FirestoreRepo
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
@@ -64,6 +65,12 @@ fun PatientTabs(
     // التعديل مايتعرضش قبل ما المستودع يحمّل: حوار على قايمة فاضية معناه تعديل على
     // دفعة مش موجودة. النسخة التجريبية محمّلة بطبيعتها.
     val canEditPay = canMoney && (repo !is FirestoreRepo || repo.isLoaded())
+    // الزيارة اللي الدكتور طلب يمسحها — الحوار بيتفتح باسم المريض وتاريخ الزيارة والمبلغ
+    // المدفوع، عشان مسح زيارة فلوس مش ضغطة صامتة
+    var askDeleteVisit by remember { mutableStateOf<Visit?>(null) }
+    // رسالة بعد المسح: الصفحة بتقول «الزيارة اتمسحت» أو «الزيارة وN دفعة اتمسحوا»،
+    // والتطبيق كان بيقفل الحوار ويرسم من غير ما يقول حاجة
+    var notice by remember { mutableStateOf<String?>(null) }
 
     ClinicCard {
         // شرايط التابات بعرض كلامها وبتتزحلق أفقيًا: الوزن الثابت كان بيقص
@@ -83,7 +90,23 @@ fun PatientTabs(
             // الزيارة زي جدول الزيارات في الصفحة (app.js:2251): بنودها بسعر كل واحد
             // (`recItemsHTML`)، وبعدها سطر الخصم لو فيه، والسعر في الآخر — مش رقم واحد
             // مكان اللي اتعمل.
-            "visits" -> visits.forEach { v -> VisitRow(v, canSeeMoney) }
+            // «اتدفع» و«الباقي» زي عمودين الصفحة (`app.js:2250-2252`): الدفعة اللي مربوطة
+            // بالزيارة دي بس (`visitPaid`)، والباقي = الصافي ناقصها. الدفعة اللي على الحساب
+            // من غير زيارة مش بتتحسب هنا — ده اللي بتعمله الصفحة بالحرف.
+            "visits" -> visits.forEach { v ->
+                val paid = if (canSeeMoney) {
+                    pays.filter { it.visitId == v.id }.sumOf { it.amount }
+                } else 0.0
+                VisitRow(
+                    v, canSeeMoney, paid,
+                    onDelete = if (canDelete) ({
+                        // مش بنعرض المسح على صورة ناقصة: لو الدفعات ماحمّلتش، «مفيش
+                        // دفعات» مش حقيقة، والمسح على كده بيسيب دفعات يتيمة في السحابة
+                        if (repo.isLoaded()) askDeleteVisit = v
+                        else notice = "البيانات لسه ماحمّلتش — جرّب تاني قبل ما تمسح"
+                    }) else null
+                )
+            }
             "payments" -> if (!canMoney) {
                 Text(
                     "المدفوعات محتاجة صلاحية الحسابات — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
@@ -159,6 +182,97 @@ fun PatientTabs(
                 color = pal.muted
             )
         }
+
+        // حوار مسح الزيارة — نفس كلام الصفحة القديمة بالحرف (`deleteVisitModal`،
+        // app.js:3638-3658): اسم المريض والتاريخ والسعر، وعدد الدفعات المربوطة وإجماليها،
+        // والخيارين اللي الصفحة بتديهم: تمسحهم معاها، أو تسيبهم في الحساب.
+        askDeleteVisit?.let { v ->
+            val linked = pays.filter { it.visitId == v.id }
+            val paidTotal = linked.sumOf { it.amount }
+            // المبلغ اللي بيتشال من الحساب هو اللي الحساب نفسه بيحسبه (`visitNet`)، مش
+            // `priceOverride ?: total` — الاتنين بيختلفوا لما الخصم أكبر من البنود،
+            // والحوار كان بيوعد برقم غير اللي بيتشال فعلًا
+            val money = Money(repo)
+            val shownNet = money.text(money.visitNet(v))
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { askDeleteVisit = null },
+                title = { Text("حذف الزيارة") },
+                text = {
+                    Column {
+                        Text(
+                            patient.name + " — " + Fmt.date(v.at) + " · " + shownNet,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (linked.isNotEmpty()) {
+                            Text(
+                                "فيه " + linked.size + " دفعة متسجلة على الزيارة دي بإجمالي " + Fmt.money(paidTotal) + ".",
+                                Modifier.padding(top = 6.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = pal.muted
+                            )
+                            Text(
+                                "لو مسحت الزيارة وسِبتهم: الفلوس هتفضل على حساب المريض — لو الزيارة " +
+                                    "كانت متسدة يبقى له رصيد، ولو فيه زيارة تانية عليها فلوس هتتحسب " +
+                                    "عليها هي، لأن الدفعة مش هتبقى مربوطة بحاجة.",
+                                Modifier.padding(top = 4.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = pal.muted
+                            )
+                            OutlinedButton(
+                                onClick = {
+                                    repo.deleteVisit(v.id, true)
+                                    askDeleteVisit = null
+                                    notice = "الزيارة و" + linked.size + " دفعة اتمسحوا"
+                                    state.bumpRevision()
+                                },
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                colors = androidx.compose.material3.ButtonDefaults
+                                    .outlinedButtonColors(contentColor = pal.danger)
+                            ) { Text("امسح الزيارة والدفعات", maxLines = 1, softWrap = false) }
+                            OutlinedButton(
+                                onClick = {
+                                    repo.deleteVisit(v.id, false)
+                                    askDeleteVisit = null
+                                    notice = "الزيارة اتمسحت والدفعات فضلت في الحساب"
+                                    state.bumpRevision()
+                                },
+                                modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                            ) { Text("امسح الزيارة واسيب الدفعات", maxLines = 1, softWrap = false) }
+                        } else {
+                            Text(
+                                "مفيش دفعات مربوطة بالزيارة دي.",
+                                Modifier.padding(top = 6.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = pal.muted
+                            )
+                            OutlinedButton(
+                                onClick = {
+                                    repo.deleteVisit(v.id, false)
+                                    askDeleteVisit = null
+                                    notice = "الزيارة اتمسحت"
+                                    state.bumpRevision()
+                                },
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                colors = androidx.compose.material3.ButtonDefaults
+                                    .outlinedButtonColors(contentColor = pal.danger)
+                            ) { Text("امسح الزيارة", maxLines = 1, softWrap = false) }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { askDeleteVisit = null }) { Text("رجوع") }
+                }
+            )
+        }
+        notice?.let {
+            Text(
+                it,
+                Modifier.padding(top = 6.dp),
+                style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                color = pal.muted
+            )
+        }
     }
 }
 
@@ -219,7 +333,12 @@ private fun Line(
  * `recItemsHTML` (البنود ثم الخصم) ونفس عمود السعر اللي بيحط «الخدمات X» تحت الصافي.
  */
 @Composable
-private fun VisitRow(v: Visit, showPrices: Boolean = true) {
+private fun VisitRow(
+    v: Visit,
+    showPrices: Boolean = true,
+    paid: Double = 0.0,
+    onDelete: (() -> Unit)? = null
+) {
     val pal = LocalPalette.current
     val items = visitItems(v)
     val disc = visitDiscount(v)
@@ -274,6 +393,49 @@ private fun VisitRow(v: Visit, showPrices: Boolean = true) {
                 fontWeight = FontWeight.Bold,
                 color = pal.accent
             )
+        }
+        // وأخيرًا السطر اللي الصفحة بتقوله في عمودين («اتدفع» و«الباقي»): الرقم اللي
+        // اتدفع على الزيارة دي، واللي لسه عليها. من غيرهم الطبيب يشوف الزيارة كلفت كام
+        // ومايشوفش فاضل عليها كام — وده نص شغله.
+        if (showPrices) {
+            val rest = net - paid
+            Row(
+                Modifier.fillMaxWidth().padding(top = 4.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Text(
+                    "اتدفع " + (if (paid > 0.0) Fmt.money(paid) else "—"),
+                    Modifier.weight(1f),
+                    style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                    color = pal.muted
+                )
+                Text(
+                    when {
+                        rest > 0.004 -> "الباقي " + Fmt.money(rest)
+                        net > 0.004 -> "مسدد"
+                        disc > 0.0 -> "بالخصم"
+                        else -> "مدفعش"
+                    },
+                    style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                    color = if (rest > 0.004) pal.warn else pal.muted
+                )
+            }
+        }
+        // ملاحظات الزيارة — عمود «ملاحظات» في جدول الصفحة
+        if (v.notes.isNotBlank()) {
+            Text(
+                v.notes,
+                Modifier.padding(top = 3.dp),
+                style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                color = pal.muted
+            )
+        }
+        // ومسح الزيارة: في الصفحة زر سلّة في آخر كل صف (`app.js:2255`)، ولازم يفضل
+        // موجود — الزيارة اللي اتسجلت غلط مالهاش طريقة تتشال من غير كده
+        if (onDelete != null) {
+            TextButton(onClick = onDelete) {
+                Text("مسح الزيارة", style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta), color = pal.danger)
+            }
         }
     }
 }

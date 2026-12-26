@@ -34,6 +34,11 @@ data class Visit(
     val priceOverride: Double? = null,
     val isFollowUp: Boolean = false,
     /**
+     * ملاحظات الزيارة — عمود «ملاحظات» في جدول الزيارات (`app.js:2252`). الزيارات القديمة
+     * اتعملت قبل الحقل ده، وبتتقرا فاضية بدل ما تبان ناقصة أو تكسر القراية.
+     */
+    val notes: String = "",
+    /**
      * الحجز اللي الزيارة اتسجلت منه. مسح الحجز **مابيمسحش** الزيارة — هي حساب مش ميعاد —
      * بس بيشيل الرقم ده عشان مايفضلش صف بيشاور على ممسوح (`app.js:3722`).
      */
@@ -289,6 +294,25 @@ interface ClinicRepo {
     fun followUps(): List<FollowUp>
     fun visitsOf(patientId: String): List<Visit>
     fun paymentsOf(patientId: String): List<Payment>
+
+    /**
+     * هل البيانات دي متحمّلة فعلًا من السحابة؟
+     *
+     * المسح بيعتمد على معرفة الدفعات المربوطة بالزيارة. لو التحميل فشل، الليستة فاضية
+     * **مش لأن مفيش دفعات، بل لأننا مش عارفين** — والمسح على صورة ناقصة بيسيب دفعات في
+     * السحابة بتشاور على زيارة ممسوحة. الشاشة بتسأل السؤال ده قبل ما تعرض المسح أصلًا.
+     * النسخة التجريبية دايمًا متحمّلة.
+     */
+    fun isLoaded(): Boolean = true
+
+    /**
+     * مسح زيارة — نفس مسار `delVisit` في الصفحة (`app.js:3638-3669`): الزيارة بتتشال،
+     * والدفعات المربوطة بيها إما بتتشال معاها، أو بتفضل في حساب المريض من غير ما تكون
+     * مربوطة بزيارة (`visitId` بتتفضّى) — عشان مايفضلش رقم زيارة ممسوحة معلّق في دفعة.
+     * الافتراضي **بيفشل** مش بينجح: مستودع مابيمسحش لازم يقول «ماتمسحش».
+     */
+    fun deleteVisit(id: String, withPayments: Boolean): WriteReceipt =
+        WriteReceipt("visits", id, WriteState.FAILED)
     fun services(): List<Service>
     fun expenses(): List<Expense>
     fun supplies(): List<Supply>
@@ -599,7 +623,10 @@ class DemoRepo(
         Service("s5", "إعادة معالجة", 1500.0)
     )
     private val visitList = mutableListOf(
-        Visit("v1", "p1", Instant.now().minusSeconds(86400 * 3), listOf(VisitLine("s2", "حشو", 400.0))),
+        // ملاحظة عربي في البيانات التجريبية: `adb shell input text` مايوصّلش عربي،
+        // فالسطر العربي في عمود «ملاحظات» بيتقاس من هنا بدل ما يفضل من غير قياس.
+        Visit("v1", "p1", Instant.now().minusSeconds(86400 * 3), listOf(VisitLine("s2", "حشو", 400.0)),
+            notes = "مراجعة حشو بعد التخدير"),
         Visit("v2", "p2", Instant.now().minusSeconds(86400 * 10), listOf(VisitLine("s3", "تنظيف جير", 250.0)))
     )
     private val paymentList = mutableListOf(
@@ -902,6 +929,23 @@ class DemoRepo(
 
     override fun addVisit(v: Visit) {
         visitList.add(v)
+    }
+
+    override fun deleteVisit(id: String, withPayments: Boolean): WriteReceipt {
+        val existed = visitList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("visits", id, WriteState.FAILED)
+        val linked = paymentList.filter { it.visitId == id }
+        if (withPayments) {
+            paymentList.removeAll { it.visitId == id }
+            linked.forEach { queue("payments", it.id) }
+        } else {
+            // الدفعة بتفضل في الحساب، ورقم الزيارة الممسوحة بيتفضّى
+            paymentList.forEachIndexed { i, p ->
+                if (p.visitId == id) paymentList[i] = p.copy(visitId = "")
+            }
+        }
+        queue("visits", id)
+        return WriteReceipt("visits", id, WriteState.QUEUED)
     }
 
     /** مسح حجز بالمسار اللي في الصفحة: المتابعة اللي جاء منها بترجع، واللي جوه منه بتتشال. */
