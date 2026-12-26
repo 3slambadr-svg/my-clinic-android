@@ -45,8 +45,15 @@ def main():
     green = [r for r in rows if r.get("verdict") == "PASS"]
     red = [r for r in rows if r.get("verdict") == "FAIL"]
     lost = [r for r in rows if r.get("verdict") not in ("PASS", "FAIL")]
-    out.append("%d lane job(s): **%d green, %d red, %d with no verdict**."
-               % (len(rows), len(green), len(red), len(lost)))
+    # «no verdict» covered two different things: a lane that could not judge a check on this
+    # device, and a lane that never started. They are not the same sentence to a person reading
+    # the run page, so they are counted apart.
+    never = [r for r in lost if r.get("verdict") == "NOT-MEASURED"]
+    out.append("%d lane job(s): **%d green, %d red, %d with no verdict, %d that never measured "
+               "anything**." % (len(rows), len(green), len(red), len(lost) - len(never), len(never)))
+    for r in never:
+        out.append("- **%s · %s never measured anything**: %s"
+                   % (r.get("lane"), r.get("group"), r.get("not_measured_why") or "no reason recorded"))
     out.append("")
     out.append("| lane | group | Android | screen | locale | font | checks | pass | fail | not tested | verdict | seconds |")
     out.append("|---|---|---|---|---|---|---|---|---|---|---|---|")

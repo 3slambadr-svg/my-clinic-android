@@ -8,6 +8,7 @@ emulator so a broken driver fails in seconds instead of after a 6 minute boot.
     python3 gate/selftest.py
 """
 
+import importlib
 import os
 import sys
 
@@ -108,6 +109,25 @@ def main():
        verdict(chatter, True, PATIENTS, PATIENTS) == "IN_PROCESS_ROUTE")
     ok("verdict_am_crash_is_a_crash",
        verdict("", False, PATIENTS, PATIENTS, events="12-23 22:00:00.100  545  571 I am_crash: [1234,0,com.drbadr.myclinic.demo,1]") == "CRASH")
+
+    # a lane that never installed the app may not publish a verdict
+    import tempfile
+    lane = importlib.import_module("lane")
+    real_sh = drive.sh
+    try:
+        drive.sh = lambda *a, **k: ""
+        got, why = lane.did_measure(tempfile.mkdtemp())
+        ok("not_measured_when_the_app_never_installed", got is False and "never installed" in why, why)
+        drive.sh = lambda *a, **k: "package:com.drbadr.myclinic.demo"
+        d = tempfile.mkdtemp()
+        got, why = lane.did_measure(d)
+        ok("not_measured_when_no_check_wrote_evidence", got is False and "no check wrote" in why, why)
+        os.makedirs(os.path.join(d, "C05"))
+        open(os.path.join(d, "C05", "verdict.json"), "w").write("{}")
+        got, why = lane.did_measure(d)
+        ok("measured_when_the_app_is_there_and_a_check_left_evidence", got is True, why)
+    finally:
+        drive.sh = real_sh
 
     # the pre-push rule: a harness-only commit must not start a lane round by accident
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "gate"))

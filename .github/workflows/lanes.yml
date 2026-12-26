@@ -208,6 +208,10 @@ jobs:
             echo "::error::this lane failed: $failed"
             exit 1
           fi
+          if [ "$verdict" = "NOT-MEASURED" ]; then
+            echo "::error::this lane measured nothing: the app never installed, or no check wrote evidence. A lane that never started is not a failing test."
+            exit 1
+          fi
           if [ "$verdict" = "NOT-TESTED" ]; then
             echo "::error::this lane could not judge $gaps on this device: red job, no verdict counted"
             exit 1

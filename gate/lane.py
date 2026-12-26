@@ -114,6 +114,31 @@ def annotate(out, lane, ran, ids):
     open(sm, "w", encoding="utf-8").write("\n".join(kept) + "\n")
 
 
+def did_measure(out):
+    """(did_measure, why). False when the app never landed on the device or no check wrote evidence.
+
+    Two separate ways a lane can look busy and measure nothing: the APK was never installed (the
+    emulator action ran a script that died before `adb install`), or the checks ran but every one
+    of them stopped before writing a verdict. Both are facts about the lane, not about the app,
+    and neither may publish a verdict.
+    """
+    try:
+        pkgs = drive.sh("pm", "list", "packages", drive.PKG) or ""
+    except Exception as e:
+        return False, "could not ask the device what is installed: %s" % e
+    if drive.PKG not in pkgs:
+        return False, ("the app was never installed on this device: `pm list packages` has no %s"
+                       % drive.PKG)
+    dirs = []
+    if os.path.isdir(out):
+        dirs = [x for x in os.listdir(out) if os.path.isdir(os.path.join(out, x))]
+    with_verdict = [x for x in dirs if os.path.exists(os.path.join(out, x, "verdict.json"))]
+    if not with_verdict:
+        return False, ("the app was installed but no check wrote a verdict.json, so nothing was "
+                       "measured")
+    return True, "installed, and %d check(s) wrote evidence" % len(with_verdict)
+
+
 def write_lane_json(out, lane, ids, ran, rc, secs, setup):
     counts = {}
     for r in drive.RESULTS:
@@ -130,8 +155,15 @@ def write_lane_json(out, lane, ids, ran, rc, secs, setup):
         dev = json.load(open(os.path.join(out, "device.json"), encoding="utf-8"))
     except Exception:
         dev = {}
+    # Did this lane measure the app at all? A lane that never installed the APK still produced a
+    # verdict tonight — the run page said «no files found at results/queued» and reported it as a
+    # test failure, which reads as the app failing when the lane never started. Same rule as
+    # NOT-COMPILED: name the state, and name it before the verdict rather than after it.
+    measured, measured_why = did_measure(out)
     if dev.get("device_never_usable"):
         verdict = "NOT-TESTED"
+    elif not measured:
+        verdict = "NOT-MEASURED"
     elif rc == 0:
         verdict = "PASS"
     elif not [r for r in drive.RESULTS if str(r.get("status", "")).startswith("FAIL")] \
@@ -161,6 +193,8 @@ def write_lane_json(out, lane, ids, ran, rc, secs, setup):
         "run_id": os.environ.get("GITHUB_RUN_ID", ""),
         "setup": setup,
         "device_never_usable": bool(dev.get("device_never_usable")),
+        "measured": measured,
+        "not_measured_why": None if measured else measured_why,
     }
     path = os.environ.get("LANE_JSON") or os.path.join(out, "lane.json")
     with open(path, "w", encoding="utf-8") as f:
