@@ -3496,8 +3496,9 @@ def run_lock_fix():
           % (cfg["expectedTitleAfterUnlock"], rec["submit_label"],
              box[0], box[1], box[2], box[3], kdetail, fg,
              (", with «%s» on screen" % cfg["expectedTitleAfterUnlock"])
-             if on_patients else " (the drawer over home, «%s» reachable in it)"
-             % cfg["expectedTitleAfterUnlock"]), d)
+             if on_patients else
+             " (the drawer open over the screen it locked on, as it was; the bar shows «%s» "
+             "active in it)" % cfg["expectedTitleAfterUnlock"]), d)
 
 
 def main():
