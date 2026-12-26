@@ -148,7 +148,11 @@ fun HomeScreen(state: AppState) {
             Column(Modifier.padding(18.dp)) {
                 Text(
                     "أهلاً " + displayName(state),
-                    style = TextStyle(fontSize = TS.hero, fontWeight = FontWeight.ExtraBold, color = p.onFill)
+                    // أبيض في الوضعين، مش onFill: الهيرو تدرّجه ثابت غامق في النهار والليل،
+                    // وonFill بيقلب غامق في الليل — فالتحية كانت 2.70 على آخر التدرّج.
+                    // أبيض = 5.47 عند أول التدرّج و6.37 عند آخره.
+                    style = TextStyle(fontSize = TS.hero, fontWeight = FontWeight.ExtraBold,
+                        color = androidx.compose.ui.graphics.Color.White)
                 )
                 Text(
                     Fmt.date(today.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()),
