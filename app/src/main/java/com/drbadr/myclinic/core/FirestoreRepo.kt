@@ -1001,7 +1001,7 @@ class FirestoreRepo(
         if (idx >= 0) supplyList[idx] = s else supplyList.add(s)
         val supplyFields = mapOf(
             "name" to s.name, "qty" to s.qty, "minQty" to s.minQty, "storeId" to s.storeId,
-            "status" to s.status, "orderedAt" to s.orderedAt,
+            "status" to s.status, "orderedAt" to s.orderedAt, "note" to s.note,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )
         return if (idx >= 0) patchExisting("supplies", s.id, supplyFields) { supplyList.removeAll { it.id == s.id } }
@@ -1055,6 +1055,26 @@ class FirestoreRepo(
     }
 
     override fun supplyTemplate(): String = supplyTemplateCache
+
+    /**
+     * حفظ نص رسالة المستلزمات على مستند العيادة — نفس `patchClinic({supplyTemplate})` عند
+     * الصفحة (app.js:5665): حقل واحد، فبيوصل لكل الأجهزة، والاسم واحد فالصفحة والتطبيق
+     * بيقروا نص بعض.
+     */
+    override fun saveSupplyTemplate(text: String): WriteReceipt {
+        refuseWrite("حفظ نص رسالة المستلزمات")
+        val clean = text.trim()
+        supplyTemplateCache = clean
+        val key = "clinic/supplyTemplate"
+        writeStates[key] = WriteState.QUEUED
+        clinic.set(mapOf("supplyTemplate" to clean), com.google.firebase.firestore.SetOptions.merge())
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED }
+            .addOnFailureListener { e ->
+                writeStates[key] = WriteState.QUEUED
+                lastError = "حفظ نص رسالة المستلزمات فشل: ${e.message}"
+            }
+        return WriteReceipt("clinic", "supplyTemplate", writeState("clinic", "supplyTemplate"))
+    }
 
     override fun setSupplyStore(itemId: String, storeId: String): WriteReceipt {
         refuseWrite("نقل مستلزمات")
@@ -1436,7 +1456,9 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
     "supplies" -> Supply(
         id, f.str("name"), f.num("qty").toInt(),
         if (f.has("minQty")) f.num("minQty").toInt() else 0,
-        f.str("storeId"), f.str("status").ifBlank { "pending" }, f.str("orderedAt")
+        f.str("storeId"), f.str("status").ifBlank { "pending" }, f.str("orderedAt"),
+        // الاسم زي الصفحة: `note` (app.js:5635). صف قديم مالوش الحقل بيقرا فاضي، مش بيرمي.
+        note = f.str("note")
     )
     "prescriptions" -> {
         // البنود والملاحظات بتيجي مع الروشتة — روشتة فاضية بتطبع ورقة بيضة.

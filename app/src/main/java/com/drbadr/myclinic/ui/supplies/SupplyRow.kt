@@ -102,6 +102,8 @@ private fun PillInActions(state: SupplyState) {
 private fun supplyLine(item: Supply): String = buildString {
     append("× ")
     append(item.qty)
+    // الملاحظة بعد الكمية زي الصفحة (`app.js:4495`: «× qty · note · اتبعت …»).
+    if (item.note.isNotBlank()) append(" · ").append(item.note)
     if (item.minQty > 0) append(" · الحد الأدنى ").append(item.minQty)
     if (item.orderedAt.isNotBlank()) {
         append(" · اتبعت ")
@@ -177,7 +179,10 @@ fun OrphanSupplyRow(
     onAssign: () -> Unit,
     onDelete: () -> Unit
 ) {
-    SupplyItemRow(item.name, "× ${item.qty}") {
+    SupplyItemRow(
+        item.name,
+        "× ${item.qty}" + if (item.note.isBlank()) "" else " · ${item.note}"
+    ) {
         PillInActions(SupplyState.of(item.status))
         TextButton(onClick = onAssign) { Text("حدد استور") }
         IconButton(onClick = onDelete) {

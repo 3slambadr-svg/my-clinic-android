@@ -785,24 +785,6 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
 }
 
 @Composable
-fun SuppliesScreen(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
-        state.repo.supplies().forEach { s ->
-            CardBox {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(s.name, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        if (s.low) "قرب يخلص (${s.qty})" else "متاح (${s.qty})",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (s.low) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun PrescriptionsScreen(state: AppState) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         state.repo.prescriptions().forEach { rx ->
