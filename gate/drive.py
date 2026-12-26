@@ -3250,6 +3250,192 @@ def write_summary(sha, md5, version):
 
 # ---------------------------------------------------------------- main
 
+def _c28_box(b):
+    m = re.findall(r"\[(-?\d+),(-?\d+)\]", b or "")
+    if len(m) < 2:
+        return None
+    (x1, y1), (x2, y2) = [(int(a), int(c)) for a, c in m[:2]]
+    return (x1, y1, x2, y2)
+
+
+def _c28_button(xml, labels):
+    """«دخول» as the screen draws it: the label the person reads and the box a finger hits.
+
+    uiautomator lists the label rect and, around it, a clickable view whose rect is the control.
+    Measuring the label alone understates the control, and measuring the whole screen overstates
+    it, so the geometry comes from the nearest clickable ancestor of the label.
+    """
+    import xml.etree.ElementTree as ET
+    try:
+        root = ET.fromstring(xml)
+    except Exception:
+        return None, None, None
+    parent = {c: p for p in root.iter() for c in p}
+    for n in root.iter("node"):
+        t = (n.get("text") or "").strip() or (n.get("content-desc") or "").strip()
+        if t not in labels:
+            continue
+        rect = _c28_box(n.get("bounds"))
+        anc = parent.get(n)
+        click = None
+        while anc is not None:
+            if (anc.get("clickable") or "") == "true":
+                click = _c28_box(anc.get("bounds"))
+                break
+            anc = parent.get(anc)
+        return t, rect, (click or rect)
+    return None, None, None
+
+
+def _c28_keyboard_top(xml):
+    """Where the app's window stops, which is where the keyboard starts.
+
+    uiautomator does not list the keyboard window, so `ime_top()` reads None while a panel is up
+    and the geometry would then say nothing about whether the button is covered. The app's own
+    content window is resized to the space left above the IME, so its bottom edge is the keyboard
+    top, measured from the same dump the button was measured from.
+    """
+    import xml.etree.ElementTree as ET
+    try:
+        root = ET.fromstring(xml)
+    except Exception:
+        return None
+    for n in root.iter("node"):
+        if (n.get("resource-id") or "") == "android:id/content":
+            b = _c28_box(n.get("bounds"))
+            if b:
+                return b[3]
+    return None
+
+
+def run_lock_fix():
+    """C28: the lock screen after the bottom bar came off it.
+
+    C12d asked "did the tap under the lock land on the screen we tapped". On a lock screen with
+    no bar there is no tab to tap, so it taps nothing, records no screen, and passes on Home: a
+    green about nothing. It is retired for this purpose. C28 asks the four things the fix has to
+    deliver, at whatever font the lane runs at, and leaves a frame of every state:
+
+      1. the bar is not drawn on the lock screen at all;
+      2. «دخول» is fully inside the visible area with the keyboard UP, so nobody has to discover
+         that the keyboard must be dismissed before the button can be tapped;
+      3. tapping it, with the right password typed, unlocks and lands on the patients screen;
+      4. a frame of each of those states.
+    """
+    cfg = CFG["lock"]
+    cid = "C28"
+    d = os.path.join(OUT, cid)
+    os.makedirs(d, exist_ok=True)
+    ensure_home()
+    ok, why = lock_app(cfg)
+    if ok is None:
+        check(cid, "lock_screen_usable", "NOT-TESTED",
+              "the lock control is not in this build: %s" % why, d)
+        return
+    if not ok:
+        check(cid, "lock_screen_usable", "FAIL", "the app did not lock: %s" % why, d)
+        return
+
+    def stop(detail):
+        shot(os.path.join(d, "shot_after.png"))
+        check(cid, "lock_screen_usable", "FAIL", detail, d)
+
+    shot(os.path.join(d, "lock_01_locked.png"))
+    t0 = texts(ui())
+    if not any(cfg["lockedText"] in x for x in t0):
+        return stop("the app is not showing «%s», so the lock screen was never reached"
+                    % cfg["lockedText"])
+    spec = CFG.get("bottomNavSpec") or []
+    drawn = sorted({x.strip() for x in t0 if x.strip() in spec})
+    if len(drawn) >= 3:
+        return stop("the bottom bar is still drawn on the lock screen: %s" % ", ".join(drawn))
+
+    hits, _ = find_scroll(cfg["passwordRoute"])
+    if not hits:
+        return stop("no «%s» control on the lock screen, so the password route could not open"
+                    % cfg["passwordRoute"])
+    tap(*hits[0]["tap"])
+    time.sleep(1.3)
+    edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
+    if not edits:
+        return stop("the password route opened with no field to type in")
+    tap(*center(edits[0]["bounds"]))
+    time.sleep(1.2)
+    if not ime_shown():
+        return stop("the keyboard did not come up after tapping the password field, so the state "
+                    "a person is actually in was never reached")
+    xml = ui()
+    with open(os.path.join(d, "ui_keyboard_open.xml"), "w", encoding="utf-8") as f:
+        f.write(xml)
+    shot(os.path.join(d, "lock_02_keyboard_open.png"))
+    nodes, _ = parse(xml)
+    sub = [n for n in nodes
+           if ((n["text"] or "").strip() in cfg["submitLabels"]
+               or (n["content-desc"] or "").strip() in cfg["submitLabels"])]
+    if not sub:
+        return stop("with the keyboard up there is no «%s» control on the screen at all"
+                    % "/".join(cfg["submitLabels"]))
+    label, lrect, box = _c28_button(xml, cfg["submitLabels"])
+    itop = ime_top()
+    cbot = _c28_keyboard_top(xml)
+    kb = cbot if cbot is not None else itop
+    ksrc = ("the app window ends at y=%d, where the keyboard starts" % cbot
+            if cbot is not None else
+            ("the keyboard window starts at y=%d" % itop if itop is not None else
+             "no keyboard edge in the dump"))
+    # `sh` is the shell helper. Naming the screen size `sw, sh` shadowed it and the typing step
+    # died with «'int' object is not callable»: the check measured its four things and then
+    # crashed on the one that types the password.
+    scr_w, scr_h = _screen_size()
+    rec = {"submit_label": label or (sub[0]["text"] or sub[0]["content-desc"] or "").strip(),
+           "label_bounds": sub[0]["bounds"],
+           "control_bounds": ("[%d,%d][%d,%d]" % box) if box else None,
+           "ime_top": itop, "app_window_bottom": cbot, "keyboard_top": kb,
+           "keyboard_top_source": ksrc, "screen": [scr_w, scr_h]}
+    with open(os.path.join(d, "geometry.json"), "w", encoding="utf-8") as f:
+        json.dump(rec, f, ensure_ascii=False, indent=1)
+    if not box:
+        return stop("the «%s» control reports no size, so it cannot be tapped where it is drawn"
+                    % rec["submit_label"])
+    if kb is not None and box[3] > kb:
+        return stop("«%s» ends at y=%d but the keyboard starts at y=%d (%s): %d px of the control "
+                    "are under the keyboard, so the keyboard has to be dismissed to tap it"
+                    % (rec["submit_label"], box[3], kb, ksrc, box[3] - kb))
+    if box[0] < 0 or box[2] > scr_w or box[1] < 0 or box[3] > scr_h:
+        return stop("«%s» is not inside the screen: the control is [%d,%d][%d,%d] on a %dx%d "
+                    "screen" % (rec["submit_label"], box[0], box[1], box[2], box[3],
+                                scr_w, scr_h))
+    rec["fully_above_keyboard"] = (kb is not None and box[3] <= kb)
+
+    sh("input", "text", cfg["testPassword"])
+    time.sleep(0.6)
+    shot(os.path.join(d, "lock_03_typed.png"))
+    tap((box[0] + box[2]) // 2, (box[1] + box[3]) // 2)
+    time.sleep(2.0)
+    after = texts(ui())
+    shot(os.path.join(d, "lock_04_after_tap.png"))
+    rec["after_texts"] = after[:25]
+    with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+        json.dump(rec, f, ensure_ascii=False, indent=1)
+    if any(cfg["lockedText"] in x for x in after):
+        return stop("the tap on «%s» at its own centre did not unlock the app; the screen still "
+                    "says «%s»" % (rec["submit_label"], cfg["lockedText"]))
+    if not any(cfg["expectedScreenText"] in x for x in after):
+        return stop("the app unlocked but did not land on the patients screen: %s"
+                    % " | ".join(after[:12]))
+    if kb is None:
+        kdetail = ("the keyboard edge could not be read from the dump, so what proves nothing was "
+                   "covering it is that the tap at its centre unlocked the app")
+    else:
+        kdetail = ("the control ends at y=%d, above the keyboard at y=%d (%s)"
+                   % (box[3], kb, ksrc))
+    check(cid, "lock_screen_usable", "PASS",
+          "no bar on the lock screen; «%s» is [%d,%d][%d,%d], %s; a tap at its centre with the "
+          "right password unlocked and landed on «%s»"
+          % (rec["submit_label"], box[0], box[1], box[2], box[3], kdetail,
+             cfg["expectedTitleAfterUnlock"]), d)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     if not APK or not os.path.exists(APK):
@@ -3344,6 +3530,8 @@ def main():
         # شاشة القفل بقت من غير شريط، فـC12d (الشاشة اللي اتلمست تحت القفل) اتقاعد —
         # والحكم الجديد على العيب اللي الدكتور قابله: «دخول» على الشاشة والدوسة توصل.
         guarded(run_lock_button, CFG["lock"]["id"] + "e", "lock_button_tap_unlocks_at_font_13")
+    if want("lockfix"):
+        guarded(run_lock_fix, "C28", "lock_screen_usable")
     # C30 asks whether the build he would install reaches its first screen. On the demo package
     # there is no sign-in to reach, so running it there is a red that says nothing about the app
     # — and a red that always burns teaches everyone to ignore red.
