@@ -983,6 +983,16 @@ def run_path(cfg, phase, round_no):
             h = max(hits, key=lambda x: x["tap"][1])
         elif cfg.get("pick") == "highest":
             h = min(hits, key=lambda x: x["tap"][1])
+        # A rectangle read while a drawer is still animating is where the row WAS. C24r2 on
+        # 51978894758 read «الإعدادات» at y1501-1521 and the drawer settled 128 px higher before
+        # the tap fired at y1523, so the tap missed the row and the check called the app silent.
+        # Read until the label stops moving, then tap where it actually is.
+        for _ in range(5):
+            nxt = find(ui(), cfg["tap"])
+            if not nxt or nxt[0]["bounds"] == h["bounds"]:
+                break
+            h = nxt[0]
+            time.sleep(0.35)
         rec["label"] = h["label"]
         rec["tap"] = list(h["tap"])
         rec["target_bounds"] = h["bounds"]
