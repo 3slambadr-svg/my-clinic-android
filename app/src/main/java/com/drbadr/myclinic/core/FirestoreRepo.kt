@@ -597,26 +597,37 @@ class FirestoreRepo(
      * تاريخ إنشاء الحجز. الـ`set(merge)` بيسيب أي حقل تاني في المستند (زي `items`)
      * زي ما هو، فالتعديل مش بيمسح حاجة الصفحة كتبتها.
      */
-    override fun updateBooking(b: Booking): WriteReceipt {
+    override fun updateBooking(b: Booking, writeItems: Boolean): WriteReceipt {
         refuseWrite("تعديل حجز")
         val idx = bookingList.indexOfFirst { it.id == b.id }
         if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
+        val before = bookingList[idx]
         bookingList[idx] = b
         // البنود بتتكتب مع السعر: الصفحة بتحسب إجمالي الحجز من `items` (recGross)، فسعر
         // اتغيّر هنا و`items` فضلت زي ما هي = الحجز بيتحسب عليها بمبلغ تاني خالص.
+        // وبس لما الخدمة أو السعر يتغيّروا فعلاً: البنود في تعديل مالمسهاش بتتساب زي ما هي،
+        // والقاعدة بتقارنها بالمخزّن — فإعادة كتابتها كانت بترفض التعديل من غير سبب ظاهر.
         val gross = if (b.serviceGross > 0.0) b.serviceGross else b.price + b.discount
-        return patchExisting("bookings", b.id, mapOf(
+        val itemsChanged = b.serviceId != before.serviceId || b.serviceName != before.serviceName ||
+            b.price != before.price || b.discount != before.discount ||
+            b.serviceGross != before.serviceGross
+        val fields = mutableMapOf<String, Any?>(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
             "price" to b.price, "serviceName" to b.serviceName, "serviceId" to b.serviceId,
             "discount" to b.discount,
             "serviceGross" to gross,
-            "items" to listOf(
-                mapOf("serviceId" to b.serviceId, "name" to b.serviceName, "price" to gross, "qty" to 1)
-            ),
-            "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
+            "notes" to b.note,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
-        )) { bookingList.removeAll { it.id == b.id } }
+        )
+        if (writeItems && itemsChanged) {
+            fields["items"] = listOf(
+                mapOf("serviceId" to b.serviceId, "name" to b.serviceName, "price" to gross, "qty" to 1)
+            )
+        }
+        // التليفون بيتكتب بس لو المريض محمّل: كتابة "" لمريض مش محمّل بتمسح رقم الصفحة.
+        patient(b.patientId)?.phone?.takeIf { it.isNotBlank() }?.let { fields["phone"] = it }
+        return patchExisting("bookings", b.id, fields) { bookingList.removeAll { it.id == b.id } }
     }
 
     /**
