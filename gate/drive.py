@@ -355,33 +355,6 @@ def swipe_down():
 SYSTEM_DIALOGS = []
 
 
-def system_dialog():
-    """A modal the system put up, not the app: an ANR or a crash dialog.
-
-    On run 51953031887 the emulator's own launcher stopped responding and its dialog sat over
-    the app for the rest of the lane. Every label C27 looked for was «not on screen», the lane
-    spent 24 minutes retrying, and the verdict read «the drawer did not open» — an app defect
-    that was the emulator's. A dialog is dismissed the way a person dismisses it («Wait»), and
-    the fact that it was there is written down, so a verdict can say the lane was disturbed
-    instead of blaming the app.
-    """
-    nodes, _ = parse(ui())
-    labels = [(n["text"] or "").strip() for n in nodes]
-    marks = ("isn't responding", "is not responding", "has stopped", "keeps stopping",
-             "not responding")
-    hit = next((t for t in labels if any(m in t.lower() for m in marks)), None)
-    if not hit:
-        return None
-    SYSTEM_DIALOGS.append(hit)
-    for lab in ("Wait", "انتظار", "OK"):
-        for n in nodes:
-            if (n["text"] or "").strip() == lab:
-                tap(*center(n["bounds"]))
-                time.sleep(1.5)
-                return hit
-    return hit
-
-
 def find_scroll(needle, field="any", max_swipes=4):
     """Look for a label, and scroll the container before concluding it is absent.
 
@@ -389,7 +362,6 @@ def find_scroll(needle, field="any", max_swipes=4):
     far as the accessibility tree is concerned, so "not found" without a scroll is a claim
     the driver has not earned. Returns (hits, swipes_used).
     """
-    system_dialog()
     hits = find(ui(), needle, field=field)
     if hits:
         return hits, 0
@@ -778,6 +750,10 @@ def check(cid, name, status, detail, evdir, synthetic=False, env=False):
 
 # ---------------------------------------------------------------- pre steps
 
+class DeviceUnusable(Exception):
+    """The device cannot be measured: a wedged launcher, not the app under test."""
+
+
 ANR_WORDS = ("isn't responding", "is not responding", "Not responding", "لا يستجيب", "لا تستجيب")
 ANR_BUTTONS = ("Wait", "Close app", "انتظار", "إغلاق التطبيق")
 
@@ -801,7 +777,15 @@ def dismiss_system_dialogs():
         t = texts(ui())
         if not any(any(w in x for w in ANR_WORDS) for x in t):
             return False
+        SYSTEM_DIALOGS.append(" | ".join(t[:3]))
         note("a system dialog was covering the screen: %s" % " | ".join(t[:3]))
+        # Once is a warm emulator. Three times is a device that cannot be measured: on run
+        # 51953031887 the launcher kept ANR-ing, C27 spent 24 minutes retrying, and the lane
+        # came back «the drawer did not open» — a red that reads like an app defect and is the
+        # emulator's. A lane that cannot measure says so and stops.
+        if len(SYSTEM_DIALOGS) >= 3:
+            raise DeviceUnusable("the emulator kept a system dialog over the app: %s"
+                                 % SYSTEM_DIALOGS[-1])
         pressed = False
         for lab in ANR_BUTTONS:
             got, _ = press([lab])
@@ -3311,6 +3295,10 @@ def main():
         """One broken step must not cost the other verdicts: record it and carry on."""
         try:
             fn()
+        except DeviceUnusable as e:
+            d = os.path.join(OUT, cid)
+            os.makedirs(d, exist_ok=True)
+            check(cid, name, "NOT-TESTED", "ENV: %s" % e, d)
         except Exception as e:
             import traceback
             traceback.print_exc()
