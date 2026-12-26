@@ -27,12 +27,24 @@ class CoreTest {
     private fun at(y: Int, m: Int, d: Int, h: Int, min: Int) =
         LocalDateTime.of(y, m, d, h, min).atZone(ZoneId.systemDefault()).toInstant()
 
+    // المسافة قبل ص/م غير قابلة للكسر (SPEC 107): «4:30 م» مايتقسمش على سطرين،
+    // و«م» مايبقاش لوحده في أول السطر اللي بعده. الفحص على \u00A0 نفسه، مش على شكل النص
+    // في المحرر — مسافة عادية هنا كانت هتعدّي الاختبار وتكسر السطر على الشاشة.
+    private val NBSP = "\u00A0"
+
     @Test
     fun time_is_twelve_hour_with_arabic_suffix() {
-        assertEquals("3:05 م", Fmt.time(at(2026, 12, 23, 15, 5)))
-        assertEquals("12:30 ص", Fmt.time(at(2026, 12, 23, 0, 30)))
-        assertEquals("12:00 م", Fmt.time(at(2026, 12, 23, 12, 0)))
-        assertEquals("11:59 ص", Fmt.time(at(2026, 12, 23, 11, 59)))
+        assertEquals("3:05$NBSPم", Fmt.time(at(2026, 12, 23, 15, 5)))
+        assertEquals("12:30$NBSPص", Fmt.time(at(2026, 12, 23, 0, 30)))
+        assertEquals("12:00$NBSPم", Fmt.time(at(2026, 12, 23, 12, 0)))
+        assertEquals("11:59$NBSPص", Fmt.time(at(2026, 12, 23, 11, 59)))
+    }
+
+    @Test
+    fun the_space_before_the_suffix_is_not_a_line_break() {
+        val s = Fmt.time(at(2026, 12, 23, 15, 5))
+        assertTrue("مفيش مسافة غير قابلة للكسر: $s", s.contains(NBSP))
+        assertFalse("مسافة عادية قبل ص/م: $s", s.contains(" م") || s.contains(" ص"))
     }
 
     @Test

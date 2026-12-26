@@ -649,7 +649,14 @@ private fun payAmountOf(text: String): Double {
 
 private fun paymentDateOf(text: String): LocalDate? = Fmt.day(text)
 
+/**
+ * مين سجّل الدفعة — الاسم الحقيقي لصاحب الحساب، مش نص ثابت.
+ *
+ * كان «د. محمود» مكتوب هنا، والقيمة دي بتتكتب في مستند الدفعة (`by`) وبتظهر في
+ * الإشعار «سجّلها: …» — يعني أي حساب مدير تاني كان بيسجّل باسم الدكتور، والمساعد
+ * بإيميله حتى لو مستنده فيه اسم.
+ */
 private fun paymentRecorder(state: AppState): String = when (val i = state.identity) {
-    is IdentityState.Ready -> if (i.role == Role.ADMIN) "د. محمود" else i.email
+    is IdentityState.Ready -> com.drbadr.myclinic.core.displayNameOf(i).ifBlank { "—" }
     else -> "—"
 }
