@@ -990,9 +990,11 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                         Modifier.fillMaxSize().border(
                             1.dp,
                             androidx.compose.ui.graphics.Brush.verticalGradient(
+                                // حد الدرج الأبيض ٠٫٨٠ هو حد لوح فاتح. على الغامق بيبقى خط
+                                // نور على الحرف، فبيخف لنفس نسبة FrostedPanel (٠٫٣٠ ← ٠٫١٠).
                                 listOf(
-                                    androidx.compose.ui.graphics.Color.White.copy(alpha = 0.80f),
-                                    androidx.compose.ui.graphics.Color.White.copy(alpha = 0.25f)
+                                    androidx.compose.ui.graphics.Color.White.copy(alpha = if (dark) 0.30f else 0.80f),
+                                    androidx.compose.ui.graphics.Color.White.copy(alpha = if (dark) 0.10f else 0.25f)
                                 )
                             ),
                             androidx.compose.foundation.shape.RoundedCornerShape(

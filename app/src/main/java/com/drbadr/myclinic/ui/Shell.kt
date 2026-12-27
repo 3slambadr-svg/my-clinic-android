@@ -177,6 +177,8 @@ fun roleLabel(state: AppState): String = when (val i = state.identity) {
 @Composable
 fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     val p = LocalPalette.current
+    // نفس القياس اللي في Glass.kt و`ClinicBottomBar`: الليل هو لوحة خلفيتها أقل من ٠٫٣٥ سطوع.
+    val dark = p.bg.luminance() < 0.35f
     var q by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -246,7 +248,10 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         Box(
                             Modifier.size(42.dp).clip(RoundedCornerShape(50))
                                 .background(p.surface2.copy(alpha = 0.72f))
-                                .border(0.9.dp, Color.White.copy(alpha = 0.55f), RoundedCornerShape(50))
+                                // الحد الأبيض ٠٫٥٥ حد زجاج على خانة فاتحة. على الغامق بيقرا
+                                // حلقة بيضا حوالين أيقونة صغيرة، فبيخف لحد لامع بدل ما يتشال:
+                                // نفس الشكل، إضاءة الليل.
+                                .border(0.9.dp, Color.White.copy(alpha = if (dark) 0.18f else 0.55f), RoundedCornerShape(50))
                                 .clickable { expanded = true },
                             contentAlignment = Alignment.Center
                         ) {
@@ -580,7 +585,9 @@ fun ClinicBottomBar(
                             LineIcon(
                                 // أيقونة لوحدها من غير كلمة بتكبر شوية عشان تفضل مقاس إصبع
                                 icon, if (degraded && !active) 22 else 19,
-                                if (active) androidx.compose.ui.graphics.Color(0xFFA67F26)
+                                // والذهبي الغامق على كبسولة الليل = 4.65:1 للأيقونة، والتسمية
+                                // 2.96:1 — تحت حد القراية. ففي الليل بياخد ذهبي اللوحة.
+                                if (active) (if (dark) p.accent else androidx.compose.ui.graphics.Color(0xFFA67F26))
                                 else p.iconInk,
                                 label
                             )
@@ -595,7 +602,10 @@ fun ClinicBottomBar(
                                     // 5.08:1 على أسوأ قياس. وغير النشطة بحبر الثيم
                                     // نفسه — الجدار اللي بيضمن إن الخلفية مهما كانت
                                     // مش بتنزل بالتسمية تحت 5.47.
-                                    color = if (active) androidx.compose.ui.graphics.Color(0xFF7F6119)
+                                    // وفي الليل الكبسولة غامقة (١C2126)، ونفس الذهبي الغامق
+                                    // بينزل عليها لـ2.96:1: كلمة 11sp مش بتتقرا. فالليل
+                                    // بياخد ذهبي اللوحة D9B25C = 8.09:1 على نفس الكبسولة.
+                                    color = if (active) (if (dark) p.accent else androidx.compose.ui.graphics.Color(0xFF7F6119))
                                     else p.text,
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
                                 ),

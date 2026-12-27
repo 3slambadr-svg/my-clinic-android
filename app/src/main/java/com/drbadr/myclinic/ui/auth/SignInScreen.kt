@@ -97,8 +97,11 @@ fun SignInScreen(state: AppState) {
     }
     val mustSignOut = state.identity is IdentityState.Inactive
 
+    // الخلفية من اللوحة، زي شاشة القفل: الشاشة دي بتترسم قبل الهيكل الزجاجي، فمن غير
+    // السطر ده اللي بيبان هو `windowBackground` (#0B0B0B) — وفي النهار العنوان وسطرين
+    // الشرح كانوا حبر غامق على أسود (2.70:1).
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().background(p.bg).verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {

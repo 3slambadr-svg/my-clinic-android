@@ -474,6 +474,263 @@ def main():
           "the header search is the app's one folded patient matcher, not a raw contains()"
           if not search_bad else "; ".join(search_bad))
 
+
+    # ---- dark mode -------------------------------------------------------------------
+    #
+    # Everything below answers one question the other checks do not: **does every screen
+    # take the dark palette, or does some part of it stay the colour it was in the light?**
+    # The theme can only reach a colour that is read from it. A literal is a decision the
+    # theme cannot change: the light choice stays on screen in dark mode, and the dark one
+    # stays in the light. That is how a screen "has dark mode" everywhere except one bar.
+    UI_DIR = "app/src/main/java/com/drbadr/myclinic/ui"
+    PALETTE_FILES = {"Tokens.kt", "Theme.kt"}  # the palette itself and the Material scheme
+
+    def ui_files():
+        out = []
+        for base, dirs, files in os.walk(os.path.join(root, UI_DIR)):
+            for f in files:
+                if f.endswith(".kt"):
+                    out.append(os.path.join(base, f))
+        return sorted(out)
+
+    def span_of(text, i):
+        """The innermost call that contains this offset, plus the chain hung off it.
+
+        A colour is judged with the expression that uses it, not with its own line: the
+        gate for darkness usually sits in the `.copy(alpha = if (dark) …)` after the
+        literal, and judging the literal alone would call that a fixed colour.
+        """
+        depth, j = 0, i - 1
+        while j >= 0:
+            c = text[j]
+            if c == ")":
+                depth += 1
+            elif c == "(":
+                if depth == 0:
+                    break
+                depth -= 1
+            j -= 1
+        start = j
+        if start < 0:
+            a = text.rfind("\n", 0, i) + 1
+            b = text.find("\n", i)
+            return text[a: b if b >= 0 else len(text)]
+        depth, k = 0, start
+        while k < len(text):
+            if text[k] == "(":
+                depth += 1
+            elif text[k] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            k += 1
+        end = k + 1
+        while True:
+            m = re.match(r"\s*\.\s*\w+\s*\(", text[end:])
+            if not m:
+                break
+            depth, q = 0, end + m.end() - 1
+            while q < len(text):
+                if text[q] == "(":
+                    depth += 1
+                elif text[q] == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                q += 1
+            end = q + 1
+        a = start
+        while a > 0 and (text[a - 1].isalnum() or text[a - 1] in "_."):
+            a -= 1
+        return text[a:end]
+
+    def function_body(text, signature):
+        i = text.find(signature)
+        if i < 0:
+            return None
+        ob = text.find("{", i)
+        if ob < 0:
+            return None
+        depth = 0
+        for k in range(ob, len(text)):
+            if text[k] == "{":
+                depth += 1
+            elif text[k] == "}":
+                depth -= 1
+                if depth == 0:
+                    return text[ob:k + 1]
+        return None
+
+    # S21 no screen paints a colour the dark palette cannot reach
+    #
+    # Two exemptions, both narrow and both printed in the detail:
+    #   * anything under half opaque is a highlight or a shade, and the house glass is built
+    #     from those in both modes (FrostedPanel's white hairline, the capsule's shadow). A
+    #     30% white edge reads as glass on either background; a 55% one reads as a white ring
+    #     on the dark one, which is why the search chip's border had to move.
+    #   * the home hero is a fixed dark-teal card in both modes on purpose and by
+    #     measurement: the brand teal turns bright in dark mode, and white ink on it would
+    #     drop under 3:1. Its four colours are pinned by count, so a *new* fixed colour in
+    #     that file still fails this check instead of hiding behind the old exemption.
+    LIT = re.compile(r"Color\(\s*0x([0-9A-Fa-f]{8})\s*\)"
+                     r"|Color\.(White|Black|Gray|LightGray|DarkGray)\b")
+    HERO = {"Screens.kt": ({"0xFF0F766E", "0xFF0B6B63", "0xFFD7F4F0", "White"}, 4)}
+    files = ui_files()
+    fixed, hero_seen = [], {}
+    for path in files:
+        base = os.path.basename(path)
+        if base in PALETTE_FILES:
+            continue
+        text = strip_comments(read(path))
+        rel = os.path.relpath(path, root)
+        for m in LIT.finditer(text):
+            val = ("0x" + m.group(1).upper()) if m.group(1) else m.group(2)
+            ctx = span_of(text, m.start())
+            if re.search(r"\b(dark|darkNow|isDark)\b|luminance|isSystemInDarkTheme", ctx):
+                continue
+            if "shadow(" in ctx:
+                continue  # a shadow carries no content: it is a shade, not an ink
+            alpha = int(m.group(1)[:2], 16) / 255.0 if m.group(1) else 1.0
+            # the literal's own alpha, not the first one in the call: two whites in one
+            # listOf() are two different colours
+            am = re.match(r"\s*\)*\s*\.\s*copy\s*\(\s*alpha\s*=\s*([0-9.]+)f", text[m.end():m.end() + 60])
+            if am:
+                alpha = float(am.group(1))
+            if alpha < 0.5:
+                continue
+            allowed = HERO.get(base)
+            if allowed and val in allowed[0]:
+                hero_seen.setdefault(base, []).append(val)
+                continue
+            fixed.append("%s:%d %s" % (rel, text[:m.start()].count("\n") + 1, val))
+    for base, (vals, want) in HERO.items():
+        got = len(hero_seen.get(base, []))
+        if got != want:
+            fixed.append("%s: %d reviewed fixed colour(s) left, expected %d — a new fixed colour "
+                         "has to be gated by darkness, or measured and added to HERO" % (base, got, want))
+    check("S21", "no_fixed_colour_ignores_the_dark_palette", "PASS" if not fixed else "FAIL",
+          ("every surface and ink in %d ui file(s) is read from the palette or gated by darkness "
+           "(translucent highlights and the reviewed hero aside)" % len(files))
+          if not fixed else
+          "these keep their light-mode colour in the dark theme: %s" % "; ".join(fixed[:6]))
+
+    # S22 the dark palette is legible where the app actually uses it
+    #
+    # "Gold stays clear in the dark" is a number, not an opinion. Every pair below is a pair
+    # the screens really paint (the palette's own roles), so this fails the day a dark colour
+    # is nudged for looks and drops under the line. 4.5:1 is the text floor, 3:1 the floor
+    # for an icon or a graphic. The capsule the open tab sits on is `glassVeil`, and that is
+    # the pair the gold has to survive.
+    def palette_of(name):
+        body = strip_comments(read(os.path.join(root, UI_DIR, "Tokens.kt")))
+        m = re.search(r"val %s = Palette\((.*?)\n\)" % name, body, re.S)
+        if not m:
+            return None
+        out = {}
+        for mm in re.finditer(r"(\w+)\s*=\s*Color\(0xFF([0-9A-Fa-f]{6})\)", m.group(1)):
+            out[mm.group(1)] = mm.group(2)
+        return out or None
+
+    def rel_lum(h):
+        def ch(c):
+            c = c / 255.0
+            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+        r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+        return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+
+    def ratio(a, b):
+        la, lb = rel_lum(a), rel_lum(b)
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+    pairs = [
+        ("text", "bg", 4.5, "page text on the page"),
+        ("text", "surface", 4.5, "card text on a card"),
+        ("text", "surface2", 4.5, "row text on a chip"),
+        ("muted", "surface", 4.5, "secondary text on a card"),
+        ("muted", "bg", 4.5, "secondary text on the page"),
+        ("primaryDark", "primaryWeak", 4.5, "the open drawer row's label"),
+        ("accent", "surface", 4.5, "gold heading ink on a card"),
+        ("accent", "accentWeak", 4.5, "gold ink on the gold chip"),
+        ("onFill", "primary", 4.5, "the label inside a filled button"),
+        ("onFill", "accent", 4.5, "the label inside a gold button"),
+        ("danger", "dangerWeak", 4.5, "an error line on its chip"),
+        ("warn", "warnWeak", 4.5, "a warning line on its chip"),
+        ("ok", "okWeak", 4.5, "a paid line on its chip"),
+        ("info", "infoWeak", 4.5, "an info line on its chip"),
+        ("iconInk", "glassVeil", 3.0, "a closed tab's icon on the capsule"),
+        ("text", "glassVeil", 4.5, "a closed tab's label on the capsule"),
+        ("accent", "glassVeil", 4.5, "the open tab's gold on the capsule"),
+    ]
+    dark_p = palette_of("DarkPalette")
+    if not dark_p:
+        check("S22", "dark_palette_is_legible", "NOT-TESTED",
+              "DarkPalette could not be read out of Tokens.kt, so nothing was measured")
+    else:
+        weak = []
+        gold = 0.0
+        for fg, bg, floor, why in pairs:
+            if fg not in dark_p or bg not in dark_p:
+                weak.append("palette has no %s or no %s" % (fg, bg))
+                continue
+            r = ratio(dark_p[fg], dark_p[bg])
+            if fg == "accent" and bg == "glassVeil":
+                gold = r
+            if r < floor:
+                weak.append("%s on %s = %.2f:1, floor %.1f (%s)" % (fg, bg, r, floor, why))
+        check("S22", "dark_palette_is_legible", "PASS" if not weak else "FAIL",
+              ("%d ink/fill pairs used by the screens; the gold accent on the dark capsule is "
+               "%.2f:1, and the darkest ink on it is %.2f:1"
+               % (len(pairs), gold,
+                  min(ratio(dark_p[a], dark_p[b]) for a, b, _, _ in pairs
+                      if a in dark_p and b in dark_p)))
+              if not weak else "; ".join(weak[:6]))
+
+    # S23 the open tab's ink in dark mode is the palette's gold
+    #
+    # The bar's gold was measured against the *white* capsule and written down as a fixed
+    # pair (A67F26 icon, 7F6119 label). On the dark capsule the label lands at 2.97:1 — an
+    # 11sp word that cannot be read — which is the one place the doctor looks every time he
+    # opens the app. The palette already has a gold for the dark surface; this is what makes
+    # the bar use it, and it fails the gate if someone puts the fixed pair back.
+    bar = function_body(strip_comments(read(os.path.join(root, UI_DIR, "Shell.kt"))), "fun ClinicBottomBar(")
+    if bar is None:
+        check("S23", "dark_tab_ink_is_the_palette_gold", "NOT-TESTED",
+              "ClinicBottomBar could not be found in Shell.kt")
+    else:
+        uses = bar.count("p.accent")
+        ungated = []
+        for m in re.finditer(r"Color\(\s*0x(?:A67F26|7F6119)\s*\)", bar):
+            if not re.search(r"\b(dark|darkNow)\b", span_of(bar, m.start())):
+                ungated.append(bar[:m.start()].count("\n") + 1)
+        ok = uses >= 2 and not ungated
+        check("S23", "dark_tab_ink_is_the_palette_gold", "PASS" if ok else "FAIL",
+              "the open tab's icon and label both read the palette's gold in dark mode (%d use(s))"
+              % uses if ok else
+              "the open tab keeps its light-mode gold in the dark: %s"
+              % ("fixed gold at line(s) %s of ClinicBottomBar" % ", ".join(str(n) for n in ungated)
+                 if ungated else "the palette's gold is not used for the tab ink"))
+
+    # S24 a screen composed outside the glass shell paints its own background
+    #
+    # `android:windowBackground` is #0B0B0B in both modes (the old app's status bar), and
+    # `MaterialTheme` paints nothing. The sign-in screen is composed before the glass
+    # backdrop exists, so it showed the window: in the light theme its clinic name and its
+    # two hint lines were dark ink on near-black — the 2.70:1 that was on the list. A screen
+    # that paints no background has no dark mode to be part of.
+    outside = {
+        "auth/SignInScreen.kt": (r"\.background\(\s*p\.bg\s*\)", "p.bg"),
+        "Lock.kt": (r"color\s*=\s*MaterialTheme\.colorScheme\.background", "colorScheme.background"),
+    }
+    bare = []
+    for rel, (rx, want) in outside.items():
+        body = strip_comments(read(os.path.join(root, UI_DIR, rel)))
+        if not re.search(rx, body):
+            bare.append("%s paints no %s behind itself, so the #0B0B0B window shows through "
+                        "and the palette's ink lands on it" % (rel, want))
+    check("S24", "screen_outside_the_shell_paints_its_background", "PASS" if not bare else "FAIL",
+          "the sign-in screen and the lock screen paint the palette's own background"
+          if not bare else "; ".join(bare))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
