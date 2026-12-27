@@ -1,0 +1,63 @@
+{
+  "patches": {
+    "lock_drawer.py": {
+      "outcome": "applied",
+      "hunks": 2,
+      "detail": [
+        "paths: lock.drawerMenuButton = «القائمة»",
+        "lock_drawer: patched"
+      ]
+    },
+    "zz_c19b_destination.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "c19b: destination is waited for, pressed, and its refusal is reported"
+      ]
+    },
+    "zz_c20_patient_pick.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "c20: a refused suggestion is tapped at its own centre, and C20a cannot pass without a patient"
+      ]
+    },
+    "zz_c21e_c28_instrument.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "c21e reads the container; c28 captures its screen before it fails"
+      ]
+    },
+    "zz_c21e_visits_scroll.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "c21e: the visits failure message already names the swipes (satisfied by the head)"
+      ]
+    },
+    "zz_check_fixes.py": {
+      "outcome": "applied",
+      "hunks": 2,
+      "detail": [
+        "zz_check_fixes: C20c already satisfied by the head (the row check walks the list)",
+        "zz_check_fixes: C12d is superseded by the head's own no-tab-under-lock path"
+      ]
+    },
+    "zz_driver_submit.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "submit: scroll, then ENTER until the lock clears; C12c needs the rejection word"
+      ]
+    },
+    "zz_z_c21e_visit_swipes.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "zz_z_c21e_visit_swipes: visit_swipes defined and counted (C21 no longer raises)"
+      ]
+    }
+  },
+  "measured": true
+}
