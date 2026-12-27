@@ -100,15 +100,23 @@ fun RxListRow(
                 .padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // الدايرة 40dp ثابتة، والحرف جواها بخط صغير بسطر واحد.
+            //
+            // القياس على 768px بخط 2.0: الحرف كان `bodyLarge` (14sp × 2 = 56px،
+            // ارتفاع سطر 68px) في صندوق 34dp = 68px — يعني الحرف كان بيملا الدايرة
+            // من فوق لتحت وبيبان طالع منها. الخط الصغير بيسيب فراغ حوالين الحرف
+            // على 1.0 و2.0 بنفس الشكل.
             Box(
-                Modifier.size(34.dp).background(pal.primaryWeak, CircleShape),
+                Modifier.size(40.dp).background(pal.primaryWeak, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     name.trim().take(1),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = pal.primaryDark
+                    color = pal.primaryDark,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {

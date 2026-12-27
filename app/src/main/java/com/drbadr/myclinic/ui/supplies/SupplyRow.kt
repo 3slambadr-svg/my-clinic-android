@@ -205,20 +205,40 @@ fun OrphanSupplyRow(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StoreMoneyBlock(opening: Double, paid: Double, left: Double) {
-    FlowRow(
-        Modifier.fillMaxWidth().padding(top = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        StoreMoneyCell("كان عليا", Fmt.money(opening), null)
-        StoreMoneyCell("دفعت", Fmt.money(paid), null)
-        StoreMoneyCell("يتبقى", Fmt.money(left), if (left < -0.001) "دفعت زيادة" else null)
+    // **قياس على 768px/خط 2.0 (StoreMoneyWrapTest، صندوق 330dp):** الخلية لما تاخد
+    // تلت الصندوق (200px) الرقم «1,200.00» محتاج 213px و«دفعت زيادة» 236px — يعني
+    // `weight(1f)` مش كفاية، الرقم بيتقصّ. بعرض الصندوق كامل (660px) كل نص بيدخل
+    // سطر واحد بفراغ كبير.
+    //
+    // فالشكل بيتغيّر مع مقاس الخط مش مع العرض: على 1.0 تلات خلايا جنب بعض زي ما
+    // هي بالحرف، وعلى 1.5 وفوق كل خلية سطر كامل. الشرط على `fontScale` مقصود:
+    // على 1.0 الأرقام نفسها بتدخل في 200px (106px و118px)، فمفيش سبب نغيّر الشكل.
+    val stacked = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
+    if (stacked) {
+        Column(
+            Modifier.fillMaxWidth().padding(top = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            StoreMoneyCell("كان عليا", Fmt.money(opening), null, Modifier.fillMaxWidth())
+            StoreMoneyCell("دفعت", Fmt.money(paid), null, Modifier.fillMaxWidth())
+            StoreMoneyCell("يتبقى", Fmt.money(left), if (left < -0.001) "دفعت زيادة" else null, Modifier.fillMaxWidth())
+        }
+    } else {
+        FlowRow(
+            Modifier.fillMaxWidth().padding(top = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            StoreMoneyCell("كان عليا", Fmt.money(opening), null)
+            StoreMoneyCell("دفعت", Fmt.money(paid), null)
+            StoreMoneyCell("يتبقى", Fmt.money(left), if (left < -0.001) "دفعت زيادة" else null)
+        }
     }
 }
 
 @Composable
-private fun StoreMoneyCell(label: String, value: String, note: String?) {
-    Column {
+private fun StoreMoneyCell(label: String, value: String, note: String?, modifier: Modifier = Modifier) {
+    Column(modifier) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
         if (note != null) {
