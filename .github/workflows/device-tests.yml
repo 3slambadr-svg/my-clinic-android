@@ -221,8 +221,11 @@ jobs:
           case "$GITHUB_EVENT_NAME" in
             pull_request*) echo "Refusing evidence push from pull-request event" >&2; exit 1 ;;
           esac
+          # v3/* كان ناقص من القايمة دي: الشوط بيشتغل ويطلع أرتيفاكت، وبعدين النشر
+          # بيرفض يكتب الأدلة على الفرع لأن الفرع «مش مدعوم» — فالقياس بيضيع عند آخر
+          # خطوة بعد ما اتدفع تمنه. نفس عمى قايمة الـtrigger بالظبط.
           case "$GITHUB_REF_NAME" in
-            main|feat/*|lanes/*|fix/*) ;;
+            main|feat/*|lanes/*|fix/*|v3/*) ;;
             *) echo "Refusing evidence push from unsupported source branch" >&2; exit 1 ;;
           esac
           mkdir -p "/tmp/evidence-run/$GITHUB_RUN_ID"
