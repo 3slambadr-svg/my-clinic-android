@@ -1176,6 +1176,12 @@ def medicines_pick_and_delete():
     time.sleep(1.0)
     type_into("اسم الدواء", "ProbeMed")
     time.sleep(1.2)
+    # القايمة تحت الخانة: على شاشة أقصر مش بتتكوّن غير لما تنزل لها.
+    for _ in range(3):
+        if any(t.startswith("+ إضافة") for t in _dialog_texts()):
+            break
+        drive.swipe_up()
+        time.sleep(0.9)
     # النص اللي في الخانة مش مضمون (الكيبورد بيضيف على اللي قبلها)، فالسؤال هو:
     # فيه زرار «+ إضافة» أصلاً؟ وبعدين نتأكد إن اللي اتضاف ظاهر في القايمة.
     add_label = next((t for t in _dialog_texts() if t.startswith("+ إضافة")), None)
@@ -1222,9 +1228,9 @@ def settle_up_paid_and_unpaid():
                    % " | ".join(_dialog_texts()[:10])[:220])
     # أول صف حجز
     picked = None
-    for t in _dialog_texts():
-        if t and ("محمود" in t or "أحمد" in t) and len(t) < 40:
-            picked = t
+    for who in ("كريم عبد الله", "هدى فتحي", "أحمد محمود", "منى سعيد"):
+        if has(who)[0]:
+            picked = who
             break
     if not picked or not tap_label(picked):
         return rec("P28", "settle_up_saves_and_owes", False,
@@ -1283,10 +1289,19 @@ def statement_shows_credit():
     time.sleep(1.6)
     scroll_to_top()
     shot("29a_credit_file.png")
+    # الشارة في كارت كشف الحساب تحت في الصفحة، فبننزل لها. والتسمية الصحيحة
+    # في مربعات الفلوس «رصيد له» — بنقبل الاتنين، واللي ممنوع هو «مسدد».
+    credit = []
+    for _ in range(5):
+        texts = _dialog_texts()
+        credit = [t for t in texts if (t.startswith("له ") or "رصيد له" in t) and ("ج.م" in t or t == "رصيد له")]
+        if credit:
+            break
+        drive.swipe_up()
+        time.sleep(0.9)
     texts = _dialog_texts()
-    credit = [t for t in texts if t.startswith("له ") and "ج.م" in t]
     settled = [t for t in texts if t == "مسدد"]
-    unsigned = [t for t in texts if "150" in t and not t.startswith("له ")]
+    unsigned = [t for t in texts if "150" in t and not t.startswith("له ") and "رصيد له" not in t]
     ok = bool(credit) and not settled
     if ok:
         detail = ("the file reads «%s» in %d place(s) — the badge and the running balance — "
