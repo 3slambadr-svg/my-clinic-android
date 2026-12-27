@@ -176,6 +176,30 @@ class HomeQueueWiringTest {
         )
     }
 
+    /**
+     * «لم يحضر» من التطبيق لازم يسيب نفس الحقلين اللي الصفحة بتسيبهم: `missedOn` و
+     * `prevDate`. من غير `missedOn` الصفحة مابتقدرش تعرض «رجّعه النهاردة» لغياب
+     * اتسجل من التليفون (`fuUndoable`، `app.js:1821`) — فقدان وظيفة على الطرف التاني.
+     */
+    @Test
+    fun aMissRecordsTheSameTwoFieldsThePageWrites() {
+        val repo = source("src/main/java/com/drbadr/myclinic/core/FirestoreRepo.kt")
+        assertTrue(
+            "الحقلين لازم يتقروا من المستند",
+            repo.contains("missedOn = f.str(\"missedOn\")") && repo.contains("prevDate = f.str(\"prevDate\")")
+        )
+        assertTrue(
+            "ولازم يتكتبوا مع أي حفظ متابعة",
+            repo.contains("\"missedOn\" to") && repo.contains("\"prevDate\" to")
+        )
+        assertTrue(
+            "و«لم يحضر» في الرئيسية لازم يحددهم",
+            home().contains("missedOn = today")
+        )
+        val model = source("src/main/java/com/drbadr/myclinic/core/Model.kt")
+        assertTrue("والحقلين في نموذج المتابعة", model.contains("val missedOn") && model.contains("val prevDate"))
+    }
+
     @Test
     fun theQueueRowActionIsAFullSizeTarget() {
         val home = home()

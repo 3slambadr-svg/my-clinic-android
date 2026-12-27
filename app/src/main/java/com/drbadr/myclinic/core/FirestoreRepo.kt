@@ -1022,6 +1022,10 @@ class FirestoreRepo(
             // من غيرهم المتابعة اللي حضرت من التطبيق مش بتتعدّ في تقرير الصفحة أصلًا.
             "lastAction" to f.lastAction,
             "lastActionAt" to (f.lastActionAt?.toString() ?: ""),
+            // نفس الحقلين اللي الصفحة بتكتبهم مع الغياب (`app.js:5245`). من غير
+            // `missedOn` الصفحة مابتقدرش تعرض «رجّعه النهاردة» لغياب اتسجل من التطبيق.
+            "missedOn" to (f.missedOn?.toString() ?: ""),
+            "prevDate" to (f.prevDate?.toString() ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )
         return if (existed) patchExisting("followups", f.id, fuFields) { followUpList.removeAll { it.id == f.id } }
@@ -1680,7 +1684,13 @@ internal fun rowOf(
         // بيقراهم زي أي حقل تاني في المستند مش بيفترضهم.
         lastAction = f.str("lastAction"),
         lastActionAt = f.str("lastActionAt").takeIf { it.isNotBlank() }
-            ?.let { instant(it) ?: unknownInstant("$collection/$id.lastActionAt", onUnreadableDate) }
+            ?.let { instant(it) ?: unknownInstant("$collection/$id.lastActionAt", onUnreadableDate) },
+        // `missedOn` و`prevDate` بيتكتبوا مع «لم يحضر» في الصفحة (`app.js:5245`)،
+        // و`missedOn` هو اللي بيخلي «رجّعه النهاردة» يظهر عندها.
+        missedOn = f.str("missedOn").takeIf { it.isNotBlank() }
+            ?.let { localDate(it) ?: unknownDate("$collection/$id.missedOn", onUnreadableDate) },
+        prevDate = f.str("prevDate").takeIf { it.isNotBlank() }
+            ?.let { localDate(it) ?: unknownDate("$collection/$id.prevDate", onUnreadableDate) }
     )
     "discounts" -> DiscountRec(
         id, f.str("patientId"), f.num("amount"), f.str("date"), f.str("note"), f.str("createdAt")

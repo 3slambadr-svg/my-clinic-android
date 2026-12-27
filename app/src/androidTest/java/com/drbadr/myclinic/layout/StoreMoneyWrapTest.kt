@@ -80,7 +80,9 @@ class StoreMoneyWrapTest {
         runCatching {
             rule.waitForIdle()
             Thread.sleep(350)
-            val bmp: Bitmap? = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+            // `?: return` already proved it is not null; the declared type was the nullable one,
+            // so the compress below was a nullable call and the gate stopped on it.
+            val bmp: Bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
                 ?: return
             val dir = File(
                 InstrumentationRegistry.getInstrumentation().targetContext.filesDir,

@@ -218,7 +218,15 @@ data class FollowUp(
      * (`app.js:3714`)، إلا لو الحجز نفسه جاي من متابعة: ساعتها المتابعة **بترجع**
      * مستحقة زي ما كانت، مش بتتمسح.
      */
-    val bookingId: String = ""
+    val bookingId: String = "",
+    /**
+     * يوم ما الغياب اتسجل — `missedOn` في المستند. الصفحة بتكتبه مع «لم يحضر»
+     * (`app.js:5245`) وبتقراه عشان تعرض «رجّعه النهاردة» (`fuUndoable`، `app.js:1821`).
+     * غياب اتسجل من التطبيق من غير الحقل ده كان بيمنع الرجوع من الصفحة.
+     */
+    val missedOn: java.time.LocalDate? = null,
+    /** التاريخ اللي كان قبل النقل — `prevDate` في المستند، بيتكتب مع الغياب نفسه. */
+    val prevDate: java.time.LocalDate? = null
 ) {
     companion object {
         /** «حضر» — المريض جه، والميعاد اتقدّم. */

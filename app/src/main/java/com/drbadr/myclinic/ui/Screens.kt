@@ -586,6 +586,11 @@ fun HomeScreen(state: AppState) {
                                             f.copy(
                                                 due = today.plusDays(1),
                                                 missedCount = f.missedCount + 1,
+                                                // نفس حقلين الصفحة (`app.js:5245`): يوم الغياب
+                                                // والتاريخ اللي كان قبله — بيهم بتظهر
+                                                // «رجّعه النهاردة» عندها.
+                                                missedOn = today,
+                                                prevDate = f.due,
                                                 // «لم يحضر» كمان بتتسجل بنفس الحقلين زي الصفحة
                                                 // (`app.js:5242`) — الغياب إجراء على المتابعة.
                                                 lastAction = FollowUp.MISSED,
