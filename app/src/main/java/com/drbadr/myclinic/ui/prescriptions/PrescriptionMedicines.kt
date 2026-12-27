@@ -22,26 +22,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-
-/** دوا محفوظ: الاسم والجرعة اللي بتتملا لوحدها لما الدكتور يختاره. */
-class Medicine(var name: String, var dose: String)
+import com.drbadr.myclinic.core.Drug
+import com.drbadr.myclinic.core.WriteState
+import com.drbadr.myclinic.core.arabicKey
+import com.drbadr.myclinic.core.nameMatches
 
 /**
  * قايمة الأدوية المحفوظة (SPEC 4.9): بتفلتر بالعربي وانت بتكتب (أي جزء من الاسم)،
  * وكل دوا جنبه جرعته المحفوظة، والدوس عليه بيحطه في الروشتة.
  * تحت القايمة سطر «+ إضافة «اللي مكتوب» لقائمة الأدوية»، ومسح الدوا بيسأل الأول
  * والنص اللي في خانة الدوا مبيتمسحش بعد الحذف.
+ *
+ * القايمة نفسها في السحابة (`drugs`) — بقت تتقرا من المستودع بدل ليستة في الجلسة،
+ * فاللي الدكتور بيضيفه على الصفحة بيظهر هنا، واللي بيضيفه هنا بيفضل بعد ما يقفل التطبيق.
+ * الفلترة بتستخدم تطبيع العربي في `core/ArabicSearch.kt`: «احمد» بيلاقي «أحمد»،
+ * زي بحث الهيدر — قبل كده القايمة كانت `contains` بالحرف فالدوا اللي مكتوب بهمزة
+ * ماكانش بيتلاقى.
  */
 @Composable
 fun MedicinePicker(
-    store: RxStore,
+    state: AppState,
     query: String,
-    onPick: (Medicine) -> Unit
+    onPick: (Drug) -> Unit
 ) {
+    val store = RxStore.of(state)
+    val all = store.medicines(state)
     val q = query.trim()
-    val found = if (q.isEmpty()) store.medicines.toList()
-    else store.medicines.filter { it.name.contains(q, ignoreCase = true) }
-    var askDelete by remember { mutableStateOf<Medicine?>(null) }
+    val found = if (q.isEmpty()) all else all.filter { nameMatches(q, it.name) }
+    var askDelete by remember { mutableStateOf<Drug?>(null) }
+    var note by remember { mutableStateOf<String?>(null) }
 
     Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Column(Modifier.padding(8.dp)) {
@@ -54,7 +63,10 @@ fun MedicinePicker(
             found.forEach { m ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).clickable { onPick(m) }) {
-                        Text(m.name, style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            if (m.active) m.name else m.name + " (متوقف)",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
                         Text(m.dose, style = MaterialTheme.typography.bodyMedium)
                     }
                     IconButton(onClick = { askDelete = m }) {
@@ -62,10 +74,20 @@ fun MedicinePicker(
                     }
                 }
             }
-            if (q.isNotEmpty() && store.medicines.none { it.name.equals(q, ignoreCase = true) }) {
-                TextButton(onClick = { store.medicines.add(Medicine(q, "")) }) {
+            // «+ إضافة» لما اللي مكتوب مش في القايمة — المطابقة بالتطبيع، مش بالحرف،
+            // عشان «أوجمنتين» مايتضافش تاني جنب «اوجمنتين».
+            val typed = arabicKey(q)
+            if (q.isNotEmpty() && all.none { arabicKey(it.name) == typed }) {
+                TextButton(onClick = {
+                    val r = store.addMedicine(state, q, "")
+                    note = if (r.state == WriteState.FAILED) "الدوا ماتضافش — جرّب تاني"
+                    else "الدوا اتضاف للقايمة"
+                }) {
                     Text("+ إضافة «$q» لقائمة الأدوية")
                 }
+            }
+            note?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -77,7 +99,12 @@ fun MedicinePicker(
             text = { Text("تحذف «${m.name}» من قائمة الأدوية؟ مش هيرجع تاني.") },
             confirmButton = {
                 TextButton(onClick = {
-                    store.medicines.removeAll { it.name == m.name }
+                    val r = store.deleteMedicine(state, m.id)
+                    note = when (r.state) {
+                        WriteState.ACKED -> "الدوا اتمسح"
+                        WriteState.QUEUED -> "الدوا اتمسح من الجهاز — المسح هيوصل السحابة أول ما النت يرجع"
+                        else -> "الدوا ماتمسحش — جرّب تاني"
+                    }
                     askDelete = null
                 }) { Text("مسح") }
             },

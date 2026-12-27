@@ -61,7 +61,7 @@ import com.drbadr.myclinic.ui.screenBottomInset
 import com.drbadr.myclinic.ui.Route
 import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.WeightBold
-import com.drbadr.myclinic.ui.Medicine
+import com.drbadr.myclinic.core.Drug
 import com.drbadr.myclinic.ui.RxStore
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -677,11 +677,12 @@ private fun ServicesCard(
 private fun MedicinesCard(state: AppState, say: (String) -> Unit) {
     val p = LocalPalette.current
     val store = RxStore.of(state)
-    var edit by remember { mutableStateOf<Medicine?>(null) }
+    var edit by remember { mutableStateOf<Drug?>(null) }
     var adding by remember { mutableStateOf(false) }
     var rev by remember { mutableStateOf(0) }
     // القايمة نفسها مش observable، فبنقراها في نسخة بتتغير مع `rev` عشان الشاشة تتحدث.
-    val list = remember(rev) { store.medicines.toList() }
+    // وهي بقت في السحابة (`drugs`) — نفس القايمة اللي في الروشتة، مش ليستة في الجلسة.
+    val list = remember(rev) { store.medicines(state) }
 
     SettingsCard {
         HeadRow("قائمة الأدوية") { GhostBtn("+ دوا") { adding = true } }
@@ -721,11 +722,15 @@ private fun MedicinesCard(state: AppState, say: (String) -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     if (name.isBlank()) { say("اكتب اسم الدوا"); return@TextButton }
-                    if (target == null) store.medicines.add(Medicine(name.trim(), dose.trim()))
-                    else {
-                        target.name = name.trim()
-                        target.dose = dose.trim()
-                    }
+                    val r = if (target == null) store.addMedicine(state, name, dose)
+                    else store.updateMedicine(state, target.copy(name = name.trim(), dose = dose.trim()))
+                    say(
+                        when (r.state) {
+                            com.drbadr.myclinic.core.WriteState.ACKED -> "الدوا اتحفظ"
+                            com.drbadr.myclinic.core.WriteState.QUEUED -> "الدوا اتحفظ على الجهاز — هيتبعت لما النت يرجع"
+                            else -> "الدوا ماتحفظش — جرّب تاني"
+                        }
+                    )
                     adding = false; edit = null
                     rev++
                     state.bumpRevision()
@@ -734,7 +739,11 @@ private fun MedicinesCard(state: AppState, say: (String) -> Unit) {
             dismissButton = {
                 Row {
                     if (target != null) TextButton(onClick = {
-                        store.medicines.removeAll { it.name == target.name }
+                        val r = store.deleteMedicine(state, target.id)
+                        say(
+                            if (r.state == com.drbadr.myclinic.core.WriteState.FAILED) "الدوا ماتمسحش — جرّب تاني"
+                            else "الدوا اتمسح"
+                        )
                         edit = null
                         rev++
                         state.bumpRevision()
