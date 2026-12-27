@@ -429,6 +429,95 @@ class AppState(
     private fun isDetail(r: Route): Boolean =
         r is Route.PatientFile || r is Route.PrescriptionsFor
 
+    // ---- آخر شاشة: التطبيق بيرجع للي كان فيه بعد ما يتقفل ----
+    /**
+     * الشاشة اللي كان فيها بتتحفظ على الجهاز مع كل انتقال، وبترجع بعد القفل لما
+     * التطبيق يتفتح تاني (طلب الدكتور في 22/12).
+     *
+     * `Route.id` لوحده مش مفتاح صالح: «الروشتات» و«روشتات مريض» ليهم نفس الـid، وملف
+     * المريض محتاج معرّف المريض معاه. فالمفتاح بيتكتب هنا صريح، واللي مش مفهوم بيرجع
+     * null — مسار مجهول مايتفتحش.
+     */
+    private fun routeKey(r: Route): String = when (r) {
+        Route.Home -> "home"
+        Route.Bookings -> "bookings"
+        Route.Patients -> "patients"
+        is Route.PatientFile -> "patient:" + r.patientId
+        Route.Accounts -> "accounts"
+        Route.AccountsToday -> "accounts-today"
+        Route.Payments -> "payments"
+        Route.Expenses -> "expenses"
+        Route.Supplies -> "supplies"
+        Route.Prescriptions -> "prescriptions"
+        is Route.PrescriptionsFor -> "rx:" + r.patientId
+        Route.Reports -> "reports"
+        Route.Settings -> "settings"
+        Route.Notifications -> "notifications"
+        Route.DiagnosticsScreen -> "diagnostics"
+    }
+
+    private fun routeFromKey(key: String): Route? {
+        val head = key.substringBefore(':')
+        val arg = key.substringAfter(':', "")
+        return when (head) {
+            "home" -> Route.Home
+            "bookings" -> Route.Bookings
+            "patients" -> Route.Patients
+            "accounts" -> Route.Accounts
+            "accounts-today" -> Route.AccountsToday
+            "payments" -> Route.Payments
+            "expenses" -> Route.Expenses
+            "supplies" -> Route.Supplies
+            "prescriptions" -> Route.Prescriptions
+            "reports" -> Route.Reports
+            "settings" -> Route.Settings
+            "notifications" -> Route.Notifications
+            "diagnostics" -> Route.DiagnosticsScreen
+            "patient" -> arg.takeIf { it.isNotBlank() }?.let { Route.PatientFile(it) }
+            "rx" -> arg.takeIf { it.isNotBlank() }?.let { Route.PrescriptionsFor(it) }
+            else -> null
+        }
+    }
+
+    private fun saveRoute(r: Route) {
+        // الحساب جزء من القيمة: مسار محفوظ لحساب مايتفتحش لحساب تاني على نفس الجهاز.
+        val uid = session.uid ?: return
+        prefs()?.edit()?.putString("last_route", uid + "|" + routeKey(r))?.apply()
+    }
+
+    /**
+     * إعادة فتح آخر شاشة — بتتنادى مرة واحدة بعد ما الهوية تطلع `Ready`.
+     *
+     * بتسيب المسار لو حاجة تانية اختارته: التطبيق اللي اتفتح من إشعار وصل هنا
+     * والمسار متسجّل بالفعل، والإشعار بيكسب — مش الشاشة اللي كان سايبها امبارح.
+     *
+     * وبتمشي على [open]، و`open` نفسه بيحوّل لـ`pendingAfterUnlock` والتطبيق مقفول —
+     * يعني القفل بيفتح الأول وبعدين الشاشة بترجع. مفيش طريق حوالين القفل.
+     *
+     * والصلاحية بتتقاس قبل الفتح: شاشة اتفتحت بحساب مالوش مفتاحها بترجع للرئيسية
+     * بدل ما تفتح على «مش مسموح».
+     *
+     * `internal` مش `private` عشان `RouteMemoryTest` يقيس القرار ده من غير جهاز —
+     * نفس اللي اتعمل في `moreScreenRoutes`.
+     */
+    internal fun restoreRoute() {
+        if (route != Route.Home) return
+        val saved = prefs()?.getString("last_route", null) ?: return
+        val owner = saved.substringBefore('|')
+        val key = saved.substringAfter('|', "")
+        if (owner != session.uid) {
+            prefs()?.edit()?.remove("last_route")?.apply()
+            return
+        }
+        val target = routeFromKey(key) ?: return
+        val perm = target.perm
+        if (perm != null && !identity.can(perm)) {
+            prefs()?.edit()?.remove("last_route")?.apply()
+            return
+        }
+        open(target)
+    }
+
     /** المريض اللي الروشتات مفتوحة عليه — `null` يعني الشاشة بتعرض الكل. */
     var rxPatient by mutableStateOf<String?>(null)
 
@@ -455,8 +544,18 @@ class AppState(
      */
     var readFailed by mutableStateOf(false)
 
+    /**
+     * أول قراية من السحابة خلصت بنجاح.
+     *
+     * قبلها الليستة فاضية لأنها لسه ماجتش — مش لأن مفيش. التطبيق بقى بيرجع لملف
+     * المريض اللي كان مفتوح بعد إعادة الفتح، والقراية بتخلص بعده؛ من غير العلم ده
+     * الشاشة كانت بتقول «المريض مش موجود» على مريض موجود.
+     */
+    var loadedOnce by mutableStateOf(false)
+        private set
+
     /** تسجيل نتيجة قراية: الهيدر بيفرّق بيها بين «مفيش» و«مش قادر أقرا». */
-    fun noteRead(ok: Boolean) { readFailed = !ok }
+    fun noteRead(ok: Boolean) { readFailed = !ok; if (ok) loadedOnce = true }
 
     fun bumpRevision() { revision++; badDates = repo.unreadableDates() }
 
@@ -528,6 +627,9 @@ class AppState(
             }
             scheduleBackgroundWork(id.uid)
             locked = true
+            // القفل اتحط، والمسار المحفوظ بيتحوّل لـ`pendingAfterUnlock` — يعني
+            // الشاشة بترجع بعد الفتح، مش قبله.
+            restoreRoute()
             bumpRevision()
         }
     }
@@ -618,6 +720,7 @@ class AppState(
         }
         route = target
         lastGood = LastGoodState(session.uid, target.id)
+        saveRoute(target)
     }
 
     /**
@@ -634,6 +737,7 @@ class AppState(
             rxPatient = (previous as? Route.PrescriptionsFor)?.patientId
             route = previous
             lastGood = LastGoodState(session.uid, previous.id)
+            saveRoute(previous)
             return true
         }
         // مش شاشة تفاصيل: الرجوع من أي تاب بيروح للرئيسية، ومن الرئيسية بيقفل.
@@ -641,6 +745,7 @@ class AppState(
             rxPatient = null
             route = Route.Home
             lastGood = LastGoodState(session.uid, Route.Home.id)
+            saveRoute(Route.Home)
             return true
         }
         return false
@@ -683,6 +788,7 @@ class AppState(
         route = Route.Home
         // حساب خارج مابيسيبش مسار رجوع لحساب تاني.
         trail.clear()
+        prefs()?.edit()?.remove("last_route")?.apply()
         locked = false
     }
 }
