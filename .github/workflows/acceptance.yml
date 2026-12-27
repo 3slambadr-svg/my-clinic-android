@@ -87,8 +87,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${KS_B64:-}" ]; then
-            echo "::warning::no signing key secret — falling back to the debug key"
-            exit 0
+            echo "::error::مفيش مفتاح توقيع في الأسرار — البناء بيتوقف. الرجوع لمفتاح debug في صمت معناه نسخة مابتتركبش على تليفونه ومحدش يعرف."
+            exit 1
           fi
           umask 077
           printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/clinic-release.jks"
