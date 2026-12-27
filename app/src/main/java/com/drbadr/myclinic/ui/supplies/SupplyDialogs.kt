@@ -55,6 +55,8 @@ fun SupplyItemDialog(
         mutableStateOf(existing?.storeId ?: defaultStoreId.ifBlank { local.stores.firstOrNull()?.id ?: "" })
     }
     var line by remember { mutableStateOf<String?>(null) }
+    // معرّف الصنف الجديد + حارس الحفظ: دوسة تانية على «حفظ» مش صنف تاني.
+    val attempt = rememberWriteAttempt("sup")
 
     AlertDialog(
         onDismissRequest = onClose,
@@ -149,8 +151,11 @@ fun SupplyItemDialog(
         },
         confirmButton = {
             TextButton(onClick = {
+                // دوسة واحدة = صنف واحد: المعرّف من المحاولة، والحارس بيمنع التانية.
+                if (!attempt.begin()) return@TextButton
                 val clean = name.trim()
                 if (clean.isBlank()) {
+                    attempt.end()
                     line = "اكتب اسم الصنف"
                 } else {
                     // الأرقام العربية بتتحوّل قبل القراءة — نفس `Fmt.latinDigits` اللي الشاشات التانية بتستخدمه.
@@ -159,7 +164,7 @@ fun SupplyItemDialog(
                     val min = (com.drbadr.myclinic.core.Fmt.latinDigits(minQty).trim().toIntOrNull() ?: 0)
                         .coerceAtLeast(0)
                     val rec = Supply(
-                        id = existing?.id ?: ("sup-" + System.currentTimeMillis()),
+                        id = existing?.id ?: attempt.id,
                         name = clean,
                         qty = q,
                         minQty = min,
@@ -168,14 +173,17 @@ fun SupplyItemDialog(
                         orderedAt = existing?.orderedAt ?: "",
                         note = note.trim()
                     )
-                    val ok = try {
-                        local.saveItem(rec)
-                        true
-                    } catch (e: ReadOnlyWriteRefused) {
-                        line = "البناء ده قراءة فقط — مفيش حفظ"
-                        false
+                    // الإيصال هو الحكم: `saveItem` بيرجع `FAILED` لما المستودع يرفض
+                    // (وبيرمي في نسخة القراءة فقط). «اتضاف للنواقص» بعد كتابة اترفضت
+                    // كذبة بسيطة، وثمنها إنه يفكر الصنف اتحفظ.
+                    val r = runCatching { local.saveItem(rec) }.getOrNull()
+                    if (saveFailed(r)) {
+                        attempt.end()
+                        line = if (r == null) "البناء ده قراءة فقط — مفيش حفظ"
+                        else "الصنف ماتحفظش — جرّب تاني"
+                    } else {
+                        onSaved(if (existing == null) "اتضاف للنواقص" else "الصنف اتعدّل")
                     }
-                    if (ok) onSaved(if (existing == null) "اتضاف للنواقص" else "الصنف اتعدّل")
                 }
             }) { Text("حفظ") }
         },
@@ -257,6 +265,8 @@ fun StoreDialog(
         mutableStateOf(if (existing == null) "" else com.drbadr.myclinic.ui.expenses.plainAmount(existing.opening))
     }
     var line by remember { mutableStateOf<String?>(null) }
+    // معرّف الاستور الجديد + حارس الحفظ، نفس قاعدة الصنف.
+    val attempt = rememberWriteAttempt("store")
 
     AlertDialog(
         onDismissRequest = onClose,
@@ -312,24 +322,28 @@ fun StoreDialog(
         },
         confirmButton = {
             TextButton(onClick = {
+                if (!attempt.begin()) return@TextButton
                 val clean = name.trim()
                 if (clean.isBlank()) {
+                    attempt.end()
                     line = "اكتب اسم الاستور"
                 } else {
                     val amount = com.drbadr.myclinic.core.Fmt.amount(opening) ?: 0.0
-                    val ok = try {
+                    val r = runCatching {
                         local.saveStore(
-                            existing?.id,
+                            existing?.id ?: attempt.id,
                             clean,
                             phone.filter { !it.isWhitespace() },
                             amount
                         )
-                        true
-                    } catch (e: ReadOnlyWriteRefused) {
-                        line = "البناء ده قراءة فقط — مفيش حفظ"
-                        false
+                    }.getOrNull()
+                    if (saveFailed(r)) {
+                        attempt.end()
+                        line = if (r == null) "البناء ده قراءة فقط — مفيش حفظ"
+                        else "الاستور ماتحفظش — جرّب تاني"
+                    } else {
+                        onSaved(if (existing == null) "الاستور اتضاف" else "الاستور اتعدّل")
                     }
-                    if (ok) onSaved(if (existing == null) "الاستور اتضاف" else "الاستور اتعدّل")
                 }
             }) { Text("حفظ") }
         },

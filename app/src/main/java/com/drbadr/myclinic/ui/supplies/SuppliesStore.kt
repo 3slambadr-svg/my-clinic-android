@@ -4,6 +4,7 @@ import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.Store
 import com.drbadr.myclinic.core.Supply
 import com.drbadr.myclinic.core.WriteReceipt
+import com.drbadr.myclinic.core.WriteState
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -36,6 +37,16 @@ enum class SupplyState(val key: String, val label: String) {
         }
     }
 }
+
+/**
+ * نتيجة كتابة في حوار: `null` = الكتابة اترمت (نسخة قراءة فقط)، و`FAILED` = المستودع
+ * رفضها. الاتنين **فشل**؛ النجاح هو `ACKED` أو `QUEUED` بس.
+ *
+ * الحوارات كانت بتقول `ok = true` بعد النداء من غير ما تقرا الإيصال، فـ«حفظ» في
+ * حوار النقص الجديد أو الاستور الجديد كان بيقول «اتضاف» والصنف/الاستور مش محفوظ.
+ * القاعدة هنا واحدة عشان الحوارين مايفترقوش تاني.
+ */
+fun saveFailed(receipt: WriteReceipt?): Boolean = receipt == null || receipt.state == WriteState.FAILED
 
 /** نص رسالة الطلب الافتراضي — نفس `SUPPLY_TEMPLATE_DEFAULT` (app.js:4352). */
 const val DEFAULT_SUPPLY_TEMPLATE = "مساء الخير، عايز أطلب:\n{items}\nشكرًا"
