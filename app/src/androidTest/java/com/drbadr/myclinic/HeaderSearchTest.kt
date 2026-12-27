@@ -130,20 +130,27 @@ class HeaderSearchTest {
     /** الأيقونة الصغيرة بتفتح الخانة، وبعدين نكتب فيها زي ما الدكتور بيكتب. */
     private fun type(query: String) {
         rule.onAllNodesWithContentDescription("بحث").onFirst().performClick()
-        rule.waitForIdle()
         // السؤال اللي وقف الليلة: الخانة بتفتح بعد الدوسة ولا لأ؟ اللقطة بتجاوب،
-        // و`waitUntil` بيديها خمس ثواني قبل ما نحكم.
+        // وهي قبل أي انتظار — عشان الصورة تقول اللي على الشاشة فعلاً مش اللي
+        // وصلناه بعد ما استنينا. (performClick نفسه بيستنى الشجرة تستقر.)
         shot("search-after-tap")
-        val deadline = System.currentTimeMillis() + 5_000
-        while (System.currentTimeMillis() < deadline &&
-            rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty()
-        ) {
-            Thread.sleep(100)
+        // الانتظار على الشرط مش على وقت: `waitUntil` بيسأل «فيه خانة كتابة؟» لحد
+        // خمس ثواني، وبيحرّك ساعة الاختبار في نفس الوقت. الحلقة اللي كانت بتنام
+        // ١٠٠ مللي وتسأل الشجرة من برّه بتسيب الاختبار يتسابق الأنيميشن بنفسه.
+        val opened = try {
+            rule.waitUntil(timeoutMillis = 5_000) {
+                rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+            }
+            true
+        } catch (t: androidx.compose.ui.test.ComposeTimeoutException) {
+            false
         }
-        if (rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty()) {
+        // مفيش تخفيف للحكم: لو الخانة ماجتش في خمس ثواني، الاختبار بيفشل — بس ببقى
+        // معاه صورة تقول الفرق بين «الاختبار بيتسابق الأنيميشن» و«الدوسة مابتفتحهاش».
+        if (!opened) {
             shot("search-no-field")
             throw AssertionError(
-                "بعد الدوسة على «بحث» مفيش خانة كتابة في الشجرة. اللقطة في " +
+                "بعد الدوسة على «بحث» مفيش خانة كتابة في الشجرة بعد خمس ثواني. اللقطة في " +
                     "layout-shots/search-after-tap.png: لو الخانة باينة فيها يبقى الاختبار " +
                     "بيتسابق الأنيميشن؛ لو مش باينة يبقى الدوسة مابتفتحهاش وده عطل في التطبيق."
             )
