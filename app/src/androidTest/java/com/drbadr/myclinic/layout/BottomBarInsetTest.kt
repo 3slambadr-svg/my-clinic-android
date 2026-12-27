@@ -42,7 +42,26 @@ class BottomBarInsetTest : LayoutTestBase() {
         return hits.minOfOrNull { it.boundsInRoot.top }
     }
 
-    private fun drawerIsOpen(): Boolean = flatten().any { textOf(it) in drawerOnly }
+    /**
+     * الدرج مفتوح؟ بس بالشكل، مش بالنص.
+     *
+     * «اقفل الآن» و«خروج» موجودين في الدرج **وفي شاشة الإعدادات وشاشة الإشعارات نفسهم**
+     * (SettingsPage.kt:419، Screens.kt:979 و996). فالسؤال «في عقدة بنص من نصوص الدرج؟»
+     * كان بيجاوب «الدرج مفتوح» والشاشة هي اللي مفتوحة، وبعدها [closeDrawerIfOpen] بتدوس
+     * «رجوع» على شاشة مش درج — فالـActivity بتتقفل. ده اللي #274 قاله بنفسه:
+     * «shot inset-settings-no-bar: could not write the frame (Cannot run onActivity since
+     * Activity has been destroyed already)»، والـdigest فاضي لأن مفيش شجرة أصلًا.
+     *
+     * الدرج شيت عرضه 270dp ملزوق في حرف الشاشة (RTL: اليمين)، فالمقاس هو اللي بيفرّق بينه
+     * وبين زرار بنفس الاسم جوه كارت في صفحة.
+     */
+    private fun drawerIsOpen(): Boolean {
+        val win = (window() as? WindowRead.Measured) ?: return false
+        val sheet = 270f * (config().densityDpi / 160f)
+        return flatten().any { n ->
+            textOf(n) in drawerOnly && n.boundsInRoot.left >= win.w - sheet - 1f
+        }
+    }
 
     /** الدرج بيتقفل بـ«رجوع» زي أي طبقة فوق الشاشة. */
     private fun closeDrawerIfOpen() {
@@ -116,16 +135,21 @@ class BottomBarInsetTest : LayoutTestBase() {
             // الصورة نفسها جزء من الحكم: في #273 مافيش سطر SHOT خالص في اللوج ولا ملف في
             // الدليل، ومحدش يعرف إذا كانت اتاخدت ولا لأ. الحكم بقى بيقول مسارها أو فشلها.
             val frame = shot("inset-" + screen.replace(' ', '_') + "-no-bar")
+            val onScreen = visibleDigest()
+            // شاشة فاضية تمامًا مش «شريط ناقص»: يا الـActivity اتقفلت يا الشجرة اتقرأت بعد
+            // ما الشاشة مشيت. الحكمين مختلفين، والرسالة لازم تفرّق بينهم.
+            if (onScreen.isEmpty()) {
+                problem(
+                    "$screen: nothing at all is on the screen — no text nodes — so the missing " +
+                        "bar is not a bar verdict: the Activity is gone or the tree was read " +
+                        "after the screen left. (frame: " + (frame ?: "NOT TAKEN") + ")"
+                )
+                return
+            }
             problem(
                 "$screen: there is no bottom bar on the screen that is open, and the bar is " +
-                    // **«العيب في التطبيق مش في الفحص» كانت كذبة.** الحالة دي بتوصل هنا
-                    // والـActivity ميت (`Cannot run onActivity since Activity has been
-                    // destroyed already`)، فالرسالة القديمة كانت بتبعت أي حد يدوّر على
-                    // عيب في التطبيق أسبوع. شجرة فاضية = الهارنس، والحكم بقى يقول كده.
-                    "drawn on every unlocked route (App.kt:737). An empty digest means the " +
-                    "Activity is not there to read — that is the harness, not the app: check " +
-                    "the recreate and the frame before reading this as a layout defect. " +
-                    "Texts on screen: " + visibleDigest().take(8).joinToString(" | ") +
+                    "drawn on every unlocked route (App.kt:737) — this is the app, not the check. " +
+                    "Texts on screen: " + onScreen.take(8).joinToString(" | ") +
                     " (frame: " + (frame ?: "NOT TAKEN") + ")"
             )
             return
