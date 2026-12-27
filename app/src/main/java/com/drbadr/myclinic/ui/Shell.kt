@@ -182,6 +182,11 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     val dark = p.bg.luminance() < 0.35f
     var q by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
+    // الخانة اتفتحت وخدت فوكس ولا لأ. من غير العلم ده، أول فريم بعد الدوسة على «بحث»
+    // بيجيب `isFocused = false` (الخانة لسه مااتفوّكستش — الفوكس بيتطلب بعد ١٢٠ مللي
+    // عشان الأنيميشن)، و`onFocusChanged` كان بيرجّع `expanded = false` في نفس الفريم:
+    // الخانة تفتح وتقفل قبل ما حد يشوفها. ده سبب «مفيش عقدة SetText» في ١٩ تست.
+    var hadFocus by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
     // المرضى بس، وبالدالة اللي التطبيق كله بيستخدمها: `PatientSearch` بتطبّع الهمزة
     // والتاء المربوطة و«ال» التعريف والأرقام العربية، وبتقدّم اللي اسمه بيبدأ بالكلمة.
@@ -242,6 +247,11 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                     if (expanded) {
                         kotlinx.coroutines.delay(120)
                         focus.requestFocus()
+                    } else {
+                        // القفل بيرجع مع القفل: العلم بيتصفّر لما الخانة تتقفل، وإلا
+                        // الفتحة التانية بتلاقي `hadFocus = true` من الفتحة الأولى
+                        // وتقع في نفس السباق.
+                        hadFocus = false
                     }
                 }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
@@ -305,7 +315,10 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                         modifier = Modifier.fillMaxWidth()
                                             .focusRequester(focus)
                                             .onFocusChanged {
-                                                if (!it.isFocused && q.isBlank()) expanded = false
+                                                // الإغلاق بعد ما الخانة تكون اتفتحت فعلًا:
+                                                // «فقدت الفوكس» قبل ما تاخده مش سبب نقفل.
+                                                if (it.isFocused) hadFocus = true
+                                                else if (hadFocus && q.isBlank()) expanded = false
                                             }
                                     )
                                 }
