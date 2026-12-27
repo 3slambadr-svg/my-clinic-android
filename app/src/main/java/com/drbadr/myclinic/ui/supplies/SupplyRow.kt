@@ -194,12 +194,21 @@ fun OrphanSupplyRow(
     }
 }
 
-/** «كان عليا / دفعت / يتبقى» — نفس `store-money` في الصفحة، و«دفعت زيادة» مش سالب. */
+/**
+ * «كان عليا / دفعت / يتبقى» — نفس `store-money` في الصفحة، و«دفعت زيادة» مش سالب.
+ *
+ * `FlowRow` مش `Row`: الخلية اللي مالقيتش مكان بتنزل سطر بدل ما تتقصّ. على كارت
+ * عرضه الداخلي ~٣٣٠dp وبخط 2.0 الخلية الواحدة بتعدّي ١٤٠dp، فثلاثة + ٢٨dp فواصل
+ * مابيدخلوش، وكانت التالتة — «يتبقى»، الرقم اللي بيفتح الشاشة عشانه — بتاخد الفتات
+ * وتتكتب حرف في كل سطر. على خط 1.0 الشكل زي ما هو بالحرف: نفس الترتيب ونفس الفواصل.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StoreMoneyBlock(opening: Double, paid: Double, left: Double) {
-    Row(
+    FlowRow(
         Modifier.fillMaxWidth().padding(top = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         StoreMoneyCell("كان عليا", Fmt.money(opening), null)
         StoreMoneyCell("دفعت", Fmt.money(paid), null)
