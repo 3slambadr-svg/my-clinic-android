@@ -396,6 +396,30 @@ def install():
     return ok
 
 
+def app_in_front():
+    """Is the clinic app the window on top? Asked of the window manager, not of labels.
+
+    The round at 07:26 measured P28 and P29 on all seven profiles with the launcher on
+    screen: my own cleanup after P27 had walked the app out, and every later check then
+    read «Calendar | Camera | Chrome …» and called it a missing screen. A check that runs
+    while the launcher is on top is not a test result.
+    """
+    try:
+        return drive.foreground_package() == drive.PKG
+    except Exception:
+        return True
+
+
+def relaunch_app():
+    drive.sh("monkey", "-p", drive.PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(3.0)
+    for _ in range(6):
+        if app_in_front():
+            return True
+        time.sleep(1.0)
+    return app_in_front()
+
+
 def goto(target, expect, tag, tries=3):
     """Open the drawer, tap the row, and require the destination to be on screen.
 
@@ -404,6 +428,8 @@ def goto(target, expect, tag, tries=3):
     Home. Here the row is matched exactly, the drawer's own labels are logged, and the
     screen is only "reached" when the text that screen owns is up.
     """
+    if not app_in_front():
+        relaunch_app()
     for attempt in range(1, tries + 1):
         ls = labels()
         if any(e in l for l in ls for e in expect):
@@ -1219,6 +1245,8 @@ def medicines_pick_and_delete():
     shot("27d_med_deleted.png")
     ok = bool(add_label and listed and deleted)
     close_modals()
+    if not app_in_front():
+        relaunch_app()
     return rec("P27", "medicine_pick_and_delete", ok,
                "«ProbeMed» اتضاف للقايمة وظهر فيها، وبعد المسح رجع زرار الإضافة" if ok else
                "add_offered=%s · ظاهر في القايمة=%s · اتمسح=%s" % (add_label, listed, deleted))
