@@ -1,0 +1,102 @@
+12-27 22:55:43.982  5347  5399 I TestRunner: started: settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-27 22:55:43.991  5347  5399 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@7c84416]
+12-27 22:55:44.013  5347  5399 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-27 22:55:44.131  5347  5347 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@427ecfa in: PRE_ON_CREATE
+12-27 22:55:44.131  5347  5347 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-27 22:55:44.138  5347  5347 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@427ecfa in: CREATED
+12-27 22:55:44.139  5347  5347 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@427ecfa
+12-27 22:55:44.144  5347  5347 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@427ecfa in: STARTED
+12-27 22:55:44.144  5347  5347 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@427ecfa
+12-27 22:55:44.147  5347  5347 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@427ecfa in: RESUMED
+12-27 22:55:44.151   907   956 D SplashScreenView: Build android.window.SplashScreenView{bd3e854 V.E...... ......ID 0,0-0,0}
+12-27 22:55:44.151   907   956 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-27 22:55:44.151   907   956 D SplashScreenView: Branding: view: android.view.View{efbb3fd G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-27 22:55:44.158  5347  5347 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@427ecfa
+12-27 22:55:44.172   907   955 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@1aa2ea9
+12-27 22:55:44.189   543   970 W InputManager-JNI: Input channel object '9eb3f4 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-27 22:55:44.273   543   552 I system_server: Background young concurrent copying GC freed 1104382(22MB) AllocSpace objects, 1(20KB) LOS objects, 39% free, 30MB/50MB, paused 86us,71us total 120.036ms
+12-27 22:55:44.281   543   560 W ziparchive: Unable to open '/data/app/~~wLCPT5BRf0wr1XTZWJ_rfg==/com.drbadr.myclinic.demo-1nvaDxNqeAQ0Ne_Li1hYbw==/base.dm': No such file or directory
+12-27 22:55:44.281   543   560 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +257ms
+12-27 22:55:44.282   907   980 D EGL_emulation: app_time_stats: avg=182.51ms min=32.58ms max=466.66ms count=6
+12-27 22:55:44.329   543   617 I ImeTracker: com.drbadr.myclinic.demo:41fd3af0: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 22:55:44.330   543   617 I ImeTracker: com.drbadr.myclinic.demo:41fd3af0: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 22:55:44.345  1630  1630 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-27 22:55:44.347  1630  1630 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-27 22:55:44.347  1630  1630 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-27 22:55:44.347  1630  1630 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-27 22:55:44.347  1630  1630 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-27 22:55:44.352  5549  5549 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@87ac160
+12-27 22:55:44.360   543   557 W InputManager-JNI: Input channel object '4688ab7 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-27 22:55:44.500   907   980 D EGL_emulation: app_time_stats: avg=62.43ms min=4.06ms max=204.06ms count=16
+12-27 22:55:44.502  5594  5594 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.account.workaccount.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-27 22:55:44.589  5629  5629 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.checkin.START pkg=com.google.android.gms }
+12-27 22:55:44.597  5347  5347 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-27 22:55:44.630  1866  2995 W SearchServiceCore: Abort, client detached.
+12-27 22:55:44.630  1866  2995 W SearchServiceCore: Abort, client detached.
+12-27 22:55:44.630  1866  2995 W SearchServiceCore: Abort, client detached.
+12-27 22:55:44.630  1866  2995 W SearchServiceCore: Abort, client detached.
+12-27 22:55:44.631  1866  2995 W SearchServiceCore: Abort, client detached.
+12-27 22:55:44.631  1866  2995 W SearchServiceCore: Abort, client detached.
+12-27 22:55:44.631  1866  2995 W SearchServiceCore: Abort, client detached.
+12-27 22:55:44.634  1176  1217 I ImeTracker: com.google.android.apps.nexuslauncher:8586ea36: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-27 22:55:44.634  1176  1217 I ImeTracker: com.google.android.apps.nexuslauncher:8586ea36: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-27 22:55:44.668  1176  2346 D OneSearchSuggestProvider: Shut down the binder channel
+12-27 22:55:44.675   907   955 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@9b135c0
+12-27 22:55:44.676  1866  2723 I PBSessionCacheImpl: Deleted sessionId[8208553201771467] from persistence.
+12-27 22:55:44.678  1176  1198 I IPCThreadState: oneway function results for code 2 on binder at 0x7e3354ef8ff0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-27 22:55:44.683   543   556 W InputManager-JNI: Input channel object '9a374b4 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-27 22:55:44.749  2033  2033 V ContactsProvider: Scheduled notifyChange started.
+12-27 22:55:44.749  4401  4401 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_EXECUTE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 126018 currentTimeMillis: 1798412144749
+12-27 22:55:44.750  4401  4532 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_BACKGROUND_QUEUED_GenericWorkerQueueAction elapsedRealTime: 126019 currentTimeMillis: 1798412144750
+12-27 22:55:44.753  1106  1106 D BluetoothPbapService:  onChange on contact uri
+12-27 22:55:44.766  4401  4961 I BugleJobs: GenericWorkerQueueAction: Work found
+12-27 22:55:44.770  4401  4963 I BugleJobs: GenericWorkerQueueAction: Rescheduling immediately to continue processing since we didn't yet reach the end.
+12-27 22:55:44.782  4401  4961 I BugleDataModel: ActionExecutorImpl: Timestamp for ACTION_RESPONSE_QUEUED_GenericWorkerQueueAction elapsedRealTime: 126052 currentTimeMillis: 1798412144782
+12-27 22:55:44.786  1106  6332 D BluetoothPbapUtils: primaryVersionCounter = 0, secondaryVersionCounter=0
+12-27 22:55:44.891  5347  5356 I r.myclinic.demo: Background young concurrent copying GC freed 108411(4726KB) AllocSpace objects, 5(200KB) LOS objects, 29% free, 10MB/14MB, paused 215us,4.155ms total 166.616ms
+12-27 22:55:44.906  5594  5613 I .gms.persistent: Background young concurrent copying GC freed 205907(12MB) AllocSpace objects, 0(0B) LOS objects, 36% free, 19MB/31MB, paused 32us,23us total 113.693ms
+12-27 22:55:44.911  5594  6143 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService started execution. cause:9 exec_start_elapsed_seconds: 126 [CONTEXT service_id=218 ]
+12-27 22:55:44.927  5594  6204 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService finished executing. cause:9 result: 1 elapsed_millis: 69 uptime_millis: 69 exec_start_elapsed_seconds: 126 [CONTEXT service_id=218 ]
+12-27 22:55:45.128   907   956 D SplashScreenView: Build android.window.SplashScreenView{72a9420 V.E...... ......ID 0,0-0,0}
+12-27 22:55:45.128   907   956 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-27 22:55:45.128   907   956 D SplashScreenView: Branding: view: android.view.View{70301d9 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-27 22:55:45.129  5347  5347 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@427ecfa in: PAUSED
+12-27 22:55:45.129  5347  5347 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@427ecfa
+12-27 22:55:45.135  5629  6023 W PeopleGmsPhenoRgstrIntentOp: Google Api connection failed
+12-27 22:55:45.140   419   419 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-27 22:55:45.208  5549  5573 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-27 22:55:45.395   543   560 W ziparchive: Unable to open '/data/app/~~3Nhs85MrQHjQ5wW8TEzHLg==/com.drbadr.myclinic.demo.test-UQQmw6Y4kbM4FHT0Kp84Cw==/base.dm': No such file or directory
+12-27 22:55:45.395   543   560 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +267ms
+12-27 22:55:45.445   907   980 D EGL_emulation: app_time_stats: avg=53.95ms min=2.99ms max=229.12ms count=21
+12-27 22:55:45.499  5594  5594 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.proximity.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-27 22:55:45.545  1866  2360 I A       : group apa_head_suggest not present without account in *
+12-27 22:55:45.545  1866  2360 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.001S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT1M37.513S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M18.82S (ONE_TO_FIVE_MINUTES))
+12-27 22:55:45.548  1866  2360 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-27 22:55:45.574  1866  2995 I A       : Using proto config with mendel
+12-27 22:55:45.582  1866  2995 I A       : Using proto config with mendel
+12-27 22:55:45.617   543  1710 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-27 22:55:45.618  1176  2346 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=61, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@5b4ce75
+12-27 22:55:45.675  1866  1866 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-27 22:55:45.703  1715  2247 I AiAiEcho: Predicting[0]:
+12-27 22:55:45.703  1715  2247 I AiAiEcho: EchoTargets:
+12-27 22:55:45.703  1715  2247 I AiAiEcho: Filtered by AiAi flag check:
+12-27 22:55:45.703  1715  2247 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-27 22:55:45.704  1715  2247 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-27 22:55:45.754  5347  5347 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@427ecfa in: STOPPED
+12-27 22:55:45.755  5347  5347 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@427ecfa
+12-27 22:55:45.812  5347  5347 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@427ecfa in: DESTROYED
+12-27 22:55:45.816  5347  5347 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-27 22:55:45.817  5347  5347 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@78e009e
+12-27 22:55:45.820   907   955 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@874d24c
+12-27 22:55:45.821   543   556 W InputManager-JNI: Input channel object '8a0414b Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-27 22:55:45.826   543   557 I ImeTracker: com.google.android.apps.nexuslauncher:9a8c3443: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 22:55:45.826   543   557 I ImeTracker: com.google.android.apps.nexuslauncher:9a8c3443: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 22:55:45.841   543   557 W InputManager-JNI: Input channel object '55d2820 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-27 22:55:45.843  1630  1630 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-27 22:55:45.844  1630  1630 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-27 22:55:45.844  1630  1630 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-27 22:55:45.844  1630  1630 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-27 22:55:45.845  1630  1630 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-27 22:55:45.857   907   980 D EGL_emulation: app_time_stats: avg=132.45ms min=7.26ms max=504.97ms count=10
+12-27 22:55:45.900  5347  5399 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@7c84416]
+12-27 22:55:45.901  5347  5399 I TestRunner: finished: settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app(com.drbadr.myclinic.AssistantBookCheckinTest)
