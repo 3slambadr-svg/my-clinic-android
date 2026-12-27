@@ -51,15 +51,28 @@ class BarFitTest : LayoutTestBase() {
         log("BARFIT ---- font=$fs density=${config().densityDpi} screen=${screenDp()} ----")
 
         var seen = 0
+        // الحباية مرة واحدة لكل مقياس: الأيقونات الخمسة وأبوهم المشترك.
+        val pill = pillBounds(labels)
+        if (pill == null) {
+            log("PILL-UNKNOWN font=$fs: the five icons have no common ancestor — the bar is judged against the window only")
+        } else {
+            log("BARFIT font=$fs pill=${fmt(pill.width / dens)}x${fmt(pill.height / dens)}dp ${rectOf(pill)} window=${screenDp()}")
+        }
         labels.forEach { label ->
-            val nodes = flatten().filter { textOf(it) == label }
+            val nodes = barLabelNodes(label)
             if (nodes.isEmpty()) {
-                // عند 2.0 ممكن تكون الكلمة اتقصّت لدرجة إن نصها في الشجرة مش كامل
-                log("BARFIT font=$fs label=«$label» NOT-IN-TREE")
+                if (fs >= 1.99f) {
+                    // 2.0: التابات الغير نشطة أيقونات بس (Shell.kt: `degraded`)، فغياب
+                    // الكلمة هو التصميم. اللي بيتأكد إن الأيقونة نفسها ليها وصف وبتوصل.
+                    log("BARFIT font=$fs label=«$label» NOT-DRAWN (icon only at 2.0)")
+                } else {
+                    log("BARFIT font=$fs label=«$label» NOT-IN-TREE")
+                    problem("font $fs: «$label» is not drawn in the bar at all")
+                }
                 return@forEach
             }
             seen++
-            val n = nodes.minByOrNull { it.boundsInRoot.bottom }!!
+            val n = nodes.first()
             val lay = layoutOfNode(n)
             val getsPx = lay?.layoutInput?.constraints?.maxWidth ?: -1
             val ellipsized = lay?.isLineEllipsized(0) ?: false
@@ -74,27 +87,30 @@ class BarFitTest : LayoutTestBase() {
                 TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Normal),
                 maxLines = 1, softWrap = false
             ).size.width
+            // `budget` هو قيد الليّاوت (maxWidth) و`drawn` هو اللي اترسم فعلاً. قبل
+            // كده الاتنين كانوا مسمّيين «بتاخد»، والقيد (238.2dp) اتقرا كأنه مساحة
+            // الكلمة وهي 88.0dp — وده اللي خلّى `spToFit` رقم مالوش معنى.
             log(
                 "BARFIT font=$fs label=«$label» " +
-                    "gets=${fmt(getsPx / dens)}dp nodeW=${fmt(n.boundsInRoot.width / dens)}dp " +
+                    "budget=${fmt(getsPx / dens)}dp drawn=${fmt(n.boundsInRoot.width / dens)}dp " +
                     "needsBold=${fmt(needsBold / dens)}dp needsNormal=${fmt(needsNormal / dens)}dp " +
                     "ellipsized=$ellipsized overflowW=$overflowW " +
-                    "spToFit=${fmt(spToFit(getsPx, needsBold))}sp"
+                    "spToFitBudget=${fmt(spToFit(getsPx, needsBold))}sp"
             )
+            // الحكم: الكلمة المرسومة جوّه الحباية وجوّه النافذة ومش مقصوصة.
+            checkBarLabel(label, pill)
         }
         if (seen == 0) problem("font $fs: none of the five labels was found in the tree")
 
-        // مقاس الخلية الحقيقي: أوسع عمود تاب في الشجرة.
-        val cellPx = flatten()
-            .filter { textOf(it) in labels }
-            .maxOfOrNull { it.boundsInRoot.width } ?: -1f
-        val pillPx = cellPx * labels.size
+        // مقاس الخلية الحقيقي من الحباية نفسها، مش من عرض أوسع كلمة في الشجرة:
+        // الرقم القديم كان عرض صف الدرج × ٥، وطلع «pill~518.2dp» على شاشة 393dp.
+        val cellDpMeasured = if (pill != null) pill.width / dens / labels.size else -1f
         log(
-            "BARFIT font=$fs cell~${fmt(cellPx / dens)}dp pill~${fmt(pillPx / dens)}dp " +
-                "items=${labels.size}"
+            "BARFIT font=$fs cell~${fmt(cellDpMeasured)}dp pill~${fmt(if (pill != null) pill.width / dens else -1f)}dp " +
+                "items=${labels.size} (measured from the pill, not from a drawer row)"
         )
         // الأربع حلول، بنفس الكلمات، على نفس المقاس.
-        val cellDp = cellPx / dens
+        val cellDp = if (cellDpMeasured > 0f) cellDpMeasured else 0f
         log("BARFIT font=$fs A_selectedOnly: the active word still gets ${fmt(cellDp)}dp — " +
             "fits only if needs<=gets above")
         log("BARFIT font=$fs B_lessPadding: bar padding 6+6dp over 5 items buys " +
@@ -111,6 +127,9 @@ class BarFitTest : LayoutTestBase() {
     }
 
     private fun fmt(v: Float): String = String.format(java.util.Locale.US, "%.1f", v)
+
+    private fun rectOf(r: androidx.compose.ui.geometry.Rect): String =
+        "${r.left.toInt()},${r.top.toInt()}..${r.right.toInt()},${r.bottom.toInt()}px"
 
     @Test
     fun theFiveLabelsAtOne() {
@@ -176,11 +195,14 @@ class BarFitTest : LayoutTestBase() {
             return
         }
         rule.waitForIdle()
-        val present = labels.filter { l -> flatten().any { textOf(it) == l } }
+        // «مرسومة» = ليها مساحة وعلى الشاشة. قبل كده العدّ كان بالنص بس، والتلاتة
+        // الغير نشطين عند 2.0 عقد 0x0 في الشجرة — فطلعوا «أربع كلمات» والتطبيق بيرسم
+        // واحدة.
+        val present = labels.filter { l -> barLabelNodes(l).isNotEmpty() }
         if (present.size != 1) {
             problem("at 2.0 exactly one label must be drawn; found ${present.size}: $present")
         } else {
-            val n = flatten().first { textOf(it) == present[0] }
+            val n = barLabelNodes(present[0]).first()
             clipped(n)?.let { problem("the active word «${present[0]}» is still cut: $it") }
         }
         // «المزيد» أيقونة بس عند 2.0 — ولازم تفضل بتفتح ليستة الشاشات.

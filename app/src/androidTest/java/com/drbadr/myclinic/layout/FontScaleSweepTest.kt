@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.layout
 
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,15 +58,38 @@ class FontScaleSweepTest : LayoutTestBase() {
         finish("the drawer at font 2.0")
     }
 
+    /**
+     * عند 2.0: كلمة واحدة (النشطة) كاملة جوّه الحباية، وخمس أيقونات ليها وصف.
+     *
+     * قبل كده الفحص ده كان بيطلب الخمس كلمات، وكان بيدّي كل واحدة لـ`checkLabel`،
+     * اللي بتحكم على **كل** عقدة بالنص في الشجرة — فصفوف الدرج المقفول (برّه الشاشة
+     * على اليمين) اتقرت تابات وطلعت «بره النافذة» على 244/444/644/1644، والبار نفسه
+     * مااتقاسش. التطبيق (Shell.kt: `degraded = !allFit`) بيرسم كلمة واحدة عند 2.0،
+     * فالطلب القديم كان بيطلب حاجة التطبيق مابيعملهاش.
+     */
     @Test
     fun bottomBarLabelsAreWholeAtFontScale2() {
         setFontScale(2.0f)
         tapTab("الرئيسية")
         rule.waitForIdle()
-        listOf("الرئيسية", "الحجوزات", "المرضى", "التقارير", "المزيد").forEach {
-            checkLabel("bottom bar", it)
+        val labels = listOf("الرئيسية", "الحجوزات", "المرضى", "التقارير", "المزيد")
+        val pill = pillBounds(labels)
+        if (pill == null) log("PILL-UNKNOWN font 2.0: no common ancestor for the five icons — window only")
+        val drawn = labels.filter { barLabelNodes(it).isNotEmpty() }
+        log("BARF2.0 ${screenDp()} drawn=${drawn.size} $drawn")
+        if (drawn.size != 1) {
+            problem("at 2.0 exactly one tab label is drawn; found ${drawn.size}: $drawn")
+        }
+        drawn.forEach { checkBarLabel(it, pill) }
+        labels.filter { it !in drawn }.forEach { l ->
+            val icon = runCatching {
+                rule.onAllNodesWithContentDescription(l, useUnmergedTree = true).fetchSemanticsNodes()
+            }.getOrDefault(emptyList())
+            if (icon.isEmpty()) {
+                problem("at 2.0 «$l» has neither a word nor an icon a screen reader can name — the tab is unreachable")
+            }
         }
         shot("bottom-bar-f2.0")
-        finish("the five tab labels at font 2.0")
+        finish("the bar at font 2.0: one whole label and five reachable icons")
     }
 }

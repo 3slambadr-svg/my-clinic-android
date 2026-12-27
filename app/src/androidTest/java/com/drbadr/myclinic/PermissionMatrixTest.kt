@@ -251,10 +251,31 @@ class PermissionMatrixTest {
         assertTrue("وبتقول السبب", nodesWith("مش مسموح") > 0)
     }
 
+    /**
+     * التقارير بأرقامها — على فترة فيها أرقام.
+     *
+     * الشاشة بتفتح على «النهاردة»، والفيكستشر (DemoRepo) بيحط الدفعات قبل يومين
+     * و٩ أيام والمصروفات قبل يوم و٥ أيام: مجموع النهاردة صفر، والشاشة بتقول
+     * «مفيش بيانات في الفترة دي» — وهي صح (SPEC 4.10). الفحص كان بيقرا السطر ده
+     * «مفيش أرقام» ويفشل للأبد: أحمر على dc3048a4 و672a9be5 قبل خط الفواصل أصلاً.
+     * الإصلاح في الفيكستشر مش في الحكم: حركة النهاردة بتتزرع في المستودع اللي
+     * الشاشة بتقرا منه، وبعدها «النهاردة» فيها رقم حقيقي.
+     */
     @Test
     fun doctor_opens_reports_with_numbers() {
-        render { ReportsScreen(doctor()) }
-        assertTrue("الدكتور بيفتح التقارير بأرقامها", moneyOnScreen() > 0)
+        val s = doctor()
+        s.repo.addPayment(
+            com.drbadr.myclinic.core.Payment(
+                "pay-today", "p1", 200.0, com.drbadr.myclinic.core.PayMethod.CASH,
+                java.time.Instant.now(), "د. محمود"
+            )
+        )
+        s.bumpRevision()
+        render { ReportsScreen(s) }
+        assertTrue(
+            "الدكتور بيفتح التقارير بأرقامها — في يوم فيه حركة",
+            moneyOnScreen() > 0
+        )
     }
 
     @Test
