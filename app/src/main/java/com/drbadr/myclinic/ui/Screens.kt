@@ -189,6 +189,8 @@ fun HomeScreen(state: AppState) {
     var bookingToDelete by remember { mutableStateOf<com.drbadr.myclinic.core.Booking?>(null) }
     // «مريض جديد»: فورم تسجيل ملف بس — مش حجز. الفرق اللي الدكتور قاله بنفسه.
     var newPatientOpen by remember { mutableStateOf(false) }
+    // المتابعة اللي على وشك تتلغي — الصفحة بتسأل قبل ما تلغي (`app.js:5264`).
+    var cancelFollowUp by remember { mutableStateOf<com.drbadr.myclinic.core.FollowUp?>(null) }
     // «خلص» من الطابور بيمشي على نفس مسار شاشة الحجوزات: بيفتح شاشة الحساب، مش بيحوّل
     // الحالة لـ`done` وخلاص. التحويل المباشر كان بيسيب الزيارة والفلوس مش مسجّلة —
     // نفس العيب اللي اتصلح في BookingsScreen:602.
@@ -594,14 +596,13 @@ fun HomeScreen(state: AppState) {
                                     }
                                     }
                                 )
+                                // الإلغاء بيسأل الأول زي الصفحة: دوسة غلط على كلمة جنب
+                                // «حضر» كانت بتشيل متابعة المريض من غير رجعة.
                                 ActionChip(
                                     text = "إلغاء المتابعة",
                                     ink = p.text, fill = p.surface2, line = p.line,
                                     modifier = Modifier.padding(vertical = 3.dp),
-                                    onClick = {
-                                        state.repo.addFollowUp(f.copy(cancelled = true))
-                                        state.bumpRevision()
-                                    }
+                                    onClick = { cancelFollowUp = f }
                                 )
                                 ActionChip(
                                     text = "فتح",
@@ -666,6 +667,31 @@ fun HomeScreen(state: AppState) {
             }
         }
         Spacer(Modifier.height(12.dp))
+    }
+
+    // ---- تأكيد إلغاء المتابعة: نفس سؤال الصفحة بالحرف (`app.js:5264`).
+    val doomedFollowUp = cancelFollowUp
+    if (doomedFollowUp != null) {
+        AlertDialog(
+            onDismissRequest = { cancelFollowUp = null },
+            title = { Text("إلغاء المتابعة") },
+            text = {
+                Text(
+                    "تلغي المتابعة دي؟ مش هتظهر تاني في متابعات قريبة.",
+                    style = TextStyle(fontSize = TS.body, color = p.text)
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    state.repo.addFollowUp(doomedFollowUp.copy(cancelled = true))
+                    cancelFollowUp = null
+                    state.bumpRevision()
+                }) { Text("الغي المتابعة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { cancelFollowUp = null }) { Text("رجوع") }
+            }
+        )
     }
 
     // ---- «مريض جديد»: ملف مريض بس، وبيفتح على ملفه زي الصفحة بعد الحفظ.

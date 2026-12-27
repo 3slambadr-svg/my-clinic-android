@@ -159,6 +159,23 @@ class HomeQueueWiringTest {
         )
     }
 
+    /**
+     * «إلغاء المتابعة» بيسأل قبل ما يلغي — زي الصفحة بالحرف (`app.js:5264`).
+     * دوسة غلط على كلمة جنب «حضر» كانت بتشيل متابعة المريض من غير رجعة.
+     */
+    @Test
+    fun cancellingAFollowUpAsksFirst() {
+        val home = home()
+        assertTrue(
+            "الزرار لازم يفتح سؤال تأكيد، مش يلغي على طول",
+            home.contains("cancelFollowUp")
+        )
+        assertTrue(
+            "ونص السؤال زي الصفحة: «تلغي المتابعة دي؟ مش هتظهر تاني في متابعات قريبة.»",
+            home.contains("تلغي المتابعة دي؟")
+        )
+    }
+
     @Test
     fun theQueueRowActionIsAFullSizeTarget() {
         val home = home()
