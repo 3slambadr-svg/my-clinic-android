@@ -87,6 +87,13 @@ android {
             initWith(getByName("debug"))
             applicationIdSuffix = ".clinic"
             versionNameSuffix = "-clinic"
+            // **التوقيع والفلاج حاجتين مستقلتين، والنسخة دي بتتسلّم لناس حقيقية.**
+            // `initWith(debug)` بياخد `isDebuggable = true` معاه: أي جهاز عليه ADB
+            // مرخّص يقدر يتعلّق بالعملية ويقرا بيانات المرضى اللي في الذاكرة. التوقيع
+            // بـdebug مالوش علاقة — ده بيقول مين بنى، مش بيفتح العملية. فبنسيب
+            // التوقيع زي ما هو (مفيش keystore، وده قرار متفق عليه) وبنقفل الفلاج.
+            isDebuggable = false
+            signingConfig = signingConfigs.getByName("debug")
             buildConfigField("boolean", "DEMO_MODE", "false")
             buildConfigField("boolean", "READ_ONLY", "false")
             buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")

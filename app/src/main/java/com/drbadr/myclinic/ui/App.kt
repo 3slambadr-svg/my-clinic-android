@@ -577,6 +577,22 @@ fun MyClinicApp(state: AppState) {
             onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
         }
 
+        // **التحديث الدوري — بديل مؤقت للمستمع اللحظي، لحد ما يبقى في النسخة دي.**
+        // من غير السطر ده الشاشة بتقرا مرة واحدة عند الدخول وبس: اللي بيسجل من جهاز
+        // تاني (المساعد من موبايله، أو الدكتور من التابلت) مايبانش عنده غير لو قفل
+        // التطبيق وفتحه تاني. دقيقة كفاية — هو بيتفرج على نفس الشاشة — ومش كتير على
+        // حصة القراءة اليومية. المستمع اللحظي بديله الصح، ومحتاج إعادة كتابة `loadAll`
+        // (قراية واحدة لكل مجموعة وعدّاد، وبعدين `fill` مرة واحدة و`overlayPending`
+        // مرة واحدة في الآخر) — ده مش تغيير صغير.
+        LaunchedEffect(state.identity) {
+            if (state.identity !is IdentityState.Ready) return@LaunchedEffect
+            while (true) {
+                kotlinx.coroutines.delay(60_000)
+                val r = state.repo as? FirestoreRepo ?: continue
+                r.loadAll { _, _ -> state.bumpRevision() }
+            }
+        }
+
         val signedIn = shouldStartSession(state.identity)
         if (!signedIn) {
             SignInScreen(state)

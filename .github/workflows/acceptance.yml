@@ -115,6 +115,19 @@ jobs:
           else
             echo "::warning::apksigner not on PATH — signature not verified here"
           fi
+          # **الفلاج ده بيتقرا من الملف نفسه، مش من الـgradle.** `initWith(debug)` بيورّث
+          # `isDebuggable = true`، وأول نسخة اتسلّمت طلعت debuggable والفحص هو اللي
+          # لقاها. الشغلانة دي بتفشل البوابة لو رجع تاني: تطبيق فيه بيانات مرضى
+          # وبيسمح لأي ADB مرخّص يتعلّق بالعملية مش نسخة تتسلّم.
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+          if [ -z "$AAPT2" ] || [ ! -x "$AAPT2" ]; then
+            echo "::error::aapt2 not found — cannot read android:debuggable out of the APK"; exit 1
+          fi
+          BADGING=$("$AAPT2" dump badging "$APK")
+          if echo "$BADGING" | grep -q '^application-debuggable'; then
+            echo "::error::clinic APK is debuggable — not shippable"; exit 1
+          fi
+          echo "android:debuggable = absent (read from the artifact with aapt2)"
 
       - name: Keep the clinic APK
         uses: actions/upload-artifact@v4

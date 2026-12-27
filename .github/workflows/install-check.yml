@@ -1,0 +1,125 @@
+name: install-check
+
+# **السؤال الوحيد اللي بيفرق يوم التسليم: هل الملف ده بيتركب ويفتح؟**
+#
+# كل اللي اتقاس طول الليل كان على نسخة `demo` — بيانات مخترعة، معرّف تطبيق تاني،
+# وشاشات بتتفتح من غير حساب. النسخة اللي بتتسلّم هي `clinic`: مفاتيح السحابة
+# الحقيقية، معرّف مختلف، وموقّعة بمفتاح debug. التلاتة دول بيفرقوا في التركيب
+# بالظبط، ومحدش جربها على جهاز ولا مرة. الشغلانة دي بتعملها: تبني نفس الملف اللي
+# في الـartifact، تتركبه على جهاز، تفتحه، وتصوّره.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/patient-name-and-lane-script
+
+jobs:
+  install:
+    name: install the clinic APK and open it
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: install-check-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build the clinic APK
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -euo pipefail
+          gradle :app:assembleClinic --no-daemon --stacktrace
+          ls -la app/build/outputs/apk/clinic/
+
+      # الأربع سطور اللي بتجاوب: التركيب رجع نجاح؟، الحزمة بقت موجودة على الجهاز؟،
+      # الـactivity اللي في المقدمة هي بتاعتنا؟، والفلاج اللي الفحص لقاه مكتوب على
+      # الجهاز نفسه مش في الـgradle.
+      - name: Install it on a phone-shaped device and open it
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: >-
+            mkdir -p /tmp/install;
+            APK=$(ls app/build/outputs/apk/clinic/*.apk | head -1);
+            echo "installing $APK";
+            adb install -r "$APK" 2>&1 | tee /tmp/install/01-install.log;
+            adb shell pm path com.drbadr.myclinic.clinic | tee /tmp/install/02-pm-path.txt;
+            adb shell monkey -p com.drbadr.myclinic.clinic -c android.intent.category.LAUNCHER 1 2>&1 | tail -3 | tee /tmp/install/03-launch.log;
+            sleep 8;
+            adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | tee /tmp/install/04-resumed.txt;
+            adb exec-out screencap -p > /tmp/install/05-opened.png;
+            sleep 4;
+            adb exec-out screencap -p > /tmp/install/06-opened-later.png;
+            adb shell dumpsys package com.drbadr.myclinic.clinic | grep -E 'versionName|debuggable|flags' | tee /tmp/install/07-package.txt;
+            ls -la /tmp/install
+
+      # التركيب اللي بيرجع صفر ومعاه صورة مش دليل لو الصورة سودة. الحجم واللون
+      # بيتقاسوا هنا، والفشل بيطلع أحمر بدل ما يعدي.
+      - name: Say what the frame actually contains
+        if: always()
+        run: |
+          set -euo pipefail
+          for f in /tmp/install/05-opened.png /tmp/install/06-opened-later.png; do
+            [ -f "$f" ] || { echo "::error::missing frame $f"; exit 1; }
+            python3 - "$f" <<'PY'
+          import sys
+          from PIL import Image
+          im = Image.open(sys.argv[1]).convert('RGB')
+          w, h = im.size
+          px = im.load()
+          cols = {}
+          for y in range(0, h, 17):
+              for x in range(0, w, 17):
+                  cols[px[x, y]] = cols.get(px[x, y], 0) + 1
+          top = max(cols.values())
+          share = top / max(1, sum(cols.values()))
+          print(f"{sys.argv[1]}: {w}x{h}, {len(cols)} distinct sampled colours, "
+                f"most common covers {share:.0%}")
+          if share > 0.97:
+              print("::error::the frame is a single flat colour — the app is not on screen")
+              sys.exit(1)
+          PY
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clinic-install-${{ github.sha }}
+          path: /tmp/install
+          if-no-files-found: error
+          retention-days: 14
