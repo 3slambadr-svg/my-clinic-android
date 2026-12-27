@@ -240,8 +240,6 @@ class AppState(
     var revision by mutableStateOf(0)
         private set
 
-    fun bumpRevision() { revision++ }
-
     /**
      * المستودع بيتغيّر بعد الدخول: قبل الدخول مفيش مستودع سحابي أصلاً، فمستحيل
      * شاشة تقرا بيانات عيادة من غير جلسة.
