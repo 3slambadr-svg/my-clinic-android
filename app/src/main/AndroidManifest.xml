@@ -7,6 +7,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.GET_ACCOUNTS" />
+    <!-- الإشعارات بعد إعادة تشغيل التليفون: من غير الإذن ده مفيش حاجة بتشغّل الخدمة
+         تاني، فالإشعارات بتقف لحد ما التطبيق يتفتح بإيد الدكتور. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- vivo بيقتل الخدمات الأمامية أشرس من جوجل؛ الاستثناء ده هو اللي بيخليها تعيش. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- أندرويد 8 و9 بس: حفظ صورة الروشتة في المعرض محتاج إذن الكتابة، ومن 10 مابقهوش مطلوب. -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
@@ -32,6 +37,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".core.BootReceiver"
+            android:exported="true"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.USER_UNLOCKED" />
+            </intent-filter>
+        </receiver>
 
         <service
             android:name=".core.ClinicLiveService"

@@ -199,6 +199,24 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
             // **الإذن مش هو التشغيل.** الجملة القديمة كانت بتقول «شغالة على الجهاز
             // ده» لمجرد إن الإذن مفتوح، وده كان بيطمّن الدكتور على حاجة مش شغالة.
             CardBody("الإذن مفتوح على الجهاز ده. التنبيهات بتوصل لما التطبيق يبقى شغال: حجز جديد ودفعة جديدة، ويوم المستلزمات، وتذكير الديون، وتقرير اليوم.")
+            // **vivo بيقتل الخدمة الأمامية حتى لو كل حاجة مظبوطة.** من غير الاستثناء
+            // ده، الشاشة تقول «شغال» والتنبيه مايجيش — وده اللي بيحصل. فبنقوله الحقيقة
+            // وبنديله الزرار اللي بيفتح الشاشة اللي بيسمح بيها.
+            val pm = ctx.getSystemService(android.os.PowerManager::class.java)
+            val free = pm?.isIgnoringBatteryOptimizations(ctx.packageName) == true
+            if (!free) {
+                CardHint("التليفون لسه بيقدر يوقّف التنبيهات وهو مقفول. دوسة واحدة تسمح للتطبيق يشتغل في الخلفية.")
+                PrimaryBtn("اسمح بالتشغيل في الخلفية") {
+                    runCatching {
+                        ctx.startActivity(
+                            android.content.Intent(
+                                android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                android.net.Uri.parse("package:" + ctx.packageName)
+                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
+                }
+            }
         } else {
             CardBody("دوسة واحدة بس على الزرار اللي تحت، وبعدها كل التنبيهات بتيجي لوحدها على شاشة الموبايل حتى لو التطبيق مقفول.")
             CardHint("كل واحد بيفعّلها على جهازه هو — المدير والمساعدين كلهم.")
