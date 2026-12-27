@@ -31,6 +31,17 @@ import java.time.Instant
  */
 object EventFeed {
 
+    /**
+     * كل تغيير بيوصل من المستمع — للشاشة، مش للإشعار.
+     *
+     * المستمع ده كان بيسجل إشعار للحجز الجديد وخلاص، والمرآة (اللي الشاشات بتقرا
+     * منها) مبتتغيّرش غير بقراية كاملة. فدفعة اتسجلت على الصفحة تفضل مش موجودة
+     * على التليفون، والدكتور يقرا رصيد قديم. النداء ده بيروح لـ[AppState.onLiveChange]
+     * اللي بيحط المستند في المرآة — مستند واحد لكل تغيير، وهو نفسه اللي المستمع
+     * قراه خلاص، فمفيش قراية زيادة.
+     */
+    var onChange: ((String, DocumentChange) -> Unit)? = null
+
     private val WATCHED = listOf("bookings", "payments")
     private val registrations = mutableListOf<ListenerRegistration>()
     @Volatile
@@ -87,11 +98,15 @@ object EventFeed {
                 if (error != null || snap == null) return@addSnapshotListener
                 // أول لقطة = اللي موجود خلاص. مفيش إشعار عليها، وإلا كل فتحة تطبيق
                 // كانت هتفجّر كل حجوزات النهاردة.
-                if (first) {
-                    first = false
-                    return@addSnapshotListener
-                }
+                //
+                // لكن الشاشة بتتغذّى من الأول لقطة كمان: لما يرجع التطبيق من الخلفية،
+                // اللقطة دي هي اللي فيها اللي اتغيّر وهو بره — وهي بالظبط اللي كان
+                // بيضيع قبل كده.
+                val baseline = first
+                if (first) first = false
                 for (change in snap.documentChanges) {
+                    onChange?.invoke(collection, change)
+                    if (baseline) continue
                     // حجز جديد بس. تعديل مبلغ بعد كده مش حدث جديد (SPEC 12.1).
                     if (change.type != DocumentChange.Type.ADDED) continue
                     val doc = change.document

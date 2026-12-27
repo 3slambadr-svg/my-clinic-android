@@ -438,6 +438,25 @@ class AppState(
     fun bumpRevision() { revision++; badDates = repo.unreadableDates() }
 
     /**
+     * تغيير وصل من المستمع اللحظي (EventFeed) والتطبيق مفتوح: بيتحط في المرآة على
+     * طول.
+     *
+     * ده اللي بيخلي الشاشة تتغيّر وهي قدامه. قبل كده كان المستمع بيسجل إشعار وخلاص،
+     * والمرآة مبتتغيّرش غير بقراية كاملة عند الرجوع للتطبيق — يعني الدفعة اللي
+     * المساعد سجلها على الصفحة تفضل مش موجودة على التليفون، والدكتور يقرا رصيد قديم.
+     * التكلفة مستند واحد لكل تغيير (المستمع نفسه هو اللي قراه).
+     */
+    fun onLiveChange(name: String, change: com.google.firebase.firestore.DocumentChange) {
+        val r = repo as? FirestoreRepo ?: return
+        when (change.type) {
+            com.google.firebase.firestore.DocumentChange.Type.REMOVED ->
+                r.removeLiveDoc(name, change.document.id)
+            else -> r.applyLiveDoc(name, change.document)
+        }
+        bumpRevision()
+    }
+
+    /**
      * البداية: الهوية من مستندين بس، ومفيش بوابة تقدر توقفها.
      * لو القراءة فشلت، بنعيد المحاولة في الخلفية والشاشة بتفضل قابلة للاستخدام.
      */
@@ -694,6 +713,12 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             // سجل التنبيهات بيتكتب من خدمة الإشعارات كمان؛ الشارة في الدرج بتتعلّم
             // بالتغيير ده بدل ما تستنى حد يفتح شاشة.
             com.drbadr.myclinic.core.AlertLog.onChange = { AlertSignal.version++ }
+            // المستمع اللحظي بقى يغذّي الشاشة كمان، مش الإشعارات بس: التغيير اللي
+            // بيحصل من الصفحة أو من تليفون تاني بيتحط في المرآة والشاشة تتغيّر وهو
+            // قاعد عليها، بدل ما يستنى يقفل التطبيق ويفتحه.
+            com.drbadr.myclinic.core.EventFeed.onChange = { name, change ->
+                state.onLiveChange(name, change)
+            }
             if (!state.demo) state.restoreSession()
         }
         // القفل التلقائي بيتقاس من دورة حياة الشاشة، مش من مؤقّت شغال في الخلفية:

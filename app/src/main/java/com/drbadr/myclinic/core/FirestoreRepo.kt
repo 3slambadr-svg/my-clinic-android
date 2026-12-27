@@ -309,6 +309,40 @@ class FirestoreRepo(
     }
 
     /**
+     * مستند واحد اتغير على السيرفر والتطبيق مفتوح: بيتحط في المرآة مكان نظيره.
+     *
+     * ده اللي بيخلي الشاشة تتحرك وهو قاعد عليها. قبل كده مفيش طريق بيوصل تغيير من
+     * عميل تاني للمرآة غير قراية كاملة، والقراية الكاملة بتقرا كل مستندات العيادة؛
+     * المستند اللي وصل من المستمع مدفوع تمنه مرة واحدة (قراية واحدة)، فتحويله لصف
+     * هو كل التكلفة.
+     *
+     * `overlayPending` بعد كل مستند: اللي في الطابور فوق السحابة دايماً — نفس قاعدة
+     * `fill` — وإلا دفعة لسه ما اترفعتش تختفي من الشاشة أول ما السحابة ترد.
+     */
+    fun applyLiveDoc(name: String, doc: DocumentSnapshot) {
+        if (name !in PENDING_COLLECTIONS || !loaded) return
+        val key = "$name/${doc.id}"
+        cloudPending[key] = doc.metadata.hasPendingWrites()
+        val row = rowOf(name, doc.id, DocFields(doc), onUnreadableDate = { unreadableDates++ })
+        if (row == null) {
+            removeRows(name, setOf(doc.id))
+            loadedIds[name]?.remove(doc.id)
+        } else {
+            mergeRow(name, row)
+            loadedIds[name]?.add(doc.id)
+        }
+        overlayPending(name)
+    }
+
+    /** مستند اتمسح على السيرفر: بيتشال من المرآة، وإلا الدكتور يفتحه ويكتبه تاني. */
+    fun removeLiveDoc(name: String, id: String) {
+        if (name !in PENDING_COLLECTIONS) return
+        removeRows(name, setOf(id))
+        loadedIds[name]?.remove(id)
+        overlayPending(name)
+    }
+
+    /**
      * صف واحد في المرآة: بيستبدل اللي بنفس المعرّف (بند الطابور أحدث من السحابة)،
      * وبيتضاف لو مش موجود. استبدال مش إضافة: نفس الدفعة مرتين على الشاشة كانت
      * هتتحسب مرتين في الرصيد.
