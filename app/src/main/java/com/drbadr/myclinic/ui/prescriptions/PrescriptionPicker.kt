@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Patient
+import com.drbadr.myclinic.core.patientMatches
 
 /**
  * أول خطوة في الروشتة: اختيار المريض (SPEC 4.9). بحث بالاسم أو بالتليفون،
@@ -38,8 +39,11 @@ fun RxPatientPicker(
 ) {
     var query by remember { mutableStateOf("") }
     val q = query.trim()
+    // نفس مطابقة الهيدر (`patientMatches`: تطبيع عربي + رقم مصري)، عشان «احمد»
+    // يلاقي «أحمد» في الروشتة زي ما بيلاقيه في البحث — قبل كده كان `contains`
+    // بالحرف، فبدا كأن عطل البحث رجع تاني في الروشتة بس.
     val found = if (q.isEmpty()) patients else patients.filter {
-        it.name.contains(q, ignoreCase = true) || it.phone.contains(q)
+        patientMatches(q, it.name, it.phone)
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp)) {
