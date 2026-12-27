@@ -1,0 +1,249 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.drbadr.myclinic.AssistantBookCheckinTest" tests="119" failures="15" errors="0" skipped="5" time="645.033" timestamp="2026-12-27T20:31:21" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="the_doctor_still_sees_everything" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="4.454" />
+  <testcase name="without_the_money_key_a_discount_is_refused" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="4.694" />
+  <testcase name="ana_can_still_work_the_queue" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.823" />
+  <testcase name="ana_sees_no_amounts_in_the_discounts_tab" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.067" />
+  <testcase name="ana_cannot_restore_or_export_a_backup" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.157" />
+  <testcase name="ana_can_still_pick_a_patient_to_book" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.873" />
+  <testcase name="ana_cannot_edit_the_medicine_list" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.537" />
+  <testcase name="ana_cannot_open_accounts" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="1.747" />
+  <testcase name="ana_cannot_open_expenses" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.864" />
+  <testcase name="ana_cannot_open_todays_collections" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="1.648" />
+  <testcase name="without_the_money_key_a_payment_from_the_file_is_refused" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.552" />
+  <testcase name="ana_cannot_open_supplies" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.188" />
+  <testcase name="ana_home_shows_no_money_but_still_shows_the_queue" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.086" />
+  <testcase name="the_doctor_still_gets_the_backup_card" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.836" />
+  <testcase name="settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.414" />
+  <testcase name="without_the_money_key_editing_money_is_refused" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.973" />
+  <testcase name="a_non_admin_with_the_patients_key_still_does_not_get_the_backup_card" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.028" />
+  <testcase name="ana_settings_opens_but_the_admin_sections_are_closed" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.499" />
+  <testcase name="ana_cannot_open_the_payments_screen" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.306" />
+  <testcase name="ana_cannot_open_reports" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.557" />
+  <testcase name="ana_sees_no_amounts_in_the_payments_tab" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.059" />
+  <testcase name="ana_cannot_open_a_patient_file_without_the_patients_key" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="1.963" />
+  <testcase name="missingAFutureFollowUpDoesNotMoveItEarlier" classname="com.drbadr.myclinic.CrossFrontEndTest" time="3.054" />
+  <testcase name="aFollowUpCreatedOnTheWebPageShowsThePatientsName" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.293" />
+  <testcase name="attendingAFollowUpPutsThePatientInTodaysQueue" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.672" />
+  <testcase name="homeShowsTodaysBooking" classname="com.drbadr.myclinic.CrossFrontEndTest" time="3.073" />
+  <testcase name="aCancelledBookingLeavesTodaysQueue" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.25" />
+  <testcase name="totalDebtTreatsALateOpenFollowUpAsStillInFollowUp" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.587" />
+  <testcase name="aBookingDeletedOnAnotherClientStopsBeingOfferedHere" classname="com.drbadr.myclinic.LiveRefreshTest" time="24.609">
+    <failure>java.lang.AssertionError: the home still counts a booking that was deleted on the other client. The app has no snapshot listener, so the deleted booking stays on screen and the next tap on it writes it back as a booking with no patient. Repo error: none
+at com.drbadr.myclinic.LiveRefreshTest.aBookingDeletedOnAnotherClientStopsBeingOfferedHere(LiveRefreshTest.kt:272)
+... 54 trimmed
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.LiveRefreshTest.aBookingDeletedOnAnotherClientStopsBeingOfferedHere(LiveRefreshTest.kt:267)
+... 55 more
+</failure>
+  </testcase>
+  <testcase name="aPaymentTakenOnAnotherClientReachesTheOpenScreen" classname="com.drbadr.myclinic.LiveRefreshTest" time="22.237">
+    <failure>java.lang.AssertionError: the home still shows 0 ج.م twenty seconds after another client wrote a 300 ج.م payment. The app reads once at sign-in and has no snapshot listener, and SyncWorker returns early while the app is in the foreground. Repo error: none
+at com.drbadr.myclinic.LiveRefreshTest.aPaymentTakenOnAnotherClientReachesTheOpenScreen(LiveRefreshTest.kt:220)
+... 54 trimmed
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.LiveRefreshTest.aPaymentTakenOnAnotherClientReachesTheOpenScreen(LiveRefreshTest.kt:215)
+... 55 more
+</failure>
+  </testcase>
+  <testcase name="paymentsScreenDoubleTapSavesOnePayment" classname="com.drbadr.myclinic.MoneyTapTest" time="4.474" />
+  <testcase name="paymentsScreenSecondTapAfterAGapSavesOnePayment" classname="com.drbadr.myclinic.MoneyTapTest" time="5.156" />
+  <testcase name="checkoutDoubleTapSavesOneVisitAndOnePayment" classname="com.drbadr.myclinic.MoneyTapTest" time="4.367" />
+  <testcase name="checkoutSecondTapAfterAGapSavesOneVisitAndOnePayment" classname="com.drbadr.myclinic.MoneyTapTest" time="3.542" />
+  <testcase name="doubleTapOnPatientFileVisitSavesOneVisit" classname="com.drbadr.myclinic.PatientFileTapTest" time="2.812" />
+  <testcase name="doubleTapOnPatientFilePaymentSavesOnePayment" classname="com.drbadr.myclinic.PatientFileTapTest" time="3.105" />
+  <testcase name="doubleTapOnPatientFileDiscountSavesOneDiscount" classname="com.drbadr.myclinic.PatientFileTapTest" time="3.497" />
+  <testcase name="assistant_without_patients_cannot_browse_the_patient_list" classname="com.drbadr.myclinic.PatientListPermissionTest" time="1.741" />
+  <testcase name="assistant_with_patients_but_no_accounts_sees_no_balances_in_the_list" classname="com.drbadr.myclinic.PatientListPermissionTest" time="1.187" />
+  <testcase name="assistant_with_prescribe_opens_the_prescriptions" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.494" />
+  <testcase name="assistant_cannot_record_a_payment_from_the_patient_file" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.635" />
+  <testcase name="assistant_payments_tab_shows_no_amounts" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.191" />
+  <testcase name="doctor_can_record_a_payment" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.469" />
+  <testcase name="assistant_home_with_the_prices_toggle_shows_balances" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.763" />
+  <testcase name="assistantWithTheGrantSeesExpenses" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.17" />
+  <testcase name="assistant_cannot_add_a_discount" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.874" />
+  <testcase name="assistant_visits_tab_shows_no_prices" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.362" />
+  <testcase name="assistantWithoutTheGrantCannotOpenExpenses" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.054" />
+  <testcase name="doctor_home_shows_the_money_tiles" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.747" />
+  <testcase name="assistant_home_shows_no_money_at_all" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.322" />
+  <testcase name="doctor_payments_tab_shows_amounts" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.898" />
+  <testcase name="assistant_cannot_edit_money" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.081" />
+  <testcase name="assistant_patient_file_shows_no_money" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.011" />
+  <testcase name="doctor_opens_reports_with_numbers" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.73" />
+  <testcase name="assistant_cannot_open_accounts" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.145" />
+  <testcase name="assistant_can_start_a_booking" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.471" />
+  <testcase name="assistant_cannot_open_reports" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.828" />
+  <testcase name="assistant_cannot_add_a_priced_visit" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.096" />
+  <testcase name="assistant_without_prescribe_is_refused" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.775" />
+  <testcase name="assistant_patient_file_shows_the_patient" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.239" />
+  <testcase name="assistant_home_still_shows_the_non_money_tiles" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.939" />
+  <testcase name="a_seedPhasePutsAPaymentInTheQueue" classname="com.drbadr.myclinic.QueuedPaymentRestartTest" time="1.767">
+    <skipped />
+  </testcase>
+  <testcase name="b_readPhaseShowsTheRowAfterARealRestart" classname="com.drbadr.myclinic.QueuedPaymentRestartTest" time="1.612">
+    <skipped />
+  </testcase>
+  <testcase name="c_readPhaseWithoutTheQueueShowsNothingQueued" classname="com.drbadr.myclinic.QueuedPaymentRestartTest" time="1.414">
+    <skipped />
+  </testcase>
+  <testcase name="theAppOpensAndShowsTheFirstTab" classname="com.drbadr.myclinic.SmokeTest" time="3.164" />
+  <testcase name="theNumbersAreRightAfterClosingAndReopeningTheDialog" classname="com.drbadr.myclinic.StorePayDialogTest" time="3.18" />
+  <testcase name="deletingAPaymentWhileTheDialogIsOpenMovesTheNumbers" classname="com.drbadr.myclinic.StorePayDialogTest" time="3.911" />
+  <testcase name="theFiveLabelsAtOne" classname="com.drbadr.myclinic.layout.BarFitTest" time="6.167" />
+  <testcase name="theFiveLabelsAtTwo" classname="com.drbadr.myclinic.layout.BarFitTest" time="5.652" />
+  <testcase name="theFiveLabelsAtOnePointThree" classname="com.drbadr.myclinic.layout.BarFitTest" time="5.534" />
+  <testcase name="theBarIsWholeAtOnePointThree" classname="com.drbadr.myclinic.layout.BarFitTest" time="4.994" />
+  <testcase name="onlyTheActiveTabCarriesItsWordAtTwo" classname="com.drbadr.myclinic.layout.BarFitTest" time="5.282" />
+  <testcase name="theBarIsWholeAtOne" classname="com.drbadr.myclinic.layout.BarFitTest" time="4.864" />
+  <testcase name="sevenDigitMoneyKeepsItsCurrencyOnTheLeft" classname="com.drbadr.myclinic.layout.BidiAndFormatTest" time="14.625">
+    <failure>java.lang.AssertionError: payments
+prerequisite not met: «1,000,000» on payments — the node is in the tree with no area on screen (scrolled out or clipped), so neither the digit order nor the currency position was measured
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BidiAndFormatTest.sevenDigitMoneyKeepsItsCurrencyOnTheLeft(BidiAndFormatTest.kt:45)
+</failure>
+  </testcase>
+  <testcase name="theBookingDialogShowsTheDateAsNumbersAndTheTimeAsTwelveHour" classname="com.drbadr.myclinic.layout.BidiAndFormatTest" time="3.793" />
+  <testcase name="theFiveTabsStartAtTheRightEdge" classname="com.drbadr.myclinic.layout.BidiAndFormatTest" time="2.647" />
+  <testcase name="theLabelRowIsNotALighterBandThanThePill" classname="com.drbadr.myclinic.layout.BottomBarBandTest" time="7.299">
+    <failure>java.lang.AssertionError: bottom bar band
+bottom bar band: the home tab was not on screen, so the bar was never measured
+skipped: tab «الرئيسية» — no node with that text or content description
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarBandTest.theLabelRowIsNotALighterBandThanThePill(BottomBarBandTest.kt:69)
+</failure>
+  </testcase>
+  <testcase name="theOpenTabHasAnIndicatorOfItsOwn" classname="com.drbadr.myclinic.layout.BottomBarBandTest" time="6.849">
+    <failure>java.lang.AssertionError: bottom bar indicator
+bottom bar indicator: the home tab was not on screen, so the bar was never measured
+skipped: tab «الرئيسية» — no node with that text or content description
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarBandTest.theOpenTabHasAnIndicatorOfItsOwn(BottomBarBandTest.kt:142)
+</failure>
+  </testcase>
+  <testcase name="errorLogLastRowIsNotUnderTheBarAtFont2" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="29.131">
+    <failure>java.lang.AssertionError: error log, font 2.0
+shot inset-error_log-no-bar: could not write the frame (Cannot run onActivity since Activity has been destroyed already) in /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence
+error log: nothing at all is on the screen — no text nodes — so the missing bar is not a bar verdict: the Activity is gone or the tree was read after the screen left. (frame: NOT TAKEN)
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarInsetTest.errorLogLastRowIsNotUnderTheBarAtFont2(BottomBarInsetTest.kt:208)
+</failure>
+  </testcase>
+  <testcase name="notificationsLastRowIsNotUnderTheBarAtFont2" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="28.643">
+    <failure>java.lang.AssertionError: notifications, font 2.0
+shot inset-notifications-no-bar: could not write the frame (Cannot run onActivity since Activity has been destroyed already) in /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence
+notifications: nothing at all is on the screen — no text nodes — so the missing bar is not a bar verdict: the Activity is gone or the tree was read after the screen left. (frame: NOT TAKEN)
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarInsetTest.notificationsLastRowIsNotUnderTheBarAtFont2(BottomBarInsetTest.kt:201)
+</failure>
+  </testcase>
+  <testcase name="settingsLastRowIsNotUnderTheBarAtFont1" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="7.367" />
+  <testcase name="settingsLastRowIsNotUnderTheBarAtFont2" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="29.124">
+    <failure>java.lang.AssertionError: settings, font 2.0
+shot inset-settings-no-bar: could not write the frame (Cannot run onActivity since Activity has been destroyed already) in /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence
+settings: nothing at all is on the screen — no text nodes — so the missing bar is not a bar verdict: the Activity is gone or the tree was read after the screen left. (frame: NOT TAKEN)
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarInsetTest.settingsLastRowIsNotUnderTheBarAtFont2(BottomBarInsetTest.kt:194)
+</failure>
+  </testcase>
+  <testcase name="theFiveLabelsAtFontOneAreTheOnesWeMeasured" classname="com.drbadr.myclinic.layout.BottomBarLabelsTest" time="4.862" />
+  <testcase name="theFiveLabelsAtFontTwoAreNotCut" classname="com.drbadr.myclinic.layout.BottomBarLabelsTest" time="5.327">
+    <failure>java.lang.AssertionError: the five bottom-bar labels at font 2.0
+bar at 384x592dp font 2.0: «الحجوزات» is nowhere in the bottom bar
+bar at 384x592dp font 2.0: «المرضى» is nowhere in the bottom bar
+bar at 384x592dp font 2.0: «التقارير» is nowhere in the bottom bar
+bar at 384x592dp font 2.0: «المزيد» is nowhere in the bottom bar
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarLabelsTest.theFiveLabelsAtFontTwoAreNotCut(BottomBarLabelsTest.kt:123)
+</failure>
+  </testcase>
+  <testcase name="drawerAt640dpAndFontScale2" classname="com.drbadr.myclinic.layout.DrawerReachTest" time="12.222" />
+  <testcase name="drawerAt640dpAndFontScale13" classname="com.drbadr.myclinic.layout.DrawerReachTest" time="12.454" />
+  <testcase name="queueRowHoldsTheLongNameAtNormalSize" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="12.321" />
+  <testcase name="queueRowHoldsTheLongNameAtFontScale2" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="13.608">
+    <failure>java.lang.AssertionError: home queue at font 2.0
+home queue at 384x592dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at 60,834..708,976px ends in an ellipsis (flags overflowW=false overflowH=true lines=2 ellipsized=true paragraph=648x142 box=648x142 node=648x142): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+home at font 2.0 at 384x592dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» ends in an ellipsis (flags overflowW=false overflowH=true lines=2 ellipsized=true paragraph=648x142 box=648x142 node=648x142): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.queueRowHoldsTheLongNameAtFontScale2(ExtremeDataLayoutTest.kt:77)
+</failure>
+  </testcase>
+  <testcase name="patientsRowKeepsTheNameAndTheAmountApartAtBothScales" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="22.569">
+    <failure>java.lang.AssertionError: patients row
+patients row at font 2.0: the long-named patient is nowhere in the list, so there is no row to measure
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsRowKeepsTheNameAndTheAmountApartAtBothScales(ExtremeDataLayoutTest.kt:179)
+</failure>
+  </testcase>
+  <testcase name="patientsListHoldsBothExtremeNamesAtFontScale2" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="12.338">
+    <failure>java.lang.AssertionError: patients list at font 2.0
+patients list at font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» is nowhere on the screen — the row was not created, or the screen does not draw it
+patients list at font 2.0: «Mariam Ali مريم علي حسن 2026 😀» is nowhere on the screen — the row was not created, or the screen does not draw it
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsListHoldsBothExtremeNamesAtFontScale2(ExtremeDataLayoutTest.kt:93)
+</failure>
+  </testcase>
+  <testcase name="patientFileShowsTheLongNameWholeAtBothScales" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="20.691">
+    <failure>java.lang.AssertionError: patient file
+prerequisite not met: patient file at font 2.0 — the long-named patient row is not on the list
+skipped: tap «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» — not on this screen
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientFileShowsTheLongNameWholeAtBothScales(ExtremeDataLayoutTest.kt:216)
+</failure>
+  </testcase>
+  <testcase name="sevenDigitAmountKeepsItsCurrencyOnTheLeft" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="12.862">
+    <failure>java.lang.AssertionError: payments
+prerequisite not met: «1,000,000» on payments — the node is in the tree with no area on screen (scrolled out or clipped), so neither the digit order nor the currency position was measured
+skipped: «1000000» on payments — not on the screen
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.sevenDigitAmountKeepsItsCurrencyOnTheLeft(ExtremeDataLayoutTest.kt:258)
+</failure>
+  </testcase>
+  <testcase name="theDrawerItselfAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="6.659" />
+  <testcase name="everyDrawerScreenAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="22.302">
+    <failure>java.lang.AssertionError: every drawer screen at font 2.0
+drawer الحسابات at 384x592dp font 2.0: «مفيش مرضى · 200 ج.م في المتابعة» overflows its height (flags overflowW=false overflowH=true lines=2 ellipsized=false paragraph=184x110 box=184x110 node=184x110): «مفيش مرضى · 200 ج.م في المتابعة»
+drawer الروشتات at 384x592dp font 2.0: «أ» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=68x71 box=15x68 node=15x68): «أ»
+drawer الروشتات at 384x592dp font 2.0: «24/12/2026 · 2 أدوية · Augmentin 1g» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=306x57 box=306x57 node=306x57): «24/12/2026 · 2 أدوية · Augmentin 1g»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.everyDrawerScreenAtFontScale2(FontScaleSweepTest.kt:45)
+</failure>
+  </testcase>
+  <testcase name="bottomBarLabelsAreWholeAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="5.903" />
+  <testcase name="everyTabAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="11.302" />
+  <testcase name="lockScreenFrame" classname="com.drbadr.myclinic.layout.ShotsTest" time="6.552" />
+  <testcase name="settingsServicesFrame" classname="com.drbadr.myclinic.layout.ShotsTest" time="10.839" />
+  <testcase name="bottomBarFrame" classname="com.drbadr.myclinic.layout.ShotsTest" time="8.639" />
+  <testcase name="biometricsAreArmedForOneAccountOnly" classname="com.drbadr.myclinic.lock.BiometricStateTest" time="0.018" />
+  <testcase name="anEmptyAccountNeverArmsAnything" classname="com.drbadr.myclinic.lock.BiometricStateTest" time="0.004" />
+  <testcase name="whatTheDeviceCanAuthenticate" classname="com.drbadr.myclinic.lock.BiometricStateTest" time="0.005" />
+  <testcase name="moneyAndDateTextKeepTheClinicShape" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.005" />
+  <testcase name="owedTextNeverShowsAMinus" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.004" />
+  <testcase name="aPaymentJustAfterMidnightBelongsToItsOwnLocalDay" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.001" />
+  <testcase name="smallPaymentsAddUpToTheExactPiasterOnDevice" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.004" />
+  <testcase name="theOverdueCounterUsesLocalDates" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.0" />
+  <testcase name="aBookingFromAnotherClientReachesTheAppWhileItIsInTheBackground" classname="com.drbadr.myclinic.notify.LiveDeliveryProofTest" time="0.008">
+    <skipped />
+  </testcase>
+  <testcase name="thePermanentNotificationSaysOnlyThatTheClinicIsRunning" classname="com.drbadr.myclinic.notify.LiveServiceProofTest" time="0.008">
+    <skipped />
+  </testcase>
+  <testcase name="backOnHalfFilledFormLeavesNoGhost" classname="com.drbadr.myclinic.stress.InterruptionTest" time="7.309" />
+  <testcase name="rotationMidPaymentDialogKeepsTheAmount" classname="com.drbadr.myclinic.stress.InterruptionTest" time="10.012" />
+  <testcase name="backgroundedWithUnsavedInputKeepsIt" classname="com.drbadr.myclinic.stress.InterruptionTest" time="10.184" />
+  <testcase name="rotationMidFormKeepsTheFormAndItsText" classname="com.drbadr.myclinic.stress.InterruptionTest" time="10.972" />
+  <testcase name="tripleTapOnSaveMakesOneBooking" classname="com.drbadr.myclinic.stress.RapidInputTest" time="4.204" />
+  <testcase name="doubleTapOnNewBookingOpensOneForm" classname="com.drbadr.myclinic.stress.RapidInputTest" time="2.985" />
+  <testcase name="doubleTapOnCheckoutMakesOneVisitAndOnePayment" classname="com.drbadr.myclinic.stress.RapidInputTest" time="7.716" />
+  <testcase name="doubleTapOnSaveMakesOneBooking" classname="com.drbadr.myclinic.stress.RapidInputTest" time="4.452" />
+  <testcase name="doubleTapOnSavePaymentMakesOnePayment" classname="com.drbadr.myclinic.stress.RapidInputTest" time="6.055" />
+  <testcase name="samePatientFileFromTwoPathsIsOneScreen" classname="com.drbadr.myclinic.stress.RapidInputTest" time="6.504" />
+</testsuite>
