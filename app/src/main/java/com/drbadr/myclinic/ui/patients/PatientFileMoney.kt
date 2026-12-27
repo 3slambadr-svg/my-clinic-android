@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.ui.patients
 
 import com.drbadr.myclinic.core.ClinicRepo
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.Visit
 
 /*
@@ -11,10 +12,14 @@ import com.drbadr.myclinic.core.Visit
  * قبل ما حد يقدر يقيسه.
  */
 
-
 /**
  * أرقام ملف المريض — نفس تعريفات الصفحة (`app.js` 1552-1562، 2171-2193) حرفيًا،
  * مش استنتاج من عندنا. الفرق بين تعريف و«اللي يشبهه» هو إن رقمه يختلف عن ورقه.
+ *
+ * **كل رقم هنا بيتحسب بـ`Money`** (SPEC 5.1: مصدر واحد). كان فيه محرّك تاني جوه
+ * الملف ده بيحسب من `Double` بتعريفه: الزيارة الحالية = البنود − الخصم المسجّل،
+ * بينما `Money.visitNet` بيقرا السعر المخزّن. الرقمين كانوا بيفترقوا بفرق الخصم
+ * بالظبط لما «تعديل الفلوس» يغيّر السعر ويسيب الخصم — المربع يقول 400 والحساب 350.
  */
 class PatientMoney(
     val currentVisitNet: Double,
@@ -27,20 +32,6 @@ class PatientMoney(
     val hasVisits: Boolean get() = currentVisitDate != null
 }
 
-/** مجموع بنود الزيارة قبل خصمها (recGross). */
-private fun recGross(v: Visit): Double = v.services.sumOf { it.price * it.qty }
-
-/** خصم الزيارة: خصمها المسجّل، أو الفرق بين بنودها وسعرها المخزّن (recDiscount). */
-private fun recDiscount(v: Visit): Double {
-    if (v.discount > 0.0) return v.discount
-    val gross = recGross(v)
-    val price = v.priceOverride ?: (gross - v.discount)
-    val diff = gross - price
-    return if (diff > 0.001) diff else 0.0
-}
-
-private fun r2(v: Double): Double = Math.round(v * 100.0) / 100.0
-
 /**
  * بنود الزيارة زي `recItems` في الصفحة (app.js:3490): الاسم وسعره، من غير أي جمع.
  * الاسم الفاضي بيطلع «خدمة» — نفس اللي `recItemsHTML` بيعمله.
@@ -48,39 +39,40 @@ private fun r2(v: Double): Double = Math.round(v * 100.0) / 100.0
 fun visitItems(v: Visit): List<Pair<String, Double>> =
     v.services.map { (it.name.trim().ifBlank { "خدمة" }) to it.price }
 
-/** مجموع بنود الزيارة قبل خصمها — `recGross`. */
-fun visitGross(v: Visit): Double = recGross(v)
+/** مجموع بنود الزيارة قبل خصمها — من `Money.grossOf`، مش جمع تاني هنا. */
+fun visitGross(v: Visit): Double = Money.grossOf(v) / 100.0
 
-/** خصم الزيارة — `recDiscount`: المسجّل، أو الفرق بين بنودها وسعرها المخزّن. */
-fun visitDiscount(v: Visit): Double = recDiscount(v)
+/** خصم الزيارة — من `Money.discountOf` (السعر المخزّن هو الصافي، والخصم الفرق). */
+fun visitDiscount(v: Visit): Double = Money.discountOf(v) / 100.0
 
 /**
- * charges = مجموع `price` المخزّن على كل زيارة (مش مجموع بنودها).
+ * المربعات التلاتة كلها من `Money`، مش من جمع خاص بالشاشة (SPEC 5.1).
+ *
+ * charges = مجموع صافي الزيارات (`Money.charges`)، مش مجموع بنودها.
  * paid = مجموع المدفوعات. fileDisc = خصومات الملف (خصم الزيارة مش منها).
- * bal = charges − paid − fileDisc.
- * curNet = بنود آخر زيارة − خصمها، والمدفوعات مش داخلة فيها.
+ * bal = charges − paid − fileDisc = `Money.balance`.
+ * curNet = صافي آخر زيارة (`Money.visitNet`) — اللي الحساب نفسه بيستخدمه.
  * olderNet = charges − curNet، والمدفوعات بتتخصم من الأقدم للأحدث،
  * فاللي بيفضل من القديم هو carried، محصور بين صفر والرصيد الكلي.
  */
 fun patientMoney(repo: ClinicRepo, patientId: String): PatientMoney {
+    val m = Money(repo)
     val visits = repo.visitsOf(patientId).sortedBy { it.at }
-    val charges = r2(visits.sumOf { it.priceOverride ?: it.total })
-    val paid = r2(repo.paymentsOf(patientId).sumOf { it.amount })
-    val fileDisc = r2(repo.discountsOf(patientId).sumOf { it.amount })
-    val bal = r2(charges - paid - fileDisc)
+    val charges = m.charges(patientId)
+    val paid = m.paid(patientId)
+    val bal = m.balance(patientId)
     val cur = visits.lastOrNull()
-    val curNet = if (cur == null) 0.0 else r2(recGross(cur) - recDiscount(cur))
-    val olderNet = r2(charges - curNet)
-    val carried = maxOf(0.0, minOf(bal, r2(olderNet - paid)))
+    val curNet = if (cur == null) 0L else m.visitNet(cur)
+    val olderNet = charges - curNet
+    val carried = maxOf(0L, minOf(bal, olderNet - paid))
     return PatientMoney(
-        currentVisitNet = curNet,
+        currentVisitNet = curNet / 100.0,
         currentVisitDate = cur?.at,
-        carried = carried,
-        balance = bal,
+        carried = carried / 100.0,
+        balance = bal / 100.0,
         ready = true
     )
 }
-
 
 /**
  * حركة في كشف الحساب: التاريخ، البيان، المبلغ، والرصيد بعدها.
@@ -102,20 +94,26 @@ class StatementRow(
  * كشف الحساب زي الصفحة: الزيارات بتحمّل، والمدفوعات والخصومات بتنزل، والرصيد
  * بيتحسب بعد كل سطر — «بيوريك فاضل كام بعد كل سطر». آخر ١٥ حركة بس هي اللي بتتعرض،
  * والأقدم بيتقال إنه موجود.
+ *
+ * المبالغ كلها من `Money` (بالقروش) والجمع بالقروش، مش `Double` (SPEC 5.1):
+ * صافي الزيارة من `Money.visitNet`، وإجماليها وخصمها من `Money.grossOf/discountOf`.
+ * قبل كده كان الملف ده بيجمع بنفسه، فالسطر الأخير في الكشف كان بيطلع رقم
+ * والكارت في نفس الشاشة رقم تاني.
  */
 fun statementRows(repo: ClinicRepo, patientId: String): List<StatementRow> {
-    val moves = mutableListOf<Triple<java.time.Instant, Pair<String, Boolean>, Double>>()
-    val visitExtra = HashMap<java.time.Instant, Pair<Double, Double>>()
+    val m = Money(repo)
+    val moves = mutableListOf<Triple<java.time.Instant, Pair<String, Boolean>, Long>>()
+    val visitExtra = HashMap<java.time.Instant, Pair<Long, Long>>()
     repo.visitsOf(patientId).forEach { v ->
         // بيان الزيارة في كشف الحساب = `recNames`: الأسماء بـ « + » (مش « · »)،
         // والتفصيل بالسعر تحتيه في سطر الخصم.
         val label = v.services.joinToString(" + ") { it.name }.ifBlank { "زيارة" }
-        moves.add(Triple(v.at, label to true, v.priceOverride ?: v.total))
-        visitExtra[v.at] = visitGross(v) to visitDiscount(v)
+        moves.add(Triple(v.at, label to true, m.visitNet(v)))
+        visitExtra[v.at] = m.visitGross(v) to m.visitDiscount(v)
     }
     repo.paymentsOf(patientId).forEach { p ->
         val label = "دفعة · " + p.method.label
-        moves.add(Triple(p.at, label to false, p.amount))
+        moves.add(Triple(p.at, label to false, m.piasters(p.amount)))
     }
     // الخصومات داخلة الحركات بتاريتها، بترتيب المستودع نفسه (تاريخ ثم createdAt) —
     // نفس ترتيب الصفحة، عشان «الرصيد بعدها» يطلع زي ورقه.
@@ -128,17 +126,17 @@ fun statementRows(repo: ClinicRepo, patientId: String): List<StatementRow> {
         moves.add(Triple(
             at ?: java.time.Instant.EPOCH,
             (if (at == null) "$label · تاريخ مش مفهوم" else label) to false,
-            d.amount
+            m.piasters(d.amount)
         ))
     }
-    var running = 0.0
+    var running = 0L
     return moves.sortedWith(compareBy({ it.first })).map { (at, pair, amount) ->
-        running = Math.round((running + if (pair.second) amount else -amount) * 100.0) / 100.0
+        running += if (pair.second) amount else -amount
         val extra = if (pair.second) visitExtra[at] else null
         StatementRow(
-            at, pair.first, amount, pair.second, running,
-            gross = extra?.first ?: 0.0,
-            discount = extra?.second ?: 0.0
+            at, pair.first, amount / 100.0, pair.second, running / 100.0,
+            gross = (extra?.first ?: 0L) / 100.0,
+            discount = (extra?.second ?: 0L) / 100.0
         )
     }
 }

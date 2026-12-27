@@ -91,41 +91,14 @@ class Money(private val repo: ClinicRepo) {
 
     // ---------- الزيارة ----------
 
-    /** إجمالي الزيارة = مجموع بنودها قبل الخصم. زيارة قديمة مالهاش بنود: سعرها المخزّن. */
-    fun visitGross(v: Visit): Long {
-        if (v.services.isEmpty()) return visitNet(v)
-        var sum = 0L
-        for (line in v.services) sum += piasters(line.price) * line.qty
-        return sum
-    }
+    /** إجمالي الزيارة — من `grossOf`، نفس الحساب لأي حد بيقرا زيارة. */
+    fun visitGross(v: Visit): Long = grossOf(v)
 
-    /**
-     * خصم الزيارة. `price` المخزّن هو الصافي بعد الخصم (SPEC 5.3)، فلو السعر المخزّن موجود
-     * الخصم هو الفرق بين الإجمالي والصافي، وإلا فهو حقل الخصم.
-     */
-    fun visitDiscount(v: Visit): Long {
-        if (v.services.isEmpty()) return 0L
-        val gross = visitGross(v)
-        val override = v.priceOverride
-        val raw = if (override != null) {
-            val diff = gross - piasters(override)
-            if (diff > 0L) diff else 0L
-        } else if (v.discount > 0.0) piasters(v.discount) else 0L
-        // SPEC 5.3: الزيارة تتسجل بخصم قد خدماتها — الزيادة مكانها `discounts` على الحساب.
-        return if (raw > gross) gross else raw
-    }
+    /** خصم الزيارة — من `discountOf`. */
+    fun visitDiscount(v: Visit): Long = discountOf(v)
 
-    /** صافي الزيارة = اللي على المريض منها، وممنوع يبقى سالب. */
-    fun visitNet(v: Visit): Long {
-        val override = v.priceOverride
-        if (override != null) {
-            val p = piasters(override)
-            return if (p > 0L) p else 0L
-        }
-        if (v.services.isEmpty()) return 0L
-        val net = visitGross(v) - visitDiscount(v)
-        return if (net > 0L) net else 0L
-    }
+    /** صافي الزيارة — من `netOf`. */
+    fun visitNet(v: Visit): Long = netOf(v)
 
     /**
      * نصيب الزيارة من الدفعات: الدفعة المربوطة بالزيارة دي بس (`visitId`) — زي `visitPaid`
@@ -424,6 +397,50 @@ class Money(private val repo: ClinicRepo) {
 
     companion object {
         const val DEFAULT_OVERDUE_DAYS = 7L
+
+        /**
+         * التلاتة دول **حساب الزيارة الوحيد** في التطبيق، وبره المستودع كمان.
+         *
+         * كانوا member functions على `Money`، فأي مكان مالوش مستودع (ملف المريض،
+         * كشف الحساب) كان بيعيد كتابتهم بـDouble بتعريف قريب مش مطابق. `Money`
+         * بتستخدمهم دلوقتي، وملف المريض بيستخدمهم، فالرقم واحد من نفس السطور.
+         */
+
+        /** إجمالي الزيارة = مجموع بنودها قبل الخصم. زيارة قديمة مالهاش بنود: سعرها المخزّن. */
+        fun grossOf(v: Visit): Long {
+            if (v.services.isEmpty()) return netOf(v)
+            var sum = 0L
+            for (line in v.services) sum += piastersOf(line.price) * line.qty
+            return sum
+        }
+
+        /**
+         * خصم الزيارة. `price` المخزّن هو الصافي بعد الخصم (SPEC 5.3)، فلو السعر المخزّن
+         * موجود الخصم هو الفرق بين الإجمالي والصافي، وإلا فهو حقل الخصم.
+         */
+        fun discountOf(v: Visit): Long {
+            if (v.services.isEmpty()) return 0L
+            val gross = grossOf(v)
+            val override = v.priceOverride
+            val raw = if (override != null) {
+                val diff = gross - piastersOf(override)
+                if (diff > 0L) diff else 0L
+            } else if (v.discount > 0.0) piastersOf(v.discount) else 0L
+            // SPEC 5.3: الزيارة تتسجل بخصم قد خدماتها — الزيادة مكانها `discounts` على الحساب.
+            return if (raw > gross) gross else raw
+        }
+
+        /** صافي الزيارة = اللي على المريض منها، وممنوع يبقى سالب. */
+        fun netOf(v: Visit): Long {
+            val override = v.priceOverride
+            if (override != null) {
+                val p = piastersOf(override)
+                return if (p > 0L) p else 0L
+            }
+            if (v.services.isEmpty()) return 0L
+            val net = grossOf(v) - discountOf(v)
+            return if (net > 0L) net else 0L
+        }
 
         /**
          * سقف أي مبلغ في العيادة: **مليون جنيه**.
