@@ -1010,6 +1010,10 @@ class FirestoreRepo(
             "rollFrom" to (f.rollFrom?.toString() ?: ""),
             "rolledAt" to (f.rolledAt?.toString() ?: ""),
             "bookingId" to f.bookingId, "closedAt" to f.closedAt,
+            // نفس الحقلين اللي الصفحة بتكتبهم مع «حضر» و«لم يحضر» (`app.js:5213`، 5242).
+            // من غيرهم المتابعة اللي حضرت من التطبيق مش بتتعدّ في تقرير الصفحة أصلًا.
+            "lastAction" to f.lastAction,
+            "lastActionAt" to (f.lastActionAt?.toString() ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )
         return if (existed) patchExisting("followups", f.id, fuFields) { followUpList.removeAll { it.id == f.id } }
@@ -1663,7 +1667,12 @@ internal fun rowOf(
         rolledAt = f.str("rolledAt").takeIf { it.isNotBlank() }
             ?.let { instant(it) ?: unknownInstant("$collection/$id.rolledAt", onUnreadableDate) },
         bookingId = f.str("bookingId"),
-        closedAt = f.str("closedAt")
+        closedAt = f.str("closedAt"),
+        // «حضر / لم يحضر / رجّعه» — الصفحة بتكتبهم وبتعدّ بيهم في التقرير، فالتطبيق
+        // بيقراهم زي أي حقل تاني في المستند مش بيفترضهم.
+        lastAction = f.str("lastAction"),
+        lastActionAt = f.str("lastActionAt").takeIf { it.isNotBlank() }
+            ?.let { instant(it) ?: unknownInstant("$collection/$id.lastActionAt", onUnreadableDate) }
     )
     "discounts" -> DiscountRec(
         id, f.str("patientId"), f.num("amount"), f.str("date"), f.str("note"), f.str("createdAt")
