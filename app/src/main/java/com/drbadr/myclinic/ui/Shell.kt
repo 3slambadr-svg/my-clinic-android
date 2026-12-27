@@ -187,7 +187,10 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 // أندرويد 15 (targetSdk 35) بيمدد السطح تحت شريط الحالة: من غير
                 // الحجز ده زرار القائمة بيتغطى بشريط النظام والضغطة بتروحله.
                 // تحت 35 الشريط محجوز من النظام، والقيمة بتبقى صفر.
-                Modifier.fillMaxWidth().statusBarsPadding().height(60.dp).padding(horizontal = 6.dp),
+                // ارتفاع أدنى ٦٠ مش ارتفاع ثابت: الاسم والدور تحت بعض، وعند 2.0 الاتنين
+                // محتاجين أكتر من ٦٠ — والارتفاع الثابت كان بيقص «مدير» من فوق
+                // (paragraph=296x60 في صندوق 73x45). الصندوق بيكبر، والخط مابيصغرش.
+                Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 60.dp).padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
@@ -491,9 +494,14 @@ fun ClinicBottomBar(
                         val icon = item.icon
                         val active = route != null && route.id == current.id
                         Column(
-                            (if (degraded) Modifier.width(widths[i]) else Modifier.weight(1f)).clickable {
-                                if (route == null) onMore() else state.open(route)
-                            },
+                            // أثر اللمسة بيتقصّ على نفس الكبسولة: كان بيترسم مستطيل
+                            // بحواف حادة حول الأيقونة، وده اللي الدكتور شافه وسأل عنه —
+                            // مش المؤشر. القصّ ده بيخليه جزء من الزجاج مش صندوق وراه.
+                            (if (degraded) Modifier.width(widths[i]) else Modifier.weight(1f))
+                                .clip(RoundedCornerShape(22.dp))
+                                .clickable {
+                                    if (route == null) onMore() else state.open(route)
+                                },
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {

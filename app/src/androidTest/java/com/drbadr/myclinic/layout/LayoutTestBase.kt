@@ -360,6 +360,11 @@ abstract class LayoutTestBase {
      * its own: the box of each word is known, and so is the background it sits on.
      */
     protected fun shot(name: String): String? = try {
+        // الصورة بتتاخد بعد ما الشاشة تسكن: أثر اللمسة (ripple) بيفضل شغال ~300ms
+        // بعد الضغطة، وصورة أثناءه بتوريك مربع رمادي مش الشاشة. إطار بيوصف حاجة
+        // مؤقتة أسوأ من مفيش إطار، لأن اللي بيشوفه بيفتكر إنه عيب ثابت.
+        runCatching { rule.waitForIdle() }
+        Thread.sleep(350)
         val bmp: Bitmap? = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
         if (bmp == null) {
             log("SHOT $name FAILED: takeScreenshot returned null")
