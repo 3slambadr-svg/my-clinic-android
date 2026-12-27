@@ -103,6 +103,26 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
      * الفشل بيطبع الحدود، والنجاح بيسجّلها كمان: السطر «ROWSPLIT» هو الرقم اللي
      * بيتقرا بعد كده، مش صورة محتاجة عين.
      */
+    /**
+     * بيسحب أي حاوية قابلة للتمرير لحد ما النص يتكوّن.
+     *
+     * `bringOnScreen` محتاجة العقدة تكون موجودة أصلًا، وده مابيحصلش مع `LazyColumn`:
+     * الصف اللي تحت الڤيوبورت مابيتكومبوزش، فمفيش عقدة تتسحب. هنا بنسحب الحاوية نفسها.
+     */
+    private fun scrollToText(label: String): Boolean {
+        if (flatten().any { textOf(it) == label }) return true
+        val scrollers = rule.onAllNodes(androidx.compose.ui.test.hasScrollAction())
+        val n = runCatching { scrollers.fetchSemanticsNodes().size }.getOrDefault(0)
+        for (k in 0 until n) {
+            runCatching {
+                scrollers[k].performScrollToNode(androidx.compose.ui.test.hasText(label))
+            }
+            rule.waitForIdle()
+            if (flatten().any { textOf(it) == label }) return true
+        }
+        return false
+    }
+
     @Test
     fun patientsRowKeepsTheNameAndTheAmountApartAtBothScales() {
         val screen = "patients row"
@@ -124,7 +144,18 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
             // وبعدها بيتقاس. من غير السحب ده الاسم كان بيتلقى والرصيد لأ،
             // والاختبار يقول «صف غلط» وهو ماقاسش صف.
             if (flatten().none { textOf(it) == Extreme.LONG_AR }) {
-                problem("$screen at font $scale: the long-named patient is nowhere in the list, so there is no row to measure")
+                // `LazyColumn` مبيكومبوزش الصفوف اللي تحت الڤيوبورت، فغياب الاسم من الشجرة
+                // مش دليل إنه مش في الليستة. بنسحب الليستة الأول — وده الفرق بين «مريض
+                // مش متعرض» و«مريض مش موجود»، والفرق بين عطل قياس وعطل منتج.
+                scrollToText(Extreme.LONG_AR)
+            }
+            if (flatten().none { textOf(it) == Extreme.LONG_AR }) {
+                shot("patients-list-no-long-name-f" + scale)
+                problem(
+                    "$screen at font $scale: الحجز اتسجل باسم المريض ده، والليستة ماعرضتهوش " +
+                        "حتى بعد السحب لآخرها — دي ليستة بتخفي مريض موجود، مش قياس غلط " +
+                        "(اللقطة في layout-shots/patients-list-no-long-name-f$scale.png)"
+                )
                 return@forEach
             }
             if (!revealText(Extreme.LONG_AR)) {
