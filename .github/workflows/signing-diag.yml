@@ -9,9 +9,6 @@ name: signing-diag
 # الشغلانة دي بتدوّر عليه بالـ`find` بدل ما تخمّن، وبتطبع اللي قراه Gradle نفسه.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - v3/nightly
 
 jobs:
   find-it:

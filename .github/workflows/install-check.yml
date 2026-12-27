@@ -45,16 +45,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      # **مفتاح التوقيع لازم يفضل هو هو بين النسخ.** أندرويد بيعمل
-      # `~/.android/debug.keystore` من نفسه أول مرة على كل جهاز، وكل runner في
-      # GitHub جهاز جديد — يعني كل نسخة بتتوقّع بمفتاح مختلف، ومفيش نسخة تقدر
-      # تتركب فوق اللي قبلها من غير مسح. المسح بيمسح الطابور اللي لسه ما وصلش
-      # للسحابة. الكاش بيخلّي الملف اللي الأداة عملته يفضل واحد، من غير ما
-      # نحطّ keystore في المستودع (وهو عام) ومن غير ما نعمل واحد بإيدينا.
+      # **مفتاح التوقيع لازم يفضل هو هو بين النسخ.** أندرويد بيعمل مفتاح debug من
+      # نفسه أول مرة على كل جهاز، وكل runner في GitHub جهاز جديد — يعني كل نسخة
+      # بتتوقّع بمفتاح مختلف، ومفيش نسخة تقدر تتركب فوق اللي قبلها من غير مسح،
+      # والمسح بيمسح الطابور اللي لسه ما وصلش للسحابة.
+      # **المسار اتقاس مش اتخمّن:** `signing-diag` طبع `/home/runner/.config/.android/debug.keystore`
+      # — يعني XDG config، مش `~/.android`. الخطوة الأولى كانت بتراقب مجلد مش موجود
+      # أصلاً، وده سبب `Path Validation Error`. الكاش بيخلّي الملف اللي الأداة عملته
+      # يفضل واحد، من غير keystore في المستودع ومن غير واحد بإيدينا.
       - name: Keep one debug signing key across builds
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
+          path: ~/.config/.android/debug.keystore
           key: android-debug-keystore-v1
           restore-keys: |
             android-debug-keystore-
