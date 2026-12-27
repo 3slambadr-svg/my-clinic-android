@@ -96,6 +96,8 @@ class BottomBarInsetTest : LayoutTestBase() {
         // الشاشة اللي كانت قبلها وقال «there is no bottom bar» — حكم على شاشة
         // مافتحتش. السؤال بقى: الشاشة اتغيّرت فعلًا ولا لأ؟ وده اللي بيتقاس هنا.
         if (visibleDigest() == before) {
+            // صورة قبل الحكم: «الشاشة مافتحتش» من غير صورة بتخلّي اللي بعدها يبدأ من الصفر.
+            shot("inset-" + screen.replace(' ', '_') + "-never-opened")
             skippedStep(
                 screen,
                 "the drawer row changed nothing on screen, so «$screen» was never opened — " +
@@ -110,6 +112,8 @@ class BottomBarInsetTest : LayoutTestBase() {
             // الشريط بيتعرض على كل مسار مفتوح (App.kt:737: `if (!state.locked) ClinicBottomBar`)،
             // فغيابه على شاشة مفتوحة حكم على التطبيق، مش «متقاسش». لو الشاشة مافتحتش،
             // الشرط اللي فوق هو اللي بيقول كده — فمفيش طريق يخلط الاتنين تاني.
+            // الشاشة اللي مافيهاش ولا نص: الصورة هي اللي بتقول إنها بيضاء ولا اتقفلت ولا إيه.
+            shot("inset-" + screen.replace(' ', '_') + "-no-bar")
             problem(
                 "$screen: there is no bottom bar on the screen that is open, and the bar is " +
                     "drawn on every unlocked route (App.kt:737) — this is the app, not the check. " +
