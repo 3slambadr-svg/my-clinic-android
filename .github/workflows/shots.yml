@@ -69,7 +69,11 @@ jobs:
             -no-window -no-snapshot -no-audio -no-boot-anim -accel on
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
-          # ShotsTest only, and the frames are pulled INSIDE this script.
+          # **الشاشات اللي هو طلبها مش في ShotsTest.** الشوتس بتصوّر قايمة الخدمات وشاشة
+          # القفل بس. التليفون تحت الاسم من `ExtremeDataLayoutTest`، والبار بمربع محدد
+          # من `FontScaleSweepTest`. التلاتة بيكتبوا في نفس `layout-evidence`.
+          # والصور بتنزل INSIDE السكربت، وبينزل حتى لو gradle رجع أحمر — عشان التست
+          # الأحمر ماياكلش الصور.
           #
           # shots#2 (run 52031017883, 98d3a30) was green in 7m38s and uploaded nothing: the action
           # kills the emulator when the script ends (00:30:59), so the pull step that ran after it
@@ -80,7 +84,7 @@ jobs:
           # One line on purpose: this action runs each line of `script` as its own `sh -c`, so
           # `RC=$?` on a separate line would be empty.
           script: >-
-            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest; RC=$?; mkdir -p /tmp/shots; adb root; adb wait-for-device; adb pull /data/data/com.drbadr.myclinic.demo/files/layout-evidence /tmp/shots/layout-evidence; find /tmp/shots -type f | sed -n '1,40p'; exit $RC
+            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest,com.drbadr.myclinic.layout.ExtremeDataLayoutTest,com.drbadr.myclinic.layout.FontScaleSweepTest; RC=$?; mkdir -p /tmp/shots; adb root; adb wait-for-device; adb pull /data/data/com.drbadr.myclinic.demo/files/layout-evidence /tmp/shots/layout-evidence; find /tmp/shots -type f | sed -n '1,40p'; exit $RC
 
       - name: Count the frames
         if: always()
