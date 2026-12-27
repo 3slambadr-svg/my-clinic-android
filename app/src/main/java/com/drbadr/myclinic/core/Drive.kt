@@ -255,6 +255,11 @@ object BackupPayload {
         }
         root.put("patients", patients)
 
+        // قايمة الأدوية في نفس النسخة: من غيرها الاسترجاع بيرجّع المرضى والفلوس ويسيب
+        // «قائمة الأدوية» فاضية. المفتاح الجديد مابيكسرش نسخة أقدم من التطبيق: اللي
+        // مابيعرفوش بيتخطاه، فالملف بيتقري على تليفون لسه ماحدّثش.
+        root.put("drugs", BackupRestore.drugsJson(repo.drugs()))
+
         val payments = JSONArray()
         repo.patients().forEach { p ->
             repo.paymentsOf(p.id).forEach { pay ->
@@ -308,7 +313,7 @@ object BackupPayload {
     /** بيفك النسخة ويقول كام سجل فيها — التطبيق بيطبّقها بعد تأكيد. */
     fun inspect(json: String): Map<String, Int> {
         val root = JSONObject(json)
-        return listOf("patients", "payments", "visits", "followups")
+        return listOf("patients", "payments", "visits", "followups", "drugs")
             .associateWith { root.optJSONArray(it)?.length() ?: 0 }
     }
 }

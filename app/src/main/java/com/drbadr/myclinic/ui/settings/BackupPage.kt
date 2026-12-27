@@ -310,7 +310,7 @@ fun BackupCard(state: AppState) {
             }
         }
 
-        CardHint("النسخة فيها المرضى والحجوزات والزيارات والمدفوعات والمصروفات والمستلزمات والروشتات — ومفيش فيها المستخدمين ولا الصلاحيات.")
+        CardHint("النسخة فيها المرضى والحجوزات والزيارات والمدفوعات والمصروفات والمستلزمات والروشتات وقايمة الأدوية — ومفيش فيها المستخدمين ولا الصلاحيات.")
     }
 
     val target = pending
@@ -409,6 +409,7 @@ private fun driveStatusLine(ctx: Context): String = when (DriveAuth.state(ctx)) 
 private fun recordLine(counts: Map<String, Int>): String {
     val labels = listOf(
         "patients" to "مريض",
+        "drugs" to "دوا",
         "payments" to "دفعة",
         "visits" to "زيارة",
         "followups" to "متابعة"
