@@ -69,25 +69,37 @@ jobs:
             -no-window -no-snapshot -no-audio -no-boot-anim -accel on
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
-          # ShotsTest only. No `|| true`: a red frame job must be red, and the frames it did take
-          # are still pulled in the next step.
+          # The frames have to come off the device **while the device is still up**.
+          # `android-emulator-runner` kills the emulator the moment `script` returns, so the step
+          # that used to pull them ran against `error: device offline`, its `|| true` hid that, and
+          # `if-no-files-found: warn` let the job go green with **zero pictures**. A green shots job
+          # with an empty artifact is the same disease as a lane that did not run.
           script: >-
-            gradle :app:connectedDemoAndroidTest
-            -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest
+            set -o pipefail;
+            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest;
+            rc=$?;
+            mkdir -p /tmp/shots;
+            adb exec-out run-as com.drbadr.myclinic.demo tar -c -C /data/data/com.drbadr.myclinic.demo/files layout-evidence | tar -x -C /tmp/shots;
+            find /tmp/shots -type f | sed -n '1,40p';
+            exit $rc
 
-      - name: Pull the frames off the device
+      # The pictures are already on the runner. This step refuses to let a run be green without
+      # them, and it says how many arrived instead of trusting the upload step's warning.
+      - name: The frames must exist
         if: always()
         run: |
-          mkdir -p /tmp/shots
-          PKG=com.drbadr.myclinic.demo
-          adb exec-out run-as "$PKG" tar -c -C "/data/data/$PKG/files" layout-evidence \
-            | tar -x -C /tmp/shots || true
           find /tmp/shots -type f | sed -n '1,40p'
+          n=$(find /tmp/shots -type f -name '*.png' | wc -l)
+          echo "frames pulled: $n"
+          if [ "$n" -lt 1 ]; then
+            echo "::error::no frames came off the device — a green shots job with an empty artifact is a false green"
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: shots-${{ github.sha }}
           path: /tmp/shots
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
