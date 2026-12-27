@@ -429,7 +429,15 @@ class FirestoreRepo(
             .sortedBy { it.due }
     override fun visitsOf(patientId: String): List<Visit> = visitList.filter { it.patientId == patientId }
     override fun paymentsOf(patientId: String): List<Payment> = paymentList.filter { it.patientId == patientId }
-    override fun services(): List<Service> = serviceList.toList()
+    /**
+     * الخدمات بترتيب الصفحة، مش بترتيب المستندات.
+     *
+     * السحابة بترجع المجموعة بترتيب الـid، والـid عشوائي — فالخدمات كانت بتطلع
+     * بترتيب مختلف كل ما الدكتور يضيف واحدة. الصفحة بتفرز بـ`SERVICE_ORDER`
+     * (`orderedServices()` في app.js)، والفرز بقى هنا في المستودع عشان كل شاشة
+     * (الإعدادات، الحجز، الحساب) تشوف نفس الترتيب من غير ما كل واحدة تفرز لوحدها.
+     */
+    override fun services(): List<Service> = ServiceOrder.ordered(serviceList)
     override fun expenses(): List<Expense> = expenseList.toList()
     override fun supplies(): List<Supply> = supplyList.toList()
     override fun prescriptions(): List<Prescription> = rxList.toList()
@@ -1677,7 +1685,12 @@ internal fun rowOf(
     "discounts" -> DiscountRec(
         id, f.str("patientId"), f.num("amount"), f.str("date"), f.str("note"), f.str("createdAt")
     )
-    "services" -> Service(id, f.str("name"), f.num("price"), f.bool("active", true))
+    "services" -> Service(
+        id, f.str("name"), f.num("price"), f.bool("active", true),
+        // `order` ممكن مايكونش موجود في مستند قديم — و`null` مش صفر، لأن صفر ترتيب
+        // حقيقي والغياب معناه «مالهاش ترتيب» ([ServiceOrder]).
+        if (f.has("order")) f.num("order") else null
+    )
     "drugs" -> Drug(id, f.str("name"), f.str("dose"), f.num("price"), f.bool("active", true))
     "expenses" -> Expense(
         id, f.str("category").ifBlank { f.str("type") }, f.num("amount"),

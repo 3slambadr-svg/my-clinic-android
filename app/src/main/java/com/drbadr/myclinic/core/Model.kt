@@ -30,7 +30,11 @@ data class Service(
     val id: String,
     val name: String,
     val price: Double,
-    val active: Boolean = true
+    val active: Boolean = true,
+    // حقل `order` اللي الصفحة بتحفظه مع الخدمة. بيستخدم في [ServiceOrder] كترتيب
+    // احتياطي للخدمة اللي اسمها مش في قايمة الصفحة، و`null` معناها إن المستند مالوش
+    // الحقل خالص — مش صفر (صفر ترتيب حقيقي، و`null` معناها «مالهاش ترتيب»).
+    val order: Double? = null
 )
 
 data class Visit(
