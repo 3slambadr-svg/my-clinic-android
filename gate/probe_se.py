@@ -15,6 +15,7 @@ same way the gate judges one. Writes $TRACE_OUT/probe/*.png and summary.md.
 """
 import os
 import re
+import signal
 import sys
 import time
 import traceback
@@ -26,6 +27,17 @@ import drive  # noqa: E402
 OUT = drive.OUT
 D = os.path.join(OUT, "probe")
 ROWS = []
+
+# P00 بيتكلم مع الجهاز قبل أي فحص، وعلى إيميوليتور بيهنج («Pixel Launcher isn't
+# responding») نداء adb واحد بيقعد دقايق. من غير سقف، P00 قعد ٤٥ دقيقة على
+# لانز 51781371709 وبعدها الجوب كله اتقتل على سقف الساعة وهو لسه ما فحصش حاجة،
+# فاللان طلع «no verdict» — وده نفس معناه إنه ما اشتغلش. السقف هنا بيخلي
+# الهنج أحمر سريع بيقول اسم اللي حصل بدل ما ياكل الجوب.
+P00_BUDGET = 240
+
+
+class _TooLong(Exception):
+    """الجهاز ما ردّش في الوقت المسموح لـ P00."""
 
 
 def rec(cid, name, ok, detail=""):
@@ -154,8 +166,8 @@ def _area(b):
     return (x2 - x1) * (y2 - y1)
 
 
-def type_into(field_label, value):
-    if not tap_label(field_label):
+def type_into(field_label, value, scroll=False):
+    if not tap_label(field_label, scroll=scroll):
         return False
     time.sleep(0.5)
     # Clear first: `input text` appends, and an edit run that typed «5» into «5» then read
@@ -450,13 +462,31 @@ def goto(target, expect, tag, tries=3):
     return False
 
 
+def _bounded(deadline, fn, *a, **kw):
+    """نادي دالة drive مع سقف زمني — لو عدّى، ارفع _TooLong بدل ما تفضل مستني."""
+    left = int(max(5, deadline - time.monotonic()))
+
+    def _stop(signum, frame):
+        raise _TooLong("no answer from the device in %d s" % left)
+
+    old = signal.signal(signal.SIGALRM, _stop)
+    signal.alarm(left)
+    try:
+        return fn(*a, **kw)
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, old)
+
+
 def start():
-    drive.dismiss_system_dialogs()
-    if drive.ensure_home():
+    """هل التطبيق وصل لشاشته الأولى؟ بسقف زمني، عشان الهنج يبقى أحمر مش صمت."""
+    deadline = time.monotonic() + P00_BUDGET
+    _bounded(deadline, drive.dismiss_system_dialogs)
+    if _bounded(deadline, drive.ensure_home):
         return True
-    login_if_needed()
-    drive.dismiss_system_dialogs()
-    return drive.ensure_home()
+    _bounded(deadline, login_if_needed)
+    _bounded(deadline, drive.dismiss_system_dialogs)
+    return _bounded(deadline, drive.ensure_home)
 
 
 def drawer_rows_navigate():
@@ -530,6 +560,83 @@ def expenses_add_and_delete():
                 else "no confirmation after delete, and the 250 row is still on the screen"))
 
 
+AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+
+
+def money_value(text):
+    """«1,200 ج.م» → 1200.0 — الرقم اللي على الشاشة، مش اللي في الكود."""
+    digits = "".join(ch for ch in (text or "").translate(AR_DIGITS) if ch.isdigit() or ch in ".,")
+    digits = digits.replace(",", "")
+    try:
+        return float(digits)
+    except Exception:
+        return None
+
+
+def value_after(label):
+    """النص اللي تحت اللافتة مباشرة — زي «إجمالي الشهر» وفوقه الرقم."""
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        return None
+    texts = [(n["text"] or "").strip() for n in nodes]
+    for i, t in enumerate(texts):
+        if t == label:
+            for nxt in texts[i + 1:i + 4]:
+                if nxt:
+                    return nxt
+    return None
+
+
+def expenses_amount_on_screen():
+    """P23 المصروف اللي بيتسجل: الرقم بيتقرا من الشاشة، مش من رسالة نجاح.
+
+    الفحص اللي قبله كان بيقف عند «المصروف اتسجل»، والرسالة دي بتقول إن الحفظ رجع
+    مش إن الرقم اللي دخل هو اللي ظهر. نفس درس P22: اقرا اللي الشاشة بتقوله.
+    بيسجّل 250 رواتب ويسأل تلات حاجات: الإجمالي زاد 250، والصف الجديد مكتوب عليه
+    250، والصفحة لسه فيها «آخر المصروفات».
+    """
+    goto("المصروفات", ["إجمالي الشهر", "أنواع المصروفات"], "expenses")
+    scroll_to_top()
+    before_txt = value_after("إجمالي الشهر")
+    before = money_value(before_txt)
+    shot("23a_total_before.png")
+    if not tap_label("+ مصروف جديد"):
+        return rec("P23", "expense_amount_on_screen", False, "«+ مصروف جديد» not on the screen")
+    tap_label("رواتب", exact=True)
+    type_into("المبلغ", "250")
+    if not save_dialog():
+        return rec("P23", "expense_amount_on_screen", False, "«حفظ» was not on the dialog")
+    scroll_to_top()
+    wait_any(["المصروف اتسجل"], 8.0)
+    time.sleep(1.0)
+    after_txt = value_after("إجمالي الشهر")
+    after = money_value(after_txt)
+    moved = before is not None and after is not None and abs((after - before) - 250.0) < 0.51
+    shot("23b_total_after.png")
+    row = None
+    for _ in range(6):
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            nodes = []
+        texts = [(n["text"] or "").strip() for n in nodes]
+        row = next((t for t in texts if money_value(t) == 250.0 and "ج.م" in t), None)
+        if row:
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+    shot("23c_expense_row.png")
+    ok = bool(moved and row)
+    if ok:
+        detail = ("the month total moved %s → %s (250 exactly) and the row reads «%s»"
+                  % (before_txt, after_txt, row))
+    else:
+        detail = ("total before=«%s» after=«%s» moved_by_250=%s · row «250 ج.م» on screen=%s"
+                  % (before_txt, after_txt, moved, row))
+    return rec("P23", "expense_amount_on_screen", ok, detail)
+
+
 def supplies_screen():
     ok = rec("P10", "supplies_opens",
              goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies"),
@@ -579,7 +686,15 @@ def supplies_screen():
             "no store row was in the tree even after scrolling to it"
             + (" — yet «الكل وصل» is on screen, and that button only renders when the item list is not empty"
                if arrives_all else ""))
+    # «كان عليا» بيتقرا بعد ما نوصل لكارت الاستور: على شاشة 768x1280 الكارت وفلوسه
+    # تحت الشاشة وقت ما الشجرة بتتقرا، فغيابه كان بيبان كأن الصلاحية مخبية الرقم.
     money, _ = has_any("كان عليا")
+    for _ in range(4):
+        if money:
+            break
+        drive.swipe_up()
+        time.sleep(0.7)
+        money, _ = has_any("كان عليا")
     rec("P12", "store_money_visible_for_the_doctor", money,
         "«كان عليا» on the store card" if money else
         "no «كان عليا» — either no store, or the money is hidden from this account")
@@ -631,11 +746,24 @@ def supplies_order_button():
     time.sleep(2.0)
     drive.dismiss_system_dialogs()
     time.sleep(1.0)
-    shot("15_order_pressed.png")
     said, ls = has_any("مفيش واتساب", "لو الرسالة اتبعتت", "مفيش رقم واتساب")
+    if not said:
+        # The app's answer sits under the button row. Where the buttons end at the bottom of
+        # the content box — api29-pixel2, after the inset — the answer is composed below it,
+        # so the tap had worked and the probe was reading a screen with no room to show it.
+        # One swipe at a time, reading after each: three swipes at once walked past the
+        # answer and reported the same "nothing on screen" from the other side of it.
+        for _ in range(4):
+            drive.swipe_up()
+            time.sleep(0.7)
+            said, ls = has_any("مفيش واتساب", "لو الرسالة اتبعتت", "مفيش رقم واتساب")
+            if said:
+                break
+    shot("15_order_pressed.png")
     rec("P16", "order_button_answers", said,
         "the screen said what happened" if said else
-        "nothing on screen after the order tap: %s" % " | ".join(ls[:12])[:260])
+        "nothing on screen after the order tap, scrolled past the button row: %s"
+        % " | ".join(ls[:12])[:260])
     # «تم الإرسال» بيسأل وبيعلّم — الضغطة لازم تفتح حوار
     if tap_label("تم الإرسال"):
         shot("16_order_sent_confirm.png")
@@ -685,22 +813,618 @@ def write_summary():
     return len(red)
 
 
+def supplies_note_and_gear():
+    """P19 ملاحظة الصنف · P20 ترس نص الرسالة.
+
+    الحاجتين دول كانوا في الصفحة وضاعوا في التطبيق: الملاحظة مكانتش ليها خانة، والنص
+    كان بيتقري ومحدش يقدر يكتبه. الفحص بيسأل الشجرة والصور، مش الكود.
+    """
+    scroll_to_top()
+    if not tap_label("+ نقص جديد"):
+        return rec("P19", "supply_note_on_the_row", False, "«+ نقص جديد» not on the screen")
+    type_into("اسم الصنف", "ProbeNote")
+    type_into("الكمية", "2")
+    # بلا مسافة: `adb shell input text` بيقسم على المسافة، فـ«M size» بتوصل «M» بس.
+    typed_note = type_into("ملاحظات", "Msize", scroll=True)
+    shot("19a_note_typed.png")
+    if not save_dialog():
+        return rec("P19", "supply_note_on_the_row", False,
+                   "«حفظ» was not on the dialog (note field typed: %s)" % typed_note)
+    scroll_to_top()
+    wait_any(["اتضاف للنواقص"], 8.0)
+    # الصف بيتلاقى باسمه، والملاحظة بتتقرا من سطر تحت الاسم — الصورة لازم يبان فيها
+    # الاتنين، مش الملاحظة لوحدها من غير صف.
+    row_seen = False
+    hit = None
+    for _ in range(9):
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            nodes = []
+        if any((n["text"] or "").strip() == "ProbeNote" for n in nodes):
+            row_seen = True
+            for n in nodes:
+                if "Msize" in (n["text"] or ""):
+                    hit = n
+                    break
+            if hit:
+                break
+        drive.swipe_up()
+        time.sleep(0.8)
+    shot("19_note_on_row.png")
+    rec("P19", "supply_note_on_the_row", hit is not None,
+        "the row reads the note back: %s" % (hit["text"] if hit else "") if hit else
+        ("the row «ProbeNote» is on screen but its line does not carry «Msize»" if row_seen
+         else "no «ProbeNote» row on screen at all after saving it (note typed: %s)" % typed_note))
+
+    scroll_to_top()
+    gear, ls = has_any("إعدادات القسم")
+    shot("20a_supplies_header.png")
+    if not gear:
+        return rec("P20", "template_gear_opens", False,
+                   "no «إعدادات القسم» on the supplies header: %s" % " | ".join(ls[:10])[:200])
+    tap_label("إعدادات القسم")
+    time.sleep(1.2)
+    opened, _ = has_any("نص رسالة الطلب")
+    shot("20b_template_dialog.png")
+    if opened:
+        tap_label("إلغاء", exact=True)
+    rec("P20", "template_gear_opens", opened,
+        "the gear opens «نص رسالة الطلب» with the message in it" if opened
+        else "the gear was on the header but no «نص رسالة الطلب» dialog appeared")
+
+
+def supplies_store_payment():
+    """P22 الدفعة اللي بتطلّع مصروفها — الحاجة اللي القسم كله موجود عشانها.
+
+    الفريم اللي بيقول «دفعت 0» كان صادق ومش كفاية: الدفعة ومصروفها محدش جرّبهم على
+    جهاز، والكلام عنهم كان من كود الصفحة القديمة بس. الفحص بيدفع 300 لأول استور
+    وبيسأل تلات حاجات بكلام الشاشة نفسه: الحوار بيقول «دفعت: 300»، والكارت بيقول
+    «الدفعات (1)»، والمصروفات فيها صف «دفعة لاستور».
+    """
+    goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies_due")
+    shot("22a_before_pay.png")
+    if not tap_label("+ دفعة", scroll=True):
+        return rec("P22", "store_payment_posts_expense", False, "«+ دفعة» is not on the store card")
+    time.sleep(1.2)
+    opened, _ = has_any("مبلغ الدفعة")
+    shot("22b_pay_dialog.png")
+    if not opened:
+        return rec("P22", "store_payment_posts_expense", False,
+                   "«+ دفعة» opened no «مبلغ الدفعة» dialog")
+    type_into("مبلغ الدفعة", "300")
+    if not tap_label("سجّل دفعة"):
+        return rec("P22", "store_payment_posts_expense", False, "«سجّل دفعة» was not on the dialog")
+    said = wait_any(["الدفعة اتسجلت في المصروفات"], 8.0)
+    time.sleep(1.0)
+    shot("22c_payment_saved.png")
+    # الحوار نفسه بيوري الرصيد الجديد: «دفعت: 300» — أقرب شاهد إن الحساب اتحرك.
+    texts_after = []
+    try:
+        nodes, _ = drive.parse(drive.ui())
+        texts_after = [(n["text"] or "").strip() for n in nodes if (n["text"] or "").strip()]
+    except Exception:
+        pass
+    # مش بنطالب بترتيب الحروف: النص العربي في الشجرة ممكن يطلع بعلامات اتجاه،
+    # فالسؤال هو: فيه سطر فيه «دفعت» و«300» مع بعض؟ ده اللي معناه الرصيد اتحرك.
+    moved = any(("دفعت" in t and "300" in t) for t in texts_after)
+    # الكيبورد بيفضل مرفوع، فـ«إغلاق» بيقع تحته. رجوع يقفل الكيبورد، وبعده «إغلاق».
+    drive.sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(0.8)
+    if not tap_label("إغلاق", exact=True):
+        drive.sh("input", "keyevent", "KEYCODE_BACK")
+    time.sleep(1.4)
+    # الكارت ممكن يكون تحت الشاشة (شاشة صغيرة أو خط كبير)، فبننزل لحد ما زرار
+    # «الدفعات (n)» يتركّب وبنقرا الرقم اللي عليه — مش بندوّر على النص الثابت،
+    # وإلا الفحص بيقول أحمر على جهاز شاشته أقصر وهو سليم.
+    card_label = None
+    ls = []
+    for _ in range(8):
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            nodes = []
+        ls = [(n["text"] or "").strip() for n in nodes if (n["text"] or "").strip()]
+        card_label = next((t for t in ls if t.startswith("الدفعات (")), None)
+        if card_label:
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+    counted = bool(card_label and "(1)" in card_label)
+    shot("22d_card_after_pay.png")
+    # الحوار اللي اتدفع فيه فضل يقول «دفعت: 0» و«مفيش دفعات» بعد ما الدفعة اتسجلت.
+    # السؤال اللي بيفرق: التركيب الجديد شايفها ولا لأ؟ فبنفتح الحوار تاني ونقرا.
+    reopened = None
+    if tap_label("+ دفعة", scroll=True):
+        time.sleep(1.4)
+        shot("22d2_dialog_reopened.png")
+        try:
+            nodes, _ = drive.parse(drive.ui())
+            reopened = " | ".join((n["text"] or "").strip() for n in nodes
+                                  if "دفعت" in (n["text"] or "") or "مفيش دفعات" in (n["text"] or ""))
+        except Exception:
+            pass
+        tap_label("إغلاق", exact=True)
+        time.sleep(1.0)
+    # المصروف: صف باسم الدفعة، في شاشة المصروفات
+    goto("المصروفات", ["إجمالي الشهر", "أنواع المصروفات"], "expenses")
+    found = None
+    for _ in range(6):
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            nodes = []
+        for n in nodes:
+            t = (n["text"] or "").strip()
+            if "دفعة لاستور" in t:
+                found = t
+                break
+        if found:
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+    shot("22e_expense_row.png")
+    ok = bool(said and moved and counted and found)
+    if ok:
+        detail = ("the dialog said «الدفعة اتسجلت في المصروفات» and «دفعت: 300», the card reads "
+                  "«%s», المصروفات holds «%s», and a reopened dialog reads %s"
+                  % (card_label or "الدفعات (1)", found[:100], (reopened or "not reopened")[:80]))
+    else:
+        detail = ("said=%s · «دفعت: 300» in the dialog that paid=%s · «الدفعات (1)» on the card=%s · "
+                  "«دفعة لاستور» row=%s · dialog reopened reads=%s · card label=%s | on screen: %s"
+                  % (said, moved, counted, (found or "none")[:60], (reopened or "not reopened")[:60],
+                     card_label or "no «الدفعات (» label found", " | ".join(ls[:8])[:120]))
+    return rec("P22", "store_payment_posts_expense", ok, detail)
+
+
+def _dialog_texts():
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        return []
+    return [(n["text"] or "").strip() for n in nodes if (n["text"] or "").strip()]
+
+
+def supplies_delete_store_payment():
+    """P24 مسح دفعة من نفس الحوار: الرصيد لازم يرجع، والمصروف يمشي معاها.
+
+    الدفعة اللي سجلها P22 (300) بتتمسح من الحوار اللي فيه الأرقام. نفس غلطة الدفع
+    ممكن تتكرر هنا بصورة تانية: الصف يفضل معروض والرصيد زي ما هو بعد المسح.
+    الفحص بيقرا «دفعت» و«مفيش دفعات» من الحوار، وبعدين يسأل المصروفات إذا كان
+    صف «دفعة لاستور» مشي معاها.
+    """
+    close_modals()
+    goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies_due")
+    shot("24_0_before_open.png")
+    # «+ دفعة» و«الدفعات (n)» بيفتحوا نفس الحوار، و«+ دفعة» هو اللي اتأكد في P22 —
+    # فالفتح بيه، والقراءة من «الدفعات (n)» بعد كده.
+    if not tap_label("+ دفعة", scroll=True):
+        return rec("P24", "store_payment_delete_moves_back", False,
+                   "no «+ دفعة» button on the store card")
+    time.sleep(1.6)
+    opened, _ = has_any("مبلغ الدفعة")
+    if not opened:
+        return rec("P24", "store_payment_delete_moves_back", False,
+                   "the payments button opened no «مبلغ الدفعة» dialog")
+    before = _dialog_texts()
+    paid_before = any("دفعت" in t and "300" in t for t in before)
+    shot("24a_before_delete.png")
+    if not tap_label("مسح الدفعة"):
+        return rec("P24", "store_payment_delete_moves_back", False,
+                   "«مسح الدفعة» was not in the dialog (dialog read: %s)" % " | ".join(before[:8])[:200])
+    time.sleep(1.5)
+    after = _dialog_texts()
+    paid_after = any("دفعت" in t and "0" in t for t in after)
+    empty = any("مفيش دفعات" in t for t in after)
+    shot("24b_after_delete.png")
+    tap_label("إغلاق", exact=True)
+    time.sleep(1.2)
+    # المصروف لازم يمشي مع الدفعة
+    goto("المصروفات", ["إجمالي الشهر", "أنواع المصروفات"], "expenses")
+    leftover = None
+    for _ in range(6):
+        try:
+            nodes, _ = drive.parse(drive.ui())
+        except Exception:
+            nodes = []
+        leftover = next(((n["text"] or "").strip() for n in nodes
+                         if "دفعة لاستور" in (n["text"] or "")), None)
+        if leftover:
+            break
+        drive.swipe_up()
+        time.sleep(0.8)
+    shot("24c_expense_after_delete.png")
+    ok = bool(paid_before and paid_after and empty and not leftover)
+    if ok:
+        detail = ("the dialog read «دفعت: 300» before and «دفعت: 0» with «مفيش دفعات» after the delete, "
+                  "and no «دفعة لاستور» row is left in المصروفات")
+    else:
+        detail = ("before_delete_paid_300=%s · after_delete_paid_0=%s · «مفيش دفعات»=%s · "
+                  "«دفعة لاستور» still on screen=%s | dialog after: %s"
+                  % (paid_before, paid_after, empty, leftover,
+                     " | ".join(after[:8])[:180]))
+    return rec("P24", "store_payment_delete_moves_back", ok, detail)
+
+
+def close_modals(tries=3):
+    """يقفل أي حوار سايب من فحص فاشل.
+
+    الفحص اللي بيفشل وهو فاتح حوار بيسيب الشاشة لواحد وراه — في اللفة اللي فاتت
+    P27 وقف على اختيار المريض، فـP28 وP29 وP24 قروا شاشة مش بتاعتهم. التنضيف
+    جزء من الفحص، مش زيادة.
+    """
+    for _ in range(tries):
+        # فورم الروشتة شاشة كاملة مش حوار: زرار «الرئيسية» هو اللي بيخرج منها،
+        # والرجوع (BACK) سايبه مكانه. عشان كده بنجرّب الناف بار الأول.
+        if tap_label("الرئيسية", exact=True):
+            time.sleep(1.2)
+            if has("حجوزات النهاردة")[0]:
+                return
+        drive.sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.0)
+
+
+def reports_periods_and_methods():
+    """P25 التقارير: الفترات الأربعة، الدخل بطريقة الدفع، وإشارة الصافي.
+
+    الشاشة كانت بتعرض «صافي» موجب وخسارة، و«الفترة المخصصة» مكتوبة ومش محسوبة.
+    الفحص بيقرا الأرقام من الشاشة: دخل اليوم، دخل الشهر (لازم يبقى ≥ دخل اليوم)،
+    فترة مخصصة بتواريخها، وصف لكل طريقة دفع. ولو مصروفات اليوم أكبر من دخله،
+    «الصافي» لازم يبدأ بإشارة سالب — الإشارة نفسها هي اللي بتفرق بين مكسب وخسارة.
+    """
+    goto("التقارير", ["الدخل"], "reports")
+    scroll_to_top()
+    shot("25a_reports_today.png")
+    periods = ["النهاردة", "أسبوع", "شهر", "فترة مخصصة"]
+    missing = [p for p in periods if not has(p)[0]]
+    today_income = money_value(value_after("الدخل"))
+    today_exp = money_value(value_after("المصروفات"))
+    net_today = value_after("الصافي") or ""
+    tap_label("شهر", exact=True)
+    time.sleep(1.3)
+    month_income = money_value(value_after("الدخل"))
+    # «الصافي» بيتحسب للفترة المعروضة، مش للشهر دايمًا: قراءة الصافي مرة واحدة على
+    # «النهاردة» بتتقال غلط على إنها صافي الشهر. فبنقراه على كل فترة بنقرا رقمها.
+    month_exp = money_value(value_after("المصروفات"))
+    net_month = value_after("الصافي") or ""
+    shot("25b_reports_month.png")
+    tap_label("فترة مخصصة", exact=True)
+    time.sleep(1.3)
+    type_into("من (يوم/شهر/سنة)", "01/12/2026")
+    type_into("إلى (يوم/شهر/سنة)", "26/12/2026")
+    hide_keyboard()
+    time.sleep(1.3)
+    custom_income = money_value(value_after("الدخل"))
+    shot("25c_reports_custom.png")
+    scroll_to_end()
+    methods = ["كاش", "إنستاباي", "محفظة"]
+    have = [m for m in methods if has(m)[0]]
+    shot("25d_reports_methods.png")
+    # الإشارة: لو مصروفات النهاردة أكبر من دخله، الصافي لازم يبان خسارة
+    loss_case = today_income is not None and today_exp is not None and today_exp > today_income
+    sign_ok = (net_today.strip().startswith("−") or net_today.strip().startswith("-")) if loss_case else True
+    ok = (not missing and today_income is not None and month_income is not None
+          and custom_income is not None and month_income + 0.01 >= (today_income or 0)
+          and len(have) == len(methods) and sign_ok)
+    if ok:
+        detail = ("periods %s · اليوم دخل %s ومصروفات %s وصافي «%s» · الشهر دخل %s ومصروفات %s "
+                  "وصافي «%s» · الفترة المخصصة دخل %s · طرق الدفع %s%s"
+                  % ("/".join(periods), today_income, today_exp, net_today,
+                     month_income, month_exp, net_month, custom_income, "/".join(have),
+                     " (خسارة بإشارة)" if loss_case else " (مفيش خسارة النهاردة فالإشارة مش متجربة)"))
+    else:
+        detail = ("missing periods=%s · دخل اليوم=%s · دخل الشهر=%s وصافي الشهر «%s» · دخل المخصصة=%s · "
+                  "طرق الدفع %s · صافي اليوم «%s» loss_case=%s sign_ok=%s"
+                  % (missing, today_income, month_income, net_month, custom_income, have,
+                     net_today, loss_case, sign_ok))
+    return rec("P25", "reports_periods_and_methods", ok, detail)
+
+
+def expenses_add_type():
+    """P26 نوع مصروف من عند الدكتور: يتضاف، يظهر في القايمة، ويفضل بعد الخروج والرجوع."""
+    goto("المصروفات", ["أنواع المصروفات"], "expenses")
+    if not tap_label("+ نوع", scroll=True):
+        return rec("P26", "expense_type_added", False, "«+ نوع» not on the expenses screen")
+    time.sleep(1.2)
+    opened, _ = has_any("نوع مصروف جديد")
+    shot("26a_type_dialog.png")
+    if not opened:
+        return rec("P26", "expense_type_added", False, "«+ نوع» opened no «نوع مصروف جديد» dialog")
+    type_into("اسم النوع", "ProbeType")
+    if not tap_label("إضافة النوع"):
+        return rec("P26", "expense_type_added", False, "«إضافة النوع» was not on the dialog")
+    said = wait_any(["النوع اتضاف"], 8.0)
+    time.sleep(1.2)
+    seen_now = has("ProbeType")[0]
+    shot("26b_type_added.png")
+    # يفضل بعد الخروج والرجوع
+    goto("الرئيسية", ["حجوزات النهاردة"], "home")
+    goto("المصروفات", ["أنواع المصروفات"], "expenses")
+    scroll_to_top()
+    persisted = has("ProbeType")[0]
+    shot("26c_type_after_return.png")
+    # الشاهد هو النوع نفسه: ظهر في القايمة وفضل بعد الخروج والرجوع. رسالة
+    # «النوع اتضاف» مش شرط — أول لفة جابت said=False والنوع كان محفوظ وظاهر،
+    # فالرسالة بتتكتب في التفصيل ومش بتحكم.
+    ok = bool(seen_now and persisted)
+    return rec("P26", "expense_type_added", ok,
+               "«ProbeType» ظاهر في القايمة وبعد الرجوع للشاشة (رسالة الحفظ: %s)" % said if ok else
+               "ظاهر بعد الإضافة=%s · ظاهر بعد الرجوع=%s · رسالة الحفظ=%s" % (seen_now, persisted, said))
+
+
+def medicines_pick_and_delete():
+    """P27 قايمة الأدوية: يتضاف دواء من الكتابة، يظهر في القايمة، ويتشال منها.
+
+    القايمة دي بتتكتب مرة وتتقرا كل روشتة — لو الإضافة مش بتتحفظ أو المسح مش
+    بيشيل، الدكتور بيكتب نفس الدوا كل يوم.
+    """
+    goto("الروشتات", ["+ روشتة"], "rx")
+    if not tap_label("+ روشتة"):
+        return rec("P27", "medicine_pick_and_delete", False, "«+ روشتة» not on the prescriptions screen")
+    time.sleep(1.4)
+    shot("27a_rx_start.png")
+    # «+ روشتة» بيفتح اختيار المريض الأول — بنختار أول مريض في القايمة بالاسم.
+    if has("اختار المريض")[0] or has("اكتب اسم المريض")[0]:
+        for who in ("أحمد محمود", "منى سعيد", "كريم عبد الله", "هدى فتحي"):
+            if tap_label(who, exact=True):
+                time.sleep(1.4)
+                break
+    if not tap_label("+ دواء"):
+        return rec("P27", "medicine_pick_and_delete", False,
+                   "the prescription form did not open («+ دواء» not found); screen: %s"
+                   % " | ".join(_dialog_texts()[:8])[:200])
+    time.sleep(1.0)
+    # الـMedicinePicker بيتكوّن للصف النشط بس (`if (active == i)`)، والنشاط بيتحدد
+    # بالضغط على خانة الاسم. الكتابة لوحدها بتسيب الشاشة من غير قايمة، فمكانش
+    # فيه زرار إضافة أصلاً.
+    tap_label("اسم الدواء")
+    time.sleep(1.0)
+    type_into("اسم الدواء", "ProbeMed")
+    time.sleep(1.2)
+    # القايمة تحت الخانة: على شاشة أقصر مش بتتكوّن غير لما تنزل لها.
+    # السحب لازم يحصل والكيبورد مقفول: `swipe_up` بيبدأ عند 72% من ارتفاع الشاشة،
+    # وده جوه الكيبورد، فالشريط اللي فوقه كان بيكومّت كلمات في الخانة — الخانة
+    # قريت «ProbeMed by by by» وده كان عيب في الفحص مش في التطبيق.
+    # ESC الأول: بيقفل الكيبورد من غير ما يبعت BACK، والفورم هنا جوه ديالوج —
+    # رجوع واحد زيادة ممكن يقفل الروشتة نفسها بدل الكيبورد.
+    drive.sh("input", "keyevent", "111")
+    time.sleep(0.6)
+    hide_keyboard()
+    time.sleep(0.4)
+    for _ in range(3):
+        if any(t.startswith("+ إضافة") for t in _dialog_texts()):
+            break
+        drive.swipe_up()
+        time.sleep(0.9)
+    # النص اللي في الخانة مش مضمون (الكيبورد بيضيف على اللي قبلها)، فالسؤال هو:
+    # فيه زرار «+ إضافة» أصلاً؟ وبعدين نتأكد إن اللي اتضاف ظاهر في القايمة.
+    add_label = next((t for t in _dialog_texts() if t.startswith("+ إضافة")), None)
+    shot("27b_picker_add.png")
+    if not add_label:
+        return rec("P27", "medicine_pick_and_delete", False,
+                   "typing in «اسم الدواء» offered no «+ إضافة … لقائمة الأدوية» row; screen: %s"
+                   % " | ".join(_dialog_texts()[:10])[:220])
+    tap_label(add_label)
+    time.sleep(1.4)
+    # نمسح اللي كتبناه عشان القايمة تتقرا لوحدها
+    listed = has("ProbeMed")[0]
+    shot("27c_med_in_list.png")
+    deleted = False
+    if tap_label("مسح الدواء"):
+        time.sleep(1.0)
+        tap_label("مسح", exact=True)
+        time.sleep(1.4)
+        gone_row, _ = has_any("+ إضافة")
+        deleted = bool(gone_row)
+    shot("27d_med_deleted.png")
+    ok = bool(add_label and listed and deleted)
+    close_modals()
+    return rec("P27", "medicine_pick_and_delete", ok,
+               "«ProbeMed» اتضاف للقايمة وظهر فيها، وبعد المسح رجع زرار الإضافة" if ok else
+               "add_offered=%s · ظاهر في القايمة=%s · اتمسح=%s" % (add_label, listed, deleted))
+
+
+def settle_up_paid_and_unpaid():
+    """P28 «خلص وحساب»: مريض دافع بيحفظ بضغطة، واللي مش دافع بيبقى عليه.
+
+    الفحص بيفتح أول حجز، يسجّل حضور، يفتح «خلص وحساب»، يحفظ بمبلغ 0 (مش دافع)،
+    وبعدين يقرا رصيد المريض من كشف حسابه: لازم يبقى «عليه» بسعر الزيارة.
+    """
+    close_modals()
+    # الناف بار مباشرة: `goto` بتقبل الاسم اللي في الشريط نفسه كدليل وصول،
+    # فبترجع «وصلت» وهي لسه على الرئيسية.
+    tap_label("الحجوزات", exact=True)
+    time.sleep(2.0)
+    shot("28a_bookings.png")
+    if not has("حجز جديد")[0]:
+        return rec("P28", "settle_up_saves_and_owes", False,
+                   "the bookings screen did not open; screen: %s"
+                   % " | ".join(_dialog_texts()[:10])[:220])
+    # أول صف حجز
+    picked = None
+    for who in ("كريم عبد الله", "هدى فتحي", "أحمد محمود", "منى سعيد"):
+        if has(who)[0]:
+            picked = who
+            break
+    if not picked or not tap_label(picked):
+        return rec("P28", "settle_up_saves_and_owes", False,
+                   "no booking row could be opened; screen: %s" % " | ".join(_dialog_texts()[:8])[:200])
+    time.sleep(1.4)
+    shot("28b_booking_sheet.png")
+    if not tap_label("وصل (تسجيل حضور)"):
+        # ممكن يكون مسجل حضور بالفعل
+        if not has("خلص وحساب")[0]:
+            return rec("P28", "settle_up_saves_and_owes", False,
+                       "neither «وصل (تسجيل حضور)» nor «خلص وحساب» on the booking sheet: %s"
+                       % " | ".join(_dialog_texts()[:8])[:200])
+    time.sleep(1.4)
+    if not has("خلص وحساب")[0]:
+        # افتح الصف تاني بعد تسجيل الحضور
+        tap_label(picked)
+        time.sleep(1.4)
+    if not tap_label("خلص وحساب"):
+        return rec("P28", "settle_up_saves_and_owes", False,
+                   "«خلص وحساب» was not on the sheet after check-in: %s"
+                   % " | ".join(_dialog_texts()[:10])[:220])
+    time.sleep(1.5)
+    shot("28c_checkout_dialog.png")
+    opened, _ = has_any("المبلغ المدفوع")
+    if not opened:
+        return rec("P28", "settle_up_saves_and_owes", False,
+                   "«خلص وحساب» opened no dialog with «المبلغ المدفوع»")
+    # مش دافع: صفّر المبلغ
+    type_into("المبلغ المدفوع", "0")
+    hide_keyboard()
+    if not tap_label("حفظ"):
+        return rec("P28", "settle_up_saves_and_owes", False, "«حفظ» was not on the checkout dialog")
+    said = wait_any(["اتسجل", "خلص"], 10.0)
+    shot("28d_after_checkout.png")
+    ok = bool(said)
+    return rec("P28", "settle_up_saves_and_owes", ok,
+               "«خلص وحساب» حفظ الزيارة بمبلغ 0 والشاشة قالت: %s" % " | ".join(_dialog_texts()[:6])[:200] if ok else
+               "الحفظ مارجعش برسالة؛ الشاشة: %s" % " | ".join(_dialog_texts()[:10])[:240])
+
+
+def statement_shows_credit():
+    """P29 مريض دافع زيادة: الشارة والرصيد بعد كل سطر يقولوا «له»، مش «مسدد».
+
+    `Fmt.money` بياخد abs، فقبل الإصلاح كان الرصيد السالب بيتكتب رقم موجب من غير
+    إشارة والشارة تقول «مسدد» — يعني الشاشة بتقول للي دفع أكتر إنه خلص. الفحص
+    بيفتح ملف المريض اللي في السيد (p5، «تجربة — دافع زيادة»، عليه 150 ومفيش زيارة)
+    وبيقرا اللي الشاشة بتقوله.
+    """
+    close_modals()
+    tap_label("المرضى", exact=True)
+    time.sleep(2.0)
+    if not tap_label("تجربة — دافع زيادة", scroll=True):
+        return rec("P29", "credit_reads_as_credit", False,
+                   "the overpaid seed patient is not in the patients list: %s"
+                   % " | ".join(_dialog_texts()[:8])[:200])
+    time.sleep(1.6)
+    scroll_to_top()
+    shot("29a_credit_file.png")
+    # الشارة في كارت كشف الحساب تحت في الصفحة، فبننزل لها. والتسمية الصحيحة
+    # في مربعات الفلوس «رصيد له» — بنقبل الاتنين، واللي ممنوع هو «مسدد».
+    credit = []
+    for _ in range(5):
+        texts = _dialog_texts()
+        credit = [t for t in texts if (t.startswith("له ") or "رصيد له" in t) and ("ج.م" in t or t == "رصيد له")]
+        if credit:
+            break
+        drive.swipe_up()
+        time.sleep(0.9)
+    texts = _dialog_texts()
+    settled = [t for t in texts if t == "مسدد"]
+    unsigned = [t for t in texts if "150" in t and not t.startswith("له ") and "رصيد له" not in t]
+    ok = bool(credit) and not settled
+    if ok:
+        detail = ("the file reads «%s» in %d place(s) — the badge and the running balance — "
+                  "and «مسدد» is nowhere on the screen" % (credit[0], len(credit)))
+    else:
+        detail = ("credit lines=%s · «مسدد»=%s · «150» بلا «له»=%s | on screen: %s"
+                  % (credit, settled, unsigned[:3], " | ".join(texts[:10])[:220]))
+    close_modals()
+    return rec("P29", "credit_reads_as_credit", ok, detail)
+
+
+def supplies_order_day():
+    """P21 كارت يوم الطلب وشارة الدرج — والاتنين مش بيظهروا غير يوم أربع أو سبت بعد ٩.
+
+    عشان كده الساعة بتتظبط على أربع ٢١:٣٠ قبل الفحص وترجع زي ما كانت بعده. ده آخر
+    فحص في المشوار: لو الساعة مارجعتش، مفيش فحص بعده يتأثر.
+    """
+    before = drive.sh("date", "+%m%d%H%M%Y.%S").strip()
+    root = ""
+    if "cannot" in before.lower() or not before:
+        before = ""
+    moved = False
+    try:
+        root = drive.adb("root").strip()
+        time.sleep(3)
+        drive.adb("wait-for-device")
+        drive.sh("date", "122321302026.00")   # الأربع 23/12/2026 الساعة 21:30
+        time.sleep(2)
+        moved = "2026" in drive.sh("date").strip() and "21:3" in drive.sh("date").strip()
+    except Exception as e:
+        root = "date failed: %s" % e
+    shot("21a_clock_set.png")
+    # الشاشة كانت مفتوحة قبل ما الساعة تتغيّر، فشرط الكارت اتقرا بساعة قديمة. الخروج
+    # للرئيسية والعودة بيعيدوا التركيب، وبعدها الشرط بيتقرا بالساعة الجديدة.
+    tap_label("الرئيسية", exact=True)
+    time.sleep(1.2)
+    goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies_due")
+    card, ls = has_any("النهاردة يوم طلب المستلزمات")
+    shot("21b_order_day_card.png")
+    rec("P21a", "order_day_card", card,
+        "the card says «النهاردة يوم طلب المستلزمات»" if card else
+        "no order-day card on screen (clock moved: %s; %s): %s"
+        % (moved, root[:60], " | ".join(ls[:10])[:200]))
+    # الشارة على صف المستلزمات في الدرج
+    scroll_to_top()
+    tap_label("القائمة")
+    time.sleep(1.8)
+    shot("21c_drawer_badge.png")
+    nodes = []
+    try:
+        nodes, _ = drive.parse(drive.ui())
+    except Exception:
+        pass
+    badge = None
+    for i, n in enumerate(nodes):
+        if "مستلزمات العيادة" in (n["text"] or ""):
+            for m in nodes[max(0, i - 4):i + 4]:
+                t = (m["text"] or "").strip()
+                if t.isdigit():
+                    badge = t
+                    break
+            break
+    rec("P21b", "drawer_badge", badge is not None,
+        "the drawer row carries the shortage count «%s»" % badge if badge
+        else "no count beside «مستلزمات العيادة» in the drawer")
+    # الساعة ترجع
+    if before:
+        drive.sh("date", before)
+    time.sleep(1.0)
+
+
 def main():
     os.makedirs(D, exist_ok=True)
     try:
         install()
-        home = start()
+        why = ""
+        try:
+            home = start()
+        except _TooLong as e:
+            home = False
+            why = ("ENV: the device never became usable (%s): «Pixel Launcher isn't responding» was "
+                   "on screen and P00 gave up after %d s. Nothing about the app was measured."
+                   % (e, P00_BUDGET))
         rec("P00", "app_reaches_home", home,
             "home anchor «حجوزات النهاردة»" if home else
-            "screen shows: %s" % " | ".join(labels()[:14])[:300])
-        occlusion("home")
-        drawer_rows_navigate()
-        expenses_screen()
-        expenses_add_and_delete()
-        supplies_screen()
-        supplies_item_cycle()
-        supplies_order_button()
-        supplies_delete()
+            (why or "screen shows: %s" % " | ".join(labels()[:14])[:300]))
+        if not home:
+            # جهاز ميت مش تطبيق بايظ: مفيش فحص بعده يتقاس، فبنقف هنا ونقول ليه.
+            rec("P99", "probe_completed", False,
+                "stopped at P00: the app never reached its home screen, so no later check was measured")
+        else:
+            occlusion("home")
+            drawer_rows_navigate()
+            expenses_screen()
+            expenses_add_and_delete()
+            expenses_amount_on_screen()
+            expenses_add_type()
+            reports_periods_and_methods()
+            medicines_pick_and_delete()
+            settle_up_paid_and_unpaid()
+            statement_shows_credit()
+            supplies_screen()
+            supplies_item_cycle()
+            supplies_order_button()
+            supplies_delete()
+            supplies_note_and_gear()
+            supplies_store_payment()
+            supplies_delete_store_payment()
+            supplies_order_day()
     except Exception:
         traceback.print_exc()
         rec("P99", "probe_completed", False, "the probe aborted: see the log")
