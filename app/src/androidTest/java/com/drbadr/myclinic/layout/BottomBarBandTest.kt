@@ -38,10 +38,31 @@ class BottomBarBandTest : LayoutTestBase() {
         return if (ys.isEmpty()) -1 else ys[ys.size / 2]
     }
 
+    /**
+     * الثيم جزء من الرقم: قياس على بار فاتح مش زي قياس على بار غامق.
+     * الاختبار بيثبّت الثيم بنفسه بدل ما يورث ثيم اختبار سبقه في نفس اللانة،
+     * وبيرجّع الثيم اللي كان فيه عشان يتكتب مع الرقم في اللوج وفي اسم الحكم.
+     */
+    private fun pinDayMode(): String {
+        if (!openDrawer()) return "unknown (the drawer did not open)"
+        val offersDay = rule.onAllNodesWithText("الوضع النهاري").fetchSemanticsNodes().isNotEmpty()
+        val was = if (offersDay) "night" else "day"
+        if (offersDay) {
+            tapDrawerRow("الوضع النهاري")
+            rule.waitForIdle()
+            Thread.sleep(600)
+        }
+        tapDrawerRow("اقفل الآن")
+        rule.waitForIdle()
+        Thread.sleep(400)
+        return was
+    }
+
     @Test
     fun theLabelRowIsNotALighterBandThanThePill() {
         val screen = "bottom bar band"
         setFontScale(1.0f)
+        val themeWas = pinDayMode()
         if (!tapTab("الرئيسية")) {
             problem("$screen: the home tab was not on screen, so the bar was never measured")
             finish(screen)
@@ -61,25 +82,46 @@ class BottomBarBandTest : LayoutTestBase() {
             finish(screen)
             return
         }
-        val top = labels.minOf { it.boundsInRoot.top }.toInt()
-        val left = labels.minOf { it.boundsInRoot.left }.toInt()
-        val right = labels.maxOf { it.boundsInRoot.right }.toInt()
-        // فوق الحروف مباشرة = مكان الشريط. صف الأيقونات فوقه = الحباية نفسها.
-        val yBand = top - 4
-        val yPill = top - 26
-        val band = medianLine(bmp, yBand, left, right)
-        val pill = medianLine(bmp, yPill, left, right)
-        log("BAND labelRow=$band pill=$pill delta=${band - pill} yBand=$yBand yPill=$yPill x=$left..$right")
+        // الإحداثيات: boundsInScreen هي اللي الصورة بتتكلم بيها. boundsInRoot ناقصة
+        // شريط الحالة، فكل قياس كان بيطلع شريط كامل فوق مكانه (اتقاس: ٤٨ بكسل
+        // على ٣٢٠dpi، وهو نفسه ارتفاع شريط الحالة).
+        val top = labels.minOf { it.boundsInScreen.top }.toInt()
+        val bottom = labels.maxOf { it.boundsInScreen.bottom }.toInt()
+        val left = labels.minOf { it.boundsInScreen.left }.toInt()
+        val right = labels.maxOf { it.boundsInScreen.right }.toInt()
+        // الشريط هو أسطع امتداد أفقي جوه البار. بنلاقيه بدل ما نفترض صفّه، وبنسجّل
+        // صفّه وسُمكه بالبكسل وفرقه عن الصف اللي فوقه واللي تحته — عشان يتفرّق
+        // شريط ٢٣ بكسل بحواف حادة من خط حد ٤ بكسل من غير ما حد يفتح الصورة.
+        var bestY = -1
+        var best = -1
+        for (y in (top - 60)..(bottom + 24)) {
+            val m = medianLine(bmp, y, left, right)
+            if (m > best) { best = m; bestY = y }
+        }
+        var runTop = bestY
+        var runBottom = bestY
+        if (bestY >= 0) {
+            while (runTop - 1 >= top - 60 && medianLine(bmp, runTop - 1, left, right) >= best - 2) runTop--
+            while (runBottom + 1 <= bottom + 24 && medianLine(bmp, runBottom + 1, left, right) >= best - 2) runBottom++
+        }
+        val above = medianLine(bmp, runTop - 3, left, right)
+        val below = medianLine(bmp, runBottom + 3, left, right)
+        log(
+            "BAND screen theme=day was=$themeWas run=${runTop}..${runBottom} height=${runBottom - runTop + 1}px " +
+                "peak=$best above=$above below=$below deltaAbove=${best - above} deltaBelow=${best - below} " +
+                "labels=${top}..${bottom} x=$left..$right"
+        )
         shot("bottom-bar-band")
-        if (band < 0 || pill < 0) {
-            problem("$screen: a sample line fell outside the frame, so the band was not measured")
-        } else if (band - pill > 6) {
+        if (best < 0 || above < 0 || below < 0) {
+            problem("$screen: a sample row fell outside the frame, so the band was not measured")
+        } else if (best - above > 6 && best - below > 6) {
             problem(
-                "$screen: the row behind the tab labels is ${band - pill} luminance units lighter " +
-                    "than the pill above it — that is the pale band, and it is not the indicator's edge"
+                "$screen: a ${runBottom - runTop + 1}px band at y=$runTop..$runBottom is ${best - above} " +
+                    "units lighter than the row above it and ${best - below} lighter than the row below it — " +
+                    "that is the pale band, and it is not the indicator's edge"
             )
         }
-        finish(screen)
+        finish("$screen [theme=day, was=$themeWas]")
     }
 
     /**
@@ -93,6 +135,7 @@ class BottomBarBandTest : LayoutTestBase() {
     fun theOpenTabHasAnIndicatorOfItsOwn() {
         val screen = "bottom bar indicator"
         setFontScale(1.0f)
+        val themeWas = pinDayMode()
         if (!tapTab("الرئيسية")) {
             problem("$screen: the home tab was not on screen, so the bar was never measured")
             finish(screen)
@@ -119,10 +162,10 @@ class BottomBarBandTest : LayoutTestBase() {
             finish(screen)
             return
         }
-        val y = active.boundsInRoot.top.toInt() - 26
-        val a = medianLine(bmp, y, active.boundsInRoot.left.toInt(), active.boundsInRoot.right.toInt())
-        val b = medianLine(bmp, y, other.boundsInRoot.left.toInt(), other.boundsInRoot.right.toInt())
-        log("INDICATOR y=$y active=«الرئيسية»:$a neighbour=«الحجوزات»:$b delta=${a - b}")
+        val y = active.boundsInScreen.top.toInt() - 26
+        val a = medianLine(bmp, y, active.boundsInScreen.left.toInt(), active.boundsInScreen.right.toInt())
+        val b = medianLine(bmp, y, other.boundsInScreen.left.toInt(), other.boundsInScreen.right.toInt())
+        log("INDICATOR screen theme=day was=$themeWas y=$y active=«الرئيسية»:$a neighbour=«الحجوزات»:$b delta=${a - b}")
         shot("bottom-bar-indicator")
         if (a < 0 || b < 0) {
             problem("$screen: a sample line fell outside the frame, so the indicator was not measured")
