@@ -1076,6 +1076,29 @@ private fun BookingFormDialog(
             error = "اختار مريض أو اكتب اسم مريض جديد"
             return
         }
+        // مريض جديد بالاسم: قبل ما نعمل ملف تاني، بندوّر على واحد موجود بنفس الاسم
+        // المطبَّع (نفس المطابق اللي المنتقي بيستخدمه) أو بنفس الرقم.
+        //
+        // قبل كده `addPatient` كان بيتنادى على طول بمعرّف جديد، فكتابة اسم لمريض
+        // موجود كانت بتعمل مستند مريض تاني: الزيارات والمدفوعات والدين بيتفرّقوا على
+        // ملفين، والطابور يوري نفس الاسم مرتين. ده مش منع: بنختار الموجود ونقول له،
+        // والحفظ التاني بيكمّل على نفس الملف — يعني لو فعلاً عايز مريض تاني بنفس
+        // الاسم، الحفظ التاني بيعمله (بس بعد ما يقول له إن الاسم موجود).
+        val typedPhone = newPhone.trim()
+        val existing = if (typedName.isNotEmpty()) {
+            state.repo.patientsForLookup().firstOrNull { cand ->
+                patientMatches(typedName, cand.name, cand.phone) ||
+                    (typedPhone.isNotEmpty() && cand.phone.trim() == typedPhone)
+            }
+        } else null
+        if (existing != null && existing.id != patientId) {
+            patientId = existing.id
+            address = existing.address
+            newName = ""
+            newPhone = ""
+            error = "المريض ده موجود: ${existing.name} — اتحدد بدل ما يتعمل ملف تاني. دوس حفظ تاني."
+            return
+        }
         if (!attempt.begin()) return
         saving = true
         // الاسم الجديد بيكسب على المريض المختار — مفيش حجز على المريض الغلط.
