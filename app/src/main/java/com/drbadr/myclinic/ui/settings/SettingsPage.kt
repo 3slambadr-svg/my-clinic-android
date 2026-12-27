@@ -164,7 +164,7 @@ fun SettingsPage(state: AppState) {
 
         // قايمة الأدوية قايمة مشتركة لكل العيادة، فمفتاحها هو نفس مفتاح الخدمات
         // والأسعار — مش مفتوح لكل حساب زي الأول.
-        if (isAdmin || canPrices) MedicinesCard(state, say)
+        if (isAdmin || canPrices) MedicinesCard(state, rev, say)
         else AdminSectionReason(state, "قائمة الأدوية")
 
         // ---------- 9) قائمة الأدوية (فوق، مع الخدمات والأسعار) ----------
@@ -673,16 +673,28 @@ private fun ServicesCard(
     }
 }
 
+/**
+ * قايمة الأدوية — نفس قايمة الصفحة (`drugs` في السحابة).
+ *
+ * عشان الكارت يتقاس في اختبار (زي `StoreMoneyBlock`)، الدالة مش `private`.
+ *
+ * [rev] هو عدّاد الشاشة (`AppState.revision`) — مش عدّاد جوّا الكارت.
+ *
+ * العطل اللي ده بيقفله: القايمة مش observable، فالكارت بياخد نسخة وقت الرسم وخلاص.
+ * قبل كده الكارت كان بيقرا مرة واحدة بعدّاده الخاص، وأي قراية جديدة من السحابة
+ * (دوا اتضاف من الصفحة، أو تحميل خلص بعد ما الكارت اترسم) مكانتش توصل له أبداً:
+ * الشاشة تفضل فاضية والقايمة في السحابة مليانة، والدكتور يفتكر إنها اتشالت.
+ */
 @Composable
-private fun MedicinesCard(state: AppState, say: (String) -> Unit) {
+fun MedicinesCard(state: AppState, rev: Int, say: (String) -> Unit) {
     val p = LocalPalette.current
     val store = RxStore.of(state)
     var edit by remember { mutableStateOf<Drug?>(null) }
     var adding by remember { mutableStateOf(false) }
-    var rev by remember { mutableStateOf(0) }
-    // القايمة نفسها مش observable، فبنقراها في نسخة بتتغير مع `rev` عشان الشاشة تتحدث.
+    // تعديل من الكارت نفسه (إضافة/مسح) لازم يعيد القراية على طول قبل ما الشاشة تعيد الرسم.
+    var localRev by remember { mutableStateOf(0) }
     // وهي بقت في السحابة (`drugs`) — نفس القايمة اللي في الروشتة، مش ليستة في الجلسة.
-    val list = remember(rev) { store.medicines(state) }
+    val list = remember(rev, localRev) { store.medicines(state) }
 
     SettingsCard {
         HeadRow("قائمة الأدوية") { GhostBtn("+ دوا") { adding = true } }
@@ -732,7 +744,7 @@ private fun MedicinesCard(state: AppState, say: (String) -> Unit) {
                         }
                     )
                     adding = false; edit = null
-                    rev++
+                    localRev++
                     state.bumpRevision()
                 }) { Text("حفظ") }
             },
@@ -745,7 +757,7 @@ private fun MedicinesCard(state: AppState, say: (String) -> Unit) {
                             else "الدوا اتمسح"
                         )
                         edit = null
-                        rev++
+                        localRev++
                         state.bumpRevision()
                     }) { Text("مسح", color = p.danger) }
                     TextButton(onClick = { adding = false; edit = null }) { Text("إلغاء") }
