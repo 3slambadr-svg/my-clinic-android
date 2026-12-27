@@ -260,6 +260,44 @@ jobs:
           path: results/static.md
           if-no-files-found: warn
 
+      # صفحة التقدّم كانت بتقرا `results/summary.md` لِـ`542c91a` من 25/12، والملف نفسه
+      # بيفتح بسطر بيقول إنه قديم لو الـsha مش مطابق. ملف دليل مش بيتكتب بيبقى ذاكرة.
+      # السكربت ده بينده `gate/read-junit.py` (مش بيقرا XML بنفسه) وبيكتب الـsha والـrun id
+      # والأرقام اللي اتقرت فعلاً — واللي ماتقاسش بيقول «not measured»، مش صفر.
+      - name: Write the run summary the progress page reads
+        if: always()
+        run: |
+          python3 gate/run_summary.py --sha "${{ github.sha }}" --run-id "${{ github.run_id }}" \
+            --out results/summary.md
+          cat results/summary.md
+
+      - name: Keep the run summary as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-summary-${{ github.sha }}
+          path: results/summary.md
+          if-no-files-found: warn
+
+      # الفرع مش بيكتب في الريبو (ده اللي حطّ `feat/bookings-screen` على main في 24/12)،
+      # فالصفحة مش قادرة تقرا artifact. الحل: فرع أدلة، ملف واحد، بيتكتب عليه بالقوة.
+      # فرع `gate-evidence` مالوش أي trigger، فمفيش تشغيل بيتكرر.
+      - name: Publish the run summary to the evidence branch
+        if: always() && github.ref != 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          set -e
+          [ -f results/summary.md ] || exit 0
+          rm -rf /tmp/evidence && mkdir -p /tmp/evidence/results
+          cp results/summary.md /tmp/evidence/results/summary.md
+          cd /tmp/evidence
+          git init -q -b gate-evidence
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add results/summary.md
+          git commit -q -m "gate: run summary for ${{ github.sha }} (${{ github.run_id }})"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:gate-evidence
+
       # A green suite that ran zero tests proves nothing, so this check is red at zero.
       # It sits last on purpose: a red count must not stop the APK from being located and
       # the static checks from reporting, or the run produces no evidence at all.

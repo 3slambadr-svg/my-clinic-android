@@ -274,33 +274,60 @@ abstract class LayoutTestBase {
     protected fun setScreenDp(widthDp: Int, heightDp: Int, densityDpi: Int = 320): Boolean {
         touchedDevice = true
         val dm = rule.activity.resources.displayMetrics
-        val curDensity = if (dm.density > 0f) dm.density else 1f
-        val barsDp = ((dm.heightPixels - config().screenHeightDp * curDensity) / curDensity).coerceAtLeast(0f)
         val target = densityDpi / 160f
-        val wantWpx = Math.round(widthDp * target)
-        val wantHpx = Math.round((heightDp + barsDp) * target)
-        shell("wm size ${wantWpx}x${wantHpx}").onFailure {
-            problem("screen ${widthDp}x${heightDp}dp: `wm size` failed (${it.message})")
+        // **الشريط اللي بيتحسب بالعين كان بيضيّع شريط.**
+        // `wm size` بيقول حجم الشاشة الفيزيائي، و`displayMetrics.heightPixels` بيقول المساحة
+        // اللي التطبيق واخدها فعلاً. الفرق بينهم هو **مجموع** الأشرطة زي ما الجهاز بيحسبهم —
+        // الحالة والملاحة مع بعض. الكود القديم كان بيحسب شريط واحد بس، فكان بيطلب 640dp
+        // ويقيس 616dp ويقول «الشاشة اتحطت» وهو بيقيس حاجة تانية غير اللي طلبها.
+        val physicalH = shell("wm size").getOrNull()
+            ?.let { Regex("(\\d+)x(\\d+)").find(it) }
+            ?.groupValues?.getOrNull(2)?.toIntOrNull()
+            ?: dm.heightPixels
+        val barsPx = (physicalH - dm.heightPixels).coerceAtLeast(0)
+        var wantWpx = Math.round(widthDp * target)
+        var wantHpx = Math.round(heightDp * target) + barsPx
+
+        fun apply() {
+            shell("wm size ${wantWpx}x${wantHpx}").onFailure {
+                problem("screen ${widthDp}x${heightDp}dp: `wm size` failed (${it.message})")
+            }
+            shell("wm density $densityDpi").onFailure {
+                problem("screen ${widthDp}x${heightDp}dp: `wm density` failed (${it.message})")
+            }
+            Thread.sleep(2500)
+            runCatching { rule.activityRule.scenario.recreate() }
+            rule.waitForIdle()
         }
-        shell("wm density $densityDpi").onFailure {
-            problem("screen ${widthDp}x${heightDp}dp: `wm density` failed (${it.message})")
+
+        apply()
+        var gotW = config().screenWidthDp
+        var gotH = config().screenHeightDp
+        // **القراية بعد التغيير هي الحكم، مش الحساب اللي قبله.** لو الجهاز أخد أقل من
+        // المطلوب، الفرق بيتقاس ويتصلّح مرة واحدة — مش بيتضاف شريط تاني باليد.
+        if (gotW != widthDp || gotH != heightDp) {
+            val shortW = widthDp - gotW
+            val shortH = heightDp - gotH
+            if (shortW != 0 || shortH != 0) {
+                wantWpx += Math.round(shortW * target)
+                wantHpx += Math.round(shortH * target)
+                apply()
+                gotW = config().screenWidthDp
+                gotH = config().screenHeightDp
+            }
         }
-        Thread.sleep(2500)
-        runCatching { rule.activityRule.scenario.recreate() }
-        rule.waitForIdle()
-        val gotW = config().screenWidthDp
-        val gotH = config().screenHeightDp
         log(
             "SCREEN requested=${widthDp}x${heightDp}dp app area @${densityDpi}dpi " +
-                "display=${wantWpx}x${wantHpx}px bars=${barsDp.toInt()}dp applied=${gotW}x${gotH}dp " +
-                "density=${config().densityDpi} font=${config().fontScale} window=${window()}"
+                "display=${wantWpx}x${wantHpx}px physical=${physicalH}px bars=${barsPx}px " +
+                "applied=${gotW}x${gotH}dp density=${config().densityDpi} " +
+                "font=${config().fontScale} window=${window()}"
         )
         if (gotW != widthDp || gotH != heightDp) {
             skippedStep(
                 "screen ${widthDp}x${heightDp}dp",
                 "the size was never applied: the device reports ${gotW}x${gotH}dp of app area for a " +
-                    "${wantWpx}x${wantHpx}px display at $densityDpi dpi (${barsDp.toInt()}dp of system " +
-                    "bars), so nothing on this screen has a verdict"
+                    "${wantWpx}x${wantHpx}px display at $densityDpi dpi (${barsPx}px of system bars " +
+                    "measured as physical ${physicalH}px minus app area), so nothing on this screen has a verdict"
             )
             return false
         }
