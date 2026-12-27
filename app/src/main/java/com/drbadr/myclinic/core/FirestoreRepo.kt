@@ -579,6 +579,8 @@ class FirestoreRepo(
         clinic.set(mapOf("expenseCats" to list), com.google.firebase.firestore.SetOptions.merge())
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED }
             .addOnFailureListener { e ->
+                // رفض نهائي = FAILED، مش QUEUED أبدي على كتابة مالهاش طابور.
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
                 lastError = "$action فشل: ${e.message}"
             }
@@ -768,8 +770,12 @@ class FirestoreRepo(
                 clinic.collection("followups").document(f.id).delete()
                     .addOnSuccessListener { writeStates[fk] = WriteState.ACKED; Outbox.removeIfUnchanged("followups", f.id, queuedRevF) }
                     .addOnFailureListener { e ->
+                        if (refusedForGood(fk, e)) return@addOnFailureListener
                         writeStates[fk] = WriteState.QUEUED
-                        lastError = "حذف متابعة ${f.id} فشل: ${e.message}"
+                        // المسح كان بيضيع: الشاشة قالت «اتمسح» والسحابة لسه فيها السجل.
+                        Outbox.enqueueDelete("followups", f.id, uid)
+                        Outbox.schedule()
+                        lastError = "حذف متابعة ${f.id} فشل — اتسجل في الطابور: ${e.message}"
                     }
             }
         }
@@ -1122,6 +1128,7 @@ class FirestoreRepo(
         clinic.set(mapOf("supplyTemplate" to clean), com.google.firebase.firestore.SetOptions.merge())
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
                 lastError = "حفظ نص رسالة المستلزمات فشل: ${e.message}"
             }

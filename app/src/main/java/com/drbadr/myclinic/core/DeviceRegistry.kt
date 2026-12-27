@@ -35,6 +35,7 @@ object DeviceRegistry {
     private const val K_SEEN = "seen"
     private const val RESEND_AFTER_MS = 24L * 60L * 60L * 1000L
     private const val K_WARNED = "warned_app_id"
+    private const val K_WARNED_DEVICE = "warned_device"
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -128,11 +129,15 @@ object DeviceRegistry {
         }
         if (roleText == "admin") active = true
 
+        // التوكن والدور بيتحفظوا مهما حصل، الكاش بيهم محتاجهم.
+        // **`K_SEEN` مش معاهم.** هو اللي بيقول «الجهاز ده مسجّل»، وكان بيتكتب قبل
+        // الكتابة على السيرفر — فالرفض كان بيخلي التوكن «طازة» 24 ساعة، يعني
+        // `register` مايعيدش المحاولة في الفتحة الجاية، والمستند مايتكتبش أبداً.
+        // ده بالظبط اللي خلّى التنبيهات مش بتوصل والتطبيق قافل، من غير سبب ظاهر.
         p.edit()
             .putString(K_TOKEN, token)
             .putString(K_UID, uid)
             .putString(K_ROLE, roleText)
-            .putLong(K_SEEN, System.currentTimeMillis())
             .apply()
 
         try {
@@ -151,10 +156,27 @@ object DeviceRegistry {
                     SetOptions.merge()
                 )
                 .await()
+            // المستند اتكتب فعلاً — دلوقتي بس الجهاز «مسجّل».
+            p.edit().putLong(K_SEEN, System.currentTimeMillis()).apply()
         } catch (e: Exception) {
-            // القواعد رفضت أو الشبكة وقعت: المستند مش مكتوب، وده بيبان في شاشة التنبيهات
-            // (آخر إشعار وصل / الحالة) مش بيتخبى.
+            // مفيش «مسجّل»، فالفتحة الجاية بتعيد المحاولة بدل ما تسكت 24 ساعة.
+            p.edit().remove(K_SEEN).apply()
+            warnDeviceOnce(ctx, e)
         }
+    }
+
+    /** سبب فشل تسجيل الجهاز بيتقال مرة واحدة لكل سبب، مش بيتخبى في `catch` فاضي. */
+    private fun warnDeviceOnce(ctx: Context, e: Exception) {
+        val p = prefs(ctx)
+        val why = e.message ?: e.javaClass.simpleName
+        if (p.getString(K_WARNED_DEVICE, "") == why) return
+        p.edit().putString(K_WARNED_DEVICE, why).apply()
+        AlertLog.record(
+            ctx,
+            "الإشعارات الفورية مش متسجلة على السيرفر",
+            "مستند الجهاز ماتكتبش ($why). التنبيهات هتوصلك من المزامنة، " +
+                "والتطبيق هيعيد المحاولة في كل فتحة لحد ما تنجح."
+        )
     }
 
     /**
