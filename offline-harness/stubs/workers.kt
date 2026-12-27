@@ -41,9 +41,14 @@ object Probe {
 class DriveAuth(val ctx: Context) {
     init { Probe.authConstructed++ }
     fun accessToken(): String? = "token"
+    enum class State { NOT_CONNECTED, CONNECTED, EXPIRED, BLOCKED }
     companion object {
         var expiredFlag = false
         fun expired(ctx: Context): Boolean = expiredFlag
+        // الباكب بيسأل قبل ما يستسلم: هل فيه موافقة قديمة تتجدد بهدوء؟
+        fun granted(ctx: Context): Boolean = false
+        fun state(ctx: Context): State = State.NOT_CONNECTED
+        suspend fun renew(ctx: Context): Boolean = false
     }
 }
 
