@@ -63,6 +63,9 @@ fun StorePayDialog(
     // في `text` بتقراه، فأي كتابة بتعيد تركيبها. من غيره: تمسح دفعة من نفس
     // الحوار، الصف بيفضل معروض والرصيد زي ما هو — نفس غلطة الدفع بالظبط.
     var rev by remember { mutableIntStateOf(0) }
+    // الدفعة اللي مستنية تأكيد مسح. مسح الدفعة بيمسح المصروف اللي اتسجل معاها، فمش
+    // دوسة واحدة على أيقونة — وده نفس اللي التطبيق بيعمله في المصروفات.
+    var confirmDelete by remember { mutableStateOf<StorePay?>(null) }
     // الأرقام بتتحسب جوه `text` مش فوقه. اللي فوق بيتحسب مرة عند تركيب الحوار،
     // وبعد الدفع الحوار بيعيد تركيب الـ`text` بس (عشان `line` اللي جواه) — فكان
     // بيفضل يقول «دفعت: 0» و«مفيش دفعات» وهو لسه مكتوب فيه «الدفعة اتسجلت في
@@ -154,7 +157,7 @@ fun StorePayDialog(
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             if (canDelete) {
-                                IconButton(onClick = { local.deletePay(p.id); rev++ }) {
+                                IconButton(onClick = { confirmDelete = p }) {
                                     Icon(Icons.Filled.Delete, contentDescription = "مسح الدفعة")
                                 }
                             }
@@ -164,5 +167,49 @@ fun StorePayDialog(
             }
         },
         confirmButton = { TextButton(onClick = onClose) { Text("إغلاق") } }
+    )
+
+    confirmDelete?.let { p ->
+        DeleteStorePayDialog(
+            pay = p,
+            onCancel = { confirmDelete = null },
+            onConfirm = {
+                val r = runCatching { local.deletePay(p.id) }.getOrNull()
+                line = when {
+                    r == null -> "البناء ده قراءة فقط — مفيش مسح"
+                    r.state == WriteState.FAILED -> "الدفعة ماتمسحتش — جرّب تاني"
+                    else -> "الدفعة اتمسحت"
+                }
+                rev++
+                confirmDelete = null
+            }
+        )
+    }
+}
+
+/**
+ * تأكيد مسح دفعة استور.
+ *
+ * المسح مش عملية على سطر واحد: الدفعة ليها مصروف اتسجل معاها في «المصروفات»
+ * (`FirestoreRepo.deleteStorePay` بيمسح الاتنين)، و«دفعت / يتبقى» بيتحركوا. قبل كده
+ * الأيقونة كانت بتمسح على طول من غير سؤال — دوسة بالغلط بتشيل فلوس من حساباته.
+ */
+@Composable
+fun DeleteStorePayDialog(
+    pay: StorePay,
+    onCancel: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text("مسح الدفعة") },
+        text = {
+            Text(
+                "تحذف دفعة " + Fmt.money(pay.amount) + " بتاريخ " + Fmt.date(pay.at) + "؟\n" +
+                    "هتتشال من سجل الدفعات ومن المصروفات كمان، و«دفعت / يتبقى» هيرجعوا زي قبلها."
+            )
+        },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("امسح") } },
+        dismissButton = { TextButton(onClick = onCancel) { Text("إلغاء") } }
     )
 }

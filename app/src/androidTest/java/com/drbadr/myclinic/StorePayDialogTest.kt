@@ -207,8 +207,15 @@ class StorePayDialogTest {
             shownExactly("دفعت: " + Fmt.money(paidAmount))
         )
 
-        // امسح الدفعة من جوّه الحوار، وهو مفتوح. مفيش أي state بيتغيّر في المسار ده.
+        // امسح الدفعة من جوّه الحوار، وهو مفتوح. المسح بيعدّي على تأكيد،
+        // والدوسة الأولى على الأيقونة مش مسح.
         rule.onNodeWithContentDescription("مسح الدفعة").performClick()
+        rule.waitForIdle()
+        assertTrue(
+            "المسح حصل من غير تأكيد: «دفعت: " + Fmt.money(paidAmount) + "» اختفت بعد دوسة واحدة",
+            shownExactly("دفعت: " + Fmt.money(paidAmount))
+        )
+        rule.onNodeWithText("امسح").performClick()
         rule.waitForIdle()
 
         assertTrue(
