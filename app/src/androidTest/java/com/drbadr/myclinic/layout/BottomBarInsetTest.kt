@@ -113,11 +113,14 @@ class BottomBarInsetTest : LayoutTestBase() {
             // فغيابه على شاشة مفتوحة حكم على التطبيق، مش «متقاسش». لو الشاشة مافتحتش،
             // الشرط اللي فوق هو اللي بيقول كده — فمفيش طريق يخلط الاتنين تاني.
             // الشاشة اللي مافيهاش ولا نص: الصورة هي اللي بتقول إنها بيضاء ولا اتقفلت ولا إيه.
-            shot("inset-" + screen.replace(' ', '_') + "-no-bar")
+            // الصورة نفسها جزء من الحكم: في #273 مافيش سطر SHOT خالص في اللوج ولا ملف في
+            // الدليل، ومحدش يعرف إذا كانت اتاخدت ولا لأ. الحكم بقى بيقول مسارها أو فشلها.
+            val frame = shot("inset-" + screen.replace(' ', '_') + "-no-bar")
             problem(
                 "$screen: there is no bottom bar on the screen that is open, and the bar is " +
                     "drawn on every unlocked route (App.kt:737) — this is the app, not the check. " +
-                    "Texts on screen: " + visibleDigest().take(8).joinToString(" | ")
+                    "Texts on screen: " + visibleDigest().take(8).joinToString(" | ") +
+                    " (frame: " + (frame ?: "NOT TAKEN") + ")"
             )
             return
         }

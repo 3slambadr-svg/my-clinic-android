@@ -28,7 +28,12 @@ class BidiAndFormatTest : LayoutTestBase() {
         }
         // المبلغ والوحدة عقدتين على شاشة الحسابات، فالنص المدمج مابيوصلش. الرقم هو الشرط،
         // وcheckCurrencyLeftOfNumber بيتعامل مع الوحدة عقدة تانية على نفس السطر.
-        if (!waitForText(Extreme.SEVEN_DIGITS, 10_000)) {
+        // الدفعة بتتحفظ في الطابور الأول وبعدها بتظهر في الليستة: في #273 (e082538) الصف كان
+        // في الـdump بعد الفشل بـ6 مللي ثانية — «تحصيل النهاردة | 1,000,000 ج.م» وبعده الصف
+        // نفسه بتاريخه واسم المريض — والانتظار كان 10 ثانية بس. الشاشة بتقول
+        // «اتحفظ على الجهاز — مستني يتبعت للسحابة» و«هيتبعت لما النت يرجع»، فالمدة دي
+        // حقيقية مش تقلب. الانتظار بقى 30 ثانية.
+        if (!waitForText(Extreme.SEVEN_DIGITS, 30_000)) {
             log("PAYMENTS the screen reads: " + allTexts().take(30))
             skippedStep(screen, "«${Extreme.SEVEN_DIGITS_MONEY}» is not on the list")
             finish(screen)
