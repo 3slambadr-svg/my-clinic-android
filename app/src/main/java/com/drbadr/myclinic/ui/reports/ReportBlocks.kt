@@ -232,7 +232,7 @@ fun MonthTable(rows: List<MonthMovement>, currentMonth: YearMonth) {
         HeadCell("مرضى", 0.6f)
     }
     HorizontalDivider(color = p.line)
-    rows.forEach { m ->
+    rows.forEachIndexed { i, m ->
         val profitColor = when {
             m.profit < 0L -> p.danger
             m.profit > 0L -> p.ok
@@ -262,6 +262,8 @@ fun MonthTable(rows: List<MonthMovement>, currentMonth: YearMonth) {
             )
             NumCell(m.patients.toString(), 0.6f)
         }
+        // فاصل رفيع بين الشهور — ومش بعد آخر شهر (مفيش صف إجمالي تحته هنا).
+        if (i != rows.lastIndex) HorizontalDivider(color = p.line, thickness = 1.dp)
     }
 }
 
@@ -312,7 +314,7 @@ fun PatientsTable(table: PeriodPatientTable) {
         HeadCell("الباقي", 1f)
     }
     HorizontalDivider(color = p.line)
-    rows.forEach { r ->
+    rows.forEachIndexed { i, r ->
         Row(
             Modifier.fillMaxWidth().padding(vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -333,6 +335,9 @@ fun PatientsTable(table: PeriodPatientTable) {
                 color = if (r.balance > 0L) p.danger else p.text
             )
         }
+        // فاصل رفيع بين صفوف المرضى — ومش بعد آخر صف، عشان مايبقاش خطين ورا بعض
+        // قبل خط الإجمالي اللي تحت.
+        if (i != rows.lastIndex) HorizontalDivider(color = p.line, thickness = 1.dp)
     }
     HorizontalDivider(color = p.line)
     Row(

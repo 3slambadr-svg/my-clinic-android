@@ -170,7 +170,7 @@ fun TodayPatientsCard(rows: List<PeriodPatientRow>, visits: Int, onOpen: (String
         Text("محدش دخل النهاردة لسه.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
         return
     }
-    rows.forEach { r ->
+    rows.forEachIndexed { i, r ->
         Row(
             Modifier.fillMaxWidth().clickable { onOpen(r.patientId) }.padding(vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -191,6 +191,8 @@ fun TodayPatientsCard(rows: List<PeriodPatientRow>, visits: Int, onOpen: (String
             }
             Text("‹", style = TextStyle(fontSize = TS.secondary, color = p.muted, textDirection = TextDirection.Ltr))
         }
+        // فاصل رفيع بين الصفوف — ومش بعد آخر صف (ده كان هيبان كخط تحت القايمة).
+        if (i != rows.lastIndex) HorizontalDivider(color = p.line, thickness = 1.dp)
     }
 }
 
@@ -225,7 +227,7 @@ fun TodayPayersCard(rows: List<PayerRow>, total: Long, onOpen: (String) -> Unit)
         Text("مفيش مدفوعات النهاردة.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
         return
     }
-    rows.forEach { r ->
+    rows.forEachIndexed { i, r ->
         Row(
             Modifier.fillMaxWidth().clickable { onOpen(r.patientId) }.padding(vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -247,6 +249,8 @@ fun TodayPayersCard(rows: List<PayerRow>, total: Long, onOpen: (String) -> Unit)
                 style = TextStyle(fontSize = TS.body, color = p.text, textDirection = TextDirection.Ltr)
             )
         }
+        // نفس قاعدة «مرضى النهاردة»: خط بين الصفوف ومش بعد آخر صف.
+        if (i != rows.lastIndex) HorizontalDivider(color = p.line, thickness = 1.dp)
     }
 }
 

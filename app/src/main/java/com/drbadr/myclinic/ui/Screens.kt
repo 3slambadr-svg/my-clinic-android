@@ -171,7 +171,8 @@ fun HomeScreen(state: AppState) {
         .filter { Fmt.date(it.at) == Fmt.date(today) }
     // التحصيل من `Money` (قروش) مش مجموع Double في الشاشة: ١٫٠٠٥ كانت بتتعرض «١ ج.م» هنا
     // و«١٫٠١ ج.م» في شاشة المدفوعات (SPEC 5.1).
-    val income = money.collectedOn(today).collected
+    // نفس الدالة اللي شارة المحفظة في الهيدر بتنادي عليها — رقم واحد مش رقمين.
+    val income = money.collectedToday(today)
     // مديونيات المتابعات: أرصدة المرضى اللي لسه في متابعة — بتظهر هنا بس،
     // لأن المريض اللي في متابعة مش مديون لحد ما متابعته تتشال (قاعدة الصفحة).
     // مديونيات المتابعات من `Money.debtInFollowUp` — نفس الرقم اللي في شاشة الحسابات.

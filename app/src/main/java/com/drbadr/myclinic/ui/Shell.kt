@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.AlertLog
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
@@ -354,6 +355,11 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 // الهيدر بيعمل اللي كان بيعمله (بيقرا من السحابة لما ترجع للتطبيق).
                 val ctx = LocalContext.current
                 val unread = remember(state.revision, AlertSignal.version) { AlertLog.unread(ctx).size }
+                // فلوس النهاردة من **نفس المصدر** اللي كارت «محصّل النهاردة» في الرئيسية
+                // بيقرا منه بالحرف: `Money.collectedToday`، ومكتوبة بنفس `Money.text`.
+                // لو اتنين حسبوا الرقم ده كل واحد بطريقته، أي فرق بينهم بيبان للدكتور
+                // كتناقض بين الهيدر والرئيسية.
+                val todayMoney = remember(state.revision) { Money.collectedToday(state.repo) }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -379,13 +385,19 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                 if (action == HeadAction.MOON && state.dark) p.primaryDark else p.muted,
                                 action.desc
                             )
-                            // نفس نقطة الجرس اللي في الدرج: نفس المصدر (AlertLog) ونفس
-                            // العدّاد، بس نقطة من غير رقم — المقاس في البار مابيشيلش رقم.
-                            if (action == HeadAction.BELL && unread > 0) {
-                                Box(
-                                    Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 7.dp)
-                                        .size(7.dp).clip(RoundedCornerShape(50)).background(p.danger)
-                                )
+                            // **شارة برقم، مش نقطة.** الجرس: عدد الإشعارات اللي مش مقروءة
+                            // (نفس مصدر الدرج: AlertLog). المحفظة: محصّل النهاردة، نفس رقم
+                            // كارت الرئيسية.
+                            // صفر مابيرسمش حاجة. والرقم بيتقاس قبل ما يتعرض: لو مش داخل
+                            // في مساحة الأيقونة بالحرف اللي التطبيق بيرسمه بيه، الشارة
+                            // بترجع نقطة بدل رقم مقصوص — رقم مقصوص أسوأ من نقطة.
+                            val badge = when (action) {
+                                HeadAction.BELL -> if (unread > 0) (if (unread > 9) "9+" else unread.toString()) else null
+                                HeadAction.WALLET -> if (todayMoney > 0L) Money.textOf(todayMoney) else null
+                                else -> null
+                            }
+                            if (badge != null) {
+                                NumberBadge(badge, p.danger, Modifier.align(Alignment.TopEnd))
                             }
                         }
                     }
@@ -442,6 +454,47 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
             }
         }
         Box(Modifier.fillMaxWidth().height(0.8.dp).background(p.line.copy(alpha = 0.45f)))
+    }
+}
+
+/**
+ * شارة رقم صغيرة في ركن الأيقونة (الجرس/المحفظة).
+ *
+ * **الرقم بيتقاس قبل ما يتعرض.** مقاسه 9sp، ولو النص مش داخل في عرض الأيقونة
+ * (40dp ناقص الهامش) بالخط اللي التطبيق بيرسم بيه فعلاً — عند تقيل الخط 2.0 مثلاً —
+ * بترجع نقطة 7dp زي الأول. رقم مقصوص بالنقط أو رقم طالع بره الأيقونة أسوأ من نقطة:
+ * الأول بيوعد برقم مش مقروء، والتاني بيتداخل مع الأيقونة اللي جنبه.
+ */
+@Composable
+private fun NumberBadge(text: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold)
+    val needsPx = measurer.measure(
+        androidx.compose.ui.text.AnnotatedString(text),
+        style,
+        maxLines = 1,
+        softWrap = false
+    ).size.width
+    // هامش الشارة من حرف الأيقونة 4dp من كل ناحية، والنص جواه 3+3.
+    val roomDp = 40.dp - 4.dp - 6.dp
+    val fits = with(density) { needsPx.toDp() } <= roomDp
+    if (!fits) {
+        Box(
+            modifier.padding(top = 7.dp, end = 7.dp).size(7.dp)
+                .clip(RoundedCornerShape(50)).background(color)
+        )
+        return
+    }
+    Box(
+        modifier.padding(top = 2.dp, end = 2.dp)
+            .heightIn(min = 14.dp)
+            .clip(RoundedCornerShape(50))
+            .background(color)
+            .padding(horizontal = 3.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, style = style, color = androidx.compose.ui.graphics.Color.White, maxLines = 1)
     }
 }
 
