@@ -14,6 +14,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,12 +98,22 @@ fun BackupCard(state: AppState) {
     var preRestore by remember { mutableStateOf<String?>(null) }
     var rev by remember { mutableStateOf(0) }
 
-    val connected = DriveAuth.connected(ctx)
-    val expired = DriveAuth.expired(ctx)
-    val status = when {
-        expired -> "صلاحية درايف انتهت، اضغط لإعادة الربط"
-        connected -> "متوصل"
-        else -> "مش متوصل"
+    // الحالة بتتقري من الجهاز، وبتتحدّث بعد أي محاولة أو تجديد.
+    var driveRev by remember { mutableStateOf(0) }
+    val connected = remember(driveRev) { DriveAuth.connected(ctx) }
+    val expired = remember(driveRev) { DriveAuth.expired(ctx) }
+    val driveState = remember(driveRev) { DriveAuth.state(ctx) }
+    val status = remember(driveRev) { driveStatusLine(ctx) }
+    val lastError = remember(driveRev) { DriveAuth.lastError(ctx) }
+
+    // الصلاحية بتعيش ساعة والموافقة بتعيش. جوجل بتدّي توكن جديد لنفس الموافقة
+    // من غير أي شاشة، فبنجدده هنا كل ما الشاشة تفتح — بدل ما نطلب منه يضغط
+    // «إعادة ربط» كل ساعة، وبدل ما الباكب يلاقي التوكن منتهي كل مرة.
+    LaunchedEffect(Unit) {
+        if (DriveAuth.granted(ctx) && DriveAuth.state(ctx) != DriveAuth.State.CONNECTED) {
+            val ok = withContext(Dispatchers.IO) { DriveAuth.renew(ctx) }
+            if (ok) driveRev++
+        }
     }
 
     val consent = rememberLauncherForActivityResult(
@@ -112,12 +123,13 @@ fun BackupCard(state: AppState) {
         scope.launch {
             val step = DriveAuth.finish(activity, res.data)
             note = when (step) {
-                is DriveAuth.Step.Ok -> "درايف متوصل — النسخة بترفع لوحدها كل 12 ساعة"
+                is DriveAuth.Step.Ok -> "درايف متوصل"
                 is DriveAuth.Step.Failed -> step.why
                 else -> "الربط ماتمّش — درايف لسه مش متوصل"
             }
             busy = false
             rev++
+            driveRev++
         }
     }
 
@@ -168,6 +180,12 @@ fun BackupCard(state: AppState) {
         }
         CardHint("درايف كل 12 ساعة · آخر 15 نسخة · الاسترجاع بيعرض آخر 3.")
         Line("حالة الربط", status)
+        // السبب بيفضل مكتوب تحت الحالة، مش بيختفي مع أول تنقّل: قبل كده كان
+        // الفشل بيطلع سطر «10: » من جوجل، وده اللي كان بيخلي الزرار يبان مابيعملش حاجة.
+        if (lastError != null && !connected) CardHint("آخر محاولة: $lastError")
+        if (driveState == DriveAuth.State.BLOCKED) {
+            CardHint("النسخ على الموبايل (تصدير واستيراد) شغال زي ما هو — الناقص هو الرفع على درايف.")
+        }
         note?.let { CardHint(it) }
         if (busy) CardHint("بيتصل بجوجل…")
 
@@ -179,11 +197,11 @@ fun BackupCard(state: AppState) {
                     busy = true
                     scope.launch {
                         when (val st = DriveAuth.request(activity)) {
-                            is DriveAuth.Step.Ok -> { note = "درايف متوصل"; busy = false; rev++ }
+                            is DriveAuth.Step.Ok -> { note = "درايف متوصل"; busy = false; rev++; driveRev++ }
                             is DriveAuth.Step.NeedsConsent -> consent.launch(
                                 IntentSenderRequest.Builder(st.intent.intentSender).build()
                             )
-                            is DriveAuth.Step.Failed -> { note = st.why; busy = false }
+                            is DriveAuth.Step.Failed -> { note = st.why; busy = false; driveRev++ }
                         }
                     }
                 }
@@ -378,6 +396,14 @@ private data class Restorable(
     val records: Map<String, Int>?,
     val json: String?
 )
+
+/** «حالة الربط» بكلام الشاشة — والحالة اللي مش من عند الدكتور بتقولها بصراحة. */
+private fun driveStatusLine(ctx: Context): String = when (DriveAuth.state(ctx)) {
+    DriveAuth.State.CONNECTED -> "متوصل"
+    DriveAuth.State.EXPIRED -> "متوصل قبل كده — الصلاحية انتهت وبتتجدد لوحدها"
+    DriveAuth.State.BLOCKED -> "مش متاح في النسخة دي — إعداد جوجل للتطبيق ناقص"
+    DriveAuth.State.NOT_CONNECTED -> "مش متوصل"
+}
 
 /** «12 مريض، 40 حجز، 60 دفعة» — نفس شكل الملخص اللي في المواصفة. */
 private fun recordLine(counts: Map<String, Int>): String {
