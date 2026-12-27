@@ -476,16 +476,23 @@ abstract class LayoutTestBase {
 
     private fun writeSidecar(target: File, name: String, w: Int, h: Int) {
         val nodes = flatten().filter { textOf(it).isNotBlank() }
+        // الصورة screen space والـboundsInRoot window space (من غير شريط الحالة).
+        // الفرق بينهم هو شريط الحالة، وأي حد بيحط رقم من الـsidecar على البكسل
+        // بيتحرك بقده — ده اللي خلّى قياس الشريط يطلع صف كامل فوق مكانه.
+        // الـsidecar بقى يكتب اللي الصورة بتتكلم بيه، ويقول الفرق بصوت عالي.
+        val shift = nodes.firstOrNull { it.boundsInScreen.top != it.boundsInRoot.top }
+            ?.let { (it.boundsInScreen.top - it.boundsInRoot.top).toInt() } ?: 0
         val texts = nodes.joinToString(",") { n ->
-            val b = n.boundsInRoot
+            val b = n.boundsInScreen
             "{\"text\":\"" + jsonEscape(textOf(n)) + "\",\"bounds\":[" +
                 "${b.left.toInt()},${b.top.toInt()},${b.right.toInt()},${b.bottom.toInt()}]}"
         }
         val body = "{\"shot\":\"" + jsonEscape(name) + "\",\"screen\":\"" + screenDp() +
             "\",\"font\":" + config().fontScale + ",\"density\":" + config().densityDpi +
-            ",\"window\":[$w,$h],\"texts\":[" + texts + "]}"
+            ",\"window\":[$w,$h],\"boundsSpace\":\"screen\",\"statusBarPx\":" + shift +
+            ",\"texts\":[" + texts + "]}"
         runCatching { target.writeText(body) }
-        log("SHOTSIDECAR $name ${target.absolutePath} texts=${nodes.size}")
+        log("SHOTSIDECAR $name ${target.absolutePath} texts=${nodes.size} statusBarPx=$shift")
     }
 
     private fun jsonEscape(s: String): String =
@@ -977,7 +984,21 @@ abstract class LayoutTestBase {
             skippedStep("«$amount» on $screen", "not on the screen")
             return
         }
-        val node = hits[0]
+        var node = hits[0]
+        // الصف اللي تحت الطية: بنسحبه مرة قبل أي حكم. العقدة اللي في الشجرة بمساحة صفر
+        // مش «مش موجودة» — دي صف لسه ماتسحبش. #283 قالها حرفيًا: «the node is in the
+        // tree with no area on screen (scrolled out or clipped)».
+        if (node.boundsInRoot.width < 1f || node.boundsInRoot.height < 1f) {
+            val all = rule.onAllNodesWithText(amount)
+            val n = runCatching { all.fetchSemanticsNodes().size }.getOrDefault(0)
+            for (i in 0 until n) {
+                runCatching { bringOnScreen(all[i], hasText(amount)) }
+                rule.waitForIdle()
+            }
+            Thread.sleep(300)
+            node = flatten().filter { textOf(it) == amount }
+                .maxByOrNull { it.boundsInRoot.width * it.boundsInRoot.height } ?: node
+        }
         // عقدة مساحتها صفر: `boundsInRoot` بتتقصّ على حدود الـclip، فالنص في الشجرة ومش على
         // الشاشة، و`layoutOfNode` بيرجّع كل x = 0. الحكم اللي طلع من كده في #270:
         // «the digits of «1,000,000» are not left-to-right (index 2 at x=9.0, after 9.0)»
