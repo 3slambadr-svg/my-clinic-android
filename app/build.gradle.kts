@@ -18,6 +18,27 @@ android {
     val fbAppId = (project.findProperty("MYCLINIC_FB_APP_ID") as String?)
         ?: System.getenv("MYCLINIC_FB_APP_ID") ?: ""
 
+    // **مفتاح توقيع واحد ثابت.** كل نسخة بتوصل تليفونه لازم تكون موقّعة بنفس المفتاح،
+    // وإلا مفيش نسخة تتركب فوق اللي قبلها غير بمسح — والمسح بيمسح الطابور اللي لسه
+    // ما وصلش للسحابة. والـSHA-1 بتاع المفتاح ده هو اللي متسجل في جوجل لدرايف.
+    // المفتاح بييجي من متغير بيئة (من secret في الـworkflow)، ومفيش ملف في الريبو.
+    // لو مش موجود — جهاز مطوّر أو بناء من غير السر — بنرجع لتوقيع debug والبناء بيكمّل.
+    val ciKeyStore = System.getenv("MYCLINIC_KEYSTORE")?.let { file(it) }
+    val hasCiKey = ciKeyStore != null && ciKeyStore.exists()
+
+    signingConfigs {
+        if (hasCiKey) {
+            create("clinicKey") {
+                storeFile = ciKeyStore
+                storePassword = System.getenv("MYCLINIC_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MYCLINIC_KEY_ALIAS")
+                keyPassword = System.getenv("MYCLINIC_KEY_PASSWORD")
+                enableV1Signing = true
+                enableV2Signing = true
+            }
+        }
+    }
+
     defaultConfig {
         applicationId = "com.drbadr.myclinic"
         minSdk = 26
@@ -91,9 +112,10 @@ android {
             // `initWith(debug)` بياخد `isDebuggable = true` معاه: أي جهاز عليه ADB
             // مرخّص يقدر يتعلّق بالعملية ويقرا بيانات المرضى اللي في الذاكرة. التوقيع
             // بـdebug مالوش علاقة — ده بيقول مين بنى، مش بيفتح العملية. فبنسيب
-            // التوقيع زي ما هو (مفيش keystore، وده قرار متفق عليه) وبنقفل الفلاج.
+            // التوقيع بمفتاح واحد ثابت (فوق)، والفلاج بيتقفل هنا.
             isDebuggable = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasCiKey) signingConfigs.getByName("clinicKey")
+                            else signingConfigs.getByName("debug")
             buildConfigField("boolean", "DEMO_MODE", "false")
             buildConfigField("boolean", "READ_ONLY", "false")
             buildConfigField("String", "FB_API_KEY", "\"$fbApiKey\"")
