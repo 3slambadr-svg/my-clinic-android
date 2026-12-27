@@ -27,6 +27,11 @@ object RxGallery {
     fun save(ctx: Context, pages: List<Bitmap>, patientName: String): List<String> {
         if (pages.isEmpty()) throw IllegalStateException("مفيش ورق اترسم")
         val saved = mutableListOf<String>()
+        // اللي اتحفظ فعلاً: لو ورقة وقعت في النص، اللي قبلها بيتشال — روشتة ناقصة
+        // في المعرض أسوأ من رسالة خطأ، لأن الدكتور يفتكرها كاملة ويبعتها.
+        val written = mutableListOf<android.net.Uri>()
+        val writtenFiles = mutableListOf<File>()
+        try {
         pages.forEachIndexed { i, bmp ->
             val name = fileName(patientName, i, pages.size)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -47,6 +52,7 @@ object RxGallery {
                 values.clear()
                 values.put(MediaStore.Images.Media.IS_PENDING, 0)
                 resolver.update(uri, values, null, null)
+                written.add(uri)
             } else {
                 val dir = File(
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
@@ -61,8 +67,15 @@ object RxGallery {
                         throw IllegalStateException("الكتابة في الملف وقفت قبل ما تخلص")
                     }
                 }
+                writtenFiles.add(file)
             }
             saved.add(name)
+        }
+        } catch (e: Exception) {
+            // تنضيف: مفيش روشتة نص نص في المعرض
+            written.forEach { runCatching { ctx.contentResolver.delete(it, null, null) } }
+            writtenFiles.forEach { runCatching { it.delete() } }
+            throw e
         }
         return saved
     }

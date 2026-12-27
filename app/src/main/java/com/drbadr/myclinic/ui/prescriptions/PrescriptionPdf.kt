@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import com.drbadr.myclinic.core.Prescription
 import java.io.ByteArrayOutputStream
 import java.util.Locale
 
@@ -156,19 +157,9 @@ object RxPdf {
         val wanted = RxPages.wanted(pages, pageCount)
         if (wanted.isEmpty()) throw IllegalStateException("الطابعة طلبت ورق مش موجود")
         // ورقة ورقة: نرسم، نضغط، نحرّر — الرام فيها ورقة واحدة في أي لحظة
-        val jpegs = ArrayList<ByteArray>(wanted.size)
         val sizes = ArrayList<Pair<Int, Int>>(wanted.size)
         val fellBack = ArrayList<Int>()
-        for (i in wanted) {
-            signal?.throwIfCanceled()
-            val bmp = renderSheet(render, i, dpi, fellBack)
-            val bytes = ByteArrayOutputStream()
-            val ok = bmp.compress(Bitmap.CompressFormat.JPEG, 93, bytes)
-            sizes.add(bmp.width to bmp.height)
-            bmp.recycle()
-            if (!ok) throw IllegalStateException("الورقة ${i + 1} ماتحولتش لصورة")
-            jpegs.add(bytes.toByteArray())
-        }
+        val jpegs = collectJpegs(render, wanted, dpi, signal, sizes, fellBack)
         if (fellBack.isNotEmpty()) {
             // مفيش رجوع صامت لدقة أقل: السطر ده هو اللي بيقول في الجولة الجاية
             // الورقة طلعت على أي مقاس.
@@ -189,6 +180,48 @@ object RxPdf {
                 if (fellBack.isEmpty()) "" else ", ${fellBack.size} of them at ${FALLBACK_DPI}dpi"
         )
         return RxPages.rangesOf(wanted)
+    }
+
+
+    /**
+     * نفس الورق اللي بيتطبع، بس كملف جوه التطبيق — لزرار «حفظ PDF».
+     *
+     * ليه ده موجود والطباعة موجودة: الطباعة بتسلم الملف لخدمة الطباعة في النظام،
+     * والملف بعد كده في إيد النظام (مكان الحفظ، الإشعار، والصلاحيات). لو الجهاز
+     * ماعندهوش خدمة «حفظ كـ PDF» أو رفضت الحفظ، الدكتور مش لاقي حاجة خالص. المسار
+     * ده بيكتب الملف بنفسه، فبيوصل مهما كان الجهاز.
+     */
+    fun pdfFor(ctx: Context, rx: Prescription, age: String?, notes: String): ByteArray {
+        val count = RxPaper.pageCount(ctx, rx)
+        if (count <= 0) throw IllegalStateException("مفيش ورقة تترسم في الروشتة")
+        val render: (Int, Int) -> Bitmap = { i, dpi -> RxPaper.a4Page(ctx, rx, age, notes, i, dpi) }
+        val sizes = ArrayList<Pair<Int, Int>>(count)
+        val fellBack = ArrayList<Int>()
+        val jpegs = collectJpegs(render, (0 until count).toList(), 300, null, sizes, fellBack)
+        return build(jpegs, RxPaper.A4_W_PX, RxPaper.A4_H_PX, 300f, sizes)
+    }
+
+    /** بيرسم الورق المطلوب ويضغطه، ويرجع مع كل صورة مقاسها الحقيقي. */
+    private fun collectJpegs(
+        render: (Int, Int) -> Bitmap,
+        wanted: List<Int>,
+        dpi: Int,
+        signal: CancellationSignal?,
+        sizes: MutableList<Pair<Int, Int>>,
+        fellBack: MutableList<Int>
+    ): List<ByteArray> {
+        val jpegs = ArrayList<ByteArray>(wanted.size)
+        for (i in wanted) {
+            signal?.throwIfCanceled()
+            val bmp = renderSheet(render, i, dpi, fellBack)
+            val bytes = ByteArrayOutputStream()
+            val ok = bmp.compress(Bitmap.CompressFormat.JPEG, 93, bytes)
+            sizes.add(bmp.width to bmp.height)
+            bmp.recycle()
+            if (!ok) throw IllegalStateException("الورقة ${i + 1} ماتحولتش لصورة")
+            jpegs.add(bytes.toByteArray())
+        }
+        return jpegs
     }
 
     /**

@@ -36,7 +36,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.drbadr.myclinic.core.Prescription
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.Wa
@@ -136,6 +138,24 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                         onResult = { ok, why -> uiScope.launch { if (!ok) line = "الطباعة ماحصلتش: " + (why ?: "سبب غير معروف") } }
                     )
                 }) { Text("طباعة") }
+                // حفظ الملف نفسه: الطباعة بتسلم الملف للنظام، والنظام ممكن يرفض أو
+                // مايلاقيش خدمة «حفظ كـ PDF» — ساعتها الدكتور مابيلاقيش حاجة. ده بيكتبه
+                // بنفسه ويقول له مكانه.
+                TextButton(onClick = {
+                    line = "بيتجهز الـ PDF…"
+                    uiScope.launch {
+                        val res = runCatching {
+                            withContext(Dispatchers.Default) {
+                                val pdf = RxPdf.pdfFor(ctx, rx, age = null, notes = notes)
+                                RxFile.savePdf(ctx, pdf, rx.patientName)
+                            }
+                        }
+                        line = res.fold(
+                            { "الـ PDF اتحفظ: ${it.name} — ${it.where}" },
+                            { "الـ PDF ماتحفظش: " + (it.message ?: "سبب غير معروف") }
+                        )
+                    }
+                }) { Text("حفظ PDF") }
             }
             Card(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
                 Column {
@@ -204,7 +224,9 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                             line = "الصورة اتحفظت في المعرض — دوس + في واتساب وارفقها"
                             // الرقم والباكدج من Wa لوحده (SPEC 8.4): واتساب بزنس العيادة بس،
                             // ومفيش chooser ومفيش ACTION_SEND ومفيش رجوع للواتساب الشخصي.
-                            val intent = Wa.intent(
+                            // RxShare هو اللي بيبني الـ intent: رقم دولي، نص متكوّد،
+                            // وحزمة واتساب بيزنس. مفيش حزمة تانية في المسار ده.
+                            val intent = RxShare.intent(
                                 patient?.phone ?: "",
                                 RxText.forPatient(rx, notes, state.repo.clinicName(), state.repo.clinicPhone())
                             )
@@ -215,6 +237,10 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                                     ctx.startActivity(intent)
                                 } catch (e: ActivityNotFoundException) {
                                     missingBiz = true
+                                } catch (e: Exception) {
+                                    // روم بيرمي حاجة تانية غير ActivityNotFoundException:
+                                    // من غير السطر ده التطبيق كان بيقفل بلا رسالة
+                                    line = "واتساب ماتفتحش: " + (e.message ?: e.javaClass.simpleName)
                                 }
                             }
                         }
