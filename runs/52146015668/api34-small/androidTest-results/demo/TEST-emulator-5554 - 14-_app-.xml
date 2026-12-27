@@ -1,0 +1,614 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.drbadr.myclinic.AssistantBookCheckinTest" tests="155" failures="42" errors="0" skipped="5" time="624.189" timestamp="2026-12-27T17:52:26" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="the_doctor_still_sees_everything" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.561" />
+  <testcase name="without_the_money_key_a_discount_is_refused" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="4.19" />
+  <testcase name="ana_can_still_work_the_queue" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.647" />
+  <testcase name="ana_sees_no_amounts_in_the_discounts_tab" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.264" />
+  <testcase name="ana_cannot_restore_or_export_a_backup" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.308" />
+  <testcase name="ana_can_still_pick_a_patient_to_book" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.708" />
+  <testcase name="ana_cannot_edit_the_medicine_list" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="1.816" />
+  <testcase name="ana_cannot_open_accounts" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.596" />
+  <testcase name="ana_cannot_open_expenses" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.195" />
+  <testcase name="ana_cannot_open_todays_collections" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="1.726" />
+  <testcase name="without_the_money_key_a_payment_from_the_file_is_refused" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="3.337" />
+  <testcase name="ana_cannot_open_supplies" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="1.556" />
+  <testcase name="ana_home_shows_no_money_but_still_shows_the_queue" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.368" />
+  <testcase name="the_doctor_still_gets_the_backup_card" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.372" />
+  <testcase name="settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.004" />
+  <testcase name="without_the_money_key_editing_money_is_refused" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.511" />
+  <testcase name="a_non_admin_with_the_patients_key_still_does_not_get_the_backup_card" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.171" />
+  <testcase name="ana_settings_opens_but_the_admin_sections_are_closed" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.583" />
+  <testcase name="ana_cannot_open_the_payments_screen" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="1.915" />
+  <testcase name="ana_cannot_open_reports" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="1.414" />
+  <testcase name="ana_sees_no_amounts_in_the_payments_tab" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="1.412" />
+  <testcase name="ana_cannot_open_a_patient_file_without_the_patients_key" classname="com.drbadr.myclinic.AssistantBookCheckinTest" time="2.15" />
+  <testcase name="missingAFutureFollowUpDoesNotMoveItEarlier" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.503" />
+  <testcase name="aFollowUpCreatedOnTheWebPageShowsThePatientsName" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.441" />
+  <testcase name="attendingAFollowUpPutsThePatientInTodaysQueue" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.545" />
+  <testcase name="homeShowsTodaysBooking" classname="com.drbadr.myclinic.CrossFrontEndTest" time="1.793" />
+  <testcase name="aCancelledBookingLeavesTodaysQueue" classname="com.drbadr.myclinic.CrossFrontEndTest" time="1.993" />
+  <testcase name="totalDebtTreatsALateOpenFollowUpAsStillInFollowUp" classname="com.drbadr.myclinic.CrossFrontEndTest" time="2.371" />
+  <testcase name="theThreeSitTogetherAtTheLeftOfTheBar" classname="com.drbadr.myclinic.HeaderBarTest" time="2.278" />
+  <testcase name="thereIsNoRefreshButton" classname="com.drbadr.myclinic.HeaderBarTest" time="1.903" />
+  <testcase name="theSignedInNameIsShown" classname="com.drbadr.myclinic.HeaderBarTest" time="2.434" />
+  <testcase name="theThreeActionsAreInTheHeader" classname="com.drbadr.myclinic.HeaderBarTest" time="2.647" />
+  <testcase name="anAssistantWithoutThePatientsKeyGetsNoSuggestions" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.781">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.anAssistantWithoutThePatientsKeyGetsNoSuggestions(HeaderSearchTest.kt:271)
+</failure>
+  </testcase>
+  <testcase name="withoutTheArticleFindsTheNameStoredWithIt" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.977">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+at com.drbadr.myclinic.HeaderSearchTest.withoutTheArticleFindsTheNameStoredWithIt(HeaderSearchTest.kt:155)
+</failure>
+  </testcase>
+  <testcase name="alefWithoutHamzaFindsHamzaBelow" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.949">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+at com.drbadr.myclinic.HeaderSearchTest.alefWithoutHamzaFindsHamzaBelow(HeaderSearchTest.kt:139)
+</failure>
+  </testcase>
+  <testcase name="alefWithoutHamzaFindsPlainAlef" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.564">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+at com.drbadr.myclinic.HeaderSearchTest.alefWithoutHamzaFindsPlainAlef(HeaderSearchTest.kt:142)
+</failure>
+  </testcase>
+  <testcase name="aStartsWithMatchIsNotPushedOutBySubstringHits" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.584">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.aStartsWithMatchIsNotPushedOutBySubstringHits(HeaderSearchTest.kt:195)
+</failure>
+  </testcase>
+  <testcase name="shaddaInTheQueryIsIgnored" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.762">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+at com.drbadr.myclinic.HeaderSearchTest.shaddaInTheQueryIsIgnored(HeaderSearchTest.kt:163)
+</failure>
+  </testcase>
+  <testcase name="withTheArticleFindsTheNameStoredWithoutIt" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.81">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+at com.drbadr.myclinic.HeaderSearchTest.withTheArticleFindsTheNameStoredWithoutIt(HeaderSearchTest.kt:158)
+</failure>
+  </testcase>
+  <testcase name="anEmptyResultAfterAGoodReadSaysThereIsNoSuchPatient" classname="com.drbadr.myclinic.HeaderSearchTest" time="2.175">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.anEmptyResultAfterAGoodReadSaysThereIsNoSuchPatient(HeaderSearchTest.kt:230)
+</failure>
+  </testcase>
+  <testcase name="aPhoneWithDashesFindsThePatient" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.477">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+at com.drbadr.myclinic.HeaderSearchTest.aPhoneWithDashesFindsThePatient(HeaderSearchTest.kt:174)
+</failure>
+  </testcase>
+  <testcase name="aTrailingSpaceDoesNotKillTheMatch" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.574">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+at com.drbadr.myclinic.HeaderSearchTest.aTrailingSpaceDoesNotKillTheMatch(HeaderSearchTest.kt:182)
+</failure>
+  </testcase>
+  <testcase name="aPhoneWithoutTheLeadingZeroFindsThePatient" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.294">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+at com.drbadr.myclinic.HeaderSearchTest.aPhoneWithoutTheLeadingZeroFindsThePatient(HeaderSearchTest.kt:177)
+</failure>
+  </testcase>
+  <testcase name="aFailedReadSaysSoInsteadOfShowingAnEmptyList" classname="com.drbadr.myclinic.HeaderSearchTest" time="2.15">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.aFailedReadSaysSoInsteadOfShowingAnEmptyList(HeaderSearchTest.kt:242)
+</failure>
+  </testcase>
+  <testcase name="tatweelInTheQueryIsIgnored" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.942">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+at com.drbadr.myclinic.HeaderSearchTest.tatweelInTheQueryIsIgnored(HeaderSearchTest.kt:166)
+</failure>
+  </testcase>
+  <testcase name="yehFindsAlefMaqsura" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.897">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+at com.drbadr.myclinic.HeaderSearchTest.yehFindsAlefMaqsura(HeaderSearchTest.kt:150)
+</failure>
+  </testcase>
+  <testcase name="arabicIndicDigitsFindThePhone" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.392">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+at com.drbadr.myclinic.HeaderSearchTest.arabicIndicDigitsFindThePhone(HeaderSearchTest.kt:171)
+</failure>
+  </testcase>
+  <testcase name="alefWithoutHamzaFindsHamzaOnAlef" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.749">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+at com.drbadr.myclinic.HeaderSearchTest.alefWithoutHamzaFindsHamzaOnAlef(HeaderSearchTest.kt:136)
+</failure>
+  </testcase>
+  <testcase name="aMedicineOrServiceNameBringsNoPatient" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.619">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.aMedicineOrServiceNameBringsNoPatient(HeaderSearchTest.kt:257)
+</failure>
+  </testcase>
+  <testcase name="hehFindsTehMarbuta" classname="com.drbadr.myclinic.HeaderSearchTest" time="2.107">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+at com.drbadr.myclinic.HeaderSearchTest.hehFindsTehMarbuta(HeaderSearchTest.kt:147)
+</failure>
+  </testcase>
+  <testcase name="tappingTheSuggestionOpensThePatientFile" classname="com.drbadr.myclinic.HeaderSearchTest" time="1.822">
+    <failure>java.lang.AssertionError: Failed to perform text input.
+Can't retrieve node at index '0' of 'SetText is defined'
+There are no existing nodes for that selector.
+
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+at com.drbadr.myclinic.HeaderSearchTest.tappingTheSuggestionOpensThePatientFile(HeaderSearchTest.kt:209)
+</failure>
+  </testcase>
+  <testcase name="theFollowUpActionsAreFullSizeTargets" classname="com.drbadr.myclinic.HomeQueueTapTest" time="1.472" />
+  <testcase name="newPatientRegistersAFileAndNoBooking" classname="com.drbadr.myclinic.HomeQueueTapTest" time="3.596" />
+  <testcase name="theQueueRowShowsTheMoveAfterOneTap" classname="com.drbadr.myclinic.HomeQueueTapTest" time="3.156" />
+  <testcase name="thePatientsScreenButtonRegistersAFileAndNoBooking" classname="com.drbadr.myclinic.HomeQueueTapTest" time="3.433">
+    <failure>java.lang.AssertionError: المريض اتسجل expected:&lt;5&gt; but was:&lt;4&gt;
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.HomeQueueTapTest.thePatientsScreenButtonRegistersAFileAndNoBooking(HomeQueueTapTest.kt:107)
+</failure>
+  </testcase>
+  <testcase name="aBookingDeletedOnAnotherClientStopsBeingOfferedHere" classname="com.drbadr.myclinic.LiveRefreshTest" time="23.045">
+    <failure>java.lang.AssertionError: the home still counts a booking that was deleted on the other client. The app has no snapshot listener, so the deleted booking stays on screen and the next tap on it writes it back as a booking with no patient. Repo error: none
+at com.drbadr.myclinic.LiveRefreshTest.aBookingDeletedOnAnotherClientStopsBeingOfferedHere(LiveRefreshTest.kt:272)
+... 54 trimmed
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.LiveRefreshTest.aBookingDeletedOnAnotherClientStopsBeingOfferedHere(LiveRefreshTest.kt:267)
+... 55 more
+</failure>
+  </testcase>
+  <testcase name="aPaymentTakenOnAnotherClientReachesTheOpenScreen" classname="com.drbadr.myclinic.LiveRefreshTest" time="22.184">
+    <failure>java.lang.AssertionError: the home still shows 0 ج.م twenty seconds after another client wrote a 300 ج.م payment. The app reads once at sign-in and has no snapshot listener, and SyncWorker returns early while the app is in the foreground. Repo error: none
+at com.drbadr.myclinic.LiveRefreshTest.aPaymentTakenOnAnotherClientReachesTheOpenScreen(LiveRefreshTest.kt:220)
+... 54 trimmed
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:441)
+at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+at com.drbadr.myclinic.LiveRefreshTest.aPaymentTakenOnAnotherClientReachesTheOpenScreen(LiveRefreshTest.kt:215)
+... 55 more
+</failure>
+  </testcase>
+  <testcase name="paymentsScreenDoubleTapSavesOnePayment" classname="com.drbadr.myclinic.MoneyTapTest" time="4.017" />
+  <testcase name="paymentsScreenSecondTapAfterAGapSavesOnePayment" classname="com.drbadr.myclinic.MoneyTapTest" time="3.476" />
+  <testcase name="checkoutDoubleTapSavesOneVisitAndOnePayment" classname="com.drbadr.myclinic.MoneyTapTest" time="3.969" />
+  <testcase name="checkoutSecondTapAfterAGapSavesOneVisitAndOnePayment" classname="com.drbadr.myclinic.MoneyTapTest" time="3.072" />
+  <testcase name="doubleTapOnPatientFileVisitSavesOneVisit" classname="com.drbadr.myclinic.PatientFileTapTest" time="2.581" />
+  <testcase name="doubleTapOnPatientFilePaymentSavesOnePayment" classname="com.drbadr.myclinic.PatientFileTapTest" time="3.101" />
+  <testcase name="doubleTapOnPatientFileDiscountSavesOneDiscount" classname="com.drbadr.myclinic.PatientFileTapTest" time="2.974" />
+  <testcase name="assistant_without_patients_cannot_browse_the_patient_list" classname="com.drbadr.myclinic.PatientListPermissionTest" time="1.326" />
+  <testcase name="assistant_with_patients_but_no_accounts_sees_no_balances_in_the_list" classname="com.drbadr.myclinic.PatientListPermissionTest" time="1.824" />
+  <testcase name="assistant_with_prescribe_opens_the_prescriptions" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.65" />
+  <testcase name="assistant_cannot_record_a_payment_from_the_patient_file" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.001" />
+  <testcase name="assistant_payments_tab_shows_no_amounts" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.927" />
+  <testcase name="doctor_can_record_a_payment" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.036" />
+  <testcase name="assistant_home_with_the_prices_toggle_shows_balances" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.505" />
+  <testcase name="assistantWithTheGrantSeesExpenses" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.985" />
+  <testcase name="assistant_cannot_add_a_discount" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.849" />
+  <testcase name="assistant_visits_tab_shows_no_prices" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.556" />
+  <testcase name="assistantWithoutTheGrantCannotOpenExpenses" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.65" />
+  <testcase name="doctor_home_shows_the_money_tiles" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.169" />
+  <testcase name="assistant_home_shows_no_money_at_all" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.996" />
+  <testcase name="doctor_payments_tab_shows_amounts" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.063" />
+  <testcase name="assistant_cannot_edit_money" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.003" />
+  <testcase name="assistant_patient_file_shows_no_money" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.249" />
+  <testcase name="doctor_opens_reports_with_numbers" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.702">
+    <failure>java.lang.AssertionError: الدكتور بيفتح التقارير بأرقامها
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.PermissionMatrixTest.doctor_opens_reports_with_numbers(PermissionMatrixTest.kt:257)
+</failure>
+  </testcase>
+  <testcase name="assistant_cannot_open_accounts" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.085" />
+  <testcase name="assistant_can_start_a_booking" classname="com.drbadr.myclinic.PermissionMatrixTest" time="2.66" />
+  <testcase name="assistant_cannot_open_reports" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.55" />
+  <testcase name="assistant_cannot_add_a_priced_visit" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.897" />
+  <testcase name="assistant_without_prescribe_is_refused" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.492" />
+  <testcase name="assistant_patient_file_shows_the_patient" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.405" />
+  <testcase name="assistant_home_still_shows_the_non_money_tiles" classname="com.drbadr.myclinic.PermissionMatrixTest" time="1.96" />
+  <testcase name="a_seedPhasePutsAPaymentInTheQueue" classname="com.drbadr.myclinic.QueuedPaymentRestartTest" time="0.956">
+    <skipped />
+  </testcase>
+  <testcase name="b_readPhaseShowsTheRowAfterARealRestart" classname="com.drbadr.myclinic.QueuedPaymentRestartTest" time="1.41">
+    <skipped />
+  </testcase>
+  <testcase name="c_readPhaseWithoutTheQueueShowsNothingQueued" classname="com.drbadr.myclinic.QueuedPaymentRestartTest" time="1.737">
+    <skipped />
+  </testcase>
+  <testcase name="theAppOpensAndShowsTheFirstTab" classname="com.drbadr.myclinic.SmokeTest" time="2.717" />
+  <testcase name="withoutTheAccountsPermissionTheDialogCannotTakeMoney" classname="com.drbadr.myclinic.StorePayDialogTest" time="1.278" />
+  <testcase name="theNumbersAreRightAfterClosingAndReopeningTheDialog" classname="com.drbadr.myclinic.StorePayDialogTest" time="3.779" />
+  <testcase name="aSecondPaymentInTheSameOpenDialogIsRecordedToo" classname="com.drbadr.myclinic.StorePayDialogTest" time="3.412" />
+  <testcase name="deletingAPaymentWhileTheDialogIsOpenMovesTheNumbers" classname="com.drbadr.myclinic.StorePayDialogTest" time="4.699" />
+  <testcase name="theSettingsScreenOffersFollowingThePhone" classname="com.drbadr.myclinic.ThemeFollowTest" time="2.08" />
+  <testcase name="followingThePhoneChangesTheScreenWhileTheAppIsOpen" classname="com.drbadr.myclinic.ThemeFollowTest" time="1.472" />
+  <testcase name="anExplicitChoiceDoesNotMoveWhenThePhoneMoves" classname="com.drbadr.myclinic.ThemeFollowTest" time="1.723" />
+  <testcase name="theThreeBackupButtonsAreWholeAtFontScale1" classname="com.drbadr.myclinic.layout.BackupActionsWrapTest" time="1.04">
+    <failure>java.lang.AssertionError: «استرجاع نسخة» تجاوز عرض الصندوق عند خط 1.0
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.layout.BackupActionsWrapTest.assertWhole(BackupActionsWrapTest.kt:94)
+at com.drbadr.myclinic.layout.BackupActionsWrapTest.theThreeBackupButtonsAreWholeAtFontScale1(BackupActionsWrapTest.kt:101)
+</failure>
+  </testcase>
+  <testcase name="theThreeBackupButtonsAreWholeAtFontScale2" classname="com.drbadr.myclinic.layout.BackupActionsWrapTest" time="1.798">
+    <failure>java.lang.AssertionError: «استرجاع نسخة» تجاوز عرض الصندوق عند خط 2.0
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.layout.BackupActionsWrapTest.assertWhole(BackupActionsWrapTest.kt:94)
+at com.drbadr.myclinic.layout.BackupActionsWrapTest.theThreeBackupButtonsAreWholeAtFontScale2(BackupActionsWrapTest.kt:107)
+</failure>
+  </testcase>
+  <testcase name="theFiveLabelsAtOne" classname="com.drbadr.myclinic.layout.BarFitTest" time="5.975" />
+  <testcase name="theFiveLabelsAtTwo" classname="com.drbadr.myclinic.layout.BarFitTest" time="5.196" />
+  <testcase name="theFiveLabelsAtOnePointThree" classname="com.drbadr.myclinic.layout.BarFitTest" time="5.701" />
+  <testcase name="theBarIsWholeAtOnePointThree" classname="com.drbadr.myclinic.layout.BarFitTest" time="4.571" />
+  <testcase name="onlyTheActiveTabCarriesItsWordAtTwo" classname="com.drbadr.myclinic.layout.BarFitTest" time="5.069">
+    <failure>java.lang.AssertionError: active label only, font 2.0
+at 2.0 exactly one label must be drawn; found 4: [الرئيسية, الحجوزات, المرضى, التقارير]
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BarFitTest.onlyTheActiveTabCarriesItsWordAtTwo(BarFitTest.kt:197)
+</failure>
+  </testcase>
+  <testcase name="theBarIsWholeAtOne" classname="com.drbadr.myclinic.layout.BarFitTest" time="4.902" />
+  <testcase name="sevenDigitMoneyKeepsItsCurrencyOnTheLeft" classname="com.drbadr.myclinic.layout.BidiAndFormatTest" time="14.273">
+    <failure>java.lang.AssertionError: payments
+prerequisite not met: «1,000,000» on payments — the node is in the tree with no area on screen (scrolled out or clipped), so neither the digit order nor the currency position was measured
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BidiAndFormatTest.sevenDigitMoneyKeepsItsCurrencyOnTheLeft(BidiAndFormatTest.kt:45)
+</failure>
+  </testcase>
+  <testcase name="theBookingDialogShowsTheDateAsNumbersAndTheTimeAsTwelveHour" classname="com.drbadr.myclinic.layout.BidiAndFormatTest" time="3.658" />
+  <testcase name="theFiveTabsStartAtTheRightEdge" classname="com.drbadr.myclinic.layout.BidiAndFormatTest" time="2.528" />
+  <testcase name="theLabelRowIsNotALighterBandThanThePill" classname="com.drbadr.myclinic.layout.BottomBarBandTest" time="7.347">
+    <failure>java.lang.AssertionError: bottom bar band
+bottom bar band: found 4 of the five tab labels, so the row was not measured
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarBandTest.theLabelRowIsNotALighterBandThanThePill(BottomBarBandTest.kt:77)
+</failure>
+  </testcase>
+  <testcase name="theOpenTabHasAnIndicatorOfItsOwn" classname="com.drbadr.myclinic.layout.BottomBarBandTest" time="6.632">
+    <failure>java.lang.AssertionError: bottom bar indicator
+bottom bar indicator: found 4 of the five tab labels, so the row was not measured
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarBandTest.theOpenTabHasAnIndicatorOfItsOwn(BottomBarBandTest.kt:150)
+</failure>
+  </testcase>
+  <testcase name="errorLogLastRowIsNotUnderTheBarAtFont2" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="7.534">
+    <failure>java.lang.AssertionError: error log, font 2.0
+error log at font 2.0: the last row «سجل الأخطاء» ends at 579.0dp and the bottom bar starts at 0.0dp — the row is under the bar and cannot be read or tapped
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarInsetTest.errorLogLastRowIsNotUnderTheBarAtFont2(BottomBarInsetTest.kt:208)
+</failure>
+  </testcase>
+  <testcase name="notificationsLastRowIsNotUnderTheBarAtFont2" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="7.218">
+    <failure>java.lang.AssertionError: notifications, font 2.0
+notifications at font 2.0: the last row «الإشعارات» ends at 579.0dp and the bottom bar starts at 0.0dp — the row is under the bar and cannot be read or tapped
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarInsetTest.notificationsLastRowIsNotUnderTheBarAtFont2(BottomBarInsetTest.kt:201)
+</failure>
+  </testcase>
+  <testcase name="settingsLastRowIsNotUnderTheBarAtFont1" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="7.596">
+    <failure>java.lang.AssertionError: settings, font 1.0
+settings at font 1.0: the last row «الإعدادات» ends at 579.0dp and the bottom bar starts at 0.0dp — the row is under the bar and cannot be read or tapped
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarInsetTest.settingsLastRowIsNotUnderTheBarAtFont1(BottomBarInsetTest.kt:187)
+</failure>
+  </testcase>
+  <testcase name="settingsLastRowIsNotUnderTheBarAtFont2" classname="com.drbadr.myclinic.layout.BottomBarInsetTest" time="7.56">
+    <failure>java.lang.AssertionError: settings, font 2.0
+settings at font 2.0: the last row «الإعدادات» ends at 579.0dp and the bottom bar starts at 0.0dp — the row is under the bar and cannot be read or tapped
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarInsetTest.settingsLastRowIsNotUnderTheBarAtFont2(BottomBarInsetTest.kt:194)
+</failure>
+  </testcase>
+  <testcase name="theFiveLabelsAtFontOneAreTheOnesWeMeasured" classname="com.drbadr.myclinic.layout.BottomBarLabelsTest" time="5.192" />
+  <testcase name="theFiveLabelsAtFontTwoAreNotCut" classname="com.drbadr.myclinic.layout.BottomBarLabelsTest" time="5.247">
+    <failure>java.lang.AssertionError: the five bottom-bar labels at font 2.0
+bar at 384x592dp font 2.0: «المزيد» is nowhere in the bottom bar
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.BottomBarLabelsTest.theFiveLabelsAtFontTwoAreNotCut(BottomBarLabelsTest.kt:123)
+</failure>
+  </testcase>
+  <testcase name="drawerAt640dpAndFontScale2" classname="com.drbadr.myclinic.layout.DrawerReachTest" time="12.217" />
+  <testcase name="drawerAt640dpAndFontScale13" classname="com.drbadr.myclinic.layout.DrawerReachTest" time="12.526" />
+  <testcase name="queueRowHoldsTheLongNameAtNormalSize" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="12.578" />
+  <testcase name="queueRowHoldsTheLongNameAtFontScale2" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="12.5">
+    <failure>java.lang.AssertionError: home queue at font 2.0
+home queue at 384x592dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at 60,834..708,976px ends in an ellipsis (flags overflowW=false overflowH=true lines=2 ellipsized=true paragraph=648x142 box=648x142 node=648x142): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+home at font 2.0 at 384x592dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» ends in an ellipsis (flags overflowW=false overflowH=true lines=2 ellipsized=true paragraph=648x142 box=648x142 node=648x142): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.queueRowHoldsTheLongNameAtFontScale2(ExtremeDataLayoutTest.kt:77)
+</failure>
+  </testcase>
+  <testcase name="patientsRowKeepsTheNameAndTheAmountApartAtBothScales" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="19.992">
+    <failure>java.lang.AssertionError: patients row
+patients row at font 1.0: the long-named patient is nowhere in the list, so there is no row to measure
+patients row at font 2.0: the long-named patient is nowhere in the list, so there is no row to measure
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsRowKeepsTheNameAndTheAmountApartAtBothScales(ExtremeDataLayoutTest.kt:179)
+</failure>
+  </testcase>
+  <testcase name="patientsListHoldsBothExtremeNamesAtFontScale2" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="11.956">
+    <failure>java.lang.AssertionError: patients list at font 2.0
+patients list at font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» is nowhere on the screen — the row was not created, or the screen does not draw it
+patients list at font 2.0: «Mariam Ali مريم علي حسن 2026 😀» is nowhere on the screen — the row was not created, or the screen does not draw it
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientsListHoldsBothExtremeNamesAtFontScale2(ExtremeDataLayoutTest.kt:93)
+</failure>
+  </testcase>
+  <testcase name="patientFileShowsTheLongNameWholeAtBothScales" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="18.836">
+    <failure>java.lang.AssertionError: patient file
+prerequisite not met: patient file at font 1.0 — the long-named patient row is not on the list
+prerequisite not met: patient file at font 2.0 — the long-named patient row is not on the list
+skipped: tap «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» — not on this screen; tap «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» — not on this screen
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.patientFileShowsTheLongNameWholeAtBothScales(ExtremeDataLayoutTest.kt:216)
+</failure>
+  </testcase>
+  <testcase name="sevenDigitAmountKeepsItsCurrencyOnTheLeft" classname="com.drbadr.myclinic.layout.ExtremeDataLayoutTest" time="12.577">
+    <failure>java.lang.AssertionError: payments
+prerequisite not met: «1,000,000» on payments — the node is in the tree with no area on screen (scrolled out or clipped), so neither the digit order nor the currency position was measured
+skipped: «1000000» on payments — not on the screen
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.ExtremeDataLayoutTest.sevenDigitAmountKeepsItsCurrencyOnTheLeft(ExtremeDataLayoutTest.kt:258)
+</failure>
+  </testcase>
+  <testcase name="theDrawerItselfAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="5.993" />
+  <testcase name="everyDrawerScreenAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="22.528">
+    <failure>java.lang.AssertionError: every drawer screen at font 2.0
+drawer الحسابات at 384x592dp font 2.0: «مفيش مرضى · 200 ج.م في المتابعة» overflows its height (flags overflowW=false overflowH=true lines=2 ellipsized=false paragraph=184x110 box=184x110 node=184x110): «مفيش مرضى · 200 ج.م في المتابعة»
+drawer الروشتات at 384x592dp font 2.0: «أ» overflows its height (flags overflowW=true overflowH=true lines=1 ellipsized=false paragraph=68x71 box=15x68 node=15x68): «أ»
+drawer الروشتات at 384x592dp font 2.0: «24/12/2026 · 2 أدوية · Augmentin 1g» ends in an ellipsis (flags overflowW=false overflowH=true lines=1 ellipsized=true paragraph=306x57 box=306x57 node=306x57): «24/12/2026 · 2 أدوية · Augmentin 1g»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.everyDrawerScreenAtFontScale2(FontScaleSweepTest.kt:45)
+</failure>
+  </testcase>
+  <testcase name="bottomBarLabelsAreWholeAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="5.695">
+    <failure>java.lang.AssertionError: the five tab labels at font 2.0
+bottom bar at 384x592dp font 2.0: «الرئيسية» at 1116,177..1294,255px is off the window (1116,177..1294,255 in 768x1280): «الرئيسية»
+bottom bar at 384x592dp font 2.0: «الحجوزات» at 1086,323..1294,401px is off the window (1086,323..1294,401 in 768x1280): «الحجوزات»
+bottom bar at 384x592dp font 2.0: «المرضى» at 1138,469..1294,547px is off the window (1138,469..1294,547 in 768x1280): «المرضى»
+bottom bar at 384x592dp font 2.0: «التقارير» at 0,0..0,0px has no area on screen (scrolled out of view or clipped), so nothing about it was measured
+skipped: «المزيد» on bottom bar — not on the screen
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.FontScaleSweepTest.bottomBarLabelsAreWholeAtFontScale2(FontScaleSweepTest.kt:69)
+</failure>
+  </testcase>
+  <testcase name="everyTabAtFontScale2" classname="com.drbadr.myclinic.layout.FontScaleSweepTest" time="11.307" />
+  <testcase name="lockScreenFrame" classname="com.drbadr.myclinic.layout.ShotsTest" time="6.379" />
+  <testcase name="settingsServicesFrame" classname="com.drbadr.myclinic.layout.ShotsTest" time="10.572" />
+  <testcase name="bottomBarFrame" classname="com.drbadr.myclinic.layout.ShotsTest" time="8.874" />
+  <testcase name="theThreeMoneyCellsAreWholeAtFontScale2" classname="com.drbadr.myclinic.layout.StoreMoneyWrapTest" time="1.418">
+    <failure>java.lang.AssertionError: «كان عليا» تجاوز عرض خليته
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.layout.StoreMoneyWrapTest.assertWhole(StoreMoneyWrapTest.kt:75)
+at com.drbadr.myclinic.layout.StoreMoneyWrapTest.theThreeMoneyCellsAreWholeAtFontScale2(StoreMoneyWrapTest.kt:111)
+</failure>
+  </testcase>
+  <testcase name="biometricsAreArmedForOneAccountOnly" classname="com.drbadr.myclinic.lock.BiometricStateTest" time="0.008" />
+  <testcase name="anEmptyAccountNeverArmsAnything" classname="com.drbadr.myclinic.lock.BiometricStateTest" time="0.009" />
+  <testcase name="whatTheDeviceCanAuthenticate" classname="com.drbadr.myclinic.lock.BiometricStateTest" time="0.001" />
+  <testcase name="moneyAndDateTextKeepTheClinicShape" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.059" />
+  <testcase name="owedTextNeverShowsAMinus" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.011" />
+  <testcase name="aPaymentJustAfterMidnightBelongsToItsOwnLocalDay" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.005" />
+  <testcase name="smallPaymentsAddUpToTheExactPiasterOnDevice" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.003" />
+  <testcase name="theOverdueCounterUsesLocalDates" classname="com.drbadr.myclinic.money.MoneyDeviceZoneTest" time="0.006" />
+  <testcase name="aBookingFromAnotherClientReachesTheAppWhileItIsInTheBackground" classname="com.drbadr.myclinic.notify.LiveDeliveryProofTest" time="0.086">
+    <skipped />
+  </testcase>
+  <testcase name="thePermanentNotificationSaysOnlyThatTheClinicIsRunning" classname="com.drbadr.myclinic.notify.LiveServiceProofTest" time="0.008">
+    <skipped />
+  </testcase>
+  <testcase name="aDrugThatArrivesWhileTheCardIsOpenShowsUp" classname="com.drbadr.myclinic.settings.MedicinesRefreshTest" time="1.826" />
+  <testcase name="backOnHalfFilledFormLeavesNoGhost" classname="com.drbadr.myclinic.stress.InterruptionTest" time="6.276" />
+  <testcase name="rotationMidPaymentDialogKeepsTheAmount" classname="com.drbadr.myclinic.stress.InterruptionTest" time="10.015" />
+  <testcase name="backgroundedWithUnsavedInputKeepsIt" classname="com.drbadr.myclinic.stress.InterruptionTest" time="9.175" />
+  <testcase name="rotationMidFormKeepsTheFormAndItsText" classname="com.drbadr.myclinic.stress.InterruptionTest" time="10.281" />
+  <testcase name="tripleTapOnSaveMakesOneBooking" classname="com.drbadr.myclinic.stress.RapidInputTest" time="4.145" />
+  <testcase name="doubleTapOnNewBookingOpensOneForm" classname="com.drbadr.myclinic.stress.RapidInputTest" time="3.035" />
+  <testcase name="doubleTapOnCheckoutMakesOneVisitAndOnePayment" classname="com.drbadr.myclinic.stress.RapidInputTest" time="7.101" />
+  <testcase name="doubleTapOnSaveMakesOneBooking" classname="com.drbadr.myclinic.stress.RapidInputTest" time="4.431" />
+  <testcase name="doubleTapOnSavePaymentMakesOnePayment" classname="com.drbadr.myclinic.stress.RapidInputTest" time="5.948" />
+  <testcase name="samePatientFileFromTwoPathsIsOneScreen" classname="com.drbadr.myclinic.stress.RapidInputTest" time="7.044" />
+</testsuite>
