@@ -230,10 +230,12 @@ class RxStore private constructor() {
 
     fun delete(state: AppState, id: String): String {
         val r = state.repo.deletePrescription(id)
+        // نفس صيغة المسح في باقي الشاشات (`ExpensesTab`: فشل = «ماتمسحش»، غير كده «اتمسح»).
+        // «اتمسحت» هنا معناها اتمسحت من المرآة اللي الشاشة بتقرا منها، والمسح نفسه لو
+        // الشبكة واقعة بيدخل الطابور ويروح لوحده — مش بنوعد بحاجة مش حاصلة.
         return when (r.state) {
-            WriteState.ACKED -> "الروشتة اتمسحت"
-            WriteState.QUEUED -> "الروشتة اتمسحت من الجهاز — المسح هيوصل السحابة أول ما النت يرجع"
-            else -> "الروشتة ماتمسحتش — جرّب تاني"
+            WriteState.FAILED -> "الروشتة ماتمسحتش — جرّب تاني"
+            else -> "الروشتة اتمسحت"
         }
     }
 

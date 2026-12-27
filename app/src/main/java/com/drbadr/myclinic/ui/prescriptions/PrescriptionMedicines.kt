@@ -100,11 +100,7 @@ fun MedicinePicker(
             confirmButton = {
                 TextButton(onClick = {
                     val r = store.deleteMedicine(state, m.id)
-                    note = when (r.state) {
-                        WriteState.ACKED -> "الدوا اتمسح"
-                        WriteState.QUEUED -> "الدوا اتمسح من الجهاز — المسح هيوصل السحابة أول ما النت يرجع"
-                        else -> "الدوا ماتمسحش — جرّب تاني"
-                    }
+                    note = if (r.state == WriteState.FAILED) "الدوا ماتمسحش — جرّب تاني" else "الدوا اتمسح"
                     askDelete = null
                 }) { Text("مسح") }
             },
