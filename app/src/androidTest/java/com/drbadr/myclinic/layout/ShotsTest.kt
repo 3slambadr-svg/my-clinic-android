@@ -30,15 +30,22 @@ class ShotsTest : LayoutTestBase() {
                 return@forEach
             }
             rule.waitForIdle()
-            val seen = runCatching {
-                bringOnScreen(
-                    rule.onNodeWithText("قايمة الخدمات والأسعار", substring = true),
-                    hasText("قايمة الخدمات والأسعار", substring = true)
-                )
+            // **الكارت مش في صفحة الإعدادات.** «عرض الخدمات والأسعار» صف في الإعدادات
+            // بيفتح **شاشة** الخدمات (`Screens.kt:987`)، واللي في الإعدادات هو الصف بس.
+            // الفحص كان بيدوّر على عنوان الشاشة جوّه الإعدادات، فمالقاهوش (`brought=false`)
+            // وصوّر أول الإعدادات — فالإطار اللي وصله مكانش فيه ولا خدمة واحدة.
+            val row = rule.onNodeWithText("عرض الخدمات والأسعار", substring = true)
+            val opened = runCatching {
+                bringOnScreen(row, hasText("عرض الخدمات والأسعار", substring = true))
+                row.performClick()
+                rule.waitForIdle()
+                allTexts().any { it.contains("قايمة الخدمات") }
             }.getOrDefault(false)
             rule.waitForIdle()
-            val hasLeaser = allTexts().any { it.contains("ليزر") }
-            log("SHOTS settings services font=$scale brought=$seen leaserOnScreen=$hasLeaser")
+            // «ليزر» مش في بيانات العرض المخترعة — هي خدمة في عيادته هو. اللي بنقيسه
+            // هنا إن الشاشة فتحت وفيه خدمات مكتوبة، عشان الصورة تجاوب سؤاله.
+            val services = allTexts().filter { it.isNotBlank() }
+            log("SHOTS settings services font=$scale opened=$opened texts=${services.size}")
             shot("settings-services-f$scale")
         }
         finish("settings services")
