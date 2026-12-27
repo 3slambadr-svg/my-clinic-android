@@ -76,14 +76,28 @@ jobs:
       # — يعني XDG config، مش `~/.android`. الخطوة الأولى كانت بتراقب مجلد مش موجود
       # أصلاً، وده سبب `Path Validation Error`. الكاش بيخلّي الملف اللي الأداة عملته
       # يفضل واحد، من غير keystore في المستودع ومن غير واحد بإيدينا.
-      - name: Keep one debug signing key across builds
-        uses: actions/cache@v4
-        with:
-          path: ~/.config/.android/debug.keystore
-          key: android-debug-keystore-v1
-          restore-keys: |
-            android-debug-keystore-
-
+      # مفتاح واحد للتوقيع: من السر، لملف مؤقت، ولـgradle عن طريق متغير بيئة.
+      # لو السر مش موجود، البناء بيكمّل بتوقيع debug زي دلوقتي — يعني مايفشلش.
+      - name: Sign with the one real key
+        env:
+          KS_B64: ${{ secrets.MYCLINIC_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.MYCLINIC_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.MYCLINIC_KEY_ALIAS }}
+          KS_KEYPASS: ${{ secrets.MYCLINIC_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KS_B64:-}" ]; then
+            echo "::warning::no signing key secret — falling back to the debug key"
+            exit 0
+          fi
+          umask 077
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/clinic-release.jks"
+          {
+            echo "MYCLINIC_KEYSTORE=$RUNNER_TEMP/clinic-release.jks"
+            echo "MYCLINIC_KEYSTORE_PASSWORD=$KS_PASS"
+            echo "MYCLINIC_KEY_ALIAS=$KS_ALIAS"
+            echo "MYCLINIC_KEY_PASSWORD=$KS_KEYPASS"
+          } >> "$GITHUB_ENV"
       - name: Compile the demo APK
         run: gradle :app:assembleDemo --no-daemon --stacktrace
 
