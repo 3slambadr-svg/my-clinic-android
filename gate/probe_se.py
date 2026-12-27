@@ -1051,8 +1051,12 @@ def close_modals(tries=3):
     جزء من الفحص، مش زيادة.
     """
     for _ in range(tries):
-        if has("الرئيسية")[0] or has("المرضى")[0]:
-            return
+        # فورم الروشتة شاشة كاملة مش حوار: زرار «الرئيسية» هو اللي بيخرج منها،
+        # والرجوع (BACK) سايبه مكانه. عشان كده بنجرّب الناف بار الأول.
+        if tap_label("الرئيسية", exact=True):
+            time.sleep(1.2)
+            if has("حجوزات النهاردة")[0]:
+                return
         drive.sh("input", "keyevent", "KEYCODE_BACK")
         time.sleep(1.0)
 
@@ -1128,7 +1132,7 @@ def expenses_add_type():
     # يفضل بعد الخروج والرجوع
     goto("الرئيسية", ["حجوزات النهاردة"], "home")
     goto("المصروفات", ["أنواع المصروفات"], "expenses")
-    scroll_to_end()
+    scroll_to_top()
     persisted = has("ProbeType")[0]
     shot("26c_type_after_return.png")
     # الشاهد هو النوع نفسه: ظهر في القايمة وفضل بعد الخروج والرجوع. رسالة
@@ -1164,12 +1168,15 @@ def medicines_pick_and_delete():
     time.sleep(1.0)
     type_into("اسم الدواء", "ProbeMed")
     time.sleep(1.0)
-    add_row, _ = has_any("+ إضافة «ProbeMed» لقائمة الأدوية")
+    # النص اللي في الخانة مش مضمون (الكيبورد بيضيف على اللي قبلها)، فالسؤال هو:
+    # فيه زرار «+ إضافة» أصلاً؟ وبعدين نتأكد إن اللي اتضاف ظاهر في القايمة.
+    add_label = next((t for t in _dialog_texts() if t.startswith("+ إضافة")), None)
     shot("27b_picker_add.png")
-    if not add_row:
+    if not add_label:
         return rec("P27", "medicine_pick_and_delete", False,
-                   "typing «ProbeMed» did not offer «+ إضافة «ProbeMed» لقائمة الأدوية»")
-    tap_label("+ إضافة «ProbeMed» لقائمة الأدوية")
+                   "typing in «اسم الدواء» offered no «+ إضافة … لقائمة الأدوية» row; screen: %s"
+                   % " | ".join(_dialog_texts()[:10])[:220])
+    tap_label(add_label)
     time.sleep(1.4)
     # نمسح اللي كتبناه عشان القايمة تتقرا لوحدها
     listed = has("ProbeMed")[0]
@@ -1179,7 +1186,7 @@ def medicines_pick_and_delete():
         time.sleep(1.0)
         tap_label("مسح", exact=True)
         time.sleep(1.4)
-        gone_row, _ = has_any("+ إضافة «ProbeMed» لقائمة الأدوية")
+        gone_row, _ = has_any("+ إضافة")
         deleted = bool(gone_row)
     shot("27d_med_deleted.png")
     ok = bool(add_row and listed and deleted)
