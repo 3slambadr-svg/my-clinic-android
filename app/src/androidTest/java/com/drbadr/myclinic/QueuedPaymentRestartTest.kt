@@ -49,25 +49,29 @@ import java.util.concurrent.TimeUnit
  * والعملية معاها، فـ`am force-stop` بعدها مالقاش حاجة يقتلها. يعني «الطابور عاش بعد
  * الموت» كان كلام عن عملية ماتت لوحدها، مش عن قتل مقيس.
  *
- * دلوقتي: seed بتسجّل pidها في نفس ملف الطابور، واللانة بتفتح التطبيق بعدها (عملية
- * حية)، وبعدين `am force-stop`، وبعدين read. وread بتفشل في تلات حالات:
+ * دلوقتي: seed بتسجّل pidها في نفس ملف الطابور، **وبتفضل عايشة** (`-e hold`) لحد ما
+ * `gate/queued-payment-kill.sh` تقتلها بـ `am force-stop`، وبعدها read في عملية جديدة.
+ * يعني اللي اتقتل هي **نفس العملية اللي كتبت الدفعة** — مش عملية تانية اتفتحت مخصوص
+ * عشان تتقتل، لأن قتل عملية مافيهاش الكتابة مابيقولش حاجة عن الكتابة.
+ * وread بتفشل في تلات حالات:
  *   1. مفيش pid مسجّل → مفيش دفن، مفيش موت يتقاس.
  *   2. pid الدفن = pid العملية اللي بتقرا → التطبيق مارجعش، الفحص في نفس العملية.
  *   3. `/proc/<pid الدفن>` لسه موجود → العملية القديمة عايشة، القتل ماضربش.
  * لو التلاتة عدّوا، الموت حصل فعلاً والطابور عدّاه — ودي الحاجة اللي بنقيسها.
  *
- * ## اللي اللانة لازم توفره (ومش موجود دلوقتي)
- * 1. **تشغيلين للـ instrumentation، وبينهم `adb shell am force-stop com.drbadr.myclinic.demo`**:
- *      adb shell am instrument -w -e phase seed -e class com.drbadr.myclinic.QueuedPaymentRestartTest \
- *          com.drbadr.myclinic.demo.test/androidx.test.runner.AndroidJUnitRunner
+ * ## اللي اللانة بتوفره
+ * `gate/queued-payment-kill.sh` (بيتنادى من `gate/device-lane.sh` على lane الـ api34-small):
+ *      adb shell am instrument -r -e phase seed -e hold 90000 -e class ...
+ *          (من غير `-w`: العملية تفضل عايشة بعد ما تكتب)
+ *      # اللانة تستنى seed_pid في shared_prefs/outbox.xml، وتشوف الدفعة على القرص،
+ *      # وتأكد إن العملية الحية هي نفس الـ pid ده، وبعدين تقتل
  *      adb shell am force-stop com.drbadr.myclinic.demo
- *      adb shell am instrument -w -e phase read -e class com.drbadr.myclinic.QueuedPaymentRestartTest \
- *          com.drbadr.myclinic.demo.test/androidx.test.runner.AndroidJUnitRunner
- *    اللانة الحالية بتشغّل `connectedDemoAndroidTest` مرة واحدة، فالتستات هنا بتتقفز
- *    بـ `assumeTrue` بدل ما تفشل. تشغيل واحد من غير `-e phase` = مفيش فحص، وده مكتوب
- *    في الرسالة نفسها، مش سايبينه يبان كأنه نجح.
- * 2. مفيش سيرفر مطلوب: الشبكة بتتقفل بـ `disableNetwork()` فالسحابة بتفشل زي ما بتفشل
- *    على تليفونه في الشارع، ومفيش أي كتابة بتوصل مشروع حقيقي.
+ *      adb shell am instrument -w -r -e phase read -e class ...
+ *    والحكم من `results/queued/verdict.txt`، وكل سبب فشل باسمه في `reasons.txt`.
+ *    تشغيل واحد من غير `-e phase` (زي `connectedDemoAndroidTest`) = التستات دي بتتقفز
+ *    بـ `assumeTrue`، وده مكتوب في الرسالة نفسها، مش سايبينه يبان كأنه نجح.
+ * مفيش سيرفر مطلوب: الشبكة بتتقفل بـ `disableNetwork()` فالسحابة بتفشل زي ما بتفشل
+ * على تليفونه في الشارع، ومفيش أي كتابة بتوصل مشروع حقيقي.
  *
  * ## الشاشة، مش المستودع بس
  * الفحص في مرحلة read بيبص على الشاشة نفسها كمان: `PaymentsScreen` بترسم الصف
@@ -171,7 +175,26 @@ class QueuedPaymentRestartTest {
         InstrumentationRegistry.getInstrumentation().targetContext
             .getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
             .edit().putInt(PID_KEY, me).commit()
-        println("QUEUED-RESTART: seed pid=$me — اللانة لازم تفتح التطبيق، تقتله بـ am force-stop، وبعدين read")
+        println("QUEUED-RESTART: seed pid=$me — العملية دي لازم تتقتل وهي عايشة، وبعدين read")
+
+        // العملية اللي كتبت الطابور تفضل عايشة لحد ما اللانة تقتلها.
+        //
+        // من غير كده `am instrument` بتخلص والعملية بتموت لوحدها، و`am force-stop`
+        // بعدها مابيلاقيش حاجة يقتلها — وده بالظبط اللي طلع KILL-MEASURED-NOTHING:
+        // «الطابور عاش بعد الموت» كان كلام عن موت طبيعي، مش عن قتل. القتل لازم يضرب
+        // على **نفس العملية** اللي كتبت الدفعة، وهي شايلاها في الذاكرة وعلى القرص.
+        //
+        // القتل مش بيخلّي التست يرجّع حاجة: العملية بتختفي. اللي بيوصل لآخر السطر ده
+        // يعني محدش قتلها، وساعتها الفحص كله مالوش معنى ولازم يقول كده.
+        val holdMs = InstrumentationRegistry.getArguments().getString("hold")?.toLongOrNull() ?: 0L
+        if (holdMs > 0L) {
+            val until = System.currentTimeMillis() + holdMs
+            while (System.currentTimeMillis() < until) Thread.sleep(200)
+            throw AssertionError(
+                "KILL-NEVER-ARRIVED: العملية اللي كتبت الطابور فضلت عايشة $holdMs مللي ثانية " +
+                    "ومحدش قتلها — مفيش قتل، فمفيش حكم على الطابور"
+            )
+        }
     }
 
     /**

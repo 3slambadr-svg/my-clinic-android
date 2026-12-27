@@ -214,6 +214,9 @@ jobs:
             mkdir -p "$target"
             if [ -d "$artifact/results/layout" ]; then cp -a "$artifact/results/layout" "$target/layout"; fi
             if [ -d "$artifact/results/probe" ]; then cp -a "$artifact/results/probe" "$target/probe"; fi
+            # حكم الدفعة اللي بتتقفل وتتفتح لازم يبقى في الفرع، مش في أرتيفاكت بس:
+            # الأرتيفاكت بيتقري من صفحة الجرعة، والفرع بيتقري من أي شيك أوت.
+            if [ -d "$artifact/results/queued" ]; then cp -a "$artifact/results/queued" "$target/queued"; fi
             if [ -d "$artifact/app/build/outputs/androidTest-results/connected" ]; then cp -a "$artifact/app/build/outputs/androidTest-results/connected" "$target/androidTest-results"; fi
             if [ -d "$artifact/app/build/reports/androidTests/connected" ]; then cp -a "$artifact/app/build/reports/androidTests/connected" "$target/androidTest-reports"; fi
             printf 'run_id=%s\nlane=%s\nsource_branch=%s\nsource_sha=%s\n' "$GITHUB_RUN_ID" "$lane" "$GITHUB_REF_NAME" "$GITHUB_SHA" > "$target/RUN.txt"
