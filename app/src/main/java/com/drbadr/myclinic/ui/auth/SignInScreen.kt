@@ -78,7 +78,15 @@ fun SignInScreen(state: AppState) {
     var showReset by remember { mutableStateOf(false) }
     var showSignup by remember { mutableStateOf(false) }
 
-    val clinicName = state.repo.clinicName() ?: "عيادة دكتور محمود سعيد بدر"
+    // **قبل الدخول مفيش جلسة، و`state.repo` لسه `DemoRepo` — واسمه «عيادة تجريبية».**
+    // يعني الدكتور كان بيشوف «عيادة تجريبية» على أول شاشة في تطبيقه هو، والـ`?:` اللي
+    // تحت مكانش بيوصل لأنه مش null أصلاً. الاسم الحقيقي بييجي من مستند العيادة بعد
+    // الدخول (`FirestoreRepo.clinicName`)، فالفرع ده للحالة اللي قبلها بس.
+    val clinicName = if (state.identity is IdentityState.Ready) {
+        state.repo.clinicName() ?: "عيادة دكتور محمود سعيد بدر"
+    } else {
+        "عيادة دكتور محمود سعيد بدر"
+    }
 
     // رسالة الهوية: الحساب الموقوف واللي مش مربوط بالعيادة ليهم كلامهم من SPEC §3.1.
     val identityMessage = when (val i = state.identity) {
