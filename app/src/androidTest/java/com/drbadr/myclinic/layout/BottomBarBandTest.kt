@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.layout
 
 import android.graphics.Bitmap
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Test
@@ -82,13 +83,13 @@ class BottomBarBandTest : LayoutTestBase() {
             finish(screen)
             return
         }
-        // الإحداثيات: boundsInScreen هي اللي الصورة بتتكلم بيها. boundsInRoot ناقصة
+        // الإحداثيات: boundsInWindow هي اللي الصورة بتتكلم بيها. boundsInRoot ناقصة
         // شريط الحالة، فكل قياس كان بيطلع شريط كامل فوق مكانه (اتقاس: ٤٨ بكسل
         // على ٣٢٠dpi، وهو نفسه ارتفاع شريط الحالة).
-        val top = labels.minOf { it.boundsInScreen.top }.toInt()
-        val bottom = labels.maxOf { it.boundsInScreen.bottom }.toInt()
-        val left = labels.minOf { it.boundsInScreen.left }.toInt()
-        val right = labels.maxOf { it.boundsInScreen.right }.toInt()
+        val top = labels.minOf { it.boundsInWindow.top }.toInt()
+        val bottom = labels.maxOf { it.boundsInWindow.bottom }.toInt()
+        val left = labels.minOf { it.boundsInWindow.left }.toInt()
+        val right = labels.maxOf { it.boundsInWindow.right }.toInt()
         // الشريط هو أسطع امتداد أفقي جوه البار. بنلاقيه بدل ما نفترض صفّه، وبنسجّل
         // صفّه وسُمكه بالبكسل وفرقه عن الصف اللي فوقه واللي تحته — عشان يتفرّق
         // شريط ٢٣ بكسل بحواف حادة من خط حد ٤ بكسل من غير ما حد يفتح الصورة.
@@ -162,9 +163,9 @@ class BottomBarBandTest : LayoutTestBase() {
             finish(screen)
             return
         }
-        val y = active.boundsInScreen.top.toInt() - 26
-        val a = medianLine(bmp, y, active.boundsInScreen.left.toInt(), active.boundsInScreen.right.toInt())
-        val b = medianLine(bmp, y, other.boundsInScreen.left.toInt(), other.boundsInScreen.right.toInt())
+        val y = active.boundsInWindow.top.toInt() - 26
+        val a = medianLine(bmp, y, active.boundsInWindow.left.toInt(), active.boundsInWindow.right.toInt())
+        val b = medianLine(bmp, y, other.boundsInWindow.left.toInt(), other.boundsInWindow.right.toInt())
         log("INDICATOR screen theme=day was=$themeWas y=$y active=«الرئيسية»:$a neighbour=«الحجوزات»:$b delta=${a - b}")
         shot("bottom-bar-indicator")
         if (a < 0 || b < 0) {
