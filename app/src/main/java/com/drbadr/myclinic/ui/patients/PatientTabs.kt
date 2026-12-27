@@ -19,6 +19,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -199,12 +203,21 @@ private fun TabChip(
     current: String,
     onTab: (String) -> Unit
 ) {
-    if (current == id) {
-        androidx.compose.material3.Button(onClick = { onTab(id) }) {
+    val on = current == id
+    // التاب المفعّل بيتكتب في شجرة الشاشة (`selected` + دوره تاب)، لأن الاتنين
+    // (المفعّل والمقفول) بيطلعوا من uiautomator بنفس الصنف. من غير العلامة دي الفحص
+    // كان بيستنتج «التاب مفتحش» من محتوى تاب تاني — والحكم بالاستنتاج بيسقط شاشة
+    // سليمة، وده اللي حصل في C21e على api29.
+    val mark = Modifier.semantics {
+        this.selected = on
+        role = Role.Tab
+    }
+    if (on) {
+        androidx.compose.material3.Button(onClick = { onTab(id) }, modifier = mark) {
             Text("$label ($count)", maxLines = 1, softWrap = false)
         }
     } else {
-        OutlinedButton(onClick = { onTab(id) }) {
+        OutlinedButton(onClick = { onTab(id) }, modifier = mark) {
             Text("$label ($count)", maxLines = 1, softWrap = false)
         }
     }

@@ -182,6 +182,8 @@ def parse(xml):
 
     def walk(e, pi):
         idx = len(nodes)
+        # «selected» زيادة على الستة: الشاشة نفسها بتقول أي تاب مفعّل، بدل ما الفحص
+        # يستنتجها من محتوى تاب تاني (وده اللي خلّى C21e يتهم تاب إنه مفتحش وهو مفتوح).
         d = {k: e.get(k, "") for k in
              ("text", "content-desc", "class", "bounds", "clickable", "resource-id",
               # selected is the app's own statement about which tab is active. Without it a
@@ -2889,6 +2891,46 @@ def _rows(xml=None):
     return rows
 
 
+def selected_labels(xml=None):
+    """The labels the screen itself marks as selected, in tree order.
+
+    Compose puts `selected` on a chip that carries `selected` semantics, and uiautomator
+    writes it out as an attribute. Reading it is evidence; inferring "the tab did not
+    switch" from the presence of another tab's content is a guess that fails a screen
+    that is right in front of it.
+    """
+    nodes, _ = parse(xml if xml is not None else ui())
+    out = []
+    for n in nodes:
+        if n.get("selected") != "true":
+            continue
+        v = (n["text"] or n["content-desc"] or "").strip()
+        if v:
+            out.append(v)
+    return out
+
+
+def visits_missing(rows, exp):
+    """Which of the visit tab's own lines are not on `rows`, as sentences.
+
+    Module level and pure on purpose: gate/test_walk.py calls this same function with a
+    fake screen, so the harness proves the predicate the stage uses and not a copy of it.
+    A row is one visual line — the service name on the right and its price on the left are
+    two nodes on one line, and reading them apart never finds them (that was C21e).
+    """
+    miss = []
+    for word, price in zip(exp["serviceLines"], exp["prices"]):
+        if _has(rows, word, price) is None:
+            miss.append("a line «%s» carrying %s" % (word, price))
+    if _has(rows, exp["discountLine"]) is None:
+        miss.append("«%s»" % exp["discountLine"])
+    if _has(rows, exp["gross"]) is None:
+        miss.append("«%s»" % exp["gross"])
+    if _has(rows, exp["net"]) is None:
+        miss.append("the net %s on the row" % exp["net"])
+    return miss
+
+
 def _has(lines, needle, num=None):
     """A line carrying this word, and — when a number is given — carrying that number too."""
     for l in lines:
@@ -3089,17 +3131,7 @@ def run_visit_items():
 
     def _visits_missing(rows=None):
         rows = _rows() if rows is None else rows
-        miss = []
-        for word, price in zip(exp["serviceLines"], exp["prices"]):
-            if _has(rows, word, price) is None:
-                miss.append("a line «%s» carrying %s" % (word, price))
-        if _has(rows, exp["discountLine"]) is None:
-            miss.append("«%s»" % exp["discountLine"])
-        if _has(rows, exp["gross"]) is None:
-            miss.append("«%s»" % exp["gross"])
-        if _has(rows, exp["net"]) is None:
-            miss.append("the net %s on the row" % exp["net"])
-        return rows, miss
+        return rows, visits_missing(rows, exp)
 
     # التاب بيتعاد رسمه بعد الضغط، والقراءة الفورية بتشوف نصه القديم. بنستنى لحد ما
     # السطور تظهر (أو تلات ثواني) قبل ما نحكم — مش بنقرا مرة واحدة ونقول ناقص.
@@ -3127,13 +3159,17 @@ def run_visit_items():
         lines, missing = _visits_missing(seen_rows)
     shot(os.path.join(d, "shot_visits.png"))
     save_tree(os.path.join(d, "ui_visits.xml"))
+    # التاب المفعّل من الشاشة نفسها، مش مستنتج من محتوى تاب تاني.
     rec({"stage": "visits", "visit_swipes": visit_swipes,
+         "selected_labels": selected_labels(),
          "visit_lines_absent_after_walk": bool(missing),
          "visit_lines_seen": lines[:24]})
     if missing:
         stop_at("e", "the الزيارات tab is missing %s after %d swipe(s) of the file, so they are not "
-                 "on the page and not merely below the first screen. It says: %s"
-                 % ("; ".join(missing), visit_swipes, " | ".join(lines[:24])[:500]))
+                 "on the page and not merely below the first screen (the screen says the "
+                 "selected tab is %s). It says: %s"
+                 % ("; ".join(missing), visit_swipes,
+                    " · ".join(selected_labels()) or "not saying", " | ".join(lines[:24])[:500]))
         return
     check(ids["e"], names["e"], "PASS",
           "two service lines with their prices, the discount line, «%s», and net %s%s"
