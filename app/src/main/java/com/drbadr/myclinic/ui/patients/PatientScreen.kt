@@ -101,7 +101,9 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         HeadRow(
             p = p,
             canMoney = canMoney,
-            onBack = { state.open(Route.Patients) },
+            // الرجوع بيرجع للشاشة اللي فتح منها الملف — الطابور أو البحث أو المرضى —
+            // مش لـ«المرضى» على طول. قبل كده كان بيفقد الشاشة اللي جه منها.
+            onBack = { state.back() },
             onWhatsapp = {
                 val intl = international(p.phone)
                 if (intl == null) {
@@ -244,7 +246,7 @@ private fun HeadRow(
     // اللي بتتقص — أخطر زرار في الشاشة.
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) { Text("‹ المرضى", maxLines = 1, softWrap = false) }
+            TextButton(onClick = onBack) { Text("‹ رجوع", maxLines = 1, softWrap = false) }
             Text(
                 "ملف المريض",
                 Modifier.weight(1f),

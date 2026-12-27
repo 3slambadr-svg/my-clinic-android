@@ -382,6 +382,30 @@ class AppState(
     var lastGood by mutableStateOf(LastGoodState(null, Route.Home.id))
     var moreOpen by mutableStateOf(false)
 
+    /**
+     * مسار الرجوع: الشاشات اللي فتح منها تفاصيل، بالترتيب.
+     *
+     * التطبيق كله مكانش فيه أي معالجة لمفتاح الرجوع: مفيش `BackHandler` ولا
+     * `onBackPressed` في أي ملف. يعني من أي شاشة، دوسة الرجوع كانت بتقفل النشاط
+     * نفسه (التطبيق كله) بدل ما ترجّعه للشاشة اللي كان فيها. المسار ده هو اللي
+     * بيخلّي الرجوع يرجع للحقيقة: من ملف المريض بيرجع للحجوزات لو جه منها، وللبحث
+     * لو جه منه.
+     */
+    private val trail = androidx.compose.runtime.mutableStateListOf<Route>()
+
+    /** فيه حاجة يرجع لها؟ (شاشة تفاصيل قبل دي، أو شاشة غير الرئيسية، أو «المزيد») */
+    val canGoBack: Boolean get() = trail.isNotEmpty() || moreOpen || route != Route.Home
+
+    /**
+     * الشاشات اللي الرجوع منها بيرجع لمكانه: ملف المريض وروشتاته.
+     *
+     * مش كل انتقال بيتحفظ: التنقل بين التابات مش «دخلت جوّه حاجة». لو حفظنا كل
+     * انتقال، الرجوع من الرئيسية كان بيرجّعه للحجوزات — وهو مش طالب ده. الرجوع من
+     * تاب بيروح للرئيسية، والرجوع من الرئيسية بيقفل التطبيق زي أي تطبيق.
+     */
+    private fun isDetail(r: Route): Boolean =
+        r is Route.PatientFile || r is Route.PrescriptionsFor
+
     /** المريض اللي الروشتات مفتوحة عليه — `null` يعني الشاشة بتعرض الكل. */
     var rxPatient by mutableStateOf<String?>(null)
 
@@ -543,8 +567,41 @@ class AppState(
         // فلتر الروشتات بيتحدد من المسار، ويتشال مع أي انتقال تاني — وإلا الشاشة تفضل
         // مقيّدة بمريض قديم من غير ما حد يطلب.
         rxPatient = (target as? Route.PrescriptionsFor)?.patientId
+        // الشاشة اللي هو فيها دلوقتي بتتحفظ قبل ما يفتح تفاصيل (ملف مريض، روشتاته).
+        // نفس الشاشة مش بتتحفظ مرتين ورا بعض.
+        if (isDetail(target) && route != target) {
+            if (trail.lastOrNull() != route) trail.add(route)
+            // سقف: مسار طويل بلا نهاية مش مستخدم، والذاكرة أولى.
+            while (trail.size > 20) trail.removeAt(0)
+        }
         route = target
         lastGood = LastGoodState(session.uid, target.id)
+    }
+
+    /**
+     * مفتاح الرجوع: بيقفل اللي فوق الأول، وبعدين بيرجع للشاشة اللي كان فيها،
+     * وبعدين للرئيسية، وبعدين يسيب النظام يقفل التطبيق.
+     *
+     * بيرجع `false` لما يبقى مفيش حاجة يرجع لها — ساعتها النظام يعمل اللي بيعمله
+     * أي تطبيق، مش إحنا نقفله بدل ما نرجع.
+     */
+    fun back(): Boolean {
+        if (moreOpen) { moreOpen = false; return true }
+        val previous = trail.removeLastOrNull()
+        if (previous != null) {
+            rxPatient = (previous as? Route.PrescriptionsFor)?.patientId
+            route = previous
+            lastGood = LastGoodState(session.uid, previous.id)
+            return true
+        }
+        // مش شاشة تفاصيل: الرجوع من أي تاب بيروح للرئيسية، ومن الرئيسية بيقفل.
+        if (route != Route.Home) {
+            rxPatient = null
+            route = Route.Home
+            lastGood = LastGoodState(session.uid, Route.Home.id)
+            return true
+        }
+        return false
     }
 
     fun onUnlocked() {
@@ -582,6 +639,8 @@ class AppState(
         repo = DemoRepo(canBrowsePatients = true)
         identity = IdentityState.SignedOut
         route = Route.Home
+        // حساب خارج مابيسيبش مسار رجوع لحساب تاني.
+        trail.clear()
         locked = false
     }
 }
@@ -691,6 +750,18 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
 
         val drawerState = rememberDrawerState(DrawerValue.Closed)
         val scope = rememberCoroutineScope()
+
+        // مفتاح الرجوع، مرة واحدة للتطبيق كله: الدرج الأول، وبعده back().
+        // قبل كده مفيش `BackHandler` في أي ملف، فكل دوسة رجوع من أي شاشة كانت
+        // بتقفل التطبيق. الحوارات (فورم الحجز، شيت الإجراءات) مش هنا: هي نوافذ
+        // لوحدها و`onDismissRequest` بتاعها هو اللي بياخد الرجوع.
+        androidx.activity.compose.BackHandler(
+            enabled = drawerState.isOpen || state.canGoBack
+        ) {
+            if (drawerState.isOpen) scope.launch { drawerState.close() }
+            else state.back()
+        }
+
         ModalNavigationDrawer(
             drawerState = drawerState,
             drawerContent = {
