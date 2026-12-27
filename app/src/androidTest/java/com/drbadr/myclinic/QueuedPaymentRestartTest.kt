@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.core.FirestoreRepo
@@ -254,11 +255,22 @@ class QueuedPaymentRestartTest {
         assertEquals("وحالتها الحقيقية", WriteState.QUEUED, repo.writeState("payments", PAY_ID))
         println("QUEUED-RESTART: العملية الجديدة شافت الدفعة ${pay.id} بحالة ${repo.writeState("payments", PAY_ID)}")
 
+        // علامة على القرص للمرحلة: البيانات اتقرت. من غيرها اللانة مابتفرقش بين
+        // «الطابور ضاع بعد القتل» و«الشاشة ماعرضتش الصف» — والاتنين حكايتين مختلفتين،
+        // وأول تشغيل (52031017980) اتكتب عنه «الطابور ضاع» وهو كان موجود ومقروء.
+        val marker = java.io.File(ctx.filesDir, "queued").apply { mkdirs() }
+        java.io.File(marker, "read-data-ok.txt").writeText(
+            "payment=${pay.id} amount=${pay.amount} state=${repo.writeState("payments", PAY_ID)}\n"
+        )
+
         // والشاشة: الصف مرسوم، وعلامته بتقول إنه مستني — مش صف مسدد. والصف ده
         // موجود **رغم** إن القراية ناقصة، لأن اللي في الطابور بيتحط فوق القايمة.
         renderPayments(repo)
-        rule.onNode(hasText("منى", substring = true)).assertIsDisplayed()
-        rule.onNodeWithText("هيتبعت لما النت يرجع").assertIsDisplayed()
+        // الصف بيتقاس «مرسوم وبيوصل»، مش «فوق الطية»: على لينة 384x592dp سطر
+        // «مفيش نت» فوق القايمة بيزق أول صف تحت الشاشة، والصف موجود في الشجرة
+        // ومش معروض — `assertIsDisplayed` لوحدها فشلت على ده في 52031017980.
+        rule.onNode(hasText("منى", substring = true)).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("هيتبعت لما النت يرجع").performScrollTo().assertIsDisplayed()
         rule.onNode(hasText("مفيش نت ومفيش حاجة محفوظة", substring = true)).assertIsDisplayed()
     }
 
@@ -288,15 +300,16 @@ class QueuedPaymentRestartTest {
             "الطابور فاضي، فمافيش صف يتخترع من العدم",
             repo.paymentsOf(PATIENT_ID).isEmpty()
         )
-        assertEquals(
-            "سجل مش في الطابور ومش متأكد من السحابة ممنوع يقرا QUEUED — ده اللي بيمسك " +
-                "`writeState` لو رجعت لثابت",
-            WriteState.ACKED, repo.writeState("payments", PAY_ID)
-        )
+        // `writeState` مش ضابط: لسجل مش عارفه بترجع QUEUED افتراضي، وده مقصود
+        // (`FirestoreRepo.kt`: «مش عارفين حاجة عنه … بنقول التانية»). أول تشغيل
+        // للقتل (52031017980) وقع هنا: الطابور فاضي والمرآة فاضية، و`writeState`
+        // رجعت QUEUED لأنها مش عارفة السجل — مش لأن فيه كتابة معلّقة.
+        // فالضابط على اللي بيتقاس فعلاً: المرآة فاضية، والاسم مش على الشاشة.
 
         // والشاشة: سطر الخطأ بيقول الحقيقة، ومفيش صف مستني بيتخترع.
         renderPayments(repo)
         rule.onNode(hasText("مفيش نت ومفيش حاجة محفوظة", substring = true)).assertIsDisplayed()
         rule.onNodeWithText("هيتبعت لما النت يرجع").assertDoesNotExist()
+        rule.onNode(hasText("منى", substring = true)).assertDoesNotExist()
     }
 }

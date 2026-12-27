@@ -22,7 +22,8 @@
 #   QUEUE-FILE-LOST-ON-KILL   الدفعة اختفت من الملف بعد القتل.
 #   READ-NEVER-RAN            مرحلة read ماجابتش OK — مفيش حكم.
 #   READ-CONTROL-MISSING      الضابط السلبي ماشتغلش — الحكم ممكن يعدّي على ثابت.
-#   QUEUE-LOST-AFTER-KILL     read فشلت: العملية الجديدة ماشافتش الدفعة.
+#   QUEUE-LOST-AFTER-KILL     read فشلت والبيانات ماقرتش الدفعة من الطابور.
+#   SCREEN-DID-NOT-SHOW-QUEUED read قرت الدفعة من الطابور والشاشة ماعرضتش الصف.
 #
 # الاستخدام: sh gate/queued-payment-kill.sh
 # ============================================================================
@@ -41,7 +42,7 @@ GONE_TIMEOUT=${GONE_TIMEOUT:-15}
 mkdir -p "$OUT"
 rm -f "$OUT/seed-launch.txt" "$OUT/seed-ready.txt" "$OUT/pid-before-kill.txt" \
       "$OUT/pid-after-kill.txt" "$OUT/kill.txt" "$OUT/outbox-before-kill.xml" \
-      "$OUT/outbox-after-kill.xml" "$OUT/phase-read.txt" "$OUT/phase-read-retry.txt" "$OUT/verdict.txt" \
+      "$OUT/outbox-after-kill.xml" "$OUT/phase-read.txt" "$OUT/phase-read-retry.txt" "$OUT/read-data-ok.txt" "$OUT/verdict.txt" \
       "$OUT/reasons.txt" "$OUT/logcat.txt"
 
 NOTES="$OUT/reasons.txt"
@@ -74,7 +75,7 @@ fi
 # ---- 1) امسح أثر أي جري قديم: pid قديم أو طابور قديم بيتقروا كأنهم من الجري ده
 if [ "$abort" -eq 0 ]; then
   adb shell am force-stop "$Q_PKG" >/dev/null 2>&1 || true
-  adb shell run-as "$Q_PKG" rm -f shared_prefs/outbox.xml > "$OUT/wipe.txt" 2>&1 || true
+  adb shell run-as "$Q_PKG" rm -f shared_prefs/outbox.xml files/queued/read-data-ok.txt > "$OUT/wipe.txt" 2>&1 || true
   if adb shell run-as "$Q_PKG" ls shared_prefs/outbox.xml 2>/dev/null | tr -d '\r' | grep -q outbox; then
     note SEED-NEVER-STARTED "ملف الطابور القديم ماتمسحش — الطابور اللي هيتقاس مش مضمون إنه من الجري ده"
     abort=1; failed=1
@@ -196,7 +197,15 @@ if [ "$abort" -eq 0 ]; then
   fi
   read_tests=$(sed -n 's/^OK (\([0-9][0-9]*\) tests\?.*/\1/p' "$OUT/phase-read.txt" | head -n 1)
   if grep -q 'FAILURES!!!' "$OUT/phase-read.txt"; then
-    note QUEUE-LOST-AFTER-KILL "مرحلة read فشلت — العملية الجديدة ماشافتش الطابور اللي كان على القرص قبل القتل (شوف phase-read.txt)"
+    # التست بيكتب العلامة دي بعد ما يقرا الدفعة من الطابور وقبل ما يرسم الشاشة،
+    # فوجودها معناه إن اللي وقع هو الشاشة مش الطابور.
+    data_ok=$(adb shell run-as "$Q_PKG" cat files/queued/read-data-ok.txt 2>/dev/null | tr -d '\r')
+    printf '%s\n' "$data_ok" > "$OUT/read-data-ok.txt"
+    if [ -n "$data_ok" ]; then
+      note SCREEN-DID-NOT-SHOW-QUEUED "مرحلة read قرت الدفعة من الطابور ($data_ok) والشاشة ماعرضتش الصف — الطابور عاش، العرض اللي وقع (شوف phase-read.txt)"
+    else
+      note QUEUE-LOST-AFTER-KILL "مرحلة read فشلت قبل ما تقرا الدفعة من الطابور — العملية الجديدة ماشافتش اللي كان على القرص قبل القتل (شوف phase-read.txt)"
+    fi
     failed=1
   elif grep -q 'INSTRUMENTATION_FAILED' "$OUT/phase-read.txt" \
     || grep -q 'INSTRUMENTATION_STATUS_CODE: -2' "$OUT/phase-read.txt" \
