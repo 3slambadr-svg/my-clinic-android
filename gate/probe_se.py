@@ -420,6 +420,24 @@ def relaunch_app():
     return app_in_front()
 
 
+def fresh_app():
+    """ابدأ الفحص من تطبيق شغال، مهما اللي قبله عمل.
+
+    P28 وP29 مش بيمروا على `goto`، فحرس المقدمة اللي في `goto` مابيشتغلش معاهم:
+    `close_modals` بعد P27 ساب اللانشر، والفحصين قروا شاشة الأندرويد وكتبوا «الشاشة
+    مافتحتش» و«المريض مش في القايمة» — قياس للانشر مش للتطبيق. قفل وإعادة تشغيل
+    بيخلي كل فحص يبدأ من نفس الحالة.
+    """
+    drive.sh("am", "force-stop", drive.PKG)
+    time.sleep(1.0)
+    drive.sh("monkey", "-p", drive.PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    for _ in range(12):
+        time.sleep(1.2)
+        if has("حجوزات النهاردة")[0]:
+            return True
+    return False
+
+
 def goto(target, expect, tag, tries=3):
     """Open the drawer, tap the row, and require the destination to be on screen.
 
@@ -1258,7 +1276,7 @@ def settle_up_paid_and_unpaid():
     الفحص بيفتح أول حجز، يسجّل حضور، يفتح «خلص وحساب»، يحفظ بمبلغ 0 (مش دافع)،
     وبعدين يقرا رصيد المريض من كشف حسابه: لازم يبقى «عليه» بسعر الزيارة.
     """
-    close_modals()
+    fresh_app()
     # الناف بار مباشرة: `goto` بتقبل الاسم اللي في الشريط نفسه كدليل وصول،
     # فبترجع «وصلت» وهي لسه على الرئيسية.
     tap_label("الحجوزات", exact=True)
@@ -1321,7 +1339,7 @@ def statement_shows_credit():
     بيفتح ملف المريض اللي في السيد (p5، «تجربة — دافع زيادة»، عليه 150 ومفيش زيارة)
     وبيقرا اللي الشاشة بتقوله.
     """
-    close_modals()
+    fresh_app()
     tap_label("المرضى", exact=True)
     time.sleep(2.0)
     if not tap_label("تجربة — دافع زيادة", scroll=True):
