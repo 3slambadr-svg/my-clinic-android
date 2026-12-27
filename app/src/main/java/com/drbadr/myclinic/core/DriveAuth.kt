@@ -6,11 +6,11 @@ import android.content.Intent
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Scope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.resume
 
 /**
  * ربط درايف: خطوة واحدة صريحة، بضغطة منه، بصلاحية drive.file بس.
@@ -22,11 +22,30 @@ import kotlin.coroutines.resume
  * drive.file يعني التطبيق يشوف الملفات اللي هو نفسه عملها — مش باقي الدرايف.
  * لو حصل خلل في التطبيق، مايقدرش يقرا حاجة تانية.
  *
- * الحالة بتتخزن: متوصل ولا لأ، وآخر مرة اتجددت الصلاحية. ولما الصلاحية
- * تنتهي، الشاشة بتقول «صلاحية Drive انتهت — اضغط لإعادة الربط» بنفس كلام
- * الصفحة، والباكب بيسجّل «درايف مش متوصل» ويرجع retry — مش بينجح بالكلام.
+ * **التوكن بيعيش ساعة، والموافقة بتعيش.** جوجل بتقول في التوثيق بتاعها إن
+ * `authorize()` بعد أول موافقة بترجّع توكن جديد **من غير أي شاشة**. فالربط
+ * مش «توكن متخزن» — الربط هو الموافقة، والتوكن بيتجدد لوحده (`renew`) كل ما
+ * التطبيق يتفتح. قبل كده كان التوكن بيخلص بعد 50 دقيقة والشاشة تفضل تقول
+ * «الصلاحية انتهت، اضغط لإعادة الربط» — يعني كان لازم يضغط كل ساعة.
+ *
+ * وكل فشل بيتسجل بسببه الحقيقي (`DriveFailure`)، مش برسالة جوجل الخام
+ * اللي بتبقى «10: » — يعني زرار مابيعملش حاجة.
  */
 class DriveAuth(private val ctx: Context) : TokenSource {
+
+    enum class State {
+        /** مفيش موافقة ولا محاولة ناجحة. */
+        NOT_CONNECTED,
+
+        /** فيه توكن صالح دلوقتي. */
+        CONNECTED,
+
+        /** الموافقة موجودة بس التوكن انتهى — بيتجدد لوحده من غير أي ضغطة. */
+        EXPIRED,
+
+        /** جوجل رفضت لأن التطبيق نفسه مش متسجّل عندها — مفيش ضغطة من الدكتور تحلّها. */
+        BLOCKED
+    }
 
     companion object {
         const val SCOPE = "https://www.googleapis.com/auth/drive.file"
@@ -34,70 +53,160 @@ class DriveAuth(private val ctx: Context) : TokenSource {
         private const val K_TOKEN = "access_token"
         private const val K_EXPIRES = "expires_at"
         private const val K_LAST_OK = "last_ok"
+        private const val K_GRANTED = "consent_granted"
+        private const val K_ERR = "last_error"
+        private const val K_ERR_CODE = "last_error_code"
+        private const val K_ERR_AT = "last_error_at"
 
-        fun connected(c: Context): Boolean = prefs(c).getString(K_TOKEN, null) != null
-        fun lastRefresh(c: Context): Long = prefs(c).getLong(K_LAST_OK, 0L)
-
-        /** الصلاحية انتهت ومحتاجة إعادة ربط من المستخدم. */
-        fun expired(c: Context): Boolean {
-            val p = prefs(c)
-            val tok = p.getString(K_TOKEN, null)
-            return tok != null && p.getLong(K_EXPIRES, 0L) in 1..System.currentTimeMillis()
-        }
-
-        fun disconnect(c: Context) = prefs(c).edit().clear().apply()
+        /** جوجل بتدي ساعة؛ بنسيب هامش 5 دقايق قبل الانتهاء. */
+        private const val TOKEN_LIFE_MS = 55 * 60 * 1000L
 
         private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+        fun connected(c: Context): Boolean = prefs(c).getString(K_TOKEN, null) != null
+
+        fun lastRefresh(c: Context): Long = prefs(c).getLong(K_LAST_OK, 0L)
+
+        /** الموافقة اتاخدت قبل كده — يعني `renew` مسموح يطلب توكن جديد بهدوء. */
+        fun granted(c: Context): Boolean = prefs(c).getBoolean(K_GRANTED, false)
+
+        fun lastError(c: Context): String? = prefs(c).getString(K_ERR, null)
+
+        fun lastErrorAt(c: Context): Long = prefs(c).getLong(K_ERR_AT, 0L)
+
+        fun lastErrorCode(c: Context): Int? {
+            val v = prefs(c).getInt(K_ERR_CODE, Int.MIN_VALUE)
+            return if (v == Int.MIN_VALUE) null else v
+        }
+
+        /** الصلاحية انتهت ومحتاجة توكن جديد (بياخده `renew` من غير شاشة). */
+        fun expired(c: Context): Boolean {
+            val p = prefs(c)
+            p.getString(K_TOKEN, null) ?: return false
+            return p.getLong(K_EXPIRES, 0L) in 1..System.currentTimeMillis()
+        }
+
+        fun state(c: Context): State {
+            val p = prefs(c)
+            val tok = p.getString(K_TOKEN, null)
+            val exp = p.getLong(K_EXPIRES, 0L)
+            if (tok != null) {
+                return if (exp > System.currentTimeMillis()) State.CONNECTED else State.EXPIRED
+            }
+            // مفيش توكن: لو الموافقة موجودة فدي حالة «محتاج تجديد»، مش «مش متوصل».
+            if (granted(c)) return State.EXPIRED
+            if (DriveFailure.isConfigProblem(lastErrorCode(c))) return State.BLOCKED
+            return State.NOT_CONNECTED
+        }
+
+        fun disconnect(c: Context) {
+            prefs(c).edit().clear().apply()
+        }
 
         fun save(c: Context, token: String, expiresAtMs: Long) {
             prefs(c).edit()
                 .putString(K_TOKEN, token)
                 .putLong(K_EXPIRES, expiresAtMs)
                 .putLong(K_LAST_OK, System.currentTimeMillis())
+                .putBoolean(K_GRANTED, true)
+                .remove(K_ERR)
+                .remove(K_ERR_CODE)
+                .remove(K_ERR_AT)
                 .apply()
         }
 
+        private fun tokenOf(c: Context): String? {
+            val p = prefs(c)
+            val tok = p.getString(K_TOKEN, null) ?: return null
+            val exp = p.getLong(K_EXPIRES, 0L)
+            if (exp in 1..System.currentTimeMillis()) return null   // انتهت — محتاجة تجديد
+            return tok
+        }
+
+        private fun recordError(c: Context, code: Int?, why: String) {
+            prefs(c).edit()
+                .putString(K_ERR, why)
+                .putInt(K_ERR_CODE, code ?: Int.MIN_VALUE)
+                .putLong(K_ERR_AT, System.currentTimeMillis())
+                .apply()
+            // السجل بيشيل الأرقام قبل ما يكتب، فبنسجّل سبب من غير كود.
+            Diag.record("DRIVE", DriveFailure.diary(code), "درايف لسه مش متوصل")
+        }
+
+        private fun failed(c: Context, code: Int?, raw: String?): Step.Failed {
+            val why = DriveFailure.explain(code, raw)
+            recordError(c, code, why)
+            return Step.Failed(why, code)
+        }
+
+        private fun request0(): AuthorizationRequest =
+            AuthorizationRequest.Builder()
+                .setRequestedScopes(listOf(Scope(SCOPE)))
+                .build()
+
         /**
-         * يطلب الصلاحية. لو جوجل رجّع resolution (شاشة موافقة)، بيرجّعها
+         * تجديد هادي: الموافقة موجودة، فجوجل بتدّي توكن جديد من غير شاشة.
+         * بيرجّع false لو محتاجة شاشة (ساعتها بس الدكتور يضغط بنفسه) — إحنا
+         * مابنفتحش شاشة من ورا ظهره.
+         */
+        suspend fun renew(c: Context): Boolean = withContext(Dispatchers.IO) {
+            if (!granted(c)) return@withContext false
+            if (tokenOf(c) != null) return@withContext true
+            try {
+                val r = Identity.getAuthorizationClient(c).authorize(request0()).await()
+                if (r.hasResolution()) return@withContext false
+                val tok = r.accessToken ?: return@withContext false
+                save(c, tok, System.currentTimeMillis() + TOKEN_LIFE_MS)
+                true
+            } catch (e: Exception) {
+                // تجديد صامت فاشل مش خطأ يعرض للدكتور — السبب بيتسجل بس.
+                recordError(c, (e as? ApiException)?.statusCode, e.message ?: e.javaClass.simpleName)
+                false
+            }
+        }
+
+        /**
+         * يطلب الصلاحية. لو جوجل رجّعت resolution (شاشة موافقة)، بيرجّعها
          * للواجهة تفتحها، وبعدين finish() بتكمّل. مفيش تخمين ومفيش توكن وهمي.
          */
-        // authorize() بيرجّع AuthorizationResult على طول (مش Task)، وبيرمي
-        // استثناء لو محتاج شاشة موافقة. عشان كده بيتنادى على IO.
+        // authorize() بيرجّع Task؛ بنستنى نتيجته على IO.
         suspend fun request(activity: Activity): Step = withContext(Dispatchers.IO) {
             try {
-                val req = AuthorizationRequest.Builder()
-                    .setRequestedScopes(listOf(Scope(SCOPE)))
-                    .build()
-                // authorize() بيرجّع Task؛ getAuthorizationResultFromIntent بيرجّع
-                // النتيجة على طول. الاتنين مختلفين، والكومبايلر قالنا بالظبط.
-                step(activity, Identity.getAuthorizationClient(activity).authorize(req).await())
+                step(activity, Identity.getAuthorizationClient(activity).authorize(request0()).await())
+            } catch (e: ApiException) {
+                // الكود هو الحقيقة: 10 معناها إن التطبيق نفسه مش متسجّل عند جوجل،
+                // ورسالة جوجل لوحدها بتبقى «10: » — يعني مفيش رسالة.
+                failed(activity, e.statusCode, e.message)
             } catch (e: Exception) {
-                Step.Failed(e.message ?: "مقدرتش أوصل لجوجل")
+                failed(activity, null, e.message ?: e.javaClass.simpleName)
             }
         }
 
         suspend fun finish(activity: Activity, data: Intent?): Step = withContext(Dispatchers.IO) {
+            if (data == null) {
+                // رجع من شاشة الموافقة من غير نتيجة = قفلها.
+                return@withContext failed(activity, DriveFailure.CANCELED, null)
+            }
             try {
                 step(
                     activity,
                     Identity.getAuthorizationClient(activity).getAuthorizationResultFromIntent(data)
                 )
+            } catch (e: ApiException) {
+                failed(activity, e.statusCode, e.message)
             } catch (e: Exception) {
-                Step.Failed(e.message ?: "مقدرتش أكمّل الربط")
+                failed(activity, null, e.message ?: e.javaClass.simpleName)
             }
         }
 
         private fun step(activity: Activity, r: AuthorizationResult): Step {
             if (r.hasResolution()) {
-                val pi = r.pendingIntent ?: return Step.Failed("مفيش شاشة موافقة")
+                val pi = r.pendingIntent ?: return failed(activity, null, "مفيش شاشة موافقة")
                 return Step.NeedsConsent(pi)
             }
             val tok = r.accessToken
-                ?: return Step.Failed("جوجل مارجّعتش توكن — التطبيق مش متوصل بدرايف")
-            // الصلاحية بتعيش ساعة تقريباً؛ بنخزن وقت انتهائها عشان الشاشة
-            // تعرف تقول «انتهت» بدل ما تحاول وترجع فاضي من غير سبب.
-            val exp = System.currentTimeMillis() + 50 * 60 * 1000L
-            save(activity, tok, exp)
+                ?: return failed(activity, null, "جوجل مارجّعتش توكن")
+            save(activity, tok, System.currentTimeMillis() + TOKEN_LIFE_MS)
             return Step.Ok
         }
     }
@@ -105,14 +214,10 @@ class DriveAuth(private val ctx: Context) : TokenSource {
     sealed interface Step {
         data object Ok : Step
         data class NeedsConsent(val intent: android.app.PendingIntent) : Step
-        data class Failed(val why: String) : Step
+
+        /** [why] جملة عربية تقول السبب واللي يعمله؛ [code] كود جوجل لو موجود. */
+        data class Failed(val why: String, val code: Int? = null) : Step
     }
 
-    override fun accessToken(): String? {
-        val p = prefs(ctx)
-        val tok = p.getString(K_TOKEN, null) ?: return null
-        val exp = p.getLong(K_EXPIRES, 0L)
-        if (exp in 1..System.currentTimeMillis()) return null   // انتهت — محتاجة إعادة ربط
-        return tok
-    }
+    override fun accessToken(): String? = tokenOf(ctx)
 }

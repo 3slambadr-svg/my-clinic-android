@@ -64,11 +64,23 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
 
         val tokens = DriveAuth(applicationContext)
         if (tokens.accessToken() == null) {
-            // مش متوصل، أو الصلاحية انتهت. مفيش رفع ومفيش ادعاء.
-            val why = if (DriveAuth.expired(applicationContext))
-                "صلاحية Drive انتهت" else "درايف مش متوصل"
-            diag.record("BACKUP", why, "مفيش نسخة احتياطية — الباكب بيحاول تاني بعد الربط")
-            return Result.retry()
+            // الموافقة موجودة بس التوكن (ساعة) انتهى: جوجل بتدّي توكن جديد
+            // لنفس الموافقة من غير شاشة، فبنجدّد بهدوء قبل ما نستسلم.
+            if (DriveAuth.granted(applicationContext)) {
+                runCatching { DriveAuth.renew(applicationContext) }
+            }
+            if (tokens.accessToken() == null) {
+                // مفيش ربط، أو التجديد محتاج شاشة، أو جوجل رافضة إعداد التطبيق.
+                // مفيش رفع ومفيش ادعاء — وبرضه مفيش retry: مفيش حاجة هتتغير
+                // غير لما حد يفتح التطبيق، والـretry كان بيملا السجل بنفس السطر.
+                val why = when (DriveAuth.state(applicationContext)) {
+                    DriveAuth.State.EXPIRED -> "صلاحية درايف انتهت — بتتجدد لما التطبيق يتفتح"
+                    DriveAuth.State.BLOCKED -> "درايف مش متاح في النسخة دي — إعداد جوجل ناقص"
+                    else -> "درايف مش متوصل"
+                }
+                diag.record("BACKUP", why, "مفيش نسخة احتياطية — النسخ التلقائي بيستنى الربط")
+                return Result.success()
+            }
         }
 
         val now = ZonedDateTime.now(ZoneId.of("Africa/Cairo"))
