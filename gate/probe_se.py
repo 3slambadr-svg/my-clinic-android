@@ -995,10 +995,13 @@ def supplies_delete_store_payment():
     """
     close_modals()
     goto("مستلزمات العيادة", ["مطلوب طلبه"], "supplies_due")
-    if not tap_label("الدفعات (", scroll=True):
+    shot("24_0_before_open.png")
+    # «+ دفعة» و«الدفعات (n)» بيفتحوا نفس الحوار، و«+ دفعة» هو اللي اتأكد في P22 —
+    # فالفتح بيه، والقراءة من «الدفعات (n)» بعد كده.
+    if not tap_label("+ دفعة", scroll=True):
         return rec("P24", "store_payment_delete_moves_back", False,
-                   "no «الدفعات (» button on the store card")
-    time.sleep(1.3)
+                   "no «+ دفعة» button on the store card")
+    time.sleep(1.6)
     opened, _ = has_any("مبلغ الدفعة")
     if not opened:
         return rec("P24", "store_payment_delete_moves_back", False,
