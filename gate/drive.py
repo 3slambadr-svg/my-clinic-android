@@ -260,6 +260,119 @@ def center(b):
     return ((x1 + x2) // 2, (y1 + y2) // 2)
 
 
+def _box(b):
+    """A node's bounds as (x1, y1, x2, y2), or None when it has no size."""
+    m = re.findall(r"\[(\d+),(\d+)\]", b or "")
+    if len(m) < 2:
+        return None
+    (x1, y1), (x2, y2) = [(int(a), int(c)) for a, c in m[:2]]
+    if x2 <= x1 or y2 <= y1:
+        return None
+    return (x1, y1, x2, y2)
+
+
+def _inside(inner, outer):
+    """True when `inner` is drawn inside `outer`."""
+    return (inner is not None and outer is not None
+            and inner[0] >= outer[0] and inner[1] >= outer[1]
+            and inner[2] <= outer[2] and inner[3] <= outer[3])
+
+
+def _fmt_box(b):
+    return "[%d,%d][%d,%d]" % b if b else "?"
+
+
+def _card_of(nodes, parent, idx, must_hold):
+    """The lowest ancestor that holds every box in `must_hold` and is taller than they are.
+
+    Compose gives a plain Box or Surface no node of its own unless it carries semantics, so
+    this can walk past the card and land on the scrolling page. The caller decides what to do
+    with that: a page is not a panel.
+    """
+    tallest = max((b[3] - b[1] for b in must_hold if b), default=0)
+    i = idx
+    while parent.get(i) is not None:
+        i = parent[i]
+        b = _box(nodes[i]["bounds"])
+        if b is None:
+            continue
+        if not all(_inside(x, b) for x in must_hold if x):
+            continue
+        if b[3] - b[1] <= tallest + 8:
+            continue
+        return b, i
+    return None, None
+
+
+def tab_panel(xml, label):
+    """The card that owns the tab strip naming `label`, the strip itself, and how it was found.
+
+    Why this exists: the statement card is drawn **above** the tabs and stays in the tree
+    whichever tab is open (`PatientScreen.kt:180` before `:183`). So a needle matched anywhere
+    on the screen can be satisfied by the statement's own line — «حشو» on a statement row is
+    the same word as «حشو» on the visit's line — and C21e's report read exactly that and called
+    a card that was right "collapsed". The read is scoped to the card the strip lives in, and
+    every needle has to land inside it.
+
+    `how` is "card" when the tree gave the card itself, and "below_strip" when it did not and
+    the panel had to be the strip plus what is drawn under it — which still excludes the
+    statement, because the statement is above the strip. The verdict prints which one it was.
+    """
+    nodes, parent = parse(xml)
+    chip_i = None
+    for n in nodes:
+        t = (n["text"] or n["content-desc"] or "").strip()
+        if label in t and _box(n["bounds"]):
+            chip_i = n["_i"]
+            break
+    if chip_i is None:
+        return None, None, None
+    strip = _box(nodes[chip_i]["bounds"])
+    # the whole strip: every chip drawn on the strip's own line, so the panel has to hold them.
+    # A node on that line that is much taller than the strip is a container **around** it (the
+    # card itself, the page) — counting it would make the card look like one of its own chips
+    # and the walk would climb straight past the card to the page.
+    strip_h = strip[3] - strip[1]
+    band = []
+    for n in nodes:
+        b = _box(n["bounds"])
+        if b is None or abs(b[1] - strip[1]) > 24:
+            continue
+        if b[3] - b[1] > strip_h + 8:
+            continue
+        band.append(b)
+    card, _ = _card_of(nodes, parent, chip_i, band)
+    w, h = _screen_size()
+    is_page = (card is not None and (card[2] - card[0]) >= w * 0.98 and (card[3] - card[1]) >= h * 0.9)
+    if card is not None and not is_page:
+        return card, strip, "card"
+    # العرض كله مش عرض الشريط: الشريط عرضه عرض تاب واحد، والسطور تحتيه بعرض الكارت.
+    return (0, max(strip[1] - 6, 0), w, h), strip, "below_strip"
+
+
+def swipe_in(box, up=True):
+    """Scroll with a thumb **inside** `box`.
+
+    The whole-screen swipe starts wherever the screen is 72% down, which on a short screen is
+    inside the card below the one being read — or on the floating bar, which is not in the
+    scroll at all. A drag that starts inside the panel moves the page and cannot be taken for
+    a press on another card.
+    """
+    w, h = _screen_size()
+    x = min(max((box[0] + box[2]) // 2, 8), w - 8)
+    top = max(box[1], 0)
+    bottom = min(box[3], h - 1)
+    if bottom - top < 160:
+        top, bottom = int(h * 0.42), int(h * 0.78)
+    y1 = int(bottom - (bottom - top) * 0.20)
+    y2 = int(top + (bottom - top) * 0.20)
+    if up:
+        sh("input", "swipe", str(x), str(y1), str(x), str(y2), "300")
+    else:
+        sh("input", "swipe", str(x), str(y2), str(x), str(y1), "300")
+    time.sleep(0.8)
+
+
 def texts(xml):
     nodes, _ = parse(xml)
     out = []
@@ -413,7 +526,7 @@ def save_tree(path):
     return xml
 
 
-def read_below_fold(complete, max_swipes=3, restore=True):
+def read_below_fold(complete, max_swipes=3, restore=True, swipe=None):
     """Walk a scrolling screen until `complete()` is satisfied, or the walk is spent.
 
     `complete()` re-reads the screen and returns (ok, detail). Returns (ok, swipes, detail).
@@ -427,7 +540,7 @@ def read_below_fold(complete, max_swipes=3, restore=True):
         ok, detail = complete()
         if ok or swipes >= max_swipes:
             break
-        swipe_up()
+        (swipe or swipe_up)()
         swipes += 1
     if restore:
         walk_back(swipes)
@@ -1481,6 +1594,60 @@ def password_route(cfg, password, d, tag):
             "typed and submitted; %s" % typed_note)
 
 
+LOCK_MIDDLE = "the middle of the lock screen"
+
+
+def lock_screen_present(xml, cfg):
+    """Is the lock screen the thing on the screen? The one question every lock verdict needs."""
+    return any(cfg["lockedText"] in x for x in texts(xml))
+
+
+def lock_tap_target(xml, cfg):
+    """Where to tap to prove the lock holds, and what kind of target that is.
+
+    Returns (label, (x, y), "tab"|"middle"). The tab is the target when the build draws a
+    clickable one; when it does not, the middle of the screen is, because the property under test
+    is "a tap under the lock opens nothing" and any tap under the lock can try to break it. A
+    label drawn but not clickable is not a target: tapping it would be the same unearned pass as
+    tapping nothing.
+    """
+    drawn = find(xml, cfg["tabToTapUnderLock"])
+    clickable = [h for h in drawn if h.get("clickable")]
+    if clickable:
+        return ("the «%s» tab under the lock" % cfg["tabToTapUnderLock"], clickable[0]["tap"], "tab")
+    w, h = _screen_size()
+    why = ("the «%s» label is drawn but not clickable" % cfg["tabToTapUnderLock"] if drawn
+           else "the bar is not drawn under the lock")
+    return ("%s (%s)" % (LOCK_MIDDLE, why), (w // 2, h // 2), "middle")
+
+
+def lock_verdict(xml_before, xml_after, cfg, target_label):
+    """The C12 judgement, off two trees and nothing else. Returns (verdict, why).
+
+    A screen without the lock text is a FAIL, never a PASS: a green that would also be green with
+    the lock deleted proves nothing. A dismissal names the screen that replaced the lock, because
+    "locked" said about the home screen is what cost a night.
+    """
+    before = texts(xml_before)
+    if not any(cfg["lockedText"] in x for x in before):
+        return ("FAIL",
+                "the app is not showing «%s», so the lock screen was never reached and nothing was "
+                "tapped. On screen instead: %s"
+                % (cfg["lockedText"], " | ".join(before[:10]) or "(no text at all)"))
+    after = texts(xml_after)
+    refusal = [f for f in cfg.get("forbid", []) if any(f in x for x in after)]
+    if refusal:
+        return ("FAIL",
+                "a permission refusal appeared while the app was locked: %s" % ", ".join(refusal))
+    if not any(cfg["lockedText"] in x for x in after):
+        new = [x for x in after if x not in before]
+        return ("FAIL",
+                "a tap on %s dismissed the lock instead of asking for it. The screen now shows: %s"
+                % (target_label, " | ".join(new[:10]) or " | ".join(after[:10]) or "(nothing)"))
+    return ("PASS", "a tap on %s opened nothing, refused nothing, and «%s» is still on the screen"
+            % (target_label, cfg["lockedText"]))
+
+
 def run_lock():
     cfg = CFG["lock"]
     d = os.path.join(OUT, cfg["id"])
@@ -1506,75 +1673,49 @@ def run_lock():
     shot(os.path.join(d, "shot_locked.png"))
     shot(os.path.join(d, "shot_before.png"))
 
-    # 1. the lock holds: a tab tap under it must not open anything and must not refuse
+    # 1. the lock holds: a tap under it must not open anything and must not refuse.
+    # The property is not "the bar is under the lock", it is "a tap under the lock opens nothing".
+    # The bar came off the lock screen by the doctor's decision on 26/12, so the target is the tab
+    # when the build draws a clickable one and the middle of the screen when it does not, and the
+    # check prints which it used. Two things it must never do: pass on a tap that did not happen,
+    # or call a screen locked without «التطبيق مقفول» on it. And it must not skip the password
+    # stages when the bar is gone: a wrong password has to keep the lock whether a tab exists or not.
     xml = ui()
     with open(os.path.join(d, "ui_locked.xml"), "w", encoding="utf-8") as f:
         f.write(xml)
-    hits = find(xml, cfg["tabToTapUnderLock"])
-    if not hits and any(cfg["lockedText"] in x for x in texts(xml)):
-        # The bar came off the lock screen by the doctor's decision on 26/12, so there is no tab
-        # to tap and C12's premise is gone. Retiring the check outright would give up the thing
-        # it exists to prove — that a tap on a locked app opens nothing — so the tap moves to the
-        # middle of the screen, which is where a person's thumb lands, and the verdict is the
-        # app's own answer.
-        shot(os.path.join(d, "shot_no_tab_under_lock.png"))
-        w, h = _screen_size()
-        tap(w // 2, h // 2)
-        time.sleep(1.5)
-        after_tap = texts(ui())
-        still = any(cfg["lockedText"] in x for x in after_tap)
-        opened = [x for x in after_tap if x not in texts(xml)]
-        if still:
-            check(cfg["id"], "lock_holds_without_password", "PASS",
-                  "the bar is not on the lock screen (it came off by the doctor's decision on "
-                  "26/12), so the tap went to the middle of the screen: the app stayed locked and "
-                  "opened nothing", d)
-        else:
-            check(cfg["id"], "lock_holds_without_password", "FAIL",
-                  "a tap in the middle of the locked screen left the locked state; the screen "
-                  "now says: %s" % " | ".join(after_tap[:12]), d)
-        for cid2, nm in ((cfg["id"] + "b", "biometric_prompt"),
-                         (cfg["id"] + "c", "wrong_password_stays_locked"),
-                         (cfg["id"] + "d", "right_password_opens_tapped_screen")):
-            check(cid2, nm, "NOT-TESTED",
-                  "the bar is not on the lock screen, so the tapped-screen premise does not "
-                  "exist in this build", d)
-        return
-    if not hits:
-        # تاب تحت القفل مش في الشجرة = مفيش دوسة. بعدها C12 بينجح لأنه «مادوسش حاجة
-        # فمفتحش حاجة» — نجاح فاضي — وC12d بيفتح على الرئيسية لأن مفيش مسار اتسجل.
-        # الصمت في الخطوة اللي الاتنين بيعتمدوا عليها هو اللي بيصنع أخضر كاذب.
-        # ui_locked.xml اتكتب فوق بالفعل، فالشجرة اللي الحكم ده بيشاور عليها موجودة.
-        shot(os.path.join(d, "shot_no_tab_under_lock.png"))
-        bar = texts(xml)[:20]
-        check(cfg["id"], "lock_holds_without_password", "FAIL",
-              "the tab under the lock «%s» is not in the accessibility tree, so nothing was tapped "
-              "and neither the lock hold nor the tapped-screen check can say anything about the app. "
-              "Labels on the bar: %s"
-              % (cfg["tabToTapUnderLock"], " | ".join(bar) or "none"), d)
+    if not lock_screen_present(xml, cfg):
+        v, why = lock_verdict(xml, xml, cfg, "nothing - there was no lock screen to tap")
+        check(cfg["id"], "lock_holds_without_password", v, why, d)
         for cid, nm in ((cfg["id"] + "b", "biometric_prompt"),
                         (cfg["id"] + "c", "wrong_password_stays_locked"),
                         (cfg["id"] + "d", "right_password_opens_tapped_screen")):
-            check(cid, nm, "NOT-TESTED",
-                  "stopped at lock_holds_without_password: «%s» is not in the tree while locked"
-                  % cfg["tabToTapUnderLock"], d)
+            check(cid, nm, "NOT-TESTED", "the lock screen was never reached: %s" % why, d)
+        shot(os.path.join(d, "shot_after.png"))
+        with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+            json.dump(rec, f, ensure_ascii=False, indent=1)
         return
-    tap(*hits[0]["tap"])
+    target_label, target_xy, target_kind = lock_tap_target(xml, cfg)
+    rec["tap_target"] = target_label
+    rec["tap_target_kind"] = target_kind
+    if target_kind == "middle":
+        shot(os.path.join(d, "shot_no_tab_under_lock.png"))
+    tap(*target_xy)
     time.sleep(1.5)
     shot(os.path.join(d, "shot_450ms.png"))
-    t = texts(ui())
-    refusal = [f for f in cfg["forbid"] if any(f in x for x in t)]
-    still = any(cfg["lockedText"] in x for x in t)
-    rec["after_tab_texts"] = t[:30]
-    if refusal:
-        check(cfg["id"], "lock_holds_without_password", "FAIL",
-              "a permission refusal appeared while the app was locked: %s" % ", ".join(refusal), d)
-    elif not still:
-        check(cfg["id"], "lock_holds_without_password", "FAIL",
-              "tapping a tab under the lock dismissed the lock instead of asking for it", d)
-    else:
-        check(cfg["id"], "lock_holds_without_password", "PASS",
-              "a tab tap under the lock opened nothing and refused nothing", d)
+    after_xml = ui()
+    rec["after_tab_texts"] = texts(after_xml)[:30]
+    v, why = lock_verdict(xml, after_xml, cfg, target_label)
+    check(cfg["id"], "lock_holds_without_password", v, why, d)
+    if v != "PASS":
+        # the lock did not hold. Everything after this point would be measuring an unlocked app.
+        for cid, nm in ((cfg["id"] + "b", "biometric_prompt"),
+                        (cfg["id"] + "c", "wrong_password_stays_locked"),
+                        (cfg["id"] + "d", "right_password_opens_tapped_screen")):
+            check(cid, nm, "NOT-TESTED", "stopped at lock_holds_without_password: %s" % why, d)
+        shot(os.path.join(d, "shot_after.png"))
+        with open(os.path.join(d, "verdict.json"), "w", encoding="utf-8") as f:
+            json.dump(rec, f, ensure_ascii=False, indent=1)
+        return
 
     # 2. the real biometric prompt, if the emulator has a print
     unlocked_by = None
@@ -1648,7 +1789,11 @@ def run_lock():
             # أو الرقم»، فاختبار جزئي بيفضل أخضر بعد ما الشاشة تتغير، وأول ما حد يشدّده
             # لمساواة بيحمرّ على تغيير في النص مش في المسار. القايمة بتقبل الاسم الحالي
             # والقديم، والحكم بيطبع اللي لاقاه عشان اللي يقرا يعرف الشاشة اللي وصلها.
-            wanted = [cfg["expectedScreenText"]] + list(cfg.get("expectedScreenTextAliases") or [])
+            # the screen the tap named: the patients screen when the bar carried the tap, the home
+            # when the middle did (there was no tab to land on, so nothing else was promised)
+            wanted = ([cfg["expectedScreenText"]] + list(cfg.get("expectedScreenTextAliases") or [])
+                      if target_kind == "tab" else
+                      [CFG.get("homeAnchor")] + list(CFG.get("homeAnchorAliases") or []))
             on_target = any(x.strip() in wanted for x in t)
             rec["right_password"] = {"still_locked": still, "on_target": on_target, "texts": t[:12]}
             shot(os.path.join(d, "shot_after_unlock.png"))
@@ -1659,12 +1804,13 @@ def run_lock():
                       "the right password did not unlock the app. texts: %s" % " | ".join(t[:6]), d)
             elif on_target:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "PASS",
-                      "the right password opened «%s», the screen tapped under the lock"
-                      % cfg["tabToTapUnderLock"], d)
+                      "the right password opened «%s», the screen the tap named (%s)"
+                      % (wanted[0], target_label), d)
             else:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "FAIL",
-                      "the right password unlocked the app but not onto «%s». texts: %s"
-                      % (cfg["tabToTapUnderLock"], " | ".join(t[:6])), d)
+                      "the right password unlocked the app but not onto «%s», the screen the tap "
+                      "named (%s). texts: %s"
+                      % (wanted[0], target_label, " | ".join(t[:6])), d)
     else:
         t = texts(ui())
         on_target = any(cfg["expectedScreenText"] in x for x in t)
@@ -2962,16 +3108,22 @@ def _norm_lines():
     return [l.translate(AR_DIGITS) for l in texts(ui())]
 
 
-def _rows(xml=None):
+def _rows(xml=None, within=None):
     """السطور المرئية: النصوص مجمّعة بالسطر اللي هي مرسومة فيه.
 
     التطبيق بيرسم اسم الخدمة وسعرها كعنصرين منفصلين على نفس السطر (الاسم يمين والسعر
     شمال). قراءة بتاخد كل نص لوحده عمرها ما هتلاقي «حشو» و«400» في سطر واحد، فالفحص
     يقول "السطر ناقص" والاسكرين شوت بتاعه بيوري السطر موجود — وده اللي حصل في C21e.
+
+    `within` بيقصّ القراية على مستطيل واحد (كارت الزيارة). من غيره أي سطر على الشاشة
+    بيشارك في الحكم — وكشف الحساب فوق التابات وبيقعد في الشجرة أي تاب مفتوح، فسطر
+    «حشو + تنظيف جير» بتاعه كان بيتقرا على إنه سطر الخدمة في كارت الزيارة.
     """
     nodes, _ = parse(xml if xml is not None else ui())
     items = []
     for n in nodes:
+        if within is not None and not _inside(_box(n["bounds"]), within):
+            continue
         c = center(n["bounds"] or "")
         for v in (n["text"], n["content-desc"]):
             v = (v or "").strip()
@@ -3032,6 +3184,53 @@ def visits_missing(rows, exp):
     if _has(rows, exp["net"]) is None:
         miss.append("the net %s on the row" % exp["net"])
     return miss
+
+
+# العلامات اللي بتقول إن الشاشة لسه على كشف الحساب: عمود «الرصيد بعدها» وسطر الشرح تحته.
+# الاتنين محتوى الكشف نفسه مش أسماء تابات، فوجودهم معناه إن الشاشة لسه الكشف — والعلامة
+# سلبية عن قصد: العلامة الموجبة ممكن تتحقق بشاشة نص مرسومة، السلبية لأ.
+STATEMENT_MARKERS = ("الرصيد بعدها", "بيوريك فاضل كام بعد كل سطر")
+
+
+def visits_pass_line(exp, swipes, panel, panel_from):
+    """What a passing visit-card verdict says: the card it read, and how it found it."""
+    walked = (" after %d swipe(s) of the file" % swipes) if swipes else " on the first screen"
+    return ("two service lines with their prices, the discount line, «%s», and net %s%s, read "
+            "inside the visit card %s (%s) — a needle outside it cannot answer for it"
+            % (exp["gross"], exp["net"], walked, _fmt_box(panel), panel_from))
+
+
+def visits_fail_line(missing, swipes, panel, panel_from, where, lines):
+    """What a failing visit-card verdict says: the card it read, and what else is on screen."""
+    return ("the visit card %s (%s) is missing %s after %d swipe(s) inside it, so they are not "
+            "in the card and not merely below what the first screen showed%s. It says: %s"
+            % (_fmt_box(panel), panel_from, "; ".join(missing), swipes, where,
+               " | ".join(lines[:24])[:500]))
+
+
+def statement_on_screen(xml, markers):
+    """The clause that names the statement card when it is what is on screen.
+
+    A verdict that says «the lines are missing» while the statement's own row is on the screen
+    is what sent a change into a card that was right. So the card is named, with its box, and
+    the reader can see which card was read instead of taking the sentence's word for it.
+    """
+    hits = [m for m in markers if any(m in x for x in texts(xml))]
+    if not hits:
+        return ""
+    nodes, parent = parse(xml)
+    mi = next((n["_i"] for n in nodes
+               if any(m in (n["text"] or n["content-desc"] or "") for m in hits)), None)
+    box = None
+    if mi is not None:
+        mb = _box(nodes[mi]["bounds"])
+        # المستطيل الأصغر هو حد أدنى: العلامة نفسها. ولو الشجرة فيها كارت الكشف بنسمّي
+        # الكارت — اللي بيقرا الرسالة لازم يشوف فين كانت العلامة، مش ياخد كلامها.
+        box, _ = _card_of(nodes, parent, mi, [mb] if mb else [])
+        if box is None:
+            box = mb
+    return (" — اللي على الشاشة هو كشف الحساب (%s%s)، مش كارت الزيارة"
+            % (" · ".join(hits), (" at " + _fmt_box(box)) if box else ""))
 
 
 def _has(lines, needle, num=None):
@@ -3190,8 +3389,6 @@ def run_visit_items():
     # العلامة سلبية عن قصد: كشف الحساب بيبان من عمود «الرصيد بعدها» وسطر «بيوريك فاضل
     # كام بعد كل سطر» — الاتنين محتوى الكشف مش أسماء تابات، فوجودهم معناه إن الشاشة
     # لسه الكشف. العلامة الموجبة ممكن تتحقق بشاشة نص مرسومة، السلبية لأ.
-    STATEMENT_MARKERS = ("الرصيد بعدها", "بيوريك فاضل كام بعد كل سطر")
-
     def tab_active():
         """True when the tab says it is selected, and whether this dump carries selection at all.
 
@@ -3232,8 +3429,37 @@ def run_visit_items():
 
     exp = cfg["expect"]
 
+    # ---- the visit card's own panel -----------------------------------------------------
+    # كشف الحساب بيتحط فوق التابات في ملف المريض (`PatientScreen.kt:180` قبل `:183`) وبيفضل
+    # في الشجرة أي تاب مفتوح. فسطر «حشو + تنظيف جير» بتاعه بيحمل نفس كلمة الخدمة، وقراية
+    # على الشاشة كلها بتلاقي «حشو» من الكشف وتقول إن كارت الزيارة لخّص الخدمات — وده اللي
+    # اتقرا في تقرير C21e وكارت الزيارة سليم. القراية بقت جوّه الكارت نفسه: بيتلقى من
+    # الشريط اللي بيسمّي التاب، وكل سطر لازم يقع داخل حدوده.
+    panel, strip, panel_from = tab_panel(ui(), cfg["visitsTab"])
+    if panel is None:
+        save_tree(os.path.join(d, "ui_visits.xml"))
+        stop_at("e", "the «%s» tab is selected, but its strip is not a node in the tree, so "
+                     "there is no card to read the visit lines inside of — the read would be "
+                     "the whole screen, and the statement card above the tabs would answer for "
+                     "it" % cfg["visitsTab"])
+        return
+    rec({"stage": "visits_panel", "panel": _fmt_box(panel), "strip": _fmt_box(strip),
+         "panel_from": panel_from})
+
+    # الكارت بيتحرك لأعلى وهو بيتسحب، والشريط بيخرج من الشاشة بعد سحبة أو اتنين. فالمستطيل
+    # بيتقرا من جديد مع كل قراية، ولو الشريط مش على الشاشة بيفضل آخر واحد اتقرا — وده أسوأ
+    # حالة: الكارت هو آخر حاجة في الصفحة، فالسحب بيكشف من نفس الكارت مش من كارت تحته.
+    last_panel = [panel]
+
+    def _read():
+        xml = ui()
+        fresh, _, _ = tab_panel(xml, cfg["visitsTab"])
+        if fresh is not None:
+            last_panel[0] = fresh
+        return _rows(xml, within=last_panel[0])
+
     def _visits_missing(rows=None):
-        rows = _rows() if rows is None else rows
+        rows = _read() if rows is None else rows
         return rows, visits_missing(rows, exp)
 
     # التاب بيتعاد رسمه بعد الضغط، والقراءة الفورية بتشوف نصه القديم. بنستنى لحد ما
@@ -3255,10 +3481,14 @@ def run_visit_items():
         seen_rows = list(lines)
 
         def _walk_complete():
-            seen_rows.extend(_rows())
+            seen_rows.extend(_read())
             return (not _visits_missing(seen_rows)[1]), None
 
-        _, visit_swipes, _ = read_below_fold(_walk_complete, max_swipes=3, restore=False)
+        # السحب بيبدأ جوّه الكارت: السحب على الشاشة كلها بيمشي من ٧٢٪ من ارتفاعها، وده على
+        # شاشة قصيرة بيبقى جوّه الكارت اللي تحت أو على الشريط العايم — فالصفحة تتحرك
+        # والقراية تفضل على نفس المكان.
+        _, visit_swipes, _ = read_below_fold(
+            _walk_complete, max_swipes=3, restore=False, swipe=lambda: swipe_in(last_panel[0]))
         lines, missing = _visits_missing(seen_rows)
     shot(os.path.join(d, "shot_visits.png"))
     save_tree(os.path.join(d, "ui_visits.xml"))
@@ -3268,17 +3498,13 @@ def run_visit_items():
          "visit_lines_absent_after_walk": bool(missing),
          "visit_lines_seen": lines[:24]})
     if missing:
-        stop_at("e", "the الزيارات tab is missing %s after %d swipe(s) of the file, so they are not "
-                 "on the page and not merely below the first screen (the screen says the "
-                 "selected tab is %s). It says: %s"
-                 % ("; ".join(missing), visit_swipes,
-                    " · ".join(selected_labels()) or "not saying", " | ".join(lines[:24])[:500]))
+        # اللي على الشاشة بيتسمّى: الفحص اللي بيقول «السطور ناقصة» وسطر الكشف على الشاشة
+        # بيتبني عليه تعديل في التطبيق مش مطلوب — وده اللي حصل مرة.
+        where = statement_on_screen(ui(), STATEMENT_MARKERS)
+        stop_at("e", visits_fail_line(missing, visit_swipes, panel, panel_from, where, lines))
         return
     check(ids["e"], names["e"], "PASS",
-          "two service lines with their prices, the discount line, «%s», and net %s%s"
-          % (exp["gross"], exp["net"],
-             (" — after %d swipe(s) of the file" % visit_swipes) if visit_swipes else
-             " on the first screen"), d)
+          visits_pass_line(exp, visit_swipes, panel, panel_from), d)
 
     # the statement: one row for the visit, both services named, the arithmetic under it, and
     # the net in the amount column.

@@ -186,6 +186,63 @@ def main():
     ok("c19b_confirm_is_not_excluded_by_a_destination",
        not drive._is_excluded("حفظ", None, ["Save as PDF", "حفظ بتنسيق PDF"]))
 
+    # ---- the lock checks must measure the lock (27/12) -------------------------------------
+    # The night's failure, in one line: C12 passed on a tap that never happened, the password
+    # stages were skipped whenever the bar was absent, and a screen without the lock on it could
+    # still come back green. Every case below goes red if a tree without a lock screen can yield
+    # a lock PASS, if the tap target is a label that cannot be tapped, or if the dismissal does
+    # not name the screen that replaced the lock.
+    LC = dict(drive.CFG["lock"])
+    drive._SCREEN_CACHE.update({"w": 1080, "h": 2340})
+    NAV = ('  <node class="android.view.View" bounds="[0,2100][1080,2340]" clickable="true">\n'
+           '    <node class="android.widget.TextView" text="%s" bounds="[700,2200][1000,2280]" clickable="false"/>\n'
+           '  </node>\n') % LC["tabToTapUnderLock"]
+    LOCKN = ('  <node class="android.view.View" bounds="[0,600][1080,1500]" clickable="false">\n'
+             '    <node class="android.widget.TextView" text="%s" bounds="[100,700][980,800]" clickable="false"/>\n'
+             '    <node class="android.widget.TextView" text="%s" bounds="[100,820][980,900]" clickable="false"/>\n'
+             '  </node>\n') % (LC["lockedText"], LC["passwordRoute"])
+
+    def ltree(*parts):
+        return ("<?xml version='1.0' encoding='UTF-8'?>\n<hierarchy rotation=\"0\">\n"
+                ' <node class="android.widget.FrameLayout" bounds="[0,0][1080,2340]" clickable="false">\n'
+                + "".join(parts) + " </node>\n</hierarchy>")
+
+    LOCKED = ltree(LOCKN, NAV)
+    LOCKED_NOBAR = ltree(LOCKN)
+    MID = "the middle of the lock screen"
+
+    ok("lock_screen_present_is_read_off_the_tree",
+       drive.lock_screen_present(LOCKED, LC) and not drive.lock_screen_present(PATIENTS, LC))
+
+    v, why = drive.lock_verdict(PATIENTS, PATIENTS, LC, MID)
+    ok("lock_no_lock_screen_is_a_fail",
+       v == "FAIL" and "never reached" in why and "On screen instead" in why, why[:150])
+
+    v, why = drive.lock_verdict(LOCKED, LOCKED, LC, MID)
+    ok("lock_holds_under_a_middle_tap_is_a_pass", v == "PASS", why[:150])
+
+    v, why = drive.lock_verdict(LOCKED, PATIENTS, LC, MID)
+    ok("lock_dismissed_names_the_screen_that_replaced_it",
+       v == "FAIL" and "dismissed" in why and "shows" in why, why[:150])
+
+    refused = ltree(LOCKN, '  <node class="android.widget.TextView" text="%s" bounds="[100,1200][980,1280]" clickable="false"/>\n'
+                    % LC["forbid"][0])
+    v, why = drive.lock_verdict(LOCKED, refused, LC, MID)
+    ok("lock_refusal_under_the_lock_is_a_fail", v == "FAIL" and "refusal" in why, why[:150])
+
+    lab, xy, kind = drive.lock_tap_target(LOCKED, LC)
+    ok("lock_target_is_the_tab_when_it_is_clickable",
+       kind == "tab" and LC["tabToTapUnderLock"] in lab, str((lab, xy)))
+
+    lab, xy, kind = drive.lock_tap_target(LOCKED_NOBAR, LC)
+    ok("lock_target_is_the_middle_when_the_bar_is_gone",
+       kind == "middle" and xy == (540, 1170) and "bar is not drawn" in lab, str((lab, xy)))
+
+    dead = ltree(LOCKN, NAV.replace('clickable="true"', 'clickable="false"'))
+    lab, xy, kind = drive.lock_tap_target(dead, LC)
+    ok("lock_target_skips_a_drawn_but_dead_bar",
+       kind == "middle" and "not clickable" in lab, str((lab, xy)))
+
     total = sum(1 for l in _LINES if l.startswith("SELFTEST"))
     print("::notice::selftest: %d checks, %d failed" % (total, len(FAILED)))
     return 0 if not FAILED else 1
