@@ -95,6 +95,34 @@ jobs:
           path: app/build/outputs/apk/readonly/*.apk
           if-no-files-found: warn
 
+      # **دي النسخة اللي بتتسلّم.** مفاتيح السحابة الحقيقية، بتكتب، ومعرّف تطبيق مختلف
+      # فبتتركب جنب التطبيق القديم من غير ما تمسحه. `readonly` بترفض كل كتابة، و`demo`
+      # على بيانات مخترعة — فالاتنين مش اللي يشتغل عليه.
+      - name: Assemble the clinic APK he installs
+        env:
+          MYCLINIC_FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          MYCLINIC_FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          MYCLINIC_FB_APP_ID: ${{ secrets.FB_APP_ID }}
+        run: |
+          set -euo pipefail
+          gradle :app:assembleClinic --no-daemon --stacktrace
+          ls -la app/build/outputs/apk/clinic/
+          APK=$(ls app/build/outputs/apk/clinic/*.apk | head -1)
+          echo "clinic apk: $APK"
+          # التوقيع: لازم يكون موقّع فعلاً، مش بس اتبني — APK غير موقّع مايتركبش.
+          if command -v apksigner >/dev/null 2>&1; then
+            apksigner verify --print-certs "$APK" | head -5
+          else
+            echo "::warning::apksigner not on PATH — signature not verified here"
+          fi
+
+      - name: Keep the clinic APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: clinic-apk
+          path: app/build/outputs/apk/clinic/*.apk
+          if-no-files-found: error
+
       # Robolectric بيجيب `android-all` من Maven في وقت التشغيل. تلات مرات في ليلة واحدة
       # الجلب ده فشل (MavenArtifactFetcher → HttpURLConnection) وC02 طلع أحمر على كود
       # سليم. الكاش بيخلي الجلب يحصل مرة، والـretry بيغطي أول تشغيل أو كاش بايظ.
