@@ -4,7 +4,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.core.FirestoreRepo
@@ -139,6 +141,31 @@ class QueuedPaymentRestartTest {
         )
     }
 
+    /**
+     * صورة الشاشة وشجرة الـ semantics في ملفات التطبيق.
+     *
+     * بتتنادى وقت الفشل بس: «الصف مش ظاهر» لازم يبقى معاها الشكل اللي المستخدم
+     * شايفه، والشجرة اللي بتقول الصف موجود فين وقياسه كام — الاتنين من غير
+     * سكرين شوت بيبقوا تخمين. الفشل هنا مايبلعش الفشل الأصلي: كل حاجة runCatching.
+     */
+    private fun captureScreen(ctx: android.content.Context, name: String) {
+        val dir = java.io.File(ctx.filesDir, "queued").apply { mkdirs() }
+        runCatching {
+            java.io.File(dir, "$name-semantics.txt").writeText(
+                rule.onRoot(useUnmergedTree = true).printToString(maxDepth = Int.MAX_VALUE)
+            )
+        }
+        runCatching {
+            val shot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+            if (shot != null) {
+                java.io.File(dir, "$name-screen.png").outputStream().use {
+                    shot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                }
+                shot.recycle()
+            }
+        }
+    }
+
     /** تحميل بيفشل زي ما بيفشل من غير نت. بيرجع نجح/فشل بدل ما يعلّق. */
     private fun loadOffline(repo: FirestoreRepo): Boolean {
         val latch = CountDownLatch(1)
@@ -269,8 +296,15 @@ class QueuedPaymentRestartTest {
         // الصف بيتقاس «مرسوم وبيوصل»، مش «فوق الطية»: على لينة 384x592dp سطر
         // «مفيش نت» فوق القايمة بيزق أول صف تحت الشاشة، والصف موجود في الشجرة
         // ومش معروض — `assertIsDisplayed` لوحدها فشلت على ده في 52031017980.
-        rule.onNode(hasText("منى", substring = true)).performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("هيتبعت لما النت يرجع").performScrollTo().assertIsDisplayed()
+        try {
+            rule.onNode(hasText("منى", substring = true)).performScrollTo().assertIsDisplayed()
+            rule.onNodeWithText("هيتبعت لما النت يرجع").performScrollTo().assertIsDisplayed()
+        } catch (e: AssertionError) {
+            // الصف مش ظاهر ومش بيتسحب ليه: الصورة وشجرة الشجرة هما الدليل، ومن
+            // غيرهم «الصف مش ظاهر» تخمين. اللانة بتسحبهم من files/queued.
+            captureScreen(ctx, "payments")
+            throw e
+        }
         rule.onNode(hasText("مفيش نت ومفيش حاجة محفوظة", substring = true)).assertIsDisplayed()
     }
 

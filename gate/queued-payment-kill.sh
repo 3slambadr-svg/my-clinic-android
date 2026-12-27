@@ -75,7 +75,7 @@ fi
 # ---- 1) امسح أثر أي جري قديم: pid قديم أو طابور قديم بيتقروا كأنهم من الجري ده
 if [ "$abort" -eq 0 ]; then
   adb shell am force-stop "$Q_PKG" >/dev/null 2>&1 || true
-  adb shell run-as "$Q_PKG" rm -f shared_prefs/outbox.xml files/queued/read-data-ok.txt > "$OUT/wipe.txt" 2>&1 || true
+  adb shell run-as "$Q_PKG" rm -f shared_prefs/outbox.xml files/queued/read-data-ok.txt files/queued/payments-semantics.txt files/queued/payments-screen.png > "$OUT/wipe.txt" 2>&1 || true
   if adb shell run-as "$Q_PKG" ls shared_prefs/outbox.xml 2>/dev/null | tr -d '\r' | grep -q outbox; then
     note SEED-NEVER-STARTED "ملف الطابور القديم ماتمسحش — الطابور اللي هيتقاس مش مضمون إنه من الجري ده"
     abort=1; failed=1
@@ -219,6 +219,10 @@ if [ "$abort" -eq 0 ]; then
 fi
 
 # ---- 9) اللوج، عشان أي فشل يتقرا من غير تخمين ------------------------------
+# صورة الشاشة وشجرة الـ semantics: الدليل اللي بيقول الصف كان فين وقت الفشل.
+# الصورة بـ exec-out لأن cat العادي بيحوّل البايتات وبيخرّب الـ PNG.
+adb shell run-as "$Q_PKG" cat files/queued/payments-semantics.txt > "$OUT/payments-semantics.txt" 2>/dev/null || true
+adb exec-out run-as "$Q_PKG" cat files/queued/payments-screen.png > "$OUT/payments-screen.png" 2>/dev/null || true
 adb logcat -d -v brief 2>/dev/null \
   | grep -Ei 'QUEUED-RESTART|QueuedPaymentRestartTest|AndroidRuntime|am_crash' \
   | tail -n 200 > "$OUT/logcat.txt" || true
