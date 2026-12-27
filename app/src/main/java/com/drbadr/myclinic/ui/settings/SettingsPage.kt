@@ -758,8 +758,11 @@ private fun DiagnosticsCard(state: AppState, ctx: Context, say: (String) -> Unit
             CardHint("مفيش أخطاء مسجلة — تمام.")
         } else {
             entries.forEach { e ->
+                // نفس اللي «افتح الكل» بيعمله (DiagnosticsPage): البوابة بتتعرض باسمها
+                // العربي مش بكودها. الكارت ده كان بيطبع `sync` و`lock` وسط كلام عربي
+                // والسطر اللي تحته بيقول «المزامنة» — نفس السجل، لغتين.
                 CardHint(
-                    Fmt.dateTime(Instant.ofEpochMilli(e.at)) + " · " + e.guard + " · " + e.cause +
+                    Fmt.dateTime(Instant.ofEpochMilli(e.at)) + " · " + Guards.label(e.guard) + " · " + e.cause +
                         " · " + e.action
                 )
             }

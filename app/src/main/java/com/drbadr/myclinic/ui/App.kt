@@ -198,6 +198,27 @@ enum class ThemeMode(val key: String) {
         fun of(key: String?): ThemeMode? = values().firstOrNull { it.key == key }
     }
 }
+ * الصلاحية اللي كل شاشة محتاجاها — نفس `ROUTE_PERM` في الصفحة القديمة (app.js:1401)
+ * ونفس اللي الدرج (Shell.kt) والشريط السفلي بيتفلتروا بيه.
+ *
+ * ليه هنا و`when` شامل مش خرايط في كل مكان: «المزيد» كانت المكان الوحيد اللي مابيسألش
+ * عن الصلاحية، فالمساعد كان بيشوف الحسابات والتقارير والإعدادات ويدوسها فيلاقي شاشة
+ * رفض. الـ`when` على sealed interface بيخلّي الكومبايلر يرفض أي مسار جديد من غير قرار
+ * صلاحية — يعني الغلطة دي مستحيل تتكرر بمسار جديد.
+ *
+ * `null` يعني شاشة مفتوحة لأي حساب: الرئيسية والإشعارات.
+ */
+val Route.perm: String?
+    get() = when (this) {
+        Route.Home, Route.Notifications -> null
+        Route.Bookings -> "book"
+        Route.Patients, is Route.PatientFile -> "patients"
+        Route.Accounts, Route.AccountsToday, Route.Payments -> "accounts"
+        Route.Expenses, Route.Supplies -> "expenses"
+        Route.Prescriptions, is Route.PrescriptionsFor -> "prescribe"
+        Route.Reports -> "reports"
+        Route.Settings, Route.DiagnosticsScreen -> "settings"
+    }
 
 /** حالة التطبيق. كل حاجة بتتقرأ من هنا، ومفيش حالة مخبّية في شاشة. */
 class AppState(
@@ -788,8 +809,16 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             else state.back()
         }
 
+        // القفل لازم يبقى حدود حقيقية: الدرج بيترسم فوق المحتوى، وكان بيفتح بالسحب من
+        // الحرف والقفل شغال — يعني اللي ماسك التليفون كان بيقرا اسم الحساب وعدّاد
+        // الإشعارات ويطلع من الحساب بضغطة، من غير الباسورد. القفل بيقفل السحب، ولو
+        // الدرج كان مفتوح لحظة القفل (قفل تلقائي والتطبيق في الخلفية) بيتقفل هو كمان.
+        LaunchedEffect(state.locked) {
+            if (state.locked) drawerState.close()
+        }
         ModalNavigationDrawer(
             drawerState = drawerState,
+            gesturesEnabled = !state.locked,
             drawerContent = {
                 // الدرج زي الفيديو: بيفتح من شريط أيقونات ضيق وبيتوسّع بنعومة، والتسميات
                 // بتظهر بعده — والعدّاد والعناوين بعد التسميات. القفل بيتم عكسي.
@@ -944,14 +973,23 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     }
 }
 
-/** «المزيد»: كل الشاشات بترتيب الصفحة، والإعدادات آخر حاجة. */
+/**
+ * ليستة «المزيد» بصلاحيات الحساب اللي فاتحها — نفس اللي الدرج بيعرضه (Shell.kt).
+ *
+ * دالة عادية مش جوه الـ composable عشان تتقاس من غير جهاز: القايمة كانت بتتعرض
+ * كاملة لأي حساب، فالمساعد كان بيدوس «الحسابات» و«التقارير» و«الإعدادات» ويلاقي
+ * شاشة رفض. الفلتر في مكان واحد، والاختبار بيقيسه (MoreScreenPermissionTest).
+ */
+fun moreScreenRoutes(can: (String) -> Boolean): List<Route> = listOf(
+    Route.Home, Route.Bookings, Route.Patients, Route.Accounts, Route.AccountsToday, Route.Payments,
+    Route.Expenses, Route.Supplies, Route.Prescriptions, Route.Reports,
+    Route.Notifications, Route.DiagnosticsScreen, Route.Settings
+).filter { r -> r.perm?.let(can) ?: true }
+
+/** «المزيد»: كل الشاشات اللي حسابك يقدر يفتحها، بترتيب الصفحة، والإعدادات آخر حاجة. */
 @Composable
 fun MoreScreen(state: AppState) {
-    val all = listOf(
-        Route.Home, Route.Bookings, Route.Patients, Route.Accounts, Route.AccountsToday, Route.Payments,
-        Route.Expenses, Route.Supplies, Route.Prescriptions, Route.Reports,
-        Route.Notifications, Route.DiagnosticsScreen, Route.Settings
-    )
+    val all = moreScreenRoutes { state.identity.can(it) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(12.dp)) {
         // القفل وخروج فوق خالص، مش آخر القايمة: تحت 12 زرار كانوا بره الشاشة،
         // والقفل اللي مش على الشاشة مش موجود بالنسبة للي بيدوّر عليه.
