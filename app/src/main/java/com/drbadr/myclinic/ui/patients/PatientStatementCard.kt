@@ -13,73 +13,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.TS
-
-/**
- * حركة في كشف الحساب: التاريخ، البيان، المبلغ، والرصيد بعدها.
- *
- * [gross] و[discount] للزيارة بس: الصفحة بتحط تحت البيان سطر «الخدمات X − خصم Y»
- * (`led-sub` في app.js:2234) لما الزيارة عليها خصم، عشان تعرف الصافي ده جاي من إيه.
- */
-class StatementRow(
-    val at: java.time.Instant,
-    val label: String,
-    val amount: Double,
-    val charge: Boolean,
-    val after: Double,
-    val gross: Double = 0.0,
-    val discount: Double = 0.0
-)
-
-/**
- * كشف الحساب زي الصفحة: الزيارات بتحمّل، والمدفوعات والخصومات بتنزل، والرصيد
- * بيتحسب بعد كل سطر — «بيوريك فاضل كام بعد كل سطر». آخر ١٥ حركة بس هي اللي بتتعرض،
- * والأقدم بيتقال إنه موجود.
- */
-fun statementRows(repo: ClinicRepo, patientId: String): List<StatementRow> {
-    val moves = mutableListOf<Triple<java.time.Instant, Pair<String, Boolean>, Double>>()
-    val visitExtra = HashMap<java.time.Instant, Pair<Double, Double>>()
-    repo.visitsOf(patientId).forEach { v ->
-        // بيان الزيارة في كشف الحساب = `recNames`: الأسماء بـ « + » (مش « · »)،
-        // والتفصيل بالسعر تحتيه في سطر الخصم.
-        val label = v.services.joinToString(" + ") { it.name }.ifBlank { "زيارة" }
-        moves.add(Triple(v.at, label to true, v.priceOverride ?: v.total))
-        visitExtra[v.at] = visitGross(v) to visitDiscount(v)
-    }
-    repo.paymentsOf(patientId).forEach { p ->
-        val label = "دفعة · " + p.method.label
-        moves.add(Triple(p.at, label to false, p.amount))
-    }
-    // الخصومات داخلة الحركات بتاريتها، بترتيب المستودع نفسه (تاريخ ثم createdAt) —
-    // نفس ترتيب الصفحة، عشان «الرصيد بعدها» يطلع زي ورقه.
-    // خصم تاريخه مش مفهوم مابيتشالش: `balance()` بيطرحه، فشيله كان بيخلّي آخر «الرصيد
-    // بعدها» هنا مش هو رصيد الكارت. بيتحط ١٩٧٠ والسطر بيقول إن تاريخه مش مفهوم.
-    repo.discountsOf(patientId).forEach { d ->
-        val at = runCatching { java.time.Instant.parse(d.date) }.getOrNull()
-            ?: runCatching { java.time.LocalDate.parse(d.date.take(10)).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant() }.getOrNull()
-        val label = "خصم" + (if (d.note.isBlank()) "" else " · " + d.note)
-        moves.add(Triple(
-            at ?: java.time.Instant.EPOCH,
-            (if (at == null) "$label · تاريخ مش مفهوم" else label) to false,
-            d.amount
-        ))
-    }
-    var running = 0.0
-    return moves.sortedWith(compareBy({ it.first })).map { (at, pair, amount) ->
-        running = Math.round((running + if (pair.second) amount else -amount) * 100.0) / 100.0
-        val extra = if (pair.second) visitExtra[at] else null
-        StatementRow(
-            at, pair.first, amount, pair.second, running,
-            gross = extra?.first ?: 0.0,
-            discount = extra?.second ?: 0.0
-        )
-    }
-}
 
 /** المبلغ والوحدة: الوحدة أصغر وبـ muted، زي كروت الحسابات. */
 @Composable
