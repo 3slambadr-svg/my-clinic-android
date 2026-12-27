@@ -247,8 +247,29 @@ abstract class LayoutTestBase {
             problem("font scale $scale: the shell command failed (${it.message})")
         }
         Thread.sleep(1200)
-        runCatching { rule.activityRule.scenario.recreate() }
+        // **`recreate()` الفاشلة كانت بتتبلع.** بعدها الـActivity ميت، وكل فحص بيقيس
+        // شجرة فاضية ويطلع حكم على الشاشة: «مفيش بار سفلي»، «الصف مش في القايمة»،
+        // وصورة «could not write the frame (Cannot run onActivity since Activity has
+        // been destroyed already)». ده مش عيب في التطبيق ولا في الفحص — ده الهارنس.
+        val recreated = runCatching { rule.activityRule.scenario.recreate() }
+        if (recreated.isFailure) {
+            skippedStep(
+                "font scale $scale",
+                "the Activity could not be recreated (${recreated.exceptionOrNull()?.message}) — " +
+                    "nothing after this point can be measured, so nothing here is a layout verdict"
+            )
+            return false
+        }
         rule.waitForIdle()
+        val alive = runCatching { rule.activityRule.scenario.onActivity { } }.isSuccess
+        if (!alive) {
+            skippedStep(
+                "font scale $scale",
+                "the Activity is destroyed after recreate — every check that follows would measure " +
+                    "an empty tree and call it a layout defect"
+            )
+            return false
+        }
         val applied = config().fontScale
         log("FONT requested=$scale applied=$applied screen=${screenDp()} window=${window()}")
         // إعادة الإنشاء بتعمل AppState جديد، والهوية بترجع Ready بعدها بلحظة. الزرع اللي
@@ -330,7 +351,11 @@ abstract class LayoutTestBase {
                 problem("screen ${widthDp}x${heightDp}dp: `wm density` failed (${it.message})")
             }
             Thread.sleep(2500)
-            runCatching { rule.activityRule.scenario.recreate() }
+            // نفس السبب: recreate فاشلة = Activity ميت = قياس لا شيء.
+            val r = runCatching { rule.activityRule.scenario.recreate() }
+            if (r.isFailure) {
+                problem("screen ${widthDp}x${heightDp}dp: recreate failed (${r.exceptionOrNull()?.message})")
+            }
             rule.waitForIdle()
         }
 
