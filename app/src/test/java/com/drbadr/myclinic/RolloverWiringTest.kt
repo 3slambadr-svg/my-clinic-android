@@ -79,12 +79,17 @@ class RolloverWiringTest {
     fun nothingOnHomeWritesDoneWithoutAVisit() {
         val src = flat(source(screens))
         assertFalse(
-            "مفيش مسار في الرئيسية بيقفل حجز على DONE من غير زيارة — ده كان بيضيّع الخدمة والفلوس",
-            src.contains("\"خلص\" to com.drbadr.myclinic.core.BookingStatus.DONE")
-        )
-        assertFalse(
-            "مفيش setBookingStatus(.., DONE) من الشاشة",
+            "مفيش setBookingStatus(.., DONE) من الشاشة — «خلص» بيفتح شاشة الحساب",
             src.contains("setBookingStatus(b.id, com.drbadr.myclinic.core.BookingStatus.DONE)")
+        )
+        // الخريطة «الحالة اللي بعدها» فيها «خلص» ← DONE، وده **مقصود**: ده زرار شاشة
+        // الحجوزات، مش طابور الرئيسية. اللي بيتحاكم هو المسار: أي DONE بيعدّي على حوار
+        // الحساب قبل أي كتابة. الشرط القديم كان بيمنع ظهور الكلمة في الملف كله، فبقى
+        // بيفشل على كود سليم — الفحص كان غلط مش الكود.
+        val move = flat(bodyOf(src, "fun moveBooking(b: com.drbadr.myclinic.core.Booking, next: String)"))
+        assertTrue(
+            "«خلص» لازم يفتح حوار الحساب قبل أي كتابة",
+            move.contains("BookingStatus.DONE) { checkoutFor = b; return }")
         )
     }
 

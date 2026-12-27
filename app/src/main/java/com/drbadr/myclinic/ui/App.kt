@@ -51,7 +51,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -60,7 +59,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.BuildConfig
@@ -585,6 +585,27 @@ class AppState(
     fun bumpRevision() { revision++; badDates = repo.unreadableDates() }
 
     /**
+     * التحويل التلقائي: الحجز اللي فضل «محجوز» ومحدش علّمه، والمتابعة اللي فضلت مفتوحة
+     * وتاريخها فات — بيتحوّلوا للنهاردة، زي الصفحة بالحرف (`app.js:1792-1838`).
+     *
+     * من غير غياب ومن غير فلوس: مفيش `missedCount` بيزيد هنا، ومفيش زيارة ومفيش دفعة.
+     * والكتابة **patch** للحقول الخمسة بس، مش المستند كله — التحويل بيلف كل يوم لوحده،
+     * والكتابة الكاملة كانت بتمسح أي دفعة مسجّلة على نفس الحجز.
+     *
+     * بيرجّع عدد اللي اتحوّل فعلًا (اللي السحابة رفضته مش بيتحسب).
+     */
+    fun rolloverNow(): Int {
+        if (!identity.can("book")) return 0
+        val now = java.time.Instant.now()
+        val today = java.time.LocalDate.now()
+        val roll = com.drbadr.myclinic.core.rolloverDue(repo.bookings(), repo.followUps(), today, now)
+        if (roll.isEmpty) return 0
+        val moved = com.drbadr.myclinic.core.applyRollover(repo, roll)
+        bumpRevision()
+        return moved.count
+    }
+
+    /**
      * تغيير وصل من المستمع اللحظي (EventFeed) والتطبيق مفتوح: بيتحط في المرآة على
      * طول.
      *
@@ -648,7 +669,7 @@ class AppState(
             if (repo !is FirestoreRepo) {
                 val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
                 repo = r
-                r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates() }
+                r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates(); rolloverNow() }
             }
             scheduleBackgroundWork(id.uid)
             locked = true
@@ -667,7 +688,7 @@ class AppState(
         session.signIn(ready.uid)
         val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
         repo = r
-        r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates() }
+        r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates(); rolloverNow() }
         // بقى فيه حساب مفعّل: دلوقتي بس يبقى فيه حاجة تتزامن وتتنسخ وتتفكّر.
         scheduleBackgroundWork(ready.uid)
         locked = true
@@ -861,6 +882,12 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     // الـComposition بتتبني تاني واللوحة بتتغيّر معاها — مش محتاج يقفله ويفتحه.
     val dark = state.darkFor(systemDark)
     SideEffect { state.systemDark = systemDark }
+    // «تقليل الحركة» (SPEC 2.7): لو الحركة مقفولة على الجهاز — خيارات المطوّر أو
+    // إعدادات إمكانية الوصول — كل حاجة فورية. بتتقري كل مرة التطبيق يرجع للشاشة،
+    // لأن الإعداد بيتغيّر والتطبيق شغال.
+    var motionOn by remember {
+        mutableStateOf(android.animation.ValueAnimator.areAnimatorsEnabled())
+    }
     MyClinicTheme(dark = dark) {
         // جلسة محفوظة: التوكن بيفتح التطبيق من غير باسورد، والهوية بتتقرا بقراءتين.
         LaunchedEffect(Unit) {
@@ -894,7 +921,7 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             if (now - previous >= 120_000L) {
                 (state.repo as? FirestoreRepo)?.let { r ->
                     lastRefreshAt.set(now)
-                    r.loadAll { ok, _ -> state.noteRead(ok); state.bumpRevision() }
+                    r.loadAll { ok, _ -> state.noteRead(ok); state.bumpRevision(); state.rolloverNow() }
                 }
             }
         }
@@ -905,8 +932,12 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                     Lifecycle.Event.ON_STOP -> state.onBackground()
                     Lifecycle.Event.ON_START -> {
                         state.onForeground()
+                        // التحويل بيلف مع الرجوع للتطبيق: الصفحة بتحوّل لوحدها كل يوم.
+                        state.rolloverNow()
                         // رجوع للتطبيق: قراية واحدة لو عدّت دقيقتين. مش مؤقّت شغال.
                         refresher()
+                        // إعداد الحركة بيتغيّر من بره التطبيق — بيتقرا مع الرجوع.
+                        motionOn = android.animation.ValueAnimator.areAnimatorsEnabled()
                     }
                     else -> Unit
                 }
@@ -930,15 +961,32 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         val drawerState = rememberDrawerState(DrawerValue.Closed)
         val scope = rememberCoroutineScope()
 
+        // الحركة اللي اتقاطعت: دوسة رجوع في نص انتقال بتخلي اللي بعدها يترسم كامل
+        // من غير حركة — شاشة نص مرسومة ممنوعة. العلم بيفضل شغال مدة الانتقال وبعدها
+        // الحركة ترجع طبيعية، فالانتقال اللي اتقاطع ما بيكملش على شاشة مقطوعة.
+        var settle by remember { mutableStateOf(false) }
+        LaunchedEffect(settle) {
+            if (settle) {
+                kotlinx.coroutines.delay(Motion.DURATION_MS.toLong() + 80L)
+                settle = false
+            }
+        }
+
         // مفتاح الرجوع، مرة واحدة للتطبيق كله: الدرج الأول، وبعده back().
         // قبل كده مفيش `BackHandler` في أي ملف، فكل دوسة رجوع من أي شاشة كانت
         // بتقفل التطبيق. الحوارات (فورم الحجز، شيت الإجراءات) مش هنا: هي نوافذ
         // لوحدها و`onDismissRequest` بتاعها هو اللي بياخد الرجوع.
-        androidx.activity.compose.BackHandler(
-            enabled = drawerState.isOpen || state.canGoBack
-        ) {
-            if (drawerState.isOpen) scope.launch { drawerState.close() }
-            else state.back()
+        //
+        // **الدرج اللي لسه بيتحرك = مفتوح.** `isOpen` لوحده بيبقى false طول ما الدرج
+        // بيدخل (بيتغيّر لما يستقر)، فدوسة رجوع في نص الفتح كانت بتروح للتطبيق:
+        // التطبيق بيقفل والدرج نصّه على الشاشة.
+        val drawerUp = drawerState.isOpen || drawerState.targetValue == DrawerValue.Open
+        androidx.activity.compose.BackHandler(enabled = drawerUp || state.canGoBack) {
+            if (drawerUp) scope.launch { drawerState.close() }
+            else {
+                settle = true
+                state.back()
+            }
         }
 
         // القفل لازم يبقى حدود حقيقية: الدرج بيترسم فوق المحتوى، وكان بيفتح بالسحب من
@@ -953,32 +1001,59 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             gesturesEnabled = !state.locked,
             drawerContent = {
                 // الدرج زي الفيديو: بيفتح من شريط أيقونات ضيق وبيتوسّع بنعومة، والتسميات
-                // بتظهر بعده — والعدّاد والعناوين بعد التسميات. القفل بيتم عكسي.
-                val open = drawerState.isOpen
+                // بتظهر مع التوسيع. القفل بيتم عكسي.
+                //
+                // **`targetValue` مش `isOpen`:** الاتنين بيتغيّروا في وقتين مختلفين،
+                // والتوسيع كان مربوط بالتاني — يعني الحركة كانت بتبدأ بعد ما الدرج
+                // يخلص دخول، والتسميات كانت بتستنى كمان (تأخير ١٣٠ms).
+                val open = drawerState.targetValue == DrawerValue.Open
+                val dm = Motion.drawer(instant = !motionOn)
+                val drawerEase = androidx.compose.animation.core.CubicBezierEasing(
+                    Motion.BEZIER_X1, Motion.BEZIER_Y1, Motion.BEZIER_X2, Motion.BEZIER_Y2
+                )
                 val maxW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
-                // عرض ثابت + scaleX على طبقة رسم: نفس إحساس «الشريط بيتوسّع» من غير
-                // إعادة قياس الاتناشر صف كل فريم (ده اللي كان بيعمل التقطيع).
                 val sheetW = minOf(320.dp, maxW * 0.86f)
-                val widen by androidx.compose.animation.core.animateFloatAsState(
-                    targetValue = if (open) 1f else 0.30f,
-                    animationSpec = androidx.compose.animation.core.spring(
-                        dampingRatio = 0.86f,
-                        stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow
-                    ),
-                    label = "drawer-scale"
+                // **قصّ مش `scaleX`.** اللوح عرضه ثابت من الأول، واللي بيتغيّر هو قد
+                // إيه منه بيترسم: الشريط بيتوسّع، والصفوف مقاسها الطبيعي من أول فريم.
+                // `scaleX` كان بيضغط الصف نفسه (عرض ٣٠٪ = حروف مضغوطة)، والحل القديم
+                // كان تأخير التسميات لحد ما يتوسّع — يعني البيانات بتظهر متأخرة.
+                val reveal by androidx.compose.animation.core.animateFloatAsState(
+                    targetValue = if (open) dm.revealTo else dm.revealFrom,
+                    animationSpec = if (dm.durationMs == 0) {
+                        androidx.compose.animation.core.snap<Float>()
+                    } else {
+                        androidx.compose.animation.core.tween(dm.durationMs, easing = drawerEase)
+                    },
+                    label = "drawer-reveal"
                 )
                 val labels by androidx.compose.animation.core.animateFloatAsState(
-                    targetValue = if (open) 1f else 0f,
-                    animationSpec = androidx.compose.animation.core.tween(
-                        durationMillis = if (open) 260 else 120,
-                        delayMillis = if (open) 130 else 0
-                    ),
+                    targetValue = if (open) dm.labelsTo else dm.labelsFrom,
+                    animationSpec = if (dm.durationMs == 0) {
+                        androidx.compose.animation.core.snap<Float>()
+                    } else {
+                        androidx.compose.animation.core.tween(
+                            dm.durationMs,
+                            delayMillis = dm.labelsDelayMs,
+                            easing = drawerEase
+                        )
+                    },
                     label = "drawer-labels"
                 )
+                val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current ==
+                    androidx.compose.ui.unit.LayoutDirection.Rtl
                 ModalDrawerSheet(
-                    modifier = Modifier.width(sheetW).graphicsLayer {
-                        scaleX = widen
-                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)
+                    modifier = Modifier.width(sheetW).drawWithContent {
+                        // القصّ على اللوح نفسه (الخلفية والحدود والصفوف) — مش على
+                        // الصندوق اللي جواه، وإلا الخلفية تفضل عرض الشاشة كلها.
+                        val visible = size.width * reveal.coerceIn(0.02f, 1f)
+                        clipRect(
+                            left = if (rtl) size.width - visible else 0f,
+                            top = 0f,
+                            right = if (rtl) size.width else visible,
+                            bottom = size.height
+                        ) {
+                            this@drawWithContent.drawContent()
+                        }
                     },
                     // ٠.٧٨ مش ٠.٩٠: اللوح كان أبيض مصمت — الزجاج لازم يبان اللي وراه
                     // مصنفر مش شفاف: ٠.٩٧ — على ٠.٩ كان الكلام اللي ورا اللوح بيتقرا
@@ -1081,7 +1156,7 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                     // والضغطة تحت القفل بتبقى «الشاشة المطلوبة» وبعد البصمة التطبيق بيفتح عليها.
                     if (state.locked) LockScreen(state)
                     else if (state.moreOpen) MoreScreen(state)
-                    else Box2(state)
+                    else Box2(state, instantMotion = settle || !motionOn)
                 }
                 // «المزيد» بتفتح ليستة الشاشات زي التطبيق القديم، مش الدرج: الدرج على زرار
                 // القائمة. الاتنين بيعملوا نفس الحاجة بس الليسته هي اللي الدكتور متعوّد عليها.
@@ -1156,44 +1231,87 @@ fun MoreScreen(state: AppState) {
     }
 }
 
+/** نوع الشاشة اللي الحركة بتتقرر عليه (`Motion.kt`). */
+internal fun screenKindOf(r: Route): ScreenKind = when (r) {
+    Route.Home -> ScreenKind.HOME
+    is Route.PatientFile -> ScreenKind.PATIENT_FILE
+    is Route.PrescriptionsFor -> ScreenKind.RX_OF_PATIENT
+    Route.Accounts -> ScreenKind.ACCOUNTS
+    Route.AccountsToday -> ScreenKind.ACCOUNTS_TODAY
+    Route.Payments -> ScreenKind.PAYMENTS
+    Route.Reports -> ScreenKind.REPORTS
+    Route.Expenses -> ScreenKind.EXPENSES
+    Route.Supplies -> ScreenKind.SUPPLIES
+    else -> ScreenKind.OTHER
+}
+
 /** توزيع الشاشات — when شامل على sealed، مفيش مسار ميت. */
 @Composable
-fun Box2(state: AppState) {
+fun Box2(state: AppState, instantMotion: Boolean = false) {
     val r = state.route
+    // مسافة الانزلاق بالبكسل مرة واحدة، مش جوه الحركة: `transitionSpec` مش composable
+    // فمابيقراش الكثافة.
+    val slidePx = with(androidx.compose.ui.platform.LocalDensity.current) {
+        Motion.SLIDE_DP.dp.roundToPx()
+    }
+    val ease = androidx.compose.animation.core.CubicBezierEasing(
+        Motion.BEZIER_X1, Motion.BEZIER_Y1, Motion.BEZIER_X2, Motion.BEZIER_Y2
+    )
     // الشاشات بتدخل بدل ما تظهر فجأة.
     //
     // `AnimatedContent` بيكوّن الشاشة الجديدة في أول فريم وبيحرّكها فوق القديمة،
-    // فالحركة مابتأخّرش أي بيانات: اللي بيتحرك هو الطبقة، مش القراية. الحركة قصيرة
-    // (٢٢٠ مللي، وإزاحة جزء من ١٢ من العرض) — نفس إحساس الدرج وشريط التابات اللي
-    // الدكتور وافق عليهم، مش أنيميشن بيعرض نفسه.
+    // فالحركة مابتأخّرش أي بيانات: اللي بيتحرك هو الطبقة، مش القراية. القرار كله
+    // في `Motion.plan` (أرقام SPEC 2.7) والاختبار بيقيسه من غير جهاز.
     androidx.compose.animation.AnimatedContent(
         targetState = r,
         contentKey = { it.id },
         transitionSpec = {
-            // ملف المريض بيفتح من كارت/صف: بيكبر من ٠٫٩٤ مش بينزلق، عشان يبقى
-            // «الكارت فتح» مش «شاشة تانية جت».
-            val openingFromCard = targetState is Route.PatientFile && initialState !is Route.PatientFile
-            if (openingFromCard) {
-                (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)) +
-                    androidx.compose.animation.scaleIn(
-                        initialScale = 0.94f,
-                        animationSpec = androidx.compose.animation.core.tween(
-                            220, easing = androidx.compose.animation.core.FastOutSlowInEasing
-                        )
-                    )).togetherWith(androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)))
-            } else {
-                (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) +
-                    androidx.compose.animation.slideInHorizontally(
-                        animationSpec = androidx.compose.animation.core.tween(
-                            220, easing = androidx.compose.animation.core.FastOutSlowInEasing
-                        )
-                    ) { w -> w / 12 }).togetherWith(
-                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) +
-                        androidx.compose.animation.slideOutHorizontally(
-                            animationSpec = androidx.compose.animation.core.tween(200)
-                        ) { w -> -w / 24 }
+            val from = screenKindOf(initialState)
+            val to = screenKindOf(targetState)
+            // الرجوع من شاشة تفاصيل بيتعكس في الاتجاه (SPEC 2.7: «الرجوع بالعكس»).
+            val back = from.isDetail && !to.isDetail
+            val m = Motion.plan(from = from, to = to, back = back, instant = instantMotion)
+            val enter: androidx.compose.animation.EnterTransition = when (m.kind) {
+                // مفيش حركة: الشاشة بترسم كاملة في أول فريم.
+                MotionKind.NONE -> androidx.compose.animation.EnterTransition.None
+                // ملف المريض بيفتح من الكارت: بيكبر، مش بينزلق.
+                MotionKind.OPEN_FROM_CARD -> androidx.compose.animation.fadeIn(
+                    animationSpec = androidx.compose.animation.core.tween(m.durationMs, easing = ease),
+                    initialAlpha = m.enterAlpha
+                ) + androidx.compose.animation.scaleIn(
+                    animationSpec = androidx.compose.animation.core.tween(m.durationMs, easing = ease),
+                    initialScale = m.enterScale
+                )
+                // شاشة فيها رقم فلوس: الشفافية بس — الرقم في مكانه من أول فريم.
+                MotionKind.FADE -> androidx.compose.animation.fadeIn(
+                    animationSpec = androidx.compose.animation.core.tween(m.durationMs, easing = ease),
+                    initialAlpha = m.enterAlpha
+                )
+                MotionKind.SLIDE -> androidx.compose.animation.fadeIn(
+                    animationSpec = androidx.compose.animation.core.tween(m.durationMs, easing = ease),
+                    initialAlpha = m.enterAlpha
+                ) + androidx.compose.animation.slideInHorizontally(
+                    animationSpec = androidx.compose.animation.core.tween(m.durationMs, easing = ease)
+                ) { m.direction * slidePx }
+            }
+            val exit: androidx.compose.animation.ExitTransition = when (m.kind) {
+                MotionKind.NONE -> androidx.compose.animation.ExitTransition.None
+                MotionKind.SLIDE -> androidx.compose.animation.fadeOut(
+                    animationSpec = androidx.compose.animation.core.tween(m.exitMs)
+                ) + androidx.compose.animation.slideOutHorizontally(
+                    animationSpec = androidx.compose.animation.core.tween(m.exitMs)
+                ) { -m.direction * slidePx / 2 }
+                else -> androidx.compose.animation.fadeOut(
+                    animationSpec = androidx.compose.animation.core.tween(m.exitMs)
                 )
             }
+            // **مفيش `sizeTransform`.** مقاس الحاوية المتحرك كان بيعيد قياس الشاشة
+            // الجديدة وهي داخلة، والشاشة اللي في نص الحركة كانت بتتقص على المقاس
+            // الوسيط — ده «الشاشة النص مرسومة» بعينه.
+            //
+            // البناء مباشر مش `togetherWith` + تعديل: `sizeTransform` سيتّرها internal
+            // في مكتبة Compose، والـconstructor هو الطريق العمومي الوحيد لـnull.
+            androidx.compose.animation.ContentTransform(enter, exit, 0f, null)
         },
         label = "screen"
     ) { target ->

@@ -787,6 +787,25 @@ class FirestoreRepo(
     }
 
     /**
+     * نقل متابعة للنهاردة — نفس سبب [rollBooking]: الكتابة الكاملة (`addFollowUp`)
+     * بتبعت المستند كله فبتمسح أي تعديل حد تاني كتبه على المتابعة. هنا الحقول الخمسة بس.
+     */
+    override fun rollFollowUp(f: FollowUp): WriteReceipt {
+        refuseWrite("نقل متابعة")
+        val idx = followUpList.indexOfFirst { it.id == f.id }
+        if (idx < 0) return WriteReceipt("followups", f.id, WriteState.FAILED)
+        followUpList[idx] = f
+        return patchExisting("followups", f.id, mapOf(
+            "date" to f.due.toString(),
+            "origDate" to (f.origDate?.toString() ?: ""),
+            "rollFrom" to (f.rollFrom?.toString() ?: ""),
+            "rollCount" to f.rollCount,
+            "rolledAt" to (f.rolledAt?.toString() ?: ""),
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        )) { followUpList.removeAll { it.id == f.id } }
+    }
+
+    /**
      * المرآة بتتحدث **بالاستبدال بالمعرّف**، مش بالإضافة. إعادة المحاولة بتبعت نفس
      * المعرّف، فالإضافة العمياء كانت بتخلي الدفعة تظهر مرتين على الشاشة ومستند واحد في السحابة.
      */
