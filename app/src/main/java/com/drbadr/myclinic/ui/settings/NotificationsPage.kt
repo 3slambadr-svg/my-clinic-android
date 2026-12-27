@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +34,7 @@ import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.NotifyHealth
+import com.drbadr.myclinic.core.NotifyReport
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
@@ -159,7 +162,13 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
         state.bumpRevision()
     }
 
-    SettingsCard {
+    SettingsCard(
+        // ضغطة طويلة على الكارت = تقرير الإشعارات كملف واحد. مخفية عن قصد: مفيش زرار
+        // جديد على شاشة هو بيعتمد عليها، ومفيش حاجة تتزود عليه من غير ما يعرفها.
+        modifier = Modifier.pointerInput(Unit) {
+            detectTapGestures(onLongPress = { NotifyReport.share(ctx) })
+        }
+    ) {
         SectionTitle("حالة الإشعارات والإعدادات")
 
         // مفتاحين، كل واحد لطريق مختلف — الدكتور طلب الاتنين وكل واحد يتشغّل لوحده.
