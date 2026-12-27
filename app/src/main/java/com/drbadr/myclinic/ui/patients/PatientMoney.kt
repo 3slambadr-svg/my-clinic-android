@@ -148,7 +148,13 @@ fun PatientMoneyTiles(money: PatientMoney) {
         MoneyTile(
             label = if (money.balance >= 0.0) "المتبقي عليه" else "رصيد له",
             value = Fmt.money(Math.abs(money.balance)),
-            hint = if (due) "مطلوب تحصيله" else "مسدد",
+            // مريض دافع زيادة ليه «رصيد له»، واللمسة اللي تحته كانت بتقول «مسدد» —
+            // يعني الشاشة تقول له في سطرين حاجتين مختلفتين. دلوقتي كل حالة ليها كلمة.
+            hint = when {
+                due -> "مطلوب تحصيله"
+                money.balance < -0.001 -> "دفع زيادة"
+                else -> "مسدد"
+            },
             tone = if (due) TileTone.DANGER else TileTone.PLAIN
         )
     }
