@@ -47,7 +47,13 @@ object BackupRestore {
             return Report(emptyMap(), emptyMap(), emptyMap(), "الملف مش JSON صالح")
         }
         val version = root.optInt("version", 0)
-        if (version != 1 && version != 2) {
+        // **النسخ اللي على Drive فعلاً هي الحقيقة، مش الكود.** ملف الصفحة مابيحطش
+        // `version` خالص، وبيسمي بنود الزيارة `items` وتاريخ المتابعة `date`. النسخة
+        // اللي من غير إصدار كانت بترجع «إصدار مش معروف» وترفض الملف كله قبل ما صف واحد
+        // يتحرك — يعني إصلاح الكاتب (إصدار 2) بيحمي ملفات لسه ماتعملتش، ومابيحميش ولا
+        // ملف من اللي هو عنده.
+        val legacy = version == 0 && (root.has("patients") || root.has("payments") || root.has("visits"))
+        if (!legacy && version != 1 && version != 2) {
             return Report(emptyMap(), emptyMap(), emptyMap(), "إصدار النسخة ($version) مش معروف")
         }
 
@@ -122,7 +128,8 @@ object BackupRestore {
             if (pid !in knownPatients) { s++; continue }
             if (id in seenVisits) { s++; continue }
             seenVisits += id
-            val linesJson = o.optJSONArray("services") ?: JSONArray()
+            // `services` (إصدار 2) أو `items` (ملف الصفحة) — نفس البنود باسمين.
+            val linesJson = o.optJSONArray("services") ?: o.optJSONArray("items") ?: JSONArray()
             val lines = (0 until linesJson.length()).mapNotNull { k ->
                 val l = linesJson.optJSONObject(k) ?: return@mapNotNull null
                 VisitLine(
@@ -157,6 +164,7 @@ object BackupRestore {
 
         w = 0; s = 0
         var fuWithoutClosure = 0
+        var fuUnmapped = 0
         val followups = root.optJSONArray("followups") ?: JSONArray()
         val seenFu = mutableSetOf<String>()
         for (i in 0 until followups.length()) {
@@ -167,7 +175,9 @@ object BackupRestore {
             if (pid !in knownPatients) { s++; continue }
             if (id in seenFu) { s++; continue }
             seenFu += id
-            val due = try { LocalDate.parse(o.optString("due")) } catch (e: Exception) { s++; continue }
+            // `due` (إصدار 2) أو `date` (ملف الصفحة).
+            val dueText = o.optString("due").ifBlank { o.optString("date") }.trim().take(10)
+            val due = try { LocalDate.parse(dueText) } catch (e: Exception) { fuUnmapped++; s++; continue }
             if (version < 2) fuWithoutClosure++
             val ok = runCatching {
                 repo.addFollowUp(
@@ -177,8 +187,9 @@ object BackupRestore {
                         patientName = o.optString("patientName"),
                         due = due,
                         note = o.optString("note"),
-                        done = o.optBoolean("done", false),
-                        cancelled = o.optBoolean("cancelled", false),
+                        // ملف الصفحة بيقول الحالة بكلمة، وإصدار 2 بعلامتين.
+                        done = o.optBoolean("done", false) || o.optString("status") == "done",
+                        cancelled = o.optBoolean("cancelled", false) || o.optString("status") == "cancelled",
                         everyDays = o.optInt("everyDays", 0),
                         missedCount = o.optInt("missedCount", 0),
                         rollCount = o.optInt("rollCount", 0)
@@ -193,6 +204,9 @@ object BackupRestore {
         val notRestorable = linkedMapOf<String, String>()
         if (visitsNoLines > 0) {
             notRestorable["زيارات"] = "$visitsNoLines رجعت بالسعر من غير بنود الخدمة — النسخة القديمة مابتحفظهاش"
+        }
+        if (fuUnmapped > 0) {
+            notRestorable["متابعات مرفوضة"] = "$fuUnmapped صف تاريخه مش مقروء في النسخة — اتخطى"
         }
         if (fuWithoutClosure > 0) {
             notRestorable["متابعات"] = "$fuWithoutClosure رجعت مفتوحة — النسخة القديمة مابتحفظش «خلصت/اتلغت»"

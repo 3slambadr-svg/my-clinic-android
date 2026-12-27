@@ -76,24 +76,51 @@ class DriveBackup(
             "mimeType='application/vnd.google-apps.folder' and name='$FOLDER_NAME' and trashed=false",
             "UTF-8"
         )
-        // `orderBy` مش تزيين: من غيره جوجل بترجع النتايج بترتيب مش مضمون، فأول نتيجة
-        // بتتغيّر من مرة لمرة — يعني النسخ بتتوزّع على أكتر من فولدر بنفس الاسم.
-        val c = conn("$API/files?q=$q&orderBy=createdTime&fields=files(id,name,createdTime)&spaces=drive", "GET")
-        return try {
-            val body = c.inputStream.bufferedReader().use { it.readText() }
-            val files = JSONObject(body).optJSONArray("files")
-            if (files != null && files.length() > 0) {
-                // الأقدم = أول واحد اتعمل، وده اللي بيتثبّت.
-                val id = files.getJSONObject(0).getString("id")
-                pinFolder(id)
-                Result.Ok(id)
-            } else {
-                createFolder()
+        // **الترتيب تخمين، والمحتوى حقيقة.** `createdTime` تصاعدي افتراضياً، فأول نتيجة
+        // هي **أقدم** فولدر — يعني تثبيت فولدر قديم ودفن كل النسخ الجديدة فيه.
+        // ومفيش ترتيب بيقول أي فولدر فيه بياناته: الفولدرين ممكن يكونوا اتعملوا في يومين
+        // والبيانات في واحد منهم. فبنسأل: مين فيه أحدث ملف؟
+        val folders = try {
+            val c = conn("$API/files?q=$q&fields=files(id,name)&spaces=drive", "GET")
+            try {
+                val body = c.inputStream.bufferedReader().use { it.readText() }
+                val files = JSONObject(body).optJSONArray("files") ?: JSONArray()
+                (0 until files.length()).mapNotNull { i -> files.optJSONObject(i)?.optString("id")?.takeIf { it.isNotBlank() } }
+            } finally {
+                c.disconnect()
             }
         } catch (e: Exception) {
-            Result.Err("مقدرتش أوصل لـ Drive: ${e.message ?: e.javaClass.simpleName}")
-        } finally {
-            c.disconnect()
+            return Result.Err("مقدرتش أوصل لـ Drive: ${e.message ?: e.javaClass.simpleName}")
+        }
+        if (folders.isEmpty()) return createFolder()
+        if (folders.size == 1) {
+            pinFolder(folders[0])
+            return Result.Ok(folders[0])
+        }
+        val newestByFolder = folders.associateWith { newestFileAt(it) }
+        val best = newestByFolder.entries
+            .filter { it.value != null }
+            .maxByOrNull { it.value ?: "" }
+            ?.key
+            ?: folders.first()
+        pinFolder(best)
+        return Result.Ok(best)
+    }
+
+    /** آخر تعديل لأحدث ملف جوه فولدر — `null` لو الفولدر فاضي أو القراية فشلت. */
+    private fun newestFileAt(folderId: String): String? {
+        val q = URLEncoder.encode("'$folderId' in parents and trashed=false", "UTF-8")
+        return try {
+            val c = conn("$API/files?q=$q&orderBy=modifiedTime desc&pageSize=1&fields=files(id,modifiedTime)&spaces=drive", "GET")
+            try {
+                val body = c.inputStream.bufferedReader().use { it.readText() }
+                JSONObject(body).optJSONArray("files")?.optJSONObject(0)?.optString("modifiedTime")
+                    ?.takeIf { it.isNotBlank() }
+            } finally {
+                c.disconnect()
+            }
+        } catch (e: Exception) {
+            null
         }
     }
 
