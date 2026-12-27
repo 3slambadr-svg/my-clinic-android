@@ -199,12 +199,32 @@ data class FollowUp(
      */
     val closedAt: String = "",
     /**
+     * آخر إجراء على المتابعة — `lastAction` في المستند. الصفحة بتكتبها `attended` /
+     * `missed` / `restored` مع `lastActionAt` (`app.js:5213`, `5242`, `5253`)، وبتعدّ
+     * بيها «اللي حضروا في الفترة» في التقرير (`periodActivity`). التطبيق كان بينقل
+     * الميعاد من غير ما يكتبها، فمتابعة حضرت من التطبيق مكانتش بتتعدّ في تقرير الصفحة.
+     *
+     * `closedAt` مش بديلها: هو وقت القفل أو الإلغاء بس، والمتابعة اللي حضرت بتفضل مفتوحة.
+     */
+    val lastAction: String = "",
+    /** وقت آخر إجراء — بيتكتب مع `lastAction` في نفس الكتابة. */
+    val lastActionAt: java.time.Instant? = null,
+    /**
      * الحجز اللي المتابعة دي اتعملت منه — مسح الحجز بيمسح المتابعات اللي جوه منه
      * (`app.js:3714`)، إلا لو الحجز نفسه جاي من متابعة: ساعتها المتابعة **بترجع**
      * مستحقة زي ما كانت، مش بتتمسح.
      */
     val bookingId: String = ""
-)
+) {
+    companion object {
+        /** «حضر» — المريض جه، والميعاد اتقدّم. */
+        const val ATTENDED = "attended"
+        /** «لم يحضر» — الغياب اتسجل والميعاد اتنقل. */
+        const val MISSED = "missed"
+        /** «رجّعه النهاردة». */
+        const val RESTORED = "restored"
+    }
+}
 
 data class Expense(
     val id: String,
