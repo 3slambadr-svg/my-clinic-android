@@ -1169,8 +1169,13 @@ def medicines_pick_and_delete():
                    "the prescription form did not open («+ دواء» not found); screen: %s"
                    % " | ".join(_dialog_texts()[:8])[:200])
     time.sleep(1.0)
-    type_into("اسم الدواء", "ProbeMed")
+    # الـMedicinePicker بيتكوّن للصف النشط بس (`if (active == i)`)، والنشاط بيتحدد
+    # بالضغط على خانة الاسم. الكتابة لوحدها بتسيب الشاشة من غير قايمة، فمكانش
+    # فيه زرار إضافة أصلاً.
+    tap_label("اسم الدواء")
     time.sleep(1.0)
+    type_into("اسم الدواء", "ProbeMed")
+    time.sleep(1.2)
     # النص اللي في الخانة مش مضمون (الكيبورد بيضيف على اللي قبلها)، فالسؤال هو:
     # فيه زرار «+ إضافة» أصلاً؟ وبعدين نتأكد إن اللي اتضاف ظاهر في القايمة.
     add_label = next((t for t in _dialog_texts() if t.startswith("+ إضافة")), None)
@@ -1206,8 +1211,15 @@ def settle_up_paid_and_unpaid():
     وبعدين يقرا رصيد المريض من كشف حسابه: لازم يبقى «عليه» بسعر الزيارة.
     """
     close_modals()
-    goto("الحجوزات", ["الحجوزات"], "bookings")
+    # الناف بار مباشرة: `goto` بتقبل الاسم اللي في الشريط نفسه كدليل وصول،
+    # فبترجع «وصلت» وهي لسه على الرئيسية.
+    tap_label("الحجوزات", exact=True)
+    time.sleep(2.0)
     shot("28a_bookings.png")
+    if not has("حجز جديد")[0]:
+        return rec("P28", "settle_up_saves_and_owes", False,
+                   "the bookings screen did not open; screen: %s"
+                   % " | ".join(_dialog_texts()[:10])[:220])
     # أول صف حجز
     picked = None
     for t in _dialog_texts():
@@ -1262,7 +1274,8 @@ def statement_shows_credit():
     وبيقرا اللي الشاشة بتقوله.
     """
     close_modals()
-    goto("المرضى", ["بحث"], "patients")
+    tap_label("المرضى", exact=True)
+    time.sleep(2.0)
     if not tap_label("تجربة — دافع زيادة", scroll=True):
         return rec("P29", "credit_reads_as_credit", False,
                    "the overpaid seed patient is not in the patients list: %s"
