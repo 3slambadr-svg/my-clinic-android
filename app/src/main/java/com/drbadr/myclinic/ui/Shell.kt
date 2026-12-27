@@ -422,7 +422,15 @@ fun ClinicBottomBar(
         )
     )
     Column(
-        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = 10.dp),
+        // **الحباية بتقعد في آخر الـ104dp مش في أولها.** الصندوق ١٠٤dp (ده الفيد اللي
+        // بيموّه آخر المحتوى)، والحباية ٦٠dp كانت بتبدأ عند ١٨ وتخلص عند ٧٨ — يعني
+        // تحتها ٢٦dp فراغ ميت جوه نفس الصندوق، وبعده حافة النظام. الدكتور شاف الفراغ
+        // ده وقال «ينزل لتحت شوية».
+        // النزول هنا **جوه نفس الصندوق**: `BarHeight` و`navigationBarsPadding` زي ما
+        // هما، فمفيش inset اتغيّر ومفيش حجز محتوى اتغيّر — الحباية بس اتحركت ١٨dp
+        // لتحت، والفراغ تحتها بقى ٨dp + حافة النظام.
+        Modifier.fillMaxWidth().align(Alignment.BottomCenter)
+            .padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // الحباية: زجاج سائل — تلوين خفيف من ألوان التطبيق، حد لامع (سبيكولار) بيلمع
