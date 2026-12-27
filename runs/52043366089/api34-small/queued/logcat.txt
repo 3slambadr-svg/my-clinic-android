@@ -1,0 +1,46 @@
+D/AndroidRuntime( 5642): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 5642): Using default boot image
+I/AndroidRuntime( 5642): Leaving lock profiling enabled
+D/AndroidRuntime( 5642): Calling main entry com.android.commands.am.Am
+I/TestRunner( 5709): started: a_seedPhasePutsAPaymentInTheQueue(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 5709): assumption failed: a_seedPhasePutsAPaymentInTheQueue(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 5709): 	at com.drbadr.myclinic.QueuedPaymentRestartTest.a_seedPhasePutsAPaymentInTheQueue(QueuedPaymentRestartTest.kt:196)
+I/TestRunner( 5709): finished: a_seedPhasePutsAPaymentInTheQueue(com.drbadr.myclinic.QueuedPaymentRestartTest)
+I/TestRunner( 5709): started: b_readPhaseShowsTheRowAfterARealRestart(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 5709): assumption failed: b_readPhaseShowsTheRowAfterARealRestart(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 5709): 	at com.drbadr.myclinic.QueuedPaymentRestartTest.b_readPhaseShowsTheRowAfterARealRestart(QueuedPaymentRestartTest.kt:234)
+I/TestRunner( 5709): finished: b_readPhaseShowsTheRowAfterARealRestart(com.drbadr.myclinic.QueuedPaymentRestartTest)
+I/TestRunner( 5709): started: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 5709): assumption failed: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 5709): 	at com.drbadr.myclinic.QueuedPaymentRestartTest.c_readPhaseWithoutTheQueueShowsNothingQueued(QueuedPaymentRestartTest.kt:318)
+I/TestRunner( 5709): finished: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+I/AndroidRuntime( 5642): VM exiting with result code 0.
+D/AndroidRuntime( 9193): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 9193): Using default boot image
+I/AndroidRuntime( 9193): Leaving lock profiling enabled
+D/AndroidRuntime( 9193): Calling main entry com.android.commands.am.Am
+I/AndroidRuntime( 9193): VM exiting with result code 0.
+I/AndroidJUnitRunner( 9210): onCreate Bundle[{hold=90000, class=com.drbadr.myclinic.QueuedPaymentRestartTest, phase=seed}]
+D/TestRequestBuilder( 9210): Skipping class path scanning and directly running [com.drbadr.myclinic.QueuedPaymentRestartTest]
+I/TestRunner( 9210): started: a_seedPhasePutsAPaymentInTheQueue(com.drbadr.myclinic.QueuedPaymentRestartTest)
+I/System.out( 9210): QUEUED-RESTART: seed pid=9210 — العملية دي لازم تتقتل وهي عايشة، وبعدين read
+D/AndroidRuntime( 9293): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 9293): Using default boot image
+I/AndroidRuntime( 9293): Leaving lock profiling enabled
+D/AndroidRuntime( 9293): Calling main entry com.android.commands.am.Am
+I/AndroidJUnitRunner( 9308): onCreate Bundle[{class=com.drbadr.myclinic.QueuedPaymentRestartTest, phase=read}]
+D/TestRequestBuilder( 9308): Skipping class path scanning and directly running [com.drbadr.myclinic.QueuedPaymentRestartTest]
+I/TestRunner( 9308): started: a_seedPhasePutsAPaymentInTheQueue(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 9308): assumption failed: a_seedPhasePutsAPaymentInTheQueue(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 9308): 	at com.drbadr.myclinic.QueuedPaymentRestartTest.a_seedPhasePutsAPaymentInTheQueue(QueuedPaymentRestartTest.kt:196)
+I/TestRunner( 9308): finished: a_seedPhasePutsAPaymentInTheQueue(com.drbadr.myclinic.QueuedPaymentRestartTest)
+I/TestRunner( 9308): started: b_readPhaseShowsTheRowAfterARealRestart(com.drbadr.myclinic.QueuedPaymentRestartTest)
+I/System.out( 9308): QUEUED-RESTART: موت مقيس — seed pid=9210، read pid=9308
+E/TestRunner( 9308): failed: b_readPhaseShowsTheRowAfterARealRestart(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 9308): 	at com.drbadr.myclinic.QueuedPaymentRestartTest.b_readPhaseShowsTheRowAfterARealRestart(QueuedPaymentRestartTest.kt:272)
+I/TestRunner( 9308): finished: b_readPhaseShowsTheRowAfterARealRestart(com.drbadr.myclinic.QueuedPaymentRestartTest)
+I/TestRunner( 9308): started: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 9308): failed: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 9308): 	at com.drbadr.myclinic.QueuedPaymentRestartTest.c_readPhaseWithoutTheQueueShowsNothingQueued(QueuedPaymentRestartTest.kt:327)
+I/TestRunner( 9308): finished: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+I/AndroidRuntime( 9293): VM exiting with result code 0.
