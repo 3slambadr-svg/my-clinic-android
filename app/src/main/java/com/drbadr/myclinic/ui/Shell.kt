@@ -63,6 +63,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -610,7 +611,7 @@ fun ClinicBottomBar(
                     RoundedCornerShape(26.dp)
                 )
         ) {
-            BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
+            BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp).testTag("bottom-bar")) {
                 val cell = maxWidth / items.size
                 // ---- E: بيتقاس قبل ما يتقرر ----------------------------------
                 // القرار مش على مقياس الخط ولا على عرض الشاشة: بنقيس الكلمات الخمسة
@@ -652,7 +653,7 @@ fun ClinicBottomBar(
                     val x0 = if (degraded) xOf(ai) + (widths[ai] - indW) / 2f
                     else cell * slide + (cell - indW) / 2f
                     Box(
-                        Modifier
+                        Modifier.testTag("bottom-bar-pill")
                             .graphicsLayer {
                             // translationX على طبقة الرسم: البلاطة بتتحرك من غير ما
                             // الخمس أيقونات تتعاد قياسها كل فريم
