@@ -87,14 +87,14 @@ jobs:
         run: |
           set -euo pipefail
           missing=""
-          for s in A B C D E F G H I J K L M N; do
+          for s in A B C D E F G H I J K L M N P Q; do
             grep -q "^===== $s: " harness-out.log || missing="$missing $s"
           done
           if [ -n "$missing" ]; then
             echo "scenarios that never printed:$missing" >&2
             exit 1
           fi
-          echo "all 14 scenarios printed"
+          echo "all 16 scenarios printed"
 
       # الهارنس بيحدّث real/ من core **بالاسم**: بياخد كل ملف موجود في real/ وينسخ
       # اللي في core بنفس الاسم فوقه. يعني ملف جديد في core/ ومش في real/ مابيتجمّعش

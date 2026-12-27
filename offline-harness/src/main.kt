@@ -5,6 +5,8 @@ import androidx.work.WorkerParameters
 import com.drbadr.myclinic.core.*
 import com.google.firebase.firestore.FakeServer
 import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
@@ -397,6 +399,55 @@ fun main() {
         "[$spId]|200.0")
     pcheck("queued_store_payment.state", s2.writeState("storePays", spId).toString(), "QUEUED")
 
+    // ---------------------------------------------------------------- Q
+    // النسخة الاحتياطية والأدوية: الاسترجاع بياخد قايمة الأدوية معاه، والنسخة اللي
+    // مالهاش مفتاح `drugs` (كل اللي اتكتب قبل النهاردة) بترجع من غير ما تفشل.
+    hdr("Q", "restoring a backup: the medicine list comes back, and a backup with no drugs key still restores")
+    FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE
+    val rx = FirestoreRepo("uid-doctor", readOnly = false)
+    rx.loadAll { _, _ -> }
+    val withDrugs = JSONObject()
+        .put("version", 2)
+        .put("patients", JSONArray().put(JSONObject().put("id", "p-rx").put("name", "منى").put("phone", "0100")))
+        .put(
+            "drugs", BackupRestore.drugsJson(
+                listOf(
+                    Drug("dr-aug", "أوجمنتين 1 جم", "قرص كل 12 ساعة لمدة 5 أيام", 45.0, true),
+                    Drug("dr-bru", "بروفين 600", "قرص عند اللزوم", 0.0, false)
+                )
+            )
+        )
+    val firstRx = BackupRestore.apply(rx, withDrugs.toString())
+    println("written=${firstRx.written} skipped=${firstRx.skippedExisting} summary=${firstRx.summary()}")
+    pcheck("restore.drugs.written", (firstRx.written["أدوية"] ?: -1).toString(), "2")
+    pcheck("restore.drugs.on_screen", rx.drugs().map { it.id }.sorted().toString(), "[dr-aug, dr-bru]")
+    pcheck("restore.drugs.dose_kept", rx.drugs().first { it.id == "dr-aug" }.dose, "قرص كل 12 ساعة لمدة 5 أيام")
+    pcheck("restore.drugs.price_kept", rx.drugs().first { it.id == "dr-aug" }.price.toString(), "45.0")
+    pcheck("restore.drugs.active_kept", rx.drugs().first { it.id == "dr-bru" }.active.toString(), "false")
+    pcheck(
+        "restore.drugs.in_cloud",
+        FakeServer.docs.keys.filter { it.contains("/drugs/") }.sorted().toString(),
+        "[$CLINIC/drugs/dr-aug, $CLINIC/drugs/dr-bru]"
+    )
+    // نفس الملف تاني: صفر دوا جديد، ومفيش نسخة تانية من نفس الدوا.
+    val secondRx = BackupRestore.apply(rx, withDrugs.toString())
+    pcheck("restore.drugs.no_duplicate", "${secondRx.written["أدوية"]}|${rx.drugs().size}", "0|2")
+    // دوا من غير معرّف (ملف مش من الصفحة ولا من التطبيق): معرّف مشتق من اسمه، ومش بيتكرر.
+    val noId = JSONObject().put("version", 2).put(
+        "drugs", JSONArray().put(JSONObject().put("name", "أوجمنتين 500").put("dose", ""))
+    )
+    BackupRestore.apply(rx, noId.toString())
+    val derived = "dr" + arabicKey("أوجمنتين 500")
+    pcheck("restore.drugs.derived_id", rx.drugs().any { it.id == derived }.toString(), "true")
+    BackupRestore.apply(rx, noId.toString())
+    pcheck("restore.drugs.derived_id_no_duplicate", rx.drugs().size.toString(), "3")
+    // نسخة قديمة مالهاش مفتاح drugs خالص: بترجع المرضى، ومابتلمسش القايمة، ومابتقولش إنها فشلت.
+    val noKey = JSONObject().put("version", 2)
+        .put("patients", JSONArray().put(JSONObject().put("id", "p-old").put("name", "سارة")))
+    val thirdRx = BackupRestore.apply(rx, noKey.toString())
+    pcheck("restore.no_drugs_key.error", thirdRx.error ?: "none", "none")
+    pcheck("restore.no_drugs_key.patient_written", (thirdRx.written["مرضى"] ?: -1).toString(), "1")
+    pcheck("restore.no_drugs_key.drugs_untouched", rx.drugs().size.toString(), "3")
 
     // ---------------------------------------------------------------- CROSS
     val crossFailures = crossFrontEnd()
