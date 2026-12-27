@@ -233,10 +233,37 @@ class AppState(
 ) {
 
     /**
+     * عدّاد الكتابات. المرآة المحلية قائمة عادية مش observable، فأي كتابة بتنجح
+     * مابتخليش Compose يعيد الرسم — والشاشة بتفضل بأرقام قديمة (رصيد مالوش، ودفعة
+     * اتسجلت ومش ظاهرة). كل كتابة بتزوّد الرقم ده، والشاشات بتقراه في الذاكرة.
+     */
+    var revision by mutableStateOf(0)
+        private set
+
+    fun bumpRevision() { revision++ }
+
+    /**
      * المستودع بيتغيّر بعد الدخول: قبل الدخول مفيش مستودع سحابي أصلاً، فمستحيل
      * شاشة تقرا بيانات عيادة من غير جلسة.
      */
-    var repo by mutableStateOf<ClinicRepo>(initialRepo)
+    private var repoState by mutableStateOf<ClinicRepo>(initialRepo)
+
+    /**
+     * المستودع. لما يبقى سحابي، بيتعلّق بمستمع لحظي: أي تغيير من جهاز تاني (حجز اتشال
+     * على الصفحة، دفعة اتاخدت هناك) بيوصل للمرآة، والعدّاد بيعيد رسم الشاشة. قبل كده
+     * القراءة كانت مرة واحدة عند الدخول، والشاشة تفضل على صورة قديمة لحد «زامن».
+     */
+    var repo: ClinicRepo
+        get() = repoState
+        set(value) {
+            repoState = value
+            (value as? FirestoreRepo)?.onLiveChange = { bumpRevision() }
+        }
+
+    init {
+        // المستودع اللي بيتحقن في الاختبارات (واللي بيتبنى قبل الشاشة) بيمشي من نفس الباب.
+        (initialRepo as? FirestoreRepo)?.onLiveChange = { bumpRevision() }
+    }
     // نفس السجل اللي الخدمات بتكتب فيه، مش نسخة الواجهة لوحدها.
     val diag = com.drbadr.myclinic.core.Diag.instance
     val session = Session()
@@ -546,13 +573,6 @@ class AppState(
     /** المريض اللي الروشتات مفتوحة عليه — `null` يعني الشاشة بتعرض الكل. */
     var rxPatient by mutableStateOf<String?>(null)
 
-    /**
-     * عدّاد الكتابات. المرآة المحلية قائمة عادية مش observable، فأي كتابة بتنجح
-     * مابتخليش Compose يعيد الرسم — والشاشة بتفضل بأرقام قديمة (رصيد مالوش، ودفعة
-     * اتسجلت ومش ظاهرة). كل كتابة بتزوّد الرقم ده، والشاشات بتقراه في الذاكرة.
-     */
-    var revision by mutableStateOf(0)
-        private set
 
     /**
      * عدد السجلات اللي تاريخها مش مفهوم في آخر تحميل. بيتحدّث لما التحميل يخلص —

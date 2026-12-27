@@ -15,14 +15,26 @@ data class Patient(
     val phone: String = "",
     val address: String = "",
     val note: String = "",
-    val createdAt: Instant = Instant.now()
+    val createdAt: Instant = Instant.now(),
+    /**
+     * السن زي ما هو مكتوب على ملف المريض في السحابة (`age`)، وبيتطبع في خانته في
+     * ورقة الروشتة. **قراية بس**: التطبيق مابيكتبهوش ومابيعملش له خانة، لأن الصفحة
+     * نفسها مالهاش خانة سن — المريض اللي اتسجل من الصفحة أو من التطبيق مالوش سن،
+     * وخانته بتفضل فاضية زي ما هي (SPEC 8.1: ممنوع رقم مخترع). اللي عنده سن في
+     * السجل بيطلع في الورقة زي ما الصفحة بتعمله بالظبط (`rx-canvas.js`: `if (patient.age)`).
+     */
+    val age: String = ""
 )
 
 data class Service(
     val id: String,
     val name: String,
     val price: Double,
-    val active: Boolean = true
+    val active: Boolean = true,
+    // حقل `order` اللي الصفحة بتحفظه مع الخدمة. بيستخدم في [ServiceOrder] كترتيب
+    // احتياطي للخدمة اللي اسمها مش في قايمة الصفحة، و`null` معناها إن المستند مالوش
+    // الحقل خالص — مش صفر (صفر ترتيب حقيقي، و`null` معناها «مالهاش ترتيب»).
+    val order: Double? = null
 )
 
 data class Visit(
@@ -191,12 +203,40 @@ data class FollowUp(
      */
     val closedAt: String = "",
     /**
+     * آخر إجراء على المتابعة — `lastAction` في المستند. الصفحة بتكتبها `attended` /
+     * `missed` / `restored` مع `lastActionAt` (`app.js:5213`, `5242`, `5253`)، وبتعدّ
+     * بيها «اللي حضروا في الفترة» في التقرير (`periodActivity`). التطبيق كان بينقل
+     * الميعاد من غير ما يكتبها، فمتابعة حضرت من التطبيق مكانتش بتتعدّ في تقرير الصفحة.
+     *
+     * `closedAt` مش بديلها: هو وقت القفل أو الإلغاء بس، والمتابعة اللي حضرت بتفضل مفتوحة.
+     */
+    val lastAction: String = "",
+    /** وقت آخر إجراء — بيتكتب مع `lastAction` في نفس الكتابة. */
+    val lastActionAt: java.time.Instant? = null,
+    /**
      * الحجز اللي المتابعة دي اتعملت منه — مسح الحجز بيمسح المتابعات اللي جوه منه
      * (`app.js:3714`)، إلا لو الحجز نفسه جاي من متابعة: ساعتها المتابعة **بترجع**
      * مستحقة زي ما كانت، مش بتتمسح.
      */
-    val bookingId: String = ""
-)
+    val bookingId: String = "",
+    /**
+     * يوم ما الغياب اتسجل — `missedOn` في المستند. الصفحة بتكتبه مع «لم يحضر»
+     * (`app.js:5245`) وبتقراه عشان تعرض «رجّعه النهاردة» (`fuUndoable`، `app.js:1821`).
+     * غياب اتسجل من التطبيق من غير الحقل ده كان بيمنع الرجوع من الصفحة.
+     */
+    val missedOn: java.time.LocalDate? = null,
+    /** التاريخ اللي كان قبل النقل — `prevDate` في المستند، بيتكتب مع الغياب نفسه. */
+    val prevDate: java.time.LocalDate? = null
+) {
+    companion object {
+        /** «حضر» — المريض جه، والميعاد اتقدّم. */
+        const val ATTENDED = "attended"
+        /** «لم يحضر» — الغياب اتسجل والميعاد اتنقل. */
+        const val MISSED = "missed"
+        /** «رجّعه النهاردة». */
+        const val RESTORED = "restored"
+    }
+}
 
 data class Expense(
     val id: String,
@@ -288,6 +328,23 @@ data class Discount(
 data class RxLine(val drugEn: String, val doseAr: String, val qty: Int = 1)
 
 /**
+ * دوا في قايمة الأدوية المحفوظة — مجموعة `drugs` عند الصفحة: `{name, dose, price, active}`.
+ *
+ * [active] = false يعني «متوقف»: الدوا بيفضل في القايمة ومعاه العلامة، زي الصفحة
+ * (`app.js` بيكتب `active` من الخانة اللي اسمها «مفعّل في قايمة الأدوية»).
+ * القايمة عايشة في السحابة زي باقي المجموعات، مش في ذاكرة الشاشة: قبل كده كانت
+ * `RxStore.medicines` ليستة في الجلسة، فاللي بيتبنى على الصفحة ماكانش بيوصل
+ * للتطبيق، وكل جرعة محفوظة كانت بتضيع مع أول خروج.
+ */
+data class Drug(
+    val id: String,
+    val name: String,
+    val dose: String = "",
+    val price: Double = 0.0,
+    val active: Boolean = true
+)
+
+/**
  * مصدر البيانات. النسخة الحقيقية بتتكلم مع Firestore، والنسخة التجريبية في الذاكرة
  * عشان البوابة الآلية تمشي المسارات من غير أي كتابة على السحابة الحقيقية.
  */
@@ -338,6 +395,27 @@ interface ClinicRepo {
     fun addPrescription(p: Prescription, notes: String): WriteReceipt =
         WriteReceipt("prescriptions", p.id, WriteState.FAILED)
 
+    /**
+     * مسح روشتة — نفس مسار `delPrescription` في الصفحة (`delRec('prescriptions', id)`):
+     * بتتشال من السحابة، وبتختفي من قايمة الروشتات ومن تاب الروشتات في ملف المريض.
+     * الافتراضي **بيفشل** مش بينجح: مستودع مابيمسحش لازم يقول «ماتمسحتش»، لأن
+     * المسح اللي بيقول «اتمسحت» ويسيب السجل بيرجع في أول تحميل — والتطبيق بيبان كداب.
+     */
+    fun deletePrescription(id: String): WriteReceipt =
+        WriteReceipt("prescriptions", id, WriteState.FAILED)
+
+    /** قايمة الأدوية المحفوظة (SPEC 4.12 بند 10) — مجموعة `drugs` في السحابة. */
+    fun drugs(): List<Drug> = emptyList()
+
+    /** إضافة دوا للقايمة. الافتراضي بيفشل، زي كل كتابة مش متعمولة في المستودع. */
+    fun addDrug(d: Drug): WriteReceipt = WriteReceipt("drugs", d.id, WriteState.FAILED)
+
+    /** تعديل اسم أو جرعة أو سعر أو «متوقف» — `patchRec('drugs', …)` في الصفحة. */
+    fun updateDrug(d: Drug): WriteReceipt = WriteReceipt("drugs", d.id, WriteState.FAILED)
+
+    /** مسح دوا من القايمة نهائي من الجهاز ومن السحابة (SPEC 4.9). */
+    fun deleteDrug(id: String): WriteReceipt = WriteReceipt("drugs", id, WriteState.FAILED)
+
     /** الرصيد = الزيارات − المدفوعات − الخصومات. مفيش سالب. */
     fun balance(patientId: String): Double
 
@@ -383,6 +461,19 @@ interface ClinicRepo {
         WriteReceipt("bookings", id, WriteState.FAILED)
 
     fun addBooking(b: Booking)
+
+    /**
+     * نقل حجز للنهاردة (rollover). الافتراضي بيكتب السجل كامل عن طريق [addBooking]،
+     * عشان أي مستودع مايعرفش يعدّل جزئيًا يفضل يشتغل.
+     *
+     * **FirestoreRepo بتعمل override بـpatch للحقول الخمسة بس**، والفرق مش تفصيلة:
+     * الكتابة الكاملة بتمسح أي دفعة أو تعديل حد تاني كتبه على نفس الحجز في نفس اللحظة.
+     * والـrollover بيلف كل يوم لوحده، فده مسح صامت بيتكرر كل ليلة.
+     */
+    fun rollBooking(b: Booking): WriteReceipt {
+        addBooking(b)
+        return WriteReceipt("bookings", b.id, WriteState.QUEUED)
+    }
 
     /**
      * تعديل حجز موجود — حقول التعديل بس (المريض، الميعاد، الخدمة، السعر، الخصم، الملاحظات).
@@ -433,12 +524,27 @@ interface ClinicRepo {
     /** متابعة — مجموعة `followups` عند الصفحة: `{patientId, date, note, everyDays, done, cancelled}`. */
     fun addFollowUp(f: FollowUp): WriteReceipt = WriteReceipt("followups", f.id, WriteState.FAILED)
 
+    /** نفس [rollBooking] للمتابعة: الافتراضي كتابة كاملة، وFirestoreRepo بـpatch. */
+    fun rollFollowUp(f: FollowUp): WriteReceipt {
+        val r = addFollowUp(f)
+        return if (r.state == WriteState.FAILED) r else WriteReceipt("followups", f.id, WriteState.QUEUED)
+    }
+
     // ---------- المستلزمات والاستورات ----------
     // بتتقري عند فتح شاشة المستلزمات بس، مش مع فتح التطبيق: قراءة واحدة لكل شاشة،
     // زي قاعدة الدكتور — مفيش سحب على حصة فايربيز وهو مش واقف على الشاشة.
 
     fun stores(): List<Store> = emptyList()
     fun storePaysOf(storeId: String): List<StorePay> = emptyList()
+
+    /**
+     * **كل** دفعات الاستورات، حتى دفعات استور اتشال.
+     *
+     * `storePaysOf` بتلف على الاستورات الموجودة، فدفعة استور اتمسح كانت بتختفي من
+     * القسم خلاص: مفيش كارت استور تفتح منه سجلها، ومفيش طريق تمسحها، وهي لسه في
+     * «المصروفات» وفي حساب الشهر. القارئ الوحيد اللي بيلف على الدفعات نفسها هو ده.
+     */
+    fun allStorePays(): List<StorePay> = emptyList()
 
     /** قراءة الاستورات ودفعاتها مرة واحدة. */
     fun loadStores(onDone: (Boolean) -> Unit = {}) = onDone(false)
@@ -582,18 +688,34 @@ fun ClinicRepo.paymentRefusal(p: Payment): String? {
  * «تعديل الفلوس» (SPEC 5.5): البنود تفضل زي ما هي، والفرق يتحوّل خصم على الزيارة لو
  * المبلغ الجديد أقل، أو يتزوّد على أول بند لو أكتر. من غير كده `price` بيتغيّر والبنود لأ،
  * والعمود مش بيطابق الكارت: زيارة بصفر اتسعرت 400 كانت بتعرض «الخدمات 0 − خصم 0» جنب 400.
+ *
+ * **والخصم المخزّن بيتحسب من الاتنين، مش بيتكتب زي ما اتقال** (SPEC 5.10: `price` هو
+ * الصافي بعد الخصم، والبنود هي الإجمالي). قبل كده كان بيتخزّن الرقم اللي في خانة الخصم
+ * حتى لو السعر الجديد مابقاش = البنود − الخصم، فالمستند نفسه كان بيقول رقمين: القارئ
+ * اللي بيقرا الخصم المسجّل (ملف المريض) يشوف 400، والقارئ اللي بيطرح السعر من البنود
+ * (`Money`) يشوف 350 — على نفس الزيارة، وعلى نفس الشاشة.
  */
 internal fun reprice(v: Visit, price: Double, discount: Double): Visit {
-    if (v.services.isEmpty()) return v.copy(priceOverride = price, discount = discount)
-    val gross = v.services.sumOf { it.price * it.qty }
-    val target = price + discount
-    val diff = target - gross
-    val services = if (diff > 0.004) {
-        val first = v.services.first()
+    val net = if (price > 0.0) price else 0.0
+    // زيارة مالهاش بنود: مفيش خدمات يتخصم منها حاجة، فالسعر هو الزيارة والخصم صفر.
+    if (v.services.isEmpty()) return v.copy(priceOverride = net, discount = 0.0)
+    var services = v.services
+    var gross = services.sumOf { it.price * it.qty }
+    val typed = if (discount > 0.0) discount else 0.0
+    val diff = (net + typed) - gross
+    if (diff > 0.004) {
+        val first = services.first()
         val qty = if (first.qty > 0) first.qty else 1
-        listOf(first.copy(price = first.price + diff / qty)) + v.services.drop(1)
-    } else v.services
-    return v.copy(services = services, priceOverride = price, discount = discount)
+        services = listOf(first.copy(price = first.price + diff / qty)) + services.drop(1)
+        gross = services.sumOf { it.price * it.qty }
+    }
+    val disc = Math.round((gross - net) * 100.0) / 100.0
+    val clipped = when {
+        disc < 0.0 -> 0.0
+        disc > gross -> gross
+        else -> disc
+    }
+    return v.copy(services = services, priceOverride = net, discount = clipped)
 }
 
 /**
@@ -707,8 +829,49 @@ class DemoRepo(
 
     override fun addPrescription(p: Prescription, notes: String): WriteReceipt {
         rxList.removeAll { it.id == p.id }
-        rxList.add(p)
+        rxList.add(if (p.notes == notes) p else p.copy(notes = notes))
         return WriteReceipt("prescriptions", p.id, WriteState.ACKED)
+    }
+
+    override fun deletePrescription(id: String): WriteReceipt {
+        val existed = rxList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("prescriptions", id, WriteState.FAILED)
+        queue("prescriptions", id)
+        return WriteReceipt("prescriptions", id, WriteState.QUEUED)
+    }
+
+    /**
+     * قايمة أدوية صغيرة في النسخة التجريبية — كفاية إن شاشة الروشتة تفتح بقايمة
+     * مش فاضية، والاختبارات تشوف مسار الإضافة والحذف من غير سحابة.
+     */
+    private val drugList = mutableListOf(
+        Drug("dr1", "Augmentin 1g", "قرص كل 12 ساعة لمدة 5 أيام", 0.0, true),
+        Drug("dr2", "Brufen 600", "قرص عند اللزوم", 0.0, true),
+        Drug("dr3", "Flagyl 500", "", 0.0, false)
+    )
+
+    override fun drugs(): List<Drug> = drugList.toList()
+
+    override fun addDrug(d: Drug): WriteReceipt {
+        drugList.removeAll { it.id == d.id }
+        drugList.add(d)
+        queue("drugs", d.id)
+        return WriteReceipt("drugs", d.id, WriteState.QUEUED)
+    }
+
+    override fun updateDrug(d: Drug): WriteReceipt {
+        val idx = drugList.indexOfFirst { it.id == d.id }
+        if (idx < 0) return WriteReceipt("drugs", d.id, WriteState.FAILED)
+        drugList[idx] = d
+        queue("drugs", d.id)
+        return WriteReceipt("drugs", d.id, WriteState.QUEUED)
+    }
+
+    override fun deleteDrug(id: String): WriteReceipt {
+        val existed = drugList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("drugs", id, WriteState.FAILED)
+        queue("drugs", id)
+        return WriteReceipt("drugs", id, WriteState.QUEUED)
     }
 
     override fun clinicName(): String = "عيادة تجريبية"
@@ -784,6 +947,8 @@ class DemoRepo(
 
     override fun storePaysOf(storeId: String): List<StorePay> =
         storePayList.filter { it.storeId == storeId }.sortedBy { it.at }
+
+    override fun allStorePays(): List<StorePay> = storePayList.toList()
 
     override fun loadStores(onDone: (Boolean) -> Unit) { onDone(true) }
 

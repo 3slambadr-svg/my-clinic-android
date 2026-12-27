@@ -2,6 +2,7 @@ package com.drbadr.myclinic.core
 
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.WriteBatch
 import org.json.JSONArray
@@ -103,6 +104,47 @@ class FirestoreRepo(
      * بيتحط فوقه. مقصور على اللي في الطابور، مش كل المستندات.
      */
     private val cloudDocs = mutableMapOf<String, Map<String, DocumentSnapshot>>()
+
+    /**
+     * المستمعين المفتوحين على مسارات التحميل. المرآة كانت بتتقري مرة واحدة عند الدخول،
+     * فحجز اتشال على الصفحة كان يفضل في الطابور، والدفعة تتأخر لحد «زامن» — والاتنين
+     * بيوصلوا دلوقتي مع كل تغيير.
+     */
+    private val liveRegistrations = mutableListOf<ListenerRegistration>()
+
+    /**
+     * بيتنادى لما المرآة تتغير من برّه — الشاشة بتعيد الرسم بـ `bumpRevision`.
+     * لما يتحط، والمرآة تكون محمّلة، المستمعين بيتفتحوا على طول.
+     */
+    var onLiveChange: (() -> Unit)? = null
+        set(value) { field = value; attachLive() }
+
+    /** مستمع لحظي على نفس مسارات `loadAll` (١١ مجموعة): نفس `fill` بتاع التحميل، بس مع كل تغيير. */
+    private fun attachLive() {
+        if (readOnly) return
+        if (onLiveChange == null) return
+        if (liveRegistrations.isNotEmpty()) return
+        // مفيش مرآة بعد: `loadAll` هتنادي تاني لما تخلص بنجاح.
+        if (!loaded) return
+        for (name in LIVE_COLLECTIONS) {
+            val reg = clinic.collection(name).limit(2000).addSnapshotListener { snap, error ->
+                if (error != null || snap == null) return@addSnapshotListener
+                // نفس مسار التحميل بالحرف: السحابة الأول وبعدها اللي في الطابور فوقها.
+                fill(name, snap.documents)
+                // السحابة ردّت فعلًا: «القراية من الكاش بس» مابقتش صحيحة، وسطر
+                // «مش قادر أقرا» (`Money.couldNotRead`) لازم يقفل وهو شايف صفوف حقيقية.
+                if (!snap.metadata.isFromCache) fromCacheOnly = false
+                onLiveChange?.invoke()
+            }
+            liveRegistrations.add(reg)
+        }
+    }
+
+    /** الخروج أو تبديل الحساب: المستمعين بيتقفلوا — حساب تاني مابيسمعش لحساب قبله. */
+    private fun stopLive() {
+        liveRegistrations.forEach { runCatching { it.remove() } }
+        liveRegistrations.clear()
+    }
     /**
      * اللي نزل فعلًا في آخر تحميل ناجح لكل مجموعة. ده الدليل الوحيد اللي بيسمح لسطر
      * يقول «اتحفظ»: المستند موجود في تحميل نجح، ومفيش عليه شغل في الطابور، والسحابة
@@ -207,6 +249,8 @@ class FirestoreRepo(
                         // اللي في الطابور هو العيادة دلوقتي، فبيتحط على الشاشة. والشرط
                         // بقى «القراية ممكن تكون ناقصة» مش «فيه استثناء» بس.
                         if (failed != null || fromCacheOnly) PENDING_COLLECTIONS.forEach { overlayPending(it) }
+                        // والقراية الناجحة بتفتح المستمع اللحظي — من نفس المسارات.
+                        if (failed == null) attachLive()
                         onDone(failed == null, failed)
                     }
                 }
@@ -606,6 +650,7 @@ class FirestoreRepo(
         followUpList.clear(); serviceList.clear(); expenseList.clear(); supplyList.clear()
         rxList.clear(); discountList.clear(); storeList.clear(); storePayList.clear()
         pendingWrites.clear(); writeStates.clear(); loadedIds.clear()
+        stopLive()
         loaded = false; lastError = null; unreadableDates = 0
         Outbox.parkForSignOut()
     }
@@ -1505,6 +1550,13 @@ class FirestoreRepo(
  * المجموعات اللي المرآة بتعرضها من السحابة — وهي نفسها اللي ممكن يكون فيها شغل لسه في
  * الطابور. مصدر واحد للاتنين: قايمة `loadAll` وقايمة الشغل المعلّق.
  */
+/**
+ * اللي بيتابع لحظياً والتطبيق مفتوح: **نفس المسارات اللي `loadAll` بيقراها**،
+ * مش الحجوزات والدفعات بس. حجز أو دفعة أو مريض أو خصم بيتكتب من الصفحة لازم يوصل
+ * للشاشة وهو مفتوح — «زامن» مش بديل، لأن اللي بيشوف رقم قديم بيسجّل على أساسه.
+ */
+internal val LIVE_COLLECTIONS: List<String> get() = PENDING_COLLECTIONS
+
 internal val PENDING_COLLECTIONS = listOf(
     "patients", "bookings", "visits", "payments", "followups", "discounts",
     "services", "expenses", "supplies", "prescriptions", "drugs"

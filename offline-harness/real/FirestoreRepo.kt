@@ -2,6 +2,7 @@ package com.drbadr.myclinic.core
 
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.WriteBatch
 import org.json.JSONArray
@@ -69,6 +70,16 @@ class FirestoreRepo(
     var lastError: String? = null
         private set
 
+    /**
+     * عدد السجلات اللي تاريخها مش مفهوم في آخر تحميل. صفر = كل التواريخ اتقرت.
+     *
+     * قبل كده النص اللي مايتقراش كان بياخد تاريخ النهاردة بهدوء، فسجل قديم كان بيطلع
+     * في نص الكشف كأنه النهاردة. دلوقتي بيتحفظ ١٩٧٠ (واضح إنه غلط) والعدد ده بيطلع في
+     * شريط فوق الشاشات — السجل بيفضل باين، والغلط بيبان.
+     */
+    var unreadableDates: Int = 0
+        private set
+
     private val patientList = mutableListOf<Patient>()
     private val bookingList = mutableListOf<Booking>()
     private val visitList = mutableListOf<Visit>()
@@ -80,6 +91,8 @@ class FirestoreRepo(
     private val storeList = mutableListOf<Store>()
     private val storePayList = mutableListOf<StorePay>()
     private val rxList = mutableListOf<Prescription>()
+    /** قايمة الأدوية المحفوظة — مجموعة `drugs`، نفس اللي الصفحة بتقراها وتكتبها. */
+    private val drugList = mutableListOf<Drug>()
     /** خصومات على مستوى الملف — الصفحة بتطرحها من الرصيد، والتطبيق ماكانش بيقراها. */
     private val discountList = mutableListOf<DiscountRec>()
 
@@ -91,6 +104,47 @@ class FirestoreRepo(
      * بيتحط فوقه. مقصور على اللي في الطابور، مش كل المستندات.
      */
     private val cloudDocs = mutableMapOf<String, Map<String, DocumentSnapshot>>()
+
+    /**
+     * المستمعين المفتوحين على مسارات التحميل. المرآة كانت بتتقري مرة واحدة عند الدخول،
+     * فحجز اتشال على الصفحة كان يفضل في الطابور، والدفعة تتأخر لحد «زامن» — والاتنين
+     * بيوصلوا دلوقتي مع كل تغيير.
+     */
+    private val liveRegistrations = mutableListOf<ListenerRegistration>()
+
+    /**
+     * بيتنادى لما المرآة تتغير من برّه — الشاشة بتعيد الرسم بـ `bumpRevision`.
+     * لما يتحط، والمرآة تكون محمّلة، المستمعين بيتفتحوا على طول.
+     */
+    var onLiveChange: (() -> Unit)? = null
+        set(value) { field = value; attachLive() }
+
+    /** مستمع لحظي على نفس مسارات `loadAll` (١١ مجموعة): نفس `fill` بتاع التحميل، بس مع كل تغيير. */
+    private fun attachLive() {
+        if (readOnly) return
+        if (onLiveChange == null) return
+        if (liveRegistrations.isNotEmpty()) return
+        // مفيش مرآة بعد: `loadAll` هتنادي تاني لما تخلص بنجاح.
+        if (!loaded) return
+        for (name in LIVE_COLLECTIONS) {
+            val reg = clinic.collection(name).limit(2000).addSnapshotListener { snap, error ->
+                if (error != null || snap == null) return@addSnapshotListener
+                // نفس مسار التحميل بالحرف: السحابة الأول وبعدها اللي في الطابور فوقها.
+                fill(name, snap.documents)
+                // السحابة ردّت فعلًا: «القراية من الكاش بس» مابقتش صحيحة، وسطر
+                // «مش قادر أقرا» (`Money.couldNotRead`) لازم يقفل وهو شايف صفوف حقيقية.
+                if (!snap.metadata.isFromCache) fromCacheOnly = false
+                onLiveChange?.invoke()
+            }
+            liveRegistrations.add(reg)
+        }
+    }
+
+    /** الخروج أو تبديل الحساب: المستمعين بيتقفلوا — حساب تاني مابيسمعش لحساب قبله. */
+    private fun stopLive() {
+        liveRegistrations.forEach { runCatching { it.remove() } }
+        liveRegistrations.clear()
+    }
     /**
      * اللي نزل فعلًا في آخر تحميل ناجح لكل مجموعة. ده الدليل الوحيد اللي بيسمح لسطر
      * يقول «اتحفظ»: المستند موجود في تحميل نجح، ومفيش عليه شغل في الطابور، والسحابة
@@ -147,6 +201,7 @@ class FirestoreRepo(
 
     /** تحميل كل المجموعات. بترجع عدد اللي اتحمّل، أو -1 لو فشلت. */
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
+        unreadableDates = 0
         val collections = PENDING_COLLECTIONS
         // مستند العيادة: إعداد واحد بنحتاجه (overdueDays). قراءة مستند واحد، مرة عند الفتح.
         clinic.get()
@@ -194,6 +249,8 @@ class FirestoreRepo(
                         // اللي في الطابور هو العيادة دلوقتي، فبيتحط على الشاشة. والشرط
                         // بقى «القراية ممكن تكون ناقصة» مش «فيه استثناء» بس.
                         if (failed != null || fromCacheOnly) PENDING_COLLECTIONS.forEach { overlayPending(it) }
+                        // والقراية الناجحة بتفتح المستمع اللحظي — من نفس المسارات.
+                        if (failed == null) attachLive()
                         onDone(failed == null, failed)
                     }
                 }
@@ -254,7 +311,10 @@ class FirestoreRepo(
             else docs.filter { it.id in queued }.associateBy { it.id }
         loadedIds[name] = docs.map { it.id }.toMutableSet()
         clearRows(name)
-        docs.forEach { d -> rowOf(name, d.id, DocFields(d))?.let { mergeRow(name, it) } }
+        docs.forEach { d ->
+            rowOf(name, d.id, DocFields(d), onUnreadableDate = { unreadableDates++ })
+                ?.let { mergeRow(name, it) }
+        }
     }
 
     /** المرآة بتتصفّر للمجموعة اللي جاية من السحابة، قبل ما تتعبى. */
@@ -270,6 +330,7 @@ class FirestoreRepo(
             "expenses" -> expenseList.clear()
             "supplies" -> supplyList.clear()
             "prescriptions" -> rxList.clear()
+            "drugs" -> drugList.clear()
             "stores" -> storeList.clear()
             "storePays" -> storePayList.clear()
         }
@@ -289,9 +350,44 @@ class FirestoreRepo(
             "expenses" -> expenseList.removeAll { it.id in ids }
             "supplies" -> supplyList.removeAll { it.id in ids }
             "prescriptions" -> rxList.removeAll { it.id in ids }
+            "drugs" -> drugList.removeAll { it.id in ids }
             "stores" -> storeList.removeAll { it.id in ids }
             "storePays" -> storePayList.removeAll { it.id in ids }
         }
+    }
+
+    /**
+     * مستند واحد اتغير على السيرفر والتطبيق مفتوح: بيتحط في المرآة مكان نظيره.
+     *
+     * ده اللي بيخلي الشاشة تتحرك وهو قاعد عليها. قبل كده مفيش طريق بيوصل تغيير من
+     * عميل تاني للمرآة غير قراية كاملة، والقراية الكاملة بتقرا كل مستندات العيادة؛
+     * المستند اللي وصل من المستمع مدفوع تمنه مرة واحدة (قراية واحدة)، فتحويله لصف
+     * هو كل التكلفة.
+     *
+     * `overlayPending` بعد كل مستند: اللي في الطابور فوق السحابة دايماً — نفس قاعدة
+     * `fill` — وإلا دفعة لسه ما اترفعتش تختفي من الشاشة أول ما السحابة ترد.
+     */
+    fun applyLiveDoc(name: String, doc: DocumentSnapshot) {
+        if (name !in PENDING_COLLECTIONS || !loaded) return
+        val key = "$name/${doc.id}"
+        cloudPending[key] = doc.metadata.hasPendingWrites()
+        val row = rowOf(name, doc.id, DocFields(doc), onUnreadableDate = { unreadableDates++ })
+        if (row == null) {
+            removeRows(name, setOf(doc.id))
+            loadedIds[name]?.remove(doc.id)
+        } else {
+            mergeRow(name, row)
+            loadedIds[name]?.add(doc.id)
+        }
+        overlayPending(name)
+    }
+
+    /** مستند اتمسح على السيرفر: بيتشال من المرآة، وإلا الدكتور يفتحه ويكتبه تاني. */
+    fun removeLiveDoc(name: String, id: String) {
+        if (name !in PENDING_COLLECTIONS) return
+        removeRows(name, setOf(id))
+        loadedIds[name]?.remove(id)
+        overlayPending(name)
     }
 
     /**
@@ -311,6 +407,7 @@ class FirestoreRepo(
             "expenses" -> { val r = row as Expense; expenseList.removeAll { it.id == r.id }; expenseList.add(r) }
             "supplies" -> { val r = row as Supply; supplyList.removeAll { it.id == r.id }; supplyList.add(r) }
             "prescriptions" -> { val r = row as Prescription; rxList.removeAll { it.id == r.id }; rxList.add(r) }
+            "drugs" -> { val r = row as Drug; drugList.removeAll { it.id == r.id }; drugList.add(r) }
             "stores" -> { val r = row as Store; storeList.removeAll { it.id == r.id }; storeList.add(r) }
             "storePays" -> { val r = row as StorePay; storePayList.removeAll { it.id == r.id }; storePayList.add(r) }
         }
@@ -329,8 +426,8 @@ class FirestoreRepo(
 
     /** الوقت ممكن يكون ISO كامل، أو «HH:mm» زي ما الصفحة بتكتب، أو مفيش. */
     private fun instantOrTime(iso: String, time: String, date: String): Instant {
-        if (iso.isNotBlank()) return instant(iso)
-        val d = localDate(date)
+        if (iso.isNotBlank()) return instant(iso) ?: unknownInstant("bookings.at") { unreadableDates++ }
+        val d = localDate(date) ?: unknownDate("bookings.date") { unreadableDates++ }
         val m = Regex("^(\\d{1,2}):(\\d{2})").find(com.drbadr.myclinic.core.Fmt.latinDigits(time.trim()))
         if (m != null) {
             val h = m.groupValues[1].toIntOrNull() ?: 0
@@ -376,10 +473,90 @@ class FirestoreRepo(
             .sortedBy { it.due }
     override fun visitsOf(patientId: String): List<Visit> = visitList.filter { it.patientId == patientId }
     override fun paymentsOf(patientId: String): List<Payment> = paymentList.filter { it.patientId == patientId }
-    override fun services(): List<Service> = serviceList.toList()
+    /**
+     * الخدمات بترتيب الصفحة، مش بترتيب المستندات.
+     *
+     * السحابة بترجع المجموعة بترتيب الـid، والـid عشوائي — فالخدمات كانت بتطلع
+     * بترتيب مختلف كل ما الدكتور يضيف واحدة. الصفحة بتفرز بـ`SERVICE_ORDER`
+     * (`orderedServices()` في app.js)، والفرز بقى هنا في المستودع عشان كل شاشة
+     * (الإعدادات، الحجز، الحساب) تشوف نفس الترتيب من غير ما كل واحدة تفرز لوحدها.
+     */
+    override fun services(): List<Service> = ServiceOrder.ordered(serviceList)
     override fun expenses(): List<Expense> = expenseList.toList()
     override fun supplies(): List<Supply> = supplyList.toList()
     override fun prescriptions(): List<Prescription> = rxList.toList()
+
+    override fun drugs(): List<Drug> = drugList.toList()
+
+    override fun addDrug(d: Drug): WriteReceipt {
+        refuseWrite("حفظ دوا")
+        drugList.removeAll { it.id == d.id }
+        drugList.add(d)
+        return write("drugs", d.id, drugFields(d))
+    }
+
+    override fun updateDrug(d: Drug): WriteReceipt {
+        val idx = drugList.indexOfFirst { it.id == d.id }
+        if (idx < 0) return WriteReceipt("drugs", d.id, WriteState.FAILED)
+        val old = drugList[idx]
+        drugList[idx] = d
+        // `update()` مش `set(merge)`: التعديل على مستند قايم، ولو المستند اتمسح من
+        // الصفحة مايتعملش سجل جديد بنفس المعرّف — بيتشال من الشاشة زي أي تعديل على سجل مش موجود.
+        return patchExisting("drugs", d.id, drugFields(d)) { drugList[idx] = old }
+    }
+
+    /**
+     * حقول مستند الدوا — نفس أسماء وأشكال الصفحة (`drugModal` / `drug` في `app.js`):
+     * `name`, `dose`, `price` (رقم), `active` (بولين).
+     */
+    private fun drugFields(d: Drug): Map<String, Any?> = mapOf(
+        "name" to d.name,
+        "dose" to d.dose,
+        "price" to d.price,
+        "active" to d.active,
+        "updatedBy" to uid,
+        "updatedAt" to Instant.now().toString()
+    )
+
+    override fun deleteDrug(id: String): WriteReceipt {
+        refuseWrite("مسح دوا")
+        val existed = drugList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("drugs", id, WriteState.FAILED)
+        val key = "drugs/$id"
+        writeStates[key] = WriteState.QUEUED
+        val queuedRev = Outbox.revOf("drugs", id)
+        clinic.collection("drugs").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("drugs", id, queuedRev) }
+            .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
+                writeStates[key] = WriteState.QUEUED
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي:
+                // الدوا كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("drugs", id, uid)
+                Outbox.schedule()
+                lastError = "حذف دوا $id فشل: ${e.message}"
+            }
+        return WriteReceipt("drugs", id, writeState("drugs", id))
+    }
+
+    override fun deletePrescription(id: String): WriteReceipt {
+        refuseWrite("مسح روشتة")
+        val existed = rxList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("prescriptions", id, WriteState.FAILED)
+        val key = "prescriptions/$id"
+        writeStates[key] = WriteState.QUEUED
+        val queuedRev = Outbox.revOf("prescriptions", id)
+        clinic.collection("prescriptions").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("prescriptions", id, queuedRev) }
+            .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
+                writeStates[key] = WriteState.QUEUED
+                Outbox.enqueueDelete("prescriptions", id, uid)
+                Outbox.schedule()
+                lastError = "حذف روشتة $id فشل: ${e.message}"
+            }
+        return WriteReceipt("prescriptions", id, writeState("prescriptions", id))
+    }
 
     override fun addPrescription(p: Prescription, notes: String): WriteReceipt {
         refuseWrite("حفظ روشتة")
@@ -473,7 +650,8 @@ class FirestoreRepo(
         followUpList.clear(); serviceList.clear(); expenseList.clear(); supplyList.clear()
         rxList.clear(); discountList.clear(); storeList.clear(); storePayList.clear()
         pendingWrites.clear(); writeStates.clear(); loadedIds.clear()
-        loaded = false; lastError = null
+        stopLive()
+        loaded = false; lastError = null; unreadableDates = 0
         Outbox.parkForSignOut()
     }
 
@@ -565,6 +743,8 @@ class FirestoreRepo(
         clinic.set(mapOf("expenseCats" to list), com.google.firebase.firestore.SetOptions.merge())
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED }
             .addOnFailureListener { e ->
+                // رفض نهائي = FAILED، مش QUEUED أبدي على كتابة مالهاش طابور.
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
                 lastError = "$action فشل: ${e.message}"
             }
@@ -627,6 +807,47 @@ class FirestoreRepo(
             "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )) { bookingList.removeAll { it.id == b.id } }
+    }
+
+    /**
+     * نقل حجز للنهاردة (rollover) — **الحقول اللي النقل بيغيّرها بس**.
+     *
+     * ليه مش [addBooking]: الكتابة الكاملة بتبعت المستند كله، فأي دفعة أو تعديل حد
+     * تاني كتبه على نفس الحجز في نفس اللحظة بيتمسح. والـrollover بيلف كل يوم لوحده،
+     * فده مش احتمال نادر — ده مسح صامت لفلوس بيتكرر كل ليلة.
+     */
+    override fun rollBooking(b: Booking): WriteReceipt {
+        refuseWrite("نقل حجز")
+        val idx = bookingList.indexOfFirst { it.id == b.id }
+        if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
+        bookingList[idx] = b
+        return patchExisting("bookings", b.id, mapOf(
+            "date" to b.date.toString(),
+            "origDate" to (b.origDate?.toString() ?: ""),
+            "rollFrom" to (b.rollFrom?.toString() ?: ""),
+            "rollCount" to b.rollCount,
+            "rolledAt" to (b.rolledAt?.toString() ?: ""),
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        )) { bookingList.removeAll { it.id == b.id } }
+    }
+
+    /**
+     * نقل متابعة للنهاردة — نفس سبب [rollBooking]: الكتابة الكاملة (`addFollowUp`)
+     * بتبعت المستند كله فبتمسح أي تعديل حد تاني كتبه على المتابعة. هنا الحقول الخمسة بس.
+     */
+    override fun rollFollowUp(f: FollowUp): WriteReceipt {
+        refuseWrite("نقل متابعة")
+        val idx = followUpList.indexOfFirst { it.id == f.id }
+        if (idx < 0) return WriteReceipt("followups", f.id, WriteState.FAILED)
+        followUpList[idx] = f
+        return patchExisting("followups", f.id, mapOf(
+            "date" to f.due.toString(),
+            "origDate" to (f.origDate?.toString() ?: ""),
+            "rollFrom" to (f.rollFrom?.toString() ?: ""),
+            "rollCount" to f.rollCount,
+            "rolledAt" to (f.rolledAt?.toString() ?: ""),
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        )) { followUpList.removeAll { it.id == f.id } }
     }
 
     /**
@@ -754,8 +975,12 @@ class FirestoreRepo(
                 clinic.collection("followups").document(f.id).delete()
                     .addOnSuccessListener { writeStates[fk] = WriteState.ACKED; Outbox.removeIfUnchanged("followups", f.id, queuedRevF) }
                     .addOnFailureListener { e ->
+                        if (refusedForGood(fk, e)) return@addOnFailureListener
                         writeStates[fk] = WriteState.QUEUED
-                        lastError = "حذف متابعة ${f.id} فشل: ${e.message}"
+                        // المسح كان بيضيع: الشاشة قالت «اتمسح» والسحابة لسه فيها السجل.
+                        Outbox.enqueueDelete("followups", f.id, uid)
+                        Outbox.schedule()
+                        lastError = "حذف متابعة ${f.id} فشل — اتسجل في الطابور: ${e.message}"
                     }
             }
         }
@@ -879,6 +1104,14 @@ class FirestoreRepo(
             "rollFrom" to (f.rollFrom?.toString() ?: ""),
             "rolledAt" to (f.rolledAt?.toString() ?: ""),
             "bookingId" to f.bookingId, "closedAt" to f.closedAt,
+            // نفس الحقلين اللي الصفحة بتكتبهم مع «حضر» و«لم يحضر» (`app.js:5213`، 5242).
+            // من غيرهم المتابعة اللي حضرت من التطبيق مش بتتعدّ في تقرير الصفحة أصلًا.
+            "lastAction" to f.lastAction,
+            "lastActionAt" to (f.lastActionAt?.toString() ?: ""),
+            // نفس الحقلين اللي الصفحة بتكتبهم مع الغياب (`app.js:5245`). من غير
+            // `missedOn` الصفحة مابتقدرش تعرض «رجّعه النهاردة» لغياب اتسجل من التطبيق.
+            "missedOn" to (f.missedOn?.toString() ?: ""),
+            "prevDate" to (f.prevDate?.toString() ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )
         return if (existed) patchExisting("followups", f.id, fuFields) { followUpList.removeAll { it.id == f.id } }
@@ -896,7 +1129,9 @@ class FirestoreRepo(
         val updated = reprice(visitList[idx], price, discount)
         visitList[idx] = updated
         return patchExisting("visits", visitId, mapOf(
-            "price" to updated.total, "discount" to discount,
+            // الخصم اللي `reprice` حسبه، مش الرقم اللي اتقال في الحوار: السعر المخزّن
+            // هو الصافي، فالخصم لازم يفضل = البنود − السعر وإلا المستند بيقول رقمين.
+            "price" to updated.total, "discount" to updated.discount,
             // البنود بتتكتب كمان: المبلغ الجديد ممكن يزوّد على أول بند، و`items` هو
             // اللي بيخلي مجموع العمود = الكارت.
             "items" to updated.services.map {
@@ -912,6 +1147,8 @@ class FirestoreRepo(
 
     override fun storePaysOf(storeId: String): List<StorePay> =
         storePayList.filter { it.storeId == storeId }.sortedBy { it.at }
+
+    override fun allStorePays(): List<StorePay> = storePayList.toList()
 
     /**
      * قراءة الاستورات ودفعاتها — مرة واحدة عند فتح شاشة المستلزمات.
@@ -1108,6 +1345,7 @@ class FirestoreRepo(
         clinic.set(mapOf("supplyTemplate" to clean), com.google.firebase.firestore.SetOptions.merge())
             .addOnSuccessListener { writeStates[key] = WriteState.ACKED }
             .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
                 writeStates[key] = WriteState.QUEUED
                 lastError = "حفظ نص رسالة المستلزمات فشل: ${e.message}"
             }
@@ -1312,9 +1550,16 @@ class FirestoreRepo(
  * المجموعات اللي المرآة بتعرضها من السحابة — وهي نفسها اللي ممكن يكون فيها شغل لسه في
  * الطابور. مصدر واحد للاتنين: قايمة `loadAll` وقايمة الشغل المعلّق.
  */
+/**
+ * اللي بيتابع لحظياً والتطبيق مفتوح: **نفس المسارات اللي `loadAll` بيقراها**،
+ * مش الحجوزات والدفعات بس. حجز أو دفعة أو مريض أو خصم بيتكتب من الصفحة لازم يوصل
+ * للشاشة وهو مفتوح — «زامن» مش بديل، لأن اللي بيشوف رقم قديم بيسجّل على أساسه.
+ */
+internal val LIVE_COLLECTIONS: List<String> get() = PENDING_COLLECTIONS
+
 internal val PENDING_COLLECTIONS = listOf(
     "patients", "bookings", "visits", "payments", "followups", "discounts",
-    "services", "expenses", "supplies", "prescriptions"
+    "services", "expenses", "supplies", "prescriptions", "drugs"
 )
 
 /** خصم كما هو في مجموعة `discounts` — بالتاريخ والملاحظة، مش المبلغ بس. */
@@ -1362,18 +1607,34 @@ private fun itemRows(v: Any?): List<*> = when (v) {
     else -> emptyList<Any>()
 }
 
-internal fun localDate(s: String): LocalDate =
-    runCatching { LocalDate.parse(s.take(10)) }.getOrDefault(LocalDate.now())
+/**
+ * تاريخ، أو null لو النص مش تاريخ.
+ *
+ * قبل كده كان بيرجع تاريخ النهاردة لما النص مايتقراش: سجل قديم كان بيظهر النهاردة،
+ * وسطر خصم كان بيتشال من الكشف خالص. «مش عارف» لازم تفضل «مش عارف» — النداء اللي
+ * مش قادر يقرا التاريخ لازم يعرف إنه مش قادر، مش يستلم بديل بهدوء.
+ */
+internal fun localDate(s: String): LocalDate? =
+    runCatching { LocalDate.parse(s.take(10)) }.getOrNull()
 
-internal fun instant(s: String): Instant =
-    runCatching { Instant.parse(s) }
-        .recoverCatching { localDate(s).atStartOfDay(ZoneId.systemDefault()).toInstant() }
-        .getOrDefault(Instant.now())
+internal fun instant(s: String): Instant? {
+    runCatching { Instant.parse(s) }.getOrNull()?.let { return it }
+    return localDate(s)?.atStartOfDay(ZoneId.systemDefault())?.toInstant()
+}
 
-internal fun bookingInstant(time: String, iso: String, date: String): Instant {
+/** اللي بيتحفظ مكان تاريخ مش مفهوم: ١٩٧٠ — مستحيل حد يفتكره تاريخ حجز حقيقي. */
+internal val unknownDay: LocalDate = LocalDate.of(1970, 1, 1)
+internal val unknownTime: Instant = Instant.EPOCH
+
+internal fun unknownDate(what: String, note: () -> Unit): LocalDate { note(); return unknownDay }
+internal fun unknownInstant(what: String, note: () -> Unit): Instant { note(); return unknownTime }
+
+internal fun bookingInstant(time: String, iso: String, date: String): Instant? {
     val d = localDate(date)
     val m = Regex("^(\\d{1,2}):(\\d{2})").find(Fmt.latinDigits(time.trim()))
-    if (m != null) {
+    // الساعة لوحدها مالهاش معنى من غير يوم: لو اليوم مش مفهوم بنروح لـ`at`، ولو
+    // `at` كمان مش مفهوم النداء بياخد ١٩٧٠ ويعدّ السجل. مش بنخترع يوم.
+    if (m != null && d != null) {
         val h = m.groupValues[1].toIntOrNull() ?: -1
         val mi = m.groupValues[2].toIntOrNull() ?: -1
         if (h in 0..23 && mi in 0..59) {
@@ -1381,7 +1642,7 @@ internal fun bookingInstant(time: String, iso: String, date: String): Instant {
         }
     }
     if (iso.isNotBlank()) return instant(iso)
-    return d.atStartOfDay(ZoneId.systemDefault()).toInstant()
+    return d?.atStartOfDay(ZoneId.systemDefault())?.toInstant()
 }
 
 internal fun methodOf(s: String): PayMethod {
@@ -1409,20 +1670,31 @@ private fun fuzzyMethodOf(s: String): PayMethod = when {
  * مستند أو بند طابور → صف المرآة. نفس أسماء الحقول اللي الصفحة والتطبيق بيكتبوها،
  * ومكان واحد بس لكل مجموعة.
  */
-internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (collection) {
+internal fun rowOf(
+    collection: String,
+    id: String,
+    f: RowFields,
+    /** بيتنده لما تاريخ في المستند مايتقراش. المستودع بيعدّهم؛ الاختبار بيسيبها فاضية. */
+    onUnreadableDate: () -> Unit = {}
+): Any? = when (collection) {
     "patients" -> Patient(
         id = id,
         name = f.str("name"),
         phone = f.str("phone"),
         address = f.str("address"),
-        note = f.str("notes").ifBlank { f.str("note") }
+        note = f.str("notes").ifBlank { f.str("note") },
+        // السن من المستند لو موجود (نص أو رقم)، وإلا فاضي — والورقة بتسيب خانته فاضية.
+        age = f.str("age").ifBlank {
+            if (f.has("age")) f.num("age").toLong().takeIf { it > 0L }?.toString() ?: "" else ""
+        }
     )
     "bookings" -> Booking(
         id = id,
         patientId = f.str("patientId"),
         patientName = f.str("patientName"),
-        date = localDate(f.str("date")),
-        at = bookingInstant(f.str("time"), f.str("at"), f.str("date")),
+        date = localDate(f.str("date")) ?: unknownDate("$collection/$id.date", onUnreadableDate),
+        at = bookingInstant(f.str("time"), f.str("at"), f.str("date"))
+            ?: unknownInstant("$collection/$id.at", onUnreadableDate),
         isFollowUp = f.bool("followUp") || f.str("fromFollowup").isNotBlank(),
         // معرّف المتابعة من المستند: الصفحة بتكتبه في `fromFollowup`، والتطبيق
         // القديم كان بيكتب boolean في نفس الحقل — «true»/«false» مش معرّف.
@@ -1437,10 +1709,13 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         serviceGross = f.num("serviceGross"),
         status = f.str("status").ifBlank { BookingStatus.BOOKED },
         cancelKind = f.str("cancelKind"),
-        origDate = f.str("origDate").takeIf { it.isNotBlank() }?.let { localDate(it) },
-        rollFrom = f.str("rollFrom").takeIf { it.isNotBlank() }?.let { localDate(it) },
+        origDate = f.str("origDate").takeIf { it.isNotBlank() }
+            ?.let { localDate(it) ?: unknownDate("$collection/$id.origDate", onUnreadableDate) },
+        rollFrom = f.str("rollFrom").takeIf { it.isNotBlank() }
+            ?.let { localDate(it) ?: unknownDate("$collection/$id.rollFrom", onUnreadableDate) },
         rollCount = f.num("rollCount").toInt(),
-        rolledAt = f.str("rolledAt").takeIf { it.isNotBlank() }?.let { instant(it) }
+        rolledAt = f.str("rolledAt").takeIf { it.isNotBlank() }
+            ?.let { instant(it) ?: unknownInstant("$collection/$id.rolledAt", onUnreadableDate) }
     )
     "visits" -> {
         // بنود الزيارة (`items` في SPEC 5.10) — من غيرها كشف الحساب بيفقد سطور الخدمات.
@@ -1460,7 +1735,7 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         Visit(
             id = id,
             patientId = f.str("patientId"),
-            at = instant(f.str("date")),
+            at = instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),
             services = lines,
             discount = f.num("discount"),
             priceOverride = if (f.has("price")) f.num("price") else null,
@@ -1473,7 +1748,7 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         patientId = f.str("patientId"),
         amount = f.num("amount"),
         method = methodOf(f.str("method")),
-        at = instant(f.str("date")),
+        at = instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),
         recordedBy = f.str("by").ifBlank { f.str("recordedBy") },
         note = f.str("note"),
         visitId = f.str("visitId")
@@ -1482,25 +1757,47 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         id = id,
         patientId = f.str("patientId"),
         patientName = f.str("patientName"),
-        due = localDate(f.str("date").ifBlank { f.str("due") }),
+        due = localDate(f.str("date").ifBlank { f.str("due") })
+            ?: unknownDate("$collection/$id.date", onUnreadableDate),
         note = f.str("notes").ifBlank { f.str("note") },
         done = f.bool("done"),
         cancelled = f.bool("cancelled"),
         everyDays = f.num("everyDays").toInt(),
         missedCount = f.num("missedCount").toInt(),
         rollCount = f.num("rollCount").toInt(),
-        origDate = f.str("origDate").takeIf { it.isNotBlank() }?.let { localDate(it) },
-        rollFrom = f.str("rollFrom").takeIf { it.isNotBlank() }?.let { localDate(it) },
-        rolledAt = f.str("rolledAt").takeIf { it.isNotBlank() }?.let { instant(it) },
+        origDate = f.str("origDate").takeIf { it.isNotBlank() }
+            ?.let { localDate(it) ?: unknownDate("$collection/$id.origDate", onUnreadableDate) },
+        rollFrom = f.str("rollFrom").takeIf { it.isNotBlank() }
+            ?.let { localDate(it) ?: unknownDate("$collection/$id.rollFrom", onUnreadableDate) },
+        rolledAt = f.str("rolledAt").takeIf { it.isNotBlank() }
+            ?.let { instant(it) ?: unknownInstant("$collection/$id.rolledAt", onUnreadableDate) },
         bookingId = f.str("bookingId"),
-        closedAt = f.str("closedAt")
+        closedAt = f.str("closedAt"),
+        // «حضر / لم يحضر / رجّعه» — الصفحة بتكتبهم وبتعدّ بيهم في التقرير، فالتطبيق
+        // بيقراهم زي أي حقل تاني في المستند مش بيفترضهم.
+        lastAction = f.str("lastAction"),
+        lastActionAt = f.str("lastActionAt").takeIf { it.isNotBlank() }
+            ?.let { instant(it) ?: unknownInstant("$collection/$id.lastActionAt", onUnreadableDate) },
+        // `missedOn` و`prevDate` بيتكتبوا مع «لم يحضر» في الصفحة (`app.js:5245`)،
+        // و`missedOn` هو اللي بيخلي «رجّعه النهاردة» يظهر عندها.
+        missedOn = f.str("missedOn").takeIf { it.isNotBlank() }
+            ?.let { localDate(it) ?: unknownDate("$collection/$id.missedOn", onUnreadableDate) },
+        prevDate = f.str("prevDate").takeIf { it.isNotBlank() }
+            ?.let { localDate(it) ?: unknownDate("$collection/$id.prevDate", onUnreadableDate) }
     )
     "discounts" -> DiscountRec(
         id, f.str("patientId"), f.num("amount"), f.str("date"), f.str("note"), f.str("createdAt")
     )
-    "services" -> Service(id, f.str("name"), f.num("price"), f.bool("active", true))
+    "services" -> Service(
+        id, f.str("name"), f.num("price"), f.bool("active", true),
+        // `order` ممكن مايكونش موجود في مستند قديم — و`null` مش صفر، لأن صفر ترتيب
+        // حقيقي والغياب معناه «مالهاش ترتيب» ([ServiceOrder]).
+        if (f.has("order")) f.num("order") else null
+    )
+    "drugs" -> Drug(id, f.str("name"), f.str("dose"), f.num("price"), f.bool("active", true))
     "expenses" -> Expense(
-        id, f.str("category").ifBlank { f.str("type") }, f.num("amount"), instant(f.str("date"))
+        id, f.str("category").ifBlank { f.str("type") }, f.num("amount"),
+        instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate)
     )
     "supplies" -> Supply(
         id, f.str("name"), f.num("qty").toInt(),
@@ -1520,7 +1817,8 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
         }
         Prescription(
             id, f.str("patientId"), f.str("patientName"),
-            instant(f.str("date").ifBlank { f.str("createdAt") }),
+            instant(f.str("date").ifBlank { f.str("createdAt") })
+                ?: unknownInstant("$collection/$id.date", onUnreadableDate),
             items,
             f.str("notes").ifBlank { f.str("note") }
         )
@@ -1529,7 +1827,8 @@ internal fun rowOf(collection: String, id: String, f: RowFields): Any? = when (c
     // المسار: السحابة الأول وبعدها الطابور.
     "stores" -> Store(id, f.str("name"), f.str("phone"), f.num("opening"))
     "storePays" -> StorePay(
-        id, f.str("storeId"), f.num("amount"), instant(f.str("date")),
+        id, f.str("storeId"), f.num("amount"),
+        instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate),
         f.str("note"), f.str("expenseId").ifBlank { null }
     )
     else -> null

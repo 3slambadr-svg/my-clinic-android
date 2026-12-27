@@ -29,6 +29,28 @@ object FakeServer {
     val log = mutableListOf<String>()
     fun reset() { docs.clear(); log.clear(); listeners.clear(); pendingDocs.clear(); mode = Mode.ONLINE }
 
+    /** بينده مستمع بالحالة الحالية — الـ SDK بيعمل ده لوحده، والفيك محتاج حد يقول له. */
+    fun fire(reg: ListenerRegistration) {
+        val cb = reg.cb ?: return
+        when (mode) {
+            Mode.ERROR -> cb(null, FirebaseFirestoreException("UNAVAILABLE: Unable to resolve host"))
+            else -> cb(snapshot(reg.path), null)
+        }
+    }
+
+    /**
+     * تغيير من عميل تاني: كل مستمع مفتوح على المجموعة بيتنادى بالحالة الجديدة،
+     * زي ما السحابة بتعمل لما حد يكتب من جهاز تاني.
+     */
+    fun notify(prefix: String) {
+        listeners.filter { it.active && it.path == prefix }.forEach { fire(it) }
+    }
+
+    fun snapshot(prefix: String): QuerySnapshot = QuerySnapshot(
+        docs.filterKeys { it.startsWith("$prefix/") }
+            .map { (p, d) -> DocumentSnapshot(p.substringAfterLast('/'), d, DocumentReference(p)) }
+    )
+
     private fun check(v: Any?) {
         when (v) {
             is org.json.JSONArray -> throw IllegalArgumentException("Invalid data. Unsupported type: org.json.JSONArray")
@@ -152,14 +174,20 @@ class Query(val path: String, val field: String? = null) {
     fun orderBy(field: String, direction: Direction): Query = this
     fun limit(n: Long): Query = Query(path, field)
     fun get(): Task<QuerySnapshot> = FakeServer.query(path)
+    /**
+     * زي الـ SDK بالحرف: بيسجّل، **وبيبعت الحالة الحالية على طول** (مش يستنى تغيير)،
+     * وبعدها كل تغيير بيوصل بـ `FakeServer.notify`. النسخة القديمة كانت بتسجّل بس
+     * ومابتندهش خالص — فمستمع مكسور كان بيعدّي.
+     */
     fun addSnapshotListener(l: (QuerySnapshot?, Exception?) -> Unit): ListenerRegistration {
-        val reg = ListenerRegistration(path)
+        val reg = ListenerRegistration(path, l)
         FakeServer.listeners.add(reg)
+        FakeServer.fire(reg)
         return reg
     }
 }
 
-class ListenerRegistration(val path: String) {
+class ListenerRegistration(val path: String, val cb: ((QuerySnapshot?, Exception?) -> Unit)? = null) {
     @Volatile var active = true
     fun remove() { active = false }
 }

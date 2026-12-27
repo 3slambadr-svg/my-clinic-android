@@ -19,9 +19,14 @@ import java.util.concurrent.TimeUnit
  * المزامنة في الخلفية — «التطبيق حي حتى وهو مقفول» (كلامه، 24/12 04:46).
  *
  * القواعد، وكلها من كلامه هو:
- *  - **مفيش تحميل كامل.** كل مجموعة بتتقرأ **بالجديد بس**: مستندات `updatedAt` أحدث من
+ *  - **مفيش تحميل كامل.** كل مجموعة بتتقرأ **بالجديد بس**: مستندات `createdAt` أحدث من
  *    آخر مزامنة محفوظة للمجموعة دي. تحميل تسع مجموعات كل ربع ساعة كان هيحرق حصة القراءة
  *    اليومية، وده اللي طلب صراحة إنه مايتكررش.
+ *  - **الحقل اللي بنسأل عليه `createdAt` مش `updatedAt`.** الصفحة — اللي هو والمساعد
+ *    بيسجلوا فيها — بتكتب `createdAt` على كل حجز ودفعة و`updatedAt` خالص مابيكتبهوش
+ *    (`app.js` / `firebase-sync.js`). وFirestore مابيرجّعش في استعلام مدى مستند مالوش
+ *    الحقل اللي بتسأل عليه، فالسؤال على `updatedAt` كان معناه إن كل حدث من الصفحة
+ *    مستحيل يوصل. الحدث الجديد هو السجل الجديد، فالحقل الصح هو تاريخ الإنشاء.
  *  - **آخر مزامنة مابيتقدمش لو الجولة فشلت.** جولة فاشلة بتقدّم العلامة = سجلات بتضيع
  *    بصمت، وده أسوأ من إشعار متأخر.
  *  - **مابيشتغلش والتطبيق مفتوح** — الشاشة بتقرأ بنفسها، ومفيش داعي لقراءة تانية.
@@ -40,7 +45,9 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             "supplies", "followups", "discounts", "prescriptions"
         )
         private const val PREFS = "sync"
-        private const val KEY = "last:"
+        // المفتاح بيتغيّر مع الحقل: علامة قديمة اتحسبت على `updatedAt` مالهاش معنى
+        // على `createdAt`، وخلطهم معناه إما حدث يعدي أو كل التاريخ القديم ينبّه مرة واحدة.
+        private const val KEY = "created:"
 
         // العلامة مختومة بـ uid: علامات حساب ممنوع تحكم على حساب تاني.
         private fun key(uid: String, collection: String) = KEY + uid + ":" + collection
@@ -79,11 +86,13 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         val found = mutableMapOf<String, List<DocumentSnapshot>>()
 
         for (name in COLLECTIONS) {
-            val since = lastSync(applicationContext, signedIn.uid, name) ?: continue   // أول جولة: بتثبت العلامة بس
+            val mark = lastSync(applicationContext, signedIn.uid, name) ?: continue   // أول جولة: بتثبت العلامة بس
+            // نفس نقطة البداية اللي المستمع بيمشي منها، بنفس هامش الأمان.
+            val since = EventFeed.sinceFrom(mark)
             val snap = try {
                 clinic.collection(name)
-                    .whereGreaterThan("updatedAt", since)
-                    .orderBy("updatedAt", Query.Direction.ASCENDING)
+                    .whereGreaterThan(EventFeed.EVENT_FIELD, since)
+                    .orderBy(EventFeed.EVENT_FIELD, Query.Direction.ASCENDING)
                     .limit(50)
                     .get()
                     .await()
@@ -102,6 +111,9 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
 
         // العلامة بتتقدم **بعد** ما كل الاستعلامات نجحت، مش قبلها.
         for (name in COLLECTIONS) setLastSync(applicationContext, signedIn.uid, name, runAt)
+
+        // قراءة كاملة نجحت: دي الحقيقة اللي الشاشة بتعرضها.
+        NotifyHealth.check(applicationContext, "المزامنة")
 
         val events = found.filterKeys { it == "bookings" || it == "payments" }
         if (events.isEmpty()) return Result.success()   // مفيش جديد: مفيش إشعار

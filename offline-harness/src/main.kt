@@ -449,6 +449,63 @@ fun main() {
     pcheck("restore.no_drugs_key.patient_written", (thirdRx.written["مرضى"] ?: -1).toString(), "1")
     pcheck("restore.no_drugs_key.drugs_untouched", rx.drugs().size.toString(), "3")
 
+    // ---------------------------------------------------------------- Q
+    // الشاشة مفتوحة، والحجز/الدفعة بيتكتبوا من جهاز تاني (الصفحة). المرآة كانت بتتقري
+    // مرة واحدة عند الدخول، فالشاشة تفضل على صورة قديمة لحد «زامن».
+    hdr("Q", "a change from another client reaches the mirror while the app is open")
+    FakeServer.reset(); Outbox.clear()
+    seed("patients/p-live", "name" to "منى", "phone" to "0100")
+    FakeServer.mode = FakeServer.Mode.ONLINE
+    val rq = FirestoreRepo("uid-doctor", readOnly = false)
+    var bumps = 0
+    rq.onLiveChange = { bumps++ }
+    rq.loadAll { _, _ -> }
+    println("after load: listeners=${FakeServer.listeners.count { it.active }} payments=${rq.paymentsOf("p-live").map { it.id }} bumps=$bumps")
+    pcheck("live.listener_is_open",
+        FakeServer.listeners.count { it.active }.toString(), PENDING_COLLECTIONS.size.toString())
+    pcheck("live.same_paths_as_loadAll",
+        FakeServer.listeners.filter { it.active }.map { it.path.removePrefix("$CLINIC/") }.sorted().joinToString(","),
+        PENDING_COLLECTIONS.sorted().joinToString(","))
+
+    // المساعد بياخد الفلوس على الصفحة
+    seed("payments/pay-live", "patientId" to "p-live", "amount" to 300.0, "method" to "كاش", "date" to day.toString())
+    FakeServer.notify("$CLINIC/payments")
+    println("after the other client took 300: payments=${rq.paymentsOf("p-live").map { it.id }} bumps=$bumps")
+    pcheck("live.payment_reaches_the_open_screen", rq.paymentsOf("p-live").map { it.id }.toString(), "[pay-live]")
+    pcheck("live.the_screen_is_told", if (bumps > 0) "bumped" else "silent", "bumped")
+
+    // حجز اتعمل على الصفحة، وبعدين اتشال: ممنوع يفضل في الطابور
+    seed("bookings/bk-live", "patientId" to "p-live", "patientName" to "منى",
+        "date" to day.toString(), "time" to "17:30", "status" to "booked", "price" to 300.0)
+    FakeServer.notify("$CLINIC/bookings")
+    println("booking from the page: ${rq.bookings().map { it.id }}")
+    pcheck("live.booking_from_the_page_arrives", rq.bookings().map { it.id }.toString(), "[bk-live]")
+    FakeServer.docs.remove("$CLINIC/bookings/bk-live")
+    FakeServer.notify("$CLINIC/bookings")
+    println("booking deleted on the page: ${rq.bookings().map { it.id }}")
+    pcheck("live.deleted_booking_leaves_the_queue", rq.bookings().map { it.id }.toString(), "[]")
+
+    // والتحديث اللحظي ممنوع ياكل الشغل اللي في الطابور
+    Outbox.enqueue("payments", "pay-off", mapOf("patientId" to "p-live", "amount" to 150.0,
+        "method" to PayMethod.CASH.label, "date" to day.toString()), "uid-doctor")
+    FakeServer.notify("$CLINIC/payments")
+    println("live refresh with queued work: payments=${rq.paymentsOf("p-live").map { it.id }} state=${rq.writeState("payments", "pay-off")}")
+    pcheck("live.queued_work_survives_a_live_refresh",
+        rq.paymentsOf("p-live").map { it.id }.toString(), "[pay-live, pay-off]")
+    pcheck("live.queued_work_still_queued", rq.writeState("payments", "pay-off").toString(), "QUEUED")
+
+    // والقراءة اللحظية ممنوعة تكرر السطور: نفس اللقطة تاني وتاني = نفس الصفوف
+    FakeServer.notify("$CLINIC/payments")
+    FakeServer.notify("$CLINIC/payments")
+    println("after two more snapshots: payments=${rq.paymentsOf("p-live").map { it.id }} bookings=${rq.bookings().size}")
+    pcheck("live.no_duplicates_after_repeated_snapshots",
+        rq.paymentsOf("p-live").map { it.id }.toString(), "[pay-live, pay-off]")
+
+    // ولما المستودع يتصفّر (خروج)، المستمعين بيتقفلوا
+    rq.reset()
+    println("after reset: active listeners=${FakeServer.listeners.count { it.active }}")
+    pcheck("live.listeners_closed_on_reset", FakeServer.listeners.count { it.active }.toString(), "0")
+
     // ---------------------------------------------------------------- CROSS
     val crossFailures = crossFrontEnd()
 
@@ -1218,9 +1275,12 @@ fun crossFrontEnd(): Int {
     FakeServer.listeners.clear(); FakeServer.log.clear()
     EventFeed.start(wctx, "uid-active")
     val attached = waitFor(2000) { FakeServer.listeners.size >= 2 }
+    // ٤ مجموعات × ٢ مستمع (حدث + تغيير) = ٨ تسجيلات. التوقع القديم
+    // (bookings,payments) كان من وقت ما WATCHED كانت مجموعتين بمستمع واحد،
+    // وكان فاشل على 637bd259 قبل أي تعديل في الفرع ده (run 52153585443).
     check("eventfeed.active.attaches",
         "attached=$attached|paths=" + FakeServer.listeners.map { it.path.substringAfterLast('/') }.sorted().joinToString(","),
-        "attached=true|paths=bookings,payments")
+        "attached=true|paths=bookings,bookings,discounts,discounts,payments,payments,visits,visits")
     EventFeed.stop()
 
     // ---------------------------------------------------------------- X

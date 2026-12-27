@@ -17,8 +17,7 @@ import java.io.File
  */
 class OverlayWiringTest {
 
-    private fun source(): String {
-        val rel = "src/main/java/com/drbadr/myclinic/core/FirestoreRepo.kt"
+    private fun source(rel: String = "src/main/java/com/drbadr/myclinic/core/FirestoreRepo.kt"): String {
         val candidates = listOf(rel, "app/$rel")
         for (c in candidates) {
             val f = File(c)
@@ -87,6 +86,23 @@ class OverlayWiringTest {
         assertTrue(
             "النداء بقى مش محكوم بفشل التحميل — الشرط اللي قبله مافيهوش `failed`: …$guard",
             guard.contains("failed != null")
+        )
+    }
+
+    /**
+     * الشاشة المفتوحة بتتحدّث من جهاز تاني: المستودع بيفتح مستمع، والـ AppState بيربطه
+     * بإعادة الرسم. لو السطر ده اتشال، المرآة تفضل على صورة الدخول والشاشة ماتتحركش —
+     * وهي بالظبط الحاجة اللي `LiveRefreshTest` بيقيسها على السيرفر.
+     */
+    @Test
+    fun theOpenScreenIsToldWhenTheCloudChanges() {
+        val repo = flat(source())
+        assertTrue("loadAll لازم تفتح المستمع بعد تحميل ناجح", repo.contains("if (failed == null) attachLive()"))
+        assertTrue("reset لازم يقفل المستمع", repo.contains("stopLive()"))
+        val app = flat(source("src/main/java/com/drbadr/myclinic/ui/App.kt"))
+        assertTrue(
+            "AppState لازم يربط onLiveChange بإعادة الرسم",
+            app.contains("(value as? FirestoreRepo)?.onLiveChange = { bumpRevision() }")
         )
     }
 

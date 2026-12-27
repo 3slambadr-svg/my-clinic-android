@@ -11,28 +11,78 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 
 /**
- * المسار السريع: مستمع لحظي على السحابة والتطبيق مفتوح.
+ * المسار السريع: مستمع لحظي على السحابة، طول ما فيه حاجة مخلّية العملية عايشة.
  *
  * ليه ده مش FCM: مشروع العيادة على الخطة المجانية، وإرسال FCM محتاج Cloud Functions
  * على Blaze = بطاقة وفلوس، وهو رافض ده. المستمع بيقرا نفس قاعدة البيانات اللي
  * الصفحة بتكتب فيها، فالتنبيه بيوصل في حدود ثانية من غير أي سيرفر ومن غير أي حساب دفع.
  *
- * **بس والتطبيق مفتوح.** الاختيار ده مقصود:
- *  - خدمة في المقدمة ممنوعة في المواصفات (SPEC 15.3) — إشعار دايم في الشريط وبطارية.
- *  - مستمع في الخلفية أندرويد بيقتله، وقبل ما يقتله بياكل بطارية على قناة مفتوحة.
- *  - والتطبيق مقفول فيه المزامنة كل ربع ساعة ([SyncWorker])، فهي الغطاء.
+ * **الحقل اللي بنسأل عليه: `createdAt`، مش `updatedAt`.** ده مش تفضيل، ده الفرق بين
+ * تنبيه وتنبيه مابيوصلش أبدًا:
+ *  - الصفحة (`clinic-app/app.js`) بتكتب في كل حجز ودفعة `createdAt` وبس — مفيش
+ *    `updatedAt` خالص (`addRec` في app.js، و`Cloud.write` في firebase-sync.js
+ *    بيكتب السجل زي ما هو).
+ *  - Firestore مابيرجّعش في استعلام مدى أي مستند مالوش الحقل اللي بتسأل عليه.
+ *  - يعني كل حجز ودفعة اتسجلوا على الصفحة كانوا مستحيل يوصلوا، والخدمة الدايمة شغالة
+ *    والتنبيهات صامتة — اللي الدكتور شافه بالحرف.
+ *
+ * والتعديل (`updatedAt`) ليه مستمع تاني، بغذّي الشاشة وبس ومابينبّهش: التعديل مش حدث
+ * جديد (SPEC 12.1)، بس الشاشة لازم تشوفه.
  *
  * واللي بيمنع التكرار: أول لقطة من المستمع **مابتقولش حاجة** — بتتاخد كأساس.
  * والحدث بيتسجل في [EventLog]، فلو المزامنة شافته بعدين مش هتنبّه عليه تاني.
  *
- * التكلفة: أول لقطة ≤ 50 مستند لكل مجموعة (مستندات اتغيرت من آخر مزامنة)، وبعدها
- * قراية واحدة لكل حدث. فتح التطبيق عشر مرات في اليوم ≈ 1000 قراية، والسقف المجاني
- * 50,000 في اليوم.
+ * التكلفة: أول لقطة ≤ 50 مستند لكل مجموعة، وبعدها قراية واحدة لكل حدث. فتح التطبيق عشر
+ * مرات في اليوم ≈ 1000 قراية، والسقف المجاني 50,000 في اليوم.
  */
 object EventFeed {
 
-    private val WATCHED = listOf("bookings", "payments")
+    /**
+     * الحقل اللي بنسأل عليه «إيه الجديد» — اللي الصفحة والتطبيق بيكتبوه الاتنين.
+     * مصدر واحد للحقيقة: [SyncWorker] بيسأل على نفس الحقل، ولو اتغيّر هنا لازم يتغيّر هناك.
+     */
+    const val EVENT_FIELD = "createdAt"
+
+    /** مستمع التعديلات: الشاشة بس، من غير تنبيه. */
+    private const val CHANGE_FIELD = "updatedAt"
+
+    /**
+     * هامش أمان على العلامة. الطوابع الزمنية بتيجي من ساعتين مختلفتين (التليفون والصفحة)
+     * وبأطوال كسر مختلفة، فمقارنة نصية بينها ممكن تقلب على حدود الثانية. الهامش بيمنع
+     * حدث إنه يعدي، و[EventLog] بيمنع الهامش إنه يطلع تنبيه مكرر.
+     */
+    private const val LOOKBACK_SECONDS = 120L
+
+    /**
+     * كل تغيير بيوصل من المستمع — للشاشة، مش للإشعار.
+     *
+     * المستمع ده كان بيسجل إشعار للحجز الجديد وخلاص، والمرآة (اللي الشاشات بتقرا
+     * منها) مبتتغيّرش غير بقراية كاملة. فدفعة اتسجلت على الصفحة تفضل مش موجودة
+     * على التليفون، والدكتور يقرا رصيد قديم. النداء ده بيروح لـ[AppState.onLiveChange]
+     * اللي بيحط المستند في المرآة — مستند واحد لكل تغيير، وهو نفسه اللي المستمع
+     * قراه خلاص، فمفيش قراية زيادة.
+     */
+    var onChange: ((String, DocumentChange) -> Unit)? = null
+
+    /**
+     * اللي بيتابع لحظياً — **اللي بيحرّك فلوس بس**.
+     *
+     * `bookings` و`payments` كانوا الاتنين، والرصيد اللي على التليفون بيتغيّر كمان من
+     * `visits` (الكشف بيتسجّل كزيارة، وهي اللي بتزوّد المستحق) ومن `discounts` (بتقلّله).
+     * يعني مساعد سجّل كشف على الصفحة كان الدكتور يقرا رصيد قديم على التليفون، وهو قاعد
+     * على الشاشة — نفس الغلطة اللي المستمع اتعمل عشانها، بس من باب تاني.
+     *
+     * المرضى والمتابعات **بره القايمة عن قصد**: مش بيحرّكوا رصيد، وبيتعدلوا قليل،
+     * وكل مجموعة متابَعة بتكلّف لقطة أولى + قراية لكل تغيير على حساب الدكتور.
+     *
+     * التكلفة محسوبة: `attach` بيستعلم بنطاق `since` (آخر مزامنة ناقص ١٢٠ ثانية،
+     * والمزامنة كل ١٥ دقيقة) وبسقف `limit(50)` — مش لقطة كاملة. الزيادة دي أسوأ حالة
+     * ١٠٠ قراية لكل فتحة تطبيق (٥٠ + ٥٠)، والواقعي ٥-١٠، وفي اليوم أقل من ١٥٠ عادةً
+     * مقابل سقف ٥٠ ألف.
+     */
+    private val WATCHED = listOf("bookings", "payments", "visits", "discounts")
     private val registrations = mutableListOf<ListenerRegistration>()
+
     @Volatile
     private var running = false
 
@@ -65,8 +115,27 @@ object EventFeed {
             }
             if (running) return@launch
             running = true
-            for (name in WATCHED) attach(app, uid, name)
+            for (name in WATCHED) {
+                attach(app, uid, name, EVENT_FIELD, notify = true)
+                attach(app, uid, name, CHANGE_FIELD, notify = false)
+            }
         }
+    }
+
+    /**
+     * من الخدمة الدايمة.
+     *
+     * الخدمة بتخلّي العملية عايشة، والنظام لما يقتلها بيرجّعها لوحدها (START_STICKY)
+     * من غير أي `Activity`: مفيش `onResume` هيتنادى، فالمستمع كان بيفضل مقطوع
+     * والشريط بيقول «العيادة شغالة». النداء ده هو اللي بيرجّعه.
+     */
+    fun startFromService(ctx: Context) {
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
+        val uid = when (val a = AuthGate.current()) {
+            is CloudAuth.SignedIn -> a.uid
+            else -> return
+        }
+        start(ctx, uid)
     }
 
     fun stop() {
@@ -75,23 +144,42 @@ object EventFeed {
         running = false
     }
 
-    private fun attach(ctx: Context, uid: String, collection: String) {
+    /** نقطة البداية: علامة المزامنة، ومعاها هامش الأمان. */
+    internal fun sinceFrom(mark: String?): String {
+        if (mark.isNullOrBlank()) return Instant.now().toString()
+        val at = try {
+            Instant.parse(mark)
+        } catch (e: Exception) {
+            return Instant.now().toString()
+        }
+        return at.minusSeconds(LOOKBACK_SECONDS).toString()
+    }
+
+    private fun attach(ctx: Context, uid: String, collection: String, field: String, notify: Boolean) {
         // نفس علامة المزامنة: المستمع بيمشي من نفس النقطة، فمفيش حدث بيعدي مرتين.
-        val since = SyncWorker.lastSync(ctx, uid, collection) ?: Instant.now().toString()
+        val since = sinceFrom(SyncWorker.lastSync(ctx, uid, collection))
         var first = true
         val reg = Cloud.db().document(Cloud.CLINIC_PATH).collection(collection)
-            .whereGreaterThan("updatedAt", since)
-            .orderBy("updatedAt", Query.Direction.ASCENDING)
+            .whereGreaterThan(field, since)
+            .orderBy(field, Query.Direction.ASCENDING)
             .limit(50)
             .addSnapshotListener { snap, error ->
                 if (error != null || snap == null) return@addSnapshotListener
                 // أول لقطة = اللي موجود خلاص. مفيش إشعار عليها، وإلا كل فتحة تطبيق
                 // كانت هتفجّر كل حجوزات النهاردة.
+                //
+                // لكن الشاشة بتتغذّى من الأول لقطة كمان: لما يرجع التطبيق من الخلفية،
+                // اللقطة دي هي اللي فيها اللي اتغيّر وهو بره — وهي بالظبط اللي كان
+                // بيضيع قبل كده.
+                val baseline = first
                 if (first) {
                     first = false
-                    return@addSnapshotListener
+                    // الحقيقة اللي الشاشة بتعرضها: قراءة وصلت فعلاً، مش إذن مفتوح.
+                    NotifyHealth.check(ctx, if (notify) "المستمع" else "المستمع · تعديلات")
                 }
                 for (change in snap.documentChanges) {
+                    onChange?.invoke(collection, change)
+                    if (!notify || baseline) continue
                     // حجز جديد بس. تعديل مبلغ بعد كده مش حدث جديد (SPEC 12.1).
                     if (change.type != DocumentChange.Type.ADDED) continue
                     val doc = change.document
