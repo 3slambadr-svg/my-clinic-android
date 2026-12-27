@@ -40,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -180,6 +182,22 @@ sealed interface Route {
     }
 }
 
+/**
+ * المظهر: نهار، ليل، أو زي الموبايل.
+ *
+ * التالت هو اللي الدكتور طلبه: يقلّب الموبايل على الليل بعد المغرب والتطبيق يمشي وراه.
+ * مخزّن بمفتاح نصّي مش boolean — الـboolean مابيعرفش يفرّق بين «نهار» و«مش متحدّد».
+ */
+enum class ThemeMode(val key: String) {
+    LIGHT("light"),
+    DARK("dark"),
+    SYSTEM("system");
+
+    companion object {
+        fun of(key: String?): ThemeMode? = values().firstOrNull { it.key == key }
+    }
+}
+
 /** حالة التطبيق. كل حاجة بتتقرأ من هنا، ومفيش حالة مخبّية في شاشة. */
 class AppState(
     val demo: Boolean,
@@ -206,13 +224,58 @@ class AppState(
      */
     var offline by mutableStateOf(false)
     var pendingAfterUnlock by mutableStateOf<Route?>(null)
-    // الوضع الليلي بيتحفظ على الجهاز (SharedPreferences "clinic"/"theme_dark")، زي
-    // التطبيق القديم: من غير كده التطبيق بيرجع فاتح مع كل فتحة. والحفظ في الـ setter نفسه،
-    // لأن شاشة الإعدادات بتكتب state.dark مباشرة — أي كتابة لازم تتحفظ.
-    private var darkState by mutableStateOf(
-        appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
-            ?.getBoolean("theme_dark", false) ?: false
-    )
+    /**
+     * المظهر: نهار / ليل / **حسب النظام** — التالت ده اللي الدكتور طلبه.
+     *
+     * بيتحفظ على الجهاز بمفتاح `theme_mode`، والحفظ في الـ setter نفسه لأن شاشة
+     * الإعدادات بتكتب `themeMode` مباشرة — أي كتابة لازم تتحفظ.
+     *
+     * النسخ اللي قبل كده كانت بتحفظ boolean واحد (`theme_dark`)، فاللي اختار قبل
+     * التحديث بيفضل على اختياره: مفيش `theme_mode` ومفيش `theme_dark` = تنصيب جديد،
+     * والتنصيب الجديد بيمشي على الموبايل.
+     */
+    private var themeModeState by mutableStateOf(readThemeMode())
+
+    private fun readThemeMode(): ThemeMode {
+        val prefs = appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+            ?: return ThemeMode.SYSTEM
+        ThemeMode.of(prefs.getString("theme_mode", null))?.let { return it }
+        if (prefs.contains("theme_dark")) {
+            return if (prefs.getBoolean("theme_dark", false)) ThemeMode.DARK else ThemeMode.LIGHT
+        }
+        return ThemeMode.SYSTEM
+    }
+
+    var themeMode: ThemeMode
+        get() = themeModeState
+        set(value) {
+            themeModeState = value
+            appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+                ?.edit()
+                ?.putString("theme_mode", value.key)
+                // المفتاح القديم بيتكتب كمان: نسخة أقدم على نفس الجهاز (أو تراجع للخلف)
+                // لازم تلاقي اختيار واضح، مش ترجع لافتراضي تاني.
+                ?.putBoolean("theme_dark", value == ThemeMode.DARK)
+                ?.apply()
+        }
+
+    /**
+     * آخر قيمة لليل عند الموبايل نفسه — جذر الواجهة بيحدّثها كل رسم من
+     * `isSystemInDarkTheme()`. مخزّنة هنا عشان الشاشات اللي بتقرا [dark] (صف الوضع
+     * الليلي في الدرج، شيبس الإعدادات) تبقى متطابقة مع اللوحة المرسومة.
+     */
+    private var systemDarkState by mutableStateOf(false)
+    var systemDark: Boolean
+        get() = systemDarkState
+        set(value) { systemDarkState = value }
+
+    /** الوضع الفعلي للوحة: اختيار الدكتور، و«حسب النظام» بيمشي على [system]. */
+    fun darkFor(system: Boolean): Boolean = when (themeModeState) {
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+        ThemeMode.SYSTEM -> system
+    }
+
     /**
      * القفل التلقائي بعد كام دقيقة في الخلفية. صفر = مفيش قفل تلقائي.
      *
@@ -311,12 +374,8 @@ class AppState(
     }
 
     var dark: Boolean
-        get() = darkState
-        set(value) {
-            darkState = value
-            appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
-                ?.edit()?.putBoolean("theme_dark", value)?.apply()
-        }
+        get() = darkFor(systemDarkState)
+        set(value) { themeMode = if (value) ThemeMode.DARK else ThemeMode.LIGHT }
 
     fun toggleDark() { dark = !dark }
     var refusal by mutableStateOf<Refusal?>(null)
@@ -553,8 +612,12 @@ fun ScreenError(name: String, cause: String, state: AppState) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MyClinicApp(state: AppState) {
-    MyClinicTheme(dark = state.dark) {
+fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
+    // «حسب النظام» بياخد قيمة الموبايل من هنا كل رسم: لما الوضع يتغيّر والتطبيق مفتوح،
+    // الـComposition بتتبني تاني واللوحة بتتغيّر معاها — مش محتاج يقفله ويفتحه.
+    val dark = state.darkFor(systemDark)
+    SideEffect { state.systemDark = systemDark }
+    MyClinicTheme(dark = dark) {
         // جلسة محفوظة: التوكن بيفتح التطبيق من غير باسورد، والهوية بتتقرا بقراءتين.
         LaunchedEffect(Unit) {
             // سجل التنبيهات بيتكتب من خدمة الإشعارات كمان؛ الشارة في الدرج بتتعلّم

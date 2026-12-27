@@ -54,6 +54,7 @@ import com.drbadr.myclinic.core.SyncWorker
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.ThemeMode
 import com.drbadr.myclinic.ui.canUseBiometric
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.screenBottomInset
@@ -134,10 +135,16 @@ fun SettingsPage(state: AppState) {
         SettingsCard {
             SectionTitle("المظهر")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SegBtn("☀️ فاتح", !state.dark) { if (state.dark) state.dark = false }
-                SegBtn("🌙 ليلي", state.dark) { if (!state.dark) state.dark = true }
+                SegBtn("☀️ فاتح", state.themeMode == ThemeMode.LIGHT) { state.themeMode = ThemeMode.LIGHT }
+                SegBtn("🌙 ليلي", state.themeMode == ThemeMode.DARK) { state.themeMode = ThemeMode.DARK }
             }
-            CardHint("الاختيار بيتحفظ على الجهاز وبيسري على طول.")
+            // «حسب النظام» في سطر لوحده: تلات شيبس في سطر واحد بتتقص عند خط 2.0
+            // (الفحص بيمشي على الإعدادات بالخط الكبير).
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SegBtn("📱 حسب النظام", state.themeMode == ThemeMode.SYSTEM) { state.themeMode = ThemeMode.SYSTEM }
+            }
+            CardHint("«حسب النظام» بيمشي على وضع الموبايل، وبيتغيّر معاه والتطبيق مفتوح. الاختيار بيتحفظ على الجهاز وبيسري على طول.")
         }
 
         // ---------- 5) كلمة السر ----------

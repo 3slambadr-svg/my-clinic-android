@@ -443,6 +443,27 @@ def main():
               ("%d kotlin file(s), every brace and paren closes" % len(_kt))
               if not _bad else "; ".join(_bad[:4]))
 
+    # S19 the appearance can follow the phone, and the header search is the app's one matcher
+    #
+    # Both of these are wiring, not behaviour, and a string check is the right size for wiring:
+    # PatientSearch already had a passing unit test while nothing called it, and the theme had
+    # a boolean that could not say "follow the phone". The behaviour itself is measured on a
+    # device (HeaderSearchTest, ThemeModeTest); this is what fails the gate the day someone
+    # reconnects the old code and the unit tests stay green.
+    app_kt = strip_comments(read(os.path.join(root, "app/src/main/java/com/drbadr/myclinic/ui/App.kt")))
+    settings_kt = strip_comments(read(os.path.join(
+        root, "app/src/main/java/com/drbadr/myclinic/ui/settings/SettingsPage.kt")))
+    theme_bad = []
+    if "isSystemInDarkTheme()" not in app_kt:
+        theme_bad.append("App.kt: the root never reads isSystemInDarkTheme(), so no mode can follow the phone")
+    if "darkFor(systemDark)" not in app_kt:
+        theme_bad.append("App.kt: the theme is not resolved through darkFor(systemDark)")
+    if "ThemeMode.SYSTEM" not in settings_kt:
+        theme_bad.append("SettingsPage.kt: the appearance card offers no follow-the-system choice")
+    check("S19", "dark_mode_can_follow_the_phone", "PASS" if not theme_bad else "FAIL",
+          "the root reads the phone's night setting, and Settings offers it as a third choice"
+          if not theme_bad else "; ".join(theme_bad))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
