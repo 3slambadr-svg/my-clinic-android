@@ -53,7 +53,7 @@ object BackupPayload {
 
 class BackupFile(val name: String, val size: Int)
 
-class DriveBackup(private val auth: DriveAuth) {
+class DriveBackup(private val auth: DriveAuth, private val ctx: Context? = null) {
     sealed interface Result<out T> {
         data class Ok<T>(val value: T) : Result<T>
         data class Err(val cause: String) : Result<Nothing>

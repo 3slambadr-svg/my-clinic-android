@@ -3,20 +3,20 @@ package com.drbadr.myclinic.core
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
+import java.time.LocalDate
 
 /**
  * الاسترجاع: بيطبّق نسخة احتياطية على المستودع **من خلال كتابته**، مش بيلفّ على
  * التخزين ورا ظهره. يعني القواعد اللي في التطبيق (الرصيد، التكرار، الصلاحيات)
  * بتفضل هي اللي بتحكم.
  *
- * اللي بينكتب: المرضى والمدفوعات. كل سجل ليه id، والـ id اللي موجود بالفعل
- * بيتخطى — فالاسترجاع مرتين مش بيضاعف الحاجة.
+ * اللي بينكتب: المرضى والمدفوعات والزيارات والمتابعات. كل سجل ليه id، والـ id
+ * اللي موجود بالفعل بيتخطى — فالاسترجاع مرتين مش بيضاعف الحاجة.
  *
- * اللي **مش** بينكتب، وده مقصود: الزيارات. النسخة بتحفظ سعر الزيارة وخصمها،
- * مش بنود الخدمة اللي جوّاها. لو كتبنا زيارة من غير بنودها، الرصيد هيتحسب
- * صح والفاتورة هتطلع فاضية — وده أسوأ من إننا نقول الحقيقة. عشان كده
- * الزيارات بترجع في التقرير كـ«مستحيل استرجاعها بالشكل ده»، ومحتاجة نسخة
- * احتياطية إصدار 2 فيها بنود الخدمة.
+ * الزيارات كانت **مش** بتترجع، لأن النسخة القديمة (إصدار 1) بتحفظ سعر الزيارة
+ * وخصمها من غير بنود الخدمة، وزيارة من غير بنودها بتطلع فاتورة فاضية. من
+ * الإصدار 2 البنود بقت في النسخة، والزيارة بترجع كاملة. النسخة القديمة لسه
+ * بتترجع، بس السعر لوحده، والتقرير بيقول كام زيارة رجعت من غير بنودها.
  */
 object BackupRestore {
 
@@ -47,7 +47,7 @@ object BackupRestore {
             return Report(emptyMap(), emptyMap(), emptyMap(), "الملف مش JSON صالح")
         }
         val version = root.optInt("version", 0)
-        if (version != 1) {
+        if (version != 1 && version != 2) {
             return Report(emptyMap(), emptyMap(), emptyMap(), "إصدار النسخة ($version) مش معروف")
         }
 
@@ -110,11 +110,93 @@ object BackupRestore {
         }
         written["مدفوعات"] = w; skipped["مدفوعات"] = s
 
+        w = 0; s = 0
+        var visitsNoLines = 0
+        val visits = root.optJSONArray("visits") ?: JSONArray()
+        val seenVisits = mutableSetOf<String>()
+        for (i in 0 until visits.length()) {
+            val o = visits.optJSONObject(i) ?: continue
+            val id = o.optString("id").trim()
+            val pid = o.optString("patientId").trim()
+            if (id.isEmpty() || pid.isEmpty()) continue
+            if (pid !in knownPatients) { s++; continue }
+            if (id in seenVisits) { s++; continue }
+            seenVisits += id
+            val linesJson = o.optJSONArray("services") ?: JSONArray()
+            val lines = (0 until linesJson.length()).mapNotNull { k ->
+                val l = linesJson.optJSONObject(k) ?: return@mapNotNull null
+                VisitLine(
+                    serviceId = l.optString("serviceId"),
+                    name = l.optString("name"),
+                    price = l.optDouble("price", 0.0),
+                    qty = l.optInt("qty", 1)
+                )
+            }
+            if (lines.isEmpty()) visitsNoLines++
+            val at = try { Instant.parse(o.optString("date")) } catch (e: Exception) { Instant.now() }
+            val override = if (o.has("priceOverride") && !o.isNull("priceOverride")) o.optDouble("priceOverride") else null
+            // صف واحد بايظ مايوقفش الاسترجاع كله.
+            val ok = runCatching {
+                repo.addVisit(
+                    Visit(
+                        id = id,
+                        patientId = pid,
+                        at = at,
+                        services = lines,
+                        discount = o.optDouble("discount", 0.0),
+                        // من غير بنود، السعر الصافي هو اللي بيحفظ الحساب بالحرف.
+                        priceOverride = override ?: if (lines.isEmpty()) o.optDouble("price", 0.0) else null,
+                        isFollowUp = o.optBoolean("followUp", false),
+                        bookingId = o.optString("bookingId")
+                    )
+                )
+            }.isSuccess
+            if (ok) w++ else { s++; seenVisits.remove(id) }
+        }
+        written["زيارات"] = w; skipped["زيارات"] = s
+
+        w = 0; s = 0
+        var fuWithoutClosure = 0
+        val followups = root.optJSONArray("followups") ?: JSONArray()
+        val seenFu = mutableSetOf<String>()
+        for (i in 0 until followups.length()) {
+            val o = followups.optJSONObject(i) ?: continue
+            val id = o.optString("id").trim()
+            val pid = o.optString("patientId").trim()
+            if (id.isEmpty() || pid.isEmpty()) continue
+            if (pid !in knownPatients) { s++; continue }
+            if (id in seenFu) { s++; continue }
+            seenFu += id
+            val due = try { LocalDate.parse(o.optString("due")) } catch (e: Exception) { s++; continue }
+            if (version < 2) fuWithoutClosure++
+            val ok = runCatching {
+                repo.addFollowUp(
+                    FollowUp(
+                        id = id,
+                        patientId = pid,
+                        patientName = o.optString("patientName"),
+                        due = due,
+                        note = o.optString("note"),
+                        done = o.optBoolean("done", false),
+                        cancelled = o.optBoolean("cancelled", false),
+                        everyDays = o.optInt("everyDays", 0),
+                        missedCount = o.optInt("missedCount", 0),
+                        rollCount = o.optInt("rollCount", 0)
+                    )
+                )
+            }.isSuccess
+            if (ok) w++ else { s++; seenFu.remove(id) }
+        }
+        written["متابعات"] = w; skipped["متابعات"] = s
+
+        // اللي لسه ناقص، بسبب مكتوب — مش رقم مبهم.
         val notRestorable = linkedMapOf<String, String>()
-        val visits = root.optJSONArray("visits")?.length() ?: 0
-        if (visits > 0) notRestorable["زيارات"] = "$visits — النسخة مافيهاش بنود الخدمة"
-        val fu = root.optJSONArray("followups")?.length() ?: 0
-        if (fu > 0) notRestorable["متابعات"] = "$fu — محتاجة مسار كتابة لسه مش موجود"
+        if (visitsNoLines > 0) {
+            notRestorable["زيارات"] = "$visitsNoLines رجعت بالسعر من غير بنود الخدمة — النسخة القديمة مابتحفظهاش"
+        }
+        if (fuWithoutClosure > 0) {
+            notRestorable["متابعات"] = "$fuWithoutClosure رجعت مفتوحة — النسخة القديمة مابتحفظش «خلصت/اتلغت»"
+        }
 
         return Report(written, skipped, notRestorable)
     }

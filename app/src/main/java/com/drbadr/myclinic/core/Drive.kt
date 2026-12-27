@@ -22,12 +22,22 @@ interface TokenSource {
 
 data class BackupFile(val id: String, val name: String, val modifiedTime: String, val size: Long)
 
-class DriveBackup(private val tokens: TokenSource) {
+class DriveBackup(
+    private val tokens: TokenSource,
+    /**
+     * عشان الفولدر يتثبّت مرة واحدة. من غير `ctx` الفولدر بيتحل بالاسم كل مرة،
+     * والاسم ممكن يبقى له أكتر من نسخة (فولدرين بنفس الاسم) فالنسخ تتفصل على
+     * اتنين. التثبيت بيخلي أول فولدر هو الفولدر للأبد.
+     */
+    private val ctx: android.content.Context? = null
+) {
 
     companion object {
         const val FOLDER_NAME = "Clinic App Backups"
         const val KEEP = 15
         const val SHOW_ON_RESTORE = 3
+        private const val PREFS = "drive_backup"
+        private const val K_FOLDER = "folder_id"
         private const val API = "https://www.googleapis.com/drive/v3"
         private const val UPLOAD = "https://www.googleapis.com/upload/drive/v3"
     }
@@ -48,19 +58,35 @@ class DriveBackup(private val tokens: TokenSource) {
         return c
     }
 
-    /** فولدر النسخ، وبيتعمل لو مش موجود. */
+    private fun pinPrefs() = ctx?.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+
+    private fun pinnedFolder(): String? = pinPrefs()?.getString(K_FOLDER, null)?.takeIf { it.isNotBlank() }
+
+    private fun pinFolder(id: String) { pinPrefs()?.edit()?.putString(K_FOLDER, id)?.apply() }
+
+    /** الفولدر اتشال من Drive أو الرفع فشل — المرة الجاية بيتحل من الأول ويتثبّت من جديد. */
+    private fun unpinFolder() { pinPrefs()?.edit()?.remove(K_FOLDER)?.apply() }
+
+    /** فولدر النسخ، وبيتعمل لو مش موجود. المعرّف بيتثبّت أول مرة ويتعاد استخدامه. */
     fun folderId(): Result<String> {
         if (token() == null) return Result.Err("مفيش صلاحية Drive — محتاج تدخل تاني أو تربط الحساب")
+        // مثبّت قبل كده = صفر طلبات، والفولدر هو هو مهما اتغيّر الاسم.
+        pinnedFolder()?.let { return Result.Ok(it) }
         val q = URLEncoder.encode(
             "mimeType='application/vnd.google-apps.folder' and name='$FOLDER_NAME' and trashed=false",
             "UTF-8"
         )
-        val c = conn("$API/files?q=$q&fields=files(id,name)&spaces=drive", "GET")
+        // `orderBy` مش تزيين: من غيره جوجل بترجع النتايج بترتيب مش مضمون، فأول نتيجة
+        // بتتغيّر من مرة لمرة — يعني النسخ بتتوزّع على أكتر من فولدر بنفس الاسم.
+        val c = conn("$API/files?q=$q&orderBy=createdTime&fields=files(id,name,createdTime)&spaces=drive", "GET")
         return try {
             val body = c.inputStream.bufferedReader().use { it.readText() }
             val files = JSONObject(body).optJSONArray("files")
             if (files != null && files.length() > 0) {
-                Result.Ok(files.getJSONObject(0).getString("id"))
+                // الأقدم = أول واحد اتعمل، وده اللي بيتثبّت.
+                val id = files.getJSONObject(0).getString("id")
+                pinFolder(id)
+                Result.Ok(id)
             } else {
                 createFolder()
             }
@@ -78,7 +104,9 @@ class DriveBackup(private val tokens: TokenSource) {
         return try {
             c.outputStream.use { it.write("""{"name":"$FOLDER_NAME","mimeType":"application/vnd.google-apps.folder"}""".toByteArray()) }
             val body = c.inputStream.bufferedReader().use { it.readText() }
-            Result.Ok(JSONObject(body).getString("id"))
+            val id = JSONObject(body).getString("id")
+            pinFolder(id)
+            Result.Ok(id)
         } catch (e: Exception) {
             Result.Err("مقدرتش أعمل فولدر النسخ: ${e.message ?: e.javaClass.simpleName}")
         } finally {
@@ -116,6 +144,9 @@ class DriveBackup(private val tokens: TokenSource) {
             prune()
             Result.Ok(file)
         } catch (e: Exception) {
+            // الفولدر المثبّت ممكن يكون اتمسح من Drive. الرفع فشل = التثبيت مش موثوق،
+            // فبيتشال عشان المرة الجاية يحل من الأول ويثبّت فولدر موجود فعلاً.
+            unpinFolder()
             Result.Err("الرفع فشل: ${e.message ?: e.javaClass.simpleName}")
         } finally {
             c.disconnect()
@@ -183,7 +214,8 @@ object BackupPayload {
             "الحساب ده مش مسموح له بقراية المرضى — مفيش نسخة احتياطية"
         }
         val root = JSONObject()
-        root.put("version", 1)
+        // 2 = الزيارات بقت بتحمل بنودها والمتابعات بتحمل حالتها. النسخ القديمة (1) لسه بتتقري.
+        root.put("version", 2)
         root.put("createdAt", nowIso)
 
         val patients = JSONArray()
@@ -217,6 +249,15 @@ object BackupPayload {
                         .put("id", v.id).put("patientId", v.patientId)
                         .put("price", v.total).put("discount", v.discount)
                         .put("date", v.at.toString()).put("followUp", v.isFollowUp)
+                        .put("priceOverride", v.priceOverride ?: JSONObject.NULL)
+                        .put("bookingId", v.bookingId)
+                        // بنود الخدمة: من غيرها الزيارة بترجع بحساب صح وفاتورة فاضية.
+                        .put("services", JSONArray().apply {
+                            v.services.forEach { l ->
+                                put(JSONObject().put("serviceId", l.serviceId).put("name", l.name)
+                                    .put("price", l.price).put("qty", l.qty))
+                            }
+                        })
                 )
             }
         }
@@ -227,6 +268,9 @@ object BackupPayload {
             followups.put(
                 JSONObject().put("id", f.id).put("patientId", f.patientId)
                     .put("patientName", f.patientName).put("due", f.due.toString())
+                    .put("note", f.note).put("done", f.done).put("cancelled", f.cancelled)
+                    .put("everyDays", f.everyDays).put("missedCount", f.missedCount)
+                    .put("rollCount", f.rollCount)
             )
         }
         root.put("followups", followups)

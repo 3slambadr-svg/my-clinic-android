@@ -198,7 +198,7 @@ fun BackupCard(state: AppState) {
                         ZonedDateTime.now(ZoneId.of("Africa/Cairo")).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
                     )
                     val res = withContext(Dispatchers.IO) {
-                        DriveBackup(DriveAuth(ctx)).backupNow(json, "clinic-backup-$stamp.json")
+                        DriveBackup(DriveAuth(ctx), ctx).backupNow(json, "clinic-backup-$stamp.json")
                     }
                     busy = false
                     note = when (res) {
@@ -217,7 +217,7 @@ fun BackupCard(state: AppState) {
                     busy = true
                     scope.launch {
                         val loaded = withContext(Dispatchers.IO) {
-                            val drive = DriveBackup(DriveAuth(ctx))
+                            val drive = DriveBackup(DriveAuth(ctx), ctx)
                             when (val r = drive.restorable()) {
                                 is DriveBackup.Result.Ok -> r.value.map { f ->
                                     val json = when (val d = drive.download(f.id)) {
