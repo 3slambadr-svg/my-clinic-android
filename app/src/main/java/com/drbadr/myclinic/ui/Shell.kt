@@ -194,7 +194,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     // كان هنا `contains` بالحرف، فـ«احمد» ماكانش بيلاقي «أحمد» — والدالة كانت موجودة
     // ومفيش حد بينادي عليها.
     val canSearchPatients = state.identity.can("patients")
-    val results = if (q.isBlank() || !canSearchPatients) emptyList()
+    val results = if (q.isBlank() || !canSearchPatients || state.readFailed) emptyList()
     else com.drbadr.myclinic.core.PatientSearch.patients(state.repo.patients(), q)
     Column {
         Surface(color = p.surface.copy(alpha = 0.58f), shadowElevation = 0.dp) {

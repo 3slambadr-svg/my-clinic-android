@@ -340,7 +340,7 @@ class HeaderSearchTest {
         s.readFailed = true
         header(s)
 
-        type("زياد")
+        type("احمد")
 
         assertTrue(
             "القراية فشلت: لازم سطر بالعربي يقول كده، مش قايمة فاضية",
