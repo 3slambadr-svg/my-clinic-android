@@ -397,7 +397,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                 else -> null
                             }
                             if (badge != null) {
-                                NumberBadge(badge, p.danger, Modifier.align(Alignment.TopEnd))
+                                NumberBadge(badge, p.danger, p.onFill, Modifier.align(Alignment.TopEnd))
                             }
                         }
                     }
@@ -466,7 +466,12 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
  * الأول بيوعد برقم مش مقروء، والتاني بيتداخل مع الأيقونة اللي جنبه.
  */
 @Composable
-private fun NumberBadge(text: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier) {
+private fun NumberBadge(
+    text: String,
+    color: androidx.compose.ui.graphics.Color,
+    ink: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
+) {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val density = androidx.compose.ui.platform.LocalDensity.current
     val style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold)
@@ -494,7 +499,9 @@ private fun NumberBadge(text: String, color: androidx.compose.ui.graphics.Color,
             .padding(horizontal = 3.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text, style = style, color = androidx.compose.ui.graphics.Color.White, maxLines = 1)
+        // الحبر من اللوحة (`p.onFill`: أبيض نهارًا، #131C24 ليلًا) — الأبيض الثابت
+        // كان بيكسر بوابة S21 ويبقى غير مقروء على أحمر الليل.
+        Text(text, style = style, color = ink, maxLines = 1)
     }
 }
 

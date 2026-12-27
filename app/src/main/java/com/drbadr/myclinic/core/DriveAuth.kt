@@ -6,6 +6,8 @@ import android.content.Intent
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Scope
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +60,12 @@ class DriveAuth(private val ctx: Context) : TokenSource {
         private const val K_ERR_CODE = "last_error_code"
         private const val K_ERR_AT = "last_error_at"
 
+        /**
+         * رسالة جوجل الخام، **بره `Diag`**. السجل بيشيل كل رقم قبل ما يكتب، فلو
+         * الخام عدّى من هناك بيوصل بلا أرقام — وده بالظبط اللي كان بيحصل.
+         */
+        private const val K_ERR_RAW = "last_error_raw"
+
         /** جوجل بتدي ساعة؛ بنسيب هامش 5 دقايق قبل الانتهاء. */
         private const val TOKEN_LIFE_MS = 55 * 60 * 1000L
 
@@ -73,6 +81,9 @@ class DriveAuth(private val ctx: Context) : TokenSource {
         fun lastError(c: Context): String? = prefs(c).getString(K_ERR, null)
 
         fun lastErrorAt(c: Context): Long = prefs(c).getLong(K_ERR_AT, 0L)
+
+        /** رسالة جوجل الخام زي ما وصلت — بأرقامها. */
+        fun lastErrorRaw(c: Context): String? = prefs(c).getString(K_ERR_RAW, null)
 
         fun lastErrorCode(c: Context): Int? {
             val v = prefs(c).getInt(K_ERR_CODE, Int.MIN_VALUE)
@@ -112,6 +123,7 @@ class DriveAuth(private val ctx: Context) : TokenSource {
                 .remove(K_ERR)
                 .remove(K_ERR_CODE)
                 .remove(K_ERR_AT)
+                .remove(K_ERR_RAW)
                 .apply()
         }
 
@@ -123,11 +135,14 @@ class DriveAuth(private val ctx: Context) : TokenSource {
             return tok
         }
 
-        private fun recordError(c: Context, code: Int?, why: String) {
+        private fun recordError(c: Context, code: Int?, why: String, raw: String? = null) {
             prefs(c).edit()
                 .putString(K_ERR, why)
                 .putInt(K_ERR_CODE, code ?: Int.MIN_VALUE)
                 .putLong(K_ERR_AT, System.currentTimeMillis())
+                // **الخام بيتخزن هنا، مش في السجل.** السجل بيشيل كل رقم (عشان مبالغ
+                // المرضى)، فكود جوجل كان بيوصل للدكتور بلا رقم. الـpref ده بيتقرا زي ما هو.
+                .putString(K_ERR_RAW, raw?.trim()?.takeIf { it.isNotEmpty() && it != "null" })
                 .apply()
             // السجل بيشيل الأرقام قبل ما يكتب، فبنسجّل سبب من غير كود.
             Diag.record("DRIVE", DriveFailure.diary(code), "درايف لسه مش متوصل")
@@ -160,7 +175,11 @@ class DriveAuth(private val ctx: Context) : TokenSource {
                 true
             } catch (e: Exception) {
                 // تجديد صامت فاشل مش خطأ يعرض للدكتور — السبب بيتسجل بس.
-                recordError(c, (e as? ApiException)?.statusCode, e.message ?: e.javaClass.simpleName)
+                // **وبنفس التفصيل:** الكود والرسالة الخام بيتسجلوا هنا كمان، وإلا
+                // الفشل اللي بيحصل لوحده (كل مرة شاشة النسخ بتتفتح) كان بيضيع بلا أثر.
+                val code = (e as? ApiException)?.statusCode
+                val raw = e.message ?: e.javaClass.simpleName
+                recordError(c, code, DriveFailure.explain(code, raw), raw)
                 false
             }
         }
@@ -171,15 +190,30 @@ class DriveAuth(private val ctx: Context) : TokenSource {
          */
         // authorize() بيرجّع Task؛ بنستنى نتيجته على IO.
         suspend fun request(activity: Activity): Step = withContext(Dispatchers.IO) {
-            try {
-                step(activity, Identity.getAuthorizationClient(activity).authorize(request0()).await())
-            } catch (e: ApiException) {
-                // الكود هو الحقيقة: 10 معناها إن التطبيق نفسه مش متسجّل عند جوجل،
-                // ورسالة جوجل لوحدها بتبقى «10: » — يعني مفيش رسالة.
-                failed(activity, e.statusCode, e.message)
-            } catch (e: Exception) {
-                failed(activity, null, e.message ?: e.javaClass.simpleName)
+            // **قبل أي محاولة: هل خدمات جوجل بلاي جاهزة أصلاً؟** قبل كده «كود 8» كانت
+            // بتتقال في الحالتين — خدمات متقفلة أو محتاجة تحديث، وجوجل اتعثرت لحظة —
+            // والدكتور يفضل يدوس على باب مقفول ويقرا «جرّب تاني بعد شوية».
+            val ps = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity)
+            if (ps != ConnectionResult.SUCCESS) {
+                return@withContext failed(activity, DriveFailure.API_NOT_CONNECTED, DriveFailure.playServicesText(ps))
             }
+            var out = attempt(activity)
+            // جوجل بتقول إن كود 8 (خطأ داخلي مؤقت) بيتحل بمحاولة تانية. محاولة **واحدة**
+            // بس — مش حلقة: لو التانية فشلت، الرسالة بتظهر ومش بنلف.
+            if (out is Step.Failed && out.code == DriveFailure.INTERNAL_ERROR) {
+                out = attempt(activity)
+            }
+            out
+        }
+
+        private suspend fun attempt(activity: Activity): Step = try {
+            step(activity, Identity.getAuthorizationClient(activity).authorize(request0()).await())
+        } catch (e: ApiException) {
+            // الكود هو الحقيقة: 10 معناها إن التطبيق نفسه مش متسجّل عند جوجل،
+            // ورسالة جوجل لوحدها بتبقى «10: » — يعني مفيش رسالة.
+            failed(activity, e.statusCode, e.message)
+        } catch (e: Exception) {
+            failed(activity, null, e.message ?: e.javaClass.simpleName)
         }
 
         suspend fun finish(activity: Activity, data: Intent?): Step = withContext(Dispatchers.IO) {
