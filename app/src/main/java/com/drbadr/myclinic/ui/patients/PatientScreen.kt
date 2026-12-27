@@ -274,6 +274,16 @@ private fun HeadRow(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
+        // التليفون تحت الاسم زي ما طلب. نفس الحقل اللي قايمة المرضى بتعرضه
+        // (`Screens.kt:719`) من غير تنسيق زيادة، عشان الرقم يبقى واحد في كل شاشة.
+        if (p.phone.isNotBlank()) {
+            Text(
+                p.phone,
+                Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = pal.muted
+            )
+        }
         // والأزرار في FlowRow: بيلفّوا سطر لوحدهم عند الخط الكبير بدل ما يزنقوا الاسم.
         FlowRow(
             Modifier.fillMaxWidth(),

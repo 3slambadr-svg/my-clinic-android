@@ -458,12 +458,30 @@ fun ClinicBottomBar(
                             translationX = (if (rtl) maxWidth - x0 - indW else x0).toPx()
                         }
                             .width(indW).height(50.dp).align(Alignment.CenterStart)
-                            // المؤشر كبسولة بيضاء مصمتة تقريبًا وظل تحتها: بيقرا
-                            // كقطعة زجاج مرفوعة، مش كتعبئة. الذهبي الغامق فوقها
-                            // (A67F26) هو اللي بيمنع أي صبغة من اللوحة.
-                            .shadow(8.dp, RoundedCornerShape(25.dp), clip = false)
+                            // زجاج سائل، مش أبيض مصمت: الأبيض ٠٫٩٤ على حباية فاتحة
+                            // كان بيختفي خالص — يعني التاب المفتوح مالهوش مؤشر باين،
+                            // واللي الدكتور شافه وكان بيسأل عنه هو أثر اللمسة (مربع
+                            // رمادي بحواف حادة) مش المؤشر. فالتلاتة اللي بيقروا كزجاج:
+                            // تدرّج فيه صبغة ذهبية خفيفة (نفس لون أيقونة التاب المفتوح)،
+                            // حد لامع رفيع من فوق، وظل ناعم تحته.
+                            .shadow(10.dp, RoundedCornerShape(25.dp), clip = false)
                             .clip(RoundedCornerShape(25.dp))
-                            .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.94f))
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color.White
+                                            .copy(alpha = if (dark) 0.26f else 0.94f),
+                                        androidx.compose.ui.graphics.Color(0xFFA67F26)
+                                            .copy(alpha = if (dark) 0.18f else 0.10f)
+                                    )
+                                )
+                            )
+                            .border(
+                                0.9.dp,
+                                androidx.compose.ui.graphics.Color.White
+                                    .copy(alpha = if (dark) 0.34f else 0.90f),
+                                RoundedCornerShape(25.dp)
+                            )
                     )
                 }
                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
