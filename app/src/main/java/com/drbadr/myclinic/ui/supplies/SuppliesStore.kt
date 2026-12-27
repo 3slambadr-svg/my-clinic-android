@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.ui
 
 import com.drbadr.myclinic.core.ClinicRepo
+import com.drbadr.myclinic.core.Reminders
 import com.drbadr.myclinic.core.Store
 import com.drbadr.myclinic.core.Supply
 import com.drbadr.myclinic.core.WriteReceipt
@@ -99,8 +100,16 @@ class SuppliesLocal(private val repo: ClinicRepo) {
     fun orphans(all: List<Supply>): List<Supply> =
         all.filter { it.storeId.isBlank() || stores.none { s -> s.id == it.storeId } }
 
+    /**
+     * «مطلوب طلبه» — وده **نفس** حكم `Reminders.supplyNeeded` بالحرف، مش حكم تاني.
+     *
+     * كان `status == need` بس، والتذكير وشارة النواقص بيقروا `Reminders.supplyNeeded`
+     * اللي بيزوّد عليه «وصل وتحت الحد الأدنى». النتيجة: إشعار الأربع/السبت بينطق اسم
+     * صنف مفيش قايمة نواقص بتعرضه، والصنف مش في الطلب كمان. دلوقتي الاتنين بيقروا من
+     * مكان واحد: العدّاد، وزرار الطلب، ونص رسالة الواتساب، والتذكير، والشارة.
+     */
     fun pending(items: List<Supply>): List<Supply> =
-        items.filter { SupplyState.of(it.status) == SupplyState.NEED }
+        items.filter { Reminders.supplyNeeded(it) }
 
     fun ordered(items: List<Supply>): List<Supply> =
         items.filter { SupplyState.of(it.status) == SupplyState.ORDERED }
@@ -108,9 +117,8 @@ class SuppliesLocal(private val repo: ClinicRepo) {
     fun arrived(items: List<Supply>): List<Supply> =
         items.filter { SupplyState.of(it.status) == SupplyState.ARRIVED }
 
-    /** البند محتاج طلب: تحت الحد الأدنى ولسه ما وصلش. */
-    fun needsOrder(item: Supply): Boolean =
-        item.low && SupplyState.of(item.status) != SupplyState.ARRIVED
+    /** البند محتاج طلب — نفس الحكم الواحد، مفيش تعريف تالت. */
+    fun needsOrder(item: Supply): Boolean = Reminders.supplyNeeded(item)
 
     fun saveItem(s: Supply): WriteReceipt = repo.saveSupply(s)
 

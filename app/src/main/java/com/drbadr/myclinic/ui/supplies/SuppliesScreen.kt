@@ -239,15 +239,21 @@ fun SuppliesTab(state: AppState) {
                         OutlinedButton(onClick = { arriveAllAt = s }) { Text("الكل وصل") }
                     }
                 }
+                // الصفوف: اللي لسه ما وصلش، **و** اللي وصل وتحت الحد الأدنى (محتاج
+                // يتطلب تاني). القاعدة من `Reminders.supplyNeeded` — نفس اللي التذكير
+                // والشارة والعدّاد بيقروا بيها، فالتنبيه مايجيبش اسم صنف مش على الشاشة.
+                val shown = storeItems.filter {
+                    SupplyState.of(it.status) != SupplyState.ARRIVED || Reminders.supplyNeeded(it)
+                }
                 Spacer(Modifier.height(6.dp))
-                if (notArrived.isEmpty()) {
+                if (shown.isEmpty()) {
                     Text(
                         "مفيش نواقص للاستور ده.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    notArrived.forEach { item ->
+                    shown.forEach { item ->
                         SupplyRow(
                             item = item,
                             onRequest = {

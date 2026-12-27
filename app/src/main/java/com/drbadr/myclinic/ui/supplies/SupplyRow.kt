@@ -131,7 +131,10 @@ fun SupplyRow(
         if (state != SupplyState.ARRIVED) {
             TextButton(onClick = onArrive) { Text("وصل") }
         }
-        if (state == SupplyState.NEED) {
+        // «اتطلب» بيظهر لما الصنف محتاج طلب فعلاً — مش لما حالته «مطلوب» بس.
+        // صنف «وصل» وكميته تحت الحد الأدنى اللي الدكتور حدده محتاج يتطلب تاني،
+        // و`Reminders.supplyNeeded` هو اللي بيقول كده للتذكير والشارة والعدّاد.
+        if (com.drbadr.myclinic.core.Reminders.supplyNeeded(item)) {
             TextButton(onClick = onRequest) { Text("اتطلب") }
         }
         if (state != SupplyState.ARRIVED) {
