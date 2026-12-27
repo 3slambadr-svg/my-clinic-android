@@ -45,7 +45,7 @@ concurrency:
   # counted as a green or a red — it is gone. acceptance.yml keeps cancel-in-progress
   # false for the same reason; these two are the ones that pile up.
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
