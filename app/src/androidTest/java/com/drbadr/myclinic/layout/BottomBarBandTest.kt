@@ -122,11 +122,20 @@ class BottomBarBandTest : LayoutTestBase() {
         // الشريط هو أسطع امتداد أفقي جوه البار. بنلاقيه بدل ما نفترض صفّه، وبنسجّل
         // صفّه وسُمكه بالبكسل وفرقه عن الصف اللي فوقه واللي تحته — عشان يتفرّق
         // شريط ٢٣ بكسل بحواف حادة من خط حد ٤ بكسل من غير ما حد يفتح الصورة.
+        // الشريط بيدور حوالين صف الأسماء نفسه. البحث في الشريط كله بيلقط خط حد
+        // ٣ بكسل فوق الحباية ويسمّيه شريط — وده اللي حصل على 2.0 في #297.
+        // فالبحث الأساسي في صف الأسماء ± ٨، والأوسع بيتسجل جنبه للمقارنة.
         var bestY = -1
         var best = -1
-        for (y in (top - 60)..(bottom + 24)) {
+        for (y in (top - 8)..(bottom + 8)) {
             val m = medianLine(bmp, y, left, right)
             if (m > best) { best = m; bestY = y }
+        }
+        var wideY = -1
+        var wide = -1
+        for (y in (top - 60)..(bottom + 24)) {
+            val m = medianLine(bmp, y, left, right)
+            if (m > wide) { wide = m; wideY = y }
         }
         var runTop = bestY
         var runBottom = bestY
@@ -139,7 +148,7 @@ class BottomBarBandTest : LayoutTestBase() {
         log(
             "BAND screen theme=day was=$themeWas run=${runTop}..${runBottom} height=${runBottom - runTop + 1}px " +
                 "peak=$best above=$above below=$below deltaAbove=${best - above} deltaBelow=${best - below} " +
-                "labels=${top}..${bottom} x=$left..$right"
+                "labels=${top}..${bottom} x=$left..$right widePeak=$wide@y=$wideY"
         )
         shot("bottom-bar-band")
         if (best < 0 || above < 0 || below < 0) {
