@@ -69,37 +69,30 @@ jobs:
             -no-window -no-snapshot -no-audio -no-boot-anim -accel on
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
-          # The frames have to come off the device **while the device is still up**.
-          # `android-emulator-runner` kills the emulator the moment `script` returns, so the step
-          # that used to pull them ran against `error: device offline`, its `|| true` hid that, and
-          # `if-no-files-found: warn` let the job go green with **zero pictures**. A green shots job
-          # with an empty artifact is the same disease as a lane that did not run.
+          # ShotsTest only, and the frames are pulled INSIDE this script.
+          #
+          # shots#2 (run 52031017883, 98d3a30) was green in 7m38s and uploaded nothing: the action
+          # kills the emulator when the script ends (00:30:59), so the pull step that ran after it
+          # (00:31:02) found no device and `tar` reported "This does not look like a tar archive".
+          # The two tests did run - "Starting 2 tests", "Tests 2/2 completed (0 failed)" - so the
+          # only thing missing was the pictures, and a green job hid it.
+          #
+          # One line on purpose: this action runs each line of `script` as its own `sh -c`, so
+          # `RC=$?` on a separate line would be empty.
           script: >-
-            set -o pipefail;
-            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest;
-            rc=$?;
-            mkdir -p /tmp/shots;
-            adb exec-out run-as com.drbadr.myclinic.demo tar -c -C /data/data/com.drbadr.myclinic.demo/files layout-evidence | tar -x -C /tmp/shots;
-            find /tmp/shots -type f | sed -n '1,40p';
-            exit $rc
+            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest; RC=$?; mkdir -p /tmp/shots; adb root; adb wait-for-device; adb pull /data/data/com.drbadr.myclinic.demo/files/layout-evidence /tmp/shots/layout-evidence; find /tmp/shots -type f | sed -n '1,40p'; exit $RC
 
-      # The pictures are already on the runner. This step refuses to let a run be green without
-      # them, and it says how many arrived instead of trusting the upload step's warning.
-      - name: The frames must exist
+      - name: Count the frames
         if: always()
         run: |
-          find /tmp/shots -type f | sed -n '1,40p'
-          n=$(find /tmp/shots -type f -name '*.png' | wc -l)
-          echo "frames pulled: $n"
-          if [ "$n" -lt 1 ]; then
-            echo "::error::no frames came off the device — a green shots job with an empty artifact is a false green"
-            exit 1
-          fi
+          echo "frames on the runner: $(find /tmp/shots -type f 2>/dev/null | wc -l)"
+          find /tmp/shots -type f 2>/dev/null | sed -n '1,40p'
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: shots-${{ github.sha }}
           path: /tmp/shots
+          # an empty artifact folder is not a pass: a frame job that produced no frames is red
           if-no-files-found: error
           retention-days: 14
