@@ -52,15 +52,35 @@ class BottomBarInsetTest : LayoutTestBase() {
         Thread.sleep(400)
     }
 
+    /** نصوص الشاشة دلوقتي، مرتبة — بتتقارن قبل خطوة وبعدها، مش بتتفترض. */
+    private fun visibleDigest(): List<String> =
+        flatten().map { textOf(it) }.filter { it.isNotBlank() }.sorted()
+
+    /**
+     * بينزل لآخر الليستة وبيقف لما الشاشة مابقاش بتتحرك.
+     *
+     * الأربعتاشر سحبة الثابتة كانت بتتدفع كاملة حتى على شاشة مافتحتش (٦٥ ثانية في
+     * #258 على 55abb884)، وفي نفس الوقت مابتضمنش إنها وصلت الآخر على شاشة طويلة.
+     * الوقوف على «مابقاش في جديد» بيقيس الحاجة الصح ويكلّف اللي تستحقه بس.
+     */
     private fun scrollToBottom(times: Int = 14) {
+        var previous = ""
+        var still = 0
         repeat(times) {
             runCatching { rule.onAllNodes(isRoot())[0].performTouchInput { swipeUp() } }
             rule.waitForIdle()
             Thread.sleep(120)
+            val now = visibleDigest().joinToString("\u0001")
+            still = if (now == previous) still + 1 else 0
+            previous = now
+            if (still >= 2) return
         }
     }
 
     private fun lastRowAboveTheBar(screen: String, open: () -> Boolean) {
+        // اللي على الشاشة قبل ما نفتح حاجة. المقارنة بيه بعد الفتح بتقول إن الفتح
+        // حصل فعلًا، بدل ما نفترضه.
+        val before = visibleDigest()
         if (!open()) {
             skippedStep(screen, "the screen never opened")
             return
@@ -71,10 +91,30 @@ class BottomBarInsetTest : LayoutTestBase() {
             skippedStep(screen, "the drawer stayed open, so the screen under it was not measured")
             return
         }
+        // الدوسة على صف درج تحت الشاشة بتضيع بصمت: في #258 (55abb884) صف «الإعدادات»
+        // اتلقى بـbounds 0x0 على 1.0 و2.0، الدوسة مشيت في الهوا، والاختبار قاس
+        // الشاشة اللي كانت قبلها وقال «there is no bottom bar» — حكم على شاشة
+        // مافتحتش. السؤال بقى: الشاشة اتغيّرت فعلًا ولا لأ؟ وده اللي بيتقاس هنا.
+        if (visibleDigest() == before) {
+            skippedStep(
+                screen,
+                "the drawer row changed nothing on screen, so «$screen» was never opened — " +
+                    "the row is below the fold in the drawer and the tap did not land, so " +
+                    "nothing about this screen was measured"
+            )
+            return
+        }
         scrollToBottom()
         val pillTop = pillTopPx()
         if (pillTop == null) {
-            skippedStep(screen, "there is no bottom bar on this screen")
+            // الشريط بيتعرض على كل مسار مفتوح (App.kt:737: `if (!state.locked) ClinicBottomBar`)،
+            // فغيابه على شاشة مفتوحة حكم على التطبيق، مش «متقاسش». لو الشاشة مافتحتش،
+            // الشرط اللي فوق هو اللي بيقول كده — فمفيش طريق يخلط الاتنين تاني.
+            problem(
+                "$screen: there is no bottom bar on the screen that is open, and the bar is " +
+                    "drawn on every unlocked route (App.kt:737) — this is the app, not the check. " +
+                    "Texts on screen: " + visibleDigest().take(8).joinToString(" | ")
+            )
             return
         }
         val density = config().densityDpi / 160f
