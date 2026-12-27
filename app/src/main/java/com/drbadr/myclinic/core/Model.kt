@@ -591,18 +591,34 @@ fun ClinicRepo.paymentRefusal(p: Payment): String? {
  * «تعديل الفلوس» (SPEC 5.5): البنود تفضل زي ما هي، والفرق يتحوّل خصم على الزيارة لو
  * المبلغ الجديد أقل، أو يتزوّد على أول بند لو أكتر. من غير كده `price` بيتغيّر والبنود لأ،
  * والعمود مش بيطابق الكارت: زيارة بصفر اتسعرت 400 كانت بتعرض «الخدمات 0 − خصم 0» جنب 400.
+ *
+ * **والخصم المخزّن بيتحسب من الاتنين، مش بيتكتب زي ما اتقال** (SPEC 5.10: `price` هو
+ * الصافي بعد الخصم، والبنود هي الإجمالي). قبل كده كان بيتخزّن الرقم اللي في خانة الخصم
+ * حتى لو السعر الجديد مابقاش = البنود − الخصم، فالمستند نفسه كان بيقول رقمين: القارئ
+ * اللي بيقرا الخصم المسجّل (ملف المريض) يشوف 400، والقارئ اللي بيطرح السعر من البنود
+ * (`Money`) يشوف 350 — على نفس الزيارة، وعلى نفس الشاشة.
  */
 internal fun reprice(v: Visit, price: Double, discount: Double): Visit {
-    if (v.services.isEmpty()) return v.copy(priceOverride = price, discount = discount)
-    val gross = v.services.sumOf { it.price * it.qty }
-    val target = price + discount
-    val diff = target - gross
-    val services = if (diff > 0.004) {
-        val first = v.services.first()
+    val net = if (price > 0.0) price else 0.0
+    // زيارة مالهاش بنود: مفيش خدمات يتخصم منها حاجة، فالسعر هو الزيارة والخصم صفر.
+    if (v.services.isEmpty()) return v.copy(priceOverride = net, discount = 0.0)
+    var services = v.services
+    var gross = services.sumOf { it.price * it.qty }
+    val typed = if (discount > 0.0) discount else 0.0
+    val diff = (net + typed) - gross
+    if (diff > 0.004) {
+        val first = services.first()
         val qty = if (first.qty > 0) first.qty else 1
-        listOf(first.copy(price = first.price + diff / qty)) + v.services.drop(1)
-    } else v.services
-    return v.copy(services = services, priceOverride = price, discount = discount)
+        services = listOf(first.copy(price = first.price + diff / qty)) + services.drop(1)
+        gross = services.sumOf { it.price * it.qty }
+    }
+    val disc = Math.round((gross - net) * 100.0) / 100.0
+    val clipped = when {
+        disc < 0.0 -> 0.0
+        disc > gross -> gross
+        else -> disc
+    }
+    return v.copy(services = services, priceOverride = net, discount = clipped)
 }
 
 /**

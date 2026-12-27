@@ -950,7 +950,9 @@ class FirestoreRepo(
         val updated = reprice(visitList[idx], price, discount)
         visitList[idx] = updated
         return patchExisting("visits", visitId, mapOf(
-            "price" to updated.total, "discount" to discount,
+            // الخصم اللي `reprice` حسبه، مش الرقم اللي اتقال في الحوار: السعر المخزّن
+            // هو الصافي، فالخصم لازم يفضل = البنود − السعر وإلا المستند بيقول رقمين.
+            "price" to updated.total, "discount" to updated.discount,
             // البنود بتتكتب كمان: المبلغ الجديد ممكن يزوّد على أول بند، و`items` هو
             // اللي بيخلي مجموع العمود = الكارت.
             "items" to updated.services.map {
