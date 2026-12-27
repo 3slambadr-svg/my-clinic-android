@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -35,11 +36,15 @@ import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Patient
+import com.drbadr.myclinic.core.Prescription
 import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.PrescriptionView
+import com.drbadr.myclinic.ui.RxPdf
 import com.drbadr.myclinic.ui.TS
+import kotlinx.coroutines.launch
 
 /**
  * تابات ملف المريض الخمسة بترتيب القديم: الزيارات · المدفوعات · الخصومات · المتابعات ·
@@ -60,6 +65,9 @@ fun PatientTabs(
     val discs = remember(state.revision, patient.id) { repo.discountsOf(patient.id) }
     val fus = remember(state.revision, patient.id) { repo.followUps().filter { it.patientId == patient.id } }
     val rxs = remember(state.revision, patient.id) { repo.prescriptions().filter { it.patientId == patient.id } }
+    // الروشتات بتتقرا من السحابة زي باقي الحاجات: قايمة فاضية قبل ما القراية تخلص
+    // معناها «لسه ماجتش»، مش «مفيش روشتات» — وملف المريض مش مكان نقول فيه كلام غلط.
+    val rxsLoaded = repo !is FirestoreRepo || repo.isLoaded()
     val pal = LocalPalette.current
     val money = remember(state.repo) { Money(state.repo) }
     // فلوس التابات: المدفوعات والخصومات دفاتر فلوس («الحسابات»)، وأسعار الزيارات
@@ -172,11 +180,72 @@ fun PatientTabs(
                     right = f.note
                 )
             }
-            "rx" -> rxs.forEach { r ->
-                Line(left = Fmt.date(r.at), mid = "${r.lines.size} دواء", right = "")
+            "rx" -> {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                var viewing by remember { mutableStateOf<Prescription?>(null) }
+                var rxNotice by remember { mutableStateOf<String?>(null) }
+                if (!rxsLoaded) {
+                    Text(
+                        "الروشتات بتتحمّل…",
+                        Modifier.padding(top = 8.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = pal.muted
+                    )
+                } else rxs.forEach { r ->
+                    // الصفحة بتدي كل صف «طباعة» و«فتح» (app.js:2222). قبل كده السطر
+                    // كان نص ميت: الدكتور يشوف روشتة في ملف المريض ومش قادر يفتحها
+                    // ولا يطبعها، ولازم يرجع للروشتات ويدور على المريض تاني.
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            Fmt.date(r.at),
+                            style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                            color = pal.muted
+                        )
+                        Text(
+                            "${r.lines.count { it.drugEn.isNotBlank() }} دواء",
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        TextButton(onClick = { viewing = r }) { Text("فتح") }
+                        TextButton(onClick = {
+                            // نفس الورق اللي من تاب الروشتات بالظبط: السن من ملف المريض
+                            // اللي إحنا واقفين عليه، والملاحظات من السجل.
+                            RxPdf.printRx(
+                                ctx = ctx,
+                                rx = r,
+                                age = patient.age,
+                                notes = r.notes,
+                                onResult = { ok, why ->
+                                    scope.launch { if (!ok) rxNotice = "الطباعة ماحصلتش: " + (why ?: "سبب غير معروف") }
+                                }
+                            )
+                        }) { Text("طباعة") }
+                    }
+                }
+                rxNotice?.let {
+                    Text(it, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium, color = pal.muted)
+                }
+                // «فتح» بيعرض الورقة فوق الشاشة زي ما هي (نفس شاشة الروشتة وأزرارها:
+                // واتساب · نسخ · إغلاق). في دايلوج مش جوه التاب: التاب جوّه كولوم بيتسكرول،
+                // وشاشة بتملا الشاشة جوّه سكرول بتتكسر.
+                viewing?.let { rx ->
+                    androidx.compose.ui.window.Dialog(
+                        onDismissRequest = { viewing = null },
+                        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+                    ) {
+                        androidx.compose.material3.Surface(Modifier.fillMaxSize()) {
+                            PrescriptionView(state, rx, onClose = { viewing = null })
+                        }
+                    }
+                }
             }
         }
-        if (empty(tab, visits.size, pays.size, discs.size, fus.size, rxs.size)) {
+        if (empty(tab, visits.size, pays.size, discs.size, fus.size, rxs.size) && !(tab == "rx" && !rxsLoaded)) {
             Text(
                 "مفيش حاجة في التاب ده لسه",
                 Modifier.padding(top = 8.dp),
