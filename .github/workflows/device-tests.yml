@@ -25,16 +25,6 @@ on:
       - '.github/**'
       - 'offline-harness/**'
 
-concurrency:
-  # A lane is one runner for up to an hour, so a superseded run is a runner the tree
-  # that ships is waiting for. A new push on the same ref cancels whatever was still
-  # pending or running on it: nobody ships an older sha of the same branch.
-  # The trade: a job killed mid-emulator measures nothing, so a cancelled run is never
-  # counted as a green or a red — it is gone. acceptance.yml keeps cancel-in-progress
-  # false for the same reason; these two are the ones that pile up.
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: write
 
