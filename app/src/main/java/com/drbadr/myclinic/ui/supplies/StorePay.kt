@@ -38,6 +38,12 @@ fun StorePayDialog(
     local: SuppliesLocal,
     store: StoreDoc,
     money: Boolean,
+    // صلاحية تسجيل الدفعات — «الحسابات». اللي عنده «المصروفات» بس بيشوف السجل
+    // والرسالة بتقوله إيه اللي ناقص، ومش بيلاقي خانة مبلغ ولا زرار دفع أصلاً.
+    // نفس قاعدة دفعة المريض في `PaymentsScreen.kt:358`: الشاشة مابتفتحش الحوار.
+    canPay: Boolean,
+    // حذف دفعة بيمسح معاها مصروفها — فهو «حذف» (زي `ExpensesTab.kt:287`) فوق إنه فلوس.
+    canDelete: Boolean,
     onClose: () -> Unit,
     // «الدفعات (N)» في الصفحة القديمة بتفتح سجل الدفعات للعرض بس (storeLog،
     // app.js:4529 و4645) — مش حوار دفع تاني. نفس الحوار، بس من غير خانة المبلغ
@@ -83,7 +89,14 @@ fun StorePayDialog(
                     Text("أرقام الفلوس محتاجة صلاحية الحسابات.", style = MaterialTheme.typography.bodyMedium)
                 }
                 Spacer(Modifier.height(8.dp))
-                if (!logOnly) {
+                if (!logOnly && !canPay) {
+                    Text(
+                        "تسجيل الدفعات محتاج صلاحية الحسابات. الدكتور يقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (!logOnly && canPay) {
                     OutlinedTextField(
                         value = amount,
                         onValueChange = { amount = it },
@@ -140,8 +153,10 @@ fun StorePayDialog(
                                 Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodyMedium
                             )
-                            IconButton(onClick = { local.deletePay(p.id); rev++ }) {
-                                Icon(Icons.Filled.Delete, contentDescription = "مسح الدفعة")
+                            if (canDelete) {
+                                IconButton(onClick = { local.deletePay(p.id); rev++ }) {
+                                    Icon(Icons.Filled.Delete, contentDescription = "مسح الدفعة")
+                                }
                             }
                         }
                     }

@@ -245,6 +245,9 @@ fun StoreDialog(
     state: AppState,
     local: SuppliesLocal,
     existing: StoreDoc?,
+    // «كان عليا» فلوس: بيتغير بـ«الحسابات» بس. اللي مش عنده الصلاحية بيفضل يقدر
+    // يعدّل الاسم والرقم، والخانة مش موجودة أصلن — ومفيش حفظ بقيمة مختلفة ورا ضهره.
+    canSetOpening: Boolean = true,
     onClose: () -> Unit,
     onSaved: (String) -> Unit
 ) {
@@ -281,14 +284,22 @@ fun StoreDialog(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
-                OutlinedTextField(
-                    value = opening,
-                    onValueChange = { opening = it },
-                    label = { Text("كان عليا كام") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                if (canSetOpening) {
+                    OutlinedTextField(
+                        value = opening,
+                        onValueChange = { opening = it },
+                        label = { Text("كان عليا كام") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else {
+                    Text(
+                        "«كان عليا» بيتحدد من حساب الدكتور — محتاج صلاحية الحسابات.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Text(
                     "«كان عليا» هو رصيدك القديم عند الاستور. أي دفعة بتسجلها من القسم ده بتتحسب في المصروفات لوحدها.",
                     style = MaterialTheme.typography.bodyMedium,

@@ -68,6 +68,11 @@ fun SuppliesTab(state: AppState) {
     // أرقام فلوس الاستور ورا صلاحية «الحسابات» زي الصفحة: اللي ماسك المستلزمات
     // ومش ماسك الحسابات بيشوف الأصناف والحالات، مش الأرصدة.
     val money = ready.can("accounts")
+    // الكتابة على الفلوس حاجة تانية غير عرضها: دفعة الاستور بتحط مصروف في «المصروفات»
+    // وبتحرك «يتبقى»، فمحتاجة «الحسابات» زي دفعة المريض بالحرف (`PaymentsScreen.kt:358`).
+    // والحذف كمان عايز «حذف» زي مسح مصروف (`ExpensesTab.kt:287`): مسح دفعة بيمسح مصروفها معاها.
+    val canPay = money
+    val canDelete = money && ready.can("delete")
     val items = state.repo.supplies()
     // القراءة مرة واحدة عند فتح الشاشة — مش مع فتح التطبيق، ومفيش مستمعين.
     LaunchedEffect(Unit) { local.load { } }
@@ -187,8 +192,10 @@ fun SuppliesTab(state: AppState) {
                     IconButton(onClick = { editStore = s }) {
                         Icon(Icons.Filled.Edit, contentDescription = "تعديل الاستور")
                     }
-                    IconButton(onClick = { deleteStore = s }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "مسح الاستور")
+                    if (canDelete) {
+                        IconButton(onClick = { deleteStore = s }) {
+                            Icon(Icons.Filled.Delete, contentDescription = "مسح الاستور")
+                        }
                     }
                 }
                 if (s.whatsapp.isNotBlank()) {
@@ -218,7 +225,9 @@ fun SuppliesTab(state: AppState) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    OutlinedButton(onClick = { payStore = s }) { Text("+ دفعة") }
+                    if (canPay) {
+                        OutlinedButton(onClick = { payStore = s }) { Text("+ دفعة") }
+                    }
                     // «الدفعات (N)» سجل، مش دفعة جديدة — نفس زرار الصفحة (app.js:4529).
                     OutlinedButton(onClick = { logStore = s }) { Text("الدفعات (${pays.size})") }
                     if (notArrived.isNotEmpty()) {
@@ -345,7 +354,7 @@ fun SuppliesTab(state: AppState) {
     }
     if (newStore) {
         StoreDialog(
-            state = state, local = local, existing = null,
+            state = state, local = local, existing = null, canSetOpening = money,
             onClose = { newStore = false },
             onSaved = { line ->
                 message = line; newStore = false; state.bumpRevision(); local.load { }
@@ -354,7 +363,7 @@ fun SuppliesTab(state: AppState) {
     }
     editStore?.let { s ->
         StoreDialog(
-            state = state, local = local, existing = s,
+            state = state, local = local, existing = s, canSetOpening = money,
             onClose = { editStore = null },
             onSaved = { line ->
                 message = line; editStore = null; state.bumpRevision(); local.load { }
@@ -362,8 +371,12 @@ fun SuppliesTab(state: AppState) {
         )
     }
 
-    payStore?.let { s -> StorePayDialog(local, s, money, onClose = { payStore = null }) }
-    logStore?.let { s -> StorePayDialog(local, s, money, onClose = { logStore = null }, logOnly = true) }
+    payStore?.let { s ->
+        StorePayDialog(local, s, money, canPay = canPay, canDelete = canDelete, onClose = { payStore = null })
+    }
+    logStore?.let { s ->
+        StorePayDialog(local, s, money, canPay = canPay, canDelete = canDelete, onClose = { logStore = null }, logOnly = true)
+    }
 
     moveItem?.let { item ->
         MoveSupplyDialog(

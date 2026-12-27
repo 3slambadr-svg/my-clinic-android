@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -80,7 +81,7 @@ class StorePayDialogTest {
         var open by mutableStateOf(true)
         rule.setContent {
             MaterialTheme {
-                if (open) StorePayDialog(local, store, true, onClose = { open = false })
+                if (open) StorePayDialog(local, store, true, canPay = true, canDelete = true, onClose = { open = false })
             }
         }
         rule.waitForIdle()
@@ -129,7 +130,7 @@ class StorePayDialogTest {
         val local = SuppliesLocal(s.repo)
         val store = StoreDoc(storeId, "استور النور", "01000000000", opening)
         rule.setContent {
-            MaterialTheme { StorePayDialog(local, store, true, onClose = { }) }
+            MaterialTheme { StorePayDialog(local, store, true, canPay = true, canDelete = true, onClose = { }) }
         }
         rule.waitForIdle()
         pay(local)
@@ -149,6 +150,46 @@ class StorePayDialogTest {
         )
     }
 
+    /**
+     * الصلاحية بتحكم اللي **بيتكتب**، مش اللي بيظهر بس. قبل كده: أي حد عنده
+     * «المصروفات» كان بيلاقي خانة مبلغ وزرار دفع وعلامة مسح، والثلاثة شغالين.
+     * الدكتور بيفعّل «الحسابات» لكل مساعد لوحده، ومن غيرها مايُكتبش فلوس.
+     */
+    @Test
+    fun withoutTheAccountsPermissionTheDialogCannotTakeMoney() {
+        val s = stateWithStore()
+        val local = SuppliesLocal(s.repo)
+        val store = StoreDoc(storeId, "استور النور", "01000000000", opening)
+        // دفعة موجودة أصلن، عشان غياب علامة المسح يبقى قياس مش فراغ.
+        s.repo.addStorePay(storeId, 150.0, "2026-12-27", "قفازات")
+        rule.setContent {
+            MaterialTheme {
+                StorePayDialog(
+                    local, store, false,
+                    canPay = false, canDelete = false, onClose = { }
+                )
+            }
+        }
+        rule.waitForIdle()
+        assertTrue(
+            "الرسالة اللي بتقول إن الصلاحية ناقصة مش على الشاشة",
+            rule.onAllNodesWithText("تسجيل الدفعات محتاج صلاحية الحسابات", substring = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        )
+        assertEquals(
+            "زرار «سجّل دفعة» لسه على الشاشة من غير صلاحية",
+            0, rule.onAllNodesWithText("سجّل دفعة").fetchSemanticsNodes().size
+        )
+        assertEquals(
+            "خانة المبلغ لسه على الشاشة من غير صلاحية",
+            0, rule.onAllNodesWithText("مبلغ الدفعة").fetchSemanticsNodes().size
+        )
+        assertEquals(
+            "علامة مسح الدفعة لسه على الشاشة من غير صلاحية حذف — والدفعة موجودة",
+            0, rule.onAllNodesWithContentDescription("مسح الدفعة").fetchSemanticsNodes().size
+        )
+    }
+
     @Test
     fun deletingAPaymentWhileTheDialogIsOpenMovesTheNumbers() {
         val s = stateWithStore()
@@ -156,7 +197,7 @@ class StorePayDialogTest {
         val store = StoreDoc(storeId, "استور النور", "01000000000", opening)
         rule.setContent {
             MaterialTheme {
-                StorePayDialog(local, store, true, onClose = { })
+                StorePayDialog(local, store, true, canPay = true, canDelete = true, onClose = { })
             }
         }
         rule.waitForIdle()
