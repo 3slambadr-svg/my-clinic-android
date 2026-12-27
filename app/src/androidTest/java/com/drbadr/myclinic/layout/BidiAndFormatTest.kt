@@ -26,7 +26,9 @@ class BidiAndFormatTest : LayoutTestBase() {
             finish(screen)
             return
         }
-        if (!waitForText(Extreme.SEVEN_DIGITS_MONEY, 10_000)) {
+        // المبلغ والوحدة عقدتين على شاشة الحسابات، فالنص المدمج مابيوصلش. الرقم هو الشرط،
+        // وcheckCurrencyLeftOfNumber بيتعامل مع الوحدة عقدة تانية على نفس السطر.
+        if (!waitForText(Extreme.SEVEN_DIGITS, 10_000)) {
             log("PAYMENTS the screen reads: " + allTexts().take(30))
             skippedStep(screen, "«${Extreme.SEVEN_DIGITS_MONEY}» is not on the list")
             finish(screen)

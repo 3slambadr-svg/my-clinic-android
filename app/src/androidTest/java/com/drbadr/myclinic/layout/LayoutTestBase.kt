@@ -251,11 +251,45 @@ abstract class LayoutTestBase {
         rule.waitForIdle()
         val applied = config().fontScale
         log("FONT requested=$scale applied=$applied screen=${screenDp()} window=${window()}")
+        // إعادة الإنشاء بتعمل AppState جديد، والهوية بترجع Ready بعدها بلحظة. الزرع اللي
+        // بيمشي على طول بعدها بياخد can("book") = false ويدخل على حوار الرفض.
+        waitIdentityReady()
         if (kotlin.math.abs(applied - scale) > 0.05f) {
             skippedStep("font scale $scale", "the device reports $applied")
             return false
         }
         return true
+    }
+
+    /**
+     * Waits until the demo identity is Ready again.
+     *
+     * `setFontScale` recreates the Activity, and the recreate builds a new AppState whose
+     * identity resolves asynchronously. `state.identity.can("book")` and `can("accounts")` are
+     * false while it is unresolved, so a seed that runs straight after a recreate does not hit
+     * a layout defect: it hits the refusal dialog. That is how «+ حجز جديد» produced
+     * "the booking dialog never opened" (BookingsScreen.kt:292) and the payments screen produced
+     * "«1,234,567 ج.م» is not on the list" (PaymentsScreen.kt:78) on every run tonight.
+     *
+     * The header's role line («مدير» / «مساعد», Shell.kt:213) is drawn only when the identity
+     * is Ready, so it is the signal: it is on screen when the app knows who is using it.
+     */
+    protected fun waitIdentityReady(timeoutMs: Long = 15_000): Boolean {
+        val t0 = System.currentTimeMillis()
+        while (System.currentTimeMillis() - t0 < timeoutMs) {
+            if (allTexts().any { it == "مدير" || it == "مساعد" }) {
+                log("IDENTITY ready after ${System.currentTimeMillis() - t0} ms")
+                return true
+            }
+            Thread.sleep(250)
+            rule.waitForIdle()
+        }
+        problem(
+            "the identity never came back Ready in $timeoutMs ms after the activity was " +
+                "recreated, so nothing seeded after this point says anything about the layout. " +
+                "The screen reads: " + dialogReads()
+        )
+        return false
     }
 
     /**
@@ -1043,6 +1077,18 @@ abstract class LayoutTestBase {
                 }
             rule.waitForIdle()
             if (waitForTag("booking_new_name", 5_000)) return true
+            // الرفض مش «الحوار مافتحش»: التطبيق بيرفض يفتح الفورم أصلًا لغير المدير
+            // (BookingsScreen.kt:292 «مش ضمن صلاحياتك — الحجز صلاحية المدير»). الرسالتين
+            // كانوا بيتكتبوا بنفس الجملة، فحكم على الشاشة اللي ورا الرفض مااتشافتش.
+            val refusal = allTexts().firstOrNull { it.contains("مش ضمن صلاحياتك") }
+            if (refusal != null) {
+                skippedStep(
+                    "new booking",
+                    "the app refused the form: «$refusal» — this identity cannot book, so the " +
+                        "screen behind the refusal was never measured"
+                )
+                return false
+            }
             log("SEED the booking dialog did not open (attempt ${attempt + 1}); the screen reads: " + allTexts().take(25))
         }
         problem("the booking dialog never opened on «+ حجز جديد», and the screen reads: " + dialogReads())
@@ -1096,6 +1142,17 @@ abstract class LayoutTestBase {
         if (!tapTab("المزيد")) return false
         if (!clickText("المدفوعات")) return false
         if (!waitForText("تحصيل النهاردة", 8_000)) {
+            // PaymentsScreen.kt:78: من غير can("accounts") الشاشة بترسم «الفلوس دي صلاحية
+            // المدير» وبترجع، فالحقول مش موجودة. ده مش عيب في الشاشة، ده الهوية.
+            val gate = allTexts().firstOrNull { it.contains("صلاحية المدير") }
+            if (gate != null) {
+                skippedStep(
+                    "open payments",
+                    "the app refuses the screen for this identity: «$gate» — no amount field " +
+                        "exists on it, so nothing about a payment row was measured"
+                )
+                return false
+            }
             skippedStep("open payments", "the screen never came up")
             return false
         }

@@ -147,6 +147,8 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
                 textOf(it).contains("\u062c.\u0645") && b.top < nameBand.bottom && b.bottom > nameBand.top
             }
             if (name == null || amount == null) {
+                // «مش قادر أحكم» لازم تسيب صورة: من غيرها الفحص اللي بعده بيبدأ من الصفر.
+                shot("patients-row-unjudged-f" + scale)
                 problem(
                     "$screen at font $scale: name=${name != null} amount=${amount != null} — " +
                         "one of the two is missing, or the amount is not in the name's own " +
@@ -229,13 +231,17 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
             finish(screen)
             return
         }
-        if (!waitForText(Extreme.SEVEN_DIGITS_MONEY, 10_000)) {
+        // الرقم والوحدة عقدتين منفصلتين على شاشة الحسابات (AccountsScreen.kt:454: «المبلغ من
+        // غير وحدة ج.م، عشان الوحدة تتعرض أصغر جنبه»)، فانتظار النص المدمج «1,234,567 ج.م»
+        // مابيوصلش أبدًا حتى لو الرقم على الشاشة صح. بنستنى الرقم، والوحدة بيتحقق منها
+        // checkCurrencyLeftOfNumber (فرع «العملة عقدة تانية على نفس السطر»).
+        if (!waitForText(Extreme.SEVEN_DIGITS, 10_000)) {
             log("PAYMENTS the screen reads: " + allTexts().take(30))
             skippedStep(screen, "«${Extreme.SEVEN_DIGITS_MONEY}» is not on the list")
             finish(screen)
             return
         }
-        checkLabel(screen, Extreme.SEVEN_DIGITS_MONEY)
+        checkLabel(screen, Extreme.SEVEN_DIGITS)
         checkCurrencyLeftOfNumber(screen, Extreme.SEVEN_DIGITS_MONEY)
         // الاسم في نفس الصف اللي فوق: بيتسحب لو الليستة طويلة، وبعدها بيتقاس.
         revealText(Extreme.LONG_AR)
