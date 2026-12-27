@@ -103,9 +103,11 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
         }
         return
     }
-    val notes = RxStore.of(state).notesOf[rx.id] ?: rx.notes
-    val pages = remember(rx.id, notes) { RxPaper.pages(ctx, rx, age = null, notes = notes) }
+    val notes = rx.notes
     val patient: Patient? = state.repo.patient(rx.patientId)
+    // السن من ملف المريض لو مسجّل؛ مش مسجّل = الخانة فاضية (SPEC 8.1).
+    val age = patient?.age
+    val pages = remember(rx.id, notes, age) { RxPaper.pages(ctx, rx, age = age, notes = notes) }
     var line by remember { mutableStateOf<String?>(null) }
     val uiScope = rememberCoroutineScope()
     var missingBiz by remember { mutableStateOf(false) }
@@ -124,14 +126,11 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                     // اللي بيتطبع هو ورقته نفسها (هيدر العيادة المطبوع في الصورة) على A4
                     // حقيقي — نفس اللي بيتبعت على واتساب، مش ورقة بهيدر تاني.
                     // ورقة ورقة: الورق مابيترسمش كله قبل الطباعة (ورقة A4 = 34.8 ميجا).
-                    RxPdf.print(
+                    RxPdf.printRx(
                         ctx = ctx,
-                        pageCount = RxPaper.pageCount(ctx, rx),
-                        render = { i, dpi -> RxPaper.a4Page(ctx, rx, age = null, notes = notes, index = i, dpi = dpi) },
-                        jobName = "روشتة-${rx.patientName}",
-                        pxW = RxPaper.A4_W_PX,
-                        pxH = RxPaper.A4_H_PX,
-                        dpi = 300,
+                        rx = rx,
+                        age = age,
+                        notes = notes,
                         // لو الطابعة رفضت أو الكتابة وقعت، الدكتور لازم يشوف السبب —
                         // قبل كده كان الفشل بيتكتب في اللوج وبس والزرار يبان شغال.
                         // النتيجة بترجع من خيط الطباعة: بنرجع بها على خيط الواجهة
@@ -146,7 +145,7 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                     uiScope.launch {
                         val res = runCatching {
                             withContext(Dispatchers.Default) {
-                                val pdf = RxPdf.pdfFor(ctx, rx, age = null, notes = notes)
+                                val pdf = RxPdf.pdfFor(ctx, rx, age = age, notes = notes)
                                 RxFile.savePdf(ctx, pdf, rx.patientName)
                             }
                         }

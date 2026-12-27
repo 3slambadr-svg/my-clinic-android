@@ -87,6 +87,30 @@ object RxPdf {
     private fun num(v: Float): String = String.format(Locale.US, "%.2f", v)
 
     /**
+     * طباعة روشتة من أي شاشة — قايمة الروشتات، ملف المريض، وشاشة الروشتة.
+     *
+     * الورق والاسم والدقة في مكان واحد: قبل كده كل شاشة كانت بتعيد تركيب نفس
+     * النداء، وواحدة منها بتنسى السن أو الملاحظات فبتطبع ورقة ناقصة.
+     * [age] فاضي = خانة السن تفضل فاضية (SPEC 8.1: ممنوع رقم مخترع).
+     */
+    fun printRx(
+        ctx: Context,
+        rx: Prescription,
+        age: String?,
+        notes: String,
+        onResult: (Boolean, String?) -> Unit = { _, _ -> }
+    ): Boolean = print(
+        ctx = ctx,
+        pageCount = RxPaper.pageCount(ctx, rx),
+        render = { i, dpi -> RxPaper.a4Page(ctx, rx, age = age, notes = notes, index = i, dpi = dpi) },
+        jobName = "روشتة-${rx.patientName}",
+        pxW = RxPaper.A4_W_PX,
+        pxH = RxPaper.A4_H_PX,
+        dpi = 300,
+        onResult = onResult
+    )
+
+    /**
      * بيطبع ورقة ورقة (SPEC 8.3). الجهاز اللي مفيهوش طابعة أندرويد بيوري «حفظ كـ PDF».
      *
      * [pageCount] عدد الورق، و[render] بيرسم ورقة واحدة بالرقم بتاعها. الورقة مش

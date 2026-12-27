@@ -52,15 +52,28 @@ object RxPaper {
     /**
      * خط الورقة: Cairo من `assets/fonts` (نفس خط الصفحة)، وإلا خط النظام.
      *
+     * الملفين بقوا في الريبو فعلاً (`app/src/main/assets/fonts/Cairo-Regular.ttf`
+     * و`Cairo-Bold.ttf`). قبل كده النداء كان جوّه `runCatching` ومفيش مجلد `assets`
+     * أصلاً، فالورقة كانت بتطلع بخط النظام والتطبيق ساكت — يعني بيقول في الكود إنه
+     * بيرسم بـCairo وهو مش بيرسم. لو الملف اختفى تاني، السطر بيتكتب في لوج النظام
+     * بالاسم (مش سكوت)، والورقة بتطلع بخط النظام عشان ماتطلعش فاضية.
+     *
      * الوجه بيتختار من الملف نفسه (Bold / Regular)، واللي بنطلبه من أندرويد هو
      * **الميل بس**: لو طلبنا BOLD على ملف عريض أصلاً، أندرويد بيعرّض فوق العريض
      * والاسم بيطلع أتخن من اللي في الصفحة. وCairo مالوش وجه مائل، فالميل بيتعمل
      * على الوجه اللي فوقه زي ما الـ canvas بيعمله بالظبط.
      */
+    private val faces = java.util.concurrent.ConcurrentHashMap<Boolean, Typeface>()
+
     private fun typeface(ctx: Context, bold: Boolean, italic: Boolean): Typeface {
-        val file = if (bold) "fonts/Cairo-Bold.ttf" else "fonts/Cairo-Regular.ttf"
-        val cairo = runCatching { Typeface.createFromAsset(ctx.assets, file) }.getOrNull()
-        val base = cairo ?: Typeface.SANS_SERIF
+        val base = faces.getOrPut(bold) {
+            val file = if (bold) "fonts/Cairo-Bold.ttf" else "fonts/Cairo-Regular.ttf"
+            val cairo = runCatching { Typeface.createFromAsset(ctx.assets, file) }.getOrNull()
+            if (cairo == null) {
+                android.util.Log.e("RxPaper", "خط الورقة مش موجود: assets/$file — الورقة هتطلع بخط النظام")
+                Typeface.SANS_SERIF
+            } else cairo
+        }
         return Typeface.create(base, if (italic) Typeface.ITALIC else Typeface.NORMAL)
     }
 
