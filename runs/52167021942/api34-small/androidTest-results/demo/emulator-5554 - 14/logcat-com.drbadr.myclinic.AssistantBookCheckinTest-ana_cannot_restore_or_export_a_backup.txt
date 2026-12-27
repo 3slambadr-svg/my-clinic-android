@@ -1,0 +1,763 @@
+12-27 20:42:53.066  4949  4971 I TestRunner: started: ana_cannot_restore_or_export_a_backup(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-27 20:42:53.071   907   907 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-27 20:42:53.074  4949  4971 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@64dae96]
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil:  query= size=15
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=star trek picard sequel update,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=star trek picard sequel update searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7361e156-b502-4d47-83d3-4114cff69b79
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cbp questioning past border denial,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=cbp questioning past border denial searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3f54a6c6-d31d-4747-898e-b59c26d5693b
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAA0CAMAAABCWc3rAAAAn1BMVEVaFBT/////thL/uxFRABSxcxP/uRH/tAD/sgBTABP/vRGlaB//sABPABRYEBRLABNJABX/+vFVChP/xl6NURv/wlD/5bzPjRj/6cb/y3H//fj/4rX7sxb/znrxqxn/68y6exr/3abcmRr/04t8QBuVWR7IhxmFSRutbxr/v0H/1pM+ABRwMhz/vDTmoh7Dgx3/8dxjJBqZXRdVDhs1ABUvDU9oAAAEbUlEQVRYhY2YfV8aMQzHry324OQeAKduHiiIim5jk+39v7Ylud5dm6aw/uXHtvk136ZJjuxjqlMjXyk3cnnBfAFz92kDYOJrps5Mz7919lM2plucPScwvc/U4xz+sMKA6YdO4GsuLtH5F5xd5/J+i0dUmVKrXNvd4YqPQzswwjPaHV+wswMjexdtBwMWDYDAAva3zYSP5tU6Ro8EYfM9nK/3hXMRBF7j/fXe4DwIqC2uqDM2lm9g4LZnoHXxowoXNK1jhAQbvj0rf9EBUUD9zHWxX/IVTc8IHDhaba8mogViVNyktpPA77m2m+gMJTLqCJmbTbyCXCRGsP21lAA8OAG1BhuHaMlNxwgImebJyoxWjlHLz9f7lw0vyXyy/VmDDwXn7K6BG7UHzqgPA7jE5A05gds5WuGHuLN6iu/EnGYNMDpKjDAMvuQ64ocxth0FcE3xMmOLXiDQHp+B0J9qAh4X3EfHaAGne2Le4Xp6Jb0ALNJtyQ3AU1m34FtNJzIio44QD0LwuIvhXkBB0jPXzAVkhLeD/4fT2iN7LC4MzhEaBZSmk0aMYJiq6nwuMu4ihQEQ+sUJPTlCngCw5gaq0upeV2aELqYIvatQAF5bxKiGhNb/V2ZELkavoPrRE/IEKN65gRMYcH7hjcaM0EUgxB7pSMgXwHhcMkZ/zHBsjHoxDOAIbwKhn4oLdC8q9ABS7gC+aaUwKM4T8gUERqX/vIgRczHDMIgJXQGh37HAmt5s4Kp/sSKjGhgJhGxPKBDAvHzy17LQbISngnEmEvoQBLD2BQZYAsIbZS5WlYlrwewwEgoFkJGfj1gKxagPXcxm1yauZjXUv55QKICMXsbVS14EIOoZI3qJnNCnRygUQEZ3o78TXsaIkc+D3gknNDmYkRATgNpnx/M0vBBj8gsYzeClG4lQq2SBe58RBgNrJWpgdOcxIkIsrojQc0IgYBQR6qLejgar0gRMBUJcwGcEhHghweTnhQEhexEIaZUSQEaOKRHipba0/pHL0KFuW1bo/Dkp4DHChBI3I+DVGAaNjQnhy/AIRQKroc+sN1YstWPYyITg3nOVFrjt+0wMhrgZecLk2R+aCLFOBHOHTygSGPpMDAap1OJwfknJjwg9nhNYuT6zOcaE8N7HAoZNC0tNMaFY4GFKBoiQ1Izg91KXHLrEEdfYfH1W4NucKlSKUL4aWmmR0IkRigUcI0ooUiF5uO1cdISEPicgJAg4RkWi1C6ci1Sioy6k5IQEATLQXIuELLZrLgzEJuOE/fgFAexl27+pUrvtXNwvk23SVF0SIANGIIRpcuFcnFATU/FMYuib6IIAfipspHbt6JoRdLGR2zAgdH9RAA1I7dpn366Ri/v/IyQKbOmng3SpxU+mK/GTykaERAFkpM1bOQvGQKj76MOO5nu4ooS2pvtt4IKAesd8cLpmww7NCLkIWZWv2HVf7pcFyIDhQw+FhFwEBb5CICQLOAPRGJqR98RPYDEhWSBhYGzXtqlfuXgMKfUPlB1p87SdlUYAAAAASUVORK5CYII=,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=washington commanders football,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=Washington Commanders searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7b95cd55-5060-4373-934a-440bdf089ef6
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=2027 genesis gv80 coupe review,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=2027 genesis gv80 coupe review searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 46f7e304-f88b-41ac-9d5c-a7c70a5c4aa9
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=illinois man dies from tick bite,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=illinois man dies from tick bite searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 988330e7-b38f-417b-8d30-c510fb2254f0
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=omega flagship watch reissue,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=omega flagship watch reissue searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2af8c600-a566-45cd-b355-13de35adeaf3
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=snow storm weather forecast,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=snow storm weather forecast searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: fa860978-f4ad-4cb0-bb66-bf3a5debecab
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=teresa giudice joe giudice relationship,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=teresa giudice joe giudice relationship searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ebbdc819-5691-45c6-94f5-bd8e9cedab15
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=trader joe's frozen burritos alert,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=trader joe's frozen burritos alert searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 55b93345-a624-477a-8732-a287290cef9e
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=manchester united vs nottingham forest,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=manchester united vs nottingham forest searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a29335ad-ddb1-466b-a12f-02fb80aed55d
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=dawson hoaglin bear attack,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=dawson hoaglin bear attack searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f30f995f-8013-41b2-ad08-37c1a28dc35f
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=moon jupiter and mars,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=moon jupiter and mars searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ca6ad14c-0410-49bb-ba85-df64b40f00df
+12-27 20:42:53.081  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=january weather forecast,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=january weather forecast searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 90c121c3-55d7-4a28-97f2-43bff11bbc7d
+12-27 20:42:53.082  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=ripple escrowed xrp burn proposal,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=ripple escrowed xrp burn proposal searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d4fc23a0-4b91-4e17-8c6b-f4819addda85
+12-27 20:42:53.119  4949  4971 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-27 20:42:53.140  4771  4810 I PhenotypeBackgroundRecv: Successfully updated snapshot for readaloud#com.google.android.googlequicksearchbox
+12-27 20:42:53.142  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=short session jrpgs,group_id=web35031,response_id=5458333e-bb36-49ce-ac30-592a1599aab7,support_query_builder=false,} searchAction=short session jrpgs searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 81dfd8fa-80c9-4f9b-8651-5420db6c3722
+12-27 20:42:53.151  4771  4771 I PhenotypeBackgroundRecv: Skipping com.google.android.apps.search.fedora.device#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+12-27 20:42:53.166  1520  5209 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-27 20:42:53.166  1520  5209 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-27 20:42:53.171  1520  5209 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:53.171  1520  5209 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-27 20:42:53.171  1520  5209 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-27 20:42:53.171  1520  5209 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-27 20:42:53.171  1520  5209 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:53.187  1520  5209 I NamespaceManager: Package 1 name not found! Using module version.
+12-27 20:42:53.199   907   957 D SplashScreenView: Build android.window.SplashScreenView{183e31e V.E...... ......ID 0,0-0,0}
+12-27 20:42:53.199   907   957 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-27 20:42:53.199   907   957 D SplashScreenView: Branding: view: android.view.View{b8f07ff G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-27 20:42:53.205  1520  4646 W BpBinder: Large outgoing transaction of 323644 bytes, interface descriptor , code 4
+12-27 20:42:53.227  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_birthdaydoodle_jar__name to integer.
+12-27 20:42:53.228  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_call_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_canvas_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_chkpkg_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_dining_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_doodle_notifications_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_imageviewer_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_ipa_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_jslocation_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_localintent_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_messaging_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_activity_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_presenter_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_nowcontent_jar__name to integer.
+12-27 20:42:53.230  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_recents_activity_jar__name to integer.
+12-27 20:42:53.231  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_save_jar__name to integer.
+12-27 20:42:53.239  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_searchresults_activity_jar__name to integer.
+12-27 20:42:53.239  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_test_jar__name to integer.
+12-27 20:42:53.239  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_weather_jar__name to integer.
+12-27 20:42:53.239  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.MultiUserTopIntroPreferenceController
+12-27 20:42:53.239  1942  2474 W A       : Can't format flag bindle_flags__bloblobber_blob to integer.
+12-27 20:42:53.239  1942  2474 W A       : Can't format flag bindle_flags__velour_jar to integer.
+12-27 20:42:53.240  1520  5209 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-27 20:42:53.241  1520  5209 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-27 20:42:53.251  1942  2472 I A       : Refusing EXCLUSIVE task 24, it is already pending. Try again in 318 seconds.
+12-27 20:42:53.255  1942  2472 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+12-27 20:42:53.255  1942  2467 I FedAssExpListener: Fed-ass not supported for signed out users.
+12-27 20:42:53.255  1942  2467 I FedAssExpListener: Successfully processed experiments changed.
+12-27 20:42:53.255  1942  2467 I A       : NGA enabled in interactor.
+12-27 20:42:53.256  1520  5209 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:53.256  1520  5209 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-27 20:42:53.259  1520  5209 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-27 20:42:53.259  1520  5209 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-27 20:42:53.259  1520  5209 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:53.259  1520  5209 I NamespaceManager: Package 1 name not found! Using module version.
+12-27 20:42:53.304  4949  4949 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@7294f7a in: PRE_ON_CREATE
+12-27 20:42:53.304  4949  4949 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-27 20:42:53.348  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.users.TimeoutToDockUserPreferenceController
+12-27 20:42:53.349  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.security.trustagent.TrustAgentsPreferenceController
+12-27 20:42:53.349  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.slices.SlicePreferenceController
+12-27 20:42:53.349  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.connecteddevice.AddDevicePreferenceController
+12-27 20:42:53.349  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.connecteddevice.PreviouslyConnectedDevicePreferenceController
+12-27 20:42:53.349  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.connecteddevice.AdvancedConnectedDeviceController
+12-27 20:42:53.349  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.connecteddevice.DiscoverableFooterPreferenceController
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.j.a(Unknown Source:2)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.i.r.run(PG:5)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.h.run(PG:2)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-27 20:42:53.360  1942  2472 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-27 20:42:53.367  4949  4949 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@7294f7a in: CREATED
+12-27 20:42:53.367  4949  4949 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@7294f7a
+12-27 20:42:53.372  4949  4949 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@7294f7a in: STARTED
+12-27 20:42:53.372  4949  4949 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@7294f7a
+12-27 20:42:53.376  4949  4949 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@7294f7a in: RESUMED
+12-27 20:42:53.376  4949  4949 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@7294f7a
+12-27 20:42:53.385  1520  5188 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-27 20:42:53.385  1520  5188 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-27 20:42:53.416  1520  5188 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:53.416  1520  5188 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-27 20:42:53.416  1520  5188 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-27 20:42:53.416  1520  5188 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-27 20:42:53.419  4522  4539 I marvin.talkback: Background concurrent copying GC freed 11898(604KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2186KB/4373KB, paused 45us,565us total 146.793ms
+12-27 20:42:53.420  4522  4541 W System  : A resource failed to call AbstractCursor.close.
+12-27 20:42:53.429  1520  5188 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:53.437  4522  5375 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10139; state: ENABLED
+12-27 20:42:53.449   907   977 D EGL_emulation: app_time_stats: avg=239.93ms min=52.89ms max=605.66ms count=5
+12-27 20:42:53.430  1520  5188 I NamespaceManager: Package 1 name not found! Using module version.
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: No service published for: ethernet
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.content.Context.getSystemService(Context.java:4420)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at com.android.settings.network.tether.TetherSettings$2.getNonIndexableKeys(TetherSettings.java:662)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at com.android.settings.search.SettingsSearchIndexablesProvider.getNonIndexableKeysFromProvider(SettingsSearchIndexablesProvider.java:284)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at com.android.settings.search.SettingsSearchIndexablesProvider.queryNonIndexableKeys(SettingsSearchIndexablesProvider.java:157)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.provider.SearchIndexablesProvider.query(SearchIndexablesProvider.java:127)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.content.ContentProvider.query(ContentProvider.java:1596)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.content.ContentProvider.query(ContentProvider.java:1692)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.content.ContentProvider$Transport.query(ContentProvider.java:292)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:107)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 20:42:53.465  1139  1176 E SystemServiceRegistry: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 20:42:53.465  1520  5039 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:53.467  1586  2924 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32
+12-27 20:42:53.468  1586  3672 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33
+12-27 20:42:53.468  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.NetworkMobileProviderController
+12-27 20:42:53.471  1586  3728 W Icing   : No valid account for uploading user actions
+12-27 20:42:53.489  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.gestures.GestureNavigationSettingsAssistController
+12-27 20:42:53.502  1942  1942 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 358 seconds.
+12-27 20:42:53.508  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController
+12-27 20:42:53.508  1139  1176 W PrefCtrlListHelper: Cannot instantiate controller from reflection: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController
+12-27 20:42:53.508  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.fuelgauge.batteryusage.BatteryUsageBreakdownController
+12-27 20:42:53.508  1139  1176 W PrefCtrlListHelper: Cannot instantiate controller from reflection: com.android.settings.fuelgauge.batteryusage.BatteryUsageBreakdownController
+12-27 20:42:53.508  1139  1176 W PrefCtrlListHelper: screen_on_time_category already has a controller
+12-27 20:42:53.508  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsIntroPreferenceController
+12-27 20:42:53.508  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationIllustrationPreferenceController
+12-27 20:42:53.508  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CameraFlashNotificationPreferenceController
+12-27 20:42:53.509  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.ScreenFlashNotificationPreferenceController
+12-27 20:42:53.511  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsPreviewPreferenceController
+12-27 20:42:53.511  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.FlashNotificationsFooterPreferenceController
+12-27 20:42:53.542  1942  1942 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 358 seconds.
+12-27 20:42:53.548   546   564 W ziparchive: Unable to open '/data/app/~~Yjc4jOfxOWDBEUcPkiKwTg==/com.drbadr.myclinic.demo-1h5NdFHyQtt_bsncNZKPDg==/base.dm': No such file or directory
+12-27 20:42:53.551   546   564 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +402ms
+12-27 20:42:53.552  5045  5045 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c9e7258
+12-27 20:42:53.570  1586  3728 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-27 20:42:53.572  1586  3728 W Icing   : No valid account for uploading user actions
+12-27 20:42:53.574  1182  1182 W FrameTracker: Missed SF frame:UNKNOWN: 66, 16630, 62898353, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-27 20:42:53.574  1182  1182 W FrameTracker: Missed App frame:UNKNOWN: 10, 16669, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-27 20:42:53.574  1182  1182 W FrameTracker: Missed SF frame:UNKNOWN: 10, 16669, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-27 20:42:53.574  1182  1182 W FrameTracker: Missing HWUI jank callback for vsyncId: 16669, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-27 20:42:53.574  1182  1182 W FrameTracker: Missing SF jank callback for vsyncId: 16691, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-27 20:42:53.574  1182  1182 W FrameTracker: Missed App frame:UNKNOWN: 88, 16722, 169221365, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-27 20:42:53.574  1182  1182 W FrameTracker: Missed SF frame:UNKNOWN: 88, 16722, 169221365, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-27 20:42:53.574  1182  2742 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-9 - not enough time since last trigger
+12-27 20:42:53.575   546  2230 I ImeTracker: com.drbadr.myclinic.demo:98b5928d: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 20:42:53.575   546  2230 I ImeTracker: com.drbadr.myclinic.demo:98b5928d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 20:42:53.576  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-27 20:42:53.592  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.storage.StorageSelectionPreferenceController
+12-27 20:42:53.592  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.storage.StorageUsageProgressBarPreferenceController
+12-27 20:42:53.592  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.storage.AutomaticStorageManagementSwitchPreferenceController
+12-27 20:42:53.592  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.storage.ManageStoragePreferenceController
+12-27 20:42:53.592  1139  1176 W SettingsPrefController: Skipping updateNonIndexableKeys, key already in list. com.android.settings.deviceinfo.storage.StorageSelectionPreferenceController@5b23d8c
+12-27 20:42:53.592  1139  1176 W SettingsPrefController: Skipping updateNonIndexableKeys, key already in list. com.android.settings.deviceinfo.storage.StorageUsageProgressBarPreferenceController@1ed0cd5
+12-27 20:42:53.592  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.MagnificationModePreferenceController
+12-27 20:42:53.596  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.AutoBrightnessPreferenceController
+12-27 20:42:53.596  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.security.screenlock.LockScreenPreferenceController
+12-27 20:42:53.596  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.ScreenTimeoutPreferenceController
+12-27 20:42:53.596  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.DarkUIPreferenceController
+12-27 20:42:53.596  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.ScreenSaverPreferenceController
+12-27 20:42:53.596  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.TextReadingFragmentForDisplaySettingsController
+12-27 20:42:53.596  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.gestures.SystemNavigationPreferenceController
+12-27 20:42:53.596  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.DisplayWhiteBalancePreferenceController
+12-27 20:42:53.596  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.NightDisplayPreferenceController
+12-27 20:42:53.606   546  1914 W InputManager-JNI: Input channel object '8215af3 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-27 20:42:53.616  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-27 20:42:53.616  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-27 20:42:53.616  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-27 20:42:53.617  1586  3728 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-27 20:42:53.619  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-27 20:42:53.622  4771  4818 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.surveys#com.google.android.googlequicksearchbox
+12-27 20:42:53.646  1520  5039 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:53.655  4771  4771 I PhenotypeBackgroundRecv: Skipping com.google.android.apps.search.transcription.device#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+12-27 20:42:53.657  4771  4771 I PhenotypeBackgroundRecv: Skipping com.google.android.apps.search.assistant.user#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+12-27 20:42:53.658  4771  4771 I PhenotypeBackgroundRecv: Skipping com.google.android.apps.search.assistant.mobile.device#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+12-27 20:42:53.662  4771  4771 I PhenotypeBackgroundRecv: Skipping com.google.android.libraries.search.user#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+12-27 20:42:53.663  4771  4771 I PhenotypeBackgroundRecv: Skipping com.google.ar.sceneviewer.android.device#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+12-27 20:42:53.663  4771  4771 I PhenotypeBackgroundRecv: Skipping com.google.android.libraries.search.googleapp.user#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+12-27 20:42:53.666  4771  4771 I PhenotypeBackgroundRecv: Skipping com.google.android.apps.search.assistant.mobile.user#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+12-27 20:42:53.671  1942  1942 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 358 seconds.
+12-27 20:42:53.679  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.ColorModePreferenceController
+12-27 20:42:53.679  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.SmartAutoRotatePreferenceController
+12-27 20:42:53.679  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.DeviceStateAutoRotateOverviewController
+12-27 20:42:53.679  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.ScreenResolutionController
+12-27 20:42:53.679  1139  1176 E ScreenResolutionController: No support
+12-27 20:42:53.679  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.PeakRefreshRatePreferenceController
+12-27 20:42:53.679  1139  1176 D RefreshRatePrefCtr: DEFAULT_REFRESH_RATE : 60.0 mPeakRefreshRate : 60.0
+12-27 20:42:53.679  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.touch.TouchSensitivityPreferenceController
+12-27 20:42:53.742  1139  1176 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-27 20:42:53.743  1139  1176 V SettingsSearchProvider: com.google.android.settings.aware.SkipGestureSettings$1@bb1d6e3 tried to add an empty non-indexable key
+12-27 20:42:53.743  1139  1176 V SettingsSearchProvider: com.android.settings.nfc.PaymentSettings$1@b6cc909 tried to add an empty non-indexable key
+12-27 20:42:53.743  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.sound.MediaControlsPreferenceController
+12-27 20:42:53.744  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.sound.MediaControlsLockScreenPreferenceController
+12-27 20:42:53.748  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.sound.MediaControlsRecommendationController
+12-27 20:42:53.748  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.PrimaryMonoPreferenceController
+12-27 20:42:53.749  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.connecteddevice.NfcAndPaymentFragmentController
+12-27 20:42:53.749  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.wfd.WifiDisplayPreferenceController
+12-27 20:42:53.749  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.nfc.AndroidBeamPreferenceController
+12-27 20:42:53.749  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.uwb.UwbPreferenceController
+12-27 20:42:53.750  1139  1176 W SettingsPrefController: Skipping updateNonIndexableKeys, key already in list. com.android.settings.connecteddevice.NfcAndPaymentFragmentController@9bb018d
+12-27 20:42:53.753  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.notification.RemoteVolumeGroupController
+12-27 20:42:53.753  1139  1176 W LocalMediaManager: BluetoothAdapter is null or muting expected device not exist
+12-27 20:42:53.753  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.sound.MediaOutputPreferenceController
+12-27 20:42:53.754  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.notification.CallVolumePreferenceController
+12-27 20:42:53.754  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.sound.HandsFreeProfileOutputPreferenceController
+12-27 20:42:53.755  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.notification.zen.ZenModePreferenceController
+12-27 20:42:53.755  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.notification.SpatialAudioParentPreferenceController
+12-27 20:42:53.755  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.sound.MediaControlsParentPreferenceController
+12-27 20:42:53.755  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.VibrationPreferenceController
+12-27 20:42:53.755  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.gestures.PreventRingingParentPreferenceController
+12-27 20:42:53.755  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.notification.ClearCallingPreferenceController
+12-27 20:42:53.755  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.notification.WorkSoundsPreferenceController
+12-27 20:42:53.785  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningPreviewPreferenceController
+12-27 20:42:53.785  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningFontSizeController
+12-27 20:42:53.785  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningPresetController
+12-27 20:42:53.785  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningCustomController
+12-27 20:42:53.785  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningTypefaceController
+12-27 20:42:53.785  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningForegroundColorController
+12-27 20:42:53.785  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningForegroundOpacityController
+12-27 20:42:53.785  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningEdgeTypeController
+12-27 20:42:53.785  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningEdgeColorController
+12-27 20:42:53.785  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningBackgroundColorController
+12-27 20:42:53.785  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningBackgroundOpacityController
+12-27 20:42:53.786  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningWindowColorController
+12-27 20:42:53.786  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningWindowOpacityController
+12-27 20:42:53.787  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningFooterPreferenceController
+12-27 20:42:53.788  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.AccessibilityButtonPreferenceController
+12-27 20:42:53.788  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.AccessibilityShortcutPreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.MobileNetworkSwitchController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.DisabledSubscriptionController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.CallsDefaultSubscriptionController
+12-27 20:42:53.791  1139  1176 W PrefCtrlListHelper: Cannot instantiate controller from reflection: com.android.settings.network.telephony.CallsDefaultSubscriptionController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.SmsDefaultSubscriptionController
+12-27 20:42:53.791  1139  1176 W PrefCtrlListHelper: Cannot instantiate controller from reflection: com.android.settings.network.telephony.SmsDefaultSubscriptionController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.DataServiceSetupPreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.MobileDataPreferenceController
+12-27 20:42:53.791  1139  1176 W PrefCtrlListHelper: Cannot instantiate controller from reflection: com.android.settings.network.telephony.MobileDataPreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.AutoDataSwitchPreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.RoamingPreferenceController
+12-27 20:42:53.791  1139  1176 W PrefCtrlListHelper: Cannot instantiate controller from reflection: com.android.settings.network.telephony.RoamingPreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.DataUsagePreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.datausage.BillingCyclePreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.CarrierWifiTogglePreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.MmsMessagePreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.Enhanced4gLtePreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.Enhanced4gCallingPreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.Enhanced4gAdvancedCallingPreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.ContactDiscoveryPreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.PreferredNetworkModePreferenceController
+12-27 20:42:53.791  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.EnabledNetworkModePreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.CarrierSettingsVersionPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.network.telephony.SpeedBoostPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.CallingPreferenceCategoryController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.WifiCallingPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.VideoCallingPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.cdma.CdmaSystemSelectPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.cdma.CdmaSubscriptionPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.NetworkPreferenceCategoryController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.gsm.AutoSelectPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.gsm.OpenNetworkSelectPagePreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.ApnPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.CarrierPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.Enable2gPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.NullAlgorithmsPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.NrAdvancedCallingPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.ConvertToEsimPreferenceController
+12-27 20:42:53.792  1139  1176 W PrefCtrlListHelper: Cannot instantiate controller from reflection: com.android.settings.network.telephony.ConvertToEsimPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.TransferEsimPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.DeleteSimProfilePreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.DisableSimFooterPreferenceController
+12-27 20:42:53.792  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.telephony.NrDisabledInDsdsFooterPreferenceController
+12-27 20:42:53.822  1182  2603 D OneSearchSuggestProvider: Shut down the binder channel
+12-27 20:42:53.824  1182  3372 I IPCThreadState: oneway function results for code 2 on binder at 0x7d6550e62030 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-27 20:42:53.828  1182  1232 I ImeTracker: com.google.android.apps.nexuslauncher:be7210c8: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-27 20:42:53.828  1182  1232 I ImeTracker: com.google.android.apps.nexuslauncher:be7210c8: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-27 20:42:53.842  4949  4949 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-27 20:42:53.847  1520  1520 W .gms.persistent: Long monitor contention with owner lowpool[9] (3175) at java.io.InputStream android.content.res.AssetManager.openNonAsset(int, java.lang.String, int)(AssetManager.java:1027) waiters=1 in boolean android.content.res.AssetManager.isUpToDate() for 114ms
+12-27 20:42:53.931   907   956 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@487132a
+12-27 20:42:53.934   546  2720 W InputManager-JNI: Input channel object '1f3bade Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-27 20:42:53.980  1942  2757 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-27 20:42:53.982  1679  2135 I SP      : <==== Finishing job {m:b:u:l, fg}, 6706 ms. elapsed since start
+12-27 20:42:53.995  1942  2664 W SearchServiceCore: Abort, client detached.
+12-27 20:42:53.995  1942  2768 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-27 20:42:53.996   907   956 W FrameTracker: Missed App frame:UNKNOWN: 74, 17020, 278496113, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-27 20:42:53.996   907   956 W FrameTracker: Missed SF frame:UNKNOWN: 74, 17020, 278496113, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-27 20:42:53.996   907   953 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-39 - not enough time since last trigger
+12-27 20:42:54.022  1942  2757 I BgTaskExecutorImpl: Starting EXCLUSIVE background task FETCH_CONFIGS_FROM_PHENOTYPE.
+12-27 20:42:54.027  4771  4810 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.notifications.platform#com.google.android.googlequicksearchbox
+12-27 20:42:54.037  3977  3977 D PhenotypeContext: Application doesn't implement PhenotypeApplication interface, falling back to globally set context. See go/phenotype-flag#process-stable-init for more info.
+12-27 20:42:54.051  1520  5188 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-27 20:42:54.061  1520  5188 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-27 20:42:54.068   907   977 D EGL_emulation: app_time_stats: avg=113.41ms min=18.91ms max=295.98ms count=11
+12-27 20:42:54.077  1679  2135 I SuperpacksForegroundTaskService: SuperpacksForegroundTaskService.finishJob():54 SuperpacksForegroundTaskService.finishJob()
+12-27 20:42:54.097  1520  5188 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:54.097  1520  5188 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-27 20:42:54.097  1520  5188 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-27 20:42:54.097  1520  5188 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-27 20:42:54.098  1520  5188 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:54.098  1520  5188 I NamespaceManager: Package 1 name not found! Using module version.
+12-27 20:42:54.134  3977  5386 W gearhead:shared: Accessing hidden field Ljava/util/Collections$SynchronizedCollection;->mutex:Ljava/lang/Object; (max-target-o, reflection, denied)
+12-27 20:42:54.136  3977  5386 W gearhead:shared: Accessing hidden method Ljava/util/Collections$SynchronizedSet;-><init>(Ljava/util/Set;Ljava/lang/Object;)V (max-target-o, reflection, denied)
+12-27 20:42:54.136  3977  5386 W gearhead:shared: Accessing hidden method Ljava/util/Collections$SynchronizedCollection;-><init>(Ljava/util/Collection;Ljava/lang/Object;)V (max-target-o, reflection, denied)
+12-27 20:42:54.140  1679  2135 I SP      : Download stopped: delight:main_en_840_2022102600_1, succeeded foreground, size: 20290852
+12-27 20:42:54.148  1110  1423 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 20:42:54.148  1110  1423 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 20:42:54.148  1679  2135 I SP      : Scheduling job with delay of 0s for {m:b:u:l, bg}, 7 candidates
+12-27 20:42:54.157  1520  3902 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-27 20:42:54.163  2438  2438 D PhenotypeContext: Application doesn't implement PhenotypeApplication interface, falling back to globally set context. See go/phenotype-flag#process-stable-init for more info.
+12-27 20:42:54.171  1942  2758 W earchbox:search: Long monitor contention with owner Blocking Thread #13 (2768) at void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c)(PG:16) waiters=0 in void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c) for 116ms
+12-27 20:42:54.178  1679  1679 I SpBackgroundTask: SuperpacksBackgroundJobService.onStartJob():23 onStartJob: android.app.job.JobParameters@6905712
+12-27 20:42:54.179  1679  1679 I SP      : ====> Starting job {m:b:u:l, bg}
+12-27 20:42:54.201  1520  5380 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:54.213  1679  2135 I SP      : Scheduling: download stopped, 0 started, 0 paused, 7 scheduled, 7 pending: transformer_concept:2023011913_en * {m:b:u:l, bg}, dynamic_art:b1f6f47a53f7820be91b9fe247728980 * {m:b:u:l, bg}, dynamic_art:305f81355a729e382ea9f374dd286d9f * {m:b:u:l, bg}, content_cache:e9a5a2de48a4f8b9a658b411bcfb375d * {m:b:u:l, bg}, content_cache:8722425f4121ffdea802b1066df73991 * {m:b:u:l, bg}, content_cache:fa1da98da1212aad6fb9a8efaff48148 * {m:b:u:l, bg}, emoji:60932fe37d5f6d7a3e60488d8a1755c4 * {m:b:u:l, bg}
+12-27 20:42:54.218  1520  5228 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-27 20:42:54.228  1520  5227 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-27 20:42:54.230  1520  5227 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-27 20:42:54.234  1520  5212 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-27 20:42:54.235  1520  5212 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-27 20:42:54.235  1520  5212 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:54.235  1520  5212 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-27 20:42:54.236  1520  5212 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-27 20:42:54.236  1520  5212 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-27 20:42:54.236  1520  5212 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:54.236  1520  5212 I NamespaceManager: Package 1 name not found! Using module version.
+12-27 20:42:54.294  1520  5380 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:54.298  2438  5399 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10124; state: ENABLED
+12-27 20:42:54.303  1520  1609 W BpBinder: Large outgoing transaction of 323644 bytes, interface descriptor , code 4
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_birthdaydoodle_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_call_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_canvas_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_chkpkg_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_dining_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_doodle_notifications_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_imageviewer_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_ipa_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_jslocation_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_localintent_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_messaging_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_activity_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_presenter_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_nowcontent_jar__name to integer.
+12-27 20:42:54.309  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_recents_activity_jar__name to integer.
+12-27 20:42:54.310  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_save_jar__name to integer.
+12-27 20:42:54.310  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_searchresults_activity_jar__name to integer.
+12-27 20:42:54.310  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_test_jar__name to integer.
+12-27 20:42:54.310  1942  2467 W A       : Can't format flag AndroidGsaVelourJars__velour_weather_jar__name to integer.
+12-27 20:42:54.310  1942  2467 W A       : Can't format flag bindle_flags__bloblobber_blob to integer.
+12-27 20:42:54.310  1942  2467 W A       : Can't format flag bindle_flags__velour_jar to integer.
+12-27 20:42:54.316  3977  5383 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.projection.gearhead
+12-27 20:42:54.320  1520  5380 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:54.331  1679  2135 I SP      : Scheduling: job start ({m:b:u:l, bg}), 7 started, 0 paused, 0 scheduled, 7 pending: transformer_concept:2023011913_en @ * {m:b:u:l, bg}, dynamic_art:b1f6f47a53f7820be91b9fe247728980 @ * {m:b:u:l, bg}, dynamic_art:305f81355a729e382ea9f374dd286d9f @ * {m:b:u:l, bg}, content_cache:e9a5a2de48a4f8b9a658b411bcfb375d @ * {m:b:u:l, bg}, content_cache:8722425f4121ffdea802b1066df73991 @ * {m:b:u:l, bg}, content_cache:fa1da98da1212aad6fb9a8efaff48148 @ * {m:b:u:l, bg}, emoji:60932fe37d5f6d7a3e60488d8a1755c4 @ * {m:b:u:l, bg}
+12-27 20:42:54.331  1679  2135 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/modelpack/transformer_concept/2023011913/en.zip to 2023011913_en.zip.fetched (constraints: m:b:u:l)
+12-27 20:42:54.332  1679  2135 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/dynamic_art/20220108002302/animation.zip to b1f6f47a53f7820be91b9fe247728980.zip.fetched (constraints: m:b:u:l)
+12-27 20:42:54.337  1942  1942 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-27 20:42:54.345  1679  2135 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/dynamic_art/20220108002302/fonts.zip to 305f81355a729e382ea9f374dd286d9f.zip.fetched (constraints: m:b:u:l)
+12-27 20:42:54.346  1679  2135 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/emoji2expr.pb to e9a5a2de48a4f8b9a658b411bcfb375d.fetched (constraints: m:b:u:l)
+12-27 20:42:54.346  1679  2135 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/text2expr.pb to 8722425f4121ffdea802b1066df73991.fetched (constraints: m:b:u:l)
+12-27 20:42:54.346  1679  2135 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/contextual_ek.pb to fa1da98da1212aad6fb9a8efaff48148.fetched (constraints: m:b:u:l)
+12-27 20:42:54.346  1679  2135 I SP      : Requesting download of URL https://www.gstatic.com/android/keyboard/emoji/20230201113008/en_us.zip to 60932fe37d5f6d7a3e60488d8a1755c4.zip.fetched (constraints: m:b:u:l)
+12-27 20:42:54.346  1679  1786 I SuperDelight: SuperDelightUnpacker$UnpackCancellableTask.execute():102 UnpackCancellableTask#execute(): fst-decompress /data/user/0/com.google.android.inputmethod.latin/files/superpacks/delight/main_en_840_2022102600_1.staged
+12-27 20:42:54.348   358  5405 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10145 0}
+12-27 20:42:54.348   358  5407 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-27 20:42:54.348   358  5407 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x798c8960e2f0
+12-27 20:42:54.348   358  5407 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-27 20:42:54.348   358  5406 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-27 20:42:54.348   358  5406 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x798b49608ed0
+12-27 20:42:54.348   358  5406 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-27 20:42:54.352  1520  5212 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-27 20:42:54.352  1520  5212 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-27 20:42:54.353  1520  5212 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:54.354  1679  5404 D TrafficStats: tagSocket(143) with statsTag=0xffffffff, statsUid=-1
+12-27 20:42:54.358  1942  2472 I A       : Refusing EXCLUSIVE task 24, it is already pending. Try again in 317 seconds.
+12-27 20:42:54.363  3977  5383 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.consentverifier#com.google.android.projection.gearhead
+12-27 20:42:54.369  1520  5212 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-27 20:42:54.370  1942  2474 I FedAssExpListener: Fed-ass not supported for signed out users.
+12-27 20:42:54.371  1520  5212 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-27 20:42:54.371  1942  2473 I FedAssExpListener: Successfully processed experiments changed.
+12-27 20:42:54.372  1942  2474 I A       : NGA enabled in interactor.
+12-27 20:42:54.374  1520  5212 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-27 20:42:54.374  1942  2472 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+12-27 20:42:54.374  1520  5212 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:54.374  1520  5212 I NamespaceManager: Package 1 name not found! Using module version.
+12-27 20:42:54.381  1679  5404 W putmethod.latin: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setUseSessionTickets(Z)V (max-target-q,core-platform-api, reflection, denied)
+12-27 20:42:54.381  1679  5404 W putmethod.latin: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setUseSessionTickets(Z)V (max-target-q,core-platform-api, reflection, denied)
+12-27 20:42:54.381  1679  5404 W putmethod.latin: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setUseSessionTickets(Z)V (max-target-q, reflection, denied)
+12-27 20:42:54.381  1679  5404 W putmethod.latin: Accessing hidden method Lcom/android/org/conscrypt/ConscryptEngineSocket;->setHostname(Ljava/lang/String;)V (max-target-q,core-platform-api, reflection, denied)
+12-27 20:42:54.381  1679  5404 W putmethod.latin: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setHostname(Ljava/lang/String;)V (max-target-q,core-platform-api, reflection, denied)
+12-27 20:42:54.381  1679  5404 W putmethod.latin: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setHostname(Ljava/lang/String;)V (max-target-q, reflection, denied)
+12-27 20:42:54.381  1679  5404 W putmethod.latin: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->setAlpnProtocols([B)V (max-target-q,core-platform-api, reflection, denied)
+12-27 20:42:54.381  1679  5404 W putmethod.latin: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->setAlpnProtocols([B)V (max-target-q, reflection, denied)
+12-27 20:42:54.381  1679  5404 W putmethod.latin: Reached maximum number of hidden api access warnings.
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.j.a(Unknown Source:2)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.i.r.run(PG:5)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.h.run(PG:2)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-27 20:42:54.385  1942  2472 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-27 20:42:54.402  1586  1598 I gle.android.gms: Background young concurrent copying GC freed 64884(3056KB) AllocSpace objects, 48(2428KB) LOS objects, 19% free, 20MB/25MB, paused 20us,25us total 120.791ms
+12-27 20:42:54.411  1586  3672 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32
+12-27 20:42:54.414  1586  3670 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33
+12-27 20:42:54.426  1586  2975 W Icing   : No valid account for uploading user actions
+12-27 20:42:54.434  1139  1176 W Enable2gPreferenceController: Telephony manager not yet initialized
+12-27 20:42:54.438  1520  3189 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:54.440  1586  2975 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-27 20:42:54.444  1139  1176 D VoNrSettings: init:
+12-27 20:42:54.450  1139  1176 D VoNrSettings: mHas5gCapability: true,mIsNrEnabledFromCarrierConfig: true,mIsVonrEnabledFromCarrierConfig: false,mIsVonrVisibleFromCarrierConfig: true
+12-27 20:42:54.450  1139  1176 D VoNrSettings: init:
+12-27 20:42:54.451  1139  1176 D VoNrSettings: mHas5gCapability: true,mIsNrEnabledFromCarrierConfig: true,mIsVonrEnabledFromCarrierConfig: false,mIsVonrVisibleFromCarrierConfig: true
+12-27 20:42:54.456  1586  2975 W Icing   : No valid account for uploading user actions
+12-27 20:42:54.458  1139  1176 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-9033797 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-27 20:42:54.459  1139  1176 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-9033797 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-27 20:42:54.460  1139  1176 W SettingsPrefController: Skipping updateNonIndexableKeys, key already in list. com.android.settings.network.telephony.DisableSimFooterPreferenceController@da3faee
+12-27 20:42:54.460  1139  1176 W SettingsPrefController: Skipping updateNonIndexableKeys, key already in list. com.android.settings.network.telephony.NrDisabledInDsdsFooterPreferenceController@75a8b8f
+12-27 20:42:54.460  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.notification.BubbleNotificationIllustrationPreferenceController
+12-27 20:42:54.460  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.notification.BubbleNotificationPreferenceController
+12-27 20:42:54.461  1139  1176 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-27 20:42:54.461  1139  1176 V SettingsSearchProvider: com.google.android.settings.aware.TapGestureSettings$1@ff0e342 tried to add an empty non-indexable key
+12-27 20:42:54.470  1138  1138 E PhoneInterfaceManager: isVoNrEnabled: CommandException: com.android.internal.telephony.CommandException: REQUEST_NOT_SUPPORTED
+12-27 20:42:54.470  1138  1138 E PhoneInterfaceManager: isVoNrEnabled: CommandException: com.android.internal.telephony.CommandException: REQUEST_NOT_SUPPORTED
+12-27 20:42:54.480  1139  1176 V OnDeviceRecognitionPreferenceController: Recognition service in the same package as the default on-device recognizer with settings activity: com.google.android.as/com.google.android.apps.miphone.aiai.speech.languagepacks.settings.ui.SettingsActivity.
+12-27 20:42:54.480  1139  1176 V OnDeviceRecognitionPreferenceController: Recognition service not in the same package as the default on-device recognizer: com.google.android.tts/com.google.android.apps.speech.tts.googletts.service.GoogleTTSRecognitionService.
+12-27 20:42:54.481  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.language.PhoneLanguagePreferenceController
+12-27 20:42:54.481  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-27 20:42:54.481  1139  1176 W PrefCtrlListHelper: Cannot instantiate controller from reflection: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-27 20:42:54.481  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.regionalpreferences.RegionalPreferencesController
+12-27 20:42:54.481  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.language.OnDeviceRecognitionPreferenceController
+12-27 20:42:54.481  1139  1176 W PrefCtrlListHelper: on_device_recognition_settings already has a controller
+12-27 20:42:54.483  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.AccessibilityTimeoutController
+12-27 20:42:54.483  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.AccessibilityTimeoutController
+12-27 20:42:54.483  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.AccessibilityTimeoutController
+12-27 20:42:54.483  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.AccessibilityTimeoutController
+12-27 20:42:54.483  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.AccessibilityTimeoutController
+12-27 20:42:54.483  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.AccessibilityControlTimeoutFooterPreferenceController
+12-27 20:42:54.483  1139  1176 V SettingsSearchProvider: com.android.settings.accessibility.ToggleReduceBrightColorsPreferenceFragment$1@519e45f tried to add an empty non-indexable key
+12-27 20:42:54.484  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.regionalpreferences.TemperatureUnitController
+12-27 20:42:54.484  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.regionalpreferences.FirstDayOfWeekController
+12-27 20:42:54.484  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.regionalpreferences.NumberingSystemController
+12-27 20:42:54.484  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.regionalpreferences.RegionalFooterPreferenceController
+12-27 20:42:54.484  1139  1176 W SettingsPrefController: Skipping updateNonIndexableKeys, key already in list. com.android.settings.regionalpreferences.RegionalFooterPreferenceController@d888b38
+12-27 20:42:54.489  1520  3189 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:54.490  1520  3189 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:54.490  1139  1176 V SettingsSearchProvider: com.android.settings.backup.PrivacySettings$1@f1f1896 tried to add an empty non-indexable key
+12-27 20:42:54.491  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.location.RecentLocationAccessSeeAllPreferenceController
+12-27 20:42:54.491  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.notification.SpatialAudioPreferenceController
+12-27 20:42:54.491  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.notification.SpatialAudioWiredHeadphonesController
+12-27 20:42:54.494  1139  1176 V SettingsSearchProvider: com.android.settings.display.NightDisplaySettings$1@8807232 tried to add an empty non-indexable key
+12-27 20:42:54.494  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.inputmethod.ModifierKeysPreferenceController
+12-27 20:42:54.494  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.inputmethod.ModifierKeysRestorePreferenceController
+12-27 20:42:54.494  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.darkmode.DarkModeActivationPreferenceController
+12-27 20:42:54.494  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.TwilightLocationPreferenceController
+12-27 20:42:54.494  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.darkmode.DarkModeScheduleSelectorController
+12-27 20:42:54.494  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.darkmode.DarkModeCustomBedtimePreferenceController
+12-27 20:42:54.496  1139  1176 W SettingsPrefController: Skipping updateNonIndexableKeys, key already in list. com.android.settings.display.darkmode.DarkModeCustomBedtimePreferenceController@ffacf05
+12-27 20:42:54.496  1139  1176 V SettingsSearchProvider: com.android.settings.datetime.timezone.TimeZoneSettings$1@bcacaa tried to add an empty non-indexable key
+12-27 20:42:54.496  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.regionalpreferences.TemperatureUnitCategoryController
+12-27 20:42:54.496  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.dream.DreamMainSwitchPreferenceController
+12-27 20:42:54.496  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.dream.DreamComplicationPreferenceController
+12-27 20:42:54.496  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.dream.DreamHomeControlsPreferenceController
+12-27 20:42:54.497  1139  1176 V SettingsSearchProvider: com.android.settings.language.LanguageAndInputSettings$1@925dee6 tried to add an empty non-indexable key
+12-27 20:42:54.498  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.gestures.AssistGestureSettingsPreferenceController
+12-27 20:42:54.498  1139  1176 D AssistGesture: mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-27 20:42:54.503  1139  1176 D AssistGesture: mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-27 20:42:54.503  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.regionalpreferences.FirstDayOfWeekItemCategoryController
+12-27 20:42:54.503  1139  1176 V SettingsSearchProvider: com.android.settings.accessibility.MagnificationPreferenceFragment$1@e83cadc tried to add an empty non-indexable key
+12-27 20:42:54.503  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.fuelgauge.BatteryHeaderPreferenceController
+12-27 20:42:54.503  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.fuelgauge.batterytip.BatteryTipPreferenceController
+12-27 20:42:54.503  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.adaptivecharging.AdaptiveChargingPreferenceController
+12-27 20:42:54.503  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingPreferenceController
+12-27 20:42:54.503  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.display.BatteryPercentagePreferenceController
+12-27 20:42:54.506  1139  1176 V SettingsSearchProvider: com.android.settings.notification.SoundWorkSettings$1@f012b58 tried to add an empty non-indexable key
+12-27 20:42:54.506  1139  1176 D PrefControllerMixin: shouldHidePreference():false
+12-27 20:42:54.506  1139  1176 V WifiManager: registerSoftApCallback: callback=com.android.settings.wifi.tether.WifiTetherSecurityPreferenceController@57e54b9, executor=android.os.HandlerExecutor@3ad74d8
+12-27 20:42:54.507  1139  1176 D WifiTetherMaximizeCompatibilityPref: mShouldHidePreference:false
+12-27 20:42:54.508  1139  1176 D WifiTetherMaximizeCompatibilityPref: getBand:1
+12-27 20:42:54.509  1139  1175 V WifiManager: SoftApCallbackProxy on mode 1, send InfoChanged, newInfo: SoftApInfo{bandwidth= 0, frequency= 0, wifiStandard= 0, mApInstanceIdentifier= null, mIdleShutdownTimeoutMillis= 0}
+12-27 20:42:54.509  1139  1175 V WifiManager: SoftApCallbackProxy on mode 1, send InfoChanged, changedInfoList: []
+12-27 20:42:54.509  1139  1175 V WifiManager: SoftApCallbackProxy on mode 1, send onConnectedClientsChanged(clients): []
+12-27 20:42:54.509  1139  1139 I wifi_tether_security: WPA3 SAE is not supported on this device
+12-27 20:42:54.509  1139  1139 V WifiManager: unregisterSoftApCallback: callback=com.android.settings.wifi.tether.WifiTetherSecurityPreferenceController@57e54b9
+12-27 20:42:54.512  1139  1176 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-27 20:42:54.512  1139  1176 V SettingsSearchProvider: com.google.android.settings.aware.WakeScreenGestureSettings$1@2568cfc tried to add an empty non-indexable key
+12-27 20:42:54.512  1139  1176 V SettingsSearchProvider: com.google.android.settings.gestures.columbus.ColumbusSettings$1@8bf7f7e tried to add an empty non-indexable key
+12-27 20:42:54.512  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.applications.specialaccess.deviceadmin.DeviceAdminListPreferenceController
+12-27 20:42:54.513  1139  1176 V SettingsSearchProvider: com.android.settings.development.graphicsdriver.GraphicsDriverDashboard$1@f4e4067 tried to add an empty non-indexable key
+12-27 20:42:54.514  1139  1176 D SlotSimStatus: Number of active SIM: 1
+12-27 20:42:54.514  1139  1176 W BaseSearchIndex: Error initial controller
+12-27 20:42:54.514  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.DeviceNamePreferenceController
+12-27 20:42:54.514  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.BrandedAccountPreferenceController
+12-27 20:42:54.514  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.PhoneNumberPreferenceController
+12-27 20:42:54.515  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.warranty.WarrantyPreferenceController
+12-27 20:42:54.515  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.simstatus.SimStatusPreferenceController
+12-27 20:42:54.515  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.HardwareInfoPreferenceController
+12-27 20:42:54.515  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.imei.ImeiInfoPreferenceController
+12-27 20:42:54.515  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.firmwareversion.FirmwareVersionPreferenceController
+12-27 20:42:54.515  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.BuildNumberPreferenceController
+12-27 20:42:54.517  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.adaptivecharging.AdaptiveChargingMainSwitchPreferenceController
+12-27 20:42:54.517  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.adaptivecharging.AdaptiveChargingFooterPreferenceController
+12-27 20:42:54.517  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.emergency.EmergencyGesturePreferenceController
+12-27 20:42:54.517  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.emergency.EmergencyGestureSoundPreferenceController
+12-27 20:42:54.517  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.emergency.EmergencyGestureNumberOverridePreferenceController
+12-27 20:42:54.519  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingSwitchPreferenceController
+12-27 20:42:54.520  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingTopIntroController
+12-27 20:42:54.520  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingSeekBarController
+12-27 20:42:54.520  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.fuelgauge.reversecharging.ReverseChargingAutoTurnOnSwitchPreferenceController
+12-27 20:42:54.523  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningLocalePreferenceController
+12-27 20:42:54.523  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningFooterPreferenceController
+12-27 20:42:54.523  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.firmwareversion.FirmwareVersionDetailPreferenceController
+12-27 20:42:54.524  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.firmwareversion.SecurityPatchLevelPreferenceController
+12-27 20:42:54.524  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.firmwareversion.MainlineModuleVersionPreferenceController
+12-27 20:42:54.524  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.firmwareversion.BasebandVersionPreferenceController
+12-27 20:42:54.524  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.firmwareversion.KernelVersionPreferenceController
+12-27 20:42:54.524  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.deviceinfo.firmwareversion.SimpleBuildNumberPreferenceController
+12-27 20:42:54.525  1139  1176 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.network.AdaptiveConnectivityTogglePreferenceController
+12-27 20:42:54.525  1139  1176 V SettingsSearchProvider: com.android.settings.search.BaseSearchIndexProvider@c6909fe tried to add an empty non-indexable key
+12-27 20:42:54.526  1586  2975 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-27 20:42:54.527  1139  1176 E JavaBinder: *** Uncaught remote exception! Exceptions are not yet supported across processes. Client PID 4215 UID 10118.
+12-27 20:42:54.527  1139  1176 E JavaBinder: android.database.StaleDataException: Attempted to access a cursor after it has been closed.
+12-27 20:42:54.527  1139  1176 E JavaBinder: 	at android.database.CursorToBulkCursorAdaptor.throwIfCursorIsClosed(CursorToBulkCursorAdaptor.java:137)
+12-27 20:42:54.527  1139  1176 E JavaBinder: 	at android.database.CursorToBulkCursorAdaptor.getBulkCursorDescriptor(CursorToBulkCursorAdaptor.java:155)
+12-27 20:42:54.527  1139  1176 E JavaBinder: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:117)
+12-27 20:42:54.527  1139  1176 E JavaBinder: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 20:42:54.527  1139  1176 E JavaBinder: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 20:42:54.532  1942  2664 W SearchServiceCore: Abort, client detached.
+12-27 20:42:54.534  1942  2768 I BgTaskExecutorImpl: Starting EXCLUSIVE background task FETCH_CONFIGS_FROM_PHENOTYPE.
+12-27 20:42:54.558  1520  1531 I .gms.persistent: Background concurrent copying GC freed 529527(18MB) AllocSpace objects, 0(0B) LOS objects, 50% free, 20MB/41MB, paused 34us,22us total 853.270ms
+12-27 20:42:54.570  1520  3211 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:54.614  2955  3104 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.consentverifier#com.google.android.tts
+12-27 20:42:54.618  3977  5383 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.projection.gearhead
+12-27 20:42:54.623  1520  3211 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:54.644  2438  5399 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.partnersetup.staging
+12-27 20:42:54.648  1520  5212 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-27 20:42:54.648  1520  5212 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-27 20:42:54.652  3037  3037 I PhenotypeBackgroundRecv: Skipping com.google.android.dialershared.directboot#com.google.android.dialer which doesn't use ProcessStable flags.
+12-27 20:42:54.653  1520  5212 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:54.654  1520  5212 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-27 20:42:54.655  1520  5212 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-27 20:42:54.656  1520  5212 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-27 20:42:54.656  1520  5212 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:54.657  1520  5212 I NamespaceManager: Package 1 name not found! Using module version.
+12-27 20:42:54.661  1520  3211 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:54.670  2859  2859 I PhenotypeBackgroundRecv: Skipping com.google.android.gms.clearcut_client#com.android.chrome which doesn't use ProcessStable flags.
+12-27 20:42:54.718  4949  5215 I OpenGLRenderer: Davey! duration=837ms; Flags=0, FrameTimelineVsyncId=17207, IntendedVsync=99370202845, Vsync=99820202773, InputEventId=0, HandleInputStart=99823557848, AnimationStart=99823562495, PerformTraversalsStart=99823563767, DrawStart=100093862352, FrameDeadline=99386869511, FrameInterval=99823430109, FrameStartTime=16666664, SyncQueued=100152930099, SyncStart=100153130696, IssueDrawCommandsStart=100153216083, SwapBuffers=100182754918, FrameCompleted=100207483243, DequeueBufferDuration=4317, QueueBufferDuration=394545, GpuCompleted=100207483243, SwapBuffersCompleted=100193461549, DisplayPresentTime=0, CommandSubmissionCompleted=100182754918,
+12-27 20:42:54.722   358   389 I netd    : tetherGetStats() -> {[]} <0.41ms>
+12-27 20:42:54.738   358   389 I netd    : bandwidthSetGlobalAlert(2097152) <0.11ms>
+12-27 20:42:54.759  1942  2758 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-27 20:42:54.760  1942  1942 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-27 20:42:54.764   546  2525 D ConnectivityService: requestNetwork for uid/pid:10156/1927 activeRequest: null callbackRequest: 132 [NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-27 20:42:54.768   546   839 D ConnectivityService: NetReassign [133 : null → 100] [c 0] [a 1] [i 0]
+12-27 20:42:54.769   546   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+12-27 20:42:54.769   546   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+12-27 20:42:54.769   546   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+12-27 20:42:54.769   546   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+12-27 20:42:54.776  1942  1942 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-27 20:42:54.780   907   957 D SplashScreenView: Build android.window.SplashScreenView{514a771 V.E...... ......ID 0,0-0,0}
+12-27 20:42:54.780   907   957 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-27 20:42:54.780   907   957 D SplashScreenView: Branding: view: android.view.View{735e956 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-27 20:42:54.782  4949  4949 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@7294f7a in: PAUSED
+12-27 20:42:54.783  4949  4949 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@7294f7a
+12-27 20:42:54.793  1942  1942 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-27 20:42:54.795  1520  5212 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-27 20:42:54.795  1520  5212 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-27 20:42:54.795  1520  5212 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:54.795  1520  5212 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-27 20:42:54.795  1520  5212 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-27 20:42:54.795  1520  5212 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-27 20:42:54.795  1520  5212 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:54.795  1520  5212 I NamespaceManager: Package 1 name not found! Using module version.
+12-27 20:42:54.804   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-27 20:42:54.857  1520  5380 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:54.865  1520  3902 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-27 20:42:54.865  1520  3902 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-27 20:42:54.865  1520  3902 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:54.865  1520  3902 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-27 20:42:54.887  1520  5380 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:54.893  1520  3902 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-27 20:42:54.894  1520  3902 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-27 20:42:54.894  1520  3902 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:54.894  1520  3902 I NamespaceManager: Package 1 name not found! Using module version.
+12-27 20:42:54.895  1520  5380 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:54.916  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_birthdaydoodle_jar__name to integer.
+12-27 20:42:54.916  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_call_jar__name to integer.
+12-27 20:42:54.917  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_canvas_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_chkpkg_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_dining_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_doodle_notifications_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_imageviewer_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_ipa_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_jslocation_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_localintent_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_messaging_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_activity_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_presenter_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_nowcontent_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_recents_activity_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_save_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_searchresults_activity_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_test_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag AndroidGsaVelourJars__velour_weather_jar__name to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag bindle_flags__bloblobber_blob to integer.
+12-27 20:42:54.925  1942  2474 W A       : Can't format flag bindle_flags__velour_jar to integer.
+12-27 20:42:54.936  1520  1609 W BpBinder: Large outgoing transaction of 323644 bytes, interface descriptor , code 4
+12-27 20:42:54.997  1942  1942 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-27 20:42:55.004  1942  2472 I A       : Refusing EXCLUSIVE task 24, it is already pending. Try again in 316 seconds.
+12-27 20:42:55.016  2859  5410 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.search.rendering.xuikit.device#com.android.chrome
+12-27 20:42:55.019  2859  2859 I PhenotypeBackgroundRecv: Skipping com.google.android.libraries.surveys#com.android.chrome which doesn't use ProcessStable flags.
+12-27 20:42:55.023  1942  2467 I FedAssExpListener: Fed-ass not supported for signed out users.
+12-27 20:42:55.033  1942  2467 I FedAssExpListener: Successfully processed experiments changed.
+12-27 20:42:55.033  1942  2473 I A       : NGA enabled in interactor.
+12-27 20:42:55.033  1942  2472 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+12-27 20:42:55.033  2859  2859 I PhenotypeBackgroundRecv: Skipping com.google.android.partnersetup#com.android.chrome which doesn't use ProcessStable flags.
+12-27 20:42:55.041   907   977 D EGL_emulation: app_time_stats: avg=171.33ms min=38.67ms max=874.47ms count=9
+12-27 20:42:55.043  1942  1942 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.j.a(Unknown Source:2)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.i.r.run(PG:5)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.h.run(PG:2)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-27 20:42:55.048  1942  2472 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-27 20:42:55.076  5045  5071 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-27 20:42:55.088  1927  2708 W YouTubeMusic: Invalid playback type; streaming data is not playable
+12-27 20:42:55.092  1942  1942 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-27 20:42:55.093  1520  3902 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-27 20:42:55.097  2955  3341 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.gms.clearcut_client#com.google.android.tts
+12-27 20:42:55.097  1520  3902 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-27 20:42:55.097  1520  3902 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:55.097  1520  3902 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-27 20:42:55.097  1520  3902 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-27 20:42:55.097  1520  3902 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-27 20:42:55.097  1520  3902 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:55.097  1520  3902 I NamespaceManager: Package 1 name not found! Using module version.
+12-27 20:42:55.098  1520  3189 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 20:42:55.110  1927  1927 E Widget.RecentlyPlayed: Filling bundle but recently played items are EMPTY.
+12-27 20:42:55.110   907   977 D EGL_emulation: app_time_stats: avg=22.73ms min=1.58ms max=98.65ms count=37
+12-27 20:42:55.116  2955  3104 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.tts#com.google.android.tts
+12-27 20:42:55.132  1586  3142 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32
+12-27 20:42:55.138  2955  3341 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.performance.primes#com.google.android.tts
+12-27 20:42:55.178  1942  2002 I earchbox:search: Background young concurrent copying GC freed 343109(11MB) AllocSpace objects, 27(1700KB) LOS objects, 40% free, 19MB/32MB, paused 8.867ms,30us total 127.488ms
+12-27 20:42:55.182  1586  3142 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33
+12-27 20:42:55.194  2955  2955 I PhenotypeBackgroundRecv: Skipping com.google.android.gms.icing.mdd#com.google.android.tts which doesn't use ProcessStable flags.
+12-27 20:42:55.221  1586  2975 W Icing   : No valid account for uploading user actions
+12-27 20:42:55.237  2955  2955 I PhenotypeBackgroundRecv: Skipping com.google.android.apps.search.transcription.device#com.google.android.tts which doesn't use ProcessStable flags.
+12-27 20:42:55.245  1942  2768 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-27 20:42:55.263  1586  2975 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-27 20:42:55.275  1586  2975 W Icing   : No valid account for uploading user actions
+12-27 20:42:55.280  1586  2975 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-27 20:42:55.297   546   564 W ziparchive: Unable to open '/data/app/~~sQhjHae0D_h-gAiNk5h4mg==/com.drbadr.myclinic.demo.test-ZuUOX6pYVJiQ2k-ElIBAbg==/base.dm': No such file or directory
+12-27 20:42:55.298   546   564 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +527ms
+12-27 20:42:55.309  1110  1423 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 20:42:55.309  1110  1423 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 20:42:55.311   546  1854 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-27 20:42:55.315  1800  2095 I AiAiEcho: Predicting[0]:
+12-27 20:42:55.320  1182  2603 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=21, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@8c21b2e
+12-27 20:42:55.329  1800  2095 I AiAiEcho: EchoTargets:
+12-27 20:42:55.329  1800  2095 I AiAiEcho: Filtered by AiAi flag check:
+12-27 20:42:55.351  1800  2095 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-27 20:42:55.352  1800  2095 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-27 20:42:55.379  3037  3161 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.gms.clearcut_client#com.google.android.dialer
+12-27 20:42:55.386  1586  2975 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-27 20:42:55.397  1942  1942 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-27 20:42:55.408  1942  1942 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-27 20:42:55.410  1942  2664 W SearchServiceCore: Abort, client detached.
+12-27 20:42:55.412  1942  2758 I BgTaskExecutorImpl: Starting EXCLUSIVE background task FETCH_CONFIGS_FROM_PHENOTYPE.
+12-27 20:42:55.436  3037  3160 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.internal.growth.growthkit#com.google.android.dialer
+12-27 20:42:55.440  1679  2135 I SP      : Download stopped: transformer_concept:2023011913_en, succeeded, size: 1493590
+12-27 20:42:55.449  1679  2135 I SP      : Scheduling: download stopped, 0 started, 0 paused, 0 scheduled, 6 pending: dynamic_art:b1f6f47a53f7820be91b9fe247728980 @ {m:b:u:l, bg}, dynamic_art:305f81355a729e382ea9f374dd286d9f @ {m:b:u:l, bg}, content_cache:e9a5a2de48a4f8b9a658b411bcfb375d @ {m:b:u:l, bg}, content_cache:8722425f4121ffdea802b1066df73991 @ {m:b:u:l, bg}, content_cache:fa1da98da1212aad6fb9a8efaff48148 @ {m:b:u:l, bg}, emoji:60932fe37d5f6d7a3e60488d8a1755c4 @ {m:b:u:l, bg}
+12-27 20:42:55.476  1520  3902 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-27 20:42:55.477  1586  2975 I Icing   : Indexing done com.google.android.gms-apps
+12-27 20:42:55.477  1586  2975 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-27 20:42:55.486  1520  3902 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-27 20:42:55.487  4949  4949 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@7294f7a in: STOPPED
+12-27 20:42:55.487  4949  4949 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@7294f7a
+12-27 20:42:55.489  1520  3902 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:55.504  1520  3902 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-27 20:42:55.505  1520  3902 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-27 20:42:55.506  1520  3902 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-27 20:42:55.563  4949  4949 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@7294f7a in: DESTROYED
+12-27 20:42:55.564  4949  4949 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-27 20:42:55.564  4949  4949 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@cc9db1e
+12-27 20:42:55.565  1679  1679 I PhenotypeBackgroundRecv: Skipping com.google.android.gms.icing.mdd#com.google.android.inputmethod.latin which doesn't use ProcessStable flags.
+12-27 20:42:55.600  1182  1182 D SearchTargetUtil:  query= size=15
+12-27 20:42:55.600  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=star trek picard sequel update,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=star trek picard sequel update searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5658f267-9a35-4710-9367-aa2a266f0fb1
+12-27 20:42:55.601  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cbp questioning past border denial,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=cbp questioning past border denial searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 1b4fd68a-9aea-46a3-b9f1-975255f4a54e
+12-27 20:42:55.602  1182  1182 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAA0CAMAAABCWc3rAAAAn1BMVEVaFBT/////thL/uxFRABSxcxP/uRH/tAD/sgBTABP/vRGlaB//sABPABRYEBRLABNJABX/+vFVChP/xl6NURv/wlD/5bzPjRj/6cb/y3H//fj/4rX7sxb/znrxqxn/68y6exr/3abcmRr/04t8QBuVWR7IhxmFSRutbxr/v0H/1pM+ABRwMhz/vDTmoh7Dgx3/8dxjJBqZXRdVDhs1ABUvDU9oAAAEbUlEQVRYhY2YfV8aMQzHry324OQeAKduHiiIim5jk+39v7Ylud5dm6aw/uXHtvk136ZJjuxjqlMjXyk3cnnBfAFz92kDYOJrps5Mz7919lM2plucPScwvc/U4xz+sMKA6YdO4GsuLtH5F5xd5/J+i0dUmVKrXNvd4YqPQzswwjPaHV+wswMjexdtBwMWDYDAAva3zYSP5tU6Ro8EYfM9nK/3hXMRBF7j/fXe4DwIqC2uqDM2lm9g4LZnoHXxowoXNK1jhAQbvj0rf9EBUUD9zHWxX/IVTc8IHDhaba8mogViVNyktpPA77m2m+gMJTLqCJmbTbyCXCRGsP21lAA8OAG1BhuHaMlNxwgImebJyoxWjlHLz9f7lw0vyXyy/VmDDwXn7K6BG7UHzqgPA7jE5A05gds5WuGHuLN6iu/EnGYNMDpKjDAMvuQ64ocxth0FcE3xMmOLXiDQHp+B0J9qAh4X3EfHaAGne2Le4Xp6Jb0ALNJtyQ3AU1m34FtNJzIio44QD0LwuIvhXkBB0jPXzAVkhLeD/4fT2iN7LC4MzhEaBZSmk0aMYJiq6nwuMu4ihQEQ+sUJPTlCngCw5gaq0upeV2aELqYIvatQAF5bxKiGhNb/V2ZELkavoPrRE/IEKN65gRMYcH7hjcaM0EUgxB7pSMgXwHhcMkZ/zHBsjHoxDOAIbwKhn4oLdC8q9ABS7gC+aaUwKM4T8gUERqX/vIgRczHDMIgJXQGh37HAmt5s4Kp/sSKjGhgJhGxPKBDAvHzy17LQbISngnEmEvoQBLD2BQZYAsIbZS5WlYlrwewwEgoFkJGfj1gKxagPXcxm1yauZjXUv55QKICMXsbVS14EIOoZI3qJnNCnRygUQEZ3o78TXsaIkc+D3gknNDmYkRATgNpnx/M0vBBj8gsYzeClG4lQq2SBe58RBgNrJWpgdOcxIkIsrojQc0IgYBQR6qLejgar0gRMBUJcwGcEhHghweTnhQEhexEIaZUSQEaOKRHipba0/pHL0KFuW1bo/Dkp4DHChBI3I+DVGAaNjQnhy/AIRQKroc+sN1YstWPYyITg3nOVFrjt+0wMhrgZecLk2R+aCLFOBHOHTygSGPpMDAap1OJwfknJjwg9nhNYuT6zOcaE8N7HAoZNC0tNMaFY4GFKBoiQ1Izg91KXHLrEEdfYfH1W4NucKlSKUL4aWmmR0IkRigUcI0ooUiF5uO1cdISEPicgJAg4RkWi1C6ci1Sioy6k5IQEATLQXIuELLZrLgzEJuOE/fgFAexl27+pUrvtXNwvk23SVF0SIANGIIRpcuFcnFATU/FMYuib6IIAfipspHbt6JoRdLGR2zAgdH9RAA1I7dpn366Ri/v/IyQKbOmng3SpxU+mK/GTykaERAFkpM1bOQvGQKj76MOO5nu4ooS2pvtt4IKAesd8cLpmww7NCLkIWZWv2HVf7pcFyIDhQw+FhFwEBb5CICQLOAPRGJqR98RPYDEhWSBhYGzXtqlfuXgMKfUPlB1p87SdlUYAAAAASUVORK5CYII=,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=washington commanders football,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=Washington Commanders searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b5e94912-785c-4177-89f1-51fbc5f1395c
+12-27 20:42:55.602  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=2027 genesis gv80 coupe review,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=2027 genesis gv80 coupe review searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3fde2407-a8a7-42d4-84df-3b48f19f56cc
+12-27 20:42:55.602  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=illinois man dies from tick bite,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=illinois man dies from tick bite searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 004c69cd-38b3-4cb7-91ab-ca8653d6f673
+12-27 20:42:55.602  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=omega flagship watch reissue,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=omega flagship watch reissue searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 13aebd1b-f3a9-4dec-bb04-0b29cc457f9f
+12-27 20:42:55.602  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=snow storm weather forecast,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=snow storm weather forecast searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 1f89ea35-8d79-4a5e-a226-d6e311cbbd63
+12-27 20:42:55.602  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=teresa giudice joe giudice relationship,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=teresa giudice joe giudice relationship searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5ae65362-42ae-47fc-9be0-d9ac44cde3a7
+12-27 20:42:55.602  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=trader joe's frozen burritos alert,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=trader joe's frozen burritos alert searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 619b9d91-c397-4178-9ace-f58f46e5352d
+12-27 20:42:55.602  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=manchester united vs nottingham forest,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=manchester united vs nottingham forest searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2890eb55-9513-4bfd-ae05-5f1ac34f5e3d
+12-27 20:42:55.602  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=dawson hoaglin bear attack,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=dawson hoaglin bear attack searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d9b158cd-f9f6-4b0f-aa69-7b358c4c9447
+12-27 20:42:55.602  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=moon jupiter and mars,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=moon jupiter and mars searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c876e30a-8a42-47b9-859a-ac8a465d0481
+12-27 20:42:55.602  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=january weather forecast,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=january weather forecast searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5134cf1b-1788-44eb-b27b-0f1fbeb55ef8
+12-27 20:42:55.602  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=ripple escrowed xrp burn proposal,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=ripple escrowed xrp burn proposal searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 8e7ab758-4781-4c90-8c9f-19c26b17ed04
+12-27 20:42:55.602  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=short session jrpgs,group_id=web35031,response_id=9a953c8f-84a1-42e7-b793-eb3a55938a26,support_query_builder=false,} searchAction=short session jrpgs searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 9ce9d017-91a4-455e-b80e-17a1a901a80c
+12-27 20:42:55.633  1679  2135 I SP      : Download stopped: dynamic_art:b1f6f47a53f7820be91b9fe247728980, succeeded, size: 557904
+12-27 20:42:55.635   546  2721 I ImeTracker: com.google.android.apps.nexuslauncher:b83dbd62: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 20:42:55.635   546  2721 I ImeTracker: com.google.android.apps.nexuslauncher:b83dbd62: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 20:42:55.636  1520  3902 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-27 20:42:55.636  1520  3902 I NamespaceManager: Package 1 name not found! Using module version.
+12-27 20:42:55.644  1679  1679 I PhenotypeModule: PhenotypeModule.receiveBroadcast():373 onReceive() urgent = false
+12-27 20:42:55.644  1679  1679 I PhenotypeModule: PhenotypeModule.maybeFetchAndUpdate():166 maybeFetchAndUpdate: start new task to fetch
+12-27 20:42:55.644  1679  1679 I PhenotypeBackgroundRecv: Skipping com.google.android.inputmethod.latin#com.google.android.inputmethod.latin which doesn't use ProcessStable flags.
+12-27 20:42:55.649   546  2721 W InputManager-JNI: Input channel object 'd738029 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-27 20:42:55.650  3037  3165 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-27 20:42:55.655  3037  3165 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.performance.primes#com.google.android.dialer
+12-27 20:42:55.694  3037  3037 I PhenotypeBackgroundRecv: Skipping com.google.android.gms.icing.mdd#com.google.android.dialer which doesn't use ProcessStable flags.
+12-27 20:42:55.702  4949  4971 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@64dae96]
+12-27 20:42:55.704  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-27 20:42:55.706  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-27 20:42:55.706  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-27 20:42:55.706  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-27 20:42:55.708  4949  4971 I TestRunner: finished: ana_cannot_restore_or_export_a_backup(com.drbadr.myclinic.AssistantBookCheckinTest)
