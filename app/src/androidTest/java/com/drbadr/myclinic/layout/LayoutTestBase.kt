@@ -785,6 +785,105 @@ abstract class LayoutTestBase {
     }
 
     /**
+     * العقدة على الشاشة أفقيًا — مش كلها برّه النافذة.
+     *
+     * الدرج المقفول بيرسم صفوفه بنفس كلمات التابات برّه الشاشة على اليمين (RTL)،
+     * و`boundsInRoot` مش بيتقصّ على النافذة. من غير الفلتر ده «الرئيسية» بتاعة الدرج
+     * بتتقرا كأنها تاب البار: تشغيل 381 طلّع أربع تسميات «بره النافذة» وهي صفوف درج،
+     * والبار نفسه مااتقاسش خالص.
+     */
+    protected fun onCanvas(n: SemanticsNode): Boolean {
+        val (w, _) = windowPxOrFail("on canvas") ?: return true
+        val b = n.boundsInRoot
+        return b.right > 0f && b.left < w.toFloat()
+    }
+
+    /**
+     * تسميات البار السفلي: اللي ليها مساحة، واللي على الشاشة، والأوطى بالنص.
+     *
+     * المساحة > 0 شرط مش تفصيلة: عند 2.0 التابات الغير نشطة عقد 0x0 في الشجرة
+     * (التطبيق مابيرسمش كلماتهم)، وعدّهم «كلمات مرسومة» هو اللي طلّع
+     * «found 4: [الرئيسية, الحجوزات, المرضى, التقارير]».
+     */
+    protected fun barLabelNodes(label: String): List<SemanticsNode> = flatten()
+        .filter { textOf(it) == label }
+        .filter { it.boundsInRoot.width >= 1f && it.boundsInRoot.height >= 1f }
+        .filter { onCanvas(it) }
+        .sortedByDescending { it.boundsInRoot.top }
+
+    /**
+     * الحباية: أصغر عقدة بتحتوي أيقونات التابات كلها.
+     *
+     * `offscreen()` بتحكم على النافذة بس، و«الكلمة خرجت من الحباية» حكم تاني. من غير
+     * الحباية مفيش حكم عليه — وبيرجع null وبقولها بصوت عالي، لأن هندسة مخترعة أسوأ من
+     * مفيش قياس.
+     */
+    protected fun pillBounds(labels: List<String>): androidx.compose.ui.geometry.Rect? {
+        val icons = labels.mapNotNull { l ->
+            runCatching {
+                rule.onAllNodesWithContentDescription(l, useUnmergedTree = true)
+                    .fetchSemanticsNodes().firstOrNull { onCanvas(it) }
+            }.getOrNull()
+        }
+        if (icons.size < 2) return null
+        var node: SemanticsNode? = icons.first().parent
+        var hops = 0
+        while (node != null && hops++ < 24) {
+            val b = node.boundsInRoot
+            val holds = icons.all {
+                val ib = it.boundsInRoot
+                b.left <= ib.left + 1f && b.top <= ib.top + 1f &&
+                    b.right >= ib.right - 1f && b.bottom >= ib.bottom - 1f
+            }
+            if (holds) {
+                // الحباية مش النافذة. لو المرشح هو النافذة كلها، المشي وصل للجذر و«الكلمة
+                // جوّه الحباية» بقت «جوّه النافذة» — حكم فاضي. تشغيل 384 طلّع
+                // pill=0,0..1080,2138px على نافذة 1080x2340 وسجّله على إنه حباية.
+                val (ww, wh) = windowPxOrFail("the pill") ?: return null
+                val coversWindow = b.width >= ww * 0.95f || b.height >= wh * 0.95f
+                if (!coversWindow) return b
+            }
+            node = node.parent
+        }
+        return null
+    }
+
+    private fun rectText(r: androidx.compose.ui.geometry.Rect?): String =
+        if (r == null) "UNKNOWN"
+        else "${r.left.toInt()},${r.top.toInt()}..${r.right.toInt()},${r.bottom.toInt()}"
+
+    /**
+     * تسمية في البار: مرسومة؟ ليها مساحة؟ مقصوصة؟ برّه النافذة؟ برّه الحباية؟
+     * الغياب هنا فشل، مش تخطي — ده اللي كان بيخلّي «المزيد» مش موجود ويعدّي.
+     */
+    protected fun checkBarLabel(label: String, pill: androidx.compose.ui.geometry.Rect?, where: String = "bottom bar"): Boolean {
+        val hits = barLabelNodes(label)
+        if (hits.isEmpty()) {
+            problem("$where at ${screenDp()} font ${config().fontScale}: «$label» is not drawn in the bar")
+            return false
+        }
+        val n = hits.first()
+        val b = n.boundsInRoot
+        val at = "at ${b.left.toInt()},${b.top.toInt()}..${b.right.toInt()},${b.bottom.toInt()}px"
+        clipped(n)?.let { problem("$where at ${screenDp()} font ${config().fontScale}: «$label» $at $it") }
+        windowPxOrFail("«$label» in the bar")?.let { win ->
+            offscreen(n, win)?.let { problem("$where at ${screenDp()} font ${config().fontScale}: «$label» $at $it") }
+        }
+        if (pill != null) {
+            val inside = b.left >= pill.left - 1f && b.top >= pill.top - 1f &&
+                b.right <= pill.right + 1f && b.bottom <= pill.bottom + 1f
+            if (!inside) {
+                problem(
+                    "$where at ${screenDp()} font ${config().fontScale}: «$label» $at leaves the pill " +
+                        "(${rectText(pill)}) — the word is drawn outside the surface it belongs to"
+                )
+            }
+        }
+        log("BARLABEL $where font=${config().fontScale} ${screenDp()} «$label» $at pill=${rectText(pill)}")
+        return true
+    }
+
+    /**
      * Records a label's pixel bounds whether it passes or not.
      *
      * The sidecar JSON next to each shot carries the same numbers, but the report log
