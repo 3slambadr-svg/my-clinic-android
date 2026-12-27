@@ -973,25 +973,63 @@ fun MoreScreen(state: AppState) {
 @Composable
 fun Box2(state: AppState) {
     val r = state.route
-    ScreenHost(r.id, state) {
-        when (r) {
-            Route.Home -> HomeScreen(state)
-            Route.Bookings -> BookingsScreen(state)
-            Route.Patients -> PatientsScreen(state)
-            is Route.PatientFile -> PatientScreen(state, r.patientId)
-            Route.Accounts -> AccountsScreen(state)
-            Route.AccountsToday -> AccountsScreen(state, todayMode = true)
-            Route.Payments -> PaymentsScreen(state)
-            Route.Expenses -> ExpensesTab(state)
-            // الشاشة المبنية (استورات، رصيد كل استور، الطلب والوصول، رسالة الواتساب،
-            // دفعات الاستور بمصروفها) هي اللي بتفتح — كانت ميتة والقايمة القديمة هي اللي بتظهر.
-            Route.Supplies -> SuppliesTab(state)
-            Route.Prescriptions -> PrescriptionsTab(state)
-            is Route.PrescriptionsFor -> PrescriptionsTab(state)
-            Route.Reports -> ReportsScreen(state)
-            Route.Settings -> SettingsPage(state)
-            Route.Notifications -> NotificationsPage(state)
-            Route.DiagnosticsScreen -> DiagnosticsPage(state)
+    // الشاشات بتدخل بدل ما تظهر فجأة.
+    //
+    // `AnimatedContent` بيكوّن الشاشة الجديدة في أول فريم وبيحرّكها فوق القديمة،
+    // فالحركة مابتأخّرش أي بيانات: اللي بيتحرك هو الطبقة، مش القراية. الحركة قصيرة
+    // (٢٢٠ مللي، وإزاحة جزء من ١٢ من العرض) — نفس إحساس الدرج وشريط التابات اللي
+    // الدكتور وافق عليهم، مش أنيميشن بيعرض نفسه.
+    androidx.compose.animation.AnimatedContent(
+        targetState = r,
+        contentKey = { it.id },
+        transitionSpec = {
+            // ملف المريض بيفتح من كارت/صف: بيكبر من ٠٫٩٤ مش بينزلق، عشان يبقى
+            // «الكارت فتح» مش «شاشة تانية جت».
+            val openingFromCard = targetState is Route.PatientFile && initialState !is Route.PatientFile
+            if (openingFromCard) {
+                (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)) +
+                    androidx.compose.animation.scaleIn(
+                        initialScale = 0.94f,
+                        animationSpec = androidx.compose.animation.core.tween(
+                            220, easing = androidx.compose.animation.core.FastOutSlowInEasing
+                        )
+                    )).togetherWith(androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)))
+            } else {
+                (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) +
+                    androidx.compose.animation.slideInHorizontally(
+                        animationSpec = androidx.compose.animation.core.tween(
+                            220, easing = androidx.compose.animation.core.FastOutSlowInEasing
+                        )
+                    ) { w -> w / 12 }).togetherWith(
+                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) +
+                        androidx.compose.animation.slideOutHorizontally(
+                            animationSpec = androidx.compose.animation.core.tween(200)
+                        ) { w -> -w / 24 }
+                )
+            }
+        },
+        label = "screen"
+    ) { target ->
+        ScreenHost(target.id, state) {
+            when (target) {
+                Route.Home -> HomeScreen(state)
+                Route.Bookings -> BookingsScreen(state)
+                Route.Patients -> PatientsScreen(state)
+                is Route.PatientFile -> PatientScreen(state, target.patientId)
+                Route.Accounts -> AccountsScreen(state)
+                Route.AccountsToday -> AccountsScreen(state, todayMode = true)
+                Route.Payments -> PaymentsScreen(state)
+                Route.Expenses -> ExpensesTab(state)
+                // الشاشة المبنية (استورات، رصيد كل استور، الطلب والوصول، رسالة الواتساب،
+                // دفعات الاستور بمصروفها) هي اللي بتفتح — كانت ميتة والقايمة القديمة هي اللي بتظهر.
+                Route.Supplies -> SuppliesTab(state)
+                Route.Prescriptions -> PrescriptionsTab(state)
+                is Route.PrescriptionsFor -> PrescriptionsTab(state)
+                Route.Reports -> ReportsScreen(state)
+                Route.Settings -> SettingsPage(state)
+                Route.Notifications -> NotificationsPage(state)
+                Route.DiagnosticsScreen -> DiagnosticsPage(state)
+            }
         }
     }
 }
