@@ -225,6 +225,9 @@ fun PatientFileScreen(state: AppState, patientId: String) {
     }
 }
 
+// الـopt-in مش بيورث من الشاشة لدالة تانية، والوحدة دي مالهاش -opt-in عام:
+// `FlowRow` هنا محتاج تصريحه بنفسه وإلا بيبقى خطأ بناء مش تحذير.
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HeadRow(
     p: Patient,
@@ -262,13 +265,21 @@ private fun HeadRow(
                 TextButton(onClick = onEditMoney) { Text("تعديل الفلوس", maxLines = 1, softWrap = false) }
             }
         }
+        // والخط أكبر: ده السطر اللي الدكتور بيقراه في الملف، وهو طالب خط أكبر.
+        // **مفيش `maxLines` ومفيش `…`**: أي سقف بيرجّع نفس العيب عند اسم أطول —
+        // السقف بيخلّي «الاسم يجيب ولا لأ» سؤال عن طول النص بدل ما يكون سؤال عن العرض.
         Text(
             p.name,
-            Modifier.fillMaxWidth().padding(horizontal = 6.dp),
-            style = MaterialTheme.typography.bodyLarge,
+            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp),
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { actions() }
+        // والأزرار في FlowRow: بيلفّوا سطر لوحدهم عند الخط الكبير بدل ما يزنقوا الاسم.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) { actions() }
         if (canDelete) {
             TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
                 Text("مسح الملف بالكامل", color = pal.danger, maxLines = 1, softWrap = false)
