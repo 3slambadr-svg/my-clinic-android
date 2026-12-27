@@ -480,10 +480,10 @@ abstract class LayoutTestBase {
         // الفرق بينهم هو شريط الحالة، وأي حد بيحط رقم من الـsidecar على البكسل
         // بيتحرك بقده — ده اللي خلّى قياس الشريط يطلع صف كامل فوق مكانه.
         // الـsidecar بقى يكتب اللي الصورة بتتكلم بيه، ويقول الفرق بصوت عالي.
-        val shift = nodes.firstOrNull { it.boundsInScreen.top != it.boundsInRoot.top }
-            ?.let { (it.boundsInScreen.top - it.boundsInRoot.top).toInt() } ?: 0
+        val shift = nodes.firstOrNull { it.boundsInWindow.top != it.boundsInRoot.top }
+            ?.let { (it.boundsInWindow.top - it.boundsInRoot.top).toInt() } ?: 0
         val texts = nodes.joinToString(",") { n ->
-            val b = n.boundsInScreen
+            val b = n.boundsInWindow
             "{\"text\":\"" + jsonEscape(textOf(n)) + "\",\"bounds\":[" +
                 "${b.left.toInt()},${b.top.toInt()},${b.right.toInt()},${b.bottom.toInt()}]}"
         }
