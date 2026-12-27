@@ -899,13 +899,19 @@ abstract class LayoutTestBase {
             // أول ٢٠ نص بالاسم، والباقي مجموع في سطر واحد: القائمة كلها بتطبع في رسالة الفشل.
             if (listed++ < 20) problem(text)
         }
+        var offCanvas = 0
         texts.forEach { n ->
+            // **درج مقفول مش عيب.** صفوف الدرج بتترسم خارج الشاشة بالتصميم (RTL: على
+            // اليمين)، فـ`offscreen()` كانت بتعدّهم ٢٤ شاشة مكسورة على #15. اللي بره
+            // الشاشة **أفقيًا بالكامل** بيتخطى، والعدد بيتقال في اللوج عشان مايبقاش إخفاء.
+            val b = n.boundsInRoot
+            if (win != null && (b.right <= 0f || b.left >= win.first.toFloat())) { offCanvas++; return@forEach }
             clipped(n)?.let { cut++; report("$screen at ${screenDp()} font ${config().fontScale}: «${textOf(n)}» $it") }
             if (win != null) offscreen(n, win)?.let { off++; report("$screen at ${screenDp()} font ${config().fontScale}: «${textOf(n)}» $it") }
         }
         val total = cut + off
         if (total > 20) problem("$screen at ${screenDp()} font ${config().fontScale}: ${total - 20} more cut/off-window texts are not listed above (truncated=$cut offscreen=$off)")
-        log("TEXTS screen=$screen font=${config().fontScale} size=${screenDp()} texts=${texts.size} truncated=$cut offscreen=$off")
+        log("TEXTS screen=$screen font=${config().fontScale} size=${screenDp()} texts=${texts.size} truncated=$cut offscreen=$off offCanvas(closed drawer)=$offCanvas")
     }
 
     /** Two different labels drawn on top of each other.
