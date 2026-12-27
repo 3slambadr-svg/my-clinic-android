@@ -1,0 +1,400 @@
+package com.drbadr.myclinic.ui.reports
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Ar
+import com.drbadr.myclinic.core.DailySeries
+import com.drbadr.myclinic.core.Expense
+import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Money
+import com.drbadr.myclinic.core.MonthMovement
+import com.drbadr.myclinic.core.PeriodPatientRow
+import com.drbadr.myclinic.core.PeriodPatientTable
+import com.drbadr.myclinic.ui.LocalPalette
+import com.drbadr.myclinic.ui.TS
+import java.time.YearMonth
+import kotlin.math.max
+
+/**
+ * كتل شاشة التقارير: خلية إحصائية، الشارت اليومي، جدول آخر 10 شهور، وجداول الفترة
+ * المخصصة. كل رقم هنا جاي من `Money` جاهز — الكتل دي بتعرض ومابتجمعش (SPEC 5.1).
+ *
+ * الشكل من الصفحة (`viewReports` / `barChart` / `monthTable` في app.js): عمودين لكل يوم،
+ * تحصيل بلون الـprimary ومصروفات بلون الـaccent، والشهور جدول مش رسم.
+ */
+
+// ---------- كلام عربي للأعداد (نفس صياغة الصفحة) ----------
+
+fun patientsWord(n: Int): String =
+    Ar.count(n, "مفيش مرضى", "مريض واحد", "مريضين مختلفين", "مرضى مختلفين", "مريض مختلف")
+
+fun visitsWord(n: Int): String =
+    Ar.count(n, "مفيش زيارات", "زيارة واحدة", "زيارتين", "زيارات", "زيارة")
+
+fun daysWord(n: Int): String =
+    Ar.count(n, "مفيش أيام", "يوم واحد", "يومين", "أيام", "يوم")
+
+private val AR_MONTHS = listOf(
+    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+)
+
+/** «ديسمبر 2026» — الشهر بالسنة عشان عشرة شهور بيعدّوا على سنة. */
+fun monthLabel(ym: YearMonth): String = AR_MONTHS[ym.monthValue - 1] + " " + ym.year
+
+// ---------- خلية إحصائية ----------
+
+/**
+ * خلية واحدة في ملخص الفترة. `value` جاي منسّق من `Money` مش محسوب هنا.
+ * `danger` للأرقام اللي ممكن تبقى سالبة (صافي الكاش والربح) — أحمر زي الصفحة.
+ */
+@Composable
+fun ReportStat(
+    label: String,
+    value: String,
+    hint: String? = null,
+    modifier: Modifier = Modifier,
+    danger: Boolean = false,
+    ok: Boolean = false
+) {
+    val p = LocalPalette.current
+    Column(
+        modifier
+            .clip(RoundedCornerShape(12.dp))
+            .padding(vertical = 8.dp, horizontal = 6.dp)
+    ) {
+        Text(
+            label,
+            style = TextStyle(fontSize = TS.statLabel, color = p.muted),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            value,
+            style = TextStyle(
+                fontSize = TS.statValue,
+                fontWeight = FontWeight.Bold,
+                color = when {
+                    danger -> p.danger
+                    ok -> p.ok
+                    else -> p.text
+                }
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (hint != null) Text(
+            hint,
+            style = TextStyle(fontSize = TS.meta, color = p.muted),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+// ---------- الشارت اليومي ----------
+
+/**
+ * الشارت اليومي: عمودين لكل يوم (تحصيل ومصروفات)، وسطر تحت الشارت لو الفترة أطول
+ * من اللي اترسم (SPEC 5.7). الأرقام فوق الشارت بتغطي الفترة كلها، فالسطر ده مش تفصيلة.
+ *
+ * الرسم بـCompose Canvas — مفيش مكتبة شارت في المشروع. العرض بيتمرّر أفقيًا لما الأيام
+ * تزيد، وعرض اليوم مابينزلش تحت 26dp عشان العمودين يفضلوا باينين على شاشة صغيرة.
+ */
+@Composable
+fun DailyChart(series: DailySeries) {
+    val p = LocalPalette.current
+    if (series.days.isEmpty()) {
+        Text("مفيش أيام في الفترة دي.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
+        return
+    }
+    val maxValue = max(
+        1L,
+        series.days.maxOf { max(it.collected, it.expenses) }
+    )
+    // أرقام الأيام تحت المحور: كل يوم لو الفترة قصيرة، وإلا كل قد إيه — زي الصفحة.
+    val labelEvery = if (series.days.size <= 14) 1 else (series.days.size + 9) / 10
+
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val slot = maxOf(26.dp, maxWidth / series.days.size.toFloat())
+        val contentWidth = slot * series.days.size
+        Column(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+            Canvas(Modifier.width(contentWidth).height(150.dp)) {
+                val n = series.days.size
+                val slotPx = size.width / n
+                val barW = (slotPx * 0.36f).coerceAtLeast(1.5f)
+                val gap = 1.dp.toPx()
+                // خط الأرضية
+                drawLine(
+                    color = p.line,
+                    start = Offset(0f, size.height - 1f),
+                    end = Offset(size.width, size.height - 1f),
+                    strokeWidth = 1.dp.toPx()
+                )
+                series.days.forEachIndexed { i, day ->
+                    val x = i * slotPx + slotPx * 0.12f
+                    val revH = (day.collected.toFloat() / maxValue.toFloat()) * size.height
+                    val expH = (day.expenses.toFloat() / maxValue.toFloat()) * size.height
+                    if (revH > 0f) drawRect(
+                        color = p.primary,
+                        topLeft = Offset(x, size.height - revH),
+                        size = Size(barW, revH)
+                    )
+                    if (expH > 0f) drawRect(
+                        color = p.accent,
+                        topLeft = Offset(x + barW + gap, size.height - expH),
+                        size = Size(barW, expH)
+                    )
+                }
+            }
+            Row(Modifier.width(contentWidth).height(16.dp)) {
+                series.days.forEachIndexed { i, day ->
+                    Box(Modifier.width(slot), contentAlignment = Alignment.TopCenter) {
+                        if (i % labelEvery == 0) Text(
+                            day.day.dayOfMonth.toString(),
+                            style = TextStyle(fontSize = TS.meta, color = p.muted)
+                        )
+                    }
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(6.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        LegendDot("تحصيل", p.primary)
+        LegendDot("مصروفات", p.accent)
+    }
+    if (series.clipped) {
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "الرسم بيوري أول ${series.days.size} يوم في الفترة بس — الأرقام فوق والفترة كاملة في الجداول.",
+            style = TextStyle(fontSize = TS.meta, color = p.muted)
+        )
+    }
+}
+
+@Composable
+private fun LegendDot(label: String, color: Color) {
+    val p = LocalPalette.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.width(10.dp).height(10.dp)) {
+            drawRect(color = color, size = Size(size.width, size.height))
+        }
+        Spacer(Modifier.width(5.dp))
+        Text(label, style = TextStyle(fontSize = TS.meta, color = p.muted))
+    }
+}
+
+// ---------- جدول آخر 10 شهور ----------
+
+/**
+ * آخر 10 شهور: الشهر / إيراد / مصروف / ربح / مرضى (SPEC 5.7). الربح ممكن يبقى سالب
+ * وبيتعرض بالسالب وبالأحمر — الشهر اللي فيه خسارة لازم يبان خسارة.
+ */
+@Composable
+fun MonthTable(rows: List<MonthMovement>, currentMonth: YearMonth) {
+    val p = LocalPalette.current
+    if (rows.isEmpty()) {
+        Text("مفيش شهور في الجدول.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
+        return
+    }
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        HeadCell("الشهر", 1.35f)
+        HeadCell("إيراد", 1f)
+        HeadCell("مصروف", 1f)
+        HeadCell("ربح", 1f)
+        HeadCell("مرضى", 0.6f)
+    }
+    HorizontalDivider(color = p.line)
+    rows.forEach { m ->
+        val profitColor = when {
+            m.profit < 0L -> p.danger
+            m.profit > 0L -> p.ok
+            else -> p.muted
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                monthLabel(m.month),
+                style = TextStyle(
+                    fontSize = TS.secondary,
+                    fontWeight = if (m.month == currentMonth) FontWeight.Bold else FontWeight.Normal,
+                    color = p.text
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1.35f)
+            )
+            NumCell(Money.plainOf(m.collected), 1f)
+            NumCell(Money.plainOf(m.expenses), 1f)
+            NumCell(
+                if (m.profit < 0L) "−" + Money.plainOf(-m.profit) else Money.plainOf(m.profit),
+                1f,
+                color = profitColor
+            )
+            NumCell(m.patients.toString(), 0.6f)
+        }
+    }
+}
+
+@Composable
+internal fun androidx.compose.foundation.layout.RowScope.HeadCell(text: String, weight: Float) {
+    val p = LocalPalette.current
+    Text(
+        text,
+        style = TextStyle(fontSize = TS.meta, color = p.muted),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(weight)
+    )
+}
+
+@Composable
+internal fun androidx.compose.foundation.layout.RowScope.NumCell(text: String, weight: Float, color: Color? = null) {
+    val p = LocalPalette.current
+    Text(
+        text,
+        style = TextStyle(fontSize = TS.secondary, color = color ?: p.text, textDirection = TextDirection.Ltr),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(weight)
+    )
+}
+
+// ---------- جدول المرضى في الفترة ----------
+
+/**
+ * «كل المرضى في الفترة» (SPEC 4.10): المريض / زيارات / قيمة الخدمات / دفع / الباقي،
+ * والإجمالي في آخر صف. عمود «الباقي» رصيد الملف مش حساب الفترة، والسطر اللي تحت
+ * الجدول بيقول كده بالحرف.
+ */
+@Composable
+fun PatientsTable(table: PeriodPatientTable) {
+    val p = LocalPalette.current
+    val rows = table.rows
+    if (rows.isEmpty()) {
+        Text("مفيش مرضى في الفترة دي.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
+        return
+    }
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        HeadCell("المريض", 1.7f)
+        HeadCell("زيارات", 0.65f)
+        HeadCell("خدمات", 1f)
+        HeadCell("دفع", 1f)
+        HeadCell("الباقي", 1f)
+    }
+    HorizontalDivider(color = p.line)
+    rows.forEach { r ->
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                r.name,
+                style = TextStyle(fontSize = TS.secondary, color = p.text),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1.7f)
+            )
+            NumCell(r.visits.toString(), 0.65f)
+            NumCell(Money.plainOf(r.charged), 1f)
+            NumCell(Money.plainOf(r.paid), 1f)
+            NumCell(
+                Money.plainOf(r.balance),
+                1f,
+                color = if (r.balance > 0L) p.danger else p.text
+            )
+        }
+    }
+    HorizontalDivider(color = p.line)
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            "الإجمالي",
+            style = TextStyle(fontSize = TS.secondary, fontWeight = FontWeight.Bold, color = p.text),
+            modifier = Modifier.weight(1.7f)
+        )
+        // الإجمالي محسوب في `Money.periodPatientTable` مش هنا (SPEC 5.1 / M13).
+        NumCell(table.visits.toString(), 0.65f, color = p.text)
+        NumCell(Money.plainOf(table.charged), 1f, color = p.text)
+        NumCell(Money.plainOf(table.paid), 1f, color = p.text)
+        NumCell(Money.plainOf(table.balance), 1f, color = p.text)
+    }
+    Text(
+        "عمود «الباقي» هو رصيد المريض الحالي على ملفه — نفس رقم صفحة الحسابات، مش حساب الفترة.",
+        style = TextStyle(fontSize = TS.meta, color = p.muted)
+    )
+}
+
+// ---------- مصروفات ومدفوعات الفترة ----------
+
+/** مصروفات الفترة — الأحدث الأول، زي الصفحة. */
+@Composable
+fun PeriodExpenseList(expenses: List<Expense>) {
+    val p = LocalPalette.current
+    if (expenses.isEmpty()) {
+        Text("مفيش مصروفات في الفترة دي.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
+        return
+    }
+    expenses.sortedByDescending { it.at }.forEach { e ->
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    e.type,
+                    style = TextStyle(fontSize = TS.secondary, color = p.text),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                val sub = buildList {
+                    add(Fmt.date(e.at))
+                    if (e.note.isNotBlank()) add(e.note)
+                }.joinToString(" · ")
+                Text(
+                    sub,
+                    style = TextStyle(fontSize = TS.meta, color = p.muted),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            val amount = Money.piastersOf(e.amount)
+            Text(
+                // مبلغ سالب (سجل قديم مكتوب غلط) بيتعرض بإشارته — `textOf` بياخد abs.
+                if (amount < 0L) "−" + Money.textOf(-amount) else Money.textOf(amount),
+                style = TextStyle(fontSize = TS.secondary, color = p.text, textDirection = TextDirection.Ltr)
+            )
+        }
+    }
+}
