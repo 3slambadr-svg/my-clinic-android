@@ -10,8 +10,8 @@ import java.time.LocalDate
  * التخزين ورا ظهره. يعني القواعد اللي في التطبيق (الرصيد، التكرار، الصلاحيات)
  * بتفضل هي اللي بتحكم.
  *
- * اللي بينكتب: المرضى والمدفوعات والزيارات والمتابعات. كل سجل ليه id، والـ id
- * اللي موجود بالفعل بيتخطى — فالاسترجاع مرتين مش بيضاعف الحاجة.
+ * اللي بينكتب: المرضى والأدوية والمدفوعات والزيارات والمتابعات. كل سجل ليه id،
+ * والـ id اللي موجود بالفعل بيتخطى — فالاسترجاع مرتين مش بيضاعف الحاجة.
  *
  * الزيارات كانت **مش** بتترجع، لأن النسخة القديمة (إصدار 1) بتحفظ سعر الزيارة
  * وخصمها من غير بنود الخدمة، وزيارة من غير بنودها بتطلع فاتورة فاضية. من
@@ -79,6 +79,38 @@ object BackupRestore {
             w++
         }
         written["مرضى"] = w; skipped["مرضى"] = s
+
+        // **قايمة الأدوية** (مجموعة `drugs`): كانت **مش** في النسخة ولا في الاسترجاع،
+        // فالاسترجاع كان بيرجّع المرضى والفلوس ويسيب «قائمة الأدوية» فاضية — وكل جرعة
+        // افتراضية محفوظة معاها. ونسخ التطبيق اللي اتكتبت قبل النهاردة مالهاش مفتاح
+        // `drugs` خالص: المفتاح الغايب = صفر دوا، مش ملف بايظ.
+        w = 0; s = 0
+        val drugs = root.optJSONArray("drugs") ?: JSONArray()
+        val knownDrugs = repo.drugs().map { it.id }.toMutableSet()
+        for (i in 0 until drugs.length()) {
+            val o = drugs.optJSONObject(i) ?: continue
+            val name = o.optString("name").trim()
+            val rawId = o.optString("id").trim()
+            // الصفحة بتحفظ `id` مع كل دوا (`dr…`). اللي جاي من غير معرّف بياخد معرّف
+            // مشتق من اسمه المطبيع، فإعادة الاسترجاع بتلاقي نفس السجل بدل ما تضيف نسخة تانية.
+            val id = rawId.ifBlank { "dr" + arabicKey(name) }
+            // سطر من غير اسم، أو اسم مالوش أي حرف/رقم فمعرّفه يبقى «dr» لوحده: مفيش دوا يتكتب.
+            if (name.isEmpty() || (rawId.isEmpty() && id == "dr")) { s++; continue }
+            if (id in knownDrugs) { s++; continue }
+            val ok = runCatching {
+                repo.addDrug(
+                    Drug(
+                        id = id,
+                        name = name,
+                        dose = o.optString("dose"),
+                        price = o.optDouble("price", 0.0),
+                        active = o.optBoolean("active", true)
+                    )
+                )
+            }.isSuccess
+            if (ok) { w++; knownDrugs += id } else s++
+        }
+        written["أدوية"] = w; skipped["أدوية"] = s
 
         w = 0; s = 0
         val payments = root.optJSONArray("payments") ?: JSONArray()
@@ -213,5 +245,27 @@ object BackupRestore {
         }
 
         return Report(written, skipped, notRestorable)
+    }
+
+    /**
+     * صفوف الأدوية في النسخة — نفس أسماء حقول مستند `drugs` عند الصفحة
+     * (`name, dose, price, active`) ومعاهم `id` عشان الاسترجاع يعرف يمنع التكرار.
+     *
+     * الكاتب والقارئ في نفس المكان عن قصد: الهارنس بياخد المصفوفة دي ويرجّعها على
+     * [apply]، فشكل الحقول مابيقدرش يختلف بين اللي بيكتب واللي بيقرا.
+     */
+    fun drugsJson(drugs: List<Drug>): JSONArray {
+        val arr = JSONArray()
+        drugs.forEach { d ->
+            arr.put(
+                JSONObject()
+                    .put("id", d.id)
+                    .put("name", d.name)
+                    .put("dose", d.dose)
+                    .put("price", d.price)
+                    .put("active", d.active)
+            )
+        }
+        return arr
     }
 }
