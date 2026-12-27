@@ -888,16 +888,25 @@ fun ReportsScreen(state: AppState) {
     var toText by remember { mutableStateOf("") }
     val periods = listOf("النهاردة", "أسبوع", "شهر", "فترة مخصصة")
     val today = java.time.LocalDate.now()
+    // «فترة مخصصة»: التاريخين مطلوبين، والمعكوسين ليهم رسالتهم. قبل كده `من` بعد
+    // `إلى` كان بيخلي الفترة `null` — كل الأرقام أصفار — والسطر بيطلب منه يكتب
+    // تاريخين هو كاتبهم بالفعل، فمفيش حاجة تقول له إنه عكسهم.
+    val customFrom = parseDay(fromText)
+    val customTo = parseDay(toText)
+    val customProblem: String? = when {
+        customFrom != null && customTo != null && customTo.isBefore(customFrom) ->
+            "تاريخ «إلى» قبل تاريخ «من» — اعكس التاريخين عشان الفترة تتحسب."
+        customFrom == null || customTo == null ->
+            "اكتب التاريخين بصيغة يوم/شهر/سنة — لحد ما تكتبهم الأرقام تحت مش محسوبة على فترة."
+        else -> null
+    }
     // نفس حقول التاريخ اللي الصفحة بتفلتر عليها: `date` في المدفوعات والمصروفات
     // والخصومات. قبل كده الأزرار مكنتش بتعمل حاجة والأرقام كانت من أول يوم في العيادة.
     val range: Pair<java.time.LocalDate, java.time.LocalDate>? = when (period) {
         "النهاردة" -> today to today
         "أسبوع" -> today.minusDays(6) to today
         "شهر" -> today.withDayOfMonth(1) to today
-        else -> {
-            val f = parseDay(fromText); val t = parseDay(toText)
-            if (f != null && t != null && !t.isBefore(f)) f to t else null
-        }
+        else -> if (customFrom != null && customTo != null && !customTo.isBefore(customFrom)) customFrom to customTo else null
     }
     fun inRange(at: java.time.Instant): Boolean {
         val r = range ?: return false
@@ -958,8 +967,8 @@ fun ReportsScreen(state: AppState) {
                     label = { Text("إلى (يوم/شهر/سنة)") }, singleLine = true,
                     modifier = Modifier.weight(1f))
             }
-            if (range == null) Text(
-                "اكتب التاريخين بصيغة يوم/شهر/سنة — لحد ما تكتبهم الأرقام تحت مش محسوبة على فترة.",
+            if (customProblem != null) Text(
+                customProblem,
                 style = MaterialTheme.typography.bodyMedium
             )
         }
