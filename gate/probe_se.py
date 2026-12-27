@@ -1083,6 +1083,10 @@ def reports_periods_and_methods():
     tap_label("شهر", exact=True)
     time.sleep(1.3)
     month_income = money_value(value_after("الدخل"))
+    # «الصافي» بيتحسب للفترة المعروضة، مش للشهر دايمًا: قراءة الصافي مرة واحدة على
+    # «النهاردة» بتتقال غلط على إنها صافي الشهر. فبنقراه على كل فترة بنقرا رقمها.
+    month_exp = money_value(value_after("المصروفات"))
+    net_month = value_after("الصافي") or ""
     shot("25b_reports_month.png")
     tap_label("فترة مخصصة", exact=True)
     time.sleep(1.3)
@@ -1103,15 +1107,16 @@ def reports_periods_and_methods():
           and custom_income is not None and month_income + 0.01 >= (today_income or 0)
           and len(have) == len(methods) and sign_ok)
     if ok:
-        detail = ("periods %s · اليوم دخل %s ومصروفات %s · الشهر دخل %s · الفترة المخصصة دخل %s · "
-                  "طرق الدفع %s · الصافي «%s»%s"
-                  % ("/".join(periods), today_income, today_exp, month_income, custom_income,
-                     "/".join(have), net_today,
+        detail = ("periods %s · اليوم دخل %s ومصروفات %s وصافي «%s» · الشهر دخل %s ومصروفات %s "
+                  "وصافي «%s» · الفترة المخصصة دخل %s · طرق الدفع %s%s"
+                  % ("/".join(periods), today_income, today_exp, net_today,
+                     month_income, month_exp, net_month, custom_income, "/".join(have),
                      " (خسارة بإشارة)" if loss_case else " (مفيش خسارة النهاردة فالإشارة مش متجربة)"))
     else:
-        detail = ("missing periods=%s · دخل اليوم=%s · دخل الشهر=%s · دخل المخصصة=%s · طرق الدفع %s · "
-                  "الصافي «%s» loss_case=%s sign_ok=%s"
-                  % (missing, today_income, month_income, custom_income, have, net_today, loss_case, sign_ok))
+        detail = ("missing periods=%s · دخل اليوم=%s · دخل الشهر=%s وصافي الشهر «%s» · دخل المخصصة=%s · "
+                  "طرق الدفع %s · صافي اليوم «%s» loss_case=%s sign_ok=%s"
+                  % (missing, today_income, month_income, net_month, custom_income, have,
+                     net_today, loss_case, sign_ok))
     return rec("P25", "reports_periods_and_methods", ok, detail)
 
 
@@ -1177,6 +1182,15 @@ def medicines_pick_and_delete():
     type_into("اسم الدواء", "ProbeMed")
     time.sleep(1.2)
     # القايمة تحت الخانة: على شاشة أقصر مش بتتكوّن غير لما تنزل لها.
+    # السحب لازم يحصل والكيبورد مقفول: `swipe_up` بيبدأ عند 72% من ارتفاع الشاشة،
+    # وده جوه الكيبورد، فالشريط اللي فوقه كان بيكومّت كلمات في الخانة — الخانة
+    # قريت «ProbeMed by by by» وده كان عيب في الفحص مش في التطبيق.
+    # ESC الأول: بيقفل الكيبورد من غير ما يبعت BACK، والفورم هنا جوه ديالوج —
+    # رجوع واحد زيادة ممكن يقفل الروشتة نفسها بدل الكيبورد.
+    drive.sh("input", "keyevent", "111")
+    time.sleep(0.6)
+    hide_keyboard()
+    time.sleep(0.4)
     for _ in range(3):
         if any(t.startswith("+ إضافة") for t in _dialog_texts()):
             break
@@ -1203,11 +1217,11 @@ def medicines_pick_and_delete():
         gone_row, _ = has_any("+ إضافة")
         deleted = bool(gone_row)
     shot("27d_med_deleted.png")
-    ok = bool(add_row and listed and deleted)
+    ok = bool(add_label and listed and deleted)
     close_modals()
     return rec("P27", "medicine_pick_and_delete", ok,
                "«ProbeMed» اتضاف للقايمة وظهر فيها، وبعد المسح رجع زرار الإضافة" if ok else
-               "add_offered=%s · ظاهر في القايمة=%s · اتمسح=%s" % (add_row, listed, deleted))
+               "add_offered=%s · ظاهر في القايمة=%s · اتمسح=%s" % (add_label, listed, deleted))
 
 
 def settle_up_paid_and_unpaid():
