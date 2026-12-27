@@ -198,6 +198,7 @@ enum class ThemeMode(val key: String) {
         fun of(key: String?): ThemeMode? = values().firstOrNull { it.key == key }
     }
 }
+/**
  * الصلاحية اللي كل شاشة محتاجاها — نفس `ROUTE_PERM` في الصفحة القديمة (app.js:1401)
  * ونفس اللي الدرج (Shell.kt) والشريط السفلي بيتفلتروا بيه.
  *
