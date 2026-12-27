@@ -175,6 +175,17 @@ def main():
     ok("c20e_ack_absent_still_fails", not n_ok and n_last == ["مفيش حاجة"],
        "ms %d, last %s" % (n_ms, n_last))
 
+    # C19b: the destination label is compared the way a person reads it. The spooler wrote
+    # «حفظ بتنسيق PDF» with a non-breaking space in one dump and a plain one in another, and
+    # the old `==` exclusion let the second one through: the confirm tap re-opened the menu and
+    # the check then reported a missing PDF (51978894758, api34-arabic).
+    ok("c19b_destination_excluded_across_space_encodings",
+       drive._is_excluded("حفظ بتنسيق\u00a0PDF", "حفظ بتنسيق PDF", None)
+       and drive._is_excluded("حفظ بتنسيق PDF", None, ["حفظ بتنسيق PDF", "PDF"]),
+       "exclude=%s" % drive._is_excluded("حفظ بتنسيق\u00a0PDF", "حفظ بتنسيق PDF", None))
+    ok("c19b_confirm_is_not_excluded_by_a_destination",
+       not drive._is_excluded("حفظ", None, ["Save as PDF", "حفظ بتنسيق PDF"]))
+
     total = sum(1 for l in _LINES if l.startswith("SELFTEST"))
     print("::notice::selftest: %d checks, %d failed" % (total, len(FAILED)))
     return 0 if not FAILED else 1

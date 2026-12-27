@@ -475,14 +475,38 @@ def note_tap(x, y, why=""):
     TAP_TRACE.append({"x": int(x), "y": int(y), "why": why, "at": round(time.monotonic(), 2)})
 
 
-def tap(x, y):
+def _norm_label(s):
+    """A label with the invisible characters the spooler sprinkles in removed.
+
+    «حفظ بتنسيق PDF» came back from one dump with a non-breaking space and from another with a
+    plain one. `exclude` compared with `==`, so the destination control was excluded on one
+    screen and tapped again on the next: the ar-EG lane re-opened the menu and then reported
+    "no PDF file appeared" (51978894758). A label is compared the way a person reads it.
+    """
+    s = (s or "").replace("\u00a0", " ").replace("\u200f", "").replace("\u200e", "")
+    s = s.replace("\u200b", "").replace("\u202f", " ")
+    return " ".join(s.split())
+
+
+def _is_excluded(label, exclude=None, exclude_any=None):
+    lab = _norm_label(label)
+    if exclude and _norm_label(exclude) == lab:
+        return True
+    for x in exclude_any or []:
+        x = _norm_label(x)
+        if x and x in lab:
+            return True
+    return False
+
+
+def tap(x, y, why=""):
     """ضغطة، وفشلها مش صامت.
 
     `input tap` بيرجع سطر خطأ لو الحقن نفسه فشل (الجهاز تحت حمل، أو طابور الإدخال واقف).
     الكود ده كان بيرمي الخرج ويعدّي، فالسواق يفتكر إنه ضغط والشاشة ما اتغيرتش — ويقول
     "التاب مش شغال" وهو أصلاً مش واصل. الضغطة الفاشلة بتتعاد مرة، وبتتسجل.
     """
-    note_tap(x, y)
+    note_tap(x, y, why)
     out = sh("input", "tap", str(x), str(y)) or ""
     if "Error" in out or "Exception" in out:
         time.sleep(0.6)
@@ -1245,7 +1269,7 @@ def is_locked(cfg):
     return any(cfg["lockedText"] in x for x in texts(ui()))
 
 
-def tap_first(labels, wait=2.0, swipes=3, exclude=None):
+def tap_first(labels, wait=2.0, swipes=3, exclude=None, exclude_any=None):
     """Tap the first control whose label is one of these.
 
     Settings' own wording drifts, so the caller supplies the variants instead of the driver
@@ -1255,10 +1279,10 @@ def tap_first(labels, wait=2.0, swipes=3, exclude=None):
     """
     for lab in labels:
         hits, _ = find_scroll(lab, max_swipes=swipes)
-        hits = [h for h in hits if not (exclude and h["label"].strip() == exclude)]
+        hits = [h for h in hits if not _is_excluded(h["label"], exclude, exclude_any)]
         if hits:
             exact = [h for h in hits if h["label"].strip() == lab]
-            tap(*(exact[0] if exact else hits[0])["tap"])
+            tap(*(exact[0] if exact else hits[0])["tap"], why="tap_first «%s»" % lab)
             time.sleep(wait)
             return lab
     return None
@@ -2025,9 +2049,37 @@ def _prescription_walk():
             note("print: no destination (%s) appeared %d ms after «%s» — the sheet says: %s"
                  % (" | ".join(dests), waited, sel, " | ".join(texts(ui())[:12])[:240]))
         dest, dest_why = press(dests, max_swipes=2)
+        still_open = []
         if dest:
             time.sleep(2.5)
             digest(cid + "b", stage="after destination", buttons=button_labels(20))
+            # «حفظ بتنسيق PDF» بيقفل المنيو وبيوريك زرار الحفظ. منيو بيفضل مفتوح معناه إن
+            # الضغطة مامشيتش، والكود كان بيكمّل على زرار الحفظ ويدوس في الهوا، وبعدها يقول
+            # «مفيش PDF ظهر» — وده بيقرا كأن التطبيق فشل يكتب الملف. في 51978894758 على
+            # ar-EG المنيو فضل مفتوح في اللقطتين (shot_pdf_destination و shot_save_picker)
+            # والملف مااتكتبش. السؤال بقى: المنيو قفل ولا لأ؟
+            still_open = [lab for lab in dests if any(_norm_label(lab) in _norm_label(x)
+                                                      for x in texts(ui()))]
+            if still_open:
+                again, again_why = press(dests, max_swipes=0)
+                time.sleep(2.0)
+                still_open = [lab for lab in dests if any(_norm_label(lab) in _norm_label(x)
+                                                          for x in texts(ui()))]
+                digest(cid + "b", stage="destination retry", got=again or "none",
+                       still_open=still_open, detail=again_why)
+            if still_open:
+                with open(os.path.join(d, "destination_open.txt"), "w", encoding="utf-8") as f:
+                    f.write("destination still open: %s\nbuttons:\n%s\ntexts:\n%s\n"
+                            % (" | ".join(still_open), "\n".join(button_labels(20)),
+                               "\n".join(texts(ui())[:30])))
+                shot(os.path.join(d, "shot_destination_still_open.png"))
+                check(cid + "b", "prescription_prints_to_pdf", "FAIL",
+                      "the print sheet opened and «%s» was pressed, but the destination menu is "
+                      "still on screen (%s), so the step that writes the file was never reached. "
+                      "The sheet says: %s. top activity: %s"
+                      % (dest, " | ".join(still_open), " | ".join(texts(ui())[:14])[:300],
+                         top_activity()[:90]), d)
+                return
         digest(cid + "b", stage="destination", selected=dest or "none",
                detail=(dest_why if not dest else sel_why))
         time.sleep(2.0)
@@ -2059,11 +2111,13 @@ def _prescription_walk():
     # matched the destination item again and re-opened the menu instead of saving: the ar-EG lane
     # sat on the sheet with the menu open twelve seconds later and no file. Exclude the control
     # that was already pressed.
-    first = tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2, exclude=dest)
+    first = tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2,
+                      exclude=dest, exclude_any=list(dests) + ["PDF"])
     digest(cid + "b", stage="first tap", got=first or "none", top=top_activity()[:70],
            buttons=button_labels(12))
     shot(os.path.join(d, "shot_save_picker.png"))
-    second = tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2, exclude=dest)
+    second = tap_first(cfg.get("saveLabels", ["Save"]), wait=3.0, swipes=2,
+                       exclude=dest, exclude_any=list(dests) + ["PDF"])
     digest(cid + "b", stage="second tap", got=second or "none", top=top_activity()[:70],
            buttons=button_labels(12))
     time.sleep(3.0)
@@ -2249,7 +2303,7 @@ def field_text(tag):
 LAST_PRESS = {"swipes": 0}
 
 
-def press(labels, max_swipes=1, above=None, exclude=None):
+def press(labels, max_swipes=1, above=None, exclude=None, exclude_any=None):
     """Press a control, or refuse and say what was there.
 
     A press may never become a text input. The node has to be a pressable control: its own
@@ -2271,7 +2325,7 @@ def press(labels, max_swipes=1, above=None, exclude=None):
         hits, used = find_scroll(lab, max_swipes=max_swipes)
         LAST_PRESS["swipes"] = max(LAST_PRESS["swipes"], used)
         for h in hits:
-            if exclude and h["label"].strip() == exclude:
+            if _is_excluded(h["label"], exclude, exclude_any):
                 continue
             cls = h.get("class") or "?"
             seen.append("«%s»<%s> hops=%s" % (h["label"], cls, h.get("hops")))
@@ -2296,7 +2350,7 @@ def press(labels, max_swipes=1, above=None, exclude=None):
             # a keyboard that the dump cannot see still eats the tap: clear it, then re-read
             if ime_shown():
                 close_ime()
-            tap(*h["tap"])
+            tap(*h["tap"], why="press «%s»" % lab)
             time.sleep(0.6)
             # What the tap did, not just where it went: without this a check cannot tell "the
             # app refused" from "the press never landed", which is exactly the question C20g
