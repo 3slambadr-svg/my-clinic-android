@@ -2003,6 +2003,55 @@ def _prescription_walk():
                   "absence, and it is not scored as one.") if paper_here else "",
                  " | ".join(texts(ui())[:10]) or "nothing", top_activity()[:80]), d)
         return
+    # The app can write the PDF itself now: «حفظ PDF» calls RxFile.savePdf and the screen says
+    # where the file went (PrescriptionView.kt:150, RxFile.kt:31-45, on 14f16c1). When that
+    # control is on the screen it is the honest path — the app owns the write, so the check reads
+    # the app's own answer and the file it named, instead of walking a system print sheet whose
+    # labels change with the locale. That walk is where api34-arabic spent 245 s and then
+    # reported "no PDF file appeared" (51978894758) while the preview sat there with its menu
+    # open: the save had never run.
+    save_labels = cfg.get("pdfSaveLabels", ["حفظ PDF"])
+    if any(find(ui(), lab) for lab in save_labels):
+        got, save_why = press(save_labels, max_swipes=1)
+        digest(cid + "b", stage="app save", pressed=got or "none", detail=save_why,
+               buttons=button_labels(12))
+        pdf = None
+        for _ in range(12):
+            pdf = newest_pdf(cfg)
+            if pdf and pdf != before_pdf:
+                break
+            pdf = None
+            time.sleep(1.0)
+        shot(os.path.join(d, "shot_app_save.png"))
+        said = [x for x in texts(ui()) if "حفظ" in x or "ماحصلش" in x or "PDF" in x][:5]
+        if not pdf:
+            check(cid + "b", "prescription_prints_to_pdf", "FAIL",
+                  "the app's own «%s» was pressed and no new PDF appeared under /sdcard in 12 s. "
+                  "The screen says: %s. top activity: %s"
+                  % (got or save_labels[0], " | ".join(said) or "none", top_activity()[:90]), d)
+            return
+        local = os.path.join(d, "prescription.pdf")
+        adb("pull", pdf, local)
+        if not os.path.isfile(local):
+            check(cid + "b", "prescription_prints_to_pdf", "FAIL",
+                  "«%s» wrote %s on the device but the file could not be pulled into the evidence "
+                  "folder" % (got or save_labels[0], pdf), d)
+            return
+        body = open(local, "rb").read()
+        info = host("pdfinfo '%s' 2>&1" % local)
+        m = re.search(r"Pages:\s+(\d+)", info)
+        pages = int(m.group(1)) if m else len(re.findall(rb"/Type\s*/Page(?![s])", body))
+        with open(os.path.join(d, "pdfinfo.txt"), "w", encoding="utf-8") as f:
+            f.write("saved by the app: %s\n%s" % (pdf, info[:1800]))
+        if not pages:
+            check(cid + "b", "prescription_prints_to_pdf", "FAIL",
+                  "«%s» wrote %s (%d bytes) but it does not read as a PDF: pdfinfo said %s"
+                  % (got or save_labels[0], pdf, len(body), info.strip()[:200] or "nothing"), d)
+            return
+        check(cid + "b", "prescription_prints_to_pdf", "PASS",
+              "«%s» wrote %s on the device and it reads as %d page(s); the app writes the file "
+              "itself, so no print sheet was involved" % (got or save_labels[0], pdf, pages), d)
+        return
     # the control was on the untouched screen; press exactly there, without hunting
     if print_xy:
         tap(*print_xy)
