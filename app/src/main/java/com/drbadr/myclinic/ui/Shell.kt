@@ -471,12 +471,16 @@ fun ClinicBottomBar(
                             // حد لامع رفيع من فوق، وظل ناعم تحته.
                             .shadow(14.dp, RoundedCornerShape(25.dp), clip = false, ambientColor = Color(0x33403A22), spotColor = Color(0x55403A22))
                             .clip(RoundedCornerShape(25.dp))
+                            // **الزجاج على حباية فاتحة بيبقى أغمق، مش أفتح.**
+                            // القياس على الإطار: الحباية 238 واللون اللي كان بيترسم 246.6 —
+                            // ٨ وحدات فرق. أبيض على أبيض مابيتشافش مهما زوّدت ألفا.
+                            // فالبلاطة بقت صبغة دافية **أغمق** من الحباية (حوالي −11 فوق
+                            // و−27 تحت) وتحتها حد فاتح من فوق وحافة غامقة من تحت.
                             .background(
                                 Brush.verticalGradient(
                                     listOf(
-                                        Color.White.copy(alpha = if (dark) 0.30f else 0.98f),
-                                        Color.White.copy(alpha = if (dark) 0.10f else 0.62f),
-                                        Color(0xFFA67F26).copy(alpha = if (dark) 0.22f else 0.20f)
+                                        Color(0xFFA67F26).copy(alpha = if (dark) 0.34f else 0.16f),
+                                        Color(0xFF7F6119).copy(alpha = if (dark) 0.44f else 0.24f)
                                     )
                                 )
                             )
