@@ -172,7 +172,8 @@ fun roleLabel(state: AppState): String = when (val i = state.identity) {
 }
 
 /**
- * الهيدر: 60dp، خلفية surface، خط سفلي 1dp، من اليمين: همبرجر · الاسم · بحث · أربع أيقونات.
+ * الهيدر: 60dp، خلفية surface، خط سفلي 1dp. من اليمين للشمال: همبرجر · الاسم والدور ·
+ * البحث · وفي الآخر (الشمال) القمر والجرس والمحفظة مع بعض — بترتيب [HEAD_ACTIONS].
  */
 @Composable
 fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
@@ -322,6 +323,51 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         contentAlignment = Alignment.Center
                     ) {
                         Text("✕", style = TextStyle(fontSize = 16.sp, color = p.muted))
+                    }
+                }
+                // أزرار نهاية الهيدر — الشمال في RTL: القمر والجرس والمحفظة **مع بعض**،
+                // بنفس ترتيب [HEAD_ACTIONS] اللي `HeadBarOrderTest` بيقيسه. مابيتحركوش
+                // لما البحث يتفتح: الاسم والهمبرجر هما اللي بيختفوا، والخانة بتاخد
+                // اللي فضل — فالأزرار بتفضل في مكانها اللي اتعوّد عليه.
+                //
+                // **زرار التحديث مش هنا وممنوع يرجع** — اتشال بقراره ٢٥/١٢، والبحث في
+                // الهيدر بيعمل اللي كان بيعمله (بيقرا من السحابة لما ترجع للتطبيق).
+                val ctx = LocalContext.current
+                val unread = remember(state.revision, AlertSignal.version) { AlertLog.unread(ctx).size }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    HEAD_ACTIONS.forEach { action ->
+                        Box(
+                            Modifier.size(40.dp).clip(RoundedCornerShape(50)).clickable {
+                                when (action) {
+                                    HeadAction.MOON -> state.toggleDark()
+                                    HeadAction.BELL -> state.open(Route.Notifications)
+                                    HeadAction.WALLET -> state.open(Route.Accounts)
+                                }
+                            },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            LineIcon(
+                                when (action) {
+                                    HeadAction.MOON -> R.drawable.ic_moon
+                                    HeadAction.BELL -> R.drawable.ic_bell
+                                    HeadAction.WALLET -> R.drawable.ic_wallet
+                                },
+                                20,
+                                if (action == HeadAction.MOON && state.dark) p.primaryDark else p.muted,
+                                action.desc
+                            )
+                            // نفس نقطة الجرس اللي في الدرج: نفس المصدر (AlertLog) ونفس
+                            // العدّاد، بس نقطة من غير رقم — المقاس في البار مابيشيلش رقم.
+                            if (action == HeadAction.BELL && unread > 0) {
+                                Box(
+                                    Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 7.dp)
+                                        .size(7.dp).clip(RoundedCornerShape(50)).background(p.danger)
+                                )
+                            }
+                        }
                     }
                 }
             }

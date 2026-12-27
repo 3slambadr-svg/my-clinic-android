@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,6 +35,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +51,8 @@ import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.ui.BioMode
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Outbox
+import com.drbadr.myclinic.core.Presence
+import com.drbadr.myclinic.core.PresenceText
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Service
 import com.drbadr.myclinic.core.SettingsStore
@@ -178,15 +184,18 @@ fun SettingsPage(state: AppState) {
         // ---------- 11) سجل الأخطاء ----------
         DiagnosticsCard(state, ctx, say)
 
-        // ---------- 12) منطقة خطر (مدير) ----------
-        if (isAdmin) DangerCard(state, ctx, say)
-
-        // ---------- 13) تحت خالص: الإصدار ----------
+        // ---------- 12) الإصدار ----------
+        // سطر الإصدار كان **بعد** «منطقة خطر»، فالقسم ده ماكانش آخر حاجة في الشاشة.
+        // قراره ٢٧/١٢: «منطقة خطر آخر حاجة ومفيش بعدها حاجة» — فالسطر طلع فوقها.
+        // اتنقل، ماتشالش: الإصدار لسه معروض زي ما هو.
         Text(
             (state.repo.clinicName() ?: "My clinic") + " · الإصدار " + BuildConfig.VERSION_NAME,
             style = TextStyle(fontSize = TS.secondary, color = p.muted),
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
         )
+
+        // ---------- 13) منطقة خطر (مدير) — آخر كارت، مفيش بعده حاجة ----------
+        if (isAdmin) DangerCard(state, ctx, say)
     }
 }
 
@@ -440,6 +449,13 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
     var members by remember { mutableStateOf<List<SettingsStore.Member>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
+    // حضور كل حساب زي ما الصفحة بتكتبه: `clinics/main2/presence/{uid}` = {online, at}.
+    // قراءة واحدة للكوليكشن لما الكارت يتحمّل، من غير listener ومن غير أي كتابة.
+    var presence by remember { mutableStateOf<Map<String, Presence>>(emptyMap()) }
+    var presenceError by remember { mutableStateOf<String?>(null) }
+    // الساعة اللي النص بيعتمد عليها: «فاتح دلوقتي» بتبقى كذب لو ماحدش أعاد حسابها،
+    // فبتتحرك كل ٢٠ ثانية — نفس `wirePresence.timer` في الصفحة.
+    var nowMs by remember { mutableStateOf(System.currentTimeMillis()) }
     var showAdd by remember { mutableStateOf(false) }
     var permsFor by remember { mutableStateOf<SettingsStore.Member?>(null) }
     var removeFor by remember { mutableStateOf<SettingsStore.Member?>(null) }
@@ -449,6 +465,17 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
         SettingsStore.loadMembers { list, err ->
             members = list
             error = err
+        }
+        SettingsStore.loadPresence { map, err ->
+            presence = map
+            presenceError = err
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(20_000)
+            nowMs = System.currentTimeMillis()
         }
     }
 
@@ -480,6 +507,27 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
                                 style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text)
                             )
                             CardHint(m.email.ifBlank { m.uid })
+                            // تحت الاسم بس — قراره ٢٧/١٢: «علامه تبين فاتح او لا واخر
+                            // ظهور ليه». نفس نقطة الصفحة: خضرا لو فاتح، حمرا لو لأ،
+                            // وجنبها النص. المستند نفسه اللي الصفحة بتكتبه، مفيش حقل
+                            // جديد ومفيش كتابة من التطبيق — فحضور اللي داخل من التطبيق
+                            // لسه «مفتحش» لحد ما يتقرر تكلفة النبضة.
+                            val info = presence[m.uid]
+                            val live = PresenceText.isLive(info, nowMs)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    Modifier.size(7.dp).clip(RoundedCornerShape(50))
+                                        .background(if (live) p.ok else p.danger)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    PresenceText.label(info, nowMs),
+                                    style = TextStyle(
+                                        fontSize = TS.secondary,
+                                        color = if (live) p.ok else p.muted
+                                    )
+                                )
+                            }
                         }
                         Pill(if (m.isAdmin) "مدير" else "مساعد", if (m.isAdmin) p.primaryWeak else p.surface2, if (m.isAdmin) p.primaryDark else p.text)
                         if (!m.isAdmin && !m.active) {
@@ -502,6 +550,11 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
             }
         }
         note?.let { CardHint(it) }
+        // فشل قراءة الحضور مايخفيش المستخدمين: بيقول الحقيقة في سطر واحد بدل ما
+        // يسيب النقطة الحمرا تقول «مش فاتح» عن حد مش معروف حالته.
+        if (presenceError != null && all?.isNotEmpty() == true) {
+            CardHint("مش قادر أقرا حضور المستخدمين دلوقتي — الحالة اللي تحت مش معروفة.")
+        }
         CardHint("المساعد بيدخل بإيميله وكلمة السر اللي هتحددها. الصلاحيات بتتحكم في اللي بيشوفه ويعمله.")
         if (pending.isNotEmpty()) {
             CardHint("فيه ${pending.size} طلب انضمام مستني موافقتك فوق.")

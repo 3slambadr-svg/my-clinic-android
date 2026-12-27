@@ -145,7 +145,10 @@ sealed interface Route {
      * نفس الشاشة، بس بالبطاقة والفلاتر اللي في الصفحة الأصلية لوضع النهاردة.
      */
     data object AccountsToday : Route {
-        override val id = "accounts-today"; override val title = "الحسابات"
+        // اسمها كان «الحسابات» زي [Accounts]، فالليستة كانت بتعرض الصف مرتين بنفس
+        // الاسم (شكله عطل، وهو فعلاً عطل في الاسم مش في الوجهة: الاتنين بيفتحوا
+        // `AccountsScreen`، والتانية على فلتر النهاردة). الاسم بقى بيقول الفرق.
+        override val id = "accounts-today"; override val title = "حسابات النهاردة"
         override val pageHead = "الحسابات والمديونيات"
     }
     data object Payments : Route {
@@ -1130,11 +1133,25 @@ fun MoreScreen(state: AppState) {
             OutlinedButton(onClick = { state.signOut() }, modifier = Modifier.weight(1f)) { Text("خروج") }
         }
         Spacer(Modifier.height(6.dp))
+        // خط الليستة كان `bodyLarge` (14sp) بلون Material الافتراضي: أصغر من أي قايمة
+        // تانية في التطبيق (الدرج 16.5sp) وباهت على الزجاج. الدكتور ٢٧/١٢: «الخط محتاج
+        // يكبر ويكون اوضح شويه زي اللي قولت عليهم قبل كدا» — فبقى نفس مقاس الدرج
+        // [TS.drawerItem]، وبحبر النص [LocalPalette.text] مش لون الـprimary، وبوزن أثقل.
+        val p = LocalPalette.current
         all.forEach { r ->
             OutlinedButton(
                 onClick = { state.moreOpen = false; state.open(r) },
-                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
-            ) { Text(r.title, style = MaterialTheme.typography.bodyLarge) }
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            ) {
+                Text(
+                    r.title,
+                    style = TextStyle(
+                        fontSize = TS.drawerItem,
+                        fontWeight = FontWeight.SemiBold,
+                        color = p.text
+                    )
+                )
+            }
         }
     }
 }

@@ -176,6 +176,30 @@ object SettingsStore {
             .addOnFailureListener { e -> onDone(null, e.message ?: "القراءة فشلت") }
     }
 
+    /**
+     * حضور الحسابات — `clinics/main2/presence/{uid}` = `{online, at}`، اللي الصفحة
+     * بتكتبه من ١٨/١٢. **قراءة واحدة** للكوليكشن لما كارت المستخدمين يتحمّل (مستند
+     * صغير لكل حساب)، مفيش listener ومفيش كتابة: التطبيق لسه مابيكتبش حضوره.
+     */
+    fun loadPresence(onDone: (Map<String, Presence>, String?) -> Unit) {
+        if (!Cloud.isReady()) {
+            onDone(emptyMap(), "السحابة مش مربوطة في النسخة دي")
+            return
+        }
+        Cloud.db().document(Cloud.CLINIC_PATH).collection("presence").get()
+            .addOnSuccessListener { snap ->
+                val map = snap.documents.associate { d ->
+                    d.id to Presence(
+                        uid = d.id,
+                        online = d.getBoolean("online") ?: false,
+                        atMillis = d.getTimestamp("at")?.toDate()?.time ?: 0L
+                    )
+                }
+                onDone(map, null)
+            }
+            .addOnFailureListener { e -> onDone(emptyMap(), e.message ?: "القراءة فشلت") }
+    }
+
     // ------------------------------------------------------------------ كتابة بيانات العيادة
 
     fun saveClinic(

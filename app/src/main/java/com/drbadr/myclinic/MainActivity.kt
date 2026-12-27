@@ -12,7 +12,9 @@ import com.drbadr.myclinic.core.DemoRepo
 import com.drbadr.myclinic.core.DeviceRegistry
 import com.drbadr.myclinic.core.EventFeed
 import com.drbadr.myclinic.core.Foreground
+import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.NotificationCenter
+import com.drbadr.myclinic.core.PresenceHeartbeat
 import com.drbadr.myclinic.core.ReminderSchedule
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.ui.AppState
@@ -41,11 +43,15 @@ class MainActivity : FragmentActivity() {
         Foreground.active = true
         startEventFeed()
         catchUpReminders()
+        // نبضة الحضور: في المقدمة بس، وإيقاعها ٢.٥ دقيقة (نفس حد الظهور في
+        // `PresenceBeat`). الهوية بتتقرا في كل نبضة لأنها ممكن تكون لسه بتتحل.
+        PresenceHeartbeat.start(io) { appState?.identity as? IdentityState.Ready }
     }
 
     override fun onPause() {
         super.onPause()
         Foreground.active = false
+        PresenceHeartbeat.stop()
         // المستمع بيفضل مربوط طول ما الخدمة الدايمة شغالة: الخدمة هي اللي بتحمي العملية
         // من القتل، وربطه من `onResume` وبس كان معناه إن الشريط يقول «العيادة شغالة»
         // ومفيش مستمع شغال — اللي الدكتور شافه. لو الخدمة مقفولة، المزامنة كل ربع ساعة
