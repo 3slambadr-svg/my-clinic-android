@@ -1,7 +1,5 @@
 package com.drbadr.myclinic.ui.bookings
 
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -1051,6 +1049,11 @@ private fun BookingFormDialog(
     val attempt = rememberWriteAttemptFor(editing?.id, "bk")
     var saving by rememberSaveable { mutableStateOf(false) }
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
+    // منتقي التاريخ والوقت بتوعنا: منتقي أندرويد بيرسم اسم الشهر بلغة الجهاز
+    // («26 ديسمبر 2026» / «Dec 26, 2026») و«PM» في منتقي الوقت — والشاشة اللي
+    // بيقراها الدكتور لازم تكون أرقام + 12 ساعة بص/م.
+    var dateOpen by rememberSaveable { mutableStateOf(false) }
+    var timeOpen by rememberSaveable { mutableStateOf(false) }
 
     val patient = patientId?.let { state.repo.patient(it) }
     val gross = amountOf(servicePrice)
@@ -1284,20 +1287,8 @@ private fun BookingFormDialog(
                     Spacer(Modifier.height(10.dp))
                     Text("الميعاد", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        SmallButton("التاريخ: " + Fmt.date(date), "booking_date") {
-                            DatePickerDialog(
-                                context,
-                                { _, y, m, d -> date = LocalDate.of(y, m + 1, d) },
-                                date.year, date.monthValue - 1, date.dayOfMonth
-                            ).show()
-                        }
-                        SmallButton("الوقت: " + Fmt.time(atOf(date, hour, minute)), "booking_time") {
-                            TimePickerDialog(
-                                context,
-                                { _, h, mm -> hour = h; minute = mm },
-                                hour, minute, false
-                            ).show()
-                        }
+                        SmallButton("التاريخ: " + Fmt.date(date), "booking_date") { dateOpen = true }
+                        SmallButton("الوقت: " + Fmt.time(atOf(date, hour, minute)), "booking_time") { timeOpen = true }
                     }
 
                     // ---------- ملاحظات
@@ -1317,6 +1308,22 @@ private fun BookingFormDialog(
                 }
             }
         }
+    }
+
+    if (dateOpen) {
+        NumericDateDialog(
+            initial = date,
+            onClose = { dateOpen = false },
+            onPick = { picked -> date = picked; dateOpen = false }
+        )
+    }
+    if (timeOpen) {
+        TwelveHourTimeDialog(
+            hour24 = hour,
+            minute = minute,
+            onClose = { timeOpen = false },
+            onPick = { h, mm -> hour = h; minute = mm; timeOpen = false }
+        )
     }
 
     if (pickerOpen) {
@@ -1386,6 +1393,138 @@ private fun ServicePickerDialog(
                 enabled = customName.trim().isNotEmpty(),
                 onClick = { onPick("", customName.trim(), if (canMoney) amountOf(customPrice) else 0.0) }
             ) { Text("إضافة") }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+    )
+}
+
+/**
+ * منتقي تاريخ بالأرقام: يوم / شهر / سنة، وتحته التاريخ اللي هيتحفظ مكتوب زي ما
+ * هيظهر («26/12/2026»). مفيش أسماء شهور ومفيش لغة جهاز، ومفيش تقويم بيرسم الشهر.
+ */
+@Composable
+private fun NumericDateDialog(
+    initial: LocalDate,
+    onClose: () -> Unit,
+    onPick: (LocalDate) -> Unit
+) {
+    val p = LocalPalette.current
+    var d by remember { mutableStateOf(Fmt.two(initial.dayOfMonth)) }
+    var m by remember { mutableStateOf(Fmt.two(initial.monthValue)) }
+    var y by remember { mutableStateOf(initial.year.toString()) }
+    val parsed = Fmt.day(d + "/" + m + "/" + y)
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("التاريخ", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)) },
+        text = {
+            Column {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = d, onValueChange = { v -> d = v.filter { it.isDigit() }.take(2) },
+                        label = { Text("يوم") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f).testTag("pick_day")
+                    )
+                    OutlinedTextField(
+                        value = m, onValueChange = { v -> m = v.filter { it.isDigit() }.take(2) },
+                        label = { Text("شهر") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f).testTag("pick_month")
+                    )
+                    OutlinedTextField(
+                        value = y, onValueChange = { v -> y = v.filter { it.isDigit() }.take(4) },
+                        label = { Text("سنة") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1.4f).testTag("pick_year")
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    if (parsed != null) "التاريخ: " + Fmt.date(parsed)
+                    else "التاريخ بالأرقام: يوم / شهر / سنة",
+                    style = TextStyle(fontSize = TS.secondary, color = if (parsed != null) p.text else p.danger)
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { onPick(LocalDate.now()) }, modifier = Modifier.testTag("pick_today")) {
+                        Text("النهاردة", style = TextStyle(fontSize = TS.secondary))
+                    }
+                    OutlinedButton(onClick = { onPick(LocalDate.now().plusDays(1)) }, modifier = Modifier.testTag("pick_tomorrow")) {
+                        Text("بكرة", style = TextStyle(fontSize = TS.secondary))
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { parsed?.let(onPick) }, enabled = parsed != null, modifier = Modifier.testTag("pick_ok")) {
+                Text("تم")
+            }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+    )
+}
+
+/**
+ * منتقي وقت 12 ساعة: ساعة 1..12 ودقيقة، وزرار ص/م. المعاينة تحت بتكتب الوقت
+ * بنفس `Fmt.time` اللي الشاشة هتستخدمه، فاللي في المعاينة هو اللي هيتحفظ.
+ */
+@Composable
+private fun TwelveHourTimeDialog(
+    hour24: Int,
+    minute: Int,
+    onClose: () -> Unit,
+    onPick: (Int, Int) -> Unit
+) {
+    val p = LocalPalette.current
+    var hh by remember { mutableStateOf((if (hour24 % 12 == 0) 12 else hour24 % 12).toString()) }
+    var mm by remember { mutableStateOf(Fmt.two(minute)) }
+    var pm by remember { mutableStateOf(hour24 >= 12) }
+    val h = hh.toIntOrNull()
+    val mi = mm.toIntOrNull()
+    val ok = h != null && h in 1..12 && mi != null && mi in 0..59
+    val out24 = if (!ok) 0 else (if (h == 12) 0 else h!!) + (if (pm) 12 else 0)
+    val preview = if (ok) Fmt.time(
+        LocalDate.now().atTime(out24, mi!!).atZone(java.time.ZoneId.systemDefault()).toInstant()
+    ) else ""
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("الوقت", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)) },
+        text = {
+            Column {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = hh, onValueChange = { v -> hh = v.filter { it.isDigit() }.take(2) },
+                        label = { Text("الساعة") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f).testTag("pick_hour")
+                    )
+                    OutlinedTextField(
+                        value = mm, onValueChange = { v -> mm = v.filter { it.isDigit() }.take(2) },
+                        label = { Text("الدقيقة") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f).testTag("pick_minute")
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { pm = false }, modifier = Modifier.testTag("pick_am")) {
+                        Text("ص", style = TextStyle(fontWeight = if (!pm) FontWeight.Bold else FontWeight.Normal, color = if (!pm) p.primaryDark else p.muted))
+                    }
+                    OutlinedButton(onClick = { pm = true }, modifier = Modifier.testTag("pick_pm")) {
+                        Text("م", style = TextStyle(fontWeight = if (pm) FontWeight.Bold else FontWeight.Normal, color = if (pm) p.primaryDark else p.muted))
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    if (ok) "الوقت: " + preview else "الساعة 1..12 والدقيقة 0..59",
+                    style = TextStyle(fontSize = TS.secondary, color = if (ok) p.text else p.danger)
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { if (ok) onPick(out24, mi!!) }, enabled = ok, modifier = Modifier.testTag("pick_ok")) {
+                Text("تم")
+            }
         },
         dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
     )
