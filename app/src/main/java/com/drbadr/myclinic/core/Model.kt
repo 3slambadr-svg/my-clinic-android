@@ -15,7 +15,15 @@ data class Patient(
     val phone: String = "",
     val address: String = "",
     val note: String = "",
-    val createdAt: Instant = Instant.now()
+    val createdAt: Instant = Instant.now(),
+    /**
+     * السن زي ما هو مكتوب على ملف المريض في السحابة (`age`)، وبيتطبع في خانته في
+     * ورقة الروشتة. **قراية بس**: التطبيق مابيكتبهوش ومابيعملش له خانة، لأن الصفحة
+     * نفسها مالهاش خانة سن — المريض اللي اتسجل من الصفحة أو من التطبيق مالوش سن،
+     * وخانته بتفضل فاضية زي ما هي (SPEC 8.1: ممنوع رقم مخترع). اللي عنده سن في
+     * السجل بيطلع في الورقة زي ما الصفحة بتعمله بالظبط (`rx-canvas.js`: `if (patient.age)`).
+     */
+    val age: String = ""
 )
 
 data class Service(
@@ -288,6 +296,23 @@ data class Discount(
 data class RxLine(val drugEn: String, val doseAr: String, val qty: Int = 1)
 
 /**
+ * دوا في قايمة الأدوية المحفوظة — مجموعة `drugs` عند الصفحة: `{name, dose, price, active}`.
+ *
+ * [active] = false يعني «متوقف»: الدوا بيفضل في القايمة ومعاه العلامة، زي الصفحة
+ * (`app.js` بيكتب `active` من الخانة اللي اسمها «مفعّل في قايمة الأدوية»).
+ * القايمة عايشة في السحابة زي باقي المجموعات، مش في ذاكرة الشاشة: قبل كده كانت
+ * `RxStore.medicines` ليستة في الجلسة، فاللي بيتبنى على الصفحة ماكانش بيوصل
+ * للتطبيق، وكل جرعة محفوظة كانت بتضيع مع أول خروج.
+ */
+data class Drug(
+    val id: String,
+    val name: String,
+    val dose: String = "",
+    val price: Double = 0.0,
+    val active: Boolean = true
+)
+
+/**
  * مصدر البيانات. النسخة الحقيقية بتتكلم مع Firestore، والنسخة التجريبية في الذاكرة
  * عشان البوابة الآلية تمشي المسارات من غير أي كتابة على السحابة الحقيقية.
  */
@@ -337,6 +362,27 @@ interface ClinicRepo {
      */
     fun addPrescription(p: Prescription, notes: String): WriteReceipt =
         WriteReceipt("prescriptions", p.id, WriteState.FAILED)
+
+    /**
+     * مسح روشتة — نفس مسار `delPrescription` في الصفحة (`delRec('prescriptions', id)`):
+     * بتتشال من السحابة، وبتختفي من قايمة الروشتات ومن تاب الروشتات في ملف المريض.
+     * الافتراضي **بيفشل** مش بينجح: مستودع مابيمسحش لازم يقول «ماتمسحتش»، لأن
+     * المسح اللي بيقول «اتمسحت» ويسيب السجل بيرجع في أول تحميل — والتطبيق بيبان كداب.
+     */
+    fun deletePrescription(id: String): WriteReceipt =
+        WriteReceipt("prescriptions", id, WriteState.FAILED)
+
+    /** قايمة الأدوية المحفوظة (SPEC 4.12 بند 10) — مجموعة `drugs` في السحابة. */
+    fun drugs(): List<Drug> = emptyList()
+
+    /** إضافة دوا للقايمة. الافتراضي بيفشل، زي كل كتابة مش متعمولة في المستودع. */
+    fun addDrug(d: Drug): WriteReceipt = WriteReceipt("drugs", d.id, WriteState.FAILED)
+
+    /** تعديل اسم أو جرعة أو سعر أو «متوقف» — `patchRec('drugs', …)` في الصفحة. */
+    fun updateDrug(d: Drug): WriteReceipt = WriteReceipt("drugs", d.id, WriteState.FAILED)
+
+    /** مسح دوا من القايمة نهائي من الجهاز ومن السحابة (SPEC 4.9). */
+    fun deleteDrug(id: String): WriteReceipt = WriteReceipt("drugs", id, WriteState.FAILED)
 
     /** الرصيد = الزيارات − المدفوعات − الخصومات. مفيش سالب. */
     fun balance(patientId: String): Double
@@ -732,8 +778,49 @@ class DemoRepo(
 
     override fun addPrescription(p: Prescription, notes: String): WriteReceipt {
         rxList.removeAll { it.id == p.id }
-        rxList.add(p)
+        rxList.add(if (p.notes == notes) p else p.copy(notes = notes))
         return WriteReceipt("prescriptions", p.id, WriteState.ACKED)
+    }
+
+    override fun deletePrescription(id: String): WriteReceipt {
+        val existed = rxList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("prescriptions", id, WriteState.FAILED)
+        queue("prescriptions", id)
+        return WriteReceipt("prescriptions", id, WriteState.QUEUED)
+    }
+
+    /**
+     * قايمة أدوية صغيرة في النسخة التجريبية — كفاية إن شاشة الروشتة تفتح بقايمة
+     * مش فاضية، والاختبارات تشوف مسار الإضافة والحذف من غير سحابة.
+     */
+    private val drugList = mutableListOf(
+        Drug("dr1", "Augmentin 1g", "قرص كل 12 ساعة لمدة 5 أيام", 0.0, true),
+        Drug("dr2", "Brufen 600", "قرص عند اللزوم", 0.0, true),
+        Drug("dr3", "Flagyl 500", "", 0.0, false)
+    )
+
+    override fun drugs(): List<Drug> = drugList.toList()
+
+    override fun addDrug(d: Drug): WriteReceipt {
+        drugList.removeAll { it.id == d.id }
+        drugList.add(d)
+        queue("drugs", d.id)
+        return WriteReceipt("drugs", d.id, WriteState.QUEUED)
+    }
+
+    override fun updateDrug(d: Drug): WriteReceipt {
+        val idx = drugList.indexOfFirst { it.id == d.id }
+        if (idx < 0) return WriteReceipt("drugs", d.id, WriteState.FAILED)
+        drugList[idx] = d
+        queue("drugs", d.id)
+        return WriteReceipt("drugs", d.id, WriteState.QUEUED)
+    }
+
+    override fun deleteDrug(id: String): WriteReceipt {
+        val existed = drugList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("drugs", id, WriteState.FAILED)
+        queue("drugs", id)
+        return WriteReceipt("drugs", id, WriteState.QUEUED)
     }
 
     override fun clinicName(): String = "عيادة تجريبية"

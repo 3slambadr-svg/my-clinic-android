@@ -90,6 +90,8 @@ class FirestoreRepo(
     private val storeList = mutableListOf<Store>()
     private val storePayList = mutableListOf<StorePay>()
     private val rxList = mutableListOf<Prescription>()
+    /** قايمة الأدوية المحفوظة — مجموعة `drugs`، نفس اللي الصفحة بتقراها وتكتبها. */
+    private val drugList = mutableListOf<Drug>()
     /** خصومات على مستوى الملف — الصفحة بتطرحها من الرصيد، والتطبيق ماكانش بيقراها. */
     private val discountList = mutableListOf<DiscountRec>()
 
@@ -284,6 +286,7 @@ class FirestoreRepo(
             "expenses" -> expenseList.clear()
             "supplies" -> supplyList.clear()
             "prescriptions" -> rxList.clear()
+            "drugs" -> drugList.clear()
             "stores" -> storeList.clear()
             "storePays" -> storePayList.clear()
         }
@@ -303,6 +306,7 @@ class FirestoreRepo(
             "expenses" -> expenseList.removeAll { it.id in ids }
             "supplies" -> supplyList.removeAll { it.id in ids }
             "prescriptions" -> rxList.removeAll { it.id in ids }
+            "drugs" -> drugList.removeAll { it.id in ids }
             "stores" -> storeList.removeAll { it.id in ids }
             "storePays" -> storePayList.removeAll { it.id in ids }
         }
@@ -359,6 +363,7 @@ class FirestoreRepo(
             "expenses" -> { val r = row as Expense; expenseList.removeAll { it.id == r.id }; expenseList.add(r) }
             "supplies" -> { val r = row as Supply; supplyList.removeAll { it.id == r.id }; supplyList.add(r) }
             "prescriptions" -> { val r = row as Prescription; rxList.removeAll { it.id == r.id }; rxList.add(r) }
+            "drugs" -> { val r = row as Drug; drugList.removeAll { it.id == r.id }; drugList.add(r) }
             "stores" -> { val r = row as Store; storeList.removeAll { it.id == r.id }; storeList.add(r) }
             "storePays" -> { val r = row as StorePay; storePayList.removeAll { it.id == r.id }; storePayList.add(r) }
         }
@@ -428,6 +433,78 @@ class FirestoreRepo(
     override fun expenses(): List<Expense> = expenseList.toList()
     override fun supplies(): List<Supply> = supplyList.toList()
     override fun prescriptions(): List<Prescription> = rxList.toList()
+
+    override fun drugs(): List<Drug> = drugList.toList()
+
+    override fun addDrug(d: Drug): WriteReceipt {
+        refuseWrite("حفظ دوا")
+        drugList.removeAll { it.id == d.id }
+        drugList.add(d)
+        return write("drugs", d.id, drugFields(d))
+    }
+
+    override fun updateDrug(d: Drug): WriteReceipt {
+        val idx = drugList.indexOfFirst { it.id == d.id }
+        if (idx < 0) return WriteReceipt("drugs", d.id, WriteState.FAILED)
+        val old = drugList[idx]
+        drugList[idx] = d
+        // `update()` مش `set(merge)`: التعديل على مستند قايم، ولو المستند اتمسح من
+        // الصفحة مايتعملش سجل جديد بنفس المعرّف — بيتشال من الشاشة زي أي تعديل على سجل مش موجود.
+        return patchExisting("drugs", d.id, drugFields(d)) { drugList[idx] = old }
+    }
+
+    /**
+     * حقول مستند الدوا — نفس أسماء وأشكال الصفحة (`drugModal` / `drug` في `app.js`):
+     * `name`, `dose`, `price` (رقم), `active` (بولين).
+     */
+    private fun drugFields(d: Drug): Map<String, Any?> = mapOf(
+        "name" to d.name,
+        "dose" to d.dose,
+        "price" to d.price,
+        "active" to d.active,
+        "updatedBy" to uid,
+        "updatedAt" to Instant.now().toString()
+    )
+
+    override fun deleteDrug(id: String): WriteReceipt {
+        refuseWrite("مسح دوا")
+        val existed = drugList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("drugs", id, WriteState.FAILED)
+        val key = "drugs/$id"
+        writeStates[key] = WriteState.QUEUED
+        val queuedRev = Outbox.revOf("drugs", id)
+        clinic.collection("drugs").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("drugs", id, queuedRev) }
+            .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
+                writeStates[key] = WriteState.QUEUED
+                // المسح فشل (ومش رفض نهائي) → بيتسجل في الطابور، مش بيختفي:
+                // الدوا كان بيرجع في أول تحميل بعد ما الشاشة قالت «اتمسح».
+                Outbox.enqueueDelete("drugs", id, uid)
+                Outbox.schedule()
+                lastError = "حذف دوا $id فشل: ${e.message}"
+            }
+        return WriteReceipt("drugs", id, writeState("drugs", id))
+    }
+
+    override fun deletePrescription(id: String): WriteReceipt {
+        refuseWrite("مسح روشتة")
+        val existed = rxList.removeAll { it.id == id }
+        if (!existed) return WriteReceipt("prescriptions", id, WriteState.FAILED)
+        val key = "prescriptions/$id"
+        writeStates[key] = WriteState.QUEUED
+        val queuedRev = Outbox.revOf("prescriptions", id)
+        clinic.collection("prescriptions").document(id).delete()
+            .addOnSuccessListener { writeStates[key] = WriteState.ACKED; Outbox.removeIfUnchanged("prescriptions", id, queuedRev) }
+            .addOnFailureListener { e ->
+                if (refusedForGood(key, e)) return@addOnFailureListener
+                writeStates[key] = WriteState.QUEUED
+                Outbox.enqueueDelete("prescriptions", id, uid)
+                Outbox.schedule()
+                lastError = "حذف روشتة $id فشل: ${e.message}"
+            }
+        return WriteReceipt("prescriptions", id, writeState("prescriptions", id))
+    }
 
     override fun addPrescription(p: Prescription, notes: String): WriteReceipt {
         refuseWrite("حفظ روشتة")
@@ -1373,7 +1450,7 @@ class FirestoreRepo(
  */
 internal val PENDING_COLLECTIONS = listOf(
     "patients", "bookings", "visits", "payments", "followups", "discounts",
-    "services", "expenses", "supplies", "prescriptions"
+    "services", "expenses", "supplies", "prescriptions", "drugs"
 )
 
 /** خصم كما هو في مجموعة `discounts` — بالتاريخ والملاحظة، مش المبلغ بس. */
@@ -1496,7 +1573,11 @@ internal fun rowOf(
         name = f.str("name"),
         phone = f.str("phone"),
         address = f.str("address"),
-        note = f.str("notes").ifBlank { f.str("note") }
+        note = f.str("notes").ifBlank { f.str("note") },
+        // السن من المستند لو موجود (نص أو رقم)، وإلا فاضي — والورقة بتسيب خانته فاضية.
+        age = f.str("age").ifBlank {
+            if (f.has("age")) f.num("age").toLong().takeIf { it > 0L }?.toString() ?: "" else ""
+        }
     )
     "bookings" -> Booking(
         id = id,
@@ -1588,6 +1669,7 @@ internal fun rowOf(
         id, f.str("patientId"), f.num("amount"), f.str("date"), f.str("note"), f.str("createdAt")
     )
     "services" -> Service(id, f.str("name"), f.num("price"), f.bool("active", true))
+    "drugs" -> Drug(id, f.str("name"), f.str("dose"), f.num("price"), f.bool("active", true))
     "expenses" -> Expense(
         id, f.str("category").ifBlank { f.str("type") }, f.num("amount"),
         instant(f.str("date")) ?: unknownInstant("$collection/$id.date", onUnreadableDate)
