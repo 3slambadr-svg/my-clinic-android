@@ -105,6 +105,12 @@ fun statementRows(repo: ClinicRepo, patientId: String): List<StatementRow> {
     val moves = mutableListOf<Triple<java.time.Instant, Pair<String, Boolean>, Long>>()
     val visitExtra = HashMap<java.time.Instant, Pair<Long, Long>>()
     repo.visitsOf(patientId).forEach { v ->
+        // سطر خصم قديم (زيارة بسعر سالب): خصم في الكشف، مش زيارة بصفر — نفس
+        // `Money.statement`، وإلا آخر «الرصيد بعدها» مش هو رصيد الكارت.
+        if (Money.isCreditLine(v)) {
+            moves.add(Triple(v.at, "خصم" to false, -Money.chargeOf(v)))
+            return@forEach
+        }
         // بيان الزيارة في كشف الحساب = `recNames`: الأسماء بـ « + » (مش « · »)،
         // والتفصيل بالسعر تحتيه في سطر الخصم.
         val label = v.services.joinToString(" + ") { it.name }.ifBlank { "زيارة" }

@@ -231,7 +231,8 @@ class Money(private val repo: ClinicRepo) {
             .sortedByDescending { it.at }
 
     fun visitState(v: Visit): VisitState =
-        stateOf(visitNet(v), visitDiscount(v), visitPaid(v))
+        if (isCreditLine(v)) VisitState.BY_DISCOUNT
+        else stateOf(visitNet(v), visitDiscount(v), visitPaid(v))
 
     fun visitMoney(v: Visit): VisitMoney =
         VisitMoney(visitGross(v), visitDiscount(v), visitNet(v), visitPaid(v), visitState(v))
@@ -257,10 +258,14 @@ class Money(private val repo: ClinicRepo) {
 
     // ---------- الحساب ----------
 
-    /** مجموع صافي الزيارات. */
+    /**
+     * مجموع اللي الزيارات بتحمّله على الحساب: صافي كل زيارة، وسطور الخصم القديمة
+     * بالسالب (`chargeOf`). كان `visitNet` لوحده، وسطر الخصم بيتقص عند صفر — فالرصيد
+     * بيطلع أعلى من الصفحة بمقدار الخصم، والمطالبة اللي بتتبعت للمريض بتطلب المبلغ كله.
+     */
     fun charges(patientId: String): Long {
         var sum = 0L
-        for (v in repo.visitsOf(patientId)) sum += visitNet(v)
+        for (v in repo.visitsOf(patientId)) sum += chargeOf(v)
         return sum
     }
 
@@ -410,7 +415,7 @@ class Money(private val repo: ClinicRepo) {
         var count = 0
         for (v in repo.visitsOfEveryPatient()) {
             val d = v.at.atZone(zone).toLocalDate()
-            if (!d.isBefore(from) && !d.isAfter(to)) charged += visitNet(v)
+            if (!d.isBefore(from) && !d.isAfter(to)) charged += chargeOf(v)
         }
         for (p in repo.paymentsOfEveryPatient()) {
             val d = p.at.atZone(zone).toLocalDate()
@@ -732,6 +737,12 @@ class Money(private val repo: ClinicRepo) {
     fun statement(patientId: String, limit: Int = 15): List<StatementLine> {
         val events = mutableListOf<Triple<Instant, String, Pair<Long, Boolean>>>()
         for (v in repo.visitsOf(patientId)) {
+            // سطر خصم قديم: بيتعرض خصم في الكشف، مش زيارة بصفر — وإلا آخر «الرصيد بعدها»
+            // يطلع أعلى من رصيد الكارت (SPEC M12).
+            if (isCreditLine(v)) {
+                events.add(Triple(v.at, "خصم", -chargeOf(v) to false))
+                continue
+            }
             val label = if (v.services.isEmpty()) "زيارة" else "زيارة: " + v.services.joinToString(" + ") { it.name }
             events.add(Triple(v.at, label, visitNet(v) to true))
         }
@@ -815,6 +826,18 @@ class Money(private val repo: ClinicRepo) {
             val net = grossOf(v) - discountOf(v)
             return if (net > 0L) net else 0L
         }
+
+        /**
+         * سطر خصم قديم — الصفحة سجّلت الخصم **زيارة بسعر سالب** واسم «خصم» (`v_disc_…`)
+         * قبل ما تبقى للخصومات مجموعتها (`discounts`). في بيانات العيادة ١٩ سطر زي ده.
+         * الزيارة دي مابتحمّلش فلوس، بتخصم: `patientCharges` عند الصفحة بيجمع `price`
+         * بالسالب زي ما هو، فحساب هاني السوساني عندها ٣٤٠٠ وعندنا ٤٤٠٠.
+         */
+        fun isCreditLine(v: Visit): Boolean = (v.priceOverride ?: 0.0) < 0.0
+
+        /** اللي الزيارة بتحمّله على الحساب: صافيها، أو السالب لو هي سطر خصم قديم. */
+        fun chargeOf(v: Visit): Long =
+            if (isCreditLine(v)) piastersOf(v.priceOverride ?: 0.0) else netOf(v)
 
         /**
          * سقف أي مبلغ في العيادة: **مليون جنيه**.
