@@ -909,6 +909,19 @@ abstract class LayoutTestBase {
             return
         }
         val node = hits[0]
+        // عقدة مساحتها صفر: `boundsInRoot` بتتقصّ على حدود الـclip، فالنص في الشجرة ومش على
+        // الشاشة، و`layoutOfNode` بيرجّع كل x = 0. الحكم اللي طلع من كده في #270:
+        // «the digits of «1,000,000» are not left-to-right (index 2 at x=9.0, after 9.0)»
+        // — رقمين في نفس الإحداثي، وهو ماقاسش حاجة. الحكم الصح: متقاسش.
+        val nb = node.boundsInRoot
+        if (nb.width < 1f || nb.height < 1f) {
+            skippedStep(
+                "«$amount» on $screen",
+                "the node is in the tree with no area on screen (scrolled out or clipped), so " +
+                    "neither the digit order nor the currency position was measured"
+            )
+            return
+        }
         val text = textOf(node)
         val firstDigit = text.indexOfFirst { it.isDigit() }
         val lastDigit = text.indexOfLast { it.isDigit() }
