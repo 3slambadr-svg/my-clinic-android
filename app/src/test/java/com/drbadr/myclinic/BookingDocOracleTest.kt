@@ -69,14 +69,35 @@ class BookingDocOracleTest {
         val json = Json.write(fixture)
         val tmp = File.createTempFile("booking-doc", ".json").apply { writeText(json) }
         val script = oracleScript()
-        val proc = ProcessBuilder("node", script.absolutePath, tmp.absolutePath)
-            .redirectErrorStream(false)
-            .start()
-        val out = proc.inputStream.bufferedReader().readText()
-        val err = proc.errorStream.bufferedReader().readText()
+        // **`web-oracle.js` بيجيب `app.js` من جيت هاب في كل تشغيل.** يعني فشل شبكة
+        // عابر بيبان زي فشل حساب، والاتنين بيتسمّوا بنفس السطر — حصل في #666 وفي
+        // 27/12 04:49، والاتنين طلعوا شبكة مش حساب (الـfixture نفسه بيرجع 500/400
+        // من غير مشكلة على نسخة محلية). فبنجرب تاني، ولو فشل برضه بنقول **إيه**
+        // اللي فشل: العملية ما اشتغلتش، ولا اشتغلت ورجّعت كود غلط، ولا علّقت.
+        var out = ""
+        var err = ""
+        var exit = -1
+        var timedOut = false
+        for (attempt in 1..3) {
+            val proc = ProcessBuilder("node", script.absolutePath, tmp.absolutePath)
+                .redirectErrorStream(false)
+                .start()
+            out = proc.inputStream.bufferedReader().readText()
+            err = proc.errorStream.bufferedReader().readText()
+            timedOut = !proc.waitFor(120, TimeUnit.SECONDS)
+            exit = if (timedOut) -1 else proc.exitValue()
+            if (!timedOut && exit == 0) break
+            if (attempt < 3) Thread.sleep(2_000)
+        }
         assertTrue(
-            "الصفحة نفسها ما اشتغلتش — الفحص مش نجاح. stderr: ${err.take(400)}",
-            proc.waitFor(120, TimeUnit.SECONDS) && proc.exitValue() == 0
+            when {
+                timedOut -> "الصفحة علّقت ١٢٠ ثانية في تلات محاولات — الفحص مش نجاح. " +
+                    "stdout: ${out.take(200)} stderr: ${err.take(200)}"
+                exit != 0 -> "الصفحة خرجت بكود $exit في تلات محاولات (غالباً جلب app.js من " +
+                    "جيت هاب، مش الحساب) — الفحص مش نجاح. stderr: ${err.take(400)}"
+                else -> "الصفحة اشتغلت"
+            },
+            !timedOut && exit == 0
         )
         val map = mutableMapOf<String, String>()
         for (line in out.lineSequence()) {

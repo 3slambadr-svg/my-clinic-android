@@ -94,6 +94,9 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
+          # الصورة بتتقاس، مش بس تتسحب: صورة سودة أو لون واحد معناها إن التطبيق مش
+          # على الشاشة. Pillow مش متسطّب على الـrunner، وأول تشغيل مات قبل ما يقيس.
+          python3 -m pip install --quiet --disable-pip-version-check pillow
           for f in /tmp/install/05-opened.png /tmp/install/06-opened-later.png; do
             [ -f "$f" ] || { echo "::error::missing frame $f"; exit 1; }
             python3 - "$f" <<'PY'
