@@ -406,6 +406,28 @@ class AppState(
     var moreOpen by mutableStateOf(false)
 
     /**
+     * «حجز جديد» من برّه شاشة الحجوزات: الطلب معناه الفورم نفسه، مش قايمة الحجوزات.
+     *
+     * الرئيسية بتحط العلم وتفتح الحجوزات، والشاشة بتقراه مرة واحدة وتصفّره — فالدخول
+     * على الحجوزات بعد كده ما بيفتحش فورم من غير ما حد يطلبه. القفل بيأخر الفتح،
+     * والعلم بيفضل مستني لحد ما الشاشة ترسم.
+     */
+    var newBooking by mutableStateOf(false)
+        private set
+
+    fun openNewBooking() {
+        newBooking = true
+        open(Route.Bookings)
+    }
+
+    /** قراءة لمرة واحدة: الشاشة اللي فتحت الفورم بتمسح الطلب بعد ما تنفّذه. */
+    fun consumeNewBooking(): Boolean {
+        if (!newBooking) return false
+        newBooking = false
+        return true
+    }
+
+    /**
      * مسار الرجوع: الشاشات اللي فتح منها تفاصيل، بالترتيب.
      *
      * التطبيق كله مكانش فيه أي معالجة لمفتاح الرجوع: مفيش `BackHandler` ولا

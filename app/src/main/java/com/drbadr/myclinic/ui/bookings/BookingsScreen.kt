@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +45,8 @@ import androidx.compose.ui.Alignment
 import com.drbadr.myclinic.ui.screenBottomInset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -86,6 +90,7 @@ import com.drbadr.myclinic.ui.rememberWriteAttemptFor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.delay
 
 /**
  * تاب الحجوزات — مطابق للتطبيق القديم (BookingsTab.java وBookingFormActivity.java)
@@ -157,6 +162,16 @@ fun BookingsPage(state: AppState) {
     var cancelFor by remember { mutableStateOf<Booking?>(null) }
     var deleteFor by remember { mutableStateOf<Booking?>(null) }
     var checkoutFor by remember { mutableStateOf<Booking?>(null) }
+
+    // «حجز جديد» من الرئيسية: المطلوب الفورم نفسه، مش القايمة. الرئيسية بتحط الطلب
+    // في `state.newBooking` وبتفتح الحجوزات، وهنا بيتحوّل لفورم مفتوح ويتصفّر عشان
+    // الرجوع للحجوزات بعد كده ما يفتحش فورم من غير ما حد يطلبه.
+    LaunchedEffect(state.newBooking) {
+        if (state.consumeNewBooking()) {
+            editing = null
+            formOpen = true
+        }
+    }
 
     val canBook = state.identity.can("book")
     val canCheckin = state.identity.can("checkin")
@@ -746,7 +761,7 @@ private fun DeleteBookingDialog(
  */
 @OptIn(ExperimentalLayoutApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-private fun CheckoutDialog(
+internal fun CheckoutDialog(
     state: AppState,
     booking: Booking,
     onClose: () -> Unit,
@@ -1055,6 +1070,17 @@ private fun BookingFormDialog(
     var dateOpen by rememberSaveable { mutableStateOf(false) }
     var timeOpen by rememberSaveable { mutableStateOf(false) }
 
+    // الفورم بيفتح والمؤشر واقف في خانة اسم المريض: «حجز جديد» معناه ابدأ اكتب.
+    // الاستنى إطار: الـFocusRequester بيرتبط بالخانة بعد أول رسم، والنداء قبله بيرمي
+    // IllegalStateException ويطلع من غير تركيز.
+    val nameFocus = remember { FocusRequester() }
+    LaunchedEffect(editing?.id) {
+        if (editing == null) {
+            delay(120)
+            runCatching { nameFocus.requestFocus() }
+        }
+    }
+
     val patient = patientId?.let { state.repo.patient(it) }
     val gross = amountOf(servicePrice)
     val discount = if (canMoney) maxOf(0.0, amountOf(discountText)) else 0.0
@@ -1238,7 +1264,7 @@ private fun BookingFormDialog(
                         onValueChange = { newName = it; error = null },
                         label = { Text("اسم المريض", style = TextStyle(fontSize = TS.fieldLabel)) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("booking_new_name")
+                        modifier = Modifier.fillMaxWidth().focusRequester(nameFocus).testTag("booking_new_name")
                     )
                     OutlinedTextField(
                         value = newPhone,
@@ -1286,8 +1312,14 @@ private fun BookingFormDialog(
                             }
                         }
                     }
-                    TextButton(onClick = { pickerOpen = true }) {
-                        Text("+ ضيف خدمة", style = TextStyle(fontSize = TS.secondary, color = p.primaryDark))
+                    OutlinedButton(
+                        onClick = { pickerOpen = true },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                    ) {
+                        Text(
+                            "+ ضيف خدمة",
+                            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = p.primaryDark)
+                        )
                     }
 
                     // ---------- الخصم والإجمالي (لـ«الحسابات» بس)

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -107,6 +108,34 @@ private fun CardBox(content: @Composable () -> Unit) {
     ClinicCard { content() }
 }
 
+/**
+ * زرار فعل في سطر أو في كارت: شكل زرار، وطوله 48dp على الأقل.
+ *
+ * «دخل/خلص» في طابور النهاردة والكلمات الأربعة في المتابعات كانوا `TextButton` بخط
+ * 12sp وحشو أفقي 6dp — كلام أخضر وسط الكارت، مش زرار. الدكتور قال إنهم مش واضحين
+ * ومش بيتداسوا. الشكل هنا بيقرا كزرار من غير ما يغيّر الكلمة ولا الفعل اللي وراه.
+ */
+@Composable
+private fun ActionChip(
+    text: String,
+    onClick: () -> Unit,
+    ink: androidx.compose.ui.graphics.Color,
+    fill: androidx.compose.ui.graphics.Color,
+    line: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = fill,
+        border = BorderStroke(1.dp, line),
+        modifier = modifier.heightIn(min = 48.dp).clickable(onClick = onClick)
+    ) {
+        Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+            Text(text, style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold, color = ink))
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(state: AppState) {
@@ -116,10 +145,22 @@ fun HomeScreen(state: AppState) {
     // «حجوزات النهاردة» وطابور النهاردة زي `todayBookings()` في الصفحة (`app.js:1694`):
     // حجوزات النهاردة اللي مش ملغية. الكارت والطابور كانوا بيعدّوا الملغي وبيعرضوه
     // بشارة «ملغي» في الطابور، والصفحة بتشيله من الاتنين.
-    val bookings = state.repo.bookingsOn(today).filter {
-        it.status != com.drbadr.myclinic.core.BookingStatus.CANCELLED
+    // **المرآة مش observable، والشاشة لازم تقرا `state.revision`.**
+    // المستودع بيحفظ في قايمة عادية، فكل كتابة بتزوّد `revision` (AppState:520-529)
+    // والشاشات اللي بتحتاج تشوف الكتابة بتقراه (BookingsScreen:167، AccountsScreen:95،
+    // PatientTabs:63). الرئيسية كانت الشاشة الوحيدة اللي بتكتب ومابتقراهوش: زرار
+    // الطابور وأفعال المتابعة بيكتبوا ويجوّزوا العدّاد، ومفيش حاجة في الرسم بتتغيّر —
+    // فالصف بيفضل على حالته والدوسة تبان ميتة، والمستودع بيتقدّم في كل دوسة من غير
+    // ما حد شايف. ده اللي الدكتور شافه: «مش شغالين».
+    val rev = state.revision
+    val bookings = remember(rev, today, state.repo) {
+        state.repo.bookingsOn(today).filter {
+            it.status != com.drbadr.myclinic.core.BookingStatus.CANCELLED
+        }
     }
-    val followUps = state.repo.followUps().filter { !it.done && !it.cancelled }
+    val followUps = remember(rev, state.repo) {
+        state.repo.followUps().filter { !it.done && !it.cancelled }
+    }
     // نفس رقم «إجمالي المديونيات» في الحسابات، من نفس الدالة.
     val money = Money(state.repo)
     val debts = money.totalDebt()
@@ -144,6 +185,22 @@ fun HomeScreen(state: AppState) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // الحجز المفتوح على نافذة المسح — null يعني مفيش نافذة
     var bookingToDelete by remember { mutableStateOf<com.drbadr.myclinic.core.Booking?>(null) }
+    // «خلص» من الطابور بيمشي على نفس مسار شاشة الحجوزات: بيفتح شاشة الحساب، مش بيحوّل
+    // الحالة لـ`done` وخلاص. التحويل المباشر كان بيسيب الزيارة والفلوس مش مسجّلة —
+    // نفس العيب اللي اتصلح في BookingsScreen:602.
+    var checkoutFor by remember { mutableStateOf<com.drbadr.myclinic.core.Booking?>(null) }
+    // حركة الحالة: الكتابة بترجع تقرير، واللي مااتحركش بيقول إنه مااتحركش. الزرار اللي
+    // بيسكت على فشل أسوأ من زرار ميت، وده اللي الدكتور واقف قدامه.
+    fun moveBooking(b: com.drbadr.myclinic.core.Booking, next: String) {
+        if (next == com.drbadr.myclinic.core.BookingStatus.DONE) { checkoutFor = b; return }
+        val ok = runCatching {
+            state.repo.setBookingStatus(b.id, next).state != com.drbadr.myclinic.core.WriteState.FAILED
+        }.getOrDefault(false)
+        state.bumpRevision()
+        if (!ok) android.widget.Toast.makeText(
+            ctx, "الحجز ماتحركش — جرّب تاني", android.widget.Toast.LENGTH_SHORT
+        ).show()
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         // ---- الإشعارات: لو مطفية على الجهاز، الكارت بيقولها ويفتح إعدادات التطبيق
@@ -198,7 +255,7 @@ fun HomeScreen(state: AppState) {
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = p.onFill,
-                    modifier = Modifier.clickable { state.open(Route.Bookings) }
+                    modifier = Modifier.clickable { state.openNewBooking() }
                 ) {
                     Row(
                         Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
@@ -262,7 +319,7 @@ fun HomeScreen(state: AppState) {
             Text("اختصارات", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ShortcutTile(Modifier.weight(1f), R.drawable.ic_bookings, "حجز جديد") { state.open(Route.Bookings) }
+                ShortcutTile(Modifier.weight(1f), R.drawable.ic_bookings, "حجز جديد") { state.openNewBooking() }
                 ShortcutTile(Modifier.weight(1f), R.drawable.ic_rx, "روشتة") { state.open(Route.Prescriptions) }
                 ShortcutTile(Modifier.weight(1f), R.drawable.ic_receipt, "مصروف") { state.open(Route.Expenses) }
             }
@@ -288,7 +345,7 @@ fun HomeScreen(state: AppState) {
             if (bookings.isEmpty()) {
                 Text("مفيش حجوزات النهاردة لسه.", style = TextStyle(fontSize = TS.body, color = p.muted))
                 Spacer(Modifier.height(6.dp))
-                Button(onClick = { state.open(Route.Bookings) }) { Text("ضيف حجز") }
+                Button(onClick = { state.openNewBooking() }) { Text("ضيف حجز") }
             } else {
                 bookings.filter { it.status != com.drbadr.myclinic.core.BookingStatus.DONE }
                     .sortedBy { it.at }.forEach { b ->
@@ -346,13 +403,16 @@ fun HomeScreen(state: AppState) {
                                 com.drbadr.myclinic.core.BookingStatus.IN_CHAIR -> "خلص" to com.drbadr.myclinic.core.BookingStatus.DONE
                                 else -> null
                             }
-                            if (next != null) TextButton(
-                                onClick = {
-                                    state.repo.setBookingStatus(b.id, next.second)
-                                    state.bumpRevision()
-                                },
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp)
-                            ) { Text(next.first, style = TextStyle(fontSize = TS.pill, fontWeight = FontWeight.Bold, color = p.primaryDark)) }
+                            // الحالة اللي جنبه (الشريط الدهبي) **علامة مش زرار**: مالهاش
+                            // دوسة، وكانت أكتر حاجة بتشبه الزرار في السطر. اللي بيتداس هو
+                            // الزرار الملوّن ده — وصل ← دخل ← خلص.
+                            if (next != null) ActionChip(
+                                text = next.first,
+                                ink = p.onFill,
+                                fill = p.primaryDark,
+                                line = p.primaryDark,
+                                onClick = { moveBooking(b, next.second) }
+                            )
                             // واتساب على رقم المريض، برسالة الصفحة نفسها (queueItem، app.js:1978)،
                             // على واتساب بزنس زي كل رسايل المرضى.
                             val phone = state.repo.patient(b.patientId)?.phone ?: ""
@@ -432,12 +492,16 @@ fun HomeScreen(state: AppState) {
                             )
                             FlowRow(
                                 Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 // «حضر»: الميعاد الجاي بعد المدة المتكررة. «لم يحضر»: الميعاد ينقل
                                 // لبكره. «إلغاء المتابعة»: خلاص. نفس التلات أفعال في الصفحة
                                 // (app.js:1726-1729، 5002-5034).
-                                TextButton(onClick = {
+                                ActionChip(
+                                    text = "حضر",
+                                    ink = p.onFill, fill = p.ok, line = p.ok,
+                                    modifier = Modifier.padding(vertical = 3.dp),
+                                    onClick = {
                                     // «حضر» زي الصفحة (`app.js:5002-5034`): المريض يدخل طابور
                                     // النهاردة على طول بحجز «وصل» جاي من المتابعة، **ونفس** مستند
                                     // المتابعة بيتقدّم للميعاد الجاي (تاريخ + المدة، والغياب بيتصفّر).
@@ -491,8 +555,15 @@ fun HomeScreen(state: AppState) {
                                         )
                                     )
                                     state.bumpRevision()
-                                }) { Text("حضر", style = TextStyle(fontSize = TS.pill)) }
-                                TextButton(onClick = {
+                                    }
+                                )
+                                // «لم يحضر» بيكتب غياب على ميعاد — أحمر وإطاره أحمر، عشان
+                                // مايتلخبطش مع «حضر» اللي جنبه وهو اللي بيدخّل المريض الطابور.
+                                ActionChip(
+                                    text = "لم يحضر",
+                                    ink = p.danger, fill = p.dangerWeak, line = p.danger,
+                                    modifier = Modifier.padding(vertical = 3.dp),
+                                    onClick = {
                                     // «لم يحضر»: الميعاد ينقل لبكره، وعدّاد الغياب بيزيد — نفس
                                     // fuMissed في الصفحة (app.js:5046-5056). وقبل الميعاد ممنوع:
                                     // الصفحة بترفض (app.js:5158)، والتطبيق كان بينقل ميعاد لسه
@@ -517,14 +588,23 @@ fun HomeScreen(state: AppState) {
                                         )
                                         state.bumpRevision()
                                     }
-                                }) { Text("لم يحضر", style = TextStyle(fontSize = TS.pill)) }
-                                TextButton(onClick = {
-                                    state.repo.addFollowUp(f.copy(cancelled = true))
-                                    state.bumpRevision()
-                                }) { Text("إلغاء المتابعة", style = TextStyle(fontSize = TS.pill)) }
-                                TextButton(onClick = { state.open(Route.PatientFile(f.patientId)) }) {
-                                    Text("فتح", style = TextStyle(fontSize = TS.pill))
-                                }
+                                    }
+                                )
+                                ActionChip(
+                                    text = "إلغاء المتابعة",
+                                    ink = p.text, fill = p.surface2, line = p.line,
+                                    modifier = Modifier.padding(vertical = 3.dp),
+                                    onClick = {
+                                        state.repo.addFollowUp(f.copy(cancelled = true))
+                                        state.bumpRevision()
+                                    }
+                                )
+                                ActionChip(
+                                    text = "فتح",
+                                    ink = p.primaryDark, fill = p.primaryWeak, line = p.line,
+                                    modifier = Modifier.padding(vertical = 3.dp),
+                                    onClick = { state.open(Route.PatientFile(f.patientId)) }
+                                )
                             }
                         }
                     }
@@ -582,6 +662,21 @@ fun HomeScreen(state: AppState) {
             }
         }
         Spacer(Modifier.height(12.dp))
+    }
+
+    // ---- «خلص» من الطابور: نفس شاشة الحساب اللي شاشة الحجوزات بتفتحها، عشان الزيارة
+    // والفلوس يتسجلوا. التحويل المباشر لـ`done` كان بيخرج الحجز من الطابور من غير حساب.
+    checkoutFor?.let { b ->
+        com.drbadr.myclinic.ui.bookings.CheckoutDialog(
+            state = state,
+            booking = b,
+            onClose = { checkoutFor = null },
+            onDone = { text ->
+                checkoutFor = null
+                state.bumpRevision()
+                android.widget.Toast.makeText(ctx, text, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        )
     }
 
     // ---- مسح حجز: الكلام اللي في الصفحة قبل المسح بالحرف (deleteBookingModal، app.js:3692-3707).
