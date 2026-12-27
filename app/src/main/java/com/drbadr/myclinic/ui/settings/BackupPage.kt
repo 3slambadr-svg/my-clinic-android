@@ -7,6 +7,8 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -46,6 +48,35 @@ import kotlinx.coroutines.withContext
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+
+/**
+ * صف أزرار «استرجاع نسخة / تصدير نسخة / استيراد نسخة».
+ *
+ * كان `Row`، والزرار التالت بياخد اللي فاضل من العرض: على تليفونه فضل له عمود
+ * بعرض كام نقطة، ف«استيراد نسخة» اتكتبت حرف تحت حرف. `FlowRow` بيفرد الأزرار
+ * سطر ورا سطر وكل زرار بياخد عرضه الطبيعي، زي أي زرار تاني في الكارت.
+ *
+ * الدالة مفرودة برّه الكارت عشان تتقاس في اختبار عرض على صندوق بعرض الكارت
+ * (`BackupActionsWrapTest`) — نفس طريقة `StoreMoneyBlock`.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun BackupActionsRow(
+    restoreLabel: String,
+    restoreEnabled: Boolean,
+    onRestore: () -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        GhostBtn(restoreLabel, enabled = restoreEnabled) { onRestore() }
+        GhostBtn("تصدير نسخة (JSON)") { onExport() }
+        GhostBtn("استيراد نسخة") { onImport() }
+    }
+}
 
 /**
  * «النسخ الاحتياطي والاسترجاع» — SPEC §7، بكارت واحد جوه الإعدادات.
@@ -228,8 +259,10 @@ fun BackupCard(state: AppState) {
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GhostBtn(if (showList) "إخفاء النسخ" else "استرجاع نسخة", enabled = !busy && connected && !expired) {
+        BackupActionsRow(
+            restoreLabel = if (showList) "إخفاء النسخ" else "استرجاع نسخة",
+            restoreEnabled = !busy && connected && !expired,
+            onRestore = {
                 showList = !showList
                 if (showList && files == null) {
                     busy = true
@@ -263,12 +296,10 @@ fun BackupCard(state: AppState) {
                         }
                     }
                 }
-            }
-            GhostBtn("تصدير نسخة (JSON)") {
-                exportLauncher.launch("clinic-backup-now.json")
-            }
-            GhostBtn("استيراد نسخة") { importLauncher.launch(arrayOf("application/json")) }
-        }
+            },
+            onExport = { exportLauncher.launch("clinic-backup-now.json") },
+            onImport = { importLauncher.launch(arrayOf("application/json")) }
+        )
 
         if (showList) {
             val list = files
