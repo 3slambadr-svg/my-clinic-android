@@ -16,7 +16,9 @@ object EventDetails {
         val title = "حجز جديد — " + (name.ifBlank { "حجز من غير اسم" })
         val parts = mutableListOf<String>()
         if (day.isNotBlank()) parts.add(day)
-        if (time.isNotBlank()) parts.add(time)
+        // الوقت في مستند الحجز «HH:mm» (الصفحة بتقراه كده)، والسطر ده بيتعرض للدكتور.
+        // من غير التحويل كان بيقرا «16:30» في تطبيق كله بيقول «4:30 م».
+        if (time.isNotBlank()) parts.add(Fmt.timeInText(time))
         if (service.isNotBlank()) parts.add(service)
         if (by.isNotBlank()) parts.add("سجّله " + by)
         return title to parts.joinToString(" · ")

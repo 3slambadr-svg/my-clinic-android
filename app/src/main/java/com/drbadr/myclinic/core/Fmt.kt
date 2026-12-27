@@ -24,17 +24,43 @@ object Fmt {
     /** وقت 12 ساعة، مثال: 3:05 م — ص قبل الظهر وم بعدها. */
     fun time(t: Instant): String {
         val lt = t.atZone(zone).toLocalTime()
-        val hour12 = when {
-            lt.hour == 0 -> 12
-            lt.hour > 12 -> lt.hour - 12
-            else -> lt.hour
-        }
-        val suffix = if (lt.hour < 12) "ص" else "م"
-        val minute = if (lt.minute < 10) "0" + lt.minute else lt.minute.toString()
-        // المسافة قبل ص/م غير قابلة للكسر (SPEC 107): «4:30 م» مايتقسمش على سطرين
-        // و«م» مايبقاش لوحده في أول السطر اللي بعده.
-        return "$hour12:$minute\u00A0$suffix"
+        return twelve(lt.hour, lt.minute)
     }
+
+    /**
+     * ساعة ودقيقة على 12 ساعة بـ ص/م — الشكل الوحيد المسموح في التطبيق كله.
+     *
+     * المسافة قبل ص/م غير قابلة للكسر (SPEC 107): «4:30 م» مايتقسمش على سطرين
+     * و«م» مايبقاش لوحده في أول السطر اللي بعده.
+     */
+    private fun twelve(hour: Int, minute: Int): String {
+        val hour12 = when {
+            hour == 0 -> 12
+            hour > 12 -> hour - 12
+            else -> hour
+        }
+        val suffix = if (hour < 12) "ص" else "م"
+        val mm = if (minute < 10) "0" + minute else minute.toString()
+        return "$hour12:$mm\u00A0$suffix"
+    }
+
+    /**
+     * وقت مكتوب في نص («16:30») → «4:30 م».
+     *
+     * ليه: حقل `time` في مستند الحجز بيتكتب «HH:mm» عشان الصفحة بتقراه بـ`\d`،
+     * وكان بيتحط في سطر التنبيه زي ما هو، فالتنبيه بيقول «16:30» والتطبيق كله
+     * بيقول «4:30 م». التحويل هنا مرة واحدة، ومابيمسّش التواريخ: «16/12/2026»
+     * مافيهاش نقطتين، والنمط بيطلب `H:mm` بنقطتين ورقمين على الآخر.
+     */
+    fun timeInText(text: String): String = clockToken.replace(text) { m ->
+        val h = latinDigits(m.groupValues[1]).toIntOrNull()
+        val mi = latinDigits(m.groupValues[2]).toIntOrNull()
+        if (h == null || mi == null || h !in 0..23 || mi !in 0..59) m.value else twelve(h, mi)
+    }
+
+    /** «16:30» بس، وإلا النص زي ما هو — للنداء من مكان واحد. */
+    private val clockToken =
+        Regex("(?<![0-9\u0660-\u0669])([0-9\u0660-\u0669]{1,2}):([0-9\u0660-\u0669]{2})(?![0-9\u0660-\u0669])")
 
     /** مبلغ بالجنيه، من غير كسور لو الرقم صحيح. مثال: 1,250 ج.م */
     /**

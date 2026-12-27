@@ -95,7 +95,9 @@ fun NotificationsPage(state: AppState) {
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(a.title, style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text))
-                        CardHint(a.body)
+                        // الصفوف اللي اتكتبت قبل الإصلاح جوّاها «16:30» — التحويل وقت
+                        // العرض بيصلّحها هي كمان، مش الجداد بس.
+                        CardHint(Fmt.timeInText(a.body))
                     }
                     Text(
                         Fmt.date(Instant.ofEpochMilli(a.at)) + " · " + Fmt.time(Instant.ofEpochMilli(a.at)),
