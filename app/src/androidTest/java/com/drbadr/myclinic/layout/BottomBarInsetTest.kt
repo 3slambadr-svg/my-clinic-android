@@ -118,7 +118,13 @@ class BottomBarInsetTest : LayoutTestBase() {
             val frame = shot("inset-" + screen.replace(' ', '_') + "-no-bar")
             problem(
                 "$screen: there is no bottom bar on the screen that is open, and the bar is " +
-                    "drawn on every unlocked route (App.kt:737) — this is the app, not the check. " +
+                    // **«العيب في التطبيق مش في الفحص» كانت كذبة.** الحالة دي بتوصل هنا
+                    // والـActivity ميت (`Cannot run onActivity since Activity has been
+                    // destroyed already`)، فالرسالة القديمة كانت بتبعت أي حد يدوّر على
+                    // عيب في التطبيق أسبوع. شجرة فاضية = الهارنس، والحكم بقى يقول كده.
+                    "drawn on every unlocked route (App.kt:737). An empty digest means the " +
+                    "Activity is not there to read — that is the harness, not the app: check " +
+                    "the recreate and the frame before reading this as a layout defect. " +
                     "Texts on screen: " + visibleDigest().take(8).joinToString(" | ") +
                     " (frame: " + (frame ?: "NOT TAKEN") + ")"
             )
