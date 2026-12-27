@@ -81,4 +81,58 @@ class BottomBarBandTest : LayoutTestBase() {
         }
         finish(screen)
     }
+
+    /**
+     * **هل المؤشر موجود أصلاً؟** ده سؤال تاني غير «الزجاج مش باين».
+     *
+     * commitين غيّروا تعبئة الكبسولة وصفر بكسل اتغيّر في الشريط. الفحص ده بيقارن
+     * سطوع خلية التاب المفتوح بخلية جنبه على نفس السطر: لو متساويين، البلاطة
+     * مش مرسومة خالص — واللي بيتشاف على إنه «زجاج» هو شريط صف التسميات نفسه.
+     */
+    @Test
+    fun theOpenTabHasAnIndicatorOfItsOwn() {
+        val screen = "bottom bar indicator"
+        setFontScale(1.0f)
+        if (!tapTab("الرئيسية")) {
+            problem("$screen: the home tab was not on screen, so the bar was never measured")
+            finish(screen)
+            return
+        }
+        rule.waitForIdle()
+        Thread.sleep(400)
+        val labels = flatten().filter { textOf(it) in five }
+        if (labels.size < 5) {
+            problem("$screen: found ${labels.size} of the five tab labels, so the row was not measured")
+            finish(screen)
+            return
+        }
+        val active = labels.firstOrNull { textOf(it) == "الرئيسية" }
+        val other = labels.firstOrNull { textOf(it) == "الحجوزات" }
+        if (active == null || other == null) {
+            problem("$screen: «الرئيسية» or «الحجوزات» is not on the bar, so the two cells were not compared")
+            finish(screen)
+            return
+        }
+        val bmp = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        if (bmp == null) {
+            problem("$screen: the screen could not be captured, so the indicator was not measured")
+            finish(screen)
+            return
+        }
+        val y = active.boundsInRoot.top.toInt() - 26
+        val a = medianLine(bmp, y, active.boundsInRoot.left.toInt(), active.boundsInRoot.right.toInt())
+        val b = medianLine(bmp, y, other.boundsInRoot.left.toInt(), other.boundsInRoot.right.toInt())
+        log("INDICATOR y=$y active=«الرئيسية»:$a neighbour=«الحجوزات»:$b delta=${a - b}")
+        shot("bottom-bar-indicator")
+        if (a < 0 || b < 0) {
+            problem("$screen: a sample line fell outside the frame, so the indicator was not measured")
+        } else if (Math.abs(a - b) < 6) {
+            problem(
+                "$screen: the active cell and the cell next to it are the same luminance at the pill's row " +
+                    "($a vs $b) — the indicator is not drawn, so what reads as «the glass» is the label " +
+                    "row's own band and not a pill"
+            )
+        }
+        finish(screen)
+    }
 }

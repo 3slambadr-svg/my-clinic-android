@@ -33,7 +33,8 @@ class BidiAndFormatTest : LayoutTestBase() {
         // نفسه بتاريخه واسم المريض — والانتظار كان 10 ثانية بس. الشاشة بتقول
         // «اتحفظ على الجهاز — مستني يتبعت للسحابة» و«هيتبعت لما النت يرجع»، فالمدة دي
         // حقيقية مش تقلب. الانتظار بقى 30 ثانية.
-        if (!waitForText(Extreme.SEVEN_DIGITS, 30_000)) {
+        // «1000000» مش موجود على الشاشة — اللي مرسوم «1,000,000». substring مايتطابقش.
+        if (!waitForText(Extreme.SEVEN_DIGITS_MONEY, 30_000)) {
             log("PAYMENTS the screen reads: " + allTexts().take(30))
             skippedStep(screen, "«${Extreme.SEVEN_DIGITS_MONEY}» is not on the list")
             finish(screen)

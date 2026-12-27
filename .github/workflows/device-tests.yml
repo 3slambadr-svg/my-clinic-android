@@ -87,6 +87,26 @@ jobs:
 
       # الـ APK والـ test APK بيتبنوا مرة واحدة قبل الإيميوليتور، فالوقت اللي جوه
       # الإيميوليتور يبقى للاختبار مش للبناء.
+      # الشغل الحقيقي محتاج Firestore. من غير الخطوة دي الأربع تستات بتاعت
+      # `Live*` بتعمل skip بنفسها، والتشغيل بيطلع أخضر على شجرة ممكن تكون مكسورة.
+      # الفشل هنا بصوت عالي مقصود: skip مش pass.
+      - name: Start the Firestore emulator the live tests need
+        run: |
+          set -euo pipefail
+          sudo npm install -g firebase-tools@13 > /tmp/firebase-install.log 2>&1 || { tail -30 /tmp/firebase-install.log; exit 1; }
+          printf '{"emulators":{"firestore":{"port":8080,"host":"127.0.0.1"},"ui":{"enabled":false}}}\n' > firebase.json
+          nohup firebase emulators:start --only firestore --project demo-clinic > /tmp/firestore.log 2>&1 &
+          for i in $(seq 1 60); do
+            if (exec 3<>/dev/tcp/127.0.0.1/8080) 2>/dev/null; then
+              echo "firestore emulator is listening on 127.0.0.1:8080"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::the Firestore emulator never opened 127.0.0.1:8080 - the live tests would skip, and a skip is not a pass"
+          tail -40 /tmp/firestore.log
+          exit 1
+
       - name: Build the demo APK and the test APK
         run: |
           set -euo pipefail
