@@ -1,0 +1,123 @@
+12-27 23:30:04.256  4867  4889 I TestRunner: started: attendingAFollowUpPutsThePatientInTodaysQueue(com.drbadr.myclinic.CrossFrontEndTest)
+12-27 23:30:04.262  4867  4889 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@5e70798]
+12-27 23:30:04.270  4867  4889 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-27 23:30:04.290   911   964 D SplashScreenView: Build android.window.SplashScreenView{28456f V.E...... ......ID 0,0-0,0}
+12-27 23:30:04.290   911   964 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-27 23:30:04.290   911   964 D SplashScreenView: Branding: view: android.view.View{927927c G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-27 23:30:04.372  5851  6632 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-27 23:30:04.382   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-27 23:30:04.387  5851  5928 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-27 23:30:04.458  5851  6632 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-27 23:30:04.483  5851  5928 I Icing   : Indexing done com.google.android.gms-apps
+12-27 23:30:04.497  5851  5928 I Icing   : Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-27 23:30:04.517  5851  6632 I GmsDebugLogger: [73] 1801
+12-27 23:30:04.535  5851  6632 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-27 23:30:04.535  5851  6632 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-27 23:30:04.573  5851  5874 I gle.android.gms: Background young concurrent copying GC freed 113033(5642KB) AllocSpace objects, 43(1944KB) LOS objects, 38% free, 11MB/19MB, paused 2.570ms,20us total 103.415ms
+12-27 23:30:04.590  5851  6632 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-27 23:30:04.590  5851  6632 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-27 23:30:04.591  5851  5928 I Icing   : Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-27 23:30:04.597  5851  6635 W Vision  : Request for optional module download of ocr failed. Request again.
+12-27 23:30:04.597  5851  6635 W Vision  : Would have logged:
+12-27 23:30:04.597  5851  6635 W Vision  : # dsae@37884fe7
+12-27 23:30:04.597  5851  6635 I Vision  : Schedule retrying download ocr at 229482 with backoff 20 seconds
+12-27 23:30:04.605  5851  5851 D StrictMode: StrictMode policy violation: android.os.strictmode.UnsafeIntentLaunchViolation: Launch of unsafe intent: Intent { act=com.google.android.gms.chimera.container.CHIMERA_LOG cat=[targeted_intent_op_prefix:.chimera.container.FileApkIntentOperation] cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.os.StrictMode.onUnsafeIntentLaunch(StrictMode.java:2366)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.content.Intent.prepareToLeaveProcess(Intent.java:12157)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.content.Intent.prepareToLeaveProcess(Intent.java:12069)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.app.ContextImpl.startServiceCommon(ContextImpl.java:1930)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.app.ContextImpl.startService(ContextImpl.java:1900)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at aoea.apply(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at aoeb.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at aoeb.startService(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.content.ContextWrapper.startService(ContextWrapper.java:825)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at com.google.android.gms.chimera.container.FileApkIntentOperation$ExternalFileApkChimeraService.onStartCommand(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at hhn.onStartCommand(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at zdg.onStartCommand(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.app.ActivityThread.handleServiceArgs(ActivityThread.java:4821)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.app.ActivityThread.-$$Nest$mhandleServiceArgs(Unknown Source:0)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2289)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.os.Looper.loop(Looper.java:294)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 23:30:04.605  5851  5851 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 23:30:04.807  4867  4867 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f99b8dc in: PRE_ON_CREATE
+12-27 23:30:04.807  4867  4867 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-27 23:30:04.816  4867  4867 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f99b8dc in: CREATED
+12-27 23:30:04.816  4867  4867 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@f99b8dc
+12-27 23:30:04.817  4867  4867 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f99b8dc in: STARTED
+12-27 23:30:04.818  4867  4867 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@f99b8dc
+12-27 23:30:04.821  4867  4867 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f99b8dc in: RESUMED
+12-27 23:30:04.821  4867  4867 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@f99b8dc
+12-27 23:30:04.902   911  1005 D EGL_emulation: app_time_stats: avg=406.85ms min=20.86ms max=2634.80ms count=8
+12-27 23:30:04.967   550   569 W ziparchive: Unable to open '/data/app/~~wDIBb3z5NuhG_1-6rCYxjw==/com.drbadr.myclinic.demo-45es3EPcBvKNksBjvmlkug==/base.dm': No such file or directory
+12-27 23:30:05.003   550   569 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +675ms
+12-27 23:30:05.003   550  2548 I ImeTracker: com.drbadr.myclinic.demo:3cdbb635: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 23:30:05.003   550  2548 I ImeTracker: com.drbadr.myclinic.demo:3cdbb635: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 23:30:05.004  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-27 23:30:05.008  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-27 23:30:05.008  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-27 23:30:05.008  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-27 23:30:05.009  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-27 23:30:05.187  1118  1419 D BtGatt.ScanManager: uid 10129 isForeground true scanMode -1
+12-27 23:30:05.188  1118  1419 D BtGatt.ScanManager: uid 10129 isForeground true scanMode -1
+12-27 23:30:05.249  4867  4867 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-27 23:30:05.403   911   963 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@61dc98b
+12-27 23:30:05.408   550   564 W InputManager-JNI: Input channel object 'e7319f0 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-27 23:30:05.552  1190  2053 D EGL_emulation: app_time_stats: avg=260.75ms min=66.02ms max=1302.16ms count=8
+12-27 23:30:05.567  1190  1190 I Choreographer: Skipped 78 frames!  The application may be doing too much work on its main thread.
+12-27 23:30:05.647  1190  2734 I OpenGLRenderer: Davey! duration=1461ms; Flags=0, FrameTimelineVsyncId=54630, IntendedVsync=228966076977, Vsync=229049410307, InputEventId=0, HandleInputStart=229059203640, AnimationStart=229059203810, PerformTraversalsStart=229059475067, DrawStart=229059506535, FrameDeadline=229166076969, FrameInterval=229059199302, FrameStartTime=16666666, SyncQueued=229059559995, SyncStart=229136213544, IssueDrawCommandsStart=229139012090, SwapBuffers=230264542272, FrameCompleted=230503800864, DequeueBufferDuration=7184, QueueBufferDuration=580784, GpuCompleted=230503800864, SwapBuffersCompleted=230452683460, DisplayPresentTime=0, CommandSubmissionCompleted=230264542272,
+12-27 23:30:05.652   911  1005 D EGL_emulation: app_time_stats: avg=296.18ms min=7.04ms max=2034.66ms count=8
+12-27 23:30:05.673  1190  1234 I ImeTracker: com.google.android.apps.nexuslauncher:a4c79047: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-27 23:30:05.675  1850  1850 I GsaVoiceInteractionSrv: Handling ACTION_STOP_HOTWORD
+12-27 23:30:05.676  1850  2255 E HwDetectorWithState: a: 3
+12-27 23:30:05.679   550  2548 I ImeTracker: com.google.android.apps.nexuslauncher:a4c79047: onCancelled at PHASE_SERVER_CLIENT_FOCUSED
+12-27 23:30:05.684  1190  2859 D OneSearchSuggestProvider: Shut down the binder channel
+12-27 23:30:05.685  1190  2734 I IPCThreadState: oneway function results for code 2 on binder at 0x785978770d40 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-27 23:30:05.803  5848  5848 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.presencemanager.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-27 23:30:05.803  5848  5848 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.presencemanager.service.INTERNAL_IDENTITY dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-27 23:30:06.414  5851  5851 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mdd.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-27 23:30:06.612   911   964 D SplashScreenView: Build android.window.SplashScreenView{208b147 V.E...... ......ID 0,0-0,0}
+12-27 23:30:06.612   911   964 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-27 23:30:06.612   911   964 D SplashScreenView: Branding: view: android.view.View{7a14d74 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-27 23:30:06.656  4867  4867 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f99b8dc in: PAUSED
+12-27 23:30:06.656  4867  4867 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@f99b8dc
+12-27 23:30:06.688  4867  4896 D EGL_emulation: app_time_stats: avg=133.05ms min=44.07ms max=717.01ms count=13
+12-27 23:30:06.692   911  1005 D EGL_emulation: app_time_stats: avg=41.73ms min=3.34ms max=94.27ms count=18
+12-27 23:30:06.702   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-27 23:30:06.912  4922  4961 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-27 23:30:07.276   911  1005 D EGL_emulation: app_time_stats: avg=254.65ms min=37.69ms max=1469.51ms count=9
+12-27 23:30:07.299  1118  1419 D BtGatt.ScanManager: uid 10129 isForeground true scanMode -1
+12-27 23:30:07.314   550   559 I system_server: Background young concurrent copying GC freed 1202894(23MB) AllocSpace objects, 0(0B) LOS objects, 44% free, 27MB/50MB, paused 48us,52us total 293.762ms
+12-27 23:30:07.320  1118  1419 D BtGatt.ScanManager: uid 10129 isForeground true scanMode -1
+12-27 23:30:07.463   550  1847 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-27 23:30:07.465  1190  2859 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=93, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@18362df
+12-27 23:30:07.468  1850  1850 I GsaVoiceInteractionSrv: Handling ACTION_START_HOTWORD
+12-27 23:30:07.468  1850  2328 I GsaVoiceInteractionSrv: disregardVoiceMatch: false
+12-27 23:30:07.469  1850  2328 I GsaVoiceInteractionSrv: Cannot start hotword, hotword has been explicitly disabled.
+12-27 23:30:07.473  2007  2007 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-27 23:30:07.600  1830  2197 I AiAiEcho: Predicting[0]:
+12-27 23:30:07.600  1830  2197 I AiAiEcho: EchoTargets:
+12-27 23:30:07.600  1830  2197 I AiAiEcho: Filtered by AiAi flag check:
+12-27 23:30:07.601  1830  2197 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-27 23:30:07.601  1830  2197 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-27 23:30:07.704  4867  4867 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f99b8dc in: STOPPED
+12-27 23:30:07.704  4867  4867 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@f99b8dc
+12-27 23:30:07.774  4867  4867 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f99b8dc in: DESTROYED
+12-27 23:30:07.774  4867  4867 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-27 23:30:07.775  4867  4867 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c9666e0
+12-27 23:30:07.806   550   563 I ImeTracker: com.google.android.apps.nexuslauncher:d9ca010b: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 23:30:07.807   550   563 I ImeTracker: com.google.android.apps.nexuslauncher:d9ca010b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 23:30:07.808  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-27 23:30:07.808  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-27 23:30:07.808  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-27 23:30:07.809  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-27 23:30:07.809  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-27 23:30:07.814   550  2541 W InputManager-JNI: Input channel object 'b05f3dd com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-27 23:30:07.873  4867  4889 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@5e70798]
+12-27 23:30:07.877  4867  4889 I TestRunner: finished: attendingAFollowUpPutsThePatientInTodaysQueue(com.drbadr.myclinic.CrossFrontEndTest)
