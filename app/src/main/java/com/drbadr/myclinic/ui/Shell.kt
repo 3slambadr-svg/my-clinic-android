@@ -51,9 +51,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.focusRequester
@@ -467,22 +469,40 @@ fun ClinicBottomBar(
                             // رمادي بحواف حادة) مش المؤشر. فالتلاتة اللي بيقروا كزجاج:
                             // تدرّج فيه صبغة ذهبية خفيفة (نفس لون أيقونة التاب المفتوح)،
                             // حد لامع رفيع من فوق، وظل ناعم تحته.
-                            .shadow(10.dp, RoundedCornerShape(25.dp), clip = false)
+                            .shadow(14.dp, RoundedCornerShape(25.dp), clip = false, ambientColor = Color(0x33403A22), spotColor = Color(0x55403A22))
                             .clip(RoundedCornerShape(25.dp))
                             .background(
                                 Brush.verticalGradient(
                                     listOf(
-                                        androidx.compose.ui.graphics.Color.White
-                                            .copy(alpha = if (dark) 0.26f else 0.94f),
-                                        androidx.compose.ui.graphics.Color(0xFFA67F26)
-                                            .copy(alpha = if (dark) 0.18f else 0.10f)
+                                        Color.White.copy(alpha = if (dark) 0.30f else 0.98f),
+                                        Color.White.copy(alpha = if (dark) 0.10f else 0.62f),
+                                        Color(0xFFA67F26).copy(alpha = if (dark) 0.22f else 0.20f)
                                     )
                                 )
                             )
+                            // **حافة الزجاج هي اللي بتتقري، مش الشفافية.** خط فاتح من فوق
+                            // وخط غامق من تحت على نفس الكبسولة: العين بتشوف الاتنين وتقول
+                            // «زجاج». الأبيض ٠٫٩٤ على حباية فاتحة كان بيختفي — الشكل كان
+                            // صح والمادة مش باينة، وده اللي الدكتور شافه في الإطارات.
+                            .drawWithContent {
+                                drawContent()
+                                val r = 25.dp.toPx()
+                                drawLine(
+                                    color = Color.White.copy(alpha = if (dark) 0.55f else 0.98f),
+                                    start = Offset(r, 1.2.dp.toPx()),
+                                    end = Offset(size.width - r, 1.2.dp.toPx()),
+                                    strokeWidth = 1.8.dp.toPx()
+                                )
+                                drawLine(
+                                    color = Color(0xFF7A5C15).copy(alpha = if (dark) 0.40f else 0.32f),
+                                    start = Offset(r, size.height - 1.6.dp.toPx()),
+                                    end = Offset(size.width - r, size.height - 1.6.dp.toPx()),
+                                    strokeWidth = 1.6.dp.toPx()
+                                )
+                            }
                             .border(
-                                0.9.dp,
-                                androidx.compose.ui.graphics.Color.White
-                                    .copy(alpha = if (dark) 0.34f else 0.90f),
+                                1.2.dp,
+                                Color.White.copy(alpha = if (dark) 0.42f else 0.96f),
                                 RoundedCornerShape(25.dp)
                             )
                     )
