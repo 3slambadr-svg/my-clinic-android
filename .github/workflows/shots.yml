@@ -1,0 +1,93 @@
+name: shots
+
+# Frames on their own runner.
+#
+# A screenshot does not need the test suite: the pictures were queued behind twenty minutes of
+# unrelated tests because they lived in the device lane's matrix. This job runs ShotsTest alone,
+# on its own runner, on its own concurrency group keyed to the sha, so a push that supersedes it
+# does not kill it and it does not kill anything.
+#
+# A red here is still a result: it names the screen it could not reach. That is worth more than a
+# job that waits twenty minutes for a lane to free up.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/patient-name-and-lane-script
+
+jobs:
+  shots:
+    name: shots · api34-pixel7
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      # keyed to the sha: two pushes are two jobs, and neither cancels the other
+      group: shots-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # pixel_7 is the widest profile we run (1080x2400 @420dpi = 411dp wide). The five bottom-bar
+      # labels only fit at 1.0 when the cells are wide enough to hold the word, so a narrow device
+      # would take the frames in the degraded icons-only state and hide the thing being reviewed.
+      - name: Build the demo APK and the test APK
+        run: |
+          set -euo pipefail
+          gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon
+
+      - name: Boot the emulator and take the frames
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          # ShotsTest only. No `|| true`: a red frame job must be red, and the frames it did take
+          # are still pulled in the next step.
+          script: >-
+            gradle :app:connectedDemoAndroidTest
+            -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest
+
+      - name: Pull the frames off the device
+        if: always()
+        run: |
+          mkdir -p /tmp/shots
+          PKG=com.drbadr.myclinic.demo
+          adb exec-out run-as "$PKG" tar -c -C "/data/data/$PKG/files" layout-evidence \
+            | tar -x -C /tmp/shots || true
+          find /tmp/shots -type f | sed -n '1,40p'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ github.sha }}
+          path: /tmp/shots
+          if-no-files-found: warn
+          retention-days: 14
