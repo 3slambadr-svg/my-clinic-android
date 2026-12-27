@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
-      group: device-tests-${{ matrix.lane.name }}-${{ github.ref }}
+      group: device-tests-${{ matrix.lane.name }}-${{ github.sha }}
       cancel-in-progress: false
     strategy:
       fail-fast: false

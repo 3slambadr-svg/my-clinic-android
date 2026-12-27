@@ -47,7 +47,7 @@ jobs:
     # our own report commits must not start another run
     if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
     concurrency:
-      group: acceptance-build-${{ github.ref }}
+      group: acceptance-build-${{ github.sha }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -320,7 +320,7 @@ jobs:
     # كل شريحة على جهازها ليها مجموعة لوحدها، فمفيش شريحة بتستنى التانية. ولحد ما
     # cancel-in-progress يفضل false: تشغيل إيميوليتور بيتقتل في الدقيقة الاتناشر مابيقيسش حاجة.
     concurrency:
-      group: acceptance-device-${{ matrix.shard.name }}-api${{ matrix.api }}-${{ github.ref }}
+      group: acceptance-device-${{ matrix.shard.name }}-api${{ matrix.api }}-${{ github.sha }}
       cancel-in-progress: false
     strategy:
       fail-fast: false
@@ -432,7 +432,7 @@ jobs:
     needs: build
     if: ${{ github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, 'ci:') }}
     concurrency:
-      group: acceptance-real-${{ github.ref }}
+      group: acceptance-real-${{ github.sha }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
