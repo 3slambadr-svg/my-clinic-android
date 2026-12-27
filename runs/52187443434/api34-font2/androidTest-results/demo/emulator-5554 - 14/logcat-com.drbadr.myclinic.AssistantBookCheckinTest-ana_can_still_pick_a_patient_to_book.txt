@@ -1,0 +1,595 @@
+12-27 23:29:22.285  5020  5050 I TestRunner: started: ana_can_still_pick_a_patient_to_book(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-27 23:29:22.290  5020  5050 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@a9c6d49]
+12-27 23:29:22.314  5020  5050 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-27 23:29:22.351   905   953 D SplashScreenView: Build android.window.SplashScreenView{5a6439a V.E...... ......ID 0,0-0,0}
+12-27 23:29:22.351   905   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-27 23:29:22.351   905   953 D SplashScreenView: Branding: view: android.view.View{37fe4cb G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-27 23:29:22.574   543   552 I system_server: Background young concurrent copying GC freed 1199695(24MB) AllocSpace objects, 3(60KB) LOS objects, 47% free, 26MB/50MB, paused 54us,56us total 122.010ms
+12-27 23:29:22.590  5089  5089 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil:  query= size=15
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=bucky irving tampa bay buccaneers,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=Bucky Irving searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 29670a4a-5948-462c-815e-0e57a04ff1bc
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=jaidyn alexis blueface,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=jaidyn alexis blueface searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 22292912-4fd2-4b6a-b975-1949b23db4ba
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=air france boeing 777,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=air france boeing 777 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 613d8d0d-e1ac-4fc8-af90-358c1999a692
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=israeli protests,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=israeli protests searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 03982aae-4db0-4110-b7cf-9e2e12c0a952
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nor easter weather forecast,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=nor easter weather forecast searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c12fd516-9ab7-47c1-b793-c4a6784f8175
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=illinois man dies from tick bite,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=illinois man dies from tick bite searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 781a325d-8bb8-4ba5-81bd-2331620cd82e
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=samsung galaxy s27 ultra,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=samsung galaxy s27 ultra searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2528fad4-7938-4a22-9a21-c07667742339
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=crave drama season 2 2027,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=crave drama season 2 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b7e79ab5-45b0-44c8-a2eb-0423b1a2d69a
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=cooper rush,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=Cooper Rush searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: fce0af8b-3893-4f52-8bc4-a9d7b0ce6a89
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=moon jupiter and mars,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=moon jupiter and mars searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3a5cb757-b186-45c4-8b8b-848328e4d865
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=springer nature cybersecurity incident,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=springer nature cybersecurity incident searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 0af0c50d-cead-451a-a0e9-7f3627b4a1f6
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cbp questioning past border denial,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=cbp questioning past border denial searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7ecb758c-1e78-4d9a-b50d-a19bcec9aa28
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=switch 2 games 2027,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=switch 2 games 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 62ece994-e780-4b9b-b292-c1dfd53b5e8d
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nfl football playoff picture,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=nfl football playoff picture searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: fbfad1ce-92a7-4227-b181-1c07ef8e1064
+12-27 23:29:22.648  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=kris jenner family gingerbread house,group_id=web48703,response_id=63948d1c-42b4-4305-9b46-68e17895b604,support_query_builder=false,} searchAction=kris jenner family gingerbread house searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 9f7b44f5-00c2-4873-a137-4f3af6d46518
+12-27 23:29:22.754  5020  5020 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3a65fbd in: PRE_ON_CREATE
+12-27 23:29:22.754  5020  5020 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-27 23:29:22.772  5020  5020 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3a65fbd in: CREATED
+12-27 23:29:22.774  5020  5020 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@3a65fbd
+12-27 23:29:22.776  5020  5020 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3a65fbd in: STARTED
+12-27 23:29:22.778  5020  5020 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@3a65fbd
+12-27 23:29:22.779  5020  5020 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3a65fbd in: RESUMED
+12-27 23:29:22.780  5020  5020 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@3a65fbd
+12-27 23:29:22.836  1187  1187 W FrameTracker: Missed App frame:UNKNOWN: 74, 17127, 395142684, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-27 23:29:22.837  1187  1187 W FrameTracker: Missed SF frame:UNKNOWN: 74, 17127, 395142684, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-27 23:29:22.837  1187  1187 W FrameTracker: Missed App frame:UNKNOWN: 74, 17141, 450280045, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-27 23:29:22.837  1187  1187 W FrameTracker: Missed SF frame:UNKNOWN: 74, 17141, 450280045, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-27 23:29:22.837  1187  1187 W FrameTracker: Missed App frame:UNKNOWN: 74, 17340, 288694001, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-27 23:29:22.837  1187  1187 W FrameTracker: Missed SF frame:UNKNOWN: 74, 17340, 288694001, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
+12-27 23:29:22.837  1187  2704 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-9 - not enough time since last trigger
+12-27 23:29:22.881  5089  5448 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-27 23:29:22.942   543   562 W ziparchive: Unable to open '/data/app/~~24rydilp8tD8YGFckJyu5g==/com.drbadr.myclinic.demo-I0NtAVc4UuhDQeWDNSGNYw==/base.dm': No such file or directory
+12-27 23:29:22.980  5089  5448 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-27 23:29:22.996   543   562 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +606ms
+12-27 23:29:23.008  5219  5219 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@68480c7
+12-27 23:29:23.013  5089  5448 I GmsDebugLogger: [73] 1801
+12-27 23:29:23.018  5089  5448 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-27 23:29:23.018  5089  5448 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-27 23:29:23.023  5089  5448 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-27 23:29:23.023  5089  5448 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-27 23:29:23.026  5089  5447 W Vision  : Request for optional module download of ocr failed. Request again.
+12-27 23:29:23.026  5089  5447 W Vision  : Would have logged:
+12-27 23:29:23.026  5089  5447 W Vision  : # dsae@37884fe7
+12-27 23:29:23.026  5089  5447 I Vision  : Schedule retrying download ocr at 128317 with backoff 20 seconds
+12-27 23:29:23.048  1108  1457 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 23:29:23.048  1108  1457 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 23:29:23.091   905   905 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-27 23:29:23.092  5068  5068 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-27 23:29:23.111   543  1082 W InputManager-JNI: Input channel object '4d46d4d com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-27 23:29:23.193  5020  5020 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-27 23:29:23.351  1945  2472 W SearchServiceCore: Abort, client detached.
+12-27 23:29:23.351  1945  2472 W SearchServiceCore: Abort, client detached.
+12-27 23:29:23.351  1945  2472 W SearchServiceCore: Abort, client detached.
+12-27 23:29:23.352  1945  2472 W SearchServiceCore: Abort, client detached.
+12-27 23:29:23.352  1945  2472 W SearchServiceCore: Abort, client detached.
+12-27 23:29:23.367  1187  2508 D OneSearchSuggestProvider: Shut down the binder channel
+12-27 23:29:23.368  1187  3819 I IPCThreadState: oneway function results for code 2 on binder at 0x747a6bc22c60 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-27 23:29:23.381  1187  1229 I ImeTracker: com.google.android.apps.nexuslauncher:2b5676e7: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-27 23:29:23.396  1945  2640 I PBSessionCacheImpl: Deleted sessionId[8555998878171090] from persistence.
+12-27 23:29:23.419   543  2276 I ImeTracker: com.google.android.apps.nexuslauncher:2b5676e7: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 23:29:23.451   905   952 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@394ff66
+12-27 23:29:23.451   543  2295 W InputManager-JNI: Input channel object 'a69b85e Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-27 23:29:24.034  5020  5020 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-27 23:29:24.034  5020  5020 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-27 23:29:24.604  5273  5345 W AllowlistedPackageIdentifiers: Is debuggable: false
+12-27 23:29:24.810  5020  5057 D EGL_emulation: app_time_stats: avg=152.57ms min=67.46ms max=871.27ms count=12
+12-27 23:29:24.857  5089  5089 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.constellation.service.START pkg=com.google.android.gms }
+12-27 23:29:24.933  5020  5029 I r.myclinic.demo: Background young concurrent copying GC freed 68914(3334KB) AllocSpace objects, 3(92KB) LOS objects, 26% free, 8755KB/11MB, paused 41.492ms,9us total 537.104ms
+12-27 23:29:24.979  5068  5068 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.libs.gmscorelogger.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentDirectBootAwareApiService }
+12-27 23:29:25.162  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130838115
+12-27 23:29:25.176  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130837916
+12-27 23:29:25.176  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130837985
+12-27 23:29:25.176  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130838179
+12-27 23:29:25.182  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130837907
+12-27 23:29:25.183  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130838300
+12-27 23:29:25.183  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130838299
+12-27 23:29:25.183  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130838322
+12-27 23:29:25.183  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130838089
+12-27 23:29:25.183  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130837972
+12-27 23:29:25.183  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130838186
+12-27 23:29:25.184  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130837941
+12-27 23:29:25.184  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130838032
+12-27 23:29:25.184  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130838049
+12-27 23:29:25.259  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130837940
+12-27 23:29:25.262  5020  5056 I OpenGLRenderer: Davey! duration=1152ms; Flags=1, FrameTimelineVsyncId=17976, IntendedVsync=129266208706, Vsync=129332875370, InputEventId=0, HandleInputStart=129341708136, AnimationStart=129341717343, PerformTraversalsStart=129341968944, DrawStart=130247232597, FrameDeadline=129282875372, FrameInterval=129341680835, FrameStartTime=16666666, SyncQueued=130334593862, SyncStart=130336331114, IssueDrawCommandsStart=130336378352, SwapBuffers=130363662972, FrameCompleted=130420042711, DequeueBufferDuration=2986, QueueBufferDuration=124373, GpuCompleted=130420042711, SwapBuffersCompleted=130396779154, DisplayPresentTime=0, CommandSubmissionCompleted=130363662972,
+12-27 23:29:25.272  5020  5020 I Choreographer: Skipped 72 frames!  The application may be doing too much work on its main thread.
+12-27 23:29:25.297  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130837993
+12-27 23:29:25.297  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130837988
+12-27 23:29:25.297  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130837994
+12-27 23:29:25.298  5273  5345 W CursorConverter: Cannot get icon, pkg/id :com.android.settings/2130837905
+12-27 23:29:25.505  5020  5035 I OpenGLRenderer: Davey! duration=1310ms; Flags=0, FrameTimelineVsyncId=18013, IntendedVsync=129349542036, Vsync=130549541988, InputEventId=0, HandleInputStart=130572438604, AnimationStart=130572442753, PerformTraversalsStart=130572483969, DrawStart=130573770744, FrameDeadline=130449541992, FrameInterval=130563789333, FrameStartTime=16666666, SyncQueued=130573982769, SyncStart=130582059398, IssueDrawCommandsStart=130583654237, SwapBuffers=130591776742, FrameCompleted=130668353015, DequeueBufferDuration=3757, QueueBufferDuration=133038, GpuCompleted=130668353015, SwapBuffersCompleted=130624552372, DisplayPresentTime=0, CommandSubmissionCompleted=130591776742,
+12-27 23:29:25.591  1142  5354 D SlicesDatabaseHelper: Created databases
+12-27 23:29:25.610  5020  5056 I OpenGLRenderer: Davey! duration=1369ms; Flags=0, FrameTimelineVsyncId=18013, IntendedVsync=129349542036, Vsync=130549541988, InputEventId=0, HandleInputStart=130572438604, AnimationStart=130572442753, PerformTraversalsStart=130572483969, DrawStart=130582423488, FrameDeadline=130599541986, FrameInterval=130563789333, FrameStartTime=16666666, SyncQueued=130583563818, SyncStart=130656365444, IssueDrawCommandsStart=130660776732, SwapBuffers=130664153109, FrameCompleted=130791757094, DequeueBufferDuration=3135, QueueBufferDuration=136585, GpuCompleted=130791757094, SwapBuffersCompleted=130747626110, DisplayPresentTime=0, CommandSubmissionCompleted=130664153109,
+12-27 23:29:25.713  1142  1157 I ndroid.settings: CollectorTransition concurrent copying GC freed 10963(587KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 4882KB/9765KB, paused 44us,13us total 193.421ms
+12-27 23:29:25.717  1142  5354 D SlicesDatabaseHelper: Created databases
+12-27 23:29:25.828  1142  5354 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-27 23:29:25.917  5020  5057 D EGL_emulation: app_time_stats: avg=127.05ms min=75.31ms max=184.69ms count=8
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: Get slice data from XML failed
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController.<init> [class android.content.Context, class java.lang.String]
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at java.lang.Class.getConstructor(Class.java:2485)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:141)
+12-27 23:29:26.027  1142  5354 W SliceDataConverter: 	... 19 more
+12-27 23:29:26.027  1142  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: Get slice data from XML failed
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.NetworkProviderSimsCategoryController
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.NetworkProviderSimsCategoryController.<init> [class android.content.Context, class java.lang.String]
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at java.lang.Class.getConstructor(Class.java:2485)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:141)
+12-27 23:29:26.045  1142  5354 W SliceDataConverter: 	... 19 more
+12-27 23:29:26.045  1142  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: Get slice data from XML failed
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.accessibility.VibrationMainSwitchPreferenceController
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: Caused by: java.lang.reflect.InvocationTargetException
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:143)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	... 19 more
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: Caused by: java.lang.RuntimeException: Can't create handler inside thread Thread[binder:1142_7,5,main] that has not called Looper.prepare()
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at android.os.Handler.<init>(Handler.java:227)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at android.os.Handler.<init>(Handler.java:194)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	at com.android.settings.accessibility.VibrationMainSwitchPreferenceController.<init>(VibrationMainSwitchPreferenceController.java:52)
+12-27 23:29:26.057  1142  5354 W SliceDataConverter: 	... 22 more
+12-27 23:29:26.057  1142  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-27 23:29:26.118  1142  5354 D AssistGesture: mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-27 23:29:26.118  1142  5354 D AssistGesture: mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: No service published for: ethernet
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.content.Context.getSystemService(Context.java:4420)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at com.android.settings.network.EthernetTetherPreferenceController.<init>(EthernetTetherPreferenceController.java:48)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:143)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 23:29:26.143  1142  5354 E SystemServiceRegistry: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 23:29:26.178  5020  5020 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3a65fbd in: PAUSED
+12-27 23:29:26.182  5020  5020 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@3a65fbd
+12-27 23:29:26.217   905   953 D SplashScreenView: Build android.window.SplashScreenView{6b37ea1 V.E...... ......ID 0,0-0,0}
+12-27 23:29:26.217   905   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-27 23:29:26.217   905   953 D SplashScreenView: Branding: view: android.view.View{c8828c6 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-27 23:29:26.234  1142  5354 D RTTSettingsCtr: init controller
+12-27 23:29:26.257  1142  5354 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: Get slice data from XML failed
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.telephony.CallsDefaultSubscriptionController
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.telephony.CallsDefaultSubscriptionController.<init> [class android.content.Context, class java.lang.String]
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at java.lang.Class.getConstructor(Class.java:2485)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:141)
+12-27 23:29:26.260  1142  5354 W SliceDataConverter: 	... 19 more
+12-27 23:29:26.260  1142  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-27 23:29:26.265  1142  5354 I ActiveUnlockStatusUtils: authority not set
+12-27 23:29:26.265  1142  5354 I ActiveUnlockStatusUtils: authority not set
+12-27 23:29:26.265  1142  5354 I ActiveUnlockStatusUtils: authority not set
+12-27 23:29:26.270  1142  5354 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-27 23:29:26.270  1142  5354 W SliceData: Highlight menu key res is empty: com.android.settings.deviceinfo.firmwareversion.FirmwareVersionDetailPreferenceController
+12-27 23:29:26.278  1142  5354 W LocalMediaManager: BluetoothAdapter is null or muting expected device not exist
+12-27 23:29:26.292  1142  5354 D CustomizableLockScreenUtils: is_custom_lock_screen_quick_affordances_feature_enabled=1
+12-27 23:29:26.296  1142  5354 D CustomizableLockScreenUtils: is_custom_lock_screen_quick_affordances_feature_enabled=1
+12-27 23:29:26.301  1142  5354 D CustomizableLockScreenUtils: is_custom_lock_screen_quick_affordances_feature_enabled=1
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: Get slice data from XML failed
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.credentials.CredentialManagerPreferenceController
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: Caused by: java.lang.reflect.InvocationTargetException
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:143)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	... 19 more
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: Caused by: java.lang.RuntimeException: Can't create handler inside thread Thread[binder:1142_7,5,main] that has not called Looper.prepare()
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at android.os.Handler.<init>(Handler.java:227)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at android.os.Handler.<init>(Handler.java:129)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	at com.android.settings.applications.credentials.CredentialManagerPreferenceController.<init>(CredentialManagerPreferenceController.java:105)
+12-27 23:29:26.308  1142  5354 W SliceDataConverter: 	... 22 more
+12-27 23:29:26.308  1142  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-27 23:29:26.327  1142  5354 E ScreenResolutionController: No support
+12-27 23:29:26.327  1142  5354 D RefreshRatePrefCtr: DEFAULT_REFRESH_RATE : 60.0 mPeakRefreshRate : 60.0
+12-27 23:29:26.368  5089  5089 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mdh.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-27 23:29:26.368  5089  5089 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mdh.service.listener.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-27 23:29:26.371  1142  5354 W SliceData: Highlight menu key res is empty: com.android.settings.deviceinfo.hardwareinfo.DeviceModelPreferenceController
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: Could not parse manufactured year from serial.
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: java.lang.NumberFormatException: For input string: "E"
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at java.lang.Integer.parseInt(Integer.java:797)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at java.lang.Integer.valueOf(Integer.java:1128)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at com.google.android.settings.deviceinfo.hardwareinfo.HardwareInfoFeatureProviderGoogleImpl.getManufacturedYear(HardwareInfoFeatureProviderGoogleImpl.kt:22)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.deviceinfo.hardwareinfo.ManufacturedYearPreferenceController.<init>(ManufacturedYearPreferenceController.kt:26)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:143)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 23:29:26.396  1142  5354 E HardwareInfoFeatureProviderImpl: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 23:29:26.397  1142  1157 I ndroid.settings: CollectorTransition concurrent copying GC freed 18949(1279KB) AllocSpace objects, 2(104KB) LOS objects, 49% free, 5061KB/10122KB, paused 5.762ms,10us total 41.409ms
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: Get slice data from XML failed
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.telephony.CallsDefaultSubscriptionController
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.telephony.CallsDefaultSubscriptionController.<init> [class android.content.Context, class java.lang.String]
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at java.lang.Class.getConstructor(Class.java:2485)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:141)
+12-27 23:29:26.410  1142  5354 W SliceDataConverter: 	... 19 more
+12-27 23:29:26.410  1142  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-27 23:29:26.449   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-27 23:29:26.559  1142  5354 D AssistGesture: mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-27 23:29:26.559  1142  5354 D AssistGesture: mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: Get slice data from XML failed
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at java.lang.Class.classForName(Native Method)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:536)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:467)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:139)
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	... 19 more
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-27 23:29:26.571  1142  5354 W SliceDataConverter: 	... 23 more
+12-27 23:29:26.571  1142  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: Get slice data from XML failed
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at java.lang.Class.classForName(Native Method)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:536)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:467)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:139)
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	... 19 more
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-27 23:29:26.574  1142  5354 W SliceDataConverter: 	... 23 more
+12-27 23:29:26.574  1142  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: Get slice data from XML failed
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at java.lang.Class.classForName(Native Method)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:536)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:467)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:139)
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	... 19 more
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-27 23:29:26.581  1142  5354 W SliceDataConverter: 	... 23 more
+12-27 23:29:26.581  1142  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-27 23:29:26.585   543  2295 W system_server: Long monitor contention with owner android.anim (566) at void com.android.server.wm.WindowAnimator.lambda$new$1(long)(WindowAnimator.java:103) waiters=0 in void com.android.server.wm.ActivityClientController.reportSizeConfigurations(android.os.IBinder, android.window.SizeConfigurationBuckets) for 293ms
+12-27 23:29:26.604  1142  5354 W SliceData: Highlight menu key res is empty: com.android.settings.accessibility.AccessibilitySlicePreferenceController
+12-27 23:29:26.605  1142  5354 W SliceData: Highlight menu key res is empty: com.android.settings.accessibility.AccessibilitySlicePreferenceController
+12-27 23:29:26.610  1142  5354 D SlicesIndexer: Indexing slices database took: 894
+12-27 23:29:26.632  1142  5354 D SettingsSliceProvider: Allowlisting 13 uris to 3 pkgs.
+12-27 23:29:26.689  1142  5354 D SlicesIndexer: Slices already indexed - returning.
+12-27 23:29:26.689  1142  5354 D SettingsSliceProvider: Allowlisting 5 uris to 3 pkgs.
+12-27 23:29:26.819  5219  5249 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-27 23:29:26.834  1142  5354 D SettingsSliceProvider: onBindSlice start: content://com.android.settings.slices/action/screen_magnification_gestures_preference_screen
+12-27 23:29:26.845  5089  5089 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-27 23:29:26.914  1142  5347 D SlicesIndexer: Slices already indexed - returning.
+12-27 23:29:26.915  1142  5347 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/screen_magnification_gestures_preference_screen) in: 1
+12-27 23:29:26.918  1142  5354 V SettingsSliceProvider: onBindSlice end
+12-27 23:29:26.978  1142  1157 I ndroid.settings: CollectorTransition concurrent copying GC freed 24640(1596KB) AllocSpace objects, 2(104KB) LOS objects, 49% free, 5118KB/10237KB, paused 28us,13us total 143.988ms
+12-27 23:29:27.037  1142  5388 D SlicesIndexer: Slices already indexed - returning.
+12-27 23:29:27.037  1142  5388 W SliceData: Highlight menu key res is empty: com.android.settings.deviceinfo.firmwareversion.FirmwareVersionDetailPreferenceController
+12-27 23:29:27.037  1142  5391 D SlicesIndexer: Slices already indexed - returning.
+12-27 23:29:27.039  1142  5391 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/media_volume
+12-27 23:29:27.039  1142  5391 D SliceBroadcastRelay: Registering Uri for broadcast relay: content://com.android.settings.slices/action/volume_slices
+12-27 23:29:27.039  1142  3134 D SlicesIndexer: Slices already indexed - returning.
+12-27 23:29:27.040  1142  5347 D SlicesIndexer: Slices already indexed - returning.
+12-27 23:29:27.040  1142  3134 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/call_volume
+12-27 23:29:27.041  1142  5354 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-9033797 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-27 23:29:27.042  5089  5089 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsInternalApiService }
+12-27 23:29:27.049  1142  5391 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/media_volume) in: 12
+12-27 23:29:27.049  1142  5391 D SlicesIndexer: Slices already indexed - returning.
+12-27 23:29:27.052  1142  1142 D SettingsSliceProvider: Starting background worker for: content://com.android.settings.slices/action/media_volume
+12-27 23:29:27.052  1142  1142 D SliceBackgroundWorker: create instance: class com.android.settings.media.MediaOutputIndicatorWorker
+12-27 23:29:27.057  1142  3134 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/call_volume) in: 18
+12-27 23:29:27.059  1142  3134 D SlicesIndexer: Slices already indexed - returning.
+12-27 23:29:27.060  1142  3134 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/alarm_volume
+12-27 23:29:27.061  1142  3134 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/alarm_volume) in: 2
+12-27 23:29:27.061  1142  3134 D SlicesIndexer: Slices already indexed - returning.
+12-27 23:29:27.061  1142  5354 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-9033797 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-27 23:29:27.063  1142  3134 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/gesture_double_tap_power) in: 2
+12-27 23:29:27.064  1142  3134 D SlicesIndexer: Slices already indexed - returning.
+12-27 23:29:27.064  1142  3134 W SliceData: Highlight menu key res is empty: com.android.settings.deviceinfo.hardwareinfo.DeviceModelPreferenceController
+12-27 23:29:27.065  1142  5354 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-9033797 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-27 23:29:27.067  1142  5354 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-9033797 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-27 23:29:27.079   543   552 I system_server: Background young concurrent copying GC freed 1225179(24MB) AllocSpace objects, 0(0B) LOS objects, 46% free, 27MB/50MB, paused 74us,56us total 108.966ms
+12-27 23:29:27.084  1142  5347 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/separate_ring_volume
+12-27 23:29:27.084  1142  5391 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/notification_volume
+12-27 23:29:27.084  1142  3134 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/hardware_info_device_model) in: 21
+12-27 23:29:27.084  1142  5347 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/separate_ring_volume) in: 44
+12-27 23:29:27.087  1142  5388 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/os_firmware_version) in: 50
+12-27 23:29:27.087  1142  5391 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/notification_volume) in: 38
+12-27 23:29:27.090  1142  3134 W LocalMediaManager: BluetoothAdapter is null or muting expected device not exist
+12-27 23:29:27.180  1142  5354 D WifiCallingSliceHelper: Wifi calling is either not provisioned or not enabled by Platform
+12-27 23:29:27.220  1142  5347 D SlicesIndexer: Slices already indexed - returning.
+12-27 23:29:27.223  1142  5347 D SettingsSliceProvider: Built slice (content://android.settings.slices/action/airplane_mode) in: 3
+12-27 23:29:27.228  1142  5388 D SlicesIndexer: Slices already indexed - returning.
+12-27 23:29:27.229  1142  5388 D SettingsSliceProvider: Built slice (content://android.settings.slices/action/battery_saver) in: 1
+12-27 23:29:27.256  1142  1177 D WifiSlice: calling uid name : com.google.android.settings.intelligence
+12-27 23:29:27.560  5526  5634 I Bugle   : BugleStartup: Registering SIM change receiver...
+12-27 23:29:27.561  5526  5634 I Bugle   : BugleStartup: Updating app config...
+12-27 23:29:27.586  5219  5219 I Choreographer: Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-27 23:29:27.601  5219  5242 I OpenGLRenderer: Davey! duration=1164ms; Flags=1, FrameTimelineVsyncId=18580, IntendedVsync=131649541944, Vsync=131849541936, InputEventId=0, HandleInputStart=131870509279, AnimationStart=131870515621, PerformTraversalsStart=131870518687, DrawStart=132405064058, FrameDeadline=131666208610, FrameInterval=131865452422, FrameStartTime=16666666, SyncQueued=132405881195, SyncStart=132474781672, IssueDrawCommandsStart=132474951860, SwapBuffers=132714692505, FrameCompleted=132883012403, DequeueBufferDuration=2574, QueueBufferDuration=130194, GpuCompleted=132883012403, SwapBuffersCompleted=132875926071, DisplayPresentTime=0, CommandSubmissionCompleted=132714692505,
+12-27 23:29:27.611   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-27 23:29:27.622  5526  5634 I Bugle   : BugleStartup: Done with SIM change receiver & app config.
+12-27 23:29:27.622  5526  5634 I Bugle   : BugleStartup: Handling shared prefs upgrade & Load MMS Configuration...
+12-27 23:29:27.627  5526  5596 D CompatibilityChangeReporter: Compat change id reported: 147600208; UID 10131; state: ENABLED
+12-27 23:29:27.637   543  1822 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-27 23:29:27.639  1108  1457 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 23:29:27.639  1108  1457 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 23:29:27.639  5020  5020 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3a65fbd in: STOPPED
+12-27 23:29:27.640  5020  5020 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@3a65fbd
+12-27 23:29:27.641  5526  5774 I BugleRcsEngine: [72] bscg.c: do not delay first event
+12-27 23:29:27.642  1187  2508 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=29, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@2c07bfd
+12-27 23:29:27.645  5526  5620 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-27 23:29:27.645  5526  5620 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-27 23:29:27.652  5526  5596 I Bugle   : Upgrading shared prefs from -1 to 2
+12-27 23:29:27.662  1769  2159 I AiAiEcho: Predicting[0]:
+12-27 23:29:27.662  1769  2159 I AiAiEcho: EchoTargets:
+12-27 23:29:27.662  1769  2159 I AiAiEcho: Filtered by AiAi flag check:
+12-27 23:29:27.663  1769  2159 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-27 23:29:27.667  5526  5596 I BugleBackup: Registering preference change listener for "buglesub_1".
+12-27 23:29:27.669  1769  2159 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-27 23:29:27.674  5526  5636 W Bugle   : BuglePhoneNumberUtils: canonicalizeMccMnc: invalid mccmnc. mcc: null, mnc: null
+12-27 23:29:27.679  5526  5774 I BugleRcsEngine: [72] bscd.o: (Sim): Processing an intent
+12-27 23:29:27.679  5526  5774 I BugleRcsEngine: [72] bscd.z: (Sim): SIM state LOADED
+12-27 23:29:27.736  5068  5068 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.account.data.service.START pkg=com.google.android.gms }
+12-27 23:29:27.764  5526  5774 I BugleRcsEngine: [72] bsgz.b: EngineBroadcaster: Broadcasting provisioning intent rcs.intent.action.rcsSimSwap to Bugle with extras redacted-pii:[chars:86] from source SIM_STATE_TRACKER
+12-27 23:29:27.766  5526  5596 W Bugle   : BuglePhoneNumberUtils: canonicalizeMccMnc: invalid mccmnc. mcc: null, mnc: null
+12-27 23:29:27.770  1945  1945 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-27 23:29:27.775  5526  5620 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-27 23:29:27.776  5526  5593 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-27 23:29:27.784  5526  5774 I BugleRcsEngine: [72] bscd.z: (Sim): SIM changed: true. current id: redacted-pii:sim_id[chars:20,last3:897]; stored id: redacted-pii:sim_id[chars:0,last3:]; isFiDevice: false; subId: 1; slotIndex: 0
+12-27 23:29:27.791  5526  5615 I Bugle   : BugleStartup: Initializing RCS availability...
+12-27 23:29:27.792  5526  5615 I Bugle   : RcsAvailabilityUtilForProvisioningEngineV2: updateAvailabilityAsync, hint: NO_HINT
+12-27 23:29:27.792  5526  5615 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: updateAvailabilityAsync: scheduling updateRcsAvailability call, hint: NO_HINT, enableWelcomePopupWithoutGoogleTos: false, reshowSuccessPopup: false
+12-27 23:29:27.792  5526  5615 I Bugle   : BugleStartup: Done with RCS availability.
+12-27 23:29:27.792  5526  5615 I Bugle   : BugleStartup: Done initializing with enabled individual init failures.
+12-27 23:29:27.798  5526  5624 I BugleRcsProvisioning: RcsProvisioningTrigger: SIM swap detected, restarting provisioning
+12-27 23:29:27.798  5526  5624 I BugleRcsProvisioning: RcsProvisioningTrigger: updateRcsAvailability : hint = SIM_SWAP
+12-27 23:29:27.815  5020  5020 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@fa6dcf0
+12-27 23:29:27.816  5526  5629 W BugleRcsEngine: [60] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-27 23:29:27.821  5526  5624 I Bugle   : RcsAvailabilityUtilForProvisioningEngineV2: updateAvailabilityAsync, hint: SIM_SWAP
+12-27 23:29:27.821  5526  5624 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: updateAvailabilityAsync: scheduling updateRcsAvailability call, hint: SIM_SWAP, enableWelcomePopupWithoutGoogleTos: false, reshowSuccessPopup: false
+12-27 23:29:27.821  5526  5624 W BugleRcsEngine: [57] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-27 23:29:27.821  5526  5624 I BugleRcsEngine: [57] zzo.a: RcsAvailabilityLogWorkerScheduler is cancelled
+12-27 23:29:27.825  5526  5629 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: RcsAvailability configuration availability and enabled status: simId: redacted-pii:sim_id[chars:20,last3:897], SipConnectionType: DUAL_REG, isConfigurationAvailableAndEnabled: false
+12-27 23:29:27.842   543   978 W InputManager-JNI: Input channel object '637b1b1 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-27 23:29:27.852  1187  1187 D SearchTargetUtil:  query= size=15
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=bucky irving tampa bay buccaneers,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=Bucky Irving searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 1c755a2d-8f6f-49a8-bc8f-f82bd7f76934
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=jaidyn alexis blueface,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=jaidyn alexis blueface searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 9f585eed-7359-4acc-a8d4-f40813bffaa7
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=air france boeing 777,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=air france boeing 777 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 53f9ba6e-047a-4d5e-856c-0295724cc78d
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=israeli protests,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=israeli protests searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 1644e4b2-7c59-4e6e-bda9-9ca21e8701d8
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nor easter weather forecast,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=nor easter weather forecast searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ee35bd83-5798-4624-97f0-8a589acec85c
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=illinois man dies from tick bite,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=illinois man dies from tick bite searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 6be0df38-c76f-4fe3-a3d0-d69870396dab
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=samsung galaxy s27 ultra,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=samsung galaxy s27 ultra searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 842ef0a5-06d2-4d6b-ab6d-91cb3aca59c8
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=crave drama season 2 2027,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=crave drama season 2 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 9f088fa6-cf84-44e7-bb46-3642254f1100
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=cooper rush,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=Cooper Rush searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 0863e506-944d-45f0-a07b-9376e5b46c8e
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=moon jupiter and mars,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=moon jupiter and mars searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f0b91860-3f42-4e66-a3f1-e3df65d2bc39
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=springer nature cybersecurity incident,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=springer nature cybersecurity incident searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a9a0ac52-2be8-483c-b9c6-80b391b28659
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cbp questioning past border denial,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=cbp questioning past border denial searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: dc0fd7c8-0d31-4e44-9ecd-c11c4618a6ae
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=switch 2 games 2027,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=switch 2 games 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 061d323c-33c4-4c2f-a4a1-2c80fd9ec9ed
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nfl football playoff picture,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=nfl football playoff picture searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: cedbb5bf-e736-45d5-b0dc-a3cfaa7eede3
+12-27 23:29:27.853  1187  1187 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=kris jenner family gingerbread house,group_id=web48703,response_id=998cc99a-b79c-40c0-bed0-102f573541a9,support_query_builder=false,} searchAction=kris jenner family gingerbread house searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 4ef33567-461a-4eb7-9e3b-7d8f9d58d8be
+12-27 23:29:27.857  5526  5625 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of com.google.android.apps.messaging.rcsprovisioning.RcsProvisioningBroadcastReceiver@ceb5e01
+12-27 23:29:27.858  1945  2472 I A       : Using proto config with mendel
+12-27 23:29:27.862  1945  2472 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-27 23:29:27.875  1945  2422 I A       : group apa_head_suggest not present without account in *
+12-27 23:29:27.875  1945  2422 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.006S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT1M36.84S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M12.451S (ONE_TO_FIVE_MINUTES))
+12-27 23:29:27.880  1945  2422 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-27 23:29:27.883  5020  5020 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3a65fbd in: DESTROYED
+12-27 23:29:27.883  5020  5020 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-27 23:29:27.886  5020  5020 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@91f87f1
+12-27 23:29:27.901   543   556 W InputManager-JNI: Input channel object '168a5a4 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-27 23:29:27.902  1945  2472 I A       : Using proto config with mendel
+12-27 23:29:27.951  5020  5050 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@a9c6d49]
+12-27 23:29:27.970  5020  5050 I TestRunner: finished: ana_can_still_pick_a_patient_to_book(com.drbadr.myclinic.AssistantBookCheckinTest)
