@@ -24,7 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
-import com.drbadr.myclinic.ui.rememberWriteAttempt
+import com.drbadr.myclinic.core.WriteAttempt
+import com.drbadr.myclinic.core.WriteState
+import com.drbadr.myclinic.ui.rememberRenewableWriteAttempt
 
 /**
  * دفعات الاستور (SPEC ح8): «كان عليا / دفعت / يتبقى» وسجل الدفعات، وحذف دفعة بيرجّع الرصيد.
@@ -48,7 +50,9 @@ fun StorePayDialog(
     var note by remember { mutableStateOf("") }
     var line by remember { mutableStateOf<String?>(null) }
     // معرّف الدفعة + حارس، بيتحفظوا مع الدوران: دوسة تانية مش دفعة تانية ومصروف تاني.
-    val attempt = rememberWriteAttempt("sp")
+    // و"بتتجدّد": الحوار بيفضل مفتوح بعد الحفظ، فالدفعة اللي بعده سجل جديد — مش نفس
+    // المعرّف بمحاولة اتقفلت.
+    val attempt = rememberRenewableWriteAttempt("sp")
     // عدّاد بيتزوّد مع كل كتابة في الحوار نفسه — دفعة جديدة أو مسح دفعة. الأرقام
     // في `text` بتقراه، فأي كتابة بتعيد تركيبها. من غيره: تمسح دفعة من نفس
     // الحوار، الصف بيفضل معروض والرصيد زي ما هو — نفس غلطة الدفع بالظبط.
@@ -96,22 +100,31 @@ fun StorePayDialog(
                     )
                     TextButton(onClick = {
                         // دفعة الاستور فلوس خارجة ومصروفها معاها: معرّف واحد للمحاولة + حارس.
-                        if (!attempt.begin()) return@TextButton
+                        val a = attempt.value
+                        if (!a.begin()) return@TextButton
                         val v = Fmt.amount(amount)
-                        when {
-                            v == null || v <= 0.0 -> { attempt.end(); line = "المبلغ لازم يبقى رقم أكبر من صفر" }
-                            else -> {
-                                val r = local.addPay(store.id, v, java.time.Instant.now(), note, attempt.id)
-                                // الرقم بقى متحفوظ بجد: الدفعة ومصروفها في فايربيز. لو الرفض
-                                // حصل (نسخة قراءة فقط) بنقولها، مش بنقول «اتسجلت».
-                                line = if (r.state == com.drbadr.myclinic.core.WriteState.FAILED)
-                                    "الدفعة ماتسجلتش — الحفظ مرفوض في النسخة دي"
-                                else "الدفعة اتسجلت في المصروفات"
-                                amount = ""
-                                note = ""
-                                rev++
-                            }
+                        if (v == null || v <= 0.0) {
+                            a.end()
+                            line = "المبلغ لازم يبقى رقم أكبر من صفر"
+                            return@TextButton
                         }
+                        val r = local.addPay(store.id, v, java.time.Instant.now(), note, a.id)
+                        if (r.state == WriteState.FAILED) {
+                            // مفيش كتابة: الباب بيتفتح تاني عشان يصلّح ويجرّب، ومش بنقول «اتسجلت».
+                            a.end()
+                            line = "الدفعة ماتسجلتش — الحفظ مرفوض في النسخة دي"
+                            return@TextButton
+                        }
+                        // نجحت. المحاولة دي خلصت ومعرّفها اتحرق: الحوار بيفضل مفتوح عشان
+                        // يسجّل دفعة تانية، والدفعة التانية سجل جديد بمعرّف جديد.
+                        // قبل كده الحارس كان بيفضل مقفول بعد أول حفظ: دوسة تانية على
+                        // «سجّل دفعة» كانت بتتبلع في صمت، وسطر «الدفعة اتسجلت» بتاع
+                        // الأولى بيفضل على الشاشة — الرقم التاني يضيع ومحدش يعرف.
+                        attempt.value = WriteAttempt.fresh("sp")
+                        line = "الدفعة اتسجلت في المصروفات"
+                        amount = ""
+                        note = ""
+                        rev++
                     }) { Text("سجّل دفعة") }
                     line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 }

@@ -58,6 +58,18 @@ fun rememberWriteGate(): WriteGate {
 fun rememberWriteAttempt(prefix: String): WriteAttempt =
     rememberSaveable(saver = WriteAttemptSaver) { WriteAttempt.fresh(prefix) }
 
+/**
+ * محاولة بتتجدّد بعد كل كتابة ناجحة.
+ *
+ * للحوار اللي بيفضل مفتوح بعد الحفظ — دفعة استور: الدكتور بيسجّل ٤٠٠ وبعدين ٢٠٠ في نفس
+ * الحوار. [rememberWriteAttempt] بيمسك معرّف واحد وحارس واحد لعمر الحوار، فالحفظ التاني
+ * بيلاقي الحارس مقفول فمايكتبش، ولو كتب بيكتب على **نفس** المستند. هنا كل كتابة ناجحة
+ * بتاخد محاولة جديدة: معرّف جديد (سجل جديد) وحارس مفتوح.
+ */
+@Composable
+fun rememberRenewableWriteAttempt(prefix: String): MutableState<WriteAttempt> =
+    rememberSaveable(stateSaver = WriteAttemptSaver) { mutableStateOf(WriteAttempt.fresh(prefix)) }
+
 /** نفس الحاجة لحوار بيعدّل سجل موجود: المعرّف هو معرّف السجل. */
 @Composable
 fun rememberWriteAttemptFor(existingId: String?, prefix: String): WriteAttempt =

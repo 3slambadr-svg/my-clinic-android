@@ -18,6 +18,7 @@ import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.StoreDoc
 import com.drbadr.myclinic.ui.StorePayDialog
 import com.drbadr.myclinic.ui.SuppliesLocal
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -114,6 +115,37 @@ class StorePayDialogTest {
         assertTrue(
             "و«يتبقى: " + Fmt.money(opening - paidAmount) + "» مش على الشاشة (" + labelsOnScreen() + ")",
             shownExactly("يتبقى: " + Fmt.money(opening - paidAmount))
+        )
+    }
+
+    /**
+     * الحوار بيفضل مفتوح بعد الحفظ عشان يسجّل أكتر من دفعة. الدفعة التانية لازم تتكتب
+     * **وتظهر**: قبل الإصلاح الحارس كان بيفضل مقفول بعد أول حفظ، فالدوسة التانية كانت
+     * بتتبلع في صمت وسطر «الدفعة اتسجلت» بتاع الأولى بيفضل على الشاشة — الرقم التاني يضيع.
+     */
+    @Test
+    fun aSecondPaymentInTheSameOpenDialogIsRecordedToo() {
+        val s = stateWithStore()
+        val local = SuppliesLocal(s.repo)
+        val store = StoreDoc(storeId, "استور النور", "01000000000", opening)
+        rule.setContent {
+            MaterialTheme { StorePayDialog(local, store, true, onClose = { }) }
+        }
+        rule.waitForIdle()
+        pay(local)
+        assertTrue(
+            "أول دفعة ماتسجلتش (" + labelsOnScreen() + ")",
+            shownExactly("دفعت: " + Fmt.money(paidAmount))
+        )
+        pay(local)
+        assertTrue(
+            "تاني دفعة في نفس الحوار ماتسجلتش: «دفعت: " + Fmt.money(paidAmount * 2) +
+                "» مش على الشاشة (" + labelsOnScreen() + ")",
+            shownExactly("دفعت: " + Fmt.money(paidAmount * 2))
+        )
+        assertEquals(
+            "المستودع فيه " + local.paysOf(storeId).size + " دفعة بدل ٢ — الدفعة التانية اتبلعت",
+            2, local.paysOf(storeId).size
         )
     }
 
