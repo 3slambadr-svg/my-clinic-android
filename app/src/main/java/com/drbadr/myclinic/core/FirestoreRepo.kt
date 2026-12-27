@@ -967,6 +967,8 @@ class FirestoreRepo(
     override fun storePaysOf(storeId: String): List<StorePay> =
         storePayList.filter { it.storeId == storeId }.sortedBy { it.at }
 
+    override fun allStorePays(): List<StorePay> = storePayList.toList()
+
     /**
      * قراءة الاستورات ودفعاتها — مرة واحدة عند فتح شاشة المستلزمات.
      * مش جزء من `loadAll`: التطبيق بيفتح على الرئيسية، وسحب مجموعتين زيادة مع كل فتحة

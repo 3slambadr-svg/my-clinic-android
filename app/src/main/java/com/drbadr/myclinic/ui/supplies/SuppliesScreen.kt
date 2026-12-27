@@ -39,10 +39,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Ar
+import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Reminders
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Supply
+import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
 
 /**
@@ -90,11 +92,14 @@ fun SuppliesTab(state: AppState) {
     var arriveAllAt by remember { mutableStateOf<StoreDoc?>(null) }
     var clearArrived by remember { mutableStateOf(false) }
     var templateOpen by remember { mutableStateOf(false) }
+    // دفعة استور اتشال استورها، مستنية تأكيد مسح.
+    var deletePay by remember { mutableStateOf<StorePay?>(null) }
 
     val pendingAll = local.pending(items)
     val orderedAll = local.ordered(items)
     val arrivedAll = local.arrived(items)
     val orphans = local.orphans(items)
+    val orphanPays = local.orphanPays()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
         message?.let { line ->
@@ -312,6 +317,39 @@ fun SuppliesTab(state: AppState) {
             }
         }
 
+        // دفعات استورات اتمسحت: الاستور مالوش كارت، فالسجل كان بيختفي من الشاشة
+        // وهو لسه في «المصروفات». نفس فكرة «أصناف من غير استور» فوق.
+        if (orphanPays.isNotEmpty()) {
+            SupplyCard {
+                Text(
+                    "دفعات استورات اتشالت (${orphanPays.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "الاستور بتاعها اتشال، والدفعات لسه محسوبة في المصروفات. " +
+                        "دي كلها هنا عشان تقدر تشوفها وتشيل اللي مش صح.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                orphanPays.forEach { p ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            Fmt.date(p.at) + " · " +
+                                (if (money) Fmt.money(p.amount) else "دفعة") + " · استور مش موجود",
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        if (canDelete) {
+                            IconButton(onClick = { deletePay = p }) {
+                                Icon(Icons.Filled.Delete, contentDescription = "مسح الدفعة")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         SupplyCard {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -410,9 +448,14 @@ fun SuppliesTab(state: AppState) {
             onDismissRequest = { deleteStore = null },
             title = { Text("مسح الاستور") },
             text = {
+                val itsPays = local.paysOf(s.id)
+                val paidSum = itsPays.sumOf { it.amount }
                 Text(
                     "تشيل استور «${s.name}»؟" +
-                        if (its.isEmpty()) "" else " الأصناف اللي عليه (${its.size}) هتتنقل للاستور التاني."
+                        if (its.isEmpty()) "" else " الأصناف اللي عليه (${its.size}) هتتنقل للاستور التاني." +
+                        if (itsPays.isEmpty()) "" else
+                            " وفيه ${itsPays.size} دفعة بإجمالي ${Fmt.money(paidSum)} — هتفضل محسوبة في " +
+                                "المصروفات، وهتظهر تحت «دفعات استورات اتشالت» عشان تشوفها وتقرر."
                 )
             },
             confirmButton = {
@@ -421,8 +464,10 @@ fun SuppliesTab(state: AppState) {
                     local.deleteStore(s.id)
                     state.bumpRevision()
                     local.load { }
+                    val movedPays = local.paysOf(s.id).size
                     message = when {
-                        its.isEmpty() -> "الاستور اتشال"
+                        its.isEmpty() -> "الاستور اتشال" +
+                            if (movedPays == 0) "" else " — ${movedPays} دفعة بقت تحت «دفعات استورات اتشالت»"
                         other != null -> "الاستور اتشال وأصنافه اتنقلت لـ ${other.name}"
                         else -> "الاستور اتشال والأصناف بقت من غير استور"
                     }
@@ -465,6 +510,23 @@ fun SuppliesTab(state: AppState) {
                 }) { Text("امسح") }
             },
             dismissButton = { TextButton(onClick = { clearArrived = false }) { Text("إلغاء") } }
+        )
+    }
+
+    deletePay?.let { p ->
+        DeleteStorePayDialog(
+            pay = p,
+            onCancel = { deletePay = null },
+            onConfirm = {
+                val r = runCatching { local.deletePay(p.id) }.getOrNull()
+                state.bumpRevision()
+                message = when {
+                    r == null -> "البناء ده قراءة فقط — مفيش مسح"
+                    r.state == WriteState.FAILED -> "الدفعة ماتمسحتش — جرّب تاني"
+                    else -> "الدفعة اتمسحت"
+                }
+                deletePay = null
+            }
         )
     }
 }

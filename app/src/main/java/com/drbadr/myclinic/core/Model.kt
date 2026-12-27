@@ -440,6 +440,15 @@ interface ClinicRepo {
     fun stores(): List<Store> = emptyList()
     fun storePaysOf(storeId: String): List<StorePay> = emptyList()
 
+    /**
+     * **كل** دفعات الاستورات، حتى دفعات استور اتشال.
+     *
+     * `storePaysOf` بتلف على الاستورات الموجودة، فدفعة استور اتمسح كانت بتختفي من
+     * القسم خلاص: مفيش كارت استور تفتح منه سجلها، ومفيش طريق تمسحها، وهي لسه في
+     * «المصروفات» وفي حساب الشهر. القارئ الوحيد اللي بيلف على الدفعات نفسها هو ده.
+     */
+    fun allStorePays(): List<StorePay> = emptyList()
+
     /** قراءة الاستورات ودفعاتها مرة واحدة. */
     fun loadStores(onDone: (Boolean) -> Unit = {}) = onDone(false)
 
@@ -784,6 +793,8 @@ class DemoRepo(
 
     override fun storePaysOf(storeId: String): List<StorePay> =
         storePayList.filter { it.storeId == storeId }.sortedBy { it.at }
+
+    override fun allStorePays(): List<StorePay> = storePayList.toList()
 
     override fun loadStores(onDone: (Boolean) -> Unit) { onDone(true) }
 

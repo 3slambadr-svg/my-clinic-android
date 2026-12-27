@@ -51,10 +51,20 @@ class SuppliesLocal(private val repo: ClinicRepo) {
     val stores: List<StoreDoc>
         get() = repo.stores().map { StoreDoc(it.id, it.name, it.phone, it.opening) }
 
-    /** كل الدفعات — للعرض بس؛ الحساب بيتعمل لكل استور لوحده. */
+    /**
+     * كل الدفعات — للعرض بس؛ الحساب بيتعمل لكل استور لوحده.
+     *
+     * من `allStorePays` مش من لفة على الاستورات: دفعة استور اتمسح مالهاش كارت، وكانت
+     * بتختفي من الشاشة خلاص وهي لسه في «المصروفات» — فلوس مدفوعة مفيش طريق ليها.
+     */
     val pays: List<StorePay>
-        get() = repo.stores().flatMap { repo.storePaysOf(it.id) }
+        get() = repo.allStorePays()
             .map { StorePay(it.id, it.storeId, it.amount, it.at) }
+            .sortedByDescending { it.at }
+
+    /** دفعات استور اتشال — لسه محسوبة في المصروفات، ومحتاجة تبان عشان تتشال أو تتحسب. */
+    fun orphanPays(): List<StorePay> =
+        pays.filter { p -> stores.none { it.id == p.storeId } }
 
     fun paysOf(storeId: String): List<StorePay> =
         pays.filter { it.storeId == storeId }.sortedByDescending { it.at }
