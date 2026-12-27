@@ -904,10 +904,16 @@ fun ReportsScreen(state: AppState) {
         val d = at.atZone(java.time.ZoneId.systemDefault()).toLocalDate()
         return !d.isBefore(r.first) && !d.isAfter(r.second)
     }
+    val money = Money(state.repo)
     val payments = state.repo.patients().flatMap { state.repo.paymentsOf(it.id) }.filter { inRange(it.at) }
     // كل الأرقام بالقروش: مجموع Double في الشاشة بيعرض قروش مختلفة عن Money (SPEC 5.1/M7).
     val income = payments.sumOf { Money.piastersOf(it.amount) }
     val expenses = state.repo.expenses().filter { inRange(it.at) }.sumOf { Money.piastersOf(it.amount) }
+    // «قيمة الخدمات» رقم تاني غير الدخل: اللي **اتعمل** في الفترة، مش اللي اتدفع
+    // (SPEC 5.7 و4.10). الحساب في `Money.periodTotals` (SPEC 5.1: الشاشة مابتجمعش)،
+    // وكان محسوب هناك ومحدش بيقراه — فالتقرير كان بيوري اللي اتدفع بس، ومفيش طريقة
+    // الدكتور يقارن شغله بتحصيله.
+    val charged = range?.let { money.periodTotals(it.first, it.second).charged } ?: 0L
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         // الأزرار بحجم كلامها وبتنزل سطر جديد لما تخلص المساحة — «فترة مخصصة» ماينفعش
@@ -943,6 +949,9 @@ fun ReportsScreen(state: AppState) {
         }
         CardBox {
             Text("الفترة: $period", style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("قيمة الخدمات", style = MaterialTheme.typography.bodyLarge); Text(money.text(charged), style = MaterialTheme.typography.bodyLarge)
+            }
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("الدخل", style = MaterialTheme.typography.bodyLarge); Text(Money(state.repo).text(income), style = MaterialTheme.typography.bodyLarge)
             }
