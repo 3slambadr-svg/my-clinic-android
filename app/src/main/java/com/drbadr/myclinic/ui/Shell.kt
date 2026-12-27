@@ -11,6 +11,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
@@ -265,7 +266,20 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 LineIcon(R.drawable.ic_search, 18, p.muted)
-                                Box(Modifier.weight(1f)) {
+                                // الكبسولة كلها بتفتح الكتابة. خانة النص نفسها بتاخد ~٢٤dp من
+                                // فوق، والباقي من الكبسولة (٤٢dp) كان بيتداس على الفاضي —
+                                // والدكتور بيقول «البحث مش شغال» وهو بيدوس في نص الكبسولة.
+                                // اللمس في أي حتة منها بيركّز على الخانة وبيفتح الكيبورد.
+                                val fieldClick = remember { MutableInteractionSource() }
+                                Box(
+                                    Modifier.weight(1f).clickable(
+                                        interactionSource = fieldClick,
+                                        indication = null
+                                    ) {
+                                        focus.requestFocus()
+                                        keyboard?.show()
+                                    }
+                                ) {
                                     if (q.isEmpty()) {
                                         Text(
                                             // البحث بيرجّع مرضى بس (الحجز والدوا مكانهم شاشاتهم)،

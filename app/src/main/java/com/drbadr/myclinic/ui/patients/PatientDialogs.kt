@@ -27,8 +27,10 @@ import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.core.VisitLine
+import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.visitWriteRefusal
 import com.drbadr.myclinic.core.WriteState
+import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.rememberWriteAttempt
 import java.time.Instant
@@ -565,6 +567,98 @@ fun EditPatientDialog(
                     onDone("البيانات: " + receiptLine(r))
                     onClose()
                 }
+            }) { Text("حفظ") }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+    )
+}
+
+/**
+ * «مريض جديد» من الاختصارات في الشاشة الرئيسية: تسجيل ملف مريض **بس** — من غير حجز
+ * ومن غير ما يدخل طابور النهاردة. نفس شاشة الصفحة بالحرف (`patientModal`،
+ * app.js:3876-3889): الاسم (لازم)، الموبايل، العنوان (اختياري)، ملاحظات طبية.
+ * وبعد الحفظ بتفتح ملف المريض زي الصفحة (`nav('patient', p.id)`، app.js:5981).
+ *
+ * **مش نفس «حجز جديد»**: «حجز جديد» بيعمل حجز في طابور النهاردة، وده بيسجّل ملف بس
+ * — الفرق اللي الدكتور قاله بنفسه.
+ */
+@Composable
+internal fun NewPatientDialog(
+    state: AppState,
+    onClose: () -> Unit,
+    onSaved: (Patient) -> Unit
+) {
+    val p = LocalPalette.current
+    var name by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    // المعرّف برّه الضغطة: دوسة تانية على «حفظ» بعد إعادة الرسم تكتب نفس المريض بدل
+    // ما تعمل ملف تاني — نفس الدرس اللي في `rememberWriteAttemptFor`.
+    val id = remember { newId("pat") }
+
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("مريض جديد") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it; error = null },
+                    label = { Text("الاسم") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = phone,
+                    onValueChange = { phone = it },
+                    label = { Text("رقم الموبايل / واتساب") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = address,
+                    onValueChange = { address = it },
+                    label = { Text("العنوان (اختياري)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text("ملاحظات طبية") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                error?.let { Text(it, color = p.danger) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val clean = name.trim()
+                if (clean.isEmpty()) {
+                    error = "اكتب اسم المريض الأول"
+                    return@TextButton
+                }
+                if (!state.identity.can("patients")) {
+                    error = "تسجيل المرضى مش ضمن صلاحياتك — دي صلاحية المدير"
+                    return@TextButton
+                }
+                val patient = Patient(
+                    id = id,
+                    name = clean,
+                    phone = phone.trim(),
+                    address = address.trim(),
+                    note = note.trim()
+                )
+                // مفيش حجز ومفيش زيارة: ملف بس، زي الصفحة.
+                val ok = runCatching { state.repo.addPatient(patient); true }.getOrDefault(false)
+                if (!ok) {
+                    error = "المريض ماتسجلش — جرّب تاني"
+                    return@TextButton
+                }
+                state.bumpRevision()
+                onSaved(patient)
             }) { Text("حفظ") }
         },
         dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }

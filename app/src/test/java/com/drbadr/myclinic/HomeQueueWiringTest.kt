@@ -1,5 +1,6 @@
 package com.drbadr.myclinic
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -30,6 +31,8 @@ class HomeQueueWiringTest {
     }
 
     private fun screens(): String = source("src/main/java/com/drbadr/myclinic/ui/Screens.kt")
+
+    private fun shell(): String = source("src/main/java/com/drbadr/myclinic/ui/Shell.kt")
 
     private fun bookings(): String = source("src/main/java/com/drbadr/myclinic/ui/bookings/BookingsScreen.kt")
 
@@ -87,9 +90,77 @@ class HomeQueueWiringTest {
         )
     }
 
-    /** الزرار لازم يبقى طوله 48dp على الأقل: «مش واضحين ومش بيتداسوا» كانت شكوى عنه. */
+    /**
+     * الستة اللي طلب شيلهم بكلامه: جملة آخر الطابور وسطر الاختصارات. الاتنين موجودين على
+     * `8618050`، والفحص ده بيفشل عليهم — وفيه كمان الفاصل اللي طلبه بين المرضى في المتابعات.
+     */
     @Test
-    fun theRowActionsAreFullSizeTargets() {
+    fun theSentencesHeAskedToRemoveAreGone() {
+        val src = screens()
+        assertFalse(
+            "جملة «خلصوا النهاردة وخرجوا من الطابور» اتشالت بطلبه — الرقم والشرح مع بعض",
+            src.contains("خلصوا النهاردة")
+        )
+        assertFalse(
+            "سطر «المريض الجديد بيتضاف من «حجز جديد»» اتشال بطلبه",
+            src.contains("المريض الجديد بيتضاف")
+        )
+        assertTrue(
+            "وفيه فاصل بين كل مريض واللي بعده في المتابعات",
+            home().contains("HorizontalDivider(")
+        )
+    }
+
+    /**
+     * الهيدر: الكبسولة كلها بتفتح الكتابة والكيبورد. خانة النص لوحدها بتاخد ~٢٤dp من
+     * فوق، والباقي كان بيتداس على الفاضي — وده اللي بيقرا «البحث مش شغال».
+     */
+    @Test
+    fun theSearchPillOpensTheKeyboardFromAnywhere() {
+        val header = flat(bodyOf(shell(), "fun ClinicHeader(state: AppState, onMenu: () -> Unit)"))
+        assertTrue(
+            "بحث الهيدر لازم يفضل على PatientSearch — مش contains بالحرف",
+            header.contains("PatientSearch.patients")
+        )
+        assertTrue(
+            "والكبسولة لازم تطلّع الكيبورد لما تتلمس، مش تسيب الكتابة مستنية تركيز ما جاش",
+            header.contains("keyboard?.show()")
+        )
+    }
+
+    /**
+     * «مريض جديد» جنب «حجز جديد» — وفرقهم هو اللي الدكتور قاله: «حجز جديد» بيدخل
+     * طابور النهاردة، و«مريض جديد» بيسجّل ملف بس. فالفورم بتاعه ممنوع ينادى
+     * `addBooking` أو يلمس حالة حجز.
+     */
+    @Test
+    fun newPatientIsAFileOnlyNotABooking() {
+        val home = home()
+        assertTrue("«مريض جديد» لازم يبقى في الاختصارات", home.contains("مريض جديد"))
+        assertTrue("وبيفتح فورم المريض", home.contains("NewPatientDialog"))
+        val dialog = flat(
+            bodyOf(
+                source("src/main/java/com/drbadr/myclinic/ui/patients/PatientDialogs.kt"),
+                "internal fun NewPatientDialog("
+            )
+        )
+        assertTrue("الفورم بيسجّل المريض في صفحة المرضى", dialog.contains("addPatient("))
+        assertFalse("ومن غير أي حجز — «مريض جديد» مش بيدخل الطابور", dialog.contains("addBooking("))
+        assertFalse("ومابيلمسش حالة حجز", dialog.contains("setBookingStatus("))
+        // مدخلين لفورم واحد: الرئيسية وصفحة المرضى.
+        val src = screens()
+        val patients = flat(bodyOf(src, "fun PatientsScreen(state: AppState)"))
+        assertTrue("زرار «+ مريض جديد» فوق لستة المرضى", patients.contains("+ مريض جديد"))
+        assertTrue("وبيفتح نفس الفورم", patients.contains("NewPatientDialog"))
+        assertEquals(
+            "فورم واحد ومدخلين — ممنوع نسختين",
+            2,
+            Regex("NewPatientDialog\\s*\\(").findAll(src).count()
+        )
+    }
+
+    @Test
+    fun theQueueRowActionIsAFullSizeTarget() {
         val home = home()
         assertTrue(
             "زرار الطابور وأفعال المتابعة لازم يبقوا على شكل زرار (ActionChip) مش TextButton",

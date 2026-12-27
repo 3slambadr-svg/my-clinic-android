@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -185,6 +187,8 @@ fun HomeScreen(state: AppState) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // الحجز المفتوح على نافذة المسح — null يعني مفيش نافذة
     var bookingToDelete by remember { mutableStateOf<com.drbadr.myclinic.core.Booking?>(null) }
+    // «مريض جديد»: فورم تسجيل ملف بس — مش حجز. الفرق اللي الدكتور قاله بنفسه.
+    var newPatientOpen by remember { mutableStateOf(false) }
     // «خلص» من الطابور بيمشي على نفس مسار شاشة الحجوزات: بيفتح شاشة الحساب، مش بيحوّل
     // الحالة لـ`done` وخلاص. التحويل المباشر كان بيسيب الزيارة والفلوس مش مسجّلة —
     // نفس العيب اللي اتصلح في BookingsScreen:602.
@@ -314,20 +318,19 @@ fun HomeScreen(state: AppState) {
             // «شيلها ملهاش لزمة». الإجمالي نفسه فضل زي ما هو.
         }
 
-        // ---- اختصارات: الأيقونات التلاتة، وتحتها سطر الصفحة نفسه (app.js:1937).
+        // ---- اختصارات: حجز جديد · مريض جديد · روشتة · مصروف — والسطر اللي كان
+        // تحتهم اتشال بطلبه.
         ClinicCard {
             Text("اختصارات", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ShortcutTile(Modifier.weight(1f), R.drawable.ic_bookings, "حجز جديد") { state.openNewBooking() }
-                ShortcutTile(Modifier.weight(1f), R.drawable.ic_rx, "روشتة") { state.open(Route.Prescriptions) }
-                ShortcutTile(Modifier.weight(1f), R.drawable.ic_receipt, "مصروف") { state.open(Route.Expenses) }
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ShortcutTile(Modifier.weight(1f).fillMaxHeight(), R.drawable.ic_bookings, "حجز جديد") { state.openNewBooking() }
+                // «مريض جديد» جنب «حجز جديد»: بيسجّل ملف المريض وخلاص، من غير ما يدخل
+                // طابور النهاردة. الصفحة عندها نفس الزرارين بنفس الفرق (`patientModal`).
+                ShortcutTile(Modifier.weight(1f).fillMaxHeight(), R.drawable.ic_patients, "مريض جديد") { newPatientOpen = true }
+                ShortcutTile(Modifier.weight(1f).fillMaxHeight(), R.drawable.ic_rx, "روشتة") { state.open(Route.Prescriptions) }
+                ShortcutTile(Modifier.weight(1f).fillMaxHeight(), R.drawable.ic_receipt, "مصروف") { state.open(Route.Expenses) }
             }
-            Text(
-                "المريض الجديد بيتضاف من «حجز جديد» (اكتب اسمه ورقمه في الخانات) أو من صفحة المرضى.",
-                Modifier.padding(top = 10.dp),
-                style = TextStyle(fontSize = TS.meta, color = p.muted)
-            )
         }
 
         // ---- طابور النهاردة: تحت الأرقام والاختصارات زي التطبيق الأول (app.js:1941).
@@ -434,12 +437,6 @@ fun HomeScreen(state: AppState) {
                             }   // Row: الوقت والحالة والأزرار
                         }       // Column: الاسم فوقهم
                     }
-                val doneToday = bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.DONE }
-                if (doneToday > 0) Text(
-                    if (doneToday == 1) "واحد خلص النهاردة وخرج من الطابور — موجود في «كل الحجوزات» وفي سجل المريض."
-                    else "$doneToday خلصوا النهاردة وخرجوا من الطابور — موجودين في «كل الحجوزات» وفي سجل المريض.",
-                    style = TextStyle(fontSize = TS.meta, color = p.muted)
-                )
             }
         }
 
@@ -466,7 +463,14 @@ fun HomeScreen(state: AppState) {
                     } + if (d.isBefore(today)) " · متأخرة" else ""
                     Spacer(Modifier.height(8.dp))
                     Text("$head (${items.size})", style = TextStyle(fontSize = TS.meta, fontWeight = FontWeight.Bold, color = p.muted))
-                    items.forEach { f ->
+                    items.forEachIndexed { i, f ->
+                        // فاصل بين كل مريض واللي بعده: الكروت كانت ملزوقة في بعض،
+                        // والدكتور مش عارف فين بيخلص الشخص وفين يبدأ التاني.
+                        if (i > 0) HorizontalDivider(
+                            Modifier.padding(vertical = 6.dp),
+                            thickness = 0.8.dp,
+                            color = p.line.copy(alpha = 0.75f)
+                        )
                         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                             // الصفحة مابتكتبش `patientName` على مستند المتابعة (`app.js:6029`)،
                             // فالمتابعة اللي جاية من الصفحة كانت بتطلع في التطبيق من غير اسم.
@@ -664,6 +668,17 @@ fun HomeScreen(state: AppState) {
         Spacer(Modifier.height(12.dp))
     }
 
+    // ---- «مريض جديد»: ملف مريض بس، وبيفتح على ملفه زي الصفحة بعد الحفظ.
+    if (newPatientOpen) com.drbadr.myclinic.ui.patients.NewPatientDialog(
+        state = state,
+        onClose = { newPatientOpen = false },
+        onSaved = { pt ->
+            newPatientOpen = false
+            state.bumpRevision()
+            state.open(Route.PatientFile(pt.id))
+        }
+    )
+
     // ---- «خلص» من الطابور: نفس شاشة الحساب اللي شاشة الحجوزات بتفتحها، عشان الزيارة
     // والفلوس يتسجلوا. التحويل المباشر لـ`done` كان بيخرج الحجز من الطابور من غير حساب.
     checkoutFor?.let { b ->
@@ -825,13 +840,42 @@ fun PatientsScreen(state: AppState) {
         return
     }
     var query by remember { mutableStateOf("") }
+    var newPatientOpen by remember { mutableStateOf(false) }
+    val pal = LocalPalette.current
+    // المرآة مش observable: مريض اتسجل من هنا لازم يظهر في الليستة على طول، فالشاشة
+    // بتقرا العدّاد زي باقي الشاشات اللي بتكتب.
+    val rev = state.revision
     // الصفحة القديمة بتدور بالاسم أو بالرقم (app.js:2113): الدكتور على المكتب
     // بيلاقي المريض برقم الموبايل اللي في الواتساب، مش بالاسم بالظبط.
-    val patients = state.repo.patients().filter {
-        query.isBlank() || it.name.contains(query, ignoreCase = true) || it.phone.contains(query)
+    val patients = remember(rev, query) {
+        state.repo.patients().filter {
+            query.isBlank() || it.name.contains(query, ignoreCase = true) || it.phone.contains(query)
+        }
     }
 
     Column(Modifier.fillMaxSize()) {
+        // العنوان وزرار «+ مريض جديد» زي الصفحة (`app.js:2140`): العنوان يمين والزرار
+        // شماله، ممتلئ. الزرار بيفتح **نفس** فورم «مريض جديد» اللي في الرئيسية —
+        // تسجيل ملف بس، من غير حجز ومن غير طابور. مدخلين لفورم واحد.
+        Row(
+            Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("المرضى", style = TextStyle(fontSize = TS.pageTitle, fontWeight = FontWeight.Bold, color = pal.text))
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = pal.primaryDark,
+                modifier = Modifier.heightIn(min = 48.dp).clickable { newPatientOpen = true }
+            ) {
+                Box(Modifier.padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        "+ مريض جديد",
+                        style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold, color = pal.onFill)
+                    )
+                }
+            }
+        }
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -893,6 +937,17 @@ fun PatientsScreen(state: AppState) {
             }
         }
     }
+
+    // نفس الفورم اللي في الرئيسية — مش نسخة تانية.
+    if (newPatientOpen) com.drbadr.myclinic.ui.patients.NewPatientDialog(
+        state = state,
+        onClose = { newPatientOpen = false },
+        onSaved = { pt ->
+            newPatientOpen = false
+            state.bumpRevision()
+            state.open(Route.PatientFile(pt.id))
+        }
+    )
 }
 
 @Composable

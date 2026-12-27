@@ -3,10 +3,14 @@ package com.drbadr.myclinic
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.drbadr.myclinic.core.BookingStatus
@@ -14,6 +18,7 @@ import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.HomeScreen
+import com.drbadr.myclinic.ui.Route
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -80,5 +85,49 @@ class HomeQueueTapTest {
         for (label in listOf("حضر", "لم يحضر", "إلغاء المتابعة", "فتح")) {
             rule.onAllNodesWithText(label)[0].performScrollTo().assertHeightIsAtLeast(48.dp)
         }
+    }
+
+    /**
+     * «مريض جديد» من صفحة المرضى: نفس الفورم ونفس السلوك — ملف بس، مفيش حجز،
+     * ومفيش دخول للطابور.
+     */
+    @Test
+    fun thePatientsScreenButtonRegistersAFileAndNoBooking() {
+        val s = doctor()
+        val patientsBefore = s.repo.patients().size
+        val bookingsBefore = s.repo.bookings().size
+        render { com.drbadr.myclinic.ui.PatientsScreen(s) }
+
+        rule.onNodeWithText("+ مريض جديد").performClick()
+        rule.waitForIdle()
+        rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("سلمى فتحي")
+        rule.onNodeWithText("حفظ").performClick()
+        rule.waitForIdle()
+
+        assertEquals("المريض اتسجل", patientsBefore + 1, s.repo.patients().size)
+        assertEquals("ومفيش حجز اتضاف", bookingsBefore, s.repo.bookings().size)
+        assertTrue("وبيفتح على ملف المريض", s.route is Route.PatientFile)
+    }
+
+    /**
+     * «مريض جديد» بيسجّل ملف وخلاص: المريض بيزيد في صفحة المرضى، ومفيش حجز جديد
+     * في الطابور، والشاشة بتفتح على ملفه — نفس اللي الصفحة بتعمله (`app.js:5979-5982`).
+     */
+    @Test
+    fun newPatientRegistersAFileAndNoBooking() {
+        val s = doctor()
+        val patientsBefore = s.repo.patients().size
+        val bookingsBefore = s.repo.bookings().size
+        render { HomeScreen(s) }
+
+        rule.onAllNodesWithText("مريض جديد")[0].performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("سلمى فتحي")
+        rule.onNodeWithText("حفظ").performClick()
+        rule.waitForIdle()
+
+        assertEquals("المريض اتسجل في صفحة المرضى", patientsBefore + 1, s.repo.patients().size)
+        assertEquals("ومفيش حجز اتضاف — مش بيدخل طابور النهاردة", bookingsBefore, s.repo.bookings().size)
+        assertTrue("وبيفتح على ملف المريض زي الصفحة", s.route is Route.PatientFile)
     }
 }
