@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.layout
 
 import android.graphics.Bitmap
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -53,10 +54,33 @@ class BottomBarBandTest : LayoutTestBase() {
             rule.waitForIdle()
             Thread.sleep(600)
         }
-        tapDrawerRow("اقفل الآن")
-        rule.waitForIdle()
-        Thread.sleep(400)
+        // الدرج لازم يتقفل قبل أي قياس على البار. صف «اقفل الآن» ممكن يكون بره الشاشة
+        // عند 2.0 فالدوسة عليه بتضيع، والدرج بيفضل مفتوح — وساعتها البار مش على الشاشة
+        // والحكم بيطلع «التاب مش موجود»، وده كلام عن المكان الغلط. فبنقفل، ولو الدرج
+        // لسه مفتوح بنضغط «رجوع» (هو طبقة فوق الشاشة)، وبنتأكد قبل ما نكمل.
+        for (attempt in 1..3) {
+            tapDrawerRow("اقفل الآن")
+            rule.waitForIdle()
+            Thread.sleep(300)
+            if (rule.onAllNodesWithText("خروج").fetchSemanticsNodes().isEmpty()) break
+            pressBack()
+            rule.waitForIdle()
+            Thread.sleep(300)
+        }
         return was
+    }
+
+    /**
+     * البار على الشاشة فعلًا؟ ده الشرط الحقيقي، مش «الدرج مقفول»: «خروج» و«اقفل الآن»
+     * موجودين كمان في شاشة الإعدادات والإشعارات، فالسؤال بيهم بيغلط. التاب النشط
+     * بمساحة على الشاشة هو الدليل إن البار مرسوم ومش مغطّى.
+     */
+    private fun barIsVisible(): Boolean {
+        val byText = rule.onAllNodesWithText("الرئيسية").fetchSemanticsNodes()
+            .any { it.boundsInRoot.width > 1f && it.boundsInRoot.height > 1f }
+        if (byText) return true
+        return rule.onAllNodesWithContentDescription("الرئيسية").fetchSemanticsNodes()
+            .any { it.boundsInRoot.width > 1f }
     }
 
     @Test
@@ -64,6 +88,11 @@ class BottomBarBandTest : LayoutTestBase() {
         val screen = "bottom bar band"
         setFontScale(1.0f)
         val themeWas = pinDayMode()
+        if (!barIsVisible()) {
+            problem("$screen: the bar is not on the screen after three attempts to close the drawer — nothing about the band was measured")
+            finish("$screen [theme=day, was=$themeWas]")
+            return
+        }
         if (!tapTab("الرئيسية")) {
             problem("$screen: the home tab was not on screen, so the bar was never measured")
             finish(screen)
@@ -137,6 +166,11 @@ class BottomBarBandTest : LayoutTestBase() {
         val screen = "bottom bar indicator"
         setFontScale(1.0f)
         val themeWas = pinDayMode()
+        if (!barIsVisible()) {
+            problem("$screen: the bar is not on the screen after three attempts to close the drawer — nothing about the band was measured")
+            finish("$screen [theme=day, was=$themeWas]")
+            return
+        }
         if (!tapTab("الرئيسية")) {
             problem("$screen: the home tab was not on screen, so the bar was never measured")
             finish(screen)
