@@ -1,0 +1,328 @@
+12-27 15:35:24.387  5239  5281 I TestRunner: started: tatweelInTheQueryIsIgnored(com.drbadr.myclinic.HeaderSearchTest)
+12-27 15:35:24.392  5239  5281 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@aadbeaf]
+12-27 15:35:24.399  5239  5281 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-27 15:35:24.411   898   965 D SplashScreenView: Build android.window.SplashScreenView{406d806 V.E...... ......ID 0,0-0,0}
+12-27 15:35:24.411   898   965 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-27 15:35:24.411   898   965 D SplashScreenView: Branding: view: android.view.View{75ffec7 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-27 15:35:24.439   422   422 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-27 15:35:24.439  5239  5239 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d8c1443 in: PRE_ON_CREATE
+12-27 15:35:24.440  5239  5239 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-27 15:35:24.446  5239  5239 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d8c1443 in: CREATED
+12-27 15:35:24.446  5239  5239 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@d8c1443
+12-27 15:35:24.448  5239  5239 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d8c1443 in: STARTED
+12-27 15:35:24.448  5239  5239 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@d8c1443
+12-27 15:35:24.450  5239  5239 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d8c1443 in: RESUMED
+12-27 15:35:24.450  5239  5239 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@d8c1443
+12-27 15:35:24.533   898   990 D EGL_emulation: app_time_stats: avg=225.68ms min=18.48ms max=1330.69ms count=7
+12-27 15:35:24.555   544   563 W ziparchive: Unable to open '/data/app/~~x9-YBzhLAl5MPocw1vBFsQ==/com.drbadr.myclinic.demo-RlI5NJ3mmCN140oX9EzYbw==/base.dm': No such file or directory
+12-27 15:35:24.573   544  2027 I ImeTracker: com.drbadr.myclinic.demo:41ea2a18: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 15:35:24.573   544  2027 I ImeTracker: com.drbadr.myclinic.demo:41ea2a18: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 15:35:24.577  1659  1659 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-27 15:35:24.583  1659  1659 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-27 15:35:24.583  1659  1659 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-27 15:35:24.583  1659  1659 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-27 15:35:24.584  1659  1659 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-27 15:35:24.594   544   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +153ms
+12-27 15:35:24.646  1836  2421 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-27 15:35:24.651  1836  1836 E A       : Task 255 failed or timed out. Client 8076611779974203 disconnecting from SearchService!
+12-27 15:35:24.651  1836  1836 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-27 15:35:24.651  1836  1836 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-27 15:35:24.651  1836  1836 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-27 15:35:24.651  1836  1836 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-27 15:35:24.651  1836  1836 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-27 15:35:24.651  1836  1836 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-27 15:35:24.651  1836  1836 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-27 15:35:24.651  1836  1836 E A       : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-27 15:35:24.651  1836  1836 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 15:35:24.651  1836  1836 E A       : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 15:35:24.651  1836  1836 E A       : 	at android.os.Looper.loop(Looper.java:294)
+12-27 15:35:24.651  1836  1836 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 15:35:24.651  1836  1836 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 15:35:24.651  1836  1836 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 15:35:24.651  1836  1836 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 15:35:24.653  1836  2607 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-27 15:35:24.710  1836  2412 W A       : Corpus: GDD_APA_LIGHTWEIGHT_TOKENS is disabled
+12-27 15:35:24.725  1836  2409 I A       : Starting batch sync for corpora: [1014]
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: PERIODIC background task MDD_CELLULAR_CHARGING_TASK was cancelled.
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-27 15:35:24.752  1836  5779 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-27 15:35:24.881  5239  5239 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-27 15:35:24.888  1104  1372 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 15:35:24.888  1104  1372 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 15:35:24.888  1104  1372 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 1
+12-27 15:35:24.900   898   964 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@4286e92
+12-27 15:35:24.901   544  2026 W InputManager-JNI: Input channel object '2a66336 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-27 15:35:24.913  1836  2441 W SearchServiceCore: Abort, client detached.
+12-27 15:35:24.913  1836  2441 W SearchServiceCore: Abort, client detached.
+12-27 15:35:24.913  1836  2441 W SearchServiceCore: Abort, client detached.
+12-27 15:35:24.913  1836  2441 W SearchServiceCore: Abort, client detached.
+12-27 15:35:24.913  1836  2441 W SearchServiceCore: Abort, client detached.
+12-27 15:35:24.914  1178  2425 D OneSearchSuggestProvider: Shut down the binder channel
+12-27 15:35:24.918  1178  5584 I IPCThreadState: oneway function results for code 2 on binder at 0x746a34ae2220 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-27 15:35:24.927  1836  3139 I PBSessionCacheImpl: Deleted sessionId[8076611779974305] from persistence.
+12-27 15:35:24.937  1178  1223 I ImeTracker: com.google.android.apps.nexuslauncher:ecd2b3ce: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-27 15:35:24.941  1836  2408 W earchbox:search: Long monitor contention with owner BG Thread #1 (2409) at com.google.common.util.concurrent.cw com.google.android.libraries.geller.f.bl.a(com.google.protos.p.a.e)(PG:32) waiters=0 in com.google.common.util.concurrent.cw com.google.android.libraries.geller.f.bl.b(java.lang.String, java.lang.String, java.lang.String, com.google.common.b.iw, int, int, boolean) for 217ms
+12-27 15:35:24.942  1836  2408 I A       : Starting batch sync for corpora: [1004]
+12-27 15:35:24.944  1836  2411 I A       : Starting batch sync for corpora: [1015]
+12-27 15:35:24.950  5726  5735 W .gms.persistent: Suspending all threads took: 11.428ms
+12-27 15:35:24.962  5726  5735 I .gms.persistent: Background young concurrent copying GC freed 238591(14MB) AllocSpace objects, 4(80KB) LOS objects, 42% free, 16MB/29MB, paused 45us,11.521ms total 158.735ms
+12-27 15:35:24.995  1836  2409 I A       : Setting isLegacySQLite mode to false.
+12-27 15:35:24.998  1178  1223 I ImeTracker: com.google.android.apps.nexuslauncher:ecd2b3ce: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-27 15:35:25.086  1836  2421 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-27 15:35:25.089  1836  1836 E A       : Task 255 failed or timed out. Client 8076611779974213 disconnecting from SearchService!
+12-27 15:35:25.089  1836  1836 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-27 15:35:25.089  1836  1836 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-27 15:35:25.089  1836  1836 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-27 15:35:25.089  1836  1836 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-27 15:35:25.089  1836  1836 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-27 15:35:25.089  1836  1836 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-27 15:35:25.089  1836  1836 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-27 15:35:25.089  1836  1836 E A       : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-27 15:35:25.089  1836  1836 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 15:35:25.089  1836  1836 E A       : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 15:35:25.089  1836  1836 E A       : 	at android.os.Looper.loop(Looper.java:294)
+12-27 15:35:25.089  1836  1836 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 15:35:25.089  1836  1836 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 15:35:25.089  1836  1836 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 15:35:25.089  1836  1836 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 15:35:25.089  1836  2441 W SearchServiceCore: Abort, client detached.
+12-27 15:35:25.171   898   898 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: PERIODIC background task MDD_WIFI_CHARGING_TASK was cancelled.
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-27 15:35:25.236  1836  5779 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-27 15:35:25.266  5239  5239 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d8c1443 in: PAUSED
+12-27 15:35:25.266  5239  5239 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@d8c1443
+12-27 15:35:25.276  1836  2607 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-27 15:35:25.282   898   965 D SplashScreenView: Build android.window.SplashScreenView{346ca7 V.E...... ......ID 0,0-0,0}
+12-27 15:35:25.282   898   965 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-27 15:35:25.282   898   965 D SplashScreenView: Branding: view: android.view.View{f975554 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-27 15:35:25.284  1836  5796 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-27 15:35:25.298  1836  5779 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-27 15:35:25.304   422   422 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-27 15:35:25.331  5348  5381 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-27 15:35:25.346  1836  5779 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_SMART_ACTION_MODELS to true.
+12-27 15:35:25.351  1836  5779 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-27 15:35:25.362  1836  2421 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-27 15:35:25.362  1836  2421 I A       : There are 0 elements to delete from the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-27 15:35:25.362  1836  2607 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_HEAD_SUGGEST to true.
+12-27 15:35:25.362  1836  2421 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_HEAD_SUGGEST.
+12-27 15:35:25.362  1836  2421 I A       : There are 0 elements to delete from the server for corpus GDD_APA_HEAD_SUGGEST.
+12-27 15:35:25.363  1836  2424 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-27 15:35:25.363  1836  2424 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-27 15:35:25.366   898   990 D EGL_emulation: app_time_stats: avg=57.38ms min=6.29ms max=334.64ms count=17
+12-27 15:35:25.372  1836  5796 I A       : No previous syncToken for corpus GDD_APA_HEAD_SUGGEST found.
+12-27 15:35:25.374  1836  5794 I A       : No previous syncToken for corpus GDD_APA_BISTO found.
+12-27 15:35:25.374  1836  5779 I A       : No previous syncToken for corpus GDD_APA_SMART_ACTION_MODELS found.
+12-27 15:35:25.377   357  6616 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10132 0}
+12-27 15:35:25.378   357  6617 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-27 15:35:25.379   357  6614 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10132 0}
+12-27 15:35:25.380   357  6619 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-27 15:35:25.380   357  6618 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-27 15:35:25.380   357  6620 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-27 15:35:25.380   357  6615 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10132 0}
+12-27 15:35:25.380   357  6619 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-27 15:35:25.380   357  6620 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-27 15:35:25.380   357  6621 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-27 15:35:25.380   357  6621 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-27 15:35:25.380   357  6622 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-27 15:35:25.380   357  6622 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-27 15:35:25.395  5752  6182 W gle.android.gms: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] processing com.google.android.gms.droidguard.DroidGuardModuleInitIntentOperation for action com.google.android.chimera.IntentOperation.NEW_MODULE (5847) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 37.810s
+12-27 15:35:25.399  5752  5847 I Dtdi    : [DtdiModuleInitIntentOperation] Cannot initialize Device Discovery. Flag is disabled. [CONTEXT service_id=312 ]
+12-27 15:35:25.399  5752  5847 I Dtdi    : [DtdiModuleInitIntentOperation] Cannot initialize Spatial Orchestration. Flag is disabled. [CONTEXT service_id=312 ]
+12-27 15:35:25.400  5752  5847 I Dtdi    : [DtdiModuleInitIntentOperation] Cannot initialize Media Transfer. Flag is disabled. [CONTEXT service_id=312 ]
+12-27 15:35:25.403  5752  5847 I EnterpriseLoader: [ConditionsChecker] ZT config not present. [CONTEXT service_id=225 ]
+12-27 15:35:25.403  5752  5847 I EsimModuleInit: onHandleIntent action: com.google.android.chimera.IntentOperation.NEW_MODULE [CONTEXT service_id=333 ]
+12-27 15:35:25.404   357  6617 I resolv  : res_nsend: used send_dg 266 terrno: 0
+12-27 15:35:25.404   357  6617 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-27 15:35:25.404   357  6619 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7013448669d0
+12-27 15:35:25.404   357  6619 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-27 15:35:25.404   357  6621 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7013448669d0
+12-27 15:35:25.404   357  6621 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-27 15:35:25.404   357  6618 I resolv  : res_nsend: used send_dg 170 terrno: 0
+12-27 15:35:25.405   357  6618 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-27 15:35:25.405   357  6622 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x70150486bc70
+12-27 15:35:25.405   357  6622 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-27 15:35:25.407   357  6620 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x70150486bc70
+12-27 15:35:25.407   357  6620 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-27 15:35:25.412  1836  5779 D TrafficStats: tagSocket(162) with statsTag=0x0, statsUid=-1
+12-27 15:35:25.413  1836  2607 D TrafficStats: tagSocket(157) with statsTag=0x0, statsUid=-1
+12-27 15:35:25.414  1836  5794 D TrafficStats: tagSocket(188) with statsTag=0x0, statsUid=-1
+12-27 15:35:25.414   357  6624 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10128 0}
+12-27 15:35:25.416   357  6629 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-27 15:35:25.416   357  6629 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x701344868090
+12-27 15:35:25.416   357  6629 I resolv  : doQuery: rcode=0, ancount=8, return value=260
+12-27 15:35:25.419  5752  5847 I Fido    : [FidoInitIntentOperation] Initializing Fido module, InitRuntimeState=12
+12-27 15:35:25.422  5726  5726 I Fido    : [CableAuthenticatorChimeraService] Unregistering receiver.
+12-27 15:35:25.422  5726  5726 I Fido    : [CableAuthenticatorChimeraService] Registering broadcast receiver.
+12-27 15:35:25.425   357  6630 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-27 15:35:25.425   357  6630 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x70150486d690
+12-27 15:35:25.425   357  6630 I resolv  : doQuery: rcode=0, ancount=8, return value=164
+12-27 15:35:25.426  5752  6182 D TrafficStats: tagSocket(81) with statsTag=0x30001803, statsUid=-1
+12-27 15:35:25.426   357   392 E BpfHandler: Unsupported protocol: 1
+12-27 15:35:25.427  5726  5726 I Fido    : [AuthenticatorChimeraService] Unregistered the broadcast receiver [CONTEXT service_id=287 ]
+12-27 15:35:25.429  5752  6182 I TrafficStats: tagSocketFd(81, 805312515, -1) failed with errno-93
+12-27 15:35:25.519  5726  6506 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService started execution. cause:7 exec_start_elapsed_seconds: 167 [CONTEXT service_id=218 ]
+12-27 15:35:25.548  5726  6313 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService finished executing. cause:7 result: 1 elapsed_millis: 42 uptime_millis: 42 exec_start_elapsed_seconds: 167 [CONTEXT service_id=218 ]
+12-27 15:35:25.563   898   990 D EGL_emulation: app_time_stats: avg=98.66ms min=6.23ms max=288.70ms count=10
+12-27 15:35:25.564   544   563 W ziparchive: Unable to open '/data/app/~~Ocb6kscRWRRnkn_LK-L7nw==/com.drbadr.myclinic.demo.test-Jd-6IaXtGr3gThhYxu0RPg==/base.dm': No such file or directory
+12-27 15:35:25.565   544   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +314ms
+12-27 15:35:25.601  1104  1372 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 15:35:25.601  1104  1372 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 15:35:25.601  1104  1372 D BtGatt.ScanManager: uid 10128 isForeground true scanMode 1
+12-27 15:35:25.631  5726  6236 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_CONN_ALARM type: 2 triggerAtMillis: 191869]
+12-27 15:35:25.646   544  1780 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-27 15:35:25.649  1725  2032 I AiAiEcho: Predicting[0]:
+12-27 15:35:25.649  1725  2032 I AiAiEcho: EchoTargets:
+12-27 15:35:25.649  1725  2032 I AiAiEcho: Filtered by AiAi flag check:
+12-27 15:35:25.649  1725  2032 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-27 15:35:25.650  5726  6313 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 167 [CONTEXT service_id=218 ]
+12-27 15:35:25.656  1178  2425 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=165, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@ea15f65
+12-27 15:35:25.658  5726  6313 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 57 uptime_millis: 57 exec_start_elapsed_seconds: 167 [CONTEXT service_id=218 ]
+12-27 15:35:25.673  1725  2032 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-27 15:35:25.687  1836  2421 I A       : group apa_head_suggest not present without account in *
+12-27 15:35:25.718  5726  5735 I .gms.persistent: Background concurrent copying GC freed 336583(17MB) AllocSpace objects, 0(0B) LOS objects, 49% free, 13MB/26MB, paused 43us,23us total 139.403ms
+12-27 15:35:25.725  1836  2421 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.042S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT2M20.35S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT2M5.217S (ONE_TO_FIVE_MINUTES))
+12-27 15:35:25.729  1836  2421 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-27 15:35:25.747  1836  1836 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-27 15:35:25.779  5239  5297 D OpenGLRenderer: endAllActiveAnimators on 0x746954b4fd80 (UnprojectedRipple) with handle 0x746a34affc80
+12-27 15:35:25.794  5752  5847 W ChimeraUtils: Module com.google.android.gms.growth missing resource growth_module_display_name(0)
+12-27 15:35:25.799  5752  5847 W ChimeraUtils: Module com.google.android.gms.growth missing resource growth_module_display_name(0)
+12-27 15:35:25.814   544   617 I ImeTracker: com.google.android.apps.nexuslauncher:63883927: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 15:35:25.814   544   617 I ImeTracker: com.google.android.apps.nexuslauncher:63883927: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 15:35:25.815  5239  5239 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d8c1443 in: STOPPED
+12-27 15:35:25.815  5239  5239 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@d8c1443
+12-27 15:35:25.820  1659  1659 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-27 15:35:25.820  1659  1659 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-27 15:35:25.820  1659  1659 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-27 15:35:25.820  1659  1659 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-27 15:35:25.821  1836  2441 I A       : Using proto config with mendel
+12-27 15:35:25.821  1836  2441 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-27 15:35:25.822  1836  2441 I A       : Using proto config with mendel
+12-27 15:35:25.827  1659  1659 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-27 15:35:25.833  5239  5239 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@d8c1443 in: DESTROYED
+12-27 15:35:25.833  5239  5239 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-27 15:35:25.833  5239  5239 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@6a23597
+12-27 15:35:25.855   544   617 W InputManager-JNI: Input channel object '22d6ad3 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-27 15:35:25.869  5726  6632 I FontLog : Updating from directory version 0 to 25 from disk [CONTEXT service_id=132 ]
+12-27 15:35:25.876  3136  3548 D TrafficStats: tagSocket(81) with statsTag=0x1803, statsUid=10128
+12-27 15:35:25.894  5752  6626 I SnapshotHandler: Unable to retrieve flag snapshot for com.google.android.gms.inappreach#com.google.android.gms, using defaults.
+12-27 15:35:25.921  5726  6283 I FontLog : Using directory in FlatBuffer format [CONTEXT service_id=132 ]
+12-27 15:35:25.964  5752  5880 I Icing   : MaintenanceDriver: Registering all GCM Tasks.
+12-27 15:35:25.980   898   964 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@9b12c43
+12-27 15:35:25.982   544  2026 W InputManager-JNI: Input channel object 'c310932 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-27 15:35:26.005  5239  5281 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@aadbeaf]
+12-27 15:35:26.014  5239  5281 E TestRunner: failed: tatweelInTheQueryIsIgnored(com.drbadr.myclinic.HeaderSearchTest)
+12-27 15:35:26.014  5239  5281 E TestRunner: ----- begin exception -----
+12-27 15:35:26.044  1178  1200 I s.nexuslauncher: NativeAlloc concurrent copying GC freed 66014(4378KB) AllocSpace objects, 2(112KB) LOS objects, 49% free, 5720KB/11MB, paused 25us,16us total 270.932ms
+12-27 15:35:26.047  5239  5281 E TestRunner: java.lang.AssertionError: Failed to perform text input.
+12-27 15:35:26.047  5239  5281 E TestRunner: Can't retrieve node at index '0' of 'SetText is defined'
+12-27 15:35:26.047  5239  5281 E TestRunner: There are no existing nodes for that selector.
+12-27 15:35:26.047  5239  5281 E TestRunner:
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at com.drbadr.myclinic.HeaderSearchTest.type(HeaderSearchTest.kt:115)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at com.drbadr.myclinic.HeaderSearchTest.assertFinds(HeaderSearchTest.kt:125)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at com.drbadr.myclinic.HeaderSearchTest.tatweelInTheQueryIsIgnored(HeaderSearchTest.kt:166)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:66)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-27 15:35:26.047  5239  5281 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-27 15:35:26.047  5239  5281 E TestRunner: ----- end exception -----
+12-27 15:35:26.048  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.048  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.050  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.050  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.050  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.050  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.061  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.061  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.061  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.062  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.062  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.062  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.062  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.062  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.062  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.062  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.062  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.062  1178  1202 W System  : A resource failed to call release.
+12-27 15:35:26.075   544  1899 I RemoteProvisionSysSvc: getRegistration(android.hardware.security.keymint.IRemotelyProvisionedComponent/default)
+12-27 15:35:26.137  5239  5281 I TestRunner: finished: tatweelInTheQueryIsIgnored(com.drbadr.myclinic.HeaderSearchTest)
