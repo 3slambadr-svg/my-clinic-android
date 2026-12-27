@@ -1,0 +1,274 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDemoBuild UP-TO-DATE
+> Task :app:generateDemoBuildConfig UP-TO-DATE
+> Task :app:checkDemoAarMetadata UP-TO-DATE
+> Task :app:generateDemoResValues UP-TO-DATE
+> Task :app:mapDemoSourceSetPaths UP-TO-DATE
+> Task :app:generateDemoResources UP-TO-DATE
+> Task :app:mergeDemoResources UP-TO-DATE
+> Task :app:packageDemoResources UP-TO-DATE
+> Task :app:parseDemoLocalResources UP-TO-DATE
+> Task :app:createDemoCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDemo UP-TO-DATE
+> Task :app:processDemoMainManifest UP-TO-DATE
+> Task :app:processDemoManifest UP-TO-DATE
+> Task :app:processDemoManifestForPackage UP-TO-DATE
+> Task :app:processDemoResources UP-TO-DATE
+> Task :app:compileDemoKotlin UP-TO-DATE
+> Task :app:javaPreCompileDemo UP-TO-DATE
+> Task :app:compileDemoJavaWithJavac UP-TO-DATE
+> Task :app:bundleDemoClassesToCompileJar UP-TO-DATE
+> Task :app:preDemoAndroidTestBuild SKIPPED
+> Task :app:processDemoAndroidTestManifest UP-TO-DATE
+> Task :app:generateDemoAndroidTestBuildConfig UP-TO-DATE
+> Task :app:checkDemoAndroidTestAarMetadata UP-TO-DATE
+> Task :app:generateDemoAndroidTestResValues UP-TO-DATE
+> Task :app:mapDemoAndroidTestSourceSetPaths UP-TO-DATE
+> Task :app:generateDemoAndroidTestResources UP-TO-DATE
+> Task :app:mergeDemoAndroidTestResources UP-TO-DATE
+> Task :app:processDemoAndroidTestResources UP-TO-DATE
+> Task :app:compileDemoAndroidTestKotlin UP-TO-DATE
+> Task :app:javaPreCompileDemoAndroidTest UP-TO-DATE
+> Task :app:compileDemoAndroidTestJavaWithJavac UP-TO-DATE
+> Task :app:mergeDemoShaders UP-TO-DATE
+> Task :app:compileDemoShaders NO-SOURCE
+> Task :app:generateDemoAssets UP-TO-DATE
+> Task :app:mergeDemoAssets UP-TO-DATE
+> Task :app:compressDemoAssets UP-TO-DATE
+> Task :app:desugarDemoFileDependencies UP-TO-DATE
+> Task :app:dexBuilderDemo UP-TO-DATE
+> Task :app:mergeDemoGlobalSynthetics UP-TO-DATE
+> Task :app:processDemoJavaRes UP-TO-DATE
+> Task :app:mergeDemoJavaResource UP-TO-DATE
+> Task :app:checkDemoDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDemo UP-TO-DATE
+> Task :app:mergeLibDexDemo UP-TO-DATE
+> Task :app:mergeProjectDexDemo UP-TO-DATE
+> Task :app:mergeDemoJniLibFolders UP-TO-DATE
+> Task :app:mergeDemoNativeLibs UP-TO-DATE
+> Task :app:stripDemoDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDemo UP-TO-DATE
+> Task :app:writeDemoAppMetadata UP-TO-DATE
+> Task :app:writeDemoSigningConfigVersions UP-TO-DATE
+> Task :app:packageDemo UP-TO-DATE
+> Task :app:createDemoApkListingFileRedirect UP-TO-DATE
+> Task :app:mergeDemoAndroidTestShaders UP-TO-DATE
+> Task :app:compileDemoAndroidTestShaders NO-SOURCE
+> Task :app:generateDemoAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDemoAndroidTestAssets UP-TO-DATE
+> Task :app:compressDemoAndroidTestAssets UP-TO-DATE
+> Task :app:desugarDemoAndroidTestFileDependencies UP-TO-DATE
+> Task :app:dexBuilderDemoAndroidTest UP-TO-DATE
+> Task :app:mergeDemoAndroidTestGlobalSynthetics UP-TO-DATE
+> Task :app:processDemoAndroidTestJavaRes UP-TO-DATE
+> Task :app:mergeDemoAndroidTestJavaResource UP-TO-DATE
+> Task :app:checkDemoAndroidTestDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDemoAndroidTest UP-TO-DATE
+> Task :app:mergeLibDexDemoAndroidTest UP-TO-DATE
+> Task :app:mergeProjectDexDemoAndroidTest UP-TO-DATE
+> Task :app:mergeDemoAndroidTestJniLibFolders UP-TO-DATE
+> Task :app:mergeDemoAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDemoAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDemoAndroidTest UP-TO-DATE
+> Task :app:writeDemoAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :app:packageDemoAndroidTest UP-TO-DATE
+> Task :app:createDemoAndroidTestApkListingFileRedirect UP-TO-DATE
+[EmulatorConsole]: Failed to start Emulator console for 5554
+
+> Task :app:connectedDemoAndroidTest
+Starting 119 tests on emulator-5554 - 14
+
+emulator-5554 - 14 Tests 3/119 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 7/119 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 12/119 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 16/119 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 21/119 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 25/119 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 28/119 completed. (0 skipped) (0 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.LiveRefreshTest > aBookingDeletedOnAnotherClientStopsBeingOfferedHere[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: the home still counts a booking that was deleted on the other client. The app has no snapshot listener, so the deleted booking stays on screen and the next tap on it writes it back as a booking with no patient. Repo error: none
+	at com.drbadr.myclinic.LiveRefreshTest.aBookingDeletedOnAnotherClientStopsBeingOfferedHere(LiveRefreshTest.kt:272)
+
+emulator-5554 - 14 Tests 29/119 completed. (0 skipped) (1 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.LiveRefreshTest > aPaymentTakenOnAnotherClientReachesTheOpenScreen[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: the home still shows 0 ج.م twenty seconds after another client wrote a 300 ج.م payment. The app reads once at sign-in and has no snapshot listener, and SyncWorker returns early while the app is in the foreground. Repo error: none
+	at com.drbadr.myclinic.LiveRefreshTest.aPaymentTakenOnAnotherClientReachesTheOpenScreen(LiveRefreshTest.kt:220)
+
+emulator-5554 - 14 Tests 32/119 completed. (0 skipped) (2 failed)
+emulator-5554 - 14 Tests 35/119 completed. (0 skipped) (2 failed)
+emulator-5554 - 14 Tests 39/119 completed. (0 skipped) (2 failed)
+emulator-5554 - 14 Tests 45/119 completed. (0 skipped) (2 failed)
+emulator-5554 - 14 Tests 51/119 completed. (0 skipped) (2 failed)
+emulator-5554 - 14 Tests 57/119 completed. (0 skipped) (2 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.QueuedPaymentRestartTest > a_seedPhasePutsAPaymentInTheQueue[emulator-5554 - 14] [33mSKIPPED [0m
+
+com.drbadr.myclinic.QueuedPaymentRestartTest > b_readPhaseShowsTheRowAfterARealRestart[emulator-5554 - 14] [33mSKIPPED [0m
+
+emulator-5554 - 14 Tests 65/119 completed. (2 skipped) (2 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.QueuedPaymentRestartTest > c_readPhaseWithoutTheQueueShowsNothingQueued[emulator-5554 - 14] [33mSKIPPED [0m
+
+emulator-5554 - 14 Tests 69/119 completed. (3 skipped) (2 failed)
+emulator-5554 - 14 Tests 71/119 completed. (3 skipped) (2 failed)
+emulator-5554 - 14 Tests 73/119 completed. (3 skipped) (2 failed)
+emulator-5554 - 14 Tests 75/119 completed. (3 skipped) (2 failed)
+emulator-5554 - 14 Tests 76/119 completed. (3 skipped) (2 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.layout.BidiAndFormatTest > sevenDigitMoneyKeepsItsCurrencyOnTheLeft[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: payments
+	prerequisite not met: «1,000,000» on payments — the node is in the tree with no area on screen (scrolled out or clipped), so neither the digit order nor the currency position was measured
+
+emulator-5554 - 14 Tests 77/119 completed. (3 skipped) (3 failed)
+emulator-5554 - 14 Tests 79/119 completed. (3 skipped) (3 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.layout.BottomBarBandTest > theLabelRowIsNotALighterBandThanThePill[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: bottom bar band
+	bottom bar band: the home tab was not on screen, so the bar was never measured
+
+com.drbadr.myclinic.layout.BottomBarBandTest > theOpenTabHasAnIndicatorOfItsOwn[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: bottom bar indicator
+	bottom bar indicator: the home tab was not on screen, so the bar was never measured
+
+emulator-5554 - 14 Tests 81/119 completed. (3 skipped) (5 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.layout.BottomBarInsetTest > errorLogLastRowIsNotUnderTheBarAtFont2[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: error log, font 2.0
+	shot inset-error_log-no-bar: could not write the frame (Cannot run onActivity since Activity has been destroyed already) in /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence
+
+emulator-5554 - 14 Tests 82/119 completed. (3 skipped) (6 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.layout.BottomBarInsetTest > notificationsLastRowIsNotUnderTheBarAtFont2[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: notifications, font 2.0
+	shot inset-notifications-no-bar: could not write the frame (Cannot run onActivity since Activity has been destroyed already) in /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence
+
+emulator-5554 - 14 Tests 83/119 completed. (3 skipped) (7 failed)
+emulator-5554 - 14 Tests 84/119 completed. (3 skipped) (7 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.layout.BottomBarInsetTest > settingsLastRowIsNotUnderTheBarAtFont2[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: settings, font 2.0
+	shot inset-settings-no-bar: could not write the frame (Cannot run onActivity since Activity has been destroyed already) in /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence
+
+emulator-5554 - 14 Tests 86/119 completed. (3 skipped) (8 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.layout.BottomBarLabelsTest > theFiveLabelsAtFontTwoAreNotCut[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: the five bottom-bar labels at font 2.0
+	bar at 384x592dp font 2.0: «الحجوزات» is nowhere in the bottom bar
+
+emulator-5554 - 14 Tests 87/119 completed. (3 skipped) (9 failed)
+emulator-5554 - 14 Tests 88/119 completed. (3 skipped) (9 failed)
+emulator-5554 - 14 Tests 89/119 completed. (3 skipped) (9 failed)
+emulator-5554 - 14 Tests 90/119 completed. (3 skipped) (9 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.layout.ExtremeDataLayoutTest > queueRowHoldsTheLongNameAtFontScale2[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: home queue at font 2.0
+	home queue at 384x592dp font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» at 60,834..708,976px ends in an ellipsis (flags overflowW=false overflowH=true lines=2 ellipsized=true paragraph=648x142 box=648x142 node=648x142): «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل»
+
+emulator-5554 - 14 Tests 91/119 completed. (3 skipped) (10 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.layout.ExtremeDataLayoutTest > patientsRowKeepsTheNameAndTheAmountApartAtBothScales[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: patients row
+	patients row at font 2.0: the long-named patient is nowhere in the list, so there is no row to measure
+
+emulator-5554 - 14 Tests 92/119 completed. (3 skipped) (11 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.layout.ExtremeDataLayoutTest > patientsListHoldsBothExtremeNamesAtFontScale2[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: patients list at font 2.0
+	patients list at font 2.0: «أحمد محمود عبد الرحمن السيد إبراهيم عبد الله حسن الشافعي بدر الدين الطويل» is nowhere on the screen — the row was not created, or the screen does not draw it
+
+emulator-5554 - 14 Tests 93/119 completed. (3 skipped) (12 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.layout.ExtremeDataLayoutTest > patientFileShowsTheLongNameWholeAtBothScales[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: patient file
+	prerequisite not met: patient file at font 2.0 — the long-named patient row is not on the list
+
+emulator-5554 - 14 Tests 94/119 completed. (3 skipped) (13 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.layout.ExtremeDataLayoutTest > sevenDigitAmountKeepsItsCurrencyOnTheLeft[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: payments
+	prerequisite not met: «1,000,000» on payments — the node is in the tree with no area on screen (scrolled out or clipped), so neither the digit order nor the currency position was measured
+
+emulator-5554 - 14 Tests 95/119 completed. (3 skipped) (14 failed)
+emulator-5554 - 14 Tests 96/119 completed. (3 skipped) (14 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.layout.FontScaleSweepTest > everyDrawerScreenAtFontScale2[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: every drawer screen at font 2.0
+	drawer الحسابات at 384x592dp font 2.0: «مفيش مرضى · 200 ج.م في المتابعة» overflows its height (flags overflowW=false overflowH=true lines=2 ellipsized=false paragraph=184x110 box=184x110 node=184x110): «مفيش مرضى · 200 ج.م في المتابعة»
+
+emulator-5554 - 14 Tests 97/119 completed. (3 skipped) (15 failed)
+emulator-5554 - 14 Tests 98/119 completed. (3 skipped) (15 failed)
+emulator-5554 - 14 Tests 100/119 completed. (3 skipped) (15 failed)
+emulator-5554 - 14 Tests 101/119 completed. (3 skipped) (15 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.notify.LiveDeliveryProofTest > aBookingFromAnotherClientReachesTheAppWhileItIsInTheBackground[emulator-5554 - 14] [33mSKIPPED [0m
+
+com.drbadr.myclinic.notify.LiveServiceProofTest > thePermanentNotificationSaysOnlyThatTheClinicIsRunning[emulator-5554 - 14] [33mSKIPPED [0m
+
+emulator-5554 - 14 Tests 114/119 completed. (5 skipped) (15 failed)
+emulator-5554 - 14 Tests 115/119 completed. (5 skipped) (15 failed)
+emulator-5554 - 14 Tests 116/119 completed. (5 skipped) (15 failed)
+emulator-5554 - 14 Tests 117/119 completed. (5 skipped) (15 failed)
+emulator-5554 - 14 Tests 118/119 completed. (5 skipped) (15 failed)
+emulator-5554 - 14 Tests 121/119 completed. (5 skipped) (15 failed)
+emulator-5554 - 14 Tests 122/119 completed. (5 skipped) (15 failed)
+Finished 124 tests on emulator-5554 - 14
+
+> Task :app:connectedDemoAndroidTest
+Tests on emulator-5554 - 14 failed: There was 15 failure(s).
+
+> Task :app:connectedDemoAndroidTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798347582165.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:connectedDemoAndroidTest'.
+> There were failing tests. See the report at: file:///home/runner/work/my-clinic-android/my-clinic-android/app/build/reports/androidTests/connected/demo/index.html
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 10m 58s
+67 actionable tasks: 1 executed, 66 up-to-date
