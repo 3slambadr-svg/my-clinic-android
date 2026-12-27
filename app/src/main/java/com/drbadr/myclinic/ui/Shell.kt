@@ -400,14 +400,10 @@ fun ClinicBottomBar(
                 // درجة، واللي وراه هو اللي بيدي اللون. ده اللي شال الأخضر.
                 // وفي الليل اللون مرفوع (1C2126) مش أسود: الأسود على صفحة سودا
                 // بيبان خرم مش لوح — الشريط لازم يبان سطح فوق الصفحة.
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            p.glassVeil.copy(alpha = if (dark) 0.66f else 0.50f),
-                            p.glassVeil.copy(alpha = if (dark) 0.72f else 0.62f)
-                        )
-                    )
-                )
+                // **لون واحد، مش تدرّج.** التدرّج الأبيض ٠٫٥٠→٠٫٦٢ كان بيرسم فرق
+                // سطوع أفقي جوه الحباية عند سطر التسميات — ده الشريط اللي الدكتور شايفه.
+                // بلاطة واحدة بلون واحد مالهاش حافة أفقية جواها، فمفيش شريط يتكوّن أصلاً.
+                .background(p.glassVeil.copy(alpha = if (dark) 0.70f else 0.58f))
                 .border(
                     1.2.dp,
                     androidx.compose.ui.graphics.Color.White.copy(alpha = if (dark) 0.59f else 0.75f),

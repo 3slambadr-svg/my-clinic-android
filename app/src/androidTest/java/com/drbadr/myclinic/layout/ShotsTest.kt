@@ -71,4 +71,20 @@ class ShotsTest : LayoutTestBase() {
         shot("lock-screen-f1.0")
         finish("lock screen")
     }
+
+    /** الشريط في آخر شاشة حقيقية، على 1.0 و2.0 — الإطار اللي بيتحكم على «الزجاج» والشريط. */
+    @Test
+    fun bottomBarFrame() {
+        listOf(1.0f, 2.0f).forEach { scale ->
+            setFontScale(scale)
+            if (!tapTab("الرئيسية")) {
+                skippedStep("bottom bar at $scale", "the home tab was not on screen")
+                return@forEach
+            }
+            rule.waitForIdle()
+            Thread.sleep(500)
+            shot("bottom-bar-f$scale")
+        }
+        finish("bottom bar")
+    }
 }
