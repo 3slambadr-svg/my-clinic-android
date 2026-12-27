@@ -547,6 +547,26 @@ def wait_text(needles, timeout=20.0):
     return False, int((time.time() - t0) * 1000), xml
 
 
+def poll_until(read, needles, timeout=6.0, gap=0.5):
+    """Poll a reader until every needle is in the texts it returns.
+
+    read() -> list[str]. Returns (ok, ms, texts). This exists because a single read is a
+    real bug: an ack row is written asynchronously and a snackbar is transient, so one
+    frame either catches the word or reports a working app as broken. The ms is reported
+    with the verdict so a PASS that needed 3 s and one that landed on the first frame are
+    told apart.
+    """
+    t0 = time.time()
+    t = read()
+    while True:
+        if all(any(nd in x for x in t) for nd in needles):
+            return True, int((time.time() - t0) * 1000), t
+        if (time.time() - t0) >= timeout:
+            return False, int((time.time() - t0) * 1000), t
+        time.sleep(gap)
+        t = read()
+
+
 def wait_text_any(needles, timeout=8.0):
     t0 = time.time()
     xml = ui()
@@ -2693,15 +2713,20 @@ def run_money():
     # api34-small-bigfont reads «اتحفظ على الجهاز — مستني يتبعت للسحابة») and gone by the time the
     # driver navigated back to the payments screen, which is how C20e read «no row reads اتحفظ»
     # on two lanes. Read the ack where it is said, and keep the later screen as a fallback.
-    t = texts(ui())
-    if not any(cfg["ackedWord"] in x for x in t):
+    # The read is polled, not taken once: the row is written asynchronously, so a single frame
+    # after the tap says nothing about whether it will appear. How long the wait took is in the
+    # detail, because «found on the first frame» and «found after 3 s» are different evidence.
+    acked, ms, t = poll_until(lambda: texts(ui()), [cfg["ackedWord"]], timeout=6.0)
+    where = "at the save, after %d ms" % ms
+    if not acked:
         ensure_home()
         open_nav(cfg["navPayments"], d, "payments_ack")
-        t = texts(ui())
+        acked, ms, t = poll_until(lambda: texts(ui()), [cfg["ackedWord"]], timeout=6.0)
+        where = "on the payments screen, after %d ms" % ms
     check(ids["e"], names["e"],
-          "PASS" if any(cfg["ackedWord"] in x for x in t) else "FAIL",
-          ("the row reads «%s»" % cfg["ackedWord"]) if any(cfg["ackedWord"] in x for x in t)
-          else "no row reads «%s»; state words on screen: %s"
+          "PASS" if acked else "FAIL",
+          ("the row reads «%s» (%s)" % (cfg["ackedWord"], where)) if acked
+          else "no row reads «%s» in 6 s at the save or on the payments screen; state words on screen: %s"
                % (cfg["ackedWord"], " | ".join([x for x in t if "حفظ" in x or "تبعت" in x][:4]) or "none"), d)
 
     # «مدفوعات النهاردة» في الصفحة وضع من أوضاع الحسابات، مش كارت في الشاشة الافتراضية —

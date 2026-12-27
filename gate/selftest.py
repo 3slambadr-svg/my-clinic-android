@@ -157,6 +157,24 @@ def main():
        and cbox[3] > drive._c28_keyboard_top(COVERED),
        "control ends %s, keyboard %s" % (cbox[3] if cbox else None, drive._c28_keyboard_top(COVERED)))
 
+    # C20e: the ack is read over a few frames, not one. A reader that only says the word on
+    # its third frame must still pass (that is the red on api35-pixel7 and api30-pixel4), one
+    # that never says it must fail, and both report how long they waited.
+    frames = [["مفيش حاجة"], ["مفيش حاجة"], ["اتحفظ على الجهاز — مستني يتبعت للسحابة"]]
+    state = {"n": 0}
+
+    def reader():
+        i = min(state["n"], len(frames) - 1)
+        state["n"] += 1
+        return frames[i]
+
+    a_ok, a_ms, a_last = drive.poll_until(reader, ["اتحفظ"], timeout=2.0, gap=0.01)
+    ok("c20e_ack_read_over_several_frames", a_ok and state["n"] >= 3,
+       "reads %d, ms %d" % (state["n"], a_ms))
+    n_ok, n_ms, n_last = drive.poll_until(lambda: ["مفيش حاجة"], ["اتحفظ"], timeout=0.05, gap=0.01)
+    ok("c20e_ack_absent_still_fails", not n_ok and n_last == ["مفيش حاجة"],
+       "ms %d, last %s" % (n_ms, n_last))
+
     total = sum(1 for l in _LINES if l.startswith("SELFTEST"))
     print("::notice::selftest: %d checks, %d failed" % (total, len(FAILED)))
     return 0 if not FAILED else 1
