@@ -45,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -73,8 +74,31 @@ import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Refusal
 import com.drbadr.myclinic.core.refuse
 import com.drbadr.myclinic.core.Visit
+import com.drbadr.myclinic.core.FollowUp
+import com.drbadr.myclinic.core.PeriodMovements
+import com.drbadr.myclinic.core.PeriodPatients
+import com.drbadr.myclinic.ui.reports.CashNetCard
+import com.drbadr.myclinic.ui.reports.DailyChart
+import com.drbadr.myclinic.ui.reports.MonthChart
+import com.drbadr.myclinic.ui.reports.MethodBucketsCard
+import com.drbadr.myclinic.ui.reports.MonthTable
+import com.drbadr.myclinic.ui.reports.MoneyInCard
+import com.drbadr.myclinic.ui.reports.PatientsCounterCard
+import com.drbadr.myclinic.ui.reports.PatientsTable
+import com.drbadr.myclinic.ui.reports.PaymentsTable
+import com.drbadr.myclinic.ui.reports.PeriodExpenseList
+import com.drbadr.myclinic.ui.reports.PeriodLine
+import com.drbadr.myclinic.ui.reports.PeriodPairCells
+import com.drbadr.myclinic.ui.reports.ReportStat
+import com.drbadr.myclinic.ui.reports.TodayPatientsCard
+import com.drbadr.myclinic.ui.reports.TodayPayersCard
+import com.drbadr.myclinic.ui.reports.daysWord
+import com.drbadr.myclinic.ui.reports.monthLabel
+import com.drbadr.myclinic.ui.reports.visitsWord
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.launch
 
 /** الكارت بقى كارت التطبيق القديم: نصف قطر 16، حد 1dp، حشو 16، ارتفاع 4. */
@@ -454,6 +478,12 @@ fun HomeScreen(state: AppState) {
                                             due = today.plusDays(every.toLong()),
                                             everyDays = every,
                                             missedCount = 0,
+                                            // الحضور بيتسجل زي الصفحة بالحرف (`app.js:5213`):
+                                            // `lastAction` و`lastActionAt`. من غيرهم التقرير
+                                            // مابيعرفش إن المريض حضر (SPEC 5.7 / M9)،
+                                            // والعدّاد بيبقى ناقص.
+                                            lastAction = FollowUp.ATTENDED,
+                                            lastActionAt = Instant.now(),
                                             // «المتابعة ترجع زي ما كانت» لازم يكون فيه حاجة
                                             // متسجلة تقول كانت إمتى: بنحفظ تاريخها الأصلي مرة
                                             // واحدة قبل أول تقديم، ومسح الحجز بيرجّعها عليه.
@@ -476,7 +506,14 @@ fun HomeScreen(state: AppState) {
                                         ).show()
                                     } else {
                                         state.repo.addFollowUp(
-                                            f.copy(due = today.plusDays(1), missedCount = f.missedCount + 1)
+                                            f.copy(
+                                                due = today.plusDays(1),
+                                                missedCount = f.missedCount + 1,
+                                                // «لم يحضر» كمان بتتسجل بنفس الحقلين زي الصفحة
+                                                // (`app.js:5242`) — الغياب إجراء على المتابعة.
+                                                lastAction = FollowUp.MISSED,
+                                                lastActionAt = Instant.now()
+                                            )
                                         )
                                         state.bumpRevision()
                                     }
@@ -908,6 +945,12 @@ fun ReportsScreen(state: AppState) {
         "شهر" -> today.withDayOfMonth(1) to today
         else -> if (customFrom != null && customTo != null && !customTo.isBefore(customFrom)) customFrom to customTo else null
     }
+    // عنوان الفترة زي الصفحة بالحرف («آخر 7 أيام» مش «أسبوع»).
+    val periodLabel = when (period) {
+        "أسبوع" -> "آخر 7 أيام"
+        "شهر" -> "الشهر ده"
+        else -> period
+    }
     fun inRange(at: java.time.Instant): Boolean {
         val r = range ?: return false
         // `LocalDate.ofInstant` is API 34. On Android 10 it does not exist and the call throws
@@ -927,17 +970,46 @@ fun ReportsScreen(state: AppState) {
     val loadFailed = state.repo.loadError()
     val dataOk = ready && !couldNotRead && loadFailed == null
     // كل رقم من `Money` — الشاشة بتعرض ومابتجمعش (SPEC 5.1 و5.7). «قيمة الخدمات»
-    // رقم تاني غير الدخل: اللي **اتعمل** في الفترة، مش اللي اتدفع (SPEC 4.10)،
-    // والحساب بتاعه كان موجود في `periodTotals` ومحدش بيقراه.
+    // رقم تاني غير الدخل: اللي **اتعمل** في الفترة، مش اللي اتدفع (SPEC 4.10).
     // المفاتيح دي كمان هي اللي بتخلي أي كتابة أو ضغطة «تحديث» ترجّع الأرقام تتحسب.
     val revision = state.revision
     var refreshTick by remember { mutableStateOf(0) }
+    // «شوف كل N دفعة» بترجع مقفولة لما الفترة تتغير — قايمة مفتوحة من فترة تانية
+    // بتخلي الشاشة تفتح على 98 سطر بدل ملخص.
+    var paymentsExpanded by remember(period, range) { mutableStateOf(false) }
     val totals = remember(state.repo, revision, refreshTick, range, dataOk) {
         if (dataOk && range != null) money.periodTotals(range.first, range.second) else null
     }
     val payments = remember(state.repo, revision, refreshTick, range, dataOk) {
         if (!dataOk || range == null) emptyList()
         else state.repo.patients().flatMap { state.repo.paymentsOf(it.id) }.filter { inRange(it.at) }
+    }
+    val movements = remember(state.repo, revision, refreshTick, range, dataOk) {
+        if (dataOk && range != null) money.periodMovements(range.first, range.second) else null
+    }
+    val patientsIn = remember(state.repo, revision, refreshTick, range, dataOk) {
+        if (dataOk && range != null) money.periodPatients(range.first, range.second) else null
+    }
+    val daily = remember(state.repo, revision, refreshTick, range, dataOk) {
+        if (dataOk && range != null) money.dailySeries(range.first, range.second) else null
+    }
+    val months = remember(state.repo, revision, refreshTick, dataOk) {
+        if (dataOk) money.monthSeries() else emptyList()
+    }
+    val patientTable = remember(state.repo, revision, refreshTick, range, dataOk) {
+        if (dataOk && range != null) money.periodPatientTable(range.first, range.second) else null
+    }
+    val payers = remember(state.repo, revision, refreshTick, range, dataOk) {
+        if (dataOk && range != null) money.payers(range.first, range.second) else emptyList()
+    }
+    val methods = remember(state.repo, revision, refreshTick, range, dataOk) {
+        if (dataOk && range != null) money.methodTotals(range.first, range.second) else null
+    }
+    val registered = remember(state.repo, revision, dataOk) {
+        if (dataOk) state.repo.patients().size else 0
+    }
+    val periodExpenses = remember(state.repo, revision, refreshTick, range, dataOk) {
+        if (dataOk && range != null) state.repo.expenses().filter { inRange(it.at) } else emptyList()
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
@@ -959,6 +1031,27 @@ fun ReportsScreen(state: AppState) {
         }
         if (period == "فترة مخصصة") CardBox {
             Text("الفترة المخصصة", style = MaterialTheme.typography.titleMedium)
+            // اختصارات الفترة (SPEC 4.10): تختار اليوم أو الفترة بضغطة بدل ما تكتب
+            // تاريخين. الصفحة بتعرضهم فوق حقول التاريخ بنفس الترتيب.
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(
+                    "النهاردة" to (today to today),
+                    "إمبارح" to (today.minusDays(1) to today.minusDays(1)),
+                    "آخر 7 أيام" to (today.minusDays(6) to today),
+                    "آخر 30 يوم" to (today.minusDays(29) to today)
+                ).forEach { (label, r) ->
+                    val on = customFrom == r.first && customTo == r.second
+                    if (on) Button(onClick = { fromText = Fmt.date(r.first); toText = Fmt.date(r.second) }) {
+                        Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+                    } else OutlinedButton(onClick = { fromText = Fmt.date(r.first); toText = Fmt.date(r.second) }) {
+                        Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = fromText, onValueChange = { fromText = it },
                     label = { Text("من (يوم/شهر/سنة)") }, singleLine = true,
@@ -967,10 +1060,36 @@ fun ReportsScreen(state: AppState) {
                     label = { Text("إلى (يوم/شهر/سنة)") }, singleLine = true,
                     modifier = Modifier.weight(1f))
             }
+            // الفترة المختارة نفسها + عدد أيامها شامل الطرفين — الرقم اللي بيتأكد بيه
+            // إن التاريخين اللي كتبهم هما اللي في دماغه، قبل ما يقرا أي رقم تحتهم.
+            if (customFrom != null && customTo != null && !customTo.isBefore(customFrom)) {
+                val days = (ChronoUnit.DAYS.between(customFrom, customTo) + 1).toInt()
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "من " + Fmt.date(customFrom) + " لـ " + Fmt.date(customTo),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        daysWord(days),
+                        style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.primary),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(LocalPalette.current.primaryWeak)
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
+            }
             if (customProblem != null) Text(
                 customProblem,
                 style = MaterialTheme.typography.bodyMedium
             )
+            Text(
+                "التاريخ بالشكل: يوم/شهر/سنة — أو اختار من فوق على طول",
+                style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.muted)
+            )
+        } else if (range != null) {
+            PeriodLine(periodLabel, range.first, range.second)
         }
         // الأرقام ممنوعة قبل القراية (SPEC 4.5 و5.7)، وممنوعة على فترة مش محددة:
         // «0» في الحالتين بتقول «مفيش فلوس» والشاشة مش عارفة.
@@ -988,70 +1107,174 @@ fun ReportsScreen(state: AppState) {
                     refreshTick++
                 }) { Text("تحديث") }
             }
+            range == null || totals == null -> CardBox {
+                Text(
+                    "الفترة مش محددة — الأرقام مش محسوبة.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            // SPEC 4.10: مفيش بيانات = سطر واحد، ممنوع جدول فاضي. والصفر مش هو
+            // «مفيش حركة»: الصفر معناه فيه قراية ومجموعها صفر، والسطر ده معناه مفيش
+            // ولا حركة في الفترة. عشان كده الحكم على عدد الحركات مش على الأرقام.
+            movements != null && movements.total == 0 -> CardBox {
+                Text("مفيش بيانات في الفترة دي", style = MaterialTheme.typography.bodyMedium)
+            }
             else -> {
                 val t = totals
-                CardBox {
-                    Text("الفترة: $period", style = MaterialTheme.typography.titleMedium)
-                    if (t == null) {
-                        Text(
-                            "الفترة مش محددة — الأرقام مش محسوبة.",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    } else {
-                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("قيمة الخدمات", style = MaterialTheme.typography.bodyLarge); Text(money.text(t.charged), style = MaterialTheme.typography.bodyLarge)
+                val r = range
+                val n = patientsIn ?: PeriodPatients(0, 0)
+                val m = movements ?: PeriodMovements(0, 0, 0, 0)
+                // كارت عدّاد المرضى: الأسبوع والشهر بس (النهاردة ليه قايمته، والمخصص
+                // ليه الخليتين بتاعته) — زي الصفحة بالحرف.
+                if (period == "أسبوع") CardBox {
+                    PatientsCounterCard(n.patients, n.visits, "في آخر 7 أيام")
+                }
+                if (period == "شهر") CardBox {
+                    PatientsCounterCard(
+                        n.patients, n.visits, "في " + monthLabel(YearMonth.now()),
+                        extra = "من " + Fmt.date(r.first) + " لحد النهاردة"
+                    )
+                }
+                if (period == "النهاردة") {
+                    CardBox {
+                        TodayPatientsCard(patientTable?.rows ?: emptyList(), n.visits) { id ->
+                            state.open(Route.PatientFile(id))
                         }
-                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("الدخل", style = MaterialTheme.typography.bodyLarge); Text(money.text(t.collected), style = MaterialTheme.typography.bodyLarge)
-                        }
-                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("المصروفات", style = MaterialTheme.typography.bodyLarge); Text(money.text(t.expenses), style = MaterialTheme.typography.bodyLarge)
-                        }
-                        HorizontalDivider()
-                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("الصافي", style = MaterialTheme.typography.titleMedium)
-                            // الصافي مابيتقصّش عند صفر: شهر مصروفه أكتر من دخله لازم يبان بسالب،
-                            // وإلا الشاشة بتقول «صفر» والحقيقة إنه خسر.
-                            // `Money.text` بياخد abs، فشهر مصروفه أكتر من دخله كان بيطلع رقم موجب
-                            // من غير إشارة — الشاشة تقول «صافي 500» والحقيقة خسارة 500. الصفحة
-                            // بتطبع `money(netCash)` و`toLocaleString` بتحط «-»، فالإشارة هنا
-                            // مكتوبة بالنص مش متروكة للفورمات.
-                            val net = t.netCash
-                            Text(
-                                if (net < 0L) "−" + money.text(-net) else money.text(net),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = if (net < 0L) LocalPalette.current.danger else androidx.compose.ui.graphics.Color.Unspecified
-                            )
-                        }
+                    }
+                    CardBox {
+                        TodayPayersCard(payers, t.collected) { id -> state.open(Route.PatientFile(id)) }
                     }
                 }
-                if (t != null) CardBox {
-                    Text("الدخل بطريقة الدفع", style = MaterialTheme.typography.titleMedium)
-                    // SPEC 4.6: التقرير بيجمّع الطرق في 4 خانات — كاش، إنستاباي، محافظ،
-                    // تحويل بنكي — وأي طريقة تانية بتظهر بسطر باسمها. الخانة بتيجي من
-                    // `Money.methodBucket` (نفس تقسيم الصفحة)، مش من `PayMethod.entries`:
-                    // الحلقة على الـ9 طرق كانت بتطلع «فودافون كاش 200» و«محفظة 0»
-                    // في نفس التقرير اللي الصفحة بتقول فيه «محافظ 200».
-                    // الدفعات السالبة مابتتحسبش هنا، زي `collected` بالظبط، عشان مجموع
-                    // الخانات يساوي «الدخل» اللي فوق وميبقاش رقمين لنفس الحاجة.
-                    val perMethod = payments.filter { Money.piastersOf(it.amount) > 0L }
-                        .groupBy { it.method }
-                        .mapValues { (_, rows) -> rows.sumOf { Money.piastersOf(it.amount) } }
-                    listOf(PayBucket.CASH, PayBucket.INSTAPAY, PayBucket.WALLETS, PayBucket.BANK).forEach { bucket ->
-                        val total = perMethod.entries.filter { money.methodBucket(it.key) == bucket }.sumOf { it.value }
-                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(bucket.label, style = MaterialTheme.typography.bodyLarge); Text(money.text(total), style = MaterialTheme.typography.bodyLarge)
-                        }
+                // SPEC 4.10: أربع خلايا — مريض مختلف، قيمة الخدمات، المحصّل،
+                // المصروفات — وتحتها صافي الكاش في كارته. الخلية الأولى بتعدّ من نفس
+                // مصدر الجداول (`Money.periodPatients`)، فالرقم فوق بيطابق القايمة اللي تحته.
+                CardBox {
+                    Text("ملخص الفترة", style = MaterialTheme.typography.titleMedium)
+                    Row(Modifier.fillMaxWidth()) {
+                        ReportStat(
+                            "مريض مختلف",
+                            n.patients.toString(),
+                            visitsWord(n.visits),
+                            Modifier.weight(1f)
+                        )
+                        ReportStat(
+                            "قيمة الخدمات",
+                            money.text(t.charged),
+                            "إجمالي الأسعار",
+                            Modifier.weight(1f)
+                        )
                     }
-                    // «أخرى» (زي البطاقة): سطر لكل طريقة باسمها، وبس لو ليها مبلغ في الفترة.
-                    perMethod.entries
-                        .filter { money.methodBucket(it.key) == PayBucket.OTHER && it.value != 0L }
-                        .sortedBy { it.key.ordinal }
-                        .forEach { (method, total) ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(method.label, style = MaterialTheme.typography.bodyLarge); Text(money.text(total), style = MaterialTheme.typography.bodyLarge)
-                            }
+                    Row(Modifier.fillMaxWidth()) {
+                        ReportStat(
+                            "المحصّل",
+                            money.text(t.collected),
+                            Ar.payments(t.payments),
+                            Modifier.weight(1f),
+                            ok = true
+                        )
+                        ReportStat(
+                            "المصروفات",
+                            money.text(t.expenses),
+                            Ar.count(
+                                m.expenses,
+                                "مفيش مصروفات",
+                                "مصروف واحد",
+                                "مصروفين",
+                                "مصروفات",
+                                "مصروف"
+                            ),
+                            Modifier.weight(1f)
+                        )
+                    }
+                }
+                CardBox { CashNetCard(t.netCash) }
+                // «الدخل بطريقة الدفع» في كل الفترات زي ما كان — الدكتور بيشوفه كل يوم،
+                // وشيله تغيير مالوش طلب منه. في المخصص بيظهر معاه كارت «الفلوس اللي دخلت العيادة».
+                if (period != "فترة مخصصة" && methods != null) CardBox { MethodBucketsCard(methods) }
+                if (period == "فترة مخصصة") {
+                    CardBox {
+                        PeriodPairCells(n.patients, n.visits, registered)
+                    }
+                    if (methods != null) CardBox { MoneyInCard(methods) }
+                    CardBox {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "كل المرضى في الفترة (${patientTable?.rows?.size ?: 0})",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                money.text(t.charged),
+                                style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.primary),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(LocalPalette.current.primaryWeak)
+                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
                         }
+                        Spacer(Modifier.height(6.dp))
+                        if (patientTable != null) PatientsTable(patientTable)
+                    }
+                }
+                // الشارت: «شهر» بياخد شهوره (رسم + جدول)، والباقي بياخد اليوم بيوم.
+                if (period == "شهر") {
+                    CardBox {
+                        Text("الإيرادات والمصروفات شهريًا", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "آخر 10 شهور، آخرهم ${monthLabel(YearMonth.now())}. الإيراد = اللي اتحصّل فعلًا، والمصروف = المصروفات المسجلة.",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        MonthChart(months, YearMonth.now())
+                        Spacer(Modifier.height(6.dp))
+                        MonthTable(months, YearMonth.now())
+                    }
+                } else if (daily != null) {
+                    CardBox {
+                        Text(
+                            when (period) {
+                                "النهاردة" -> "الحركة اليومية"
+                                "أسبوع" -> "حركة الأسبوع يوم بيوم"
+                                else -> "حركة الفترة يوم بيوم"
+                            },
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        if (period != "النهاردة") Text(
+                            "تحصيل ومصروفات كل يوم من ${Fmt.date(r.first)} لحد ${Fmt.date(r.second)}.",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        DailyChart(daily)
+                    }
+                }
+                // المصروفات قبل المدفوعات — الترتيب مقصود في SPEC 4.10.
+                CardBox {
+                    Text(
+                        if (period == "فترة مخصصة") "كل المصروفات (${periodExpenses.size})" else "مصروفات الفترة",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    PeriodExpenseList(periodExpenses)
+                }
+                CardBox {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            (if (period == "فترة مخصصة") "كل المدفوعات" else "مدفوعات الفترة") + " (${payments.size})",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            money.text(t.collected),
+                            style = TextStyle(fontSize = TS.meta, fontWeight = FontWeight.Bold, color = LocalPalette.current.ok)
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    PaymentsTable(
+                        rows = payments,
+                        patientName = { id -> state.repo.patient(id)?.name ?: "" },
+                        expanded = paymentsExpanded,
+                        onExpand = { paymentsExpanded = !paymentsExpanded }
+                    )
                 }
             }
         }
