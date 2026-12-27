@@ -404,9 +404,13 @@ fun ClinicBottomBar(
                 // سطوع أفقي جوه الحباية عند سطر التسميات — ده الشريط اللي الدكتور شايفه.
                 // بلاطة واحدة بلون واحد مالهاش حافة أفقية جواها، فمفيش شريط يتكوّن أصلاً.
                 .background(p.glassVeil.copy(alpha = if (dark) 0.70f else 0.58f))
+                // **الحافة البيضا هي «الشريط» اللي الدكتور شايفه.** القياس على الإطار:
+                // الصف عند ٢٢٦٨ = ٢٤٥٫٨، وجيرانه ٢١٩ و١٧٦. أبيض ٠٫٧٥ فوق خلفية ٢٢٣ =
+                // ٢٤٧ — الرقم نفسه. يعني الشريط مش خلفية ورا التسميات، هو حافة الحباية.
+                // ٠٫٢٨ بترجّعه لحد لامع (≈٢٣٢) بدل شريط أبيض، والفرق ينزل من ١٩ لخمسة.
                 .border(
                     1.2.dp,
-                    androidx.compose.ui.graphics.Color.White.copy(alpha = if (dark) 0.59f else 0.75f),
+                    androidx.compose.ui.graphics.Color.White.copy(alpha = if (dark) 0.30f else 0.28f),
                     RoundedCornerShape(26.dp)
                 )
         ) {
