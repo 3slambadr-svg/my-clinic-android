@@ -429,6 +429,7 @@ abstract class LayoutTestBase {
         val bmp: Bitmap? = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
         if (bmp == null) {
             log("SHOT $name FAILED: takeScreenshot returned null")
+            problem("shot $name: takeScreenshot returned null — there is no frame for this screen")
             null
         } else {
             val dir = shotsDir()
@@ -441,7 +442,10 @@ abstract class LayoutTestBase {
             f.absolutePath
         }
     } catch (t: Throwable) {
-        log("SHOT $name FAILED: ${t.message}")
+        // صورة فشلت كتابتها = فحص مافيهوش دليل. `null` بصمت خلّى الشوتس تطلع خضرا
+        // وأربع تشغيلات تدوّر على ملف مش موجود. الفشل بقى فشل.
+        log("SHOT $name FAILED: ${t.message} (dir=${evidenceDir().absolutePath})")
+        problem("shot $name: could not write the frame (${t.message}) in ${evidenceDir().absolutePath}")
         null
     }
 

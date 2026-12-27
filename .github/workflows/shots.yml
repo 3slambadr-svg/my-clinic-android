@@ -7,8 +7,12 @@ name: shots
 # on its own runner, on its own concurrency group keyed to the sha, so a push that supersedes it
 # does not kill it and it does not kill anything.
 #
-# A red here is still a result: it names the screen it could not reach. That is worth more than a
-# job that waits twenty minutes for a lane to free up.
+# History, because it explains the shape of the pull step: shots #2 and #3 were GREEN with zero
+# frames (if-no-files-found: warn), #4 went red on "frames pulled: 0", #5 went red on
+# `adb pull /data/data/<pkg>/files/layout-evidence: No such file or directory` - while the app's
+# own logcat shows `SHOT ... /data/user/0/<pkg>/files/layout-evidence/layout-shots/...`. The files
+# were always written; the pull asked the wrong path. So the job now asks the DEVICE where the
+# files are (find), then pulls the path the device named, and a run that finds nothing is red.
 on:
   workflow_dispatch:
   push:
@@ -54,6 +58,12 @@ jobs:
           set -euo pipefail
           gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon
 
+      # One line on purpose: this action runs each line of `script` as its own `sh -c`, so `RC=$?`
+      # on a separate line would be empty by the time `exit $RC` ran.
+      #
+      # The two `find`s are the point. They answer "do the frames exist at all, and where" instead
+      # of guessing a path - and if they come back empty the defect is in shot()/evidenceDir(), not
+      # in adb, and the log says so plainly.
       - name: Boot the emulator and take the frames
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -69,22 +79,8 @@ jobs:
             -no-window -no-snapshot -no-audio -no-boot-anim -accel on
             -gpu swiftshader_indirect -wipe-data -no-metrics
             -camera-back none -camera-front none
-          # **الشاشات اللي هو طلبها مش في ShotsTest.** الشوتس بتصوّر قايمة الخدمات وشاشة
-          # القفل بس. التليفون تحت الاسم من `ExtremeDataLayoutTest`، والبار بمربع محدد
-          # من `FontScaleSweepTest`. التلاتة بيكتبوا في نفس `layout-evidence`.
-          # والصور بتنزل INSIDE السكربت، وبينزل حتى لو gradle رجع أحمر — عشان التست
-          # الأحمر ماياكلش الصور.
-          #
-          # shots#2 (run 52031017883, 98d3a30) was green in 7m38s and uploaded nothing: the action
-          # kills the emulator when the script ends (00:30:59), so the pull step that ran after it
-          # (00:31:02) found no device and `tar` reported "This does not look like a tar archive".
-          # The two tests did run - "Starting 2 tests", "Tests 2/2 completed (0 failed)" - so the
-          # only thing missing was the pictures, and a green job hid it.
-          #
-          # One line on purpose: this action runs each line of `script` as its own `sh -c`, so
-          # `RC=$?` on a separate line would be empty.
           script: >-
-            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest,com.drbadr.myclinic.layout.ExtremeDataLayoutTest,com.drbadr.myclinic.layout.FontScaleSweepTest; RC=$?; mkdir -p /tmp/shots; adb root; adb wait-for-device; adb pull /data/data/com.drbadr.myclinic.demo/files/layout-evidence /tmp/shots/layout-evidence; find /tmp/shots -type f | sed -n '1,40p'; exit $RC
+            gradle :app:connectedDemoAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.drbadr.myclinic.layout.ShotsTest,com.drbadr.myclinic.layout.ExtremeDataLayoutTest,com.drbadr.myclinic.layout.FontScaleSweepTest; RC=$?; adb root; adb wait-for-device; echo "=== every PNG written in the last 20 minutes ==="; adb shell 'find /data/user/0 /data/data /sdcard/Android/data /storage/emulated/0 -name "*.png" -newermt "-20 minutes" 2>/dev/null | head -50'; echo "=== wherever layout-evidence actually is ==="; adb shell 'find / -type d -name "layout-evidence" 2>/dev/null | head -20'; mkdir -p /tmp/shots; adb pull /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence /tmp/shots/layout-evidence; find /tmp/shots -type f | sed -n '1,60p'; exit $RC
 
       - name: Count the frames
         if: always()
