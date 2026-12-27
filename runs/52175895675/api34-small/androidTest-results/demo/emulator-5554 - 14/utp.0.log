@@ -1,0 +1,170 @@
+INFO: Constructing runner from config.
+INFO: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "com.drbadr.myclinic.demo"
+    test_package: "com.drbadr.myclinic.demo.test"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+INFO: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk"
+  install_options {
+  }
+}
+apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk"
+  install_options {
+  }
+}
+
+INFO: No installables found in test fixture. Nothing to install.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk] on device emulator-5554.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk] on device emulator-5554.
+INFO: Start logcat streaming.
+INFO: Running Android Instrumentation driver.
+INFO: Copying files from device to host: /sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output to /home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/connected_android_test_additional_output/demoAndroidTest/connected/emulator-5554 - 14
+WARNING: Failed to retrieve logcat for some test cases. We retrieved logcat for 60 test cases out of 61 tests.
+INFO: Stop logcat streaming.
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.the_doctor_still_sees_everything: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.without_the_money_key_a_discount_is_refused: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_can_still_work_the_queue: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_sees_no_amounts_in_the_discounts_tab: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_restore_or_export_a_backup: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_can_still_pick_a_patient_to_book: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_edit_the_medicine_list: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_accounts: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_expenses: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_todays_collections: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.without_the_money_key_a_payment_from_the_file_is_refused: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_supplies: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_home_shows_no_money_but_still_shows_the_queue: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.the_doctor_still_gets_the_backup_card: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.without_the_money_key_editing_money_is_refused: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.a_non_admin_with_the_patients_key_still_does_not_get_the_backup_card: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_settings_opens_but_the_admin_sections_are_closed: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_the_payments_screen: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_reports: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_sees_no_amounts_in_the_payments_tab: PASSED
+INFO: Execute com.drbadr.myclinic.AssistantBookCheckinTest.ana_cannot_open_a_patient_file_without_the_patients_key: PASSED
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.missingAFutureFollowUpDoesNotMoveItEarlier: PASSED
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.aFollowUpCreatedOnTheWebPageShowsThePatientsName: PASSED
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.attendingAFollowUpPutsThePatientInTodaysQueue: PASSED
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.homeShowsTodaysBooking: PASSED
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.aCancelledBookingLeavesTodaysQueue: PASSED
+INFO: Execute com.drbadr.myclinic.CrossFrontEndTest.totalDebtTreatsALateOpenFollowUpAsStillInFollowUp: PASSED
+INFO: Execute com.drbadr.myclinic.FullAppSearchTest.theSearchFieldOpensInTheWholeApp: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderBarTest.theThreeSitTogetherAtTheLeftOfTheBar: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderBarTest.thereIsNoRefreshButton: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderBarTest.theSignedInNameIsShown: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderBarTest.theThreeActionsAreInTheHeader: PASSED
+SEVERE: Execute com.drbadr.myclinic.HeaderSearchTest.anAssistantWithoutThePatientsKeyGetsNoSuggestions: FAILED
+java.lang.AssertionError: java.lang.AssertionError: ومفيش سطر فشل كمان — هو مش بيدوّر أصلاً expected:<0> but was:<1>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.HeaderSearchTest.anAssistantWithoutThePatientsKeyGetsNoSuggestions(HeaderSearchTest.kt:375)
+
+java.lang.AssertionError: ومفيش سطر فشل كمان — هو مش بيدوّر أصلاً expected:<0> but was:<1>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.HeaderSearchTest.anAssistantWithoutThePatientsKeyGetsNoSuggestions(HeaderSearchTest.kt:375)
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.withoutTheArticleFindsTheNameStoredWithIt: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.alefWithoutHamzaFindsHamzaBelow: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.alefWithoutHamzaFindsPlainAlef: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.aStartsWithMatchIsNotPushedOutBySubstringHits: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.shaddaInTheQueryIsIgnored: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.withTheArticleFindsTheNameStoredWithoutIt: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.anEmptyResultAfterAGoodReadSaysThereIsNoSuchPatient: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.aPhoneWithDashesFindsThePatient: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.theResultRowHasAreaOnScreen: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.aTrailingSpaceDoesNotKillTheMatch: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.aPhoneWithoutTheLeadingZeroFindsThePatient: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.aFailedReadSaysSoInsteadOfShowingAnEmptyList: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.tatweelInTheQueryIsIgnored: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.yehFindsAlefMaqsura: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.arabicIndicDigitsFindThePhone: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.alefWithoutHamzaFindsHamzaOnAlef: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.aMedicineOrServiceNameBringsNoPatient: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.aQueryBeforeIdentityIsReadySaysItCannotReadPatients: PASSED
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.hehFindsTehMarbuta: PASSED
+SEVERE: Execute com.drbadr.myclinic.HeaderSearchTest.aFailedReadSaysItCannotReadPatients: FAILED
+java.lang.AssertionError: java.lang.AssertionError: القراية فشلت: لازم يقول «مش قادر أقرا»
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.HeaderSearchTest.aFailedReadSaysItCannotReadPatients(HeaderSearchTest.kt:312)
+
+java.lang.AssertionError: القراية فشلت: لازم يقول «مش قادر أقرا»
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.HeaderSearchTest.aFailedReadSaysItCannotReadPatients(HeaderSearchTest.kt:312)
+INFO: Execute com.drbadr.myclinic.HeaderSearchTest.tappingTheSuggestionOpensThePatientFile: PASSED
+INFO: Execute com.drbadr.myclinic.HomeQueueTapTest.theFollowUpActionsAreFullSizeTargets: PASSED
+INFO: Execute com.drbadr.myclinic.HomeQueueTapTest.newPatientRegistersAFileAndNoBooking: PASSED
+INFO: Execute com.drbadr.myclinic.HomeQueueTapTest.theQueueRowShowsTheMoveAfterOneTap: PASSED
+SEVERE: Execute com.drbadr.myclinic.HomeQueueTapTest.thePatientsScreenButtonRegistersAFileAndNoBooking: FAILED
+java.lang.AssertionError: java.lang.AssertionError: المريض اتسجل expected:<5> but was:<4>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.HomeQueueTapTest.thePatientsScreenButtonRegistersAFileAndNoBooking(HomeQueueTapTest.kt:107)
+
+java.lang.AssertionError: المريض اتسجل expected:<5> but was:<4>
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.failNotEquals(Assert.java:835)
+at org.junit.Assert.assertEquals(Assert.java:120)
+at com.drbadr.myclinic.HomeQueueTapTest.thePatientsScreenButtonRegistersAFileAndNoBooking(HomeQueueTapTest.kt:107)
+INFO: Execute com.drbadr.myclinic.LiveRefreshTest.aBookingDeletedOnAnotherClientStopsBeingOfferedHere: PASSED
+SEVERE: Execute com.drbadr.myclinic.LiveRefreshTest.aPaymentTakenOnAnotherClientReachesTheOpenScreen: FAILED
+java.lang.NullPointerException: java.lang.NullPointerException: Attempt to invoke interface method 'void androidx.compose.runtime.MutableState.setValue(java.lang.Object)' on a null object reference
+at com.drbadr.myclinic.ui.AppState.setBadDates(App.kt:1528)
+at com.drbadr.myclinic.ui.AppState.bumpRevision(App.kt:603)
+at com.drbadr.myclinic.ui.AppState._init_$lambda$1(App.kt:263)
+at com.drbadr.myclinic.ui.AppState.$r8$lambda$OFCaDXaXfteR5PSy-7BOyaPNNBE(Unknown Source:0)
+at com.drbadr.myclinic.ui.AppState$$ExternalSyntheticLambda2.invoke(D8$$SyntheticClass:0)
+at com.drbadr.myclinic.core.FirestoreRepo.attachLive$lambda$1(FirestoreRepo.kt:137)
+at com.drbadr.myclinic.core.FirestoreRepo.$r8$lambda$oG1Lu2hk3ukknNSGF07nlTdQ2T4(Unknown Source:0)
+at com.drbadr.myclinic.core.FirestoreRepo$$ExternalSyntheticLambda145.onEvent(D8$$SyntheticClass:0)
+at com.google.firebase.firestore.Query.lambda$addSnapshotListenerInternal$3$com-google-firebase-firestore-Query(Query.java:1176)
+at com.google.firebase.firestore.Query$$ExternalSyntheticLambda0.onEvent(D8$$SyntheticClass:0)
+at com.google.firebase.firestore.core.AsyncEventListener.lambda$onEvent$0$com-google-firebase-firestore-core-AsyncEventListener(AsyncEventListener.java:42)
+at com.google.firebase.firestore.core.AsyncEventListener$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+at android.os.Handler.handleCallback(Handler.java:958)
+at android.os.Handler.dispatchMessage(Handler.java:99)
+at android.os.Looper.loopOnce(Looper.java:205)
+at android.os.Looper.loop(Looper.java:294)
+at android.app.ActivityThread.main(ActivityThread.java:8177)
+at java.lang.reflect.Method.invoke(Native Method)
+at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+
+java.lang.NullPointerException: Attempt to invoke interface method 'void androidx.compose.runtime.MutableState.setValue(java.lang.Object)' on a null object reference
+at com.drbadr.myclinic.ui.AppState.setBadDates(App.kt:1528)
+at com.drbadr.myclinic.ui.AppState.bumpRevision(App.kt:603)
+at com.drbadr.myclinic.ui.AppState._init_$lambda$1(App.kt:263)
+at com.drbadr.myclinic.ui.AppState.$r8$lambda$OFCaDXaXfteR5PSy-7BOyaPNNBE(Unknown Source:0)
+at com.drbadr.myclinic.ui.AppState$$ExternalSyntheticLambda2.invoke(D8$$SyntheticClass:0)
+at com.drbadr.myclinic.core.FirestoreRepo.attachLive$lambda$1(FirestoreRepo.kt:137)
+at com.drbadr.myclinic.core.FirestoreRepo.$r8$lambda$oG1Lu2hk3ukknNSGF07nlTdQ2T4(Unknown Source:0)
+at com.drbadr.myclinic.core.FirestoreRepo$$ExternalSyntheticLambda145.onEvent(D8$$SyntheticClass:0)
+at com.google.firebase.firestore.Query.lambda$addSnapshotListenerInternal$3$com-google-firebase-firestore-Query(Query.java:1176)
+at com.google.firebase.firestore.Query$$ExternalSyntheticLambda0.onEvent(D8$$SyntheticClass:0)
+at com.google.firebase.firestore.core.AsyncEventListener.lambda$onEvent$0$com-google-firebase-firestore-core-AsyncEventListener(AsyncEventListener.java:42)
+at com.google.firebase.firestore.core.AsyncEventListener$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+at android.os.Handler.handleCallback(Handler.java:958)
+at android.os.Handler.dispatchMessage(Handler.java:99)
+at android.os.Looper.loopOnce(Looper.java:205)
+at android.os.Looper.loop(Looper.java:294)
+at android.app.ActivityThread.main(ActivityThread.java:8177)
+at java.lang.reflect.Method.invoke(Native Method)
+at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)

@@ -1,0 +1,62 @@
+D/AndroidRuntime(  359): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+I/AndroidRuntime(  359): Using default boot image
+I/AndroidRuntime(  359): Leaving lock profiling enabled
+I/AndroidRuntime( 1041): VM exiting with result code 0, cleanup skipped.
+D/AndroidRuntime( 5233): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 5233): Using default boot image
+I/AndroidRuntime( 5233): Leaving lock profiling enabled
+D/AndroidRuntime( 5233): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 5266): Shutting down VM
+E/AndroidRuntime( 5266): FATAL EXCEPTION: main
+E/AndroidRuntime( 5266): Process: com.drbadr.myclinic.demo, PID: 5266
+E/AndroidRuntime( 5266): java.lang.NullPointerException: Attempt to invoke interface method 'void androidx.compose.runtime.MutableState.setValue(java.lang.Object)' on a null object reference
+E/AndroidRuntime( 5266): 	at com.drbadr.myclinic.ui.AppState.setBadDates(App.kt:1528)
+E/AndroidRuntime( 5266): 	at com.drbadr.myclinic.ui.AppState.bumpRevision(App.kt:603)
+E/AndroidRuntime( 5266): 	at com.drbadr.myclinic.ui.AppState._init_$lambda$1(App.kt:263)
+E/AndroidRuntime( 5266): 	at com.drbadr.myclinic.ui.AppState.$r8$lambda$OFCaDXaXfteR5PSy-7BOyaPNNBE(Unknown Source:0)
+E/AndroidRuntime( 5266): 	at com.drbadr.myclinic.ui.AppState$$ExternalSyntheticLambda2.invoke(D8$$SyntheticClass:0)
+E/AndroidRuntime( 5266): 	at com.drbadr.myclinic.core.FirestoreRepo.attachLive$lambda$1(FirestoreRepo.kt:137)
+E/AndroidRuntime( 5266): 	at com.drbadr.myclinic.core.FirestoreRepo.$r8$lambda$oG1Lu2hk3ukknNSGF07nlTdQ2T4(Unknown Source:0)
+E/AndroidRuntime( 5266): 	at com.drbadr.myclinic.core.FirestoreRepo$$ExternalSyntheticLambda145.onEvent(D8$$SyntheticClass:0)
+E/AndroidRuntime( 5266): 	at com.google.firebase.firestore.Query.lambda$addSnapshotListenerInternal$3$com-google-firebase-firestore-Query(Query.java:1176)
+E/AndroidRuntime( 5266): 	at com.google.firebase.firestore.Query$$ExternalSyntheticLambda0.onEvent(D8$$SyntheticClass:0)
+E/AndroidRuntime( 5266): 	at com.google.firebase.firestore.core.AsyncEventListener.lambda$onEvent$0$com-google-firebase-firestore-core-AsyncEventListener(AsyncEventListener.java:42)
+E/AndroidRuntime( 5266): 	at com.google.firebase.firestore.core.AsyncEventListener$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+E/AndroidRuntime( 5266): 	at android.os.Handler.handleCallback(Handler.java:958)
+E/AndroidRuntime( 5266): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+E/AndroidRuntime( 5266): 	at android.os.Looper.loopOnce(Looper.java:205)
+E/AndroidRuntime( 5266): 	at android.os.Looper.loop(Looper.java:294)
+E/AndroidRuntime( 5266): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+E/AndroidRuntime( 5266): 	at java.lang.reflect.Method.invoke(Native Method)
+E/AndroidRuntime( 5266): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+E/AndroidRuntime( 5266): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+I/AndroidRuntime( 5233): VM exiting with result code 0.
+D/AndroidRuntime( 7390): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7390): Using default boot image
+I/AndroidRuntime( 7390): Leaving lock profiling enabled
+D/AndroidRuntime( 7390): Calling main entry com.android.commands.am.Am
+I/AndroidRuntime( 7390): VM exiting with result code 0.
+I/AndroidJUnitRunner( 7406): onCreate Bundle[{hold=90000, class=com.drbadr.myclinic.QueuedPaymentRestartTest, phase=seed}]
+D/TestRequestBuilder( 7406): Skipping class path scanning and directly running [com.drbadr.myclinic.QueuedPaymentRestartTest]
+I/TestRunner( 7406): started: a_seedPhasePutsAPaymentInTheQueue(com.drbadr.myclinic.QueuedPaymentRestartTest)
+I/System.out( 7406): QUEUED-RESTART: seed pid=7406 — العملية دي لازم تتقتل وهي عايشة، وبعدين read
+D/AndroidRuntime( 7508): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7508): Using default boot image
+I/AndroidRuntime( 7508): Leaving lock profiling enabled
+D/AndroidRuntime( 7508): Calling main entry com.android.commands.am.Am
+I/AndroidJUnitRunner( 7523): onCreate Bundle[{class=com.drbadr.myclinic.QueuedPaymentRestartTest, phase=read}]
+D/TestRequestBuilder( 7523): Skipping class path scanning and directly running [com.drbadr.myclinic.QueuedPaymentRestartTest]
+I/TestRunner( 7523): started: a_seedPhasePutsAPaymentInTheQueue(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 7523): assumption failed: a_seedPhasePutsAPaymentInTheQueue(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 7523): 	at com.drbadr.myclinic.QueuedPaymentRestartTest.a_seedPhasePutsAPaymentInTheQueue(QueuedPaymentRestartTest.kt:209)
+I/TestRunner( 7523): finished: a_seedPhasePutsAPaymentInTheQueue(com.drbadr.myclinic.QueuedPaymentRestartTest)
+I/TestRunner( 7523): started: b_readPhaseShowsTheRowAfterARealRestart(com.drbadr.myclinic.QueuedPaymentRestartTest)
+I/System.out( 7523): QUEUED-RESTART: موت مقيس — seed pid=7406، read pid=7523
+E/TestRunner( 7523): failed: b_readPhaseShowsTheRowAfterARealRestart(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 7523): 	at com.drbadr.myclinic.QueuedPaymentRestartTest.b_readPhaseShowsTheRowAfterARealRestart(QueuedPaymentRestartTest.kt:286)
+I/TestRunner( 7523): finished: b_readPhaseShowsTheRowAfterARealRestart(com.drbadr.myclinic.QueuedPaymentRestartTest)
+I/TestRunner( 7523): started: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 7523): failed: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+E/TestRunner( 7523): 	at com.drbadr.myclinic.QueuedPaymentRestartTest.c_readPhaseWithoutTheQueueShowsNothingQueued(QueuedPaymentRestartTest.kt:339)
+I/TestRunner( 7523): finished: c_readPhaseWithoutTheQueueShowsNothingQueued(com.drbadr.myclinic.QueuedPaymentRestartTest)
+I/AndroidRuntime( 7508): VM exiting with result code 0.
