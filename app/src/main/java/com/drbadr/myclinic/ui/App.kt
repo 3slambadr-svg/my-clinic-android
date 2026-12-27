@@ -564,12 +564,37 @@ fun MyClinicApp(state: AppState) {
         }
         // القفل التلقائي بيتقاس من دورة حياة الشاشة، مش من مؤقّت شغال في الخلفية:
         // التطبيق مابيصرفش بطارية وهو مقفول، ولسه بيعرف عدّى قد إيه.
+        // **مفيش مؤقّت هنا، وده مقصود.** `loadAll` بيقرا مستند العيادة + كل مستندات
+        // تسع مجموعات (حد أقصى ٢٠٠٠ لكل واحدة). مؤقّت كل دقيقة على يوم شغل ٨ ساعات =
+        // ٤٨٠ دورة، يعني مئات الآلاف من القراءات في اليوم مقابل ٥٠ ألف في المجاني —
+        // وده بالظبط اللي حرق حصة الدكتور مرة وخلى التطبيق القديم يتسد. حتى كل ٥
+        // دقايق مش كفاية. فالبديل المؤقت بيقرا **لما يرجع للتطبيق بس**، وبحد أدنى
+        // دقيقتين بين قراءتين: نفس تكلفة ما بيدفعه دلوقتي لما يقفل التطبيق ويفتحه،
+        // ومفيش قراءة وهو قاعد على شاشة أو التطبيق في الخلفية.
+        // البديل الصح هو قراءة **الجديد بس** (زي `SyncWorker`: `updatedAt` أحدث من
+        // آخر مزامنة) أو مستمع لحظي — الاتنين محتاجين إعادة كتابة مسار القراءة، مش
+        // سطرين قبل الظهر.
+        val lastRefreshAt = remember { java.util.concurrent.atomic.AtomicLong(0L) }
+        val refresher = { ->
+            val now = System.currentTimeMillis()
+            val previous = lastRefreshAt.get()
+            if (now - previous >= 120_000L) {
+                (state.repo as? FirestoreRepo)?.let { r ->
+                    lastRefreshAt.set(now)
+                    r.loadAll { _, _ -> state.bumpRevision() }
+                }
+            }
+        }
         val lifecycleOwner = LocalLifecycleOwner.current
         DisposableEffect(lifecycleOwner) {
             val observer = LifecycleEventObserver { _, event ->
                 when (event) {
                     Lifecycle.Event.ON_STOP -> state.onBackground()
-                    Lifecycle.Event.ON_START -> state.onForeground()
+                    Lifecycle.Event.ON_START -> {
+                        state.onForeground()
+                        // رجوع للتطبيق: قراية واحدة لو عدّت دقيقتين. مش مؤقّت شغال.
+                        refresher()
+                    }
                     else -> Unit
                 }
             }
@@ -577,21 +602,6 @@ fun MyClinicApp(state: AppState) {
             onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
         }
 
-        // **التحديث الدوري — بديل مؤقت للمستمع اللحظي، لحد ما يبقى في النسخة دي.**
-        // من غير السطر ده الشاشة بتقرا مرة واحدة عند الدخول وبس: اللي بيسجل من جهاز
-        // تاني (المساعد من موبايله، أو الدكتور من التابلت) مايبانش عنده غير لو قفل
-        // التطبيق وفتحه تاني. دقيقة كفاية — هو بيتفرج على نفس الشاشة — ومش كتير على
-        // حصة القراءة اليومية. المستمع اللحظي بديله الصح، ومحتاج إعادة كتابة `loadAll`
-        // (قراية واحدة لكل مجموعة وعدّاد، وبعدين `fill` مرة واحدة و`overlayPending`
-        // مرة واحدة في الآخر) — ده مش تغيير صغير.
-        LaunchedEffect(state.identity) {
-            if (state.identity !is IdentityState.Ready) return@LaunchedEffect
-            while (true) {
-                kotlinx.coroutines.delay(60_000)
-                val r = state.repo as? FirestoreRepo ?: continue
-                r.loadAll { _, _ -> state.bumpRevision() }
-            }
-        }
 
         val signedIn = shouldStartSession(state.identity)
         if (!signedIn) {
