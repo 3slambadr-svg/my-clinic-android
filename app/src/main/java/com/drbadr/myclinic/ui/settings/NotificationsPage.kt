@@ -31,6 +31,7 @@ import com.drbadr.myclinic.core.ClinicLiveService
 import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
+import com.drbadr.myclinic.core.NotifyHealth
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
@@ -145,6 +146,11 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
     val perm = remember(rev) { AlertLog.permissionState(ctx) }
     val lastAt = remember(rev) { AlertLog.lastAt(ctx) }
     val lastTitle = remember(rev) { AlertLog.lastTitle(ctx) }
+    // الحقيقة اللي الشاشة بتعرضها: قراءة وصلت ولا لأ، مش إذن مفتوح.
+    val checkAt = remember(rev) { NotifyHealth.lastCheckAt(ctx) }
+    val checkSrc = remember(rev) { NotifyHealth.lastCheckSource(ctx) }
+    val stale = remember(rev) { NotifyHealth.stale(ctx) }
+    val deliveredAt = remember(rev) { maxOf(NotifyHealth.lastDeliveredAt(ctx), AlertLog.lastAt(ctx)) }
     val pending = remember(rev, state.revision) { com.drbadr.myclinic.core.Outbox.size() }
 
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -196,9 +202,14 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
         }
 
         if (perm == 1) {
-            // **الإذن مش هو التشغيل.** الجملة القديمة كانت بتقول «شغالة على الجهاز
-            // ده» لمجرد إن الإذن مفتوح، وده كان بيطمّن الدكتور على حاجة مش شغالة.
-            CardBody("الإذن مفتوح على الجهاز ده. التنبيهات بتوصل لما التطبيق يبقى شغال: حجز جديد ودفعة جديدة، ويوم المستلزمات، وتذكير الديون، وتقرير اليوم.")
+            // الجملة القديمة كانت: «الإشعارات شغالة على الجهاز ده» — وده استنتاج من الإذن
+            // وحده. الإذن معناه إن النظام هيسمح لو حاجة بعتت. اللي تحت هو اللي يقول
+            // إذا كانت فعلاً بتبعت.
+            if (stale) {
+                CardBody("الإذن مفتوح، بس مفيش قراءة من السحابة من أكتر من ٢٥ دقيقة — يعني التنبيهات مش بتبعت دلوقتي.")
+            } else {
+                CardBody("الإذن مفتوح، وفيه قراءة من السحابة حصلت. اللي تحت بيقول آخر مرة إشعار خرج فعلاً.")
+            }
             // **vivo بيقتل الخدمة الأمامية حتى لو كل حاجة مظبوطة.** من غير الاستثناء
             // ده، الشاشة تقول «شغال» والتنبيه مايجيش — وده اللي بيحصل. فبنقوله الحقيقة
             // وبنديله الزرار اللي بيفتح الشاشة اللي بيسمح بيها.
@@ -231,10 +242,22 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
 
         Line("الإذن على الجهاز", if (perm == 1) "مسموح ✅" else "مقفول ⛔")
         Line(
-            "آخر إشعار وصل الجهاز",
-            if (lastAt == 0L) "ماوصلش أي إشعار للجهاز لسه"
-            else Fmt.dateTime(Instant.ofEpochMilli(lastAt)) + " · " + lastTitle
+            "الخدمة الدايمة",
+            if (liveOn) "شغالة — إشعار «العيادة شغالة» في الشريط" else "مقفولة"
         )
+        Line(
+            "آخر قراءة من السحابة",
+            if (checkAt == 0L) "لسه مفيش قراءة"
+            else Fmt.dateTime(Instant.ofEpochMilli(checkAt)) + (if (checkSrc.isBlank()) "" else " · " + checkSrc)
+        )
+        Line(
+            "آخر إشعار خرج فعلاً",
+            if (deliveredAt == 0L) "ماوصلش أي إشعار للجهاز لسه"
+            else Fmt.dateTime(Instant.ofEpochMilli(deliveredAt)) + (if (lastAt > 0L) " · " + lastTitle else "")
+        )
+        if (perm == 1 && stale) {
+            CardHint("القراءة واقفة: جرّب «زامن دلوقتي»، ولو فضلت واقفة ابعتلي صورة الكارت ده — السطرين اللي فوق هو اللي بيقول المشكلة فين.")
+        }
 
         if (perm != 1) {
             CardHint("الإذن مقفول من إعدادات الموبايل. افتح إعدادات الموبايل ← التطبيقات ← التطبيق ده ← الإشعارات ← سماح.")

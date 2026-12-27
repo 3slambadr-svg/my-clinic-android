@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.LaunchedEffect
 import androidx.fragment.app.FragmentActivity
 import com.drbadr.myclinic.core.Cloud
+import com.drbadr.myclinic.core.ClinicLiveService
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.DemoRepo
 import com.drbadr.myclinic.core.DeviceRegistry
@@ -45,8 +46,11 @@ class MainActivity : FragmentActivity() {
     override fun onPause() {
         super.onPause()
         Foreground.active = false
-        // التطبيق راح للخلفية: المستمع بيتشال، والمزامنة كل ربع ساعة هي اللي بتغطي.
-        EventFeed.stop()
+        // المستمع بيفضل مربوط طول ما الخدمة الدايمة شغالة: الخدمة هي اللي بتحمي العملية
+        // من القتل، وربطه من `onResume` وبس كان معناه إن الشريط يقول «العيادة شغالة»
+        // ومفيش مستمع شغال — اللي الدكتور شافه. لو الخدمة مقفولة، المزامنة كل ربع ساعة
+        // هي الغطاء زي الأول.
+        if (!ClinicLiveService.enabled(this)) EventFeed.stop()
     }
 
     /**

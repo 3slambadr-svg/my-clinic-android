@@ -116,6 +116,8 @@ object NotificationCenter {
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
             .build()
         NotificationManagerCompat.from(ctx).notify(id, n)
+        // الحقيقة اللي الشاشة بتعرضها: إشعار خرج فعلاً.
+        NotifyHealth.delivered(ctx)
         summary(ctx, channel, title, body)
     }
 

@@ -204,6 +204,7 @@ object DeviceRegistry {
         NotificationCenter.cancelAll(ctx)
         AlertLog.clear(ctx)
         ReminderLog.clear(ctx)
+        NotifyHealth.clear(ctx)
         SyncWorker.clear(ctx)
     }
 

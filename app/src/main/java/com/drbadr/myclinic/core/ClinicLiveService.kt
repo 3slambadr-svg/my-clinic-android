@@ -70,15 +70,11 @@ class ClinicLiveService : Service() {
         } else {
             startForeground(NOTIF_ID, notif)
         }
-        // **العملية اللي الخدمة بترجّعها مش فيها المستمع.** `EventFeed` بيبدأ من
-        // `MainActivity.onResume` وبيتقفل في `onPause`؛ فالخدمة كانت بتفضل عايشة
-        // والنوتيفيكيشن الدايم ظاهر، واللي بيبعت الإشعارات الحقيقية مش موجود.
-        // اللي بيشوف ده بيقول «العيادة شغالة ومفيش إشعارات» — وده اللي حصل فعلًا.
-        // فايربيز بيحفظ الحساب، فبنرجّع الربط هنا من غير ما نستنى حد يفتح التطبيق.
-        runCatching {
-            val uid = Cloud.auth().currentUser?.uid
-            if (!uid.isNullOrBlank()) EventFeed.start(this, uid)
-        }
+        // الخدمة هي اللي بتحمي العملية، ودي حاجة تانية خالص عن إن فيه مستمع مربوط.
+        // العملية لما تترجع بعد ما النظام قتلها مفيش فيها `Activity`، ومفيش `onResume`
+        // هيتنادى — فالمستمع كان بيفضل مقطوع والشريط يقول «العيادة شغالة».
+        NotifyHealth.serviceStarted(this)
+        EventFeed.startFromService(this)
         // START_STICKY: لو النظام قتلها، بيرجّعها. ولو مارجعهاش، فتح التطبيق بيبدأها
         // تاني — واللي بيحصل في الحالتين إن الفوري يتأخر، مش إن حاجة تضيع.
         return START_STICKY
@@ -100,8 +96,9 @@ class ClinicLiveService : Service() {
     }
 
     override fun onDestroy() {
-        // مفيش EventFeed.stop هنا عن قصد: المستمع ملك التطبيق مش الخدمة، ووقف
-        // الخدمة مابيعنيش إن الشاشة اتقفلت.
+        // الخدمة هي اللي بخلّي العملية عايشة. وقفت = العملية هتتقفل، فمستمع فاضل مربوط
+        // على عملية ميتة مالوش لازمة. والتطبيق مفتوح = المستمع بتاعه، مش بتاع الخدمة.
+        if (!Foreground.active) EventFeed.stop()
         super.onDestroy()
     }
 
