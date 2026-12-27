@@ -835,7 +835,14 @@ abstract class LayoutTestBase {
                 b.left <= ib.left + 1f && b.top <= ib.top + 1f &&
                     b.right >= ib.right - 1f && b.bottom >= ib.bottom - 1f
             }
-            if (holds) return b
+            if (holds) {
+                // الحباية مش النافذة. لو المرشح هو النافذة كلها، المشي وصل للجذر و«الكلمة
+                // جوّه الحباية» بقت «جوّه النافذة» — حكم فاضي. تشغيل 384 طلّع
+                // pill=0,0..1080,2138px على نافذة 1080x2340 وسجّله على إنه حباية.
+                val (ww, wh) = windowPxOrFail("the pill") ?: return null
+                val coversWindow = b.width >= ww * 0.95f || b.height >= wh * 0.95f
+                if (!coversWindow) return b
+            }
             node = node.parent
         }
         return null

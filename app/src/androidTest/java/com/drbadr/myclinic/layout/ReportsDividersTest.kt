@@ -1,5 +1,7 @@
 package com.drbadr.myclinic.layout
 
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,6 +40,17 @@ class ReportsDividersTest : LayoutTestBase() {
         if (money == 0) problem("reports: no money on the screen, so there is nothing to photograph")
         checkEveryText("reports with movement")
         shot("reports-with-movement")
+        // الفواصل بين سطور القوايم (`if (i != rows.lastIndex) HorizontalDivider`)، ومفيش خط
+        // تحت آخر سطر — فالشاشة اللي كل قوايمها سطر واحد مابتوريش خط فاصل أصلاً. السحب
+        // بيوصل جدول المرضى/المدفوعات اللي فيه أكتر من سطر.
+        repeat(3) {
+            runCatching { rule.onAllNodes(androidx.compose.ui.test.isRoot())[0].performTouchInput { swipeUp() } }
+            rule.waitForIdle()
+            Thread.sleep(250)
+        }
+        val rows = flatten().count { textOf(it).contains("ج.م") }
+        log("REPORTS after scroll: money-nodes=$rows at ${screenDp()}")
+        shot("reports-with-movement-rows")
         finish("reports with movement")
     }
 }
