@@ -437,7 +437,15 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
         // الحالات: (١) الهوية لسه بتتحمّل أو فشلت، (٢) القراية نفسها فشلت،
         // (٣) قراية ناجحة ومفيش مطابقة — ودي الوحيدة اللي تقول «مفيش مريض».
         if (q.isNotBlank() && results.isEmpty()) {
-            val readProblem = !canSearchPatients || state.readFailed
+            // **تلات حالات، تلات جمل مختلفة — ومفتاح ناقص مش قراية فاشلة.**
+            // الخلط بينهم كان بيرجّع «مش قادر أقرا» للمساعد اللي معندوش صلاحية
+            // «المرضى»، وده كلام غلط: هو مش بيحاول يقرا أصلاً.
+            val msg = when {
+                state.identity !is IdentityState.Ready -> "مش قادر أقرا المرضى دلوقتي — جرّب تاني"
+                !canSearchPatients -> "مالكش صلاحية تشوف المرضى"
+                state.readFailed -> "مش قادر أقرا المرضى دلوقتي — جرّب تاني"
+                else -> "مفيش مريض بالاسم أو الرقم ده"
+            }
             Surface(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                 shape = RoundedCornerShape(16.dp),
@@ -446,8 +454,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 shadowElevation = 6.dp
             ) {
                 Text(
-                    if (readProblem) "مش قادر أقرا المرضى دلوقتي — جرّب تاني"
-                    else "مفيش مريض بالاسم أو الرقم ده",
+                    msg,
                     style = TextStyle(fontSize = 13.5.sp, color = p.muted),
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp)
                 )
