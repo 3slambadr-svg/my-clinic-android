@@ -59,7 +59,11 @@ import com.drbadr.myclinic.core.DriveAuth
 import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.BookingStatus
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.Money
+import com.drbadr.myclinic.core.couldNotRead
+import com.drbadr.myclinic.core.isReady
+import com.drbadr.myclinic.core.loadError
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Patient
@@ -905,15 +909,27 @@ fun ReportsScreen(state: AppState) {
         return !d.isBefore(r.first) && !d.isAfter(r.second)
     }
     val money = Money(state.repo)
-    val payments = state.repo.patients().flatMap { state.repo.paymentsOf(it.id) }.filter { inRange(it.at) }
-    // كل الأرقام بالقروش: مجموع Double في الشاشة بيعرض قروش مختلفة عن Money (SPEC 5.1/M7).
-    val income = payments.sumOf { Money.piastersOf(it.amount) }
-    val expenses = state.repo.expenses().filter { inRange(it.at) }.sumOf { Money.piastersOf(it.amount) }
-    // «قيمة الخدمات» رقم تاني غير الدخل: اللي **اتعمل** في الفترة، مش اللي اتدفع
-    // (SPEC 5.7 و4.10). الحساب في `Money.periodTotals` (SPEC 5.1: الشاشة مابتجمعش)،
-    // وكان محسوب هناك ومحدش بيقراه — فالتقرير كان بيوري اللي اتدفع بس، ومفيش طريقة
-    // الدكتور يقارن شغله بتحصيله.
-    val charged = range?.let { money.periodTotals(it.first, it.second).charged } ?: 0L
+    // القراية ممكن تكون لسه ماجتش، أو جت كلها من الكاش المحلي من غير صف واحد.
+    // الحالتين مش «مفيش فلوس»: تقرير بيقول «الدخل 0» في يوم شغل معناه إن العيادة
+    // ماعملتش حاجة، والحقيقة إن الشاشة ماقرأتش (SPEC 4.5 و5.7). `AccountsScreen`
+    // بتحرس أرقامها كده من الأول؛ التقارير كانت الوحيدة اللي بتطبع أصفار.
+    val ready = state.repo.isReady()
+    val couldNotRead = state.repo.couldNotRead()
+    val loadFailed = state.repo.loadError()
+    val dataOk = ready && !couldNotRead && loadFailed == null
+    // كل رقم من `Money` — الشاشة بتعرض ومابتجمعش (SPEC 5.1 و5.7). «قيمة الخدمات»
+    // رقم تاني غير الدخل: اللي **اتعمل** في الفترة، مش اللي اتدفع (SPEC 4.10)،
+    // والحساب بتاعه كان موجود في `periodTotals` ومحدش بيقراه.
+    // المفاتيح دي كمان هي اللي بتخلي أي كتابة أو ضغطة «تحديث» ترجّع الأرقام تتحسب.
+    val revision = state.revision
+    var refreshTick by remember { mutableStateOf(0) }
+    val totals = remember(state.repo, revision, refreshTick, range, dataOk) {
+        if (dataOk && range != null) money.periodTotals(range.first, range.second) else null
+    }
+    val payments = remember(state.repo, revision, refreshTick, range, dataOk) {
+        if (!dataOk || range == null) emptyList()
+        else state.repo.patients().flatMap { state.repo.paymentsOf(it.id) }.filter { inRange(it.at) }
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         // الأزرار بحجم كلامها وبتنزل سطر جديد لما تخلص المساحة — «فترة مخصصة» ماينفعش
@@ -947,40 +963,67 @@ fun ReportsScreen(state: AppState) {
                 style = MaterialTheme.typography.bodyMedium
             )
         }
-        CardBox {
-            Text("الفترة: $period", style = MaterialTheme.typography.titleMedium)
-            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("قيمة الخدمات", style = MaterialTheme.typography.bodyLarge); Text(money.text(charged), style = MaterialTheme.typography.bodyLarge)
+        // الأرقام ممنوعة قبل القراية (SPEC 4.5 و5.7)، وممنوعة على فترة مش محددة:
+        // «0» في الحالتين بتقول «مفيش فلوس» والشاشة مش عارفة.
+        when {
+            // لسه بيقرا: مفيش فشل ولا كاش-بس، بس البيانات ماجتش.
+            !ready && loadFailed == null -> CardBox {
+                Text("بيتحمّل…", style = MaterialTheme.typography.bodyMedium)
             }
-            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("الدخل", style = MaterialTheme.typography.bodyLarge); Text(Money(state.repo).text(income), style = MaterialTheme.typography.bodyLarge)
+            !dataOk -> CardBox {
+                // نص SPEC 5.7 بالحرف.
+                Text("المصروفات مش محمّلة، دوس تحديث", style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = {
+                    // «تحديث» بيقرا تاني بجد — مجرد زيادة عدّاد للرسم كانت هتخلي الزرار ميت.
+                    (state.repo as? FirestoreRepo)?.loadAll { _, _ -> state.bumpRevision() }
+                    refreshTick++
+                }) { Text("تحديث") }
             }
-            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("المصروفات", style = MaterialTheme.typography.bodyLarge); Text(Money(state.repo).text(expenses), style = MaterialTheme.typography.bodyLarge)
-            }
-            HorizontalDivider()
-            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("الصافي", style = MaterialTheme.typography.titleMedium)
-                // الصافي مابيتقصّش عند صفر: شهر مصروفه أكتر من دخله لازم يبان بسالب،
-                // وإلا الشاشة بتقول «صفر» والحقيقة إنه خسر.
-                // `Money.text` بياخد abs، فشهر مصروفه أكتر من دخله كان بيطلع رقم موجب
-                // من غير إشارة — الشاشة تقول «صافي 500» والحقيقة خسارة 500. الصفحة
-                // بتطبع `money(netCash)` و`toLocaleString` بتحط «-»، فالإشارة هنا
-                // مكتوبة بالنص مش متروكة للفورمات.
-                val net = income - expenses
-                Text(
-                    if (net < 0L) "−" + Money(state.repo).text(-net) else Money(state.repo).text(net),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (net < 0L) LocalPalette.current.danger else androidx.compose.ui.graphics.Color.Unspecified
-                )
-            }
-        }
-        CardBox {
-            Text("الدخل بطريقة الدفع", style = MaterialTheme.typography.titleMedium)
-            PayMethod.entries.forEach { m ->
-                val total = payments.filter { it.method == m }.sumOf { Money.piastersOf(it.amount) }
-                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(m.label, style = MaterialTheme.typography.bodyLarge); Text(Money(state.repo).text(total), style = MaterialTheme.typography.bodyLarge)
+            else -> {
+                val t = totals
+                CardBox {
+                    Text("الفترة: $period", style = MaterialTheme.typography.titleMedium)
+                    if (t == null) {
+                        Text(
+                            "الفترة مش محددة — الأرقام مش محسوبة.",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    } else {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("قيمة الخدمات", style = MaterialTheme.typography.bodyLarge); Text(money.text(t.charged), style = MaterialTheme.typography.bodyLarge)
+                        }
+                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("الدخل", style = MaterialTheme.typography.bodyLarge); Text(money.text(t.collected), style = MaterialTheme.typography.bodyLarge)
+                        }
+                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("المصروفات", style = MaterialTheme.typography.bodyLarge); Text(money.text(t.expenses), style = MaterialTheme.typography.bodyLarge)
+                        }
+                        HorizontalDivider()
+                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("الصافي", style = MaterialTheme.typography.titleMedium)
+                            // الصافي مابيتقصّش عند صفر: شهر مصروفه أكتر من دخله لازم يبان بسالب،
+                            // وإلا الشاشة بتقول «صفر» والحقيقة إنه خسر.
+                            // `Money.text` بياخد abs، فشهر مصروفه أكتر من دخله كان بيطلع رقم موجب
+                            // من غير إشارة — الشاشة تقول «صافي 500» والحقيقة خسارة 500. الصفحة
+                            // بتطبع `money(netCash)` و`toLocaleString` بتحط «-»، فالإشارة هنا
+                            // مكتوبة بالنص مش متروكة للفورمات.
+                            val net = t.netCash
+                            Text(
+                                if (net < 0L) "−" + money.text(-net) else money.text(net),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = if (net < 0L) LocalPalette.current.danger else androidx.compose.ui.graphics.Color.Unspecified
+                            )
+                        }
+                    }
+                }
+                if (t != null) CardBox {
+                    Text("الدخل بطريقة الدفع", style = MaterialTheme.typography.titleMedium)
+                    PayMethod.entries.forEach { m ->
+                        val total = payments.filter { it.method == m }.sumOf { Money.piastersOf(it.amount) }
+                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(m.label, style = MaterialTheme.typography.bodyLarge); Text(money.text(total), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
                 }
             }
         }
