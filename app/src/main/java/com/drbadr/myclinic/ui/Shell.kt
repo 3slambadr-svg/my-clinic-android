@@ -276,8 +276,15 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                             topAlpha = 0.55f,
                             bottomAlpha = 0.40f
                         ) {
+                            // **fillMaxSize هنا كانت بتخلي صف نتايج البحث ارتفاعه صفر.**
+                            // الجلاس بانل ارتفاعه `heightIn(min = 42.dp)` بس، والـRow جواه
+                            // بـfillMaxSize كانت بتاخد أقصى ارتفاع متاح — وهو ارتفاع النافذة
+                            // كله. فالهدّر كله (Surface) بقى بارتفاع الشاشة، وSurface النتايج
+                            // اللي تحته اتقاس على صفر: العقدة في الشجرة ومساحتها 0×0
+                            // (اتقاس بمسبار: Rect(0,0,0,0) للصف، والهيدر 1233×2673).
+                            // العرض بس، والارتفاع من المحتوى/الحد الأدنى.
                             Row(
-                                Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                                Modifier.fillMaxWidth().padding(horizontal = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -412,7 +419,13 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
         }
         // قايمة فاضية ليها معنيين، والدكتور محتاج يفرّق بينهم: «مفيش مريض بالاسم ده»
         // و«مش قادر أقرا». من غير السطر ده البحث الفاضي شكله خانة ميتة.
-        if (q.isNotBlank() && canSearchPatients && results.isEmpty()) {
+        // **تلات حالات ممنوع يبانوا زي بعض.** `canSearchPatients` بترجع false لأي هوية
+        // مش Ready، فالبحث كان بيفضل ساكت خالص وهو لسه بيحمّل الهوية أو بعد فشل قراية —
+        // نفس شكل «مفيش مريض بالاسم ده» بالظبط، والدكتور يفتكر إن الاسم مش موجود.
+        // الحالات: (١) الهوية لسه بتتحمّل أو فشلت، (٢) القراية نفسها فشلت،
+        // (٣) قراية ناجحة ومفيش مطابقة — ودي الوحيدة اللي تقول «مفيش مريض».
+        if (q.isNotBlank() && results.isEmpty()) {
+            val readProblem = !canSearchPatients || state.readFailed
             Surface(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                 shape = RoundedCornerShape(16.dp),
@@ -421,7 +434,7 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 shadowElevation = 6.dp
             ) {
                 Text(
-                    if (state.readFailed) "مش قادر أقرا المرضى دلوقتي — جرّب تاني"
+                    if (readProblem) "مش قادر أقرا المرضى دلوقتي — جرّب تاني"
                     else "مفيش مريض بالاسم أو الرقم ده",
                     style = TextStyle(fontSize = 13.5.sp, color = p.muted),
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp)

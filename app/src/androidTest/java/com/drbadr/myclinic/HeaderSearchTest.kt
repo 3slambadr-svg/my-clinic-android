@@ -258,6 +258,64 @@ class HeaderSearchTest {
         assertEquals("p1", (route as Route.PatientFile).patientId)
     }
 
+    // ---------- المساحة على الشاشة ----------
+
+    /**
+     * **الصف لازم يكون له مساحة، مش بس اسم في الشجرة.**
+     *
+     * `tappingTheSuggestionOpensThePatientFile` كان بيدوّر على الاسم ويلاقيه، والدوسة
+     * كانت بتفشل بـ«العقدة في الشجرة بس مساحتها على الشاشة صفر». السبب اتقاس بمسبار:
+     * `Row(Modifier.fillMaxSize())` جوّه خانة البحث كانت بتاخد ارتفاع النافذة كله،
+     * فالهدّر بقى بارتفاع الشاشة وSurface النتايج اللي تحته اتقاس 0×0. الفحص ده بيسأل
+     * السؤال الصح: مساحة الصف على الشاشة أكبر من صفر؟
+     */
+    @Test
+    fun theResultRowHasAreaOnScreen() {
+        val s = state()
+        header(s)
+        type("احمد")
+        val node = rule.onAllNodesWithText("أحمد محمود").onFirst().fetchSemanticsNode()
+        val b = node.boundsInRoot
+        shot("search-result-row")
+        assertTrue(
+            "صف النتيجة لازم يكون له عرض وارتفاع على الشاشة — العقدة في الشجرة " +
+                "مساحتها ${b.width}x${b.height} عند $b",
+            b.width > 0f && b.height > 0f
+        )
+    }
+
+    /** الهوية لسه بتتحمّل: البحث ممنوع يبان زي «مفيش مريض بالاسم ده». */
+    @Test
+    fun aQueryBeforeIdentityIsReadySaysItCannotReadPatients() {
+        val s = AppState(demo = true, initialRepo = repo())
+        s.identity = IdentityState.Unknown
+        header(s)
+        type("احمد")
+        assertTrue(
+            "الهوية لسه بتتحمّل: لازم يقول «مش قادر أقرا» مش يسكت",
+            count("مش قادر أقرا المرضى") > 0
+        )
+        assertEquals(
+            "وممنوع يقول «مفيش مريض بالاسم ده» وهو لسه ما قراش",
+            0,
+            count("مفيش مريض")
+        )
+    }
+
+    /** قراية فشلت: نفس رسالة «مش قادر أقرا»، مش رسالة «مفيش». */
+    @Test
+    fun aFailedReadSaysItCannotReadPatients() {
+        val s = state()
+        s.readFailed = true
+        header(s)
+        type("احمد")
+        assertTrue(
+            "القراية فشلت: لازم يقول «مش قادر أقرا»",
+            count("مش قادر أقرا المرضى") > 0
+        )
+        assertEquals("وممنوع يقول «مفيش مريض بالاسم ده»", 0, count("مفيش مريض"))
+    }
+
     // ---------- القايمة الفاضية ----------
 
     /**
