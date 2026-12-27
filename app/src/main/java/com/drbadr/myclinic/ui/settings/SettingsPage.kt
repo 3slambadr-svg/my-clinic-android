@@ -254,6 +254,7 @@ private fun SyncCard(
                     say("مفيش مستودع سحابي في النسخة دي")
                 } else {
                     repo.loadAll { ok, err ->
+                        state.noteRead(ok)
                         busy = false
                         if (ok) {
                             SettingsStore.markSynced(ctx, uid)
@@ -306,7 +307,7 @@ private fun ClinicCard(state: AppState, ctx: Context, rev: Int, say: (String) ->
                     else -> err ?: "متحفظتش"
                 }
                 if (receipt.state == WriteState.ACKED) {
-                    (state.repo as? FirestoreRepo)?.loadAll { _, _ -> state.bumpRevision() }
+                    (state.repo as? FirestoreRepo)?.loadAll { ok, _ -> state.noteRead(ok); state.bumpRevision() }
                 }
                 state.bumpRevision()
             }
@@ -650,7 +651,7 @@ private fun ServicesCard(
                     SettingsStore.saveService(id, name, value, active) { r, e ->
                         note = if (r.state == WriteState.ACKED) "اتحفظت" else (e ?: "متحفظتش")
                         state.bumpRevision()
-                        (state.repo as? FirestoreRepo)?.loadAll { _, _ -> state.bumpRevision() }
+                        (state.repo as? FirestoreRepo)?.loadAll { ok, _ -> state.noteRead(ok); state.bumpRevision() }
                     }
                 }) { Text("حفظ") }
             },
@@ -662,7 +663,7 @@ private fun ServicesCard(
                         SettingsStore.deleteService(id) { ok, e ->
                             note = if (ok) "اتمسحت" else (e ?: "ماتمسحتش")
                             state.bumpRevision()
-                            (state.repo as? FirestoreRepo)?.loadAll { _, _ -> state.bumpRevision() }
+                            (state.repo as? FirestoreRepo)?.loadAll { ok, _ -> state.noteRead(ok); state.bumpRevision() }
                         }
                     }) { Text("مسح", color = p.danger) }
                     TextButton(onClick = { adding = false; edit = null }) { Text("إلغاء") }

@@ -399,6 +399,18 @@ class AppState(
      */
     var badDates by mutableStateOf(0)
 
+    /**
+     * آخر قراية من السحابة فشلت.
+     *
+     * ليه في الحالة مش في المستودع: قايمة فاضية من المستودع معناها حاجتين مختلفتين —
+     * «مفيش مرضى» و«مش قادر أقرا». المستودع عنده `lastError` بس مش observable، والشاشة
+     * محتاجة تقراها في Compose. البحث في الهيدر بيكتب سطر بالعربي بدل ما يفضل فاضي.
+     */
+    var readFailed by mutableStateOf(false)
+
+    /** تسجيل نتيجة قراية: الهيدر بيفرّق بيها بين «مفيش» و«مش قادر أقرا». */
+    fun noteRead(ok: Boolean) { readFailed = !ok }
+
     fun bumpRevision() { revision++; badDates = repo.unreadableDates() }
 
     /**
@@ -446,7 +458,7 @@ class AppState(
             if (repo !is FirestoreRepo) {
                 val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
                 repo = r
-                r.loadAll { _, _ -> badDates = r.unreadableDates() }
+                r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates() }
             }
             scheduleBackgroundWork(id.uid)
             locked = true
@@ -462,7 +474,7 @@ class AppState(
         session.signIn(ready.uid)
         val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
         repo = r
-        r.loadAll { _, _ -> badDates = r.unreadableDates() }
+        r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates() }
         // بقى فيه حساب مفعّل: دلوقتي بس يبقى فيه حاجة تتزامن وتتنسخ وتتفكّر.
         scheduleBackgroundWork(ready.uid)
         locked = true
@@ -644,7 +656,7 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             if (now - previous >= 120_000L) {
                 (state.repo as? FirestoreRepo)?.let { r ->
                     lastRefreshAt.set(now)
-                    r.loadAll { _, _ -> state.bumpRevision() }
+                    r.loadAll { ok, _ -> state.noteRead(ok); state.bumpRevision() }
                 }
             }
         }

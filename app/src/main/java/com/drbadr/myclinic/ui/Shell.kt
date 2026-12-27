@@ -179,10 +179,13 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     var q by remember { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
-    val results = if (q.isBlank() || !state.identity.can("patients")) emptyList()
-    else state.repo.patients()
-        .filter { it.name.contains(q, true) || it.phone.contains(q) }
-        .take(6)
+    // المرضى بس، وبالدالة اللي التطبيق كله بيستخدمها: `PatientSearch` بتطبّع الهمزة
+    // والتاء المربوطة و«ال» التعريف والأرقام العربية، وبتقدّم اللي اسمه بيبدأ بالكلمة.
+    // كان هنا `contains` بالحرف، فـ«احمد» ماكانش بيلاقي «أحمد» — والدالة كانت موجودة
+    // ومفيش حد بينادي عليها.
+    val canSearchPatients = state.identity.can("patients")
+    val results = if (q.isBlank() || !canSearchPatients) emptyList()
+    else com.drbadr.myclinic.core.PatientSearch.patients(state.repo.patients(), q)
     Column {
         Surface(color = p.surface.copy(alpha = 0.58f), shadowElevation = 0.dp) {
             Row(
@@ -265,7 +268,9 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                 Box(Modifier.weight(1f)) {
                                     if (q.isEmpty()) {
                                         Text(
-                                            "ابحث عن مريض، رقم، حجز، دين، دواء…",
+                                            // البحث بيرجّع مرضى بس (الحجز والدوا مكانهم شاشاتهم)،
+                                            // فالخانة تقول كده بدل ما توعد بحاجة مش موجودة.
+                                            "ابحث عن مريض بالاسم أو الرقم",
                                             style = TextStyle(fontSize = 17.sp, color = p.muted),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -325,6 +330,24 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         }
                     }
                 }
+            }
+        }
+        // قايمة فاضية ليها معنيين، والدكتور محتاج يفرّق بينهم: «مفيش مريض بالاسم ده»
+        // و«مش قادر أقرا». من غير السطر ده البحث الفاضي شكله خانة ميتة.
+        if (q.isNotBlank() && canSearchPatients && results.isEmpty()) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = p.surface,
+                border = BorderStroke(1.dp, p.line),
+                shadowElevation = 6.dp
+            ) {
+                Text(
+                    if (state.readFailed) "مش قادر أقرا المرضى دلوقتي — جرّب تاني"
+                    else "مفيش مريض بالاسم أو الرقم ده",
+                    style = TextStyle(fontSize = 13.5.sp, color = p.muted),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp)
+                )
             }
         }
         Box(Modifier.fillMaxWidth().height(0.8.dp).background(p.line.copy(alpha = 0.45f)))

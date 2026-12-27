@@ -236,6 +236,7 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
                     note = "مفيش مستودع سحابي في النسخة دي"
                 } else {
                     repo.loadAll { ok, err ->
+                        state.noteRead(ok)
                         busy = false
                         note = if (ok) "اتزامن — الطابور فيه $pending تعديل" else ("المزامنة فشلت: " + (err ?: "سبب غير معروف"))
                         onChanged()

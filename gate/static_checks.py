@@ -464,6 +464,16 @@ def main():
           "the root reads the phone's night setting, and Settings offers it as a third choice"
           if not theme_bad else "; ".join(theme_bad))
 
+    shell_kt = strip_comments(read(os.path.join(root, "app/src/main/java/com/drbadr/myclinic/ui/Shell.kt")))
+    search_bad = []
+    if "PatientSearch.patients(" not in shell_kt:
+        search_bad.append("Shell.kt: the header search does not call PatientSearch.patients()")
+    if "it.name.contains(" in shell_kt:
+        search_bad.append("Shell.kt: a raw name contains() is back in the header search")
+    check("S20", "header_search_uses_the_patient_matcher", "PASS" if not search_bad else "FAIL",
+          "the header search is the app's one folded patient matcher, not a raw contains()"
+          if not search_bad else "; ".join(search_bad))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
