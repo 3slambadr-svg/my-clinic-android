@@ -468,10 +468,14 @@ fun ClinicBottomBar(
     // شريط عايم: حباية بحواف مدورة، مسافة من اليمين والشمال وتحت، والخمس أيقونات
     // قريبة من بعض جوه الحباية مش موزّعة على الشاشة. المؤشر الزجاجي بينزلق بينهم
     // زي شريط الآيفون، والتسميات تحت الأيقونات زي ما هي.
-    val w = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
-    val pillW = minOf(w - 28.dp, 340.dp)
+    // **عرض الحباية من المساحة اللي الشريط واقف فيها، مش من عرض الشاشة.**
+    // `screenWidthDp` هو عرض الشاشة كلها (وبيتغيّر مع تقيل الخط على أجهزة كتير)،
+    // فالحباية كانت بتتقاس على رقم مش رقم النافذة، والتسمية النشطة تطلع بره
+    // حدود النافذة (اتشاف على api34-font2: x من ١١١٦ لـ١٢٩٤ في نافذة ٧٦٨ بكسل).
+    // `maxWidth` هنا هو نفسه اللي الشريط بيتقاس بيه، فالحباية مابتعديش النافذة.
     val dark = p.bg.luminance() < 0.35f
-    Box(modifier.fillMaxWidth().navigationBarsPadding()) {
+    BoxWithConstraints(modifier.fillMaxWidth().navigationBarsPadding()) {
+    val pillW = minOf((maxWidth - 28.dp).coerceAtLeast(0.dp), 340.dp)
     // حجاب متلاشي تحت الحباية: المحتوى بيتقطع ورا شفافية مش عند حافة حادة،
     // والحباية بتقعد في مسافة فاضية — بدل ما الكارت يبان مقصوص تحت الطبة.
     Box(
