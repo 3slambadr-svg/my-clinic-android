@@ -1,6 +1,8 @@
 package com.drbadr.myclinic.layout
 
 import android.graphics.Bitmap
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -71,12 +73,26 @@ class BottomBarBandTest : LayoutTestBase() {
         }
         rule.waitForIdle()
         Thread.sleep(400)
-        val labels = flatten().filter { textOf(it) in five }
-        if (labels.size < 5) {
-            problem("$screen: found ${labels.size} of the five tab labels, so the row was not measured")
+        // **خمس تابات، مش خمس تسميات.** على مقاسات الخط الكبيرة التصميم بيرسم تسمية
+        // التاب النشط بس والباقي أيقونات — ده تصميم إسلام مش نقص، والفحص كان بيسقط
+        // قبله ويقول «الشريط ماتقاسش» بدل ما يقيس. فالبوابة بقت على الخمس تابات
+        // (كل واحدة contentDescription بتاعها اسمها)، والتسميات بتتسجل زي ما هي.
+        val tabs = flatten().filter { n ->
+            n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it in five } == true
+        }
+        if (tabs.size < 5) {
+            problem("$screen: found ${tabs.size} of the five tabs, so the row was not measured")
             finish(screen)
             return
         }
+        val labels = flatten().filter { textOf(it) in five }
+        if (labels.size < 5) {
+            log(
+                "BAND note: ${labels.size} of the five labels drawn — at a font scale above 1 the design " +
+                    "draws the active label only, so the row is measured on the tabs"
+            )
+        }
+        val row = labels.ifEmpty { tabs }
         val bmp = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
         if (bmp == null) {
             problem("$screen: the screen could not be captured, so nothing about the band was measured")
@@ -86,10 +102,10 @@ class BottomBarBandTest : LayoutTestBase() {
         // الإحداثيات: boundsInWindow هي اللي الصورة بتتكلم بيها. boundsInRoot ناقصة
         // شريط الحالة، فكل قياس كان بيطلع شريط كامل فوق مكانه (اتقاس: ٤٨ بكسل
         // على ٣٢٠dpi، وهو نفسه ارتفاع شريط الحالة).
-        val top = labels.minOf { it.boundsInWindow.top }.toInt()
-        val bottom = labels.maxOf { it.boundsInWindow.bottom }.toInt()
-        val left = labels.minOf { it.boundsInWindow.left }.toInt()
-        val right = labels.maxOf { it.boundsInWindow.right }.toInt()
+        val top = row.minOf { it.boundsInWindow.top }.toInt()
+        val bottom = row.maxOf { it.boundsInWindow.bottom }.toInt()
+        val left = row.minOf { it.boundsInWindow.left }.toInt()
+        val right = row.maxOf { it.boundsInWindow.right }.toInt()
         // الشريط هو أسطع امتداد أفقي جوه البار. بنلاقيه بدل ما نفترض صفّه، وبنسجّل
         // صفّه وسُمكه بالبكسل وفرقه عن الصف اللي فوقه واللي تحته — عشان يتفرّق
         // شريط ٢٣ بكسل بحواف حادة من خط حد ٤ بكسل من غير ما حد يفتح الصورة.
@@ -144,14 +160,23 @@ class BottomBarBandTest : LayoutTestBase() {
         }
         rule.waitForIdle()
         Thread.sleep(400)
-        val labels = flatten().filter { textOf(it) in five }
-        if (labels.size < 5) {
-            problem("$screen: found ${labels.size} of the five tab labels, so the row was not measured")
+        // نفس القاعدة هنا: خمس تابات مطلوبة، والتسميات لو ظاهرة بتتقاس، ولو التصميم
+        // مخبّيها على المقاس الكبير بنقيس الخليتين من التابات نفسها.
+        val tabs = flatten().filter { n ->
+            n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it in five } == true
+        }
+        if (tabs.size < 5) {
+            problem("$screen: found ${tabs.size} of the five tabs, so the row was not measured")
             finish(screen)
             return
         }
-        val active = labels.firstOrNull { textOf(it) == "الرئيسية" }
-        val other = labels.firstOrNull { textOf(it) == "الحجوزات" }
+        val labels = flatten().filter { textOf(it) in five }
+        fun cell(name: String) = labels.firstOrNull { textOf(it) == name }
+            ?: tabs.firstOrNull { n ->
+                n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it == name } == true
+            }
+        val active = cell("الرئيسية")
+        val other = cell("الحجوزات")
         if (active == null || other == null) {
             problem("$screen: «الرئيسية» or «الحجوزات» is not on the bar, so the two cells were not compared")
             finish(screen)
