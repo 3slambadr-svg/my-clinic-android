@@ -3,7 +3,6 @@ package com.drbadr.myclinic.ui.bookings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import com.drbadr.myclinic.core.arabicDigits
 import com.drbadr.myclinic.core.patientMatches
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -1480,10 +1479,12 @@ private fun TwelveHourTimeDialog(
     var hh by remember { mutableStateOf((if (hour24 % 12 == 0) 12 else hour24 % 12).toString()) }
     var mm by remember { mutableStateOf(Fmt.two(minute)) }
     var pm by remember { mutableStateOf(hour24 >= 12) }
-    // على تليفونه (ar-EG) الكيبورد بيكتب ٠-٩، و`toIntOrNull` على «٠٤» بيرجع null
-    // فالساعة تبقى غير صالحة وهو بيكتب رقم صحيح. `arabicDigits` بيرجّعها 0-9 الأول.
-    val h = arabicDigits(hh).toIntOrNull()
-    val mi = arabicDigits(mm).toIntOrNull()
+    // على تليفونه (ar-EG) الكيبورد بيكتب ٠-٩، و`toIntOrNull` على «٠٤» بيرجع null،
+    // فالساعة تبقى غير صالحة وهو بيكتب رقم صحيح. التطبيع الأول، والقراية بعده.
+    val hhLatin = Fmt.latinDigits(hh)
+    val mmLatin = Fmt.latinDigits(mm)
+    val h = hhLatin.toIntOrNull()
+    val mi = mmLatin.toIntOrNull()
     val ok = h != null && h in 1..12 && mi != null && mi in 0..59
     val out24 = if (!ok) 0 else (if (h == 12) 0 else h!!) + (if (pm) 12 else 0)
     val preview = if (ok) Fmt.time(
