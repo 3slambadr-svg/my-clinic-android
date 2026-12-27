@@ -108,10 +108,46 @@ class HeaderSearchTest {
         rule.waitForIdle()
     }
 
+    /**
+     * لقطة من الشاشة فعليًا، في نفس مكان لقطات باقي الاختبارات عشان اللينة تسحبها.
+     *
+     * اتكتبت بعد تشغيل 2026-12-27: 19 تست فشلوا بـ«Failed to perform text input» ومفيش
+     * ولا صورة تقول إيه اللي كان على الشاشة بعد الدوسة على «بحث». الفشل من غير صورة
+     * بيخلّي التخمين يبان زي القراية.
+     */
+    private fun shot(name: String) {
+        runCatching {
+            val inst = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+            val bmp: android.graphics.Bitmap = inst.uiAutomation.takeScreenshot() ?: return
+            val dir = java.io.File(inst.targetContext.filesDir, "layout-evidence/layout-shots")
+            dir.mkdirs()
+            java.io.FileOutputStream(java.io.File(dir, "$name.png")).use {
+                bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
+    }
+
     /** الأيقونة الصغيرة بتفتح الخانة، وبعدين نكتب فيها زي ما الدكتور بيكتب. */
     private fun type(query: String) {
         rule.onAllNodesWithContentDescription("بحث").onFirst().performClick()
         rule.waitForIdle()
+        // السؤال اللي وقف الليلة: الخانة بتفتح بعد الدوسة ولا لأ؟ اللقطة بتجاوب،
+        // و`waitUntil` بيديها خمس ثواني قبل ما نحكم.
+        shot("search-after-tap")
+        val deadline = System.currentTimeMillis() + 5_000
+        while (System.currentTimeMillis() < deadline &&
+            rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty()
+        ) {
+            Thread.sleep(100)
+        }
+        if (rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty()) {
+            shot("search-no-field")
+            throw AssertionError(
+                "بعد الدوسة على «بحث» مفيش خانة كتابة في الشجرة. اللقطة في " +
+                    "layout-shots/search-after-tap.png: لو الخانة باينة فيها يبقى الاختبار " +
+                    "بيتسابق الأنيميشن؛ لو مش باينة يبقى الدوسة مابتفتحهاش وده عطل في التطبيق."
+            )
+        }
         rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput(query)
         rule.waitForIdle()
     }
