@@ -90,9 +90,15 @@ object EventFeed {
         // نفس علامة المزامنة: المستمع بيمشي من نفس النقطة، فمفيش حدث بيعدي مرتين.
         val since = SyncWorker.lastSync(ctx, uid, collection) ?: Instant.now().toString()
         var first = true
+        // **`createdAt` مش `updatedAt`، وده كان سبب إن مفيش إشعارات خالص.**
+        // الصفحة — وهي اللي الدكتور والمساعد بيسجلوا منها — بتكتب `createdAt` بس
+        // ومابتكتبش `updatedAt` أبداً. وفايرستور بيستبعد أي مستند مش فيه الحقل اللي
+        // بتستعلم عليه، فالاستعلام على `updatedAt` كان بيرجع فاضي لكل حجز ودفعة
+        // جايين من الصفحة. والتنبيه أصلاً عن **حدث جديد** (SPEC 12.1)، فالتاريخ
+        // الصح للاستعلام هو تاريخ الإنشاء.
         val reg = Cloud.db().document(Cloud.CLINIC_PATH).collection(collection)
-            .whereGreaterThan("updatedAt", since)
-            .orderBy("updatedAt", Query.Direction.ASCENDING)
+            .whereGreaterThan("createdAt", since)
+            .orderBy("createdAt", Query.Direction.ASCENDING)
             .limit(50)
             .addSnapshotListener { snap, error ->
                 if (error != null || snap == null) return@addSnapshotListener

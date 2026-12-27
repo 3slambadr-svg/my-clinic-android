@@ -70,6 +70,15 @@ class ClinicLiveService : Service() {
         } else {
             startForeground(NOTIF_ID, notif)
         }
+        // **العملية اللي الخدمة بترجّعها مش فيها المستمع.** `EventFeed` بيبدأ من
+        // `MainActivity.onResume` وبيتقفل في `onPause`؛ فالخدمة كانت بتفضل عايشة
+        // والنوتيفيكيشن الدايم ظاهر، واللي بيبعت الإشعارات الحقيقية مش موجود.
+        // اللي بيشوف ده بيقول «العيادة شغالة ومفيش إشعارات» — وده اللي حصل فعلًا.
+        // فايربيز بيحفظ الحساب، فبنرجّع الربط هنا من غير ما نستنى حد يفتح التطبيق.
+        runCatching {
+            val uid = Cloud.auth().currentUser?.uid
+            if (!uid.isNullOrBlank()) EventFeed.start(this, uid)
+        }
         // START_STICKY: لو النظام قتلها، بيرجّعها. ولو مارجعهاش، فتح التطبيق بيبدأها
         // تاني — واللي بيحصل في الحالتين إن الفوري يتأخر، مش إن حاجة تضيع.
         return START_STICKY

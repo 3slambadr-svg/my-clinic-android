@@ -81,9 +81,12 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         for (name in COLLECTIONS) {
             val since = lastSync(applicationContext, signedIn.uid, name) ?: continue   // أول جولة: بتثبت العلامة بس
             val snap = try {
+                // نفس سبب `EventFeed`: الصفحة بتكتب `createdAt` بس، والمستند اللي
+                // مش فيه الحقل اللي بنستعلم عليه بيتستبعد — فالمزامنة كانت أعمى عن
+                // كل حاجة جاية من الصفحة.
                 clinic.collection(name)
-                    .whereGreaterThan("updatedAt", since)
-                    .orderBy("updatedAt", Query.Direction.ASCENDING)
+                    .whereGreaterThan("createdAt", since)
+                    .orderBy("createdAt", Query.Direction.ASCENDING)
                     .limit(50)
                     .get()
                     .await()
