@@ -143,6 +143,14 @@ def main(argv):
     text = "\n".join(out)
     with open(args.out, "w", encoding="utf-8") as f:
         f.write(text)
+    # ملف لكل sha (دليل دايم، مابيتكتبش عليه) + `latest.md` للواجهة.
+    # ملف واحد بيتكتب بالقوة = آخر تشغيل خلص هو اللي بيتقري، مش أحدث شجرة — والقارئ
+    # مايقدرش يسأل عن sha معيّن. الملفين بيفصلوا السؤالين.
+    d = os.path.dirname(args.out) or "."
+    with open(os.path.join(d, "summary-%s.md" % args.sha), "w", encoding="utf-8") as f:
+        f.write(text)
+    with open(os.path.join(d, "latest.md"), "w", encoding="utf-8") as f:
+        f.write(text)
     print(text)
     return 0
 

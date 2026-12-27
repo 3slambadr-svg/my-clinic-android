@@ -290,11 +290,14 @@ jobs:
           [ -f results/summary.md ] || exit 0
           rm -rf /tmp/evidence && mkdir -p /tmp/evidence/results
           cp results/summary.md /tmp/evidence/results/summary.md
+          cp "results/summary-${{ github.sha }}.md" /tmp/evidence/results/ 2>/dev/null || true
+          cp results/latest.md /tmp/evidence/results/latest.md 2>/dev/null || true
           cd /tmp/evidence
           git init -q -b gate-evidence
           git config user.name "ci"
           git config user.email "ci@users.noreply.github.com"
-          git add results/summary.md
+          git add results/summary.md results/latest.md 2>/dev/null || git add results/summary.md
+          git add "results/summary-${{ github.sha }}.md" 2>/dev/null || true
           git commit -q -m "gate: run summary for ${{ github.sha }} (${{ github.run_id }})"
           git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:gate-evidence
 
