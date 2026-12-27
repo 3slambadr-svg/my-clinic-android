@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.Fmt
+import kotlinx.coroutines.launch
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.Prescription
@@ -59,6 +61,7 @@ fun PrescriptionsTab(state: AppState) {
     var viewing by remember { mutableStateOf<Prescription?>(null) }
     var askDelete by remember { mutableStateOf<Prescription?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
+    val uiScope = rememberCoroutineScope()
 
     val openView = viewing
     val openForm = formFor
@@ -120,12 +123,25 @@ fun PrescriptionsTab(state: AppState) {
                             canDelete = ready.can("delete"),
                             onOpen = { viewing = rx },
                             onPrint = {
-                                val notes = store.notesOf[rx.id] ?: ""
-                                // نفس ورقته (هيدر العيادة المطبوع في الصورة) على A4 حقيقي
-                                val sheet = RxPaper.a4Pages(ctx, rx, age = null, notes = notes)
+                                // ملاحظات الروشتة: الجلسة الأول، وبعدين المحفوظة مع الروشتة
+                                // نفسها — الروشتة اللي جاية من السحابة ملاحظاتها في `rx.notes`،
+                                // وكانت بتتطبع فاضية ورسالة الدكتور بتضيع.
+                                val notes = store.notesOf[rx.id] ?: rx.notes
+                                // نفس ورقته (هيدر العيادة المطبوع في الصورة) على A4 حقيقي،
+                                // ورقة ورقة (ورقة A4 = 34.8 ميجا في الرام).
                                 RxPdf.print(
-                                    ctx, sheet, "روشتة-${rx.patientName}",
-                                    RxPaper.A4_W_PX, RxPaper.A4_H_PX, 300
+                                    ctx = ctx,
+                                    pageCount = RxPaper.pageCount(ctx, rx),
+                                    render = { i, dpi -> RxPaper.a4Page(ctx, rx, age = null, notes = notes, index = i, dpi = dpi) },
+                                    jobName = "روشتة-${rx.patientName}",
+                                    pxW = RxPaper.A4_W_PX,
+                                    pxH = RxPaper.A4_H_PX,
+                                    dpi = 300,
+                                    onResult = { ok, why ->
+                                        uiScope.launch {
+                                            if (!ok) notice = "الطباعة ماحصلتش: " + (why ?: "سبب غير معروف")
+                                        }
+                                    }
                                 )
                             },
                             onDelete = { askDelete = rx }

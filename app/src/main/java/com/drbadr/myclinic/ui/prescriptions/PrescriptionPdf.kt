@@ -24,7 +24,24 @@ import java.util.Locale
 object RxPdf {
 
     /** PDF فيه صورة الورقة زي ما هي (JPEG/DCTDecode) — مفيش أي إعادة رسم جوه الـ PDF. */
-    fun build(jpegs: List<ByteArray>, pxW: Int, pxH: Int, dpi: Float = 300f): ByteArray {
+    fun build(jpegs: List<ByteArray>, pxW: Int, pxH: Int, dpi: Float = 300f): ByteArray =
+        build(jpegs, pxW, pxH, dpi, jpegs.map { pxW to pxH })
+
+    /**
+     * نفس الـ PDF، بس بمقاس صورة حقيقي لكل ورقة.
+     *
+     * الورقة اللي بتتطبع A4 دايمًا (`pxW/pxH` بتحسب مقاس الصفحة بالنقاط)، لكن الصورة
+     * جواها ممكن تكون أقل دقة لما الذاكرة تضيق. قاموس الصورة في الـ PDF لازم يقول
+     * المقاس الحقيقي للـ JPEG اللي جواه — مقاس غلط معناه صورة مشوهة أو ملف قارئ
+     * بيرفضه، وده بالظبط اللي بيخلي «الملف مش بينزل» أو بينزل مش مقروء.
+     */
+    fun build(
+        jpegs: List<ByteArray>,
+        pxW: Int,
+        pxH: Int,
+        dpi: Float,
+        imageSizes: List<Pair<Int, Int>>
+    ): ByteArray {
         val w = pxW * 72f / dpi
         val h = pxH * 72f / dpi
         val out = ByteArrayOutputStream()
@@ -50,8 +67,9 @@ object RxPdf {
             offsets[cid] = out.size()
             put("$cid 0 obj\n<< /Length ${content.length} >>\nstream\n$content endstream\nendobj\n")
             offsets[iid] = out.size()
+            val (iw, ih) = imageSizes.getOrElse(i) { pxW to pxH }
             put(
-                "$iid 0 obj\n<< /Type /XObject /Subtype /Image /Width $pxW /Height $pxH " +
+                "$iid 0 obj\n<< /Type /XObject /Subtype /Image /Width $iw /Height $ih " +
                     "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.size} >>\nstream\n"
             )
             out.write(jpeg)
@@ -67,29 +85,27 @@ object RxPdf {
 
     private fun num(v: Float): String = String.format(Locale.US, "%.2f", v)
 
-    /** بيطبع نفس الورق اللي على الشاشة. الجهاز اللي مفيهوش طابعة أندرويد بيوري «حفظ كـ PDF». */
+    /**
+     * بيطبع ورقة ورقة (SPEC 8.3). الجهاز اللي مفيهوش طابعة أندرويد بيوري «حفظ كـ PDF».
+     *
+     * [pageCount] عدد الورق، و[render] بيرسم ورقة واحدة بالرقم بتاعها. الورقة مش
+     * بتترسم هنا: الطباعة بتنده على [render] جوّه [RxPrintAdapter.onWrite] على خيط
+     * خلفي، ورقة ورقة، وبعد ما تتضغط لـ JPEG بتتحرّر. قبل كده الورق كله كان بيترسم
+     * على خيط الواجهة قبل الطباعة — الشاشة بتتجمّد وورقة A4 = 34.8 ميجا في الرام.
+     */
     fun print(
         ctx: Context,
-        pages: List<Bitmap>,
+        pageCount: Int,
+        render: (Int, Int) -> Bitmap,
         jobName: String,
         pxW: Int = RxPaper.W,
         pxH: Int = RxPaper.H,
-        dpi: Int = 300
+        dpi: Int = 300,
+        onResult: (Boolean, String?) -> Unit = { _, _ -> }
     ): Boolean {
-        if (pages.isEmpty()) return false
-        // بنحوّل كل ورقة لـ JPEG على طول وبنسيب الصورة تتحرر: خمس ورقات بمقاس A4
-        // عند 300 دقة بتاكل ذاكرة كبيرة لو فضلت كلها في الرام
-        val jpegs = pages.mapNotNull { bmp ->
-            val bytes = ByteArrayOutputStream()
-            val ok = bmp.compress(Bitmap.CompressFormat.JPEG, 93, bytes)
-            bmp.recycle()
-            if (ok) bytes.toByteArray() else null
-        }
-        if (jpegs.isEmpty()) return false
+        if (pageCount <= 0) return false
         val manager = ctx.getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return false
         // مقاس الصفحة من البكسل ÷ الدقة: 2480×3508 عند 300 = A4 بالظبط (8.27×11.69 بوصة)
-        // لو الطابعة علّقت وهي بتستقبل الشغل (واي فاي أو بلوتوث، والورقة 17 ميجا)،
-        // أول حاجة تتجرب دقة 200 للشغل ده — مش إعادة تصميم الورقة.
         val milW = (pxW / dpi.toFloat() * 1000f).toInt()
         val milH = (pxH / dpi.toFloat() * 1000f).toInt()
         // مقاس مخصّص مش مضمون: خدمة «حفظ كـ PDF» بتاخد مقاساتها من قايمة ورقها، ولو
@@ -106,19 +122,166 @@ object RxPdf {
             .build()
         android.util.Log.i(
             "RxPrint",
-            "print media=${if (sameAsA4) "ISO_A4" else media.id} ${media.widthMils}x${media.heightMils} mils, image=${pxW}x$pxH at $dpi dpi"
+            "print media=${if (sameAsA4) "ISO_A4" else media.id} ${media.widthMils}x${media.heightMils} mils, " +
+                "image=${pxW}x$pxH at $dpi dpi, pages=$pageCount"
         )
-        manager.print(jobName, RxPrintAdapter(jpegs, pxW, pxH, dpi), attrs)
+        manager.print(jobName, RxPrintAdapter(render, pageCount, pxW, pxH, dpi, onResult), attrs)
         return true
+    }
+
+    /**
+     * بيبني الـ PDF ويكتبه في المقبض اللي الطابعة بيديه، وبيرجع الورق اللي اتكتب فعلاً.
+     *
+     * مفصولة عن [PrintDocumentAdapter] عشان تتنادى وتتقاس لوحدها: أندرويد بيدي
+     * `WriteResultCallback` بكونستركتر مقفول على الحزمة بتاعته، فاختبار مابيقدرش
+     * يعمل واحد. اللي بيتقاس هنا هو اللي بيحدد إذا كان الملف بينزل ولا لأ.
+     *
+     * بترمي استثناء لو حاجة وقعت — اللي بينده هو اللي بيبلغ الطابعة والشاشة.
+     */
+    /** أقل دقة بنرجع لها لما الذاكرة تضيق — راجع [RxPaper.a4Page]. */
+    const val FALLBACK_DPI = 200
+
+    fun writePages(
+        pages: Array<out PageRange>?,
+        destination: ParcelFileDescriptor,
+        signal: CancellationSignal?,
+        render: (Int, Int) -> Bitmap,
+        pageCount: Int,
+        pxW: Int,
+        pxH: Int,
+        dpi: Int
+    ): Array<PageRange> {
+        signal?.throwIfCanceled()
+        // الورق اللي الطابعة طلبته بالظبط — مش كله على طول
+        val wanted = RxPages.wanted(pages, pageCount)
+        if (wanted.isEmpty()) throw IllegalStateException("الطابعة طلبت ورق مش موجود")
+        // ورقة ورقة: نرسم، نضغط، نحرّر — الرام فيها ورقة واحدة في أي لحظة
+        val jpegs = ArrayList<ByteArray>(wanted.size)
+        val sizes = ArrayList<Pair<Int, Int>>(wanted.size)
+        val fellBack = ArrayList<Int>()
+        for (i in wanted) {
+            signal?.throwIfCanceled()
+            val bmp = renderSheet(render, i, dpi, fellBack)
+            val bytes = ByteArrayOutputStream()
+            val ok = bmp.compress(Bitmap.CompressFormat.JPEG, 93, bytes)
+            sizes.add(bmp.width to bmp.height)
+            bmp.recycle()
+            if (!ok) throw IllegalStateException("الورقة ${i + 1} ماتحولتش لصورة")
+            jpegs.add(bytes.toByteArray())
+        }
+        if (fellBack.isNotEmpty()) {
+            // مفيش رجوع صامت لدقة أقل: السطر ده هو اللي بيقول في الجولة الجاية
+            // الورقة طلعت على أي مقاس.
+            android.util.Log.w(
+                "RxPrint",
+                "pages ${fellBack.joinToString()} printed at ${FALLBACK_DPI}dpi after OutOfMemoryError at ${dpi}dpi"
+            )
+        }
+        val pdf = build(jpegs, pxW, pxH, dpi.toFloat(), sizes)
+        // AutoCloseOutputStream هو اللي بيقفل الملف بالطريقة اللي أندرويد بيتوقعها.
+        ParcelFileDescriptor.AutoCloseOutputStream(destination).use { out ->
+            out.write(pdf)
+            out.flush()
+        }
+        android.util.Log.i(
+            "RxPrint",
+            "pdf bytes written: ${pdf.size} for pages ${wanted.joinToString()}" +
+                if (fellBack.isEmpty()) "" else ", ${fellBack.size} of them at ${FALLBACK_DPI}dpi"
+        )
+        return RxPages.rangesOf(wanted)
+    }
+
+    /**
+     * ورقة واحدة، وبمقاس أصغر لو الذاكرة رفضت المقاس الكبير.
+     *
+     * أندرويد بيرمي `OutOfMemoryError` من `createBitmap` لما الرام تخلص — وهي مش
+     * استثناء عادي، فبتتلقط هنا بالذات. محاولة واحدة بس على الدقة الأقل: محاولتين
+     * على نفس المقاس معناها إن الشغل هيعلّق أطول والنتيجة نفسها.
+     */
+    private fun renderSheet(
+        render: (Int, Int) -> Bitmap,
+        index: Int,
+        dpi: Int,
+        fellBack: MutableList<Int>
+    ): Bitmap {
+        return try {
+            render(index, dpi)
+        } catch (e: OutOfMemoryError) {
+            if (dpi <= FALLBACK_DPI) {
+                throw IllegalStateException(
+                    "الورقة ${index + 1} مش عارفة تترسم: الذاكرة خلصت حتى عند ${FALLBACK_DPI} نقطة",
+                    e
+                )
+            }
+            android.util.Log.w(
+                "RxPrint",
+                "page ${index + 1}: OutOfMemoryError at ${dpi}dpi, retrying at ${FALLBACK_DPI}dpi"
+            )
+            val smaller = try {
+                render(index, FALLBACK_DPI)
+            } catch (e2: OutOfMemoryError) {
+                throw IllegalStateException(
+                    "الورقة ${index + 1} مش عارفة تترسم: الذاكرة خلصت عند $dpi و$FALLBACK_DPI نقطة",
+                    e2
+                )
+            }
+            fellBack.add(index)
+            smaller
+        }
     }
 }
 
-/** بيكتب الـ PDF على الخيط الخلفي اللي أندرويد بيديه للطباعة. */
-private class RxPrintAdapter(
-    private val jpegs: List<ByteArray>,
+/**
+ * الورق اللي الطابعة طلبته بالظبط.
+ *
+ * `onWrite` بيوصله الورق المطلوب: `null` = كله، أو مدى صفحات (اللي بيحصل لما الدكتور
+ * يغيّر مقاس الورق أو عدد النسخ في شاشة الطباعة). الكود القديم كان بيرسم الورق كله
+ * وبيرد `ALL_PAGES` دايمًا، وده مخالف للعقد: الطابعة بتبني الـ PDF من الورق اللي
+ * طلبته هي، فممكن يطلع ملف مش على المقاس اللي في إيدها أو مفيش ملف خالص.
+ */
+internal object RxPages {
+
+    /** أرقام الورق المطلوبة، بالترتيب، من غير تكرار وواقفة عند آخر ورقة موجودة. */
+    fun wanted(pages: Array<out PageRange>?, count: Int): List<Int> {
+        if (count <= 0) return emptyList()
+        if (pages.isNullOrEmpty()) return (0 until count).toList()
+        if (pages.any { it == PageRange.ALL_PAGES }) return (0 until count).toList()
+        val out = sortedSetOf<Int>()
+        for (r in pages) {
+            if (r.start < 0 || r.end < r.start) continue
+            for (i in r.start..r.end) if (i < count) out.add(i)
+        }
+        return out.toList()
+    }
+
+    /** نفس الأرقام مرجوعة لشكل مدى: [0,1,2,5] -> (0,2) و(5,5). */
+    fun rangesOf(indices: List<Int>): Array<PageRange> {
+        if (indices.isEmpty()) return emptyArray()
+        val out = ArrayList<PageRange>()
+        var start = indices.first()
+        var prev = start
+        for (i in indices.drop(1)) {
+            if (i == prev + 1) {
+                prev = i
+            } else {
+                out.add(PageRange(start, prev))
+                start = i
+                prev = i
+            }
+        }
+        out.add(PageRange(start, prev))
+        return out.toTypedArray()
+    }
+}
+
+/** بيرسم الورق ويكتب الـ PDF على الخيط الخلفي اللي أندرويد بيديه للطباعة. */
+internal class RxPrintAdapter(
+    private val render: (Int, Int) -> Bitmap,
+    private val pageCount: Int,
     private val pxW: Int,
     private val pxH: Int,
-    private val dpi: Int
+    private val dpi: Int,
+    private val onResult: (Boolean, String?) -> Unit = { _, _ -> }
 ) : PrintDocumentAdapter() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -129,11 +292,10 @@ private class RxPrintAdapter(
         callback: LayoutResultCallback,
         extras: android.os.Bundle?
     ) {
-        // سطر واحد بيقول إن التطبيق استلم الشغل: من غيره بنفضل نخمّن هل الشغل وصل ولا لأ
-        android.util.Log.i("RxPrint", "layout: ${jpegs.size} page(s), ${pxW}x$pxH px")
+        android.util.Log.i("RxPrint", "layout: $pageCount page(s), ${pxW}x$pxH px")
         val info = PrintDocumentInfo.Builder("روشتة.pdf")
             .setContentType(PrintDocumentInfo.CONTENT_TYPE_PHOTO)
-            .setPageCount(jpegs.size)
+            .setPageCount(pageCount)
             .build()
         callback.onLayoutFinished(info, true)
     }
@@ -145,28 +307,25 @@ private class RxPrintAdapter(
         callback: WriteResultCallback
     ) {
         scope.launch {
-            android.util.Log.i("RxPrint", "onWrite: ${pages?.size ?: 0} range(s), dest stat=${runCatching { destination.statSize }.getOrDefault(-1L)}")
+            android.util.Log.i(
+                "RxPrint",
+                "onWrite: ${pages?.joinToString() ?: "all"} range(s), " +
+                    "dest stat=${runCatching { destination.statSize }.getOrDefault(-1L)}"
+            )
             try {
-                signal?.throwIfCanceled()
-                val pdf = RxPdf.build(jpegs, pxW, pxH, dpi.toFloat())
-                // AutoCloseOutputStream هو اللي بيقفل الملف بالطريقة اللي أندرويد بيتوقعها.
-                // FileOutputStream على الـ descriptor نفسه بيقفل المقبض تحت إيد الـ spooler،
-                // وده اللي بيخلي الشغل «يخلص» من غير ملف.
-                ParcelFileDescriptor.AutoCloseOutputStream(destination).use { out ->
-                    out.write(pdf)
-                    out.flush()
-                }
-                android.util.Log.i("RxPrint", "pdf bytes written: ${pdf.size}")
-                callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+                val written = RxPdf.writePages(pages, destination, signal, render, pageCount, pxW, pxH, dpi)
+                callback.onWriteFinished(written)
+                onResult(true, null)
             } catch (e: Exception) {
                 // الخطأ بيتكتب بنوعه ورسالته: السجل ده هو اللي هيتبعت من موبايله لو الطابعة علّقت
                 android.util.Log.e(
                     "RxPrint",
                     "print write failed: ${e.javaClass.simpleName}: ${e.message} " +
-                        "(pages=${jpegs.size}, px=${pxW}x$pxH, dpi=$dpi)",
+                        "(pages=$pageCount, px=${pxW}x$pxH, dpi=$dpi)",
                     e
                 )
-                callback.onWriteFailed(e.message ?: "الكتابة وقفت قبل ما تخلص")
+                runCatching { callback.onWriteFailed(e.message ?: "الكتابة وقفت قبل ما تخلص") }
+                onResult(false, e.message ?: e.javaClass.simpleName)
             }
         }
     }
