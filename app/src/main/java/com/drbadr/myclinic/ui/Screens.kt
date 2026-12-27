@@ -67,7 +67,7 @@ import com.drbadr.myclinic.core.loadError
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Patient
-import com.drbadr.myclinic.core.PayMethod
+import com.drbadr.myclinic.core.PayBucket
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Refusal
@@ -1018,12 +1018,31 @@ fun ReportsScreen(state: AppState) {
                 }
                 if (t != null) CardBox {
                     Text("الدخل بطريقة الدفع", style = MaterialTheme.typography.titleMedium)
-                    PayMethod.entries.forEach { m ->
-                        val total = payments.filter { it.method == m }.sumOf { Money.piastersOf(it.amount) }
+                    // SPEC 4.6: التقرير بيجمّع الطرق في 4 خانات — كاش، إنستاباي، محافظ،
+                    // تحويل بنكي — وأي طريقة تانية بتظهر بسطر باسمها. الخانة بتيجي من
+                    // `Money.methodBucket` (نفس تقسيم الصفحة)، مش من `PayMethod.entries`:
+                    // الحلقة على الـ9 طرق كانت بتطلع «فودافون كاش 200» و«محفظة 0»
+                    // في نفس التقرير اللي الصفحة بتقول فيه «محافظ 200».
+                    // الدفعات السالبة مابتتحسبش هنا، زي `collected` بالظبط، عشان مجموع
+                    // الخانات يساوي «الدخل» اللي فوق وميبقاش رقمين لنفس الحاجة.
+                    val perMethod = payments.filter { Money.piastersOf(it.amount) > 0L }
+                        .groupBy { it.method }
+                        .mapValues { (_, rows) -> rows.sumOf { Money.piastersOf(it.amount) } }
+                    listOf(PayBucket.CASH, PayBucket.INSTAPAY, PayBucket.WALLETS, PayBucket.BANK).forEach { bucket ->
+                        val total = perMethod.entries.filter { money.methodBucket(it.key) == bucket }.sumOf { it.value }
                         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(m.label, style = MaterialTheme.typography.bodyLarge); Text(money.text(total), style = MaterialTheme.typography.bodyLarge)
+                            Text(bucket.label, style = MaterialTheme.typography.bodyLarge); Text(money.text(total), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
+                    // «أخرى» (زي البطاقة): سطر لكل طريقة باسمها، وبس لو ليها مبلغ في الفترة.
+                    perMethod.entries
+                        .filter { money.methodBucket(it.key) == PayBucket.OTHER && it.value != 0L }
+                        .sortedBy { it.key.ordinal }
+                        .forEach { (method, total) ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(method.label, style = MaterialTheme.typography.bodyLarge); Text(money.text(total), style = MaterialTheme.typography.bodyLarge)
+                            }
+                        }
                 }
             }
         }
