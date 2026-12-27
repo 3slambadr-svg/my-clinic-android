@@ -268,23 +268,38 @@ fun HomeScreen(state: AppState) {
                         // سطر واحد زي الصفحة: الوقت، الاسم، الحالة، الزرار اللي بيقدّم الحالة،
                         // وبعده أيقونتين. عمود الاسم هو اللي بياخد الفاضي — مفيش عرض ثابت،
                         // والسطر ما بيطلعش بره الشاشة.
-                        Row(
-                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
+                        // **الاسم بياخد الشريط كله، مش عمود بين الوقت والحالة.**
+                        // على خط 2.0 الوقت والقرص والزرار والأيقونتين كانوا بياكلوا العرض،
+                        // وعمود الاسم يفضل أضيق من أطول كلمة — فالكلمة تتكسر حرف في سطر:
+                        // «محمود» بقت م/ح/م/و/د نازلة. الإطار اللي الدكتور شافه.
+                        // دلوقتي: الاسم سطر لوحده بعرض الشريط (سطرين بحد أقصى، وبعدهم
+                        // نقط)، وتحته سطر الوقت والحالة. الإعداد نفسه على 1.0 و2.0.
+                        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                            Text(
+                                b.patientName,
+                                Modifier.fillMaxWidth(),
+                                style = TextStyle(fontSize = TS.body, color = p.text),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
                             Text(
                                 Fmt.time(b.at),
                                 style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.primaryDark)
                             )
-                            Column(Modifier.weight(1f)) {
-                                Text(b.patientName, style = TextStyle(fontSize = TS.body, color = p.text))
-                                val sub = buildList {
-                                    if (b.isFollowUp) add("متابعة")
-                                    if (b.note.isNotBlank()) add(b.note)
-                                }.joinToString(" · ")
-                                if (sub.isNotBlank()) Text(sub, style = TextStyle(fontSize = TS.meta, color = p.muted))
-                            }
+                            val sub = buildList {
+                                if (b.isFollowUp) add("متابعة")
+                                if (b.note.isNotBlank()) add(b.note)
+                            }.joinToString(" · ")
+                            if (sub.isNotBlank()) Text(
+                                sub, Modifier.weight(1f),
+                                style = TextStyle(fontSize = TS.meta, color = p.muted),
+                                maxLines = 1, overflow = TextOverflow.Ellipsis
+                            ) else Spacer(Modifier.weight(1f))
                             val warnNow = com.drbadr.myclinic.core.BookingStatus.waiting(st)
                             Surface(
                                 shape = RoundedCornerShape(50),
@@ -328,7 +343,8 @@ fun HomeScreen(state: AppState) {
                             if (state.identity.can("delete")) Box(
                                 Modifier.clickable { bookingToDelete = b }.padding(4.dp)
                             ) { LineIcon(R.drawable.ic_trash, 16, p.danger, "مسح") }
-                        }
+                            }   // Row: الوقت والحالة والأزرار
+                        }       // Column: الاسم فوقهم
                     }
                 val doneToday = bookings.count { it.status == com.drbadr.myclinic.core.BookingStatus.DONE }
                 if (doneToday > 0) Text(
