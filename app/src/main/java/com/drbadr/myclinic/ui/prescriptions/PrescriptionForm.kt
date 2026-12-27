@@ -33,10 +33,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.drbadr.myclinic.core.Drug
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.Prescription
 import com.drbadr.myclinic.core.RxLine
+import com.drbadr.myclinic.core.WriteReceipt
+import com.drbadr.myclinic.core.WriteState
+import com.drbadr.myclinic.core.arabicKey
+import com.drbadr.myclinic.core.newId
 import com.drbadr.myclinic.ui.AppState
 import java.time.Instant
 import java.time.LocalDate
@@ -114,12 +119,14 @@ fun PrescriptionForm(
             }
             if (active == i) {
                 MedicinePicker(
-                    store = RxStore.of(state),
+                    state = state,
                     query = d.name,
                     onPick = { m ->
-                        // الدوا بياخد جرعته المحفوظة معاه؛ والجرعة تفضل قابلة للتعديل هنا
+                        // SPEC 4.9: الجرعة بتتملا **لو الخانة فاضية بس**. قبل كده كانت
+                        // بتتحط على أي حال، فالدوا اللي مالهوش جرعة محفوظة كان بيمسح
+                        // اللي الدكتور كتبه بإيده.
                         d.name = m.name
-                        d.dose = m.dose
+                        if (d.dose.isBlank()) d.dose = m.dose
                     }
                 )
             }
@@ -149,12 +156,14 @@ fun PrescriptionForm(
                     else -> {
                         // أول روشتة بتحط جرعة لدوا لسه من غير جرعة بتحفظها عليه،
                         // عشان يكتبها مرة واحدة بس. الجرعة اللي في الروشتة هي اللي بتتطبع.
+                        // والحفظ ده بقى في السحابة (`drugs`) مش في الجلسة.
                         val store = RxStore.of(state)
                         lines.forEach { line ->
-                            val med = store.medicines.firstOrNull { it.name.equals(line.drugEn, true) }
+                            val med = store.findMedicine(state, line.drugEn)
                             when {
-                                med == null -> store.medicines.add(Medicine(line.drugEn, line.doseAr))
-                                med.dose.isBlank() && line.doseAr.isNotBlank() -> med.dose = line.doseAr
+                                med == null -> store.addMedicine(state, line.drugEn, line.doseAr)
+                                med.dose.isBlank() && line.doseAr.isNotBlank() ->
+                                    store.updateMedicine(state, med.copy(dose = line.doseAr))
                             }
                         }
                         val saved = RxStore.of(state).add(
@@ -193,36 +202,64 @@ internal fun parseInstant(text: String): Instant? =
     Fmt.day(text)?.atStartOfDay(ZoneId.systemDefault())?.toInstant()
 
 /**
- * مكان الروشتات اللي اتكتبت من الشاشة.
+ * عمليات الروشتة وقايمة الأدوية — كلها على المستودع، ومفيش نسخة تانية في الجلسة.
  *
- * المستودع (ClinicRepo) لسه مالوش دالة كتابة للروشتة، فالسطر اللي بيتكتب هنا بيعيش في
- * الجلسة (مختوم بـ uid، وبيتمسح مع الخروج) — والحفظ الدائم محتاج دالة على المستودع.
- * الرسالة اللي الدكتور بيقراها بعد الحفظ بتقول الحقيقة دي بالنص، ممنوع نقول «اتحفظت» وهي لسه.
+ * **المستودع هو اللي بيملك السجل بعد الحفظ.** قبل كده `RxStore` كان بيحط الروشتة
+ * في ليستة `added` **وكمان** بيبعت الـ`repo.addPrescription` اللي بيحطها في ليسته،
+ * والقايمة كانت بتجمع الاتنين: نفس السجل مرتين بنفس المفتاح، و`LazyColumn` بيرمي
+ * `IllegalArgumentException: Key "rx-…" was already used` — التطبيق بيقفل بعد
+ * «حفظ الروشتة». والحذف كان بيمسح من `added` بس، فالسجل يرجع بعد أي تحميل.
+ *
+ * وكمان قايمة الأدوية كانت ليستة في الجلسة (`medicines`)، مفيش قارئ ولا كاتب
+ * لمجموعة `drugs` في السحابة: كل جرعة محفوظة كانت بتضيع مع أول خروج، والقايمة
+ * اللي الدكتور بناها على الصفحة ماكانتش بتوصل للتطبيق.
+ *
+ * الرسالة اللي الدكتور بيقراها بعد الحفظ/المسح بتقول حالة الكتابة الحقيقية
+ * (اتحفظت / على الجهاز مستنية النت / ماتحفظت) — ممنوع نقول «اتحفظت» وهي لسه.
  */
 class RxStore private constructor() {
-    val added = mutableListOf<Prescription>()
-    /** قايمة الأدوية المحفوظة اللي بتفتح في خانة الدوا. */
-    val medicines = mutableListOf<Medicine>()
-    val removed = mutableSetOf<String>()
-    val notesOf = mutableMapOf<String, String>()
 
     fun add(state: AppState, p: Prescription, notes: String): String {
-        added.add(0, p)
-        notesOf[p.id] = notes
-        // بقت بتتحفظ فعلاً: المستودع بيكتبها على السحابة (أو في الذاكرة في نسخة العرض).
-        // قبل كده كانت بتعيش في الجلسة بس، والرسالة كانت بتقول «اتحفظت» وهي مش محفوظة.
         val r = state.repo.addPrescription(p, notes)
         return when (r.state) {
-            com.drbadr.myclinic.core.WriteState.ACKED -> "الروشتة اتحفظت"
-            com.drbadr.myclinic.core.WriteState.QUEUED -> "الروشتة اتحفظت على الجهاز — مستنية النت تتبعت"
+            WriteState.ACKED -> "الروشتة اتحفظت"
+            WriteState.QUEUED -> "الروشتة اتحفظت على الجهاز — مستنية النت تتبعت"
             else -> "الروشتة ماتحفظتش — جرّب تاني"
         }
     }
 
-    fun delete(id: String) {
-        added.removeAll { it.id == id }
-        removed.add(id)
+    fun delete(state: AppState, id: String): String {
+        val r = state.repo.deletePrescription(id)
+        return when (r.state) {
+            WriteState.ACKED -> "الروشتة اتمسحت"
+            WriteState.QUEUED -> "الروشتة اتمسحت من الجهاز — المسح هيوصل السحابة أول ما النت يرجع"
+            else -> "الروشتة ماتمسحتش — جرّب تاني"
+        }
     }
+
+    /** قايمة الأدوية المحفوظة اللي بتفتح في خانة الدوا (ومنها شاشة الإعدادات). */
+    fun medicines(state: AppState): List<Drug> = state.repo.drugs()
+
+    /**
+     * الدوا المحفوظ اللي اسمه زي ده — مطابقة عربية مش حرف بحرف، لأن «أوجمنتين»
+     * و«اوجمنتين» دوا واحد، ومطابقة `equals` كانت بتعمل منهم سطرين في القايمة.
+     */
+    fun findMedicine(state: AppState, name: String): Drug? {
+        val key = arabicKey(name)
+        if (key.isEmpty()) return null
+        return state.repo.drugs().firstOrNull { arabicKey(it.name) == key }
+    }
+
+    fun addMedicine(state: AppState, name: String, dose: String = ""): WriteReceipt {
+        val clean = name.trim()
+        if (clean.isBlank()) return WriteReceipt("drugs", "", WriteState.FAILED)
+        val d = Drug(id = newId("dr"), name = clean, dose = dose.trim())
+        return state.repo.addDrug(d)
+    }
+
+    fun updateMedicine(state: AppState, d: Drug): WriteReceipt = state.repo.updateDrug(d)
+
+    fun deleteMedicine(state: AppState, id: String): WriteReceipt = state.repo.deleteDrug(id)
 
     companion object {
         fun of(state: AppState): RxStore {

@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Ar
+import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.Fmt
 import kotlinx.coroutines.launch
 import com.drbadr.myclinic.core.IdentityState
@@ -35,16 +36,23 @@ import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.Prescription
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.core.couldNotRead
+import com.drbadr.myclinic.core.isReady
+import com.drbadr.myclinic.core.loadError
 
 /**
  * شاشة الروشتات (SPEC 4.9): القايمة + «+ روشتة جديدة»، والفورم والورقة جوه نفس التاب
  * عشان App.kt مايتلمسش. الطباعة من صف الروشتة ومن شاشة الروشتة نفسها (SPEC 8.3).
+ *
+ * **القايمة من المستودع وحده.** قبل كده كانت `store.added + repo.prescriptions()`:
+ * نفس الروشتة مرتين بنفس المفتاح في `LazyColumn`، والتطبيق بيقفل بعد «حفظ الروشتة».
+ * والحذف بقى حذف حقيقي على السحابة (`deletePrescription`)، مش شيل من ليستة جلسة.
  */
 @Composable
 fun PrescriptionsTab(state: AppState) {
-    val ready = state.identity as? IdentityState.Ready
-    if (ready == null || !ready.can("prescribe")) {
-        RxRefused(state, ready)
+    val me = state.identity as? IdentityState.Ready
+    if (me == null || !me.can("prescribe")) {
+        RxRefused(state, me)
         return
     }
     val ctx = LocalContext.current
@@ -52,7 +60,13 @@ fun PrescriptionsTab(state: AppState) {
     // Route.PrescriptionsFor بيسيب معرّف المريض في state.rxPatient — التاب بيحترمه
     // ويفلتر عليه، و«اعرض الكل» بيرجّعه للقايمة كلها.
     val forPatient = state.rxPatient
-    val all = (store.added + state.repo.prescriptions().filter { it.id !in store.removed })
+    // حالة القراية: القايمة الفاضية معناها «مفيش روشتات» **بس** بعد ما القراية تخلص.
+    // من غير الحارس ده الشاشة كانت بتقول «مفيش روشتات لسه» وهي لسه بتقرا، في أول
+    // ثانية بعد الدخول (نفس اللي `AccountsScreen` بيمنعه).
+    val loaded = state.repo.isReady()
+    val failed = state.repo.loadError()
+    val cantRead = state.repo.couldNotRead()
+    val all = if (!loaded || cantRead) emptyList() else state.repo.prescriptions()
         .filter { forPatient == null || it.patientId == forPatient }
         .sortedByDescending { it.at }
 
@@ -88,7 +102,7 @@ fun PrescriptionsTab(state: AppState) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    Ar.prescriptions(all.size),
+                    if (loaded && !cantRead) Ar.prescriptions(all.size) else "",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Button(onClick = { picking = true }) { Text("+ روشتة") }
@@ -110,7 +124,19 @@ fun PrescriptionsTab(state: AppState) {
             notice?.let {
                 Text(it, Modifier.padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyMedium)
             }
-            if (all.isEmpty()) {
+            if (!loaded || cantRead) {
+                RxEmpty(
+                    when {
+                        failed != null -> "الروشتات ما اتحمّلتش من السحابة."
+                        cantRead -> "مفيش نت ومفيش حاجة محفوظة على التليفون."
+                        else -> "الروشتات بتتحمّل…"
+                    }
+                )
+                if (failed != null || cantRead) TextButton(
+                    onClick = { (state.repo as? FirestoreRepo)?.loadAll { _, _ -> state.bumpRevision() } },
+                    modifier = Modifier.padding(horizontal = 14.dp)
+                ) { Text("جرّب تاني") }
+            } else if (all.isEmpty()) {
                 RxEmpty("مفيش روشتات لسه.\nدوس «+ روشتة» واكتب أول روشتة.")
             } else {
                 LazyColumn(Modifier.fillMaxSize()) {
@@ -120,23 +146,20 @@ fun PrescriptionsTab(state: AppState) {
                             date = Fmt.date(rx.at),
                             count = rx.lines.count { it.drugEn.isNotBlank() },
                             firstDrug = rx.lines.firstOrNull { it.drugEn.isNotBlank() }?.drugEn ?: "",
-                            canDelete = ready.can("delete"),
+                            canDelete = me.can("delete"),
                             onOpen = { viewing = rx },
                             onPrint = {
-                                // ملاحظات الروشتة: الجلسة الأول، وبعدين المحفوظة مع الروشتة
-                                // نفسها — الروشتة اللي جاية من السحابة ملاحظاتها في `rx.notes`،
-                                // وكانت بتتطبع فاضية ورسالة الدكتور بتضيع.
-                                val notes = store.notesOf[rx.id] ?: rx.notes
+                                // الملاحظات من السجل نفسه — بقت بتتحفظ مع الروشتة في
+                                // `addPrescription`، فمفيش نسخة تانية في الجلسة.
+                                // السن من ملف المريض لو مسجّل، وإلا الخانة فاضية.
+                                val age = state.repo.patient(rx.patientId)?.age
                                 // نفس ورقته (هيدر العيادة المطبوع في الصورة) على A4 حقيقي،
                                 // ورقة ورقة (ورقة A4 = 34.8 ميجا في الرام).
-                                RxPdf.print(
+                                RxPdf.printRx(
                                     ctx = ctx,
-                                    pageCount = RxPaper.pageCount(ctx, rx),
-                                    render = { i, dpi -> RxPaper.a4Page(ctx, rx, age = null, notes = notes, index = i, dpi = dpi) },
-                                    jobName = "روشتة-${rx.patientName}",
-                                    pxW = RxPaper.A4_W_PX,
-                                    pxH = RxPaper.A4_H_PX,
-                                    dpi = 300,
+                                    rx = rx,
+                                    age = age,
+                                    notes = rx.notes,
                                     onResult = { ok, why ->
                                         uiScope.launch {
                                             if (!ok) notice = "الطباعة ماحصلتش: " + (why ?: "سبب غير معروف")
@@ -159,7 +182,7 @@ fun PrescriptionsTab(state: AppState) {
             text = { Text("تحذف روشتة ${rx.patientName}؟") },
             confirmButton = {
                 TextButton(onClick = {
-                    store.delete(rx.id)
+                    notice = store.delete(state, rx.id)
                     askDelete = null
                 }) { Text("امسح") }
             },
