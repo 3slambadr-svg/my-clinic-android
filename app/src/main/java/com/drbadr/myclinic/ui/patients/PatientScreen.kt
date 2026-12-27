@@ -70,7 +70,29 @@ fun PatientFileScreen(state: AppState, patientId: String) {
     }
     val p = state.repo.patient(patientId)
     if (p == null) {
-        Text("المريض مش موجود", Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge)
+        // السجل مش موجود — أو لسه ماجاش. الاتنين مش نفس الحالة: التطبيق بيرجع لملف
+        // المريض اللي كان مفتوح قبل ما يتقفل، والقراءة بتخلص بعده، فقبل كده الشاشة
+        // كانت بتقول «المريض مش موجود» على مريض موجود. الجملة دي بتتقال بعد قراءة
+        // ناجحة بس؛ وقبلها الشاشة بتقول إنها بتجيب، ولو القراءة فشلت بتقول السبب.
+        val waiting = !state.loadedOnce && !state.readFailed
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            ClinicCard {
+                Text(
+                    if (waiting) "بنجيب ملف المريض…" else "المريض مش موجود",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    when {
+                        waiting -> "البيانات لسه بتوصل من السحابة."
+                        state.readFailed -> "مقدرتش أقرا المرضى من السحابة — جرّب تاني بعد شوية."
+                        else -> "السجل ده مش موجود في العيادة دلوقتي. لو اتمسح وهو مقفول، مفيش حاجة تتعرض."
+                    },
+                    Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                TextButton(onClick = { state.open(Route.Patients) }) { Text("قايمة المرضى") }
+            }
+        }
         return
     }
     val ready = state.identity as? IdentityState.Ready
