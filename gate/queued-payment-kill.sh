@@ -22,7 +22,10 @@
 #   QUEUE-FILE-LOST-ON-KILL   الدفعة اختفت من الملف بعد القتل.
 #   READ-NEVER-RAN            مرحلة read ماجابتش OK — مفيش حكم.
 #   READ-CONTROL-MISSING      الضابط السلبي ماشتغلش — الحكم ممكن يعدّي على ثابت.
-#   QUEUE-LOST-AFTER-KILL     read فشلت والبيانات ماقرتش الدفعة من الطابور.
+#   QUEUE-LOST-AFTER-KILL     read قرت الطابور والدفعة مش موجودة فيه (مش مستعمل دلوقتي:
+#                             بقى SCREEN-DID-NOT-SHOW-QUEUED أو READ-NOT-MARKED-INCOMPLETE).
+#   READ-NOT-MARKED-INCOMPLETE read وقفت عند علم «القراية ناقصة» قبل ما تقرا الدفعة.
+#   READ-DID-NOT-START        مرحلة read ماشتغلتش خالص — مفيش علامة مرحلة.
 #   SCREEN-DID-NOT-SHOW-QUEUED read قرت الدفعة من الطابور والشاشة ماعرضتش الصف.
 #
 # الاستخدام: sh gate/queued-payment-kill.sh
@@ -75,7 +78,7 @@ fi
 # ---- 1) امسح أثر أي جري قديم: pid قديم أو طابور قديم بيتقروا كأنهم من الجري ده
 if [ "$abort" -eq 0 ]; then
   adb shell am force-stop "$Q_PKG" >/dev/null 2>&1 || true
-  adb shell run-as "$Q_PKG" rm -f shared_prefs/outbox.xml files/queued/read-data-ok.txt files/queued/payments-semantics.txt files/queued/payments-screen.png > "$OUT/wipe.txt" 2>&1 || true
+  adb shell run-as "$Q_PKG" rm -f shared_prefs/outbox.xml files/queued/read-data-ok.txt files/queued/stage-load.txt files/queued/payments-semantics.txt files/queued/payments-screen.png > "$OUT/wipe.txt" 2>&1 || true
   if adb shell run-as "$Q_PKG" ls shared_prefs/outbox.xml 2>/dev/null | tr -d '\r' | grep -q outbox; then
     note SEED-NEVER-STARTED "ملف الطابور القديم ماتمسحش — الطابور اللي هيتقاس مش مضمون إنه من الجري ده"
     abort=1; failed=1
@@ -199,12 +202,19 @@ if [ "$abort" -eq 0 ]; then
   if grep -q 'FAILURES!!!' "$OUT/phase-read.txt"; then
     # التست بيكتب العلامة دي بعد ما يقرا الدفعة من الطابور وقبل ما يرسم الشاشة،
     # فوجودها معناه إن اللي وقع هو الشاشة مش الطابور.
+    # علامات المراحل: كل واحدة بتتكتب قبل حكمها، فآخر واحدة موجودة بتقول فين وقف.
+    # الملفات بتتكتب في results/queued **بس لو فيها حاجة** — سحب فاضي بيعمل ملف
+    # فاضي، وملف فاضي في الأرتيفاكت بيبان كأنه دليل.
     data_ok=$(adb shell run-as "$Q_PKG" cat files/queued/read-data-ok.txt 2>/dev/null | tr -d '\r')
-    printf '%s\n' "$data_ok" > "$OUT/read-data-ok.txt"
+    stage_load=$(adb shell run-as "$Q_PKG" cat files/queued/stage-load.txt 2>/dev/null | tr -d '\r')
+    [ -n "$data_ok" ] && printf '%s\n' "$data_ok" > "$OUT/read-data-ok.txt"
+    [ -n "$stage_load" ] && printf '%s\n' "$stage_load" > "$OUT/stage-load.txt"
     if [ -n "$data_ok" ]; then
       note SCREEN-DID-NOT-SHOW-QUEUED "مرحلة read قرت الدفعة من الطابور ($data_ok) والشاشة ماعرضتش الصف — الطابور عاش، العرض اللي وقع (شوف phase-read.txt)"
+    elif [ -n "$stage_load" ]; then
+      note READ-NOT-MARKED-INCOMPLETE "مرحلة read وصلت للقراية ($stage_load) وفشلت قبل ما تقرا الدفعة — يعني علم «القراية ناقصة» مكانش مرفوع، مش إن الطابور ضاع (شوف phase-read.txt)"
     else
-      note QUEUE-LOST-AFTER-KILL "مرحلة read فشلت قبل ما تقرا الدفعة من الطابور — العملية الجديدة ماشافتش اللي كان على القرص قبل القتل (شوف phase-read.txt)"
+      note READ-DID-NOT-START "مرحلة read ماشتغلتش خالص — مفيش علامة مرحلة على القرص، فمفيش أي حكم على الطابور (شوف phase-read.txt)"
     fi
     failed=1
   elif grep -q 'INSTRUMENTATION_FAILED' "$OUT/phase-read.txt" \
@@ -221,8 +231,12 @@ fi
 # ---- 9) اللوج، عشان أي فشل يتقرا من غير تخمين ------------------------------
 # صورة الشاشة وشجرة الـ semantics: الدليل اللي بيقول الصف كان فين وقت الفشل.
 # الصورة بـ exec-out لأن cat العادي بيحوّل البايتات وبيخرّب الـ PNG.
-adb shell run-as "$Q_PKG" cat files/queued/payments-semantics.txt > "$OUT/payments-semantics.txt" 2>/dev/null || true
-adb exec-out run-as "$Q_PKG" cat files/queued/payments-screen.png > "$OUT/payments-screen.png" 2>/dev/null || true
+if adb shell run-as "$Q_PKG" ls files/queued/payments-semantics.txt 2>/dev/null | tr -d '\r' | grep -q payments-semantics; then
+  adb shell run-as "$Q_PKG" cat files/queued/payments-semantics.txt > "$OUT/payments-semantics.txt" 2>/dev/null || true
+fi
+if adb shell run-as "$Q_PKG" ls files/queued/payments-screen.png 2>/dev/null | tr -d '\r' | grep -q payments-screen; then
+  adb exec-out run-as "$Q_PKG" cat files/queued/payments-screen.png > "$OUT/payments-screen.png" 2>/dev/null || true
+fi
 adb logcat -d -v brief 2>/dev/null \
   | grep -Ei 'QUEUED-RESTART|QueuedPaymentRestartTest|AndroidRuntime|am_crash' \
   | tail -n 200 > "$OUT/logcat.txt" || true

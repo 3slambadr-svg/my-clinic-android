@@ -142,6 +142,19 @@ class QueuedPaymentRestartTest {
     }
 
     /**
+     * علامة مرحلة على القرص. المرحلة بتتكتب **قبل** حكمها، فاللانة تعرف من الملف
+     * الأخير اللي اتكتب فين وقف الفحص: القراية نفسها، ولا علم القراية الناقصة،
+     * ولا بيانات الطابور. من غيرها كل فشل بيتسمّى «الطابور ضاع» وهو ممكن يكون
+     * حاجة تانية خالص — حصل مرتين في ليلة واحدة.
+     */
+    private fun stage(ctx: android.content.Context, name: String, text: String) {
+        runCatching {
+            val dir = java.io.File(ctx.filesDir, "queued").apply { mkdirs() }
+            java.io.File(dir, name).writeText(text + "\n")
+        }
+    }
+
+    /**
      * صورة الشاشة وشجرة الـ semantics في ملفات التطبيق.
      *
      * بتتنادى وقت الفشل بس: «الصف مش ظاهر» لازم يبقى معاها الشكل اللي المستخدم
@@ -268,7 +281,8 @@ class QueuedPaymentRestartTest {
         // (`assertFalse(loadOffline(repo))`)، وده كان بيوصف تطبيق سحابي مش تطبيق
         // الدكتور: التليفون هو الأصل والسحابة للاسترجاع. اللي بيتقاس بدله: التطبيق
         // يقول إن القراية ناقصة بدل ما يعرض عيادة فاضية كأنها الحقيقة.
-        loadOffline(repo)
+        val loaded = loadOffline(repo)
+        stage(ctx, "stage-load.txt", "loaded=$loaded couldNotRead=${repo.couldNotRead()}")
         assertTrue(
             "قراية كلها من الكاش لازم تتعلّم إنها ناقصة — من غير كده قايمة فاضية " +
                 "بتتقري «عيادة فاضية» مش «مش قادر أقرا»",
@@ -285,10 +299,8 @@ class QueuedPaymentRestartTest {
         // علامة على القرص للمرحلة: البيانات اتقرت. من غيرها اللانة مابتفرقش بين
         // «الطابور ضاع بعد القتل» و«الشاشة ماعرضتش الصف» — والاتنين حكايتين مختلفتين،
         // وأول تشغيل (52031017980) اتكتب عنه «الطابور ضاع» وهو كان موجود ومقروء.
-        val marker = java.io.File(ctx.filesDir, "queued").apply { mkdirs() }
-        java.io.File(marker, "read-data-ok.txt").writeText(
-            "payment=${pay.id} amount=${pay.amount} state=${repo.writeState("payments", PAY_ID)}\n"
-        )
+        stage(ctx, "read-data-ok.txt",
+            "payment=${pay.id} amount=${pay.amount} state=${repo.writeState("payments", PAY_ID)}")
 
         // والشاشة: الصف مرسوم، وعلامته بتقول إنه مستني — مش صف مسدد. والصف ده
         // موجود **رغم** إن القراية ناقصة، لأن اللي في الطابور بيتحط فوق القايمة.
