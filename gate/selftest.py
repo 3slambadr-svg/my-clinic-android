@@ -86,18 +86,8 @@ def main():
     FLASH = PATIENTS.replace("</hierarchy>",
         '<node class="android.widget.TextView" text="المتابعات القادمة" bounds="[100,900][900,980]" clickable="false"/></hierarchy>')
     ok("verdict_self_closing", verdict(START, False, PATIENTS, PATIENTS, x450=FLASH) == "SELF_CLOSING")
-    crash = ("12-23 22:00:00.100  1234  1300 E AndroidRuntime: FATAL EXCEPTION: main, "
-             "Process: com.drbadr.myclinic.demo, PID: 1234")
-    ok("verdict_crash", verdict(crash, False, PATIENTS, PATIENTS) == "CRASH")
-    # the api29 bug: a crash record for our process while the expected screen is on screen is
-    # not this path's crash. C08 said CRASH on 51972735253 with the home screen in its own frame,
-    # and C18 caught it.
-    ok("verdict_crash_that_did_not_stop_the_path_is_not_a_crash",
-       verdict(crash, True, PATIENTS, PATIENTS) != "CRASH")
-    # and a crash record for somebody else's process is never ours
-    ok("verdict_other_process_crash_is_not_ours",
-       verdict("12-23 22:00:00.100  999  999 E AndroidRuntime: FATAL EXCEPTION: main", False,
-               PATIENTS, PATIENTS) != "CRASH")
+    crash = "12-23 22:00:00.100  1234  1300 E AndroidRuntime: FATAL EXCEPTION: main"
+    ok("verdict_crash", verdict(crash, True, PATIENTS, PATIENTS) == "CRASH")
 
     # the regression that shipped a false CRASH on a rendered screen: uiautomator's own
     # AndroidRuntime chatter is not a crash, and this app has one START per launch
@@ -107,7 +97,7 @@ def main():
     ok("verdict_androidruntime_chatter_is_not_a_crash",
        verdict(chatter, True, PATIENTS, PATIENTS) == "IN_PROCESS_ROUTE")
     ok("verdict_am_crash_is_a_crash",
-       verdict("", False, PATIENTS, PATIENTS, events="12-23 22:00:00.100  545  571 I am_crash: [1234,0,com.drbadr.myclinic.demo,1]") == "CRASH")
+       verdict("", True, PATIENTS, PATIENTS, events="12-23 22:00:00.100  545  571 I am_crash: [1234,0,com.drbadr.myclinic.demo,1]") == "CRASH")
 
     # a verdict that disagrees with its own evidence is its own failure
     drive.CONTRADICTIONS.clear()
@@ -128,63 +118,6 @@ def main():
     ok("nav_missing_fails", m == ["e"] and not ooo)
     m, ooo, _ = drive.nav_compare(["b", "a", "c", "d", "e"], spec)
     ok("nav_out_of_order_fails", m == [] and ooo)
-
-    # C28's geometry: the control is the clickable box, not the label inside it, and the
-    # keyboard top is the bottom of the app's window. Both come from one dump, so a check
-    # that reads them cannot say "no keyboard" while the keyboard covers the button.
-    LOCK = """<?xml version='1.0' encoding='UTF-8'?>
-<hierarchy rotation="0">
- <node class="android.widget.FrameLayout" bounds="[0,0][768,1280]" clickable="false">
-  <node resource-id="android:id/content" class="android.widget.FrameLayout" bounds="[0,48][768,682]" clickable="false">
-   <node class="android.view.View" bounds="[48,395][228,491]" clickable="true">
-    <node class="android.widget.TextView" text="دخول" bounds="[96,417][180,469]" clickable="false"/>
-   </node>
-  </node>
- </node>
-</hierarchy>"""
-    label, lrect, box = drive._c28_button(LOCK, ["دخول"])
-    ok("c28_control_is_the_clickable_box",
-       label == "دخول" and lrect == (96, 417, 180, 469) and box == (48, 395, 228, 491),
-       "label %s box %s" % (lrect, box))
-    kb = drive._c28_keyboard_top(LOCK)
-    ok("c28_keyboard_top_is_the_app_window_bottom", kb == 682, "kb=%s" % (kb,))
-    ok("c28_control_clear_of_the_keyboard", box[3] <= kb, "control ends %d, keyboard %s" % (box[3], kb))
-    COVERED = LOCK.replace("[48,395][228,491]", "[48,640][228,740]").replace(
-        "[96,417][180,469]", "[96,662][180,714]")
-    _l, _r, cbox = drive._c28_button(COVERED, ["دخول"])
-    ok("c28_control_under_the_keyboard_fails",
-       cbox is not None and drive._c28_keyboard_top(COVERED) is not None
-       and cbox[3] > drive._c28_keyboard_top(COVERED),
-       "control ends %s, keyboard %s" % (cbox[3] if cbox else None, drive._c28_keyboard_top(COVERED)))
-
-    # C20e: the ack is read over a few frames, not one. A reader that only says the word on
-    # its third frame must still pass (that is the red on api35-pixel7 and api30-pixel4), one
-    # that never says it must fail, and both report how long they waited.
-    frames = [["مفيش حاجة"], ["مفيش حاجة"], ["اتحفظ على الجهاز — مستني يتبعت للسحابة"]]
-    state = {"n": 0}
-
-    def reader():
-        i = min(state["n"], len(frames) - 1)
-        state["n"] += 1
-        return frames[i]
-
-    a_ok, a_ms, a_last = drive.poll_until(reader, ["اتحفظ"], timeout=2.0, gap=0.01)
-    ok("c20e_ack_read_over_several_frames", a_ok and state["n"] >= 3,
-       "reads %d, ms %d" % (state["n"], a_ms))
-    n_ok, n_ms, n_last = drive.poll_until(lambda: ["مفيش حاجة"], ["اتحفظ"], timeout=0.05, gap=0.01)
-    ok("c20e_ack_absent_still_fails", not n_ok and n_last == ["مفيش حاجة"],
-       "ms %d, last %s" % (n_ms, n_last))
-
-    # C19b: the destination label is compared the way a person reads it. The spooler wrote
-    # «حفظ بتنسيق PDF» with a non-breaking space in one dump and a plain one in another, and
-    # the old `==` exclusion let the second one through: the confirm tap re-opened the menu and
-    # the check then reported a missing PDF (51978894758, api34-arabic).
-    ok("c19b_destination_excluded_across_space_encodings",
-       drive._is_excluded("حفظ بتنسيق\u00a0PDF", "حفظ بتنسيق PDF", None)
-       and drive._is_excluded("حفظ بتنسيق PDF", None, ["حفظ بتنسيق PDF", "PDF"]),
-       "exclude=%s" % drive._is_excluded("حفظ بتنسيق\u00a0PDF", "حفظ بتنسيق PDF", None))
-    ok("c19b_confirm_is_not_excluded_by_a_destination",
-       not drive._is_excluded("حفظ", None, ["Save as PDF", "حفظ بتنسيق PDF"]))
 
     total = sum(1 for l in _LINES if l.startswith("SELFTEST"))
     print("::notice::selftest: %d checks, %d failed" % (total, len(FAILED)))

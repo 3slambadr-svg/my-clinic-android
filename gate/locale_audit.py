@@ -52,7 +52,7 @@ NUMBER_LOOKUP = re.compile(r"NumberFormat\.getInstance\s*\(|DecimalFormat\s*\(")
 CASE_CALL = re.compile(r"\.toLowerCase\s*\(\s*\)|\.toUpperCase\s*\(\s*\)")
 # the helpers that already do the normalising, so a parse through them is not a finding
 SAFE_PARSE = ("Fmt.amount(", "Fmt.day(", "Fmt.latinDigits(", "numberOf(", "amountOf(",
-              "payAmountOf(", "latinDigits(", "arabicDigits(", "\u0660", "'\u0660'")
+              "payAmountOf(", "latinDigits(", "\u0660", "'\u0660'")
 PARSE_CALL = re.compile(r"\.toDoubleOrNull\s*\(\s*\)|\.toIntOrNull\s*\(\s*\)")
 
 
@@ -80,10 +80,7 @@ def scan(root):
         for i, line in enumerate(lines, 1):
             # a parse is only unsafe when nothing normalised the digits just above it: the
             # normalising often sits three or four lines up, inside the same function
-            # `lines[i - 9:i]` stopped one short of the parse itself, so
-            # `val h = Fmt.latinDigits(hh).toIntOrNull()` — normalised, on one line, and the
-            # clearest way to write it — was still reported. The line being read counts too.
-            window = lines[max(0, i - 9):i + 1]
+            window = lines[max(0, i - 9):i]
             normalised = any(marker in ln for ln in window for marker in SAFE_PARSE)
             for pattern, why in NEWER_THAN_26:
                 if re.search(pattern, line):
