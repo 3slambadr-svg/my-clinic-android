@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.layout
 
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,9 +42,7 @@ class BottomBarLabelsTest : LayoutTestBase() {
      * مش بيلاقي حاجة، وده نفس العيب اللي بنشتكي منه في مكان تاني. الأوطى بالنص
      * مش محتاج أي حساب ارتفاع.
      */
-    private fun tabLabelHits(label: String) = flatten()
-        .filter { textOf(it) == label }
-        .sortedByDescending { it.boundsInRoot.top }
+    private fun tabLabelHits(label: String) = barLabelNodes(label)
 
     @Test
     fun theFiveLabelsAtFontOneAreTheOnesWeMeasured() {
@@ -87,39 +86,37 @@ class BottomBarLabelsTest : LayoutTestBase() {
         finish("the five bottom-bar labels at font 1.0")
     }
 
+    /**
+     * عند 2.0 كلمة واحدة (النشطة) — كاملة وجوّه الحباية — وأربع أيقونات ليها وصف.
+     *
+     * الفحص ده كان بيطلب الخمس كلمات على 2.0، والتطبيق بيرسم واحدة بالتصميم
+     * (Shell.kt: `degraded`). «المزيد» كانت بتطلع «nowhere in the bottom bar» لأن
+     * التاب ده عند 2.0 أيقونة بس — الفشل كان على تصميم مقصود، ومكانش فيه أي حكم
+     * على الأيقونة اللي الدكتور بيدوس عليها فعلاً. الحكم الجديد أقوى: الكلمة الوحيدة
+     * كاملة وجوّه الحباية، والخمس أيقونات ليها وصف.
+     */
     @Test
     fun theFiveLabelsAtFontTwoAreNotCut() {
         setFontScale(2.0f)
         rule.waitForIdle()
         Thread.sleep(400)
-        tabs.forEach { label ->
-            val hits = tabLabelHits(label)
-            if (hits.isEmpty()) {
-                problem("bar at ${screenDp()} font 2.0: «$label» is nowhere in the bottom bar")
-                return@forEach
-            }
-            val n = hits.first()
-            val b = n.boundsInRoot
-            val layout = layoutOfNode(n)
-            val ellipsized = layout != null && (0 until layout.lineCount).any { layout.isLineEllipsized(it) }
-            // عرض النص مقابل القيد اللي اتحط فيه (wants)، والارتفاع كمان:
-            // didOverflowHeight فضل صادق على الشجرة اللي فيها الإصلاح (صفر سطر
-            // «taller» على البار) وعلى اللي مفيهاش (تسميتين) — فده اللي بيتسأل.
-            val wantW = layout?.multiParagraph?.width?.toInt() ?: -1
-            val overflow = layout != null && wantW > 0 && layout.size.width > wantW + 1
-            val overflowH = layout?.didOverflowHeight == true
-            log(
-                "BARCUT font=2.0 ${screenDp()} «$label» w=${b.width.toInt()} h=${b.height.toInt()} " +
-                    "box=${layout?.size?.width ?: -1}x${layout?.size?.height ?: -1} " +
-                    "lines=${layout?.lineCount ?: -1} ellipsized=$ellipsized overflowW=$overflow overflowH=$overflowH wants=$wantW"
-            )
-            if (ellipsized || overflow || overflowH) {
-                problem(
-                    "bar at ${screenDp()} font 2.0: «$label» is cut — a tab whose word is cut " +
-                        "is a tab the doctor cannot read"
-                )
+        val pill = pillBounds(tabs)
+        if (pill == null) log("PILL-UNKNOWN font 2.0: no common ancestor for the five icons — window only")
+        val drawn = tabs.filter { barLabelNodes(it).isNotEmpty() }
+        log("BARCUT font=2.0 ${screenDp()} drawn=${drawn.size} $drawn")
+        if (drawn.size != 1) {
+            problem("bar at ${screenDp()} font 2.0: exactly one word is drawn at this scale; found ${drawn.size}: $drawn")
+        }
+        drawn.forEach { checkBarLabel(it, pill, "bar") }
+        tabs.forEach { l ->
+            val icon = runCatching {
+                rule.onAllNodesWithContentDescription(l, useUnmergedTree = true).fetchSemanticsNodes()
+            }.getOrDefault(emptyList())
+            if (icon.isEmpty()) {
+                problem("bar at ${screenDp()} font 2.0: «$l» has no icon a screen reader can name")
             }
         }
-        finish("the five bottom-bar labels at font 2.0")
+        finish("the bar at font 2.0: one whole word, five reachable icons")
     }
+
 }
