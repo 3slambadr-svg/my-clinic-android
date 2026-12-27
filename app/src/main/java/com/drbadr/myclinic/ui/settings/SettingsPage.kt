@@ -152,7 +152,7 @@ fun SettingsPage(state: AppState) {
         else AdminSectionReason(state, "المستخدمين والصلاحيات")
 
         // ---------- 8) الخدمات والأسعار ----------
-        if (isAdmin || canPrices) ServicesCard(state, ctx, rev, say)
+        if (isAdmin || canPrices) ServicesCard(state, ctx, rev, say, canEdit = isAdmin)
         else AdminSectionReason(state, "الخدمات والأسعار")
 
         // قايمة الأدوية قايمة مشتركة لكل العيادة، فمفتاحها هو نفس مفتاح الخدمات
@@ -565,7 +565,18 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
 }
 
 @Composable
-private fun ServicesCard(state: AppState, ctx: Context, rev: Int, say: (String) -> Unit) {
+/**
+ * [canEdit] مش نفس [isAdmin || canPrices] اللي بتنادي عليها: صلاحية `prices` بتشوف
+ * بس. القواعد مابتسمحش لغير المدير يكتب `/services`، فزرار «+ خدمة» والقفلة على
+ * الصف كانوا بيعرضوا تعديل مستحيل — نجاح كاذب على شاشة أسعار.
+ */
+private fun ServicesCard(
+    state: AppState,
+    ctx: Context,
+    rev: Int,
+    say: (String) -> Unit,
+    canEdit: Boolean
+) {
     val p = LocalPalette.current
     val services = remember(rev) { state.repo.services() }
     var edit by remember { mutableStateOf<Service?>(null) }
@@ -573,14 +584,14 @@ private fun ServicesCard(state: AppState, ctx: Context, rev: Int, say: (String) 
     var note by remember { mutableStateOf<String?>(null) }
 
     SettingsCard {
-        HeadRow("الخدمات والأسعار") { GhostBtn("+ خدمة") { adding = true } }
+        HeadRow("الخدمات والأسعار") { if (canEdit) GhostBtn("+ خدمة") { adding = true } }
         if (services.isEmpty()) {
             CardHint("مفيش خدمات لسه — دوس «+ خدمة».")
         } else {
             services.forEach { s ->
                 RowDivider()
                 Row(
-                    Modifier.fillMaxWidth().clickable { edit = s },
+                    Modifier.fillMaxWidth().clickable(enabled = canEdit) { edit = s },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(

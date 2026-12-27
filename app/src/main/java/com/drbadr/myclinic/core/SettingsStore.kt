@@ -35,7 +35,7 @@ object SettingsStore {
         "patients" to "عرض المرضى وملفاتهم",
         "accounts" to "الحسابات والمدفوعات والمديونيات",
         "reports" to "التقارير والأرباح",
-        "prices" to "تعديل الخدمات والأسعار",
+        "prices" to "عرض الخدمات والأسعار",
         "expenses" to "المصروفات",
         "prescribe" to "كتابة الروشتات",
         "delete" to "حذف البيانات",
