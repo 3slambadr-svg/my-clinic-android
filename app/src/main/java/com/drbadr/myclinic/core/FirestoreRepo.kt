@@ -765,6 +765,28 @@ class FirestoreRepo(
     }
 
     /**
+     * نقل حجز للنهاردة (rollover) — **الحقول اللي النقل بيغيّرها بس**.
+     *
+     * ليه مش [addBooking]: الكتابة الكاملة بتبعت المستند كله، فأي دفعة أو تعديل حد
+     * تاني كتبه على نفس الحجز في نفس اللحظة بيتمسح. والـrollover بيلف كل يوم لوحده،
+     * فده مش احتمال نادر — ده مسح صامت لفلوس بيتكرر كل ليلة.
+     */
+    override fun rollBooking(b: Booking): WriteReceipt {
+        refuseWrite("نقل حجز")
+        val idx = bookingList.indexOfFirst { it.id == b.id }
+        if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
+        bookingList[idx] = b
+        return patchExisting("bookings", b.id, mapOf(
+            "date" to b.date.toString(),
+            "origDate" to (b.origDate?.toString() ?: ""),
+            "rollFrom" to (b.rollFrom?.toString() ?: ""),
+            "rollCount" to b.rollCount,
+            "rolledAt" to (b.rolledAt?.toString() ?: ""),
+            "updatedBy" to uid, "updatedAt" to Instant.now().toString()
+        )) { bookingList.removeAll { it.id == b.id } }
+    }
+
+    /**
      * المرآة بتتحدث **بالاستبدال بالمعرّف**، مش بالإضافة. إعادة المحاولة بتبعت نفس
      * المعرّف، فالإضافة العمياء كانت بتخلي الدفعة تظهر مرتين على الشاشة ومستند واحد في السحابة.
      */

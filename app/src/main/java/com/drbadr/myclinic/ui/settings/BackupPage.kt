@@ -251,7 +251,7 @@ fun BackupCard(state: AppState) {
                     }
                     busy = false
                     note = when (res) {
-                        is DriveBackup.Result.Ok<BackupFile> -> "اتعملت نسخة: " + res.value.name
+                        is DriveBackup.Result.Ok<BackupFile> -> "اتعملت نسخة: " + Fmt.dateTime(java.time.Instant.now())
                         is DriveBackup.Result.Err -> "النسخة ماحصلتش: " + res.cause
                     }
                     rev++
@@ -311,13 +311,14 @@ fun BackupCard(state: AppState) {
                     val empty = (f.records?.values?.sum() ?: 0) == 0
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
+                            // اسم ملف النسخة فيه الساعة 24 («clinic-backup-2026122718.json»)
+                            // فمابيتعرضش للدكتور. اللي بيتعرض وقت النسخة نفسه بـ ص/م.
                             Text(
-                                f.name,
+                                Fmt.stamp(f.modifiedTime).ifBlank { "نسخة على درايف" },
                                 style = TextStyle(fontSize = TS.body, fontWeight = WeightBold, color = p.text)
                             )
                             CardHint(
-                                f.modifiedTime.take(16).replace("T", " ") + " · " +
-                                    (f.size / 1024) + " ك.ب · " +
+                                (f.size / 1024).toString() + " ك.ب · " +
                                     if (empty) "فاضية" else recordLine(f.records ?: emptyMap())
                             )
                         }
@@ -349,7 +350,7 @@ fun BackupCard(state: AppState) {
         val counts = target.records ?: emptyMap()
         AlertDialog(
             onDismissRequest = { pending = null },
-            title = { Text("استرجاع " + target.name) },
+            title = { Text("استرجاع نسخة " + Fmt.stamp(target.modifiedTime).ifBlank { "من درايف" }) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("هيتم استرجاع: " + recordLine(counts))

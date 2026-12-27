@@ -463,6 +463,19 @@ interface ClinicRepo {
     fun addBooking(b: Booking)
 
     /**
+     * نقل حجز للنهاردة (rollover). الافتراضي بيكتب السجل كامل عن طريق [addBooking]،
+     * عشان أي مستودع مايعرفش يعدّل جزئيًا يفضل يشتغل.
+     *
+     * **FirestoreRepo بتعمل override بـpatch للحقول الخمسة بس**، والفرق مش تفصيلة:
+     * الكتابة الكاملة بتمسح أي دفعة أو تعديل حد تاني كتبه على نفس الحجز في نفس اللحظة.
+     * والـrollover بيلف كل يوم لوحده، فده مسح صامت بيتكرر كل ليلة.
+     */
+    fun rollBooking(b: Booking): WriteReceipt {
+        addBooking(b)
+        return WriteReceipt("bookings", b.id, WriteState.QUEUED)
+    }
+
+    /**
      * تعديل حجز موجود — حقول التعديل بس (المريض، الميعاد، الخدمة، السعر، الخصم، الملاحظات).
      * `createdAt` مابيتكتبش عشان التعديل مايمسحش تاريخ إنشاء الحجز، والحالة مابتتلمسش.
      * الافتراضي فشل مش نجاح: مستودع مايعرفش يعدّل لازم يقول «ماتعدلش».
@@ -510,6 +523,12 @@ interface ClinicRepo {
 
     /** متابعة — مجموعة `followups` عند الصفحة: `{patientId, date, note, everyDays, done, cancelled}`. */
     fun addFollowUp(f: FollowUp): WriteReceipt = WriteReceipt("followups", f.id, WriteState.FAILED)
+
+    /** نفس [rollBooking] للمتابعة: الافتراضي كتابة كاملة، وFirestoreRepo بـpatch. */
+    fun rollFollowUp(f: FollowUp): WriteReceipt {
+        val r = addFollowUp(f)
+        return if (r.state == WriteState.FAILED) r else WriteReceipt("followups", f.id, WriteState.QUEUED)
+    }
 
     // ---------- المستلزمات والاستورات ----------
     // بتتقري عند فتح شاشة المستلزمات بس، مش مع فتح التطبيق: قراءة واحدة لكل شاشة،

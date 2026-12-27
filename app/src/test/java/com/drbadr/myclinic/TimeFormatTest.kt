@@ -10,6 +10,7 @@ import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 
 /**
  * وقت 12 ساعة بـ ص/م — الشرط اللي الدكتور طلبه على الصفحة والتطبيق (SPEC 107، 21/12).
@@ -108,4 +109,68 @@ class TimeFormatTest {
         assertEquals("250 ج.م · كاش · سجّلها منى", body)
     }
 
+    // ---- إثبات إن الشكل نفسه 12 ساعة، مش بس إن مفيش «24» في النص ----
+
+    /**
+     * كاشف الساعة 24: ساعة مستحيل تكون 12 ساعة (13..23، أو 0 متبوعة برقم).
+     *
+     * ده عكس اللي كان في الباتش القديم: نمط بيقبل «16» مابيثبتش حاجة. الكاشف ده
+     * بيقبل «4:30» و«12:30» و«9:05»، وبيصطاد «16:30» و«00:05» و«23:59».
+     */
+    private val twentyFour = Regex("""(?<![0-9])(?:1[3-9]|2[0-3]|0[0-9]):[0-5][0-9](?![0-9])""")
+
+    /** منسّق مستقل جوه الاختبار: نفس القاعدة مكتوبة تاني. لو الاتنين اتفقوا يبقى ده إثبات. */
+    private fun expected12(t: Instant): String {
+        val z = t.atZone(ZoneId.systemDefault())
+        val h12 = if (z.hour % 12 == 0) 12 else z.hour % 12
+        val ap = if (z.hour < 12) "ص" else "م"
+        return String.format(Locale.US, "%d:%02d\u00A0%s", h12, z.minute, ap)
+    }
+
+    @Test
+    fun `the detector itself catches a twenty four hour clock and leaves a twelve hour one alone`() {
+        // النص اللي كان بيتعرض في قايمة النسخ قبل الإصلاح: أول 16 حرف من ISO.
+        val oldRender = "2026-12-27T18:42:11.000Z".take(16).replace("T", " ")
+        assertTrue("الكاشف لازم يصطاد «$oldRender»", twentyFour.containsMatchIn(oldRender))
+        assertFalse(twentyFour.containsMatchIn("27/12/2026 6:42\u00A0م"))
+        assertFalse(twentyFour.containsMatchIn("4:30\u00A0م"))
+        assertFalse(twentyFour.containsMatchIn("12:30\u00A0ص"))
+    }
+
+    @Test
+    fun `every hour of the day matches an independently written twelve hour formatter`() {
+        for (h in 0..23) {
+            for (m in listOf(0, 5, 30, 59)) {
+                val t = at(h, m)
+                val shown = Fmt.time(t)
+                assertEquals("$h:$m", expected12(t), shown)
+                assertFalse("$h:$m shows as «$shown»", twentyFour.containsMatchIn(shown))
+            }
+        }
+    }
+
+    /**
+     * قايمة نسخ درايف: `modifiedTime` جاي من جوجل نص ISO، وكان بيتقص ويطلع
+     * «2026-12-27 18:42» — 24 ساعة وتاريخ مش dd/MM/yyyy، في الشاشة اللي بتسأل
+     * «أسترجع أنهي نسخة؟».
+     */
+    @Test
+    fun `a drive backup timestamp reads on a twelve hour clock`() {
+        for (h in 0..23) {
+            val t = at(h, 30)
+            val shown = Fmt.stamp(t.toString())
+            assertEquals("$h:30", Fmt.date(t) + " " + expected12(t), shown)
+            assertFalse("$h:30 shows as «$shown»", twentyFour.containsMatchIn(shown))
+        }
+        // نفس اللحظة مكتوبة بإزاحة بدل Z
+        val withOffset = at(18, 42).atZone(ZoneId.systemDefault()).toOffsetDateTime().toString()
+        assertEquals(Fmt.date(at(18, 42)) + " " + expected12(at(18, 42)), Fmt.stamp(withOffset))
+    }
+
+    @Test
+    fun `a string that is not a time is never shown as it is`() {
+        assertEquals("", Fmt.stamp(""))
+        assertEquals("", Fmt.stamp("مش وقت"))
+        assertEquals("", Fmt.stamp("2026-12-27"))
+    }
 }

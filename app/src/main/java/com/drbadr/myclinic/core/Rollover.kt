@@ -70,8 +70,9 @@ fun rolloverDue(
 }
 
 /** بيكتب نتيجة [rolloverDue] في المستودع، وبيرجّع عدد اللي اتحوّل. */
-fun applyRollover(repo: ClinicRepo, roll: Rollover): Int {
-    for (b in roll.bookings) repo.addBooking(b)
-    for (f in roll.followUps) repo.addFollowUp(f)
-    return roll.count
+fun applyRollover(repo: ClinicRepo, roll: Rollover): Rollover {
+    // اللي السحابة رفضته مش بيتحسب في الإشعار: الإشعار بيقول اللي اتحوّل فعلًا.
+    val movedBookings = roll.bookings.filter { repo.rollBooking(it).state != WriteState.FAILED }
+    val movedFollowUps = roll.followUps.filter { repo.rollFollowUp(it).state != WriteState.FAILED }
+    return Rollover(movedBookings, movedFollowUps)
 }

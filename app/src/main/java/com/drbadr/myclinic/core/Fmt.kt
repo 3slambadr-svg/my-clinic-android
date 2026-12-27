@@ -58,6 +58,24 @@ object Fmt {
         if (h == null || mi == null || h !in 0..23 || mi !in 0..59) m.value else twelve(h, mi)
     }
 
+    /**
+     * وقت جاي من برّه كنص («2026-12-27T18:42:11.000Z» أو «...+02:00») → «27/12/2026 6:42 م».
+     *
+     * ليه: قايمة نسخ درايف كانت بتاخد أول 16 حرف من النص وتشيل الـT، فبتقرا
+     * «2026-12-27 18:42» — 24 ساعة وتاريخ مش dd/MM/yyyy، في أخص شاشة بيسأل فيها
+     * «أسترجع أنهي نسخة؟». التحويل هنا مرة واحدة زي `timeInText`.
+     *
+     * النص اللي مش وقت مفهوم مابيتعرضش زي ما هو: بيرجع فاضي، واللي بينادي بيتصرف.
+     */
+    fun stamp(iso: String): String {
+        val s = iso.trim()
+        if (s.isEmpty()) return ""
+        val t = runCatching { Instant.parse(s) }.getOrNull()
+            ?: runCatching { java.time.OffsetDateTime.parse(s).toInstant() }.getOrNull()
+            ?: runCatching { java.time.LocalDateTime.parse(s).atZone(zone).toInstant() }.getOrNull()
+        return if (t == null) "" else dateTime(t)
+    }
+
     /** «16:30» بس، وإلا النص زي ما هو — للنداء من مكان واحد. */
     private val clockToken =
         Regex("(?<![0-9\u0660-\u0669])([0-9\u0660-\u0669]{1,2}):([0-9\u0660-\u0669]{2})(?![0-9\u0660-\u0669])")

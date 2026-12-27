@@ -49,7 +49,12 @@ class RolloverPatchTest {
      * مستودع فاضي إلا من مسار التحويل: بيرفض المعرّفات اللي في [refused] (زي مستند اتمسح
      * من الصفحة) وبيسجّل اللي عدّى.
      */
-    private fun fakeRepo(refused: Set<String> = emptySet(), applied: MutableList<String> = mutableListOf()) =
+    private fun fakeRepo(
+        refused: Set<String> = emptySet(),
+        applied: MutableList<String> = mutableListOf(),
+        /** دفعات مسجّلة على الحجز — الكتابة الكاملة بتمسحها، والـpatch بيسيبها. */
+        payments: MutableMap<String, Double> = mutableMapOf(),
+    ) =
         object : ClinicRepo {
             override fun patients(): List<Patient> = emptyList()
             override fun patient(id: String): Patient? = null
@@ -65,6 +70,8 @@ class RolloverPatchTest {
             override fun addPatient(p: Patient): Patient = p
             override fun addBooking(b: Booking) {
                 applied += "FULL:" + b.id
+                // ده اللي بيحصل في السحابة: المستند كله بيتكتب، فأي دفعة مسجّلة عليه بتتمسح.
+                payments.remove(b.id)
             }
             override fun addPayment(p: Payment): WriteReceipt = WriteReceipt("payments", p.id, WriteState.FAILED)
             override fun addVisit(v: Visit) {}
@@ -119,6 +126,24 @@ class RolloverPatchTest {
 
         assertEquals("واحد بس اللي اتحوّل فعلاً", 1, moved.count)
         assertEquals("والتاني (متمسوح من الصفحة) مش في الإشعار", "b-ok", moved.bookings.single().id)
+    }
+
+    @Test
+    fun aPaymentRecordedOnTheBookingSurvivesTheRollover() {
+        // الحجز ده عليه دفعة ٥٠٠ مسجّلة. الـrollover بيلف كل يوم لوحده.
+        // الكتابة الكاملة (addBooking) بتبعت المستند كله فبتمسح الدفعة؛ الـpatch بيكتب
+        // الحقول الخمسة بس. الاختبار ده أحمر على النسخة اللي بتكتب كامل — وهو السبب
+        // اللي خلّى الكتابة تتحوّل لـpatch من الأصل.
+        val payments = mutableMapOf("b1" to 500.0)
+        val repo = fakeRepo(payments = payments)
+        val roll = rolloverDue(listOf(booking("b1", yesterday)), emptyList(), today, at)
+
+        applyRollover(repo, roll)
+
+        assertEquals(
+            "الدفعة اللي على الحجز اتمسحت في التحويل — كتابة كاملة على مستند عليه فلوس",
+            500.0, payments["b1"] ?: 0.0, 0.0
+        )
     }
 
     @Test

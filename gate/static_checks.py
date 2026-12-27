@@ -731,6 +731,89 @@ def main():
           "the sign-in screen and the lock screen paint the palette's own background"
           if not bare else "; ".join(bare))
 
+    # S25 nothing the doctor reads shows a 24-hour clock
+    #
+    # `patch1-time-assertion-a9057ea4` searched the tree for the *absence* of a 24-hour time
+    # with a pattern that also accepted «16:30», so it went green on a tree that printed
+    # «2026-12-27 18:42» in the Drive restore list — the one screen that asks "which backup
+    # do I restore?". A check that cannot fail is not a check. This one is three things:
+    #   (a) a scan of app/src/main for a clock built anywhere but core/Fmt.kt,
+    #   (b) an explicit allowance list, one reason each, for the two places that must build a
+    #       24-hour string and are never read as a clock (the shared `time` field, file names),
+    #   (c) a self-test: the same scan is run over a known-bad fixture and must catch it, and
+    #       over an allowed one and must not. If (c) fails the check reports FAIL, not PASS.
+    CLOCK = [
+        (re.compile(r'%02d:%02d'), "a clock built with String.format"),
+        (re.compile(r'SimpleDateFormat\s*\('), "SimpleDateFormat follows the device language"),
+        (re.compile(r'ofPattern\s*\(\s*"[^"]*[Hh][^"]*[mM]'), "a DateTimeFormatter pattern that prints an hour"),
+        (re.compile(r'replace\s*\(\s*"T"\s*,\s*"\s*"\s*\)'), "an ISO timestamp cut down for display"),
+        # only on a timestamp-shaped receiver: DeviceRegistry hashes an id with substring(0, 16)
+        (re.compile(r'(?:Time|At)\s*\.\s*(?:take|substring)\s*\(\s*(?:0\s*,\s*)?16\s*\)'),
+         "an ISO timestamp cut down to a clock"),
+    ]
+    ALLOWED_24H = [
+        ("FirestoreRepo.kt", "%02d:%02d",
+         "the shared `time` field, written as HH:mm because the web page reads it with \\d"),
+        ("BackupWorker.kt", "yyyy-MM-dd-HHmm",
+         "the Drive backup file name, never shown as a clock"),
+        ("BackupPage.kt", "yyyyMMddHH",
+         "the Drive backup file name, never shown as a clock"),
+    ]
+
+    def scan_clock(text, filename):
+        """Every 24-hour clock in `text` that is not on the allowance list for this file."""
+        hits = []
+        for n, line in enumerate(text.splitlines(), 1):
+            for rx, why in CLOCK:
+                if not rx.search(line):
+                    continue
+                if any(filename == f and tok in line for f, tok, _ in ALLOWED_24H):
+                    continue
+                hits.append((n, why, line.strip()[:90]))
+                break  # one report per line, not one per pattern
+        return hits
+
+    # (c) the self-test first: the scan has to catch what it exists to catch, and to leave
+    # the two allowed name/field builders alone. A scan that flags everything is as useless
+    # as one that flags nothing.
+    fixtures = [
+        ("BackupPage.kt", 'val s = String.format(Locale.US, "%02d:%02d", h, m)', True),
+        ("BackupPage.kt", 'CardHint(f.modifiedTime.take(16).replace("T", " "))', True),
+        ("SomeScreen.kt", 'val t = now.format(DateTimeFormatter.ofPattern("HH:mm"))', True),
+        ("BackupPage.kt", 'val stamp = now.format(DateTimeFormatter.ofPattern("yyyyMMddHH"))', False),
+        ("FirestoreRepo.kt", 'return String.format(java.util.Locale.US, "%02d:%02d", t.hour, t.minute)', False),
+    ]
+    blind = []
+    for fname, line, want in fixtures:
+        caught = bool(scan_clock(line, fname))
+        if want and not caught:
+            blind.append("the scan does not see «%s»" % line)
+        if not want and caught:
+            blind.append("the scan flags «%s», which is allowed" % line)
+    if blind:
+        check("S25", "no_twenty_four_hour_clock_in_the_ui", "FAIL",
+              "the scan cannot tell a 24-hour clock from a 12-hour one, so a green S25 would "
+              "prove nothing: " + "; ".join(blind))
+    else:
+        ui = [p for p in src if "/app/src/main/" in p.replace("\\", "/")
+              and not p.endswith("core/Fmt.kt")]
+        found = []
+        for p in ui:
+            for n, why, line in scan_clock(strip_comments(read(p)), os.path.basename(p)):
+                found.append("%s:%d %s («%s»)" % (os.path.relpath(p, root), n, why, line))
+        # and the one formatter itself must still print ص/م with the non-breaking space
+        fmt = read(os.path.join(root, "app/src/main/java/com/drbadr/myclinic/core/Fmt.kt"))
+        suffix_bad = []
+        if '"ص"' not in fmt or '"م"' not in fmt:
+            suffix_bad.append("core/Fmt.kt no longer appends ص/م")
+        if "\\u00A0" not in fmt:
+            suffix_bad.append("core/Fmt.kt lost the non-breaking space before ص/م (SPEC 107)")
+        bad = found + suffix_bad
+        check("S25", "no_twenty_four_hour_clock_in_the_ui", "PASS" if not bad else "FAIL",
+              ("%d UI file(s): every clock is built in Fmt.kt, and Fmt.kt still prints ص/م"
+               % len(ui)) if not bad else "; ".join(bad[:6]))
+
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red
