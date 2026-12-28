@@ -1,0 +1,79 @@
+package com.drbadr.myclinic.core
+
+import java.time.Instant
+import java.time.LocalDate
+
+/**
+ * المواعيد اللي فاتت ومحدش علّمها — **الحجوزات بس**.
+ *
+ * القاعدة القديمة (20/12) لسه شغالة على الحجز: اللي فضل «محجوز» ومحدش علّمه حضر/لم يحضر
+ * بيتحوّل للنهاردة، وكل يوم تاني لو لسه محدش علّمه. **من غير غياب ومن غير فلوس**: مفيش
+ * `missedCount` بيزيد هنا، ومفيش زيارة ومفيش دفعة.
+ *
+ * **المتابعات خرجت من الترحيل (قراره 28/12):** الميعاد الجاي بيحدده هو بإيده كل مرة،
+ * والمتابعة اللي فات يومها بتفضل مكانها في القايمة «متأخرة» لحد ما يحدد ميعاد جديد أو
+ * يشيلها — مابتتنقلش لبكره لوحدها. [followUps] فاضية دايمًا، وسايبينها في الشكل عشان
+ * مسار الكتابة ([applyRollover]) والإشعار ([RolloverNotify]) ما يتغيّروش.
+ *
+ * اللي بيتكتب زي الصفحة بالحرف: `date` = النهاردة، `origDate` = أول تاريخ (بيتحفظ مرة
+ * واحدة ومابيتغيّرش)، `rollFrom` = التاريخ اللي كان قبل النقل ده، `rollCount` +1، و`rolledAt`
+ * = وقت النقل. الدالة **خالصة**: بتاخد القوايم وبترجّع السجلات الجديدة، مابتلمسش مستودع
+ * ولا سحابة — عشان تتحاكم في اختبار من غير جهاز.
+ */
+data class Rollover(
+    val bookings: List<Booking> = emptyList(),
+    val followUps: List<FollowUp> = emptyList(),
+) {
+    val count: Int get() = bookings.size + followUps.size
+    val isEmpty: Boolean get() = count == 0
+
+    /** نص الإشعار زي `rollNotifText` في الصفحة: الحجوزات والمتابعات بالعدد. */
+    fun text(): String = buildList {
+        if (bookings.isNotEmpty()) add(if (bookings.size == 1) "حجز واحد" else "${bookings.size} حجوزات")
+        if (followUps.isNotEmpty()) add(if (followUps.size == 1) "متابعة واحدة" else "${followUps.size} متابعات")
+    }.joinToString(" و")
+}
+
+fun rolloverDue(
+    bookings: List<Booking>,
+    followUps: List<FollowUp>,
+    today: LocalDate,
+    at: Instant,
+): Rollover {
+    val movedBookings = mutableListOf<Booking>()
+    for (b in bookings) {
+        // «محجوز» بس: اللي وصل أو دخل الكرسي أو خلص أو اتلغى مالوش دعوة — زي الصفحة.
+        if (b.status != BookingStatus.BOOKED) continue
+        if (!b.date.isBefore(today)) continue
+        val old = b.date
+        movedBookings.add(
+            b.copy(
+                date = today,
+                origDate = b.origDate ?: old,
+                rollFrom = old,
+                rollCount = b.rollCount + 1,
+                rolledAt = at
+            )
+        )
+    }
+    // المتابعات مالهاش ترحيل (قراره 28/12): الميعاد الجاي بيتحدد بإيده كل مرة، واللي فات
+    // يومها بيفضل في القايمة «متأخرة» لحد ما يحدد ميعاد أو يشيلها. الحلقة اللي كانت هنا
+    // بتنقل `due` للنهاردة وتزوّد `rollCount` — اتشالت. `followUps` بتتاخد في التوقيع وبس
+    // (نفس نداء الشاشة)، واللي بيرجع منها فاضي عشان الشكل ما يتغيّرش.
+    return Rollover(movedBookings)
+}
+
+/** بيكتب نتيجة [rolloverDue] في المستودع، وبيرجّع عدد اللي اتحوّل. */
+private var lastAppliedAt = 0L
+
+fun applyRollover(repo: ClinicRepo, roll: Rollover): Rollover {
+    // **مرة واحدة في اللحظة.** `rolloverNow` (الشاشة) و`ReminderWorker.tickWith`
+    // (الخلفية) ممكن يشتغلوا في نفس الثانية، فيتكتب سطرين في السجل لحدث واحد.
+    val now = System.currentTimeMillis()
+    if (now - lastAppliedAt < 5_000L) return Rollover()
+    lastAppliedAt = now
+    // اللي السحابة رفضته مش بيتحسب في الإشعار: الإشعار بيقول اللي اتحوّل فعلًا.
+    // والمتابعات مش داخلة هنا خالص (قراره 28/12): الترحيل حجوزات بس.
+    val movedBookings = roll.bookings.filter { repo.rollBooking(it).state != WriteState.FAILED }
+    return Rollover(movedBookings)
+}
