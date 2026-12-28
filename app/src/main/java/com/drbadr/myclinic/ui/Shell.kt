@@ -418,8 +418,12 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         HEAD_ACTIONS.forEach { action ->
+                            // **مفيش `clip` على الصندوق اللي شايل الشارة.** القصّ الدايري
+                            // على 40dp كان بيقطع ركن الشارة فوق يمين، فالرقم يبان ناقص
+                            // (شكوى الدكتور 28/12 23:27: «الرقم مش بيبان كامل»). القصّ
+                            // اتنقل جوه على زرار الأيقونة نفسه، والشارة بترسم على الصندوق.
                             Box(
-                                Modifier.size(40.dp).clip(RoundedCornerShape(50)).clickable {
+                                Modifier.size(44.dp).clickable {
                                     when (action) {
                                         HeadAction.MOON -> state.toggleDark()
                                         HeadAction.BELL -> state.open(Route.Notifications)
@@ -446,7 +450,10 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                 // بترجع نقطة بدل رقم مقصوص — رقم مقصوص أسوأ من نقطة.
                                 val badge = when (action) {
                                     HeadAction.BELL -> if (unread > 0) (if (unread > 9) "9+" else unread.toString()) else null
-                                    HeadAction.WALLET -> if (todayMoney > 0L) Money.textOf(todayMoney) else null
+                                    // الرقم بس من غير «ج.م»: الشارة مش سطر فلوس، والنص
+                                    // الطويل كان بياخد مساحة الأيقونة كلها.
+                                    HeadAction.WALLET -> if (todayMoney > 0L)
+                                        Money.textOf(todayMoney).substringBefore(" ") else null
                                     else -> null
                                 }
                                 if (badge != null) {
@@ -533,27 +540,13 @@ private fun NumberBadge(
     ink: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier
 ) {
-    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val density = androidx.compose.ui.platform.LocalDensity.current
     val style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold)
-    val needsPx = measurer.measure(
-        androidx.compose.ui.text.AnnotatedString(text),
-        style,
-        maxLines = 1,
-        softWrap = false
-    ).size.width
-    // هامش الشارة من حرف الأيقونة 4dp من كل ناحية، والنص جواه 3+3.
-    val roomDp = 40.dp - 4.dp - 6.dp
-    val fits = with(density) { needsPx.toDp() } <= roomDp
-    if (!fits) {
-        Box(
-            modifier.padding(top = 7.dp, end = 7.dp).size(7.dp)
-                .clip(RoundedCornerShape(50)).background(color)
-        )
-        return
-    }
+    // **الرقم بيترسم دايمًا، ومابيتحولش لنقطة.** قبل كده لو النص مش داخل في 30dp
+    // الشارة بقت نقطة 7dp — الدكتور شاف نقطة حمرا مكان الرقم وسمّاها «الرقم مش بيبان
+    // كامل». الحل: الشارة بتاخد عرضها، والقصّ الدايري على الأيقونة اتشال من الصندوق
+    // اللي شايلها، فبتطلع كاملة فوق يمين.
     Box(
-        modifier.padding(top = 2.dp, end = 2.dp)
+        modifier.padding(top = 1.dp, end = 1.dp)
             .heightIn(min = 14.dp)
             .clip(RoundedCornerShape(50))
             .background(color)
