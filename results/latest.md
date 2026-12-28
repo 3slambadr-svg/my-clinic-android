@@ -1,14 +1,53 @@
-# gate — 9a1c143ce005504024d2103c5399a97a23f40648
+# gate — d44c9703d3b25953a857daf6ddaa28f2979ae42d
 
-RUN 52325152613  commit 9a1c143ce005  written 2026-12-28T15:32:51Z
+RUN 52332314667  commit d44c9703d3b2  written 2026-12-28T16:11:49Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: 487 tests, 0 failed, 0 skipped, 79 result files
+- unit tests: 487 tests, 64 failed, 0 skipped, 79 result files
 - device tests: not measured — no device lane ran in this run
-- static gates: 27 PASS, 0 FAIL, 0 not applicable
+- static gates: 25 PASS, 0 FAIL, 2 not applicable
 
 ## red
 
-- none
+- unit com.drbadr.myclinic.BackupEnvelopeTest.base64OfGzipIsUnwrapped
+- unit com.drbadr.myclinic.BackupEnvelopeTest.anEmptyFileIsRefused
+- unit com.drbadr.myclinic.BackupEnvelopeTest.base64OfPlainJsonIsUnwrapped
+- unit com.drbadr.myclinic.BackupEnvelopeTest.rawGzipReadAsTextIsUnwrapped
+- unit com.drbadr.myclinic.BackupEnvelopeTest.theScriptWrapperIsUnwrapped
+- unit com.drbadr.myclinic.BackupEnvelopeTest.plainJsonIsPassedThrough
+- unit com.drbadr.myclinic.BackupEnvelopeTest.junkIsRefusedWithAReason
+- unit com.drbadr.myclinic.BackupEnvelopeTest.theEncodingWrapperIsUnwrapped
+- unit com.drbadr.myclinic.LockFlowTest.unlockingKeepsTheRouteParameter
+- unit com.drbadr.myclinic.LockFlowTest.unlockingLandsOnTheScreenTappedUnderTheLock
+- unit com.drbadr.myclinic.LockFlowTest.unlockingWithNothingPendingStaysWhereItWas
+- unit com.drbadr.myclinic.LockFlowTest.assigningAnAlreadyEnabledFaceSettingDoesNotDuplicateItsLog
+- unit com.drbadr.myclinic.LockFlowTest.lockNowLocksAgainAndTakesTheNextRequest
+- unit com.drbadr.myclinic.OfflineOverlayTest.aQueuedPaymentIsOnScreenWithItsRealStateAfterARestart
+- unit com.drbadr.myclinic.OfflineOverlayTest.writeStateReadsTheOutbox
+- unit com.drbadr.myclinic.OfflineOverlayTest.aFailedLoadStillShowsWhatIsQueued
+- unit com.drbadr.myclinic.OutboxDurabilityTest.theQueueIsReadableFromAFreshPreferencesInstance
+- unit com.drbadr.myclinic.OutboxDurabilityTest.aQueuedPaymentIsWrittenSynchronously
+- unit com.drbadr.myclinic.OutboxDurabilityTest.aQueuedBookingStaysOnTheFastPath
+- unit com.drbadr.myclinic.OutboxDurabilityTest.aQueuedPaymentDeleteIsWrittenSynchronously
+- unit com.drbadr.myclinic.RouteMemoryTest.anotherAccountDoesNotInheritTheScreen
+- unit com.drbadr.myclinic.RouteMemoryTest.anUnknownKeyOpensNothing
+- unit com.drbadr.myclinic.RouteMemoryTest.aPatientFileReopensOnTheSamePatient
+- unit com.drbadr.myclinic.RxDrugJourneyTest.adding_a_drug_lands_in_the_repository_and_shows_in_the_picker
+- unit com.drbadr.myclinic.RxDrugJourneyTest.a_removed_line_does_not_come_back_when_the_prescription_is_saved_again
+- unit com.drbadr.myclinic.RxDrugJourneyTest.the_drug_survives_closing_and_reopening_the_screen
+- unit com.drbadr.myclinic.RxDrugJourneyTest.deleting_removes_it_from_the_repository_and_it_does_not_come_back
+- unit com.drbadr.myclinic.RxDrugJourneyTest.adding_the_same_name_twice_keeps_one_drug
+- unit com.drbadr.myclinic.RxFileTest.anEmptyPdfIsRefusedWithAReason
+- unit com.drbadr.myclinic.RxFileTest.thePdfIsBuiltForTheWholePrescriptionAndIsA4
+- unit com.drbadr.myclinic.RxFileTest.theFileNameIsThePatientNameAndNothingThatBreaksAPath
+- unit com.drbadr.myclinic.RxFileTest.theFileIsWrittenToTheDiskAndTheScreenIsToldWhere
+- unit com.drbadr.myclinic.RxPaperA4Test.thePaperFillsTheSheetLikeThePage
+- unit com.drbadr.myclinic.RxPaperA4Test.theScreenPaperStaysTheLetterheadSize
+- unit com.drbadr.myclinic.RxPaperA4Test.theSheetIsA4
+- unit com.drbadr.myclinic.RxPrintAdapterTest.theSpoolersRequestIsWhatGetsWritten
+- unit com.drbadr.myclinic.RxPrintAdapterTest.aBrokenRenderThrowsWithTheReasonInsteadOfWritingAnEmptyFile
+- unit com.drbadr.myclinic.RxPrintAdapterTest.theRangesComeBackInTheShapeTheSpoolerSent
+- unit com.drbadr.myclinic.RxPrintAdapterTest.ifTwoHundredDpiAlsoFailsTheReasonIsReportedAndNothingIsWritten
+- unit com.drbadr.myclinic.RxPrintAdapterTest.askingForTheSecondPageWritesOnlyTheSecondPage
