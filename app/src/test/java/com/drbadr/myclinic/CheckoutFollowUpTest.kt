@@ -112,19 +112,23 @@ class CheckoutFollowUpTest {
     }
 
     // ------------------------------------------------------------------ الكتابة
+    //
+    // `DemoRepo` مش فاضي: بيزرع متابعتين — `f1` لأحمد (p1) بتاريخ اليوم−٢، و`f2` لمنى (p2)
+    // بتاريخ اليوم+٥. فالفحوص هنا بتشتغل على مريض خاص بيها (`px`) وبتقرا بالمعرّف، عشان ما
+    // تتعلّقش بزرع المستودع ولا بعدد صفوفه.
 
     @Test
     fun `a typed date moves the open follow-up and does not write a second one`() {
         val repo = repo()
-        val open = fu(due = today.plusDays(4))
+        val open = fu(id = "fx", pid = "px", due = today.plusDays(4))
         repo.addFollowUp(open)
         val typed = today.plusDays(7)
 
         val message = applyCheckoutFollowUp(
-            repo, "b1", "p1", "منى", checkoutFollowUp(open, typed, false), at
+            repo, "b1", "px", "منى", checkoutFollowUp(open, typed, false), at
         )
 
-        val rows = repo.followUps().filter { it.patientId == "p1" }
+        val rows = repo.followUps().filter { it.patientId == "px" }
         assertEquals("متابعة واحدة بس", 1, rows.size)
         assertEquals("الميعاد الجديد", typed, rows.first().due)
         assertEquals("وبيتسجل زي الصفحة", FOLLOWUP_MOVED, rows.first().lastAction)
@@ -140,14 +144,14 @@ class CheckoutFollowUpTest {
         val typed = today.plusDays(2)
 
         val message = applyCheckoutFollowUp(
-            repo, "b1", "p1", "منى", checkoutFollowUp(null, typed, false), at
+            repo, "b9", "px", "منى", checkoutFollowUp(null, typed, false), at
         )
 
-        val rows = repo.followUps()
+        val rows = repo.followUps().filter { it.patientId == "px" }
         assertEquals("متابعة واحدة اتكتبت", 1, rows.size)
-        assertEquals("معرّفها من الحجز — إعادة المحاولة بتكتب نفس المستند", "fub1", rows.first().id)
+        assertEquals("معرّفها من الحجز — إعادة المحاولة بتكتب نفس المستند", "fub9", rows.first().id)
         assertEquals(typed, rows.first().due)
-        assertEquals("p1", rows.first().patientId)
+        assertEquals("px", rows.first().patientId)
         assertEquals("منى", rows.first().patientName)
         assertFalse(rows.first().done)
         assertFalse(rows.first().cancelled)
@@ -158,14 +162,14 @@ class CheckoutFollowUpTest {
     @Test
     fun `an empty box writes nothing and leaves the open follow-up alone`() {
         val repo = repo()
-        val open = fu(due = today.plusDays(4))
+        val open = fu(id = "fx", pid = "px", due = today.plusDays(4))
         repo.addFollowUp(open)
 
         val message = applyCheckoutFollowUp(
-            repo, "b1", "p1", "منى", checkoutFollowUp(open, null, false), at
+            repo, "b1", "px", "منى", checkoutFollowUp(open, null, false), at
         )
 
-        val rows = repo.followUps()
+        val rows = repo.followUps().filter { it.patientId == "px" }
         assertEquals("مفيش متابعة جديدة", 1, rows.size)
         assertEquals("والميعاد زي ما هو", today.plusDays(4), rows.first().due)
         assertEquals("ومفيش إجراء اتكتب", "", rows.first().lastAction)
@@ -176,23 +180,23 @@ class CheckoutFollowUpTest {
     fun `an empty box with no open follow-up writes nothing at all`() {
         val repo = repo()
         val message = applyCheckoutFollowUp(
-            repo, "b1", "p1", "منى", checkoutFollowUp(null, null, false), at
+            repo, "b1", "px", "منى", checkoutFollowUp(null, null, false), at
         )
-        assertTrue("مفيش متابعة اتكتبت", repo.followUps().isEmpty())
+        assertTrue("مفيش متابعة اتكتبت", repo.followUps().none { it.patientId == "px" })
         assertEquals("", message)
     }
 
     @Test
     fun `the clear button cancels the open follow-up instead of deleting it`() {
         val repo = repo()
-        val open = fu()
+        val open = fu(id = "fx", pid = "px")
         repo.addFollowUp(open)
 
         val message = applyCheckoutFollowUp(
-            repo, "b1", "p1", "منى", checkoutFollowUp(open, null, true), at
+            repo, "b1", "px", "منى", checkoutFollowUp(open, null, true), at
         )
 
-        val row = repo.followUps().single()
+        val row = repo.followUps().first { it.id == "fx" }
         assertTrue("اتلغت", row.cancelled)
         assertFalse("ومش «حضر»", row.done)
         assertEquals(FOLLOWUP_CANCELLED, row.lastAction)
