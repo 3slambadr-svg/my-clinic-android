@@ -309,6 +309,10 @@ jobs:
           mkdir -p results/lanes
           cp /tmp/lanes.md "results/lanes/run-${GITHUB_RUN_ID}.md"
           cp /tmp/lanes.md results/lanes/latest.md
+          # صور C30 على فرع الأدلة: العمال بيقروا الصور بأنفسهم من غير توكن، والـartifact
+          # بيرجّع 401 لأي حد بره. الصور بتتنسخ باسم الرن عشان ماتتلخبطش بين رنّين.
+          mkdir -p "results/lanes/run-${GITHUB_RUN_ID}-C30"
+          find artifacts -path '*/C30/*.png' -exec cp {} "results/lanes/run-${GITHUB_RUN_ID}-C30/" \; 2>/dev/null || true
           git add -f results/lanes
           git commit -m "ci: lanes report ${GITHUB_RUN_ID}" || echo "nothing to commit"
           publish() {
@@ -321,6 +325,8 @@ jobs:
           mkdir -p results/lanes
           cp /tmp/lanes.md "results/lanes/run-${GITHUB_RUN_ID}.md"
           cp /tmp/lanes.md results/lanes/latest.md
+          mkdir -p "results/lanes/run-${GITHUB_RUN_ID}-C30"
+          find artifacts -path '*/C30/*.png' -exec cp {} "results/lanes/run-${GITHUB_RUN_ID}-C30/" \; 2>/dev/null || true
           git add -f results/lanes
           git commit -m "ci: lanes report ${GITHUB_RUN_ID}" || true
           publish

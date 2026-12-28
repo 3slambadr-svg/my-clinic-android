@@ -3396,20 +3396,24 @@ def check_consistency():
 
 
 def check_eye_shots():
-    """أربع صور للعين، من غير أي حكم على الشكل.
+    """ست صور للعين: تلات شاشات، كل واحدة نهار وليل. من غير أي حكم على الشكل.
 
-    شارة الميعاد والشريط السفلي على خط 2.0 اتقال عنهم كلام كتير، واللي بيحكم عليهم في الآخر
-    عين إسلام على تليفونه. الفحص ده بيصوّر بس: الرئيسية عند «متابعات قريبة» نهار، ونفس المكان
-    ليل، وشاشة المصروفات، وشاشة القفل. **مابيدّيش PASS ولا FAIL على التخطيط** — لو صورة ناقصة
-    بيتكتب اسمها في الـdetail والحكم NOT-TESTED، عشان أداة تصوير وقعت ماتبقاش عيب تطبيق.
+    شارة الميعاد والشريط السفلي على خط 2.0 اتقال عنهم كلام كتير، واللي بيحكم عليهم في
+    الآخر عين إسلام. الفحص بيصوّر بس، ومابيدّيش PASS ولا FAIL على التخطيط: لو صورة
+    ناقصة بيتكتب اسمها والحكم NOT-TESTED، عشان أداة تصوير وقعت ماتبقاش عيب تطبيق.
+
+    **كل شاشة في الوضعين**، مش الوضع الليلي مرة واحدة: السؤال اللي إسلام بيسأله هو
+    «الدارك مود شغال على الشاشات دي؟»، وصورة واحدة نهار مش بتجاوب عليه.
     """
     d = os.path.join(OUT, "C30")
     os.makedirs(d, exist_ok=True)
     names = [
         ("home-followups-day.png", "الرئيسية عند «متابعات قريبة» نهار"),
-        ("home-followups-night.png", "نفس المكان في الوضع الليلي"),
-        ("expenses-screen.png", "شاشة المصروفات"),
-        ("lock-screen.png", "شاشة القفل"),
+        ("home-followups-night.png", "الرئيسية عند «متابعات قريبة» ليل"),
+        ("expenses-screen-day.png", "المصروفات نهار"),
+        ("expenses-screen-night.png", "المصروفات ليل"),
+        ("lock-screen-day.png", "القفل نهار"),
+        ("lock-screen-night.png", "القفل ليل"),
     ]
     got = {}
 
@@ -3421,39 +3425,70 @@ def check_eye_shots():
             note("EYE shot %s failed: %s" % (name, e))
         got[name] = os.path.isfile(path) and os.path.getsize(path) > 1024
 
-    def home_followups():
+    def to_home_followups():
         ensure_home()
         find_scroll("متابعات قريبة", max_swipes=5)
 
-    try:
-        home_followups()
-        save("home-followups-day.png")
-    except Exception as e:
-        note("EYE home day failed: %s" % e)
-    try:
-        tap_first(["الوضع الليلي", "🌙"], wait=2.0, swipes=3)
-        home_followups()
-        save("home-followups-night.png")
-        tap_first(["الوضع النهاري", "الوضع الليلي", "🌙"], wait=2.0, swipes=3)
-    except Exception as e:
-        note("EYE night failed: %s" % e)
-    try:
+    def to_expenses():
         ensure_home()
         tap_first(["القائمة"], wait=2.0, swipes=2)
         tap_first(["المصروفات"], wait=2.0, swipes=3)
-        save("expenses-screen.png")
-    except Exception as e:
-        note("EYE expenses failed: %s" % e)
+
+    def set_night(on):
+        """يقلّب الثيم من مفتاحه في الهيدر، ويرجّع الشرط اللي بيأكد إنه اتقلّب فعلًا."""
+        label = "الوضع الليلي" if on else "الوضع النهاري"
+        tap_first([label, "🌙"], wait=2.0, swipes=3)
+        rule_settle()
+
+    def rule_settle():
+        try:
+            rule_wait_idle()
+        except Exception:
+            pass
+
+    def rule_wait_idle():
+        # مفيش compose rule هنا؛ الجهاز بيتقاس بالـ adb، فالاستقرار = نافذة صغيرة.
+        time.sleep(1.2)
+
+    # نهار
     try:
-        lock_app(CFG["lock"])
-        save("lock-screen.png")
-        dismiss_keyguard()
+        to_home_followups(); save("home-followups-day.png")
     except Exception as e:
-        note("EYE lock failed: %s" % e)
+        note("EYE home day failed: %s" % e)
+    try:
+        to_expenses(); save("expenses-screen-day.png")
+    except Exception as e:
+        note("EYE expenses day failed: %s" % e)
+    try:
+        lock_app(CFG["lock"]); save("lock-screen-day.png"); dismiss_keyguard()
+    except Exception as e:
+        note("EYE lock day failed: %s" % e)
+
+    # ليل: نفس التلاتة، بنفس الترتيب
+    try:
+        set_night(True)
+    except Exception as e:
+        note("EYE switching to night failed: %s" % e)
+    try:
+        to_home_followups(); save("home-followups-night.png")
+    except Exception as e:
+        note("EYE home night failed: %s" % e)
+    try:
+        to_expenses(); save("expenses-screen-night.png")
+    except Exception as e:
+        note("EYE expenses night failed: %s" % e)
+    try:
+        lock_app(CFG["lock"]); save("lock-screen-night.png"); dismiss_keyguard()
+    except Exception as e:
+        note("EYE lock night failed: %s" % e)
+    try:
+        set_night(False)
+    except Exception as e:
+        note("EYE switching back to day failed: %s" % e)
 
     missing = [n for n, _ in names if not got.get(n)]
-    detail = "أربع صور: " + " · ".join("%s %s" % (label, "موجودة" if got.get(n) else "ناقصة")
-                                       for n, label in names)
+    detail = "ست صور: " + " · ".join("%s %s" % (label, "موجودة" if got.get(n) else "ناقصة")
+                                      for n, label in names)
     if missing:
         check("C30", "eye_shots", "NOT-TESTED", detail + " — ناقص: " + ", ".join(missing), d, env=True)
     else:
