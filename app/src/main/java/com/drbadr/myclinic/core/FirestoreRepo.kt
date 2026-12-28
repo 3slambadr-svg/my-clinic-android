@@ -1131,10 +1131,11 @@ class FirestoreRepo(
      */
     override fun addFollowUp(f: FollowUp): WriteReceipt {
         refuseWrite("تسجيل متابعة")
-        // الصفحة بتقرا التكرار بـ `Number(f.everyDays) || 2`، فالصفر عندها = «كل يومين».
-        // التطبيق مابيعملش متابعة «مرة واحدة» من أي شاشة، فبنكتب نفس الافتراضي بدل ما
-        // نكتب صفر يبقى له معنى تاني على الطرف التاني.
-        val repeated = if (f.everyDays > 0) f else f.copy(everyDays = 2)
+        // التكرار بقى مالوش وجود من ٢٨/١٢: «الميعاد الجاي هو اللي يحدده بإيده كل مرة»،
+        // والصفحة بعد باتشها مابقتش تقرا `everyDays` ولا بتكتبه. فالصفر بيتكتب زي ما هو.
+        // (التحويل القديم لـ٢ كان عشان `Number(f.everyDays) || 2` في الصفحة اللايف؛ الصفحة
+        // اللي فيها `|| 2` لسه هي اللايف لحد ما تنشر، فمينفعش التطبيق يطلع قبلها.)
+        val repeated = f
         // وقت القفل بيتكتب مع القفل: من غيره عدّاد التأخير مابيعرفش يبدأ من يوم القفل (SPEC 5.6).
         val stamped = if ((repeated.done || repeated.cancelled) && repeated.closedAt.isBlank()) repeated.copy(closedAt = Instant.now().toString()) else repeated
         // موجود قبل كده = تعديل على مستند قايم (تمرير متابعة، قفل) → `update()`.
