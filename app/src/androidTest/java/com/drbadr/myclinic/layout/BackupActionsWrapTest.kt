@@ -10,6 +10,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import android.graphics.Bitmap
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import java.io.FileOutputStream
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.drbadr.myclinic.ui.settings.BackupActionsRow
 import org.junit.Assert.assertTrue
@@ -44,6 +48,24 @@ class BackupActionsWrapTest {
     private val cardWidth = 330.dp
 
     private val labels = listOf("استرجاع نسخة", "تصدير نسخة (JSON)", "استيراد نسخة")
+
+    /** صورة قبل أي حكم — التست بيفشل في أول assert، فالصورة لازم تكون اتكتبت قبله. */
+    private fun frame(name: String) {
+        runCatching {
+            rule.waitForIdle()
+            Thread.sleep(350)
+            val bmp: Bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+                ?: return
+            val dir = File(
+                InstrumentationRegistry.getInstrumentation().targetContext.filesDir,
+                "layout-evidence/layout-shots"
+            )
+            dir.mkdirs()
+            FileOutputStream(File(dir, name + ".png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }.onFailure {
+            println("SHOT-FAILED backup name=$name ${it.message}")
+        }
+    }
 
     private fun render(fontScale: Float) {
         rule.setContent {
@@ -98,12 +120,14 @@ class BackupActionsWrapTest {
     @Test
     fun theThreeBackupButtonsAreWholeAtFontScale1() {
         render(1f)
+        frame("backup-actions-f1.0-330dp")
         labels.forEach { assertWhole(it, 1f, maxLines = 1) }
     }
 
     @Test
     fun theThreeBackupButtonsAreWholeAtFontScale2() {
         render(2f)
+        frame("backup-actions-f2.0-330dp")
         labels.forEach { assertWhole(it, 2f, maxLines = 2) }
     }
 }

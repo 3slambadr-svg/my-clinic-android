@@ -102,9 +102,12 @@ class StoreMoneyWrapTest {
         rule.waitForIdle()
         val maxWidthPx = with(rule.density) { 330.dp.toPx() }
 
+        // **الصورة قبل أي حكم.** كانت بعد الـassertions، والتست بيفشل في أول واحدة —
+        // فالصورة عمرها ما اتكتبت والحكم الأحمر كان من غير دليل من الشاشة.
+        frame("supplies-money-f2.0-330dp")
+
         listOf("كان عليا", "دفعت", "يتبقى").forEach { assertWhole(it, maxWidthPx) }
         listOf(Fmt.money(opening), Fmt.money(paid), Fmt.money(left)).forEach { assertWhole(it, maxWidthPx) }
 
-        frame("supplies-money-f2.0-330dp")
     }
 }
