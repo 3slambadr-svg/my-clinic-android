@@ -1,0 +1,14 @@
+# gate — 7cbe3a0b19cf38491cdffa0dc506ff3fd64014ac
+
+RUN 52392283858  commit 7cbe3a0b19cf  written 2026-12-28T21:46:56Z
+If those numbers are not the run and the commit you are reading about, this file is stale.
+
+## what this run measured
+
+- unit tests: not measured — no result file in this run
+- device tests: not measured — no device lane ran in this run
+- static gates: 25 PASS, 0 FAIL, 2 not applicable
+
+## red
+
+- none
