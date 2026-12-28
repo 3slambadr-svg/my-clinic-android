@@ -1138,25 +1138,34 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                 // إيه منه بيترسم: الشريط بيتوسّع، والصفوف مقاسها الطبيعي من أول فريم.
                 // `scaleX` كان بيضغط الصف نفسه (عرض ٣٠٪ = حروف مضغوطة)، والحل القديم
                 // كان تأخير التسميات لحد ما يتوسّع — يعني البيانات بتظهر متأخرة.
+                // **الفتح هو الحركة الوحيدة.** القفل بيزحلق اللوح بره بعرضه الكامل
+                // (زي المرجع)، والقصّ بيتصفّر بعد ما يخرج خالص عشان الفتحة الجاية
+                // تبدأ من ٣٠٪. الحساب كله في `Motion.drawerReveal/drawerLabels`.
+                val phase = when {
+                    open -> Motion.DrawerPhase.OPENING
+                    drawerState.currentValue == DrawerValue.Closed -> Motion.DrawerPhase.CLOSED
+                    else -> Motion.DrawerPhase.CLOSING
+                }
+                val opening = dm.durationMs > 0 && phase == Motion.DrawerPhase.OPENING
                 val reveal by androidx.compose.animation.core.animateFloatAsState(
-                    targetValue = if (open) dm.revealTo else dm.revealFrom,
-                    animationSpec = if (dm.durationMs == 0) {
-                        androidx.compose.animation.core.snap<Float>()
-                    } else {
+                    targetValue = Motion.drawerReveal(phase, dm),
+                    animationSpec = if (opening) {
                         androidx.compose.animation.core.tween(dm.durationMs, easing = drawerEase)
+                    } else {
+                        androidx.compose.animation.core.snap<Float>()
                     },
                     label = "drawer-reveal"
                 )
                 val labels by androidx.compose.animation.core.animateFloatAsState(
-                    targetValue = if (open) dm.labelsTo else dm.labelsFrom,
-                    animationSpec = if (dm.durationMs == 0) {
-                        androidx.compose.animation.core.snap<Float>()
-                    } else {
+                    targetValue = Motion.drawerLabels(phase, dm),
+                    animationSpec = if (opening) {
                         androidx.compose.animation.core.tween(
                             dm.durationMs,
                             delayMillis = dm.labelsDelayMs,
                             easing = drawerEase
                         )
+                    } else {
+                        androidx.compose.animation.core.snap<Float>()
                     },
                     label = "drawer-labels"
                 )

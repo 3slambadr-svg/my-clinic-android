@@ -200,7 +200,24 @@ fun HomeScreen(state: AppState) {
     // حركة الحالة: الكتابة بترجع تقرير، واللي مااتحركش بيقول إنه مااتحركش. الزرار اللي
     // بيسكت على فشل أسوأ من زرار ميت، وده اللي الدكتور واقف قدامه.
     fun moveBooking(b: com.drbadr.myclinic.core.Booking, next: String) {
-        if (next == com.drbadr.myclinic.core.BookingStatus.DONE) { checkoutFor = b; return }
+        // الحالة من المرآة مش من الصف المرسوم: الصف ممكن يكون قديم (اتحرك من الصفحة، أو
+        // المستمع لسه ماجاش)، والخطوة بتتحسب من حالة قديمة فترجّع الحجز لورا.
+        val fresh = state.repo.bookings().firstOrNull { it.id == b.id }
+        if (fresh == null) {
+            state.bumpRevision()
+            android.widget.Toast.makeText(
+                ctx, "الحجز اتشال — الصف بيتشال", android.widget.Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        if (fresh.status != b.status) {
+            state.bumpRevision()
+            android.widget.Toast.makeText(
+                ctx, "الحجز اتغيّر من مكان تاني — الصف اتحدّث", android.widget.Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+        if (next == com.drbadr.myclinic.core.BookingStatus.DONE) { checkoutFor = fresh; return }
         val ok = runCatching {
             state.repo.setBookingStatus(b.id, next).state != com.drbadr.myclinic.core.WriteState.FAILED
         }.getOrDefault(false)
@@ -431,7 +448,7 @@ fun HomeScreen(state: AppState) {
                             // الحالة اللي جنبه (الشريط الدهبي) **علامة مش زرار**: مالهاش
                             // دوسة، وكانت أكتر حاجة بتشبه الزرار في السطر. اللي بيتداس هو
                             // الزرار الملوّن ده — وصل ← دخل ← خلص.
-                            if (next != null) ActionChip(
+                            if (next != null && state.identity.can("checkin")) ActionChip(
                                 text = next.first,
                                 ink = p.onFill,
                                 fill = p.primaryDark,

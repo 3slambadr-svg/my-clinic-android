@@ -22,6 +22,34 @@ class MotionTest {
     private fun plan(from: ScreenKind?, to: ScreenKind, back: Boolean = false, instant: Boolean = false) =
         Motion.plan(from = from, to = to, back = back, instant = instant)
 
+    /**
+     * **الدرج مابيتصغّرش وهو بيقفل.** القفل كان بيرجّع القصّ لـ٠٫٣٠، والمنحنى
+     * بيسرّع الأول فاللوح بيبقى نص عرضه في أول ٦٤ms وهو لسه بيتزحلق بره — يعني
+     * «بيتصغّر وهو بيقفل». المرجع: زحلقة بره بعرضه الكامل، والتوسيع عند الفتح بس.
+     */
+    @Test
+    fun theDrawerDoesNotShrinkWhileItCloses() {
+        val m = Motion.drawer()
+        assertEquals(
+            "الفتح بيتوسّع لعرضه الكامل",
+            m.revealTo, Motion.drawerReveal(Motion.DrawerPhase.OPENING, m), 0f
+        )
+        assertEquals(
+            "القفل بعرضه الكامل — بيتزحلق بره مش بيتقصّ",
+            1f, Motion.drawerReveal(Motion.DrawerPhase.CLOSING, m), 0f
+        )
+        assertEquals(
+            "بعد ما يخرج، القصّ يرجع لبدايته للفتحة الجاية",
+            m.revealFrom, Motion.drawerReveal(Motion.DrawerPhase.CLOSED, m), 0f
+        )
+        assertEquals(
+            "وتسمياته ماتخفتش وهو بيقفل",
+            1f, Motion.drawerLabels(Motion.DrawerPhase.CLOSING, m), 0f
+        )
+        assertEquals(m.labelsFrom, Motion.drawerLabels(Motion.DrawerPhase.CLOSED, m), 0f)
+        assertTrue(Motion.drawerViolations(m).isEmpty())
+    }
+
     /** كارت المريض بيفتح على الملف: بيكبر من الكارت، ماينزلقش من برّه الشاشة. */
     @Test
     fun thePatientCardOpensIntoTheFileInsteadOfSliding() {

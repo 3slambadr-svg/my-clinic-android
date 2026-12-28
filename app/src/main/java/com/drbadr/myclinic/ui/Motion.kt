@@ -188,6 +188,34 @@ object Motion {
         labelsDelayMs = 0
     )
 
+    /** حالة الدرج اللي بيتقرر عليها قصّه وشفافية تسمياته. */
+    enum class DrawerPhase { OPENING, CLOSING, CLOSED }
+
+    /**
+     * قصّ اللوح في كل حالة — **القفل مابيقصّش**.
+     *
+     * القفل كان بيرجّع القصّ لـ`revealFrom` (٠٫٣٠)، والمنحنى
+     * `cubic-bezier(0.22,1,0.36,1)` بيسرّع الأول: العرض بيبقى ٨٥٪ بعد ١٦ms، و٧٢٪
+     * بعد ٣٢ms، و٥٣٪ بعد ٦٤ms — يعني اللوح بيتصغّر لنص عرضه في أول ٦٤ms وهو لسه
+     * بيتزحلق بره. المرجع (درج ماتيريال) بيزحلق اللوح بره **بعرضه الكامل**؛
+     * التوسيع حاجة بتحصل عند الفتح بس.
+     *
+     * فالقفل بيفضل ١، والقصّ بيتصفّر لـ`revealFrom` **بعد** ما اللوح يخرج خالص —
+     * عشان الفتحة الجاية تبدأ من ٣٠٪ زي ما القاعدة بتقول.
+     */
+    fun drawerReveal(phase: DrawerPhase, m: DrawerMotion = drawer()): Float = when (phase) {
+        DrawerPhase.OPENING -> m.revealTo
+        DrawerPhase.CLOSING -> 1f
+        DrawerPhase.CLOSED -> m.revealFrom
+    }
+
+    /** شفافية تسميات الدرج — نفس القاعدة: القفل مابيخفّضهاش، والتصفير بعد الخروج. */
+    fun drawerLabels(phase: DrawerPhase, m: DrawerMotion = drawer()): Float = when (phase) {
+        DrawerPhase.OPENING -> m.labelsTo
+        DrawerPhase.CLOSING -> 1f
+        DrawerPhase.CLOSED -> m.labelsFrom
+    }
+
     /**
      * القواعد اللي أي حركة لازم تحترمها. بترجّع المخالفات بالعربي، وفاضية = سليمة.
      *
