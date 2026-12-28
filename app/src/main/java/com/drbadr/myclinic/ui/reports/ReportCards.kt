@@ -440,7 +440,9 @@ fun PaymentsTable(rows: List<Payment>, patientName: (String) -> String, expanded
         HeadCell("التاريخ", 1f)
     }
     HorizontalDivider(color = p.line)
-    shown.forEach { pay ->
+    shown.forEachIndexed { i, pay ->
+        // الخط اللي تحت العناوين بيتكرر بين الصفوف، مش بعد آخر صف — نفس شكل قايمة المصروفات.
+        if (i != shown.lastIndex) HorizontalDivider(color = p.line, thickness = 1.dp)
         val amount = Money.piastersOf(pay.amount)
         Row(
             Modifier.fillMaxWidth().padding(vertical = 5.dp),
