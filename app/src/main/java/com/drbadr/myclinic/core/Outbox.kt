@@ -730,7 +730,7 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                             // **السؤال بيتسجل قبل ما الطابور يتفضّ.** لو السجل ده كان
                             // بيتشال مع البند، الدكتور كان بيخسر السؤال أول ما الطابور
                             // يخلص — وده بالظبط اللي طلبه مايحصلش.
-                            conflict?.let { PaymentConflicts.record(applicationContext, it) }
+                            conflict?.let { PaymentConflicts.add(applicationContext, it) }
                             Outbox.recordRefusal(collection, id, item.optString("uid"), "CONFLICT")
                             // ممنوع يكون صامت: الدكتور يعرف من جهازه إن فيه دفعة
                             // متعارضة مستنية قراره. من غير مبالغ — القرار في الشاشة.
