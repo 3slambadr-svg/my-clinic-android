@@ -1,6 +1,11 @@
 package com.drbadr.myclinic.ui.patients
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -265,6 +270,7 @@ private fun HeadRow(
     onEditData: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val ctx = LocalContext.current
     val pal = LocalPalette.current
     // تلات صفوف مش صف واحد: ست حاجات في سطر واحد بتقص آخر واحدة، وكانت «مسح الملف بالكامل»
     // اللي بتتقص — أخطر زرار في الشاشة.
@@ -326,7 +332,15 @@ private fun HeadRow(
         if (p.phone.isNotBlank()) {
             Text(
                 p.phone,
-                Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 6.dp).clickable {
+                    if (p.phone.isNotBlank()) {
+                        val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        if (clipboard != null) {
+                            clipboard.setPrimaryClip(ClipData.newPlainText("رقم المريض", p.phone))
+                            Toast.makeText(ctx, "اتنسخ", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = pal.muted
             )
