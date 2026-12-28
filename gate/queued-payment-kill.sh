@@ -78,7 +78,7 @@ fi
 # ---- 1) امسح أثر أي جري قديم: pid قديم أو طابور قديم بيتقروا كأنهم من الجري ده
 if [ "$abort" -eq 0 ]; then
   adb shell am force-stop "$Q_PKG" >/dev/null 2>&1 || true
-  adb shell run-as "$Q_PKG" rm -f shared_prefs/outbox.xml files/queued/read-data-ok.txt files/queued/stage-load.txt files/queued/payments-semantics.txt files/queued/payments-screen.png > "$OUT/wipe.txt" 2>&1 || true
+  adb shell run-as "$Q_PKG" rm -f shared_prefs/outbox.xml files/queued/read-data-ok.txt files/queued/stage-load.txt files/queued/queued-row.txt files/queued/payments-semantics.txt files/queued/payments-screen.png > "$OUT/wipe.txt" 2>&1 || true
   if adb shell run-as "$Q_PKG" ls shared_prefs/outbox.xml 2>/dev/null | tr -d '\r' | grep -q outbox; then
     note SEED-NEVER-STARTED "ملف الطابور القديم ماتمسحش — الطابور اللي هيتقاس مش مضمون إنه من الجري ده"
     abort=1; failed=1
@@ -231,6 +231,16 @@ fi
 # ---- 9) اللوج، عشان أي فشل يتقرا من غير تخمين ------------------------------
 # صورة الشاشة وشجرة الـ semantics: الدليل اللي بيقول الصف كان فين وقت الفشل.
 # الصورة بـ exec-out لأن cat العادي بيحوّل البايتات وبيخرّب الـ PNG.
+# رقم الصف: اللي بيحوّل «الصف ظاهر» من وعد لرقم. PASS من غير الرقم هو بالظبط اللي
+# وقف الرن 52317028225 — الحكم أخضر والسطر مش مقيس. فغياب الملف **بيفشّل** الرن بدل
+# ما يكتب سطر في reasons ويسيبه أخضر. والملف نفسه بيتشال في الخطوة (١) فمافيش دليل قديم.
+if adb shell run-as "$Q_PKG" ls files/queued/queued-row.txt 2>/dev/null | tr -d '\r' | grep -q queued-row; then
+  adb shell run-as "$Q_PKG" cat files/queued/queued-row.txt > "$OUT/queued-row.txt" 2>/dev/null || true
+fi
+if [ ! -s "$OUT/queued-row.txt" ]; then
+  note QUEUED-ROW-FILE-MISSING "مفيش ملف قياس للصف: الاختبار ماطبعش size/visible — الصف مش مقيس، والحكم مايقراش PASS من غيره"
+  failed=1
+fi
 if adb shell run-as "$Q_PKG" ls files/queued/payments-semantics.txt 2>/dev/null | tr -d '\r' | grep -q payments-semantics; then
   adb shell run-as "$Q_PKG" cat files/queued/payments-semantics.txt > "$OUT/payments-semantics.txt" 2>/dev/null || true
 fi
@@ -238,7 +248,7 @@ if adb shell run-as "$Q_PKG" ls files/queued/payments-screen.png 2>/dev/null | t
   adb exec-out run-as "$Q_PKG" cat files/queued/payments-screen.png > "$OUT/payments-screen.png" 2>/dev/null || true
 fi
 adb logcat -d -v brief 2>/dev/null \
-  | grep -Ei 'QUEUED-RESTART|QueuedPaymentRestartTest|AndroidRuntime|am_crash' \
+  | grep -Ei 'QUEUED-RESTART|QUEUED-ROW|QueuedPaymentRestartTest|AndroidRuntime|am_crash' \
   | tail -n 200 > "$OUT/logcat.txt" || true
 
 # ---- 10) الحكم ------------------------------------------------------------
@@ -250,6 +260,10 @@ fi
 printf 'queued-kill verdict=%s seed_pid=%s pid_before=%s pid_after=%s disk_before=%s disk_after=%s kill_confirm_s=%s seed_launch_rc=%s read_rc=%s read_tests=%s hold_ms=%s\n' \
   "$result" "$seed_pid" "$live" "$after" "$disk_before" "$disk_after" "$alive_s" \
   "$seed_launch_rc" "$read_rc" "${read_tests:-0}" "$HOLD_MS" | tee -a "$OUT/verdict.txt"
+# والرقم نفسه على سطر الحكم: بيتقرا في لوج الرن من غير ما حد ينزّل أرتيفاكت.
+if [ -s "$OUT/queued-row.txt" ]; then
+  printf 'queued-row %s\n' "$(tr -d '\r' < "$OUT/queued-row.txt")" | tee -a "$OUT/verdict.txt"
+fi
 if [ "$failed" -ne 0 ]; then
   printf 'queued-kill: FAIL — الأسباب بأسمائها في reasons.txt، والملفات في %s\n' "$OUT" | tee -a "$OUT/verdict.txt"
   exit 1

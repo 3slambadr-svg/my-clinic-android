@@ -12,6 +12,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -60,7 +61,9 @@ private fun MoneyRefusal(onClose: () -> Unit) {
 /** نص نتيجة الكتابة — بيتقال للدكتور زي ما هو، مش «تم». */
 internal fun receiptLine(receipt: com.drbadr.myclinic.core.WriteReceipt): String = when (receipt.state) {
     WriteState.ACKED -> "اتحفظ"
-    WriteState.QUEUED -> "هيتبعت لما النت يرجع"
+    // نفس الجملة اللي في شاشة الدفعات: القفل على الحصة اليومية مش «النت واقف»،
+    // والجملة القديمة كانت بتدوّر الدكتور على عطل في الشبكة مش موجود.
+    WriteState.QUEUED -> com.drbadr.myclinic.core.queuedLabel(com.drbadr.myclinic.core.Outbox.lastFailureCode)
     WriteState.FAILED -> "متحفظش — جرّب تاني"
 }
 
@@ -643,7 +646,10 @@ internal fun NewPatientDialog(
                     onValueChange = { name = it; error = null },
                     label = { Text("الاسم") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    // العلامة دي مش تزيين: صفحة المرضى فيها خانة بحث فوق الفورم، والتست كان
+                    // بيكتب في «أول خانة نص في الشجرة» = البحث، فخانة الاسم تفضل فاضية والحفظ
+                    // يترفض — والتست يقول «المريض ماتسجلش» وهو اللي غلط.
+                    modifier = Modifier.fillMaxWidth().testTag("new_patient_name")
                 )
                 OutlinedTextField(
                     value = phone,

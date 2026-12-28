@@ -1525,11 +1525,19 @@ fun crossFrontEnd(): Int {
         web["visit.v-seq.paid"] ?: "MISSING")
 
     oracleFailure?.let { why ->
-        check(
-            "cross.oracle_loaded",
-            "oracle did not load: $why | not evaluated (" + oracleSkipped.size + "): " + oracleSkipped.joinToString(","),
-            "oracle loaded"
-        )
+        // الشبكة مش الصفحة: الأوراكل بينزّل app.js من raw.githubusercontent، و503 بيرجّع صفر
+        // قيم. «مش قادر أنزّل» مش نفس «الصفحة اتغيّرت» ولا نفس «التطبيق غلط» — الحالتين
+        // التانيتين بيفضلوا أحمر. الحالة دي بتتطبع NOT-MEASURED ومابتتحسبش عيب تطبيق.
+        if (why.contains("FATAL|NET|")) {
+            println("CROSS|cross.oracle_loaded|app=NOT-MEASURED|web=oracle loaded|NOT-MEASURED|" +
+                "not evaluated (" + oracleSkipped.size + "): " + oracleSkipped.joinToString(","))
+        } else {
+            check(
+                "cross.oracle_loaded",
+                "oracle did not load: $why | not evaluated (" + oracleSkipped.size + "): " + oracleSkipped.joinToString(","),
+                "oracle loaded"
+            )
+        }
     }
     return crossFails
 }

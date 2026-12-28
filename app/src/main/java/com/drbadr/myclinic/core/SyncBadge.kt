@@ -47,7 +47,13 @@ data class SyncBadgeState(val label: String, val tone: SyncTone, val body: Strin
  * [cloudReady] السحابة مربوطة في البنية دي، [enabled] مفتاح المزامنة، [online] حالة
  * الشبكة من النظام دلوقتي، [pending] عدد التعديلات اللي في طابور التطبيق للحساب ده.
  */
-fun syncBadge(cloudReady: Boolean, enabled: Boolean, online: Boolean, pending: Int): SyncBadgeState = when {
+fun syncBadge(
+    cloudReady: Boolean,
+    enabled: Boolean,
+    online: Boolean,
+    pending: Int,
+    code: String? = null
+): SyncBadgeState = when {
     !cloudReady -> SyncBadgeState(
         "📱 محلي",
         SyncTone.LOCAL,
@@ -63,6 +69,13 @@ fun syncBadge(cloudReady: Boolean, enabled: Boolean, online: Boolean, pending: I
         SyncTone.OFFLINE,
         "الشبكة مقطوعة. التطبيق شغال على البيانات اللي على الجهاز، وكل تعديل بيتحفظ عليه " +
             "وبيطلع للسحابة لوحده أول ما النت يرجع."
+    )
+    // السحابة مقفولة على الحصة اليومية: مفيش حاجة بتتزامن، والنت سليم. «بيزامن…»
+    // كانت بتقول للدكتور إن فيه شغل جاري، وهو مستني لحد بكرة.
+    pending > 0 && code == QUOTA_EXHAUSTED -> SyncBadgeState(
+        "☁️ مقفول",
+        SyncTone.BUSY,
+        queuedLabel(code) + " " + waitingText(pending)
     )
     pending > 0 -> SyncBadgeState(
         "⏳ بيزامن…",
@@ -80,6 +93,9 @@ fun syncBadge(cloudReady: Boolean, enabled: Boolean, online: Boolean, pending: I
  * صيغة العدد بالعربي. نفس قاعدة [queueBanner]: واحد، اتنين، ٣–١٠، و١١+.
  * الغلط هنا بيقرا كأنه كلام آلة، والصيغة بتتثبت في التست.
  */
+/** كود فايربيز اللي معناه «الحصة اليومية خلصت» — نفس الكود اللي `queuedLabel` بتفهمه. */
+private const val QUOTA_EXHAUSTED = "RESOURCE_EXHAUSTED"
+
 private fun waitingText(n: Int): String = when {
     n == 1 -> "تعديل واحد لسه على التليفون ومستني يطلع للسحابة."
     n == 2 -> "تعديلين لسه على التليفون ومستنيين يطلعوا للسحابة."

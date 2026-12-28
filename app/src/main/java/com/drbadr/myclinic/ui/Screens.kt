@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -136,6 +137,66 @@ private fun ActionChip(
         Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
             Text(text, style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold, color = ink))
         }
+    }
+}
+
+/**
+ * شارة الميعاد على كارت المتابعة — أبرز حاجة على الكارت (طلبه ٢٨/١٢ 16:13).
+ *
+ * تلات حالات، وكل واحدة بلون ومقاس مختلفين عشان تتفرّق من غير ما تتقرا:
+ * - **النهاردة**: تعبئة [Palette.primaryDark] وحبر [Palette.onFill]، 16sp ExtraBold
+ *   — أكبر نص في الكارت وأقواه. التعبئة الغامقة مع `onFill` هي الزوج اللي اللوحة
+ *   معرّفاه للحبر فوق تعبئة تركوازي (نفس زوج الزر الممتلئ)، فبيعدّي نهار وليل.
+ * - **بكره واللي بعده**: [Palette.primaryWeak] و[Palette.primaryDark] وإطار شعري،
+ *   12sp Bold — أهدى من النهاردة، ومقروءة على الكارت. «بكره 29/12/2026» كلمة
+ *   اليوم وتاريخه، وأي يوم بعده اسم يومه وتاريخه.
+ * - **فات**: [Palette.dangerWeak] و[Palette.danger] — نفس زوج «متأخرة» اللي
+ *   سطر المديونيات بيستخدمه.
+ *
+ * النص أرقام على طول (`dd/MM/yyyy`)، واسم اليوم مسموح — طلبه بالحرف: «اليوم اللي
+ * عليه الدور وتاريخه قصاده». مفيش `maxLines`: الشارة بتلف بدل ما تتقصّ، والقصّ
+ * هو اللي بيضايق الدكتور على خط ×2.
+ */
+@Composable
+private fun DueBadge(due: LocalDate, today: LocalDate, modifier: Modifier = Modifier) {
+    val p = LocalPalette.current
+    val isToday = due == today
+    val late = due.isBefore(today)
+    val fill = when {
+        isToday -> p.primaryDark
+        late -> p.dangerWeak
+        else -> p.primaryWeak
+    }
+    val ink = when {
+        isToday -> p.onFill
+        late -> p.danger
+        else -> p.primaryDark
+    }
+    val edge = when {
+        isToday -> p.primaryDark
+        late -> p.danger.copy(alpha = 0.45f)
+        else -> p.primary.copy(alpha = 0.45f)
+    }
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = fill,
+        border = BorderStroke(1.dp, edge),
+        modifier = modifier
+    ) {
+        Text(
+            // الشارة بتقول اليوم كامل: «النهاردة» / «بكره 29/12/2026» /
+            // «الاثنين 04/01/2027». «النهاردة» لوحدها عن قصد: بكلمة واحدة هي أوسع
+            // إشارة في الكارت، وإضافة التاريخ ليها بتخلي الحباية 303.8dp عند ×2
+            // من 311dp متاحين، يعني بتلف جوّاها على شاشة 384dp. رقم اليوم مش محتاج
+            // تاريخ عشان يتعرف.
+            text = if (isToday) "النهاردة" else Fmt.dayAndDate(due, today),
+            style = TextStyle(
+                fontSize = if (isToday) TS.h2 else TS.secondary,
+                fontWeight = if (isToday) FontWeight.ExtraBold else FontWeight.Bold,
+                color = ink
+            ),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+        )
     }
 }
 
@@ -502,12 +563,17 @@ fun HomeScreen(state: AppState) {
                 }
                 dates.forEach { d ->
                     val items = byDate[d].orEmpty()
+                    // التاريخ بقى في شارة كل كارت (٢٨/١٢)، فالهيدر بيتجمّع باليوم
+                    // مش بالتاريخ: «النهاردة (2)» / «بكره (1)» / «الاثنين (1)» /
+                    // «متأخرة (1)». كتابة التاريخ هنا كانت بتخليه يتكتب مرتين في نفس
+                    // الكارت، و«جاي» لكل حاجة جايّة كانت بتخلي يومين ورا بعض بنفس
+                    // العنوان من غير ما حد يفرق بينهم.
                     val head = when {
-                        d == today -> "النهارده"
+                        d == today -> "النهاردة"
                         d == today.plusDays(1) -> "بكره"
-                        // Fmt.two مش "%02d": على جهاز لغته عربي الـ format بيرجع ٠٢/٠١
-                        else -> Fmt.two(d.dayOfMonth) + "/" + Fmt.two(d.monthValue)
-                    } + if (d.isBefore(today)) " · متأخرة" else ""
+                        d.isBefore(today) -> "متأخرة"
+                        else -> Fmt.weekday(d)
+                    }
                     Spacer(Modifier.height(8.dp))
                     Text("$head (${items.size})", style = TextStyle(fontSize = TS.meta, fontWeight = FontWeight.Bold, color = p.muted))
                     items.forEachIndexed { i, f ->
@@ -525,7 +591,34 @@ fun HomeScreen(state: AppState) {
                             val fuName = f.patientName.ifBlank {
                                 state.repo.patient(f.patientId)?.name ?: ""
                             }
-                            Text(fuName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text))
+                            // الميعاد بقى أبرز حاجة على الكارت (طلبه ٢٨/١٢ 16:13): شارة
+                            // جانب الاسم على الخط العادي، وتحته على خط ×2 — على 2.0
+                            // «الاثنين 04/01/2027» لوحدها ~٢٠٣dp (مقيسة بخط أندرويد
+                            // العربي) والاسم محتاج سطره كامل. نفس فكرة StoreMoneyBlock
+                            // في المستلزمات: الشكل بيتغيّر مع مقاس الخط، مش مع العرض.
+                            val wideFont = LocalDensity.current.fontScale >= 1.5f
+                            if (wideFont) {
+                                Column(Modifier.fillMaxWidth()) {
+                                    Text(fuName, style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text))
+                                    DueBadge(f.due, today, Modifier.padding(top = 4.dp))
+                                }
+                            } else {
+                                Row(
+                                    Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        fuName,
+                                        // `fill = false`: الاسم القصير ياخد عرضه بس
+                                        // والشارة تلزق جنبه، والطويل يلف وياخد الباقي
+                                        // والشارة تفضل في الآخر.
+                                        modifier = Modifier.weight(1f, fill = false),
+                                        style = TextStyle(fontSize = TS.body, fontWeight = FontWeight.Bold, color = p.text)
+                                    )
+                                    DueBadge(f.due, today)
+                                }
+                            }
                             val bits = buildList {
                                 if (f.note.isNotBlank()) add(f.note)
                                 val bal = Money(state.repo).balance(f.patientId)

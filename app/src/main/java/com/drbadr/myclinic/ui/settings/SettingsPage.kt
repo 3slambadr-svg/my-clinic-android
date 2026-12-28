@@ -235,7 +235,9 @@ private fun SyncCard(
     // حالة الشبكة من النظام، ومصدرها واحد للتطبيق كله (`state.offline` بيتحدّث من
     // مستمع واحد في `MyClinicApp`) — مش من آخر مزامنة ناجحة ولا من فتحة التطبيق.
     val online = !state.offline
-    val badge = syncBadge(Cloud.isReady(), enabled, online, pending)
+    // السبب بيتقرا من الطابور: الشارة كانت بتقول «بيزامن…» والسحابة مقفولة بالحصة،
+    // والكارت بيقول «مستني يطلع» من غير ما يقول ليه.
+    val badge = syncBadge(Cloud.isReady(), enabled, online, pending, com.drbadr.myclinic.core.Outbox.lastFailureCode)
     val lastMine = remember(rev) { SettingsStore.lastSyncAt(ctx, uid) }
     val lastWorker = remember(rev) {
         uid?.let { u ->
@@ -836,7 +838,8 @@ fun MedicinesCard(state: AppState, rev: Int, say: (String) -> Unit) {
                     say(
                         when (r.state) {
                             com.drbadr.myclinic.core.WriteState.ACKED -> "الدوا اتحفظ"
-                            com.drbadr.myclinic.core.WriteState.QUEUED -> "الدوا اتحفظ على الجهاز — هيتبعت لما النت يرجع"
+                            com.drbadr.myclinic.core.WriteState.QUEUED -> "الدوا اتحفظ على الجهاز. " +
+                                com.drbadr.myclinic.core.queuedLabel(com.drbadr.myclinic.core.Outbox.lastFailureCode)
                             else -> "الدوا ماتحفظش — جرّب تاني"
                         }
                     )

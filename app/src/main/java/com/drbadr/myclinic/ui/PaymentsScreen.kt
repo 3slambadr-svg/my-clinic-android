@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -203,18 +204,20 @@ fun PaymentsScreen(state: AppState) {
                             modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
                         )
                     }
-                    // **الصف لازم يبقى له حجم على أي شاشة.** على 384x592dp كان بيتعمل
-                    // بمساحة صفر، و`performScrollTo` مابيسحبش عقدة صفرية — يعني الفحص
-                    // مش قادر يقيسه أصلاً. الحد الأدنى 48dp بيخلّي الصف بأبعاد حقيقية
-                    // على أصغر شاشة (ونفس مقاس أي سطر بيتداس)، والعلامة بتخلي الفحص
-                    // يلاقيه بالسحب على اللستة بدل ما يخمّن.
+                    // **الصف لازم يبقى له حجم على أي شاشة.** الحد الأدنى 48dp بيخلّي
+                    // الصف بأبعاد حقيقية على أصغر شاشة (ونفس مقاس أي سطر بيتداس).
+                    // والعلامة جوه نفس بلوك الـsemantics: `Modifier.testTag` بلوك
+                    // semantics لوحده على نفس الـlayout، و`onNodeWithTag` بيقرا الشجرة
+                    // المدمجة — ففصلهم بيسيب سؤال «العلامة على العقدة اللي بتتقاس ولا
+                    // على عقدة تانية». بلوك واحد بيقفل السؤال من غير أي تغيير في الرسم.
                     val queuedNow = writeStateOf(state.repo, "payments", pay.id) != WriteState.ACKED
                     Column(
                         Modifier.fillMaxWidth()
                             .defaultMinSize(minHeight = 48.dp)
                             .padding(vertical = 5.dp)
-                            .then(if (queuedNow) Modifier.testTag("queued_row") else Modifier)
-                            .semantics(mergeDescendants = true) {}
+                            .semantics(mergeDescendants = true) {
+                                if (queuedNow) testTag = "queued_row"
+                            }
                     ) {
                         // **المبلغ ليه مكانه على 2.0 مهما كان طول الاسم.**
                         // الصف `SpaceBetween` من غير `weight`: النص الأول بياخد العرض

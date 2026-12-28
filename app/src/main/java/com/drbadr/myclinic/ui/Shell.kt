@@ -201,6 +201,26 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
     // الخانة تفتح وتقفل قبل ما حد يشوفها. ده سبب «مفيش عقدة SetText» في ١٩ تست.
     var hadFocus by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    // **الخانة بتقفل لما تسيبه، بكل الطرق.** SPEC 4.4.2: «الخروج من البحث (رجوع، أو
+    // ضغط بره، أو مسح الكلام) بيرجّع الخانة أيقونة تاني — ممنوع تفضل مفتوحة».
+    // الرجوع كان بيمشي في التطبيق والخانة مفتوحة فوق الشاشة الجديدة، والرحلة اللي
+    // بتتغيّر (دوسة على تاب تحت) كانت بتسيبها مفتوحة كمان. الرجوع هنا بيقفل البحث
+    // بس ومابيخرجش من الشاشة، والفوكس بيتشال عشان الخانة ماترجعش تتفتح لوحدها.
+    androidx.activity.compose.BackHandler(enabled = expanded) {
+        expanded = false
+        q = ""
+        hadFocus = false
+        focusManager.clearFocus()
+        keyboard?.hide()
+    }
+    LaunchedEffect(state.route) {
+        if (expanded) {
+            expanded = false
+            q = ""
+            hadFocus = false
+        }
+    }
     // المرضى بس، وبالدالة اللي التطبيق كله بيستخدمها: `PatientSearch` بتطبّع الهمزة
     // والتاء المربوطة و«ال» التعريف والأرقام العربية، وبتقدّم اللي اسمه بيبدأ بالكلمة.
     // كان هنا `contains` بالحرف، فـ«احمد» ماكانش بيلاقي «أحمد» — والدالة كانت موجودة
@@ -338,7 +358,18 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                                 // الإغلاق بعد ما الخانة تكون اتفتحت فعلًا:
                                                 // «فقدت الفوكس» قبل ما تاخده مش سبب نقفل.
                                                 if (it.isFocused) hadFocus = true
-                                                else if (hadFocus && q.isBlank()) expanded = false
+                                                // **بأي كلام، مش بس وهي فاضية.** الشرط كان
+                                                // كمان `q.isBlank()`، فاللي بيكتب «احمد»
+                                                // ويسيب الخانة كانت تفضل مفتوحة على الشاشة
+                                                // (SPEC 4.4.2: «ممنوع تفضل مفتوحة»). القفل
+                                                // بيمشي بنفس طريق الـ✕ بالحرف — الخانة
+                                                // أيقونة تاني، والكلام بيتشال، فالنتايج
+                                                // ماتفضلش معلّقة تحت الهيدر وهو مقفول.
+                                                else if (hadFocus) {
+                                                    expanded = false
+                                                    q = ""
+                                                    hadFocus = false
+                                                }
                                             }
                                     )
                                 }

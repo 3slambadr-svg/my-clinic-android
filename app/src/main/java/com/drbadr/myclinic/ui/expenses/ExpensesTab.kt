@@ -375,7 +375,7 @@ private fun ExpenseWriteLine(state: AppState, expenseId: String) {
     val write = state.repo.writeState("expenses", expenseId)
     if (write != WriteState.ACKED) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            if (write == WriteState.FAILED) "متحفظش، جرّب تاني" else "هيتبعت لما النت يرجع",
+            if (write == WriteState.FAILED) "متحفظش، جرّب تاني" else com.drbadr.myclinic.core.queuedLabel(com.drbadr.myclinic.core.Outbox.lastFailureCode),
             style = MaterialTheme.typography.bodyMedium,
             color = if (write == WriteState.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
         )

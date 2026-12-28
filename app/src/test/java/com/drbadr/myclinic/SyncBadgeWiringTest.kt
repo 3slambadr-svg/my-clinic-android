@@ -42,7 +42,10 @@ class SyncBadgeWiringTest {
         val src = flat(settings())
         assertTrue(
             "الشارة لازم تتمرر على حالة الشبكة الحقيقية وحالة الطابور الحية",
-            src.contains("syncBadge(Cloud.isReady(), enabled, online, pending)")
+            // الشارة بقت بتاخد سبب آخر فشل كمان: «بيزامن…» والسحابة مقفولة بالحصة
+            // كانت بتقول للدكتور إن فيه شغل جاري. نفس الشرط، ومعاه الكود.
+            src.contains("syncBadge(Cloud.isReady(), enabled, online, pending,") &&
+                src.contains("Outbox.lastFailureCode")
         )
         assertTrue(
             "حالة الشبكة في الكارت من علم التطبيق اللي بيتحدّث من النظام",

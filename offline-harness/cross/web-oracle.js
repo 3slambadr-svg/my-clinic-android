@@ -34,8 +34,8 @@ const https = require('https');
 // only changes which version of the page we are lying to ourselves with. Bump it in the same
 // commit that ports the page's change into the app, and say in the commit message what changed
 // on the page and what the app now does instead.
-const PIN_COMMIT = '42540f27f49b267bf239a020e7585c019fe985b0';
-const PIN_SHA256 = 'ececc18bbc8a4d5fcfc787e6771aacc64c3799e9d8d571d80b08f8326520234a';
+const PIN_COMMIT = '3401a36';
+const PIN_SHA256 = '8ad80267b6e23970f67cd390912d52e9f0f63b70b846e4fcd1af35898aea87d0';
 const SOURCE_URL = 'https://raw.githubusercontent.com/3slambadr-svg/clinic-app/' + PIN_COMMIT + '/app.js';
 
 function die(msg) {
@@ -137,7 +137,10 @@ const EPILOGUE = `
   recGross: recGross,
   recDiscount: recDiscount,
   recNet: recNet,
-  fuEveryOf: fuEveryOf,
+  // fuEveryOf is gone from the page at 3401a36 (no repeat exists there any more). A bare
+  // reference here is evaluated when app.js loads, so leaving it in killed the whole oracle
+  // with 'fuEveryOf is not defined' before a single value was read. The other hooks stay
+  // eager on purpose: if the page ever drops one of them, the run must say so by name.
   payMethodBucket: payMethodBucket,
   fmtTime: fmtTime,
   patientName: patientName,
@@ -156,11 +159,20 @@ async function main() {
   if (local) {
     src = fs.readFileSync(local, 'utf8');
   } else {
-    try {
-      src = await get(SOURCE_URL, 0);
-    } catch (e) {
-      die('could not fetch app.js at ' + PIN_COMMIT + ': ' + e.message);
+    // A 503 from raw.githubusercontent is the network, not the page: three attempts with a
+    // short gap, and if all of them fail the run says so in a way the harness can tell apart
+    // from a real divergence (FATAL|NET|). "could not download" is not "the page changed".
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 3 && src == null; attempt++) {
+      try {
+        src = await get(SOURCE_URL, 0);
+        lastErr = null;
+      } catch (e) {
+        lastErr = e;
+        if (attempt < 3) await new Promise((r) => setTimeout(r, 2000 * attempt));
+      }
     }
+    if (lastErr) die('NET|app.js fetch failed after 3 attempts at ' + PIN_COMMIT + ': ' + lastErr.message);
   }
   const sha = crypto.createHash('sha256').update(src, 'utf8').digest('hex');
   if (sha !== PIN_SHA256) {
@@ -214,7 +226,12 @@ async function main() {
   }
   for (const f of (c.followups || [])) {
     if (f.patientId !== pid) continue;
-    out('followup.' + f.id + '.everyDays', String(x.fuEveryOf(f)));
+    // The page stopped having a repeat at 3401a36: `fuEveryOf` and every read and write of
+    // everyDays are gone from app.js. Calling it now would throw and take the whole oracle
+    // down, so the value is the stored field itself, and a page that writes no field means
+    // no repeat (0). This is not a loosening: if the page ever writes a repeat again, the
+    // number is read and compared, and the app has to agree with it.
+    out('followup.' + f.id + '.everyDays', String(f.everyDays ?? 0));
     out('followup.' + f.id + '.name', x.patientName(f.patientId));
   }
   for (const p of (c.payments || [])) {

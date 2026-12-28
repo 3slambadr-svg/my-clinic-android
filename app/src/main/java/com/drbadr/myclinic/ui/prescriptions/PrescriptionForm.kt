@@ -243,7 +243,9 @@ class RxStore private constructor() {
         val r = state.repo.addPrescription(p, notes)
         return when (r.state) {
             WriteState.ACKED -> "الروشتة اتحفظت"
-            WriteState.QUEUED -> "الروشتة اتحفظت على الجهاز — مستنية النت تتبعت"
+            // «مستنية النت» كانت بتتقال والسحابة مقفولة بالحصة والنت سليم.
+            WriteState.QUEUED -> "الروشتة اتحفظت على الجهاز. " +
+                com.drbadr.myclinic.core.queuedLabel(com.drbadr.myclinic.core.Outbox.lastFailureCode)
             else -> "الروشتة ماتحفظتش — جرّب تاني"
         }
     }
