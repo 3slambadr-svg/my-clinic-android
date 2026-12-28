@@ -1,13 +1,19 @@
-# Two phones on one runner: the same booking, checked out offline, with two different
-# amounts. One job, two AVDs, each doing its own install, its own offline payment, and
-# its own queue — then the two queues are compared by document id.
+# Two phones, one booking, two different amounts, both offline.
 #
-# This is the device half of a two-part measurement. The cloud half (what the two
-# document ids do when they land) cannot run here: the demo build has no Firebase
-# credentials, so the app's sender has no cloud to reach on a device. That half runs in
-# offline-harness, on the same Outbox/OutboxWorker code, against one shared cloud.
+# One job, two emulator runs, one after the other on the same runner — each phone
+# records the same booking's payment while its network is off, into its own app
+# process and its own queue, and then the two queues are compared by document id.
 #
-# Two AVDs on one stock runner is already measured (gate/dual_probe.sh): they fit.
+# Why one after the other and not two AVDs at once: two hand-booted AVDs on a stock
+# runner did not come up (two runs, ~30 minutes, no boot line). The two phones never
+# talk to each other — each records its payment offline and nothing else — so the
+# document id each one queues is the same fact either way. The verdict file says this
+# in as many words.
+#
+# The cloud half of this measurement (what the two ids do when they land) cannot run
+# here: the demo build has no Firebase credentials, so the app's sender has no cloud to
+# reach on a device. That half runs in offline-harness, on the same Outbox/OutboxWorker
+# code, against one shared cloud.
 name: two-device-payment
 
 on:
@@ -21,9 +27,13 @@ permissions:
 
 jobs:
   two-device:
-    name: two emulators · one booking · two amounts
+    name: two phones · one booking · two amounts
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      TRACE_OUT: ${{ github.workspace }}/results
+      TRACE_APK: ${{ github.workspace }}/app/build/outputs/apk/demo/app-demo.apk
+      TRACE_TEST_APK: ${{ github.workspace }}/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -56,18 +66,54 @@ jobs:
         run: |
           set -euo pipefail
           gradle :app:assembleDemo :app:assembleDemoAndroidTest --no-daemon
-          ls -la app/build/outputs/apk/demo/ || true
-          ls -la app/build/outputs/apk/androidTest/demo/ || true
+          ls -la app/build/outputs/apk/demo/ app/build/outputs/apk/androidTest/demo/
 
-      - name: Two emulators, one booking, two amounts
-        run: |
-          set -euo pipefail
-          export TRACE_OUT="$GITHUB_WORKSPACE/results"
-          export TRACE_APK="$(ls app/build/outputs/apk/demo/*.apk | head -1)"
-          export TRACE_TEST_APK="$(ls app/build/outputs/apk/androidTest/demo/*.apk | head -1)"
-          echo "apk=$TRACE_APK"
-          echo "test apk=$TRACE_TEST_APK"
-          bash gate/two-device-payment.sh
+      - name: Phone A records the booking's payment offline
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env:
+          PHASE: A
+          WHO: A
+          AMOUNT: '200'
+          UID_ARG: uid-device-a
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: bash gate/two-device-payment.sh
+
+      - name: Phone B records the same booking's payment offline, different amount
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env:
+          PHASE: B
+          WHO: B
+          AMOUNT: '300'
+          UID_ARG: uid-device-b
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          cores: 4
+          ram-size: 2048M
+          emulator-boot-timeout: 900
+          disable-animations: false
+          emulator-options: >-
+            -no-window -no-snapshot -no-audio -no-boot-anim -accel on
+            -gpu swiftshader_indirect -wipe-data -no-metrics
+            -camera-back none -camera-front none
+          script: bash gate/two-device-payment.sh
+
+      - name: Compare the two queues
+        run: PHASE=verdict bash gate/two-device-payment.sh
 
       - name: Put the verdict on the run page
         if: always()
