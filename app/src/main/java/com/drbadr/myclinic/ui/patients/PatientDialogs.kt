@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -188,23 +191,7 @@ fun AddPaymentDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                // كل طرق الدفع، أربعة في السطر — القديم بيعرضها كلها
-                PayMethod.entries.chunked(4).forEach { row ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(top = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        row.forEach { m ->
-                            OutlinedButton(onClick = { method = m }, modifier = Modifier.weight(1f)) {
-                                Text(
-                                    (if (m == method) "✓ " else "") + m.label,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
-                }
+                PayMethodList(method) { method = it }
             }
         },
         confirmButton = {
@@ -426,13 +413,7 @@ fun EditPaymentDialog(
                 Column {
                     Text("دفعة " + Fmt.money(payment.amount) + " · " + payment.method.label)
                     OutlinedTextField(amountText, { amountText = it }, label = { Text("المبلغ") }, singleLine = true)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        PayMethod.entries.forEach { m ->
-                            TextButton(onClick = { method = m }) {
-                                Text((if (m == method) "• " else "") + m.label)
-                            }
-                        }
-                    }
+                    PayMethodList(method) { method = it }
                 }
             },
             confirmButton = {
@@ -671,4 +652,27 @@ internal fun NewPatientDialog(
         },
         dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
     )
+}
+
+/**
+ * طرق الدفع تحت بعض، زرار بعرض الكارت في كل سطر — نفس شكل اختيار نوع الخدمة.
+ * تسعة في صف واحد كانوا بيلفّوا على تلات سطور وأسماء زي «تحويل بنكي» كانت بتتقص.
+ * القايمة بتتزحلق جوه الحوار لو مالقيتش مساحة.
+ */
+@Composable
+private fun PayMethodList(selected: PayMethod, onPick: (PayMethod) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        PayMethod.entries.forEach { m ->
+            OutlinedButton(onClick = { onPick(m) }, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    (if (m == selected) "✓ " else "") + m.label,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+    }
 }

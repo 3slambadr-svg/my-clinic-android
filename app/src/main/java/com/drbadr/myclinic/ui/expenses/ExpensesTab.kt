@@ -225,12 +225,6 @@ fun ExpensesTab(state: AppState) {
                     )
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "دوس «+ نوع» تضيف نوع من عندك، ويفضل محفوظ. الأنواع اللي ضفتها بس هي اللي بتنشال.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
 
         // حسب النوع.

@@ -57,8 +57,6 @@ fun DiagnosticsPage(state: AppState) {
 
         SettingsCard {
             HeadRow("سجل الأخطاء" + if (entries.isNotEmpty()) " (${entries.size})" else "")
-            CardHint("آخر الحاجات اللي فشلت أو اتقفلت على الجهاز ده — لو حصلت مشكلة، صوّر الشاشة دي.")
-            CardHint("مفيش اسم مريض ولا مبلغ في السجل — بيتشالوا قبل التسجيل.")
 
             if (entries.isEmpty()) {
                 CardHint("مفيش أخطاء مسجلة — تمام.")

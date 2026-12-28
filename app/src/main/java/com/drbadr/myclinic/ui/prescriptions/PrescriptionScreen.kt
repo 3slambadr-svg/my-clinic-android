@@ -137,7 +137,6 @@ fun PrescriptionsTab(state: AppState) {
                     modifier = Modifier.padding(horizontal = 14.dp)
                 ) { Text("جرّب تاني") }
             } else if (all.isEmpty()) {
-                RxEmpty("مفيش روشتات لسه.\nدوس «+ روشتة» واكتب أول روشتة.")
             } else {
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(all, key = { it.id }) { rx ->

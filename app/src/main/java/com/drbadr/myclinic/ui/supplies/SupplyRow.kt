@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -245,4 +246,14 @@ private fun StoreMoneyCell(label: String, value: String, note: String?, modifier
             Text(note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/** فاصل الاستور: نفس فاصل التقارير (`HorizontalDivider(color = p.line, thickness = 1.dp)`). */
+@Composable
+fun SupplyDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(vertical = 6.dp),
+        color = LocalPalette.current.line,
+        thickness = 1.dp
+    )
 }

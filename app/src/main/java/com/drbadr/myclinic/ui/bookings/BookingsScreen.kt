@@ -1329,12 +1329,7 @@ private fun BookingFormDialog(
                     // ---------- الخدمات
                     Spacer(Modifier.height(12.dp))
                     Text("الخدمات (اختياري)", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
-                    if (serviceName.isBlank()) {
-                        Text(
-                            "من غير خدمة = كشف. الخدمات بتتضاف وقت الدفع.",
-                            style = TextStyle(fontSize = TS.meta, color = p.muted)
-                        )
-                    } else {
+                    if (serviceName.isNotBlank()) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(serviceName, style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
                             if (canMoney) OutlinedTextField(

@@ -223,11 +223,6 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
             ) {
                 Column(Modifier.padding(14.dp)) {
                     Text("تنبيه المتأخرين", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
-                    Text(
-                        "دي مديونيات عدّى عليها ${Ar.days(money.overdueThreshold().toInt())} من غير سداد. " +
-                            "التنبيه بيتكرر كل ${Ar.days(money.overdueThreshold().toInt())} لحد السداد.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
                     Spacer(Modifier.height(6.dp))
                     overdue.forEach { row ->
                         Row(
