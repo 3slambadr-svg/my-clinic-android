@@ -1,29 +1,23 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuite name="com.drbadr.myclinic.states.AirplaneTest" tests="7" failures="2" errors="0" skipped="0" time="116.059" timestamp="2026-12-28T23:05:49" hostname="localhost">
+<testsuite name="com.drbadr.myclinic.states.AirplaneTest" tests="7" failures="1" errors="0" skipped="0" time="109.547" timestamp="2026-12-28T23:20:33" hostname="localhost">
   <properties>
     <property name="device" value="emulator-5554 - 14" />
     <property name="flavor" value="" />
     <property name="project" value=":app" />
   </properties>
-  <testcase name="theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk" classname="com.drbadr.myclinic.states.AirplaneTest" time="38.596">
+  <testcase name="theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk" classname="com.drbadr.myclinic.states.AirplaneTest" time="35.164">
     <failure>java.lang.AssertionError: الدفعة اتاخدت والراديو مقفول وهي **مش** على القرص. ملف الطابور: «&lt;?xml version='1.0' encoding='utf-8' standalone='yes' ?&gt;
 &lt;map&gt;
-&lt;string name="queue"&gt;[{&amp;quot;collection&amp;quot;:&amp;quot;patients&amp;quot;,&amp;quot;id&amp;quot;:&amp;quot;p-airplane&amp;quot;,&amp;quot;uid&amp;quot;:&amp;quot;uid-airplane&amp;quot;,&amp;quot;rev&amp;quot;:1,&amp;quot;at&amp;quot;:1798499035032,&amp;quot;fields&amp;quot;:{&amp;quot;name&amp;quot;:&amp;qu». اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة, دفعة جديدة, اختار المريض, الدفعة بتتسجل على الحساب من غير خدمة., ابحث بالاسم أو الموبايل, المبلغ, طريقة الدفع, كاش, إنستاباي, محفظة, تحويل بنكي, فودافون كاش, اتصالات كاش, أورنج كاش, WE Pay]
+&lt;string name="queue"&gt;[{"collection":"patients","id":"p-airplane","uid":"uid-airplane","rev":1,"at":1798499925504,"fields":{"name":"منى","phone":"01000000000","address":"","notes":""}},{"collection":"visits","id":"v-airplane","uid":"u». اللي على الشاشة: [‹ رجوع, ملف المريض, تعديل البيانات, منى, 01000000000, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 300 ج.م, 28/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 100 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, كشف الحساب, عليه 100 ج.م, التاريخ, البيان]
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
 at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:213)
 </failure>
   </testcase>
-  <testcase name="everyScreenStillOpensWithAnimatorsDisabled" classname="com.drbadr.myclinic.states.AnimationsOffTest" time="25.581" />
-  <testcase name="backFromEveryTabReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="11.027" />
-  <testcase name="backFromEveryDrawerScreenReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="17.222" />
-  <testcase name="theCheckoutShowsThePriceList" classname="com.drbadr.myclinic.states.CheckoutServiceListTest" time="8.827" />
-  <testcase name="theMoneyEditorOpensWithThePatientsNumbers" classname="com.drbadr.myclinic.states.EditMoneyTest" time="9.1" />
-  <testcase name="aPaymentThatCannotReachTheDiskIsNeverSilent" classname="com.drbadr.myclinic.states.StorageFailureTest" time="2.747">
-    <failure>java.lang.AssertionError: LANE PROBLEM: الطابور ماكتبش بند على القرص أصلًا (ملف الطابور: «&lt;?xml version='1.0' encoding='utf-8' standalone='yes' ?&gt;
-&lt;map&gt;
-&lt;string name="queue"&gt;[{&amp;quot;collection&amp;quot;:&amp;quot;patients&amp;quot;,&amp;quot;id&amp;quot;:&amp;quot;p-storage&amp;quot;,&amp;quot;uid&amp;quot;:&amp;quot;uid-sto»)، فمفيش فشل كتابة يتقاس هنا.
-at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:121)
-</failure>
-  </testcase>
+  <testcase name="everyScreenStillOpensWithAnimatorsDisabled" classname="com.drbadr.myclinic.states.AnimationsOffTest" time="19.468" />
+  <testcase name="backFromEveryTabReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="11.981" />
+  <testcase name="backFromEveryDrawerScreenReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="15.551" />
+  <testcase name="theCheckoutShowsThePriceList" classname="com.drbadr.myclinic.states.CheckoutServiceListTest" time="9.294" />
+  <testcase name="theMoneyEditorOpensWithThePatientsNumbers" classname="com.drbadr.myclinic.states.EditMoneyTest" time="8.963" />
+  <testcase name="aPaymentThatCannotReachTheDiskIsNeverSilent" classname="com.drbadr.myclinic.states.StorageFailureTest" time="7.653" />
 </testsuite>

@@ -15,7 +15,7 @@ INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
 INSTRUMENTATION_STATUS: numtests=7
 INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: الدفعة اتاخدت والراديو مقفول وهي **مش** على القرص. ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
-<string name="queue">[{&quot;collection&quot;:&quot;patients&quot;,&quot;id&quot;:&quot;p-airplane&quot;,&quot;uid&quot;:&quot;uid-airplane&quot;,&quot;rev&quot;:1,&quot;at&quot;:1798499035032,&quot;fields&quot;:{&quot;name&quot;:&qu». اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة, دفعة جديدة, اختار المريض, الدفعة بتتسجل على الحساب من غير خدمة., ابحث بالاسم أو الموبايل, المبلغ, طريقة الدفع, كاش, إنستاباي, محفظة, تحويل بنكي, فودافون كاش, اتصالات كاش, أورنج كاش, WE Pay]
+<string name="queue">[{"collection":"patients","id":"p-airplane","uid":"uid-airplane","rev":1,"at":1798499925504,"fields":{"name":"منى","phone":"01000000000","address":"","notes":""}},{"collection":"visits","id":"v-airplane","uid":"u». اللي على الشاشة: [‹ رجوع, ملف المريض, تعديل البيانات, منى, 01000000000, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 300 ج.م, 28/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 100 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, كشف الحساب, عليه 100 ج.م, التاريخ, البيان]
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
 at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:213)
@@ -24,7 +24,7 @@ INSTRUMENTATION_STATUS: stream=
 Error in theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(com.drbadr.myclinic.states.AirplaneTest):
 java.lang.AssertionError: الدفعة اتاخدت والراديو مقفول وهي **مش** على القرص. ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
-<string name="queue">[{&quot;collection&quot;:&quot;patients&quot;,&quot;id&quot;:&quot;p-airplane&quot;,&quot;uid&quot;:&quot;uid-airplane&quot;,&quot;rev&quot;:1,&quot;at&quot;:1798499035032,&quot;fields&quot;:{&quot;name&quot;:&qu». اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة, دفعة جديدة, اختار المريض, الدفعة بتتسجل على الحساب من غير خدمة., ابحث بالاسم أو الموبايل, المبلغ, طريقة الدفع, كاش, إنستاباي, محفظة, تحويل بنكي, فودافون كاش, اتصالات كاش, أورنج كاش, WE Pay]
+<string name="queue">[{"collection":"patients","id":"p-airplane","uid":"uid-airplane","rev":1,"at":1798499925504,"fields":{"name":"منى","phone":"01000000000","address":"","notes":""}},{"collection":"visits","id":"v-airplane","uid":"u». اللي على الشاشة: [‹ رجوع, ملف المريض, تعديل البيانات, منى, 01000000000, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 300 ج.م, 28/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 100 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, كشف الحساب, عليه 100 ج.م, التاريخ, البيان]
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
 at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:213)
@@ -117,39 +117,23 @@ INSTRUMENTATION_STATUS: class=com.drbadr.myclinic.states.StorageFailureTest
 INSTRUMENTATION_STATUS: current=7
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
 INSTRUMENTATION_STATUS: numtests=7
-INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: LANE PROBLEM: الطابور ماكتبش بند على القرص أصلًا (ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-<string name="queue">[{&quot;collection&quot;:&quot;patients&quot;,&quot;id&quot;:&quot;p-storage&quot;,&quot;uid&quot;:&quot;uid-sto»)، فمفيش فشل كتابة يتقاس هنا.
-at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:121)
-
-INSTRUMENTATION_STATUS: stream=
-Error in aPaymentThatCannotReachTheDiskIsNeverSilent(com.drbadr.myclinic.states.StorageFailureTest):
-java.lang.AssertionError: LANE PROBLEM: الطابور ماكتبش بند على القرص أصلًا (ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-<string name="queue">[{&quot;collection&quot;:&quot;patients&quot;,&quot;id&quot;:&quot;p-storage&quot;,&quot;uid&quot;:&quot;uid-sto»)، فمفيش فشل كتابة يتقاس هنا.
-at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:121)
-
+INSTRUMENTATION_STATUS: stream=.
 INSTRUMENTATION_STATUS: test=aPaymentThatCannotReachTheDiskIsNeverSilent
-INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_RESULT: stream=
 
-Time: 113.86
-There were 2 failures:
+Time: 108.719
+There was 1 failure:
 1) theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(com.drbadr.myclinic.states.AirplaneTest)
 java.lang.AssertionError: الدفعة اتاخدت والراديو مقفول وهي **مش** على القرص. ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
-<string name="queue">[{&quot;collection&quot;:&quot;patients&quot;,&quot;id&quot;:&quot;p-airplane&quot;,&quot;uid&quot;:&quot;uid-airplane&quot;,&quot;rev&quot;:1,&quot;at&quot;:1798499035032,&quot;fields&quot;:{&quot;name&quot;:&qu». اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة, دفعة جديدة, اختار المريض, الدفعة بتتسجل على الحساب من غير خدمة., ابحث بالاسم أو الموبايل, المبلغ, طريقة الدفع, كاش, إنستاباي, محفظة, تحويل بنكي, فودافون كاش, اتصالات كاش, أورنج كاش, WE Pay]
+<string name="queue">[{"collection":"patients","id":"p-airplane","uid":"uid-airplane","rev":1,"at":1798499925504,"fields":{"name":"منى","phone":"01000000000","address":"","notes":""}},{"collection":"visits","id":"v-airplane","uid":"u». اللي على الشاشة: [‹ رجوع, ملف المريض, تعديل البيانات, منى, 01000000000, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 300 ج.م, 28/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 100 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, كشف الحساب, عليه 100 ج.م, التاريخ, البيان]
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
 at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:213)
-2) aPaymentThatCannotReachTheDiskIsNeverSilent(com.drbadr.myclinic.states.StorageFailureTest)
-java.lang.AssertionError: LANE PROBLEM: الطابور ماكتبش بند على القرص أصلًا (ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-<string name="queue">[{&quot;collection&quot;:&quot;patients&quot;,&quot;id&quot;:&quot;p-storage&quot;,&quot;uid&quot;:&quot;uid-sto»)، فمفيش فشل كتابة يتقاس هنا.
-at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:121)
 
 FAILURES!!!
-Tests run: 7,  Failures: 2
+Tests run: 7,  Failures: 1
 
 
 INSTRUMENTATION_CODE: -1
