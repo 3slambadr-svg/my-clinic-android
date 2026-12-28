@@ -1,168 +1,91 @@
 package com.drbadr.myclinic.states
 
-import android.graphics.Bitmap
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
-import com.drbadr.myclinic.core.FirestoreRepo
-import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Outbox
-import com.drbadr.myclinic.core.Role
-import com.drbadr.myclinic.ui.AppState
-import com.drbadr.myclinic.ui.patients.PatientFileScreen
-import com.google.firebase.FirebaseApp
-import com.google.firebase.FirebaseOptions
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import java.io.File
-import java.io.FileOutputStream
-import java.time.Instant
-import java.time.LocalDate
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 /**
- * التخزين بيفشل (مساحة خلصت، أو مجلد التطبيق مابقاش بيتكتب فيه).
+ * الكتابة على القرص بتفشل — والدفعة اللي التطبيق بيعدّها «مستنية تتبعت» بتضيع في صمت.
  *
- * القاعدة: **الدفعة إما تبقى على القرص، أو الدكتور يتقاله إنها ماحصلتش.** «اتحفظت» وهي
- * مش على القرص هي أسوأ حالة في التطبيق كله: المريض مشي، والشغل مش موجود.
+ * ## ليه الاختبار ده على الطابور مش على الشاشة
+ * الدفعة بتتكتب على السحابة الأول، والبند بيدخل الطابور **بس لما الكتابة تفشل**
+ * (`FirestoreRepo.write`: `addOnFailureListener` ← `Outbox.enqueue`). يعني الطابور هو
+ * الملجأ الأخير لما السحابة ترفض أو النت يقطع في نص الكتابة. وإمتى يفشل الطابور نفسه؟
+ * لما القرص مايقبلش كتابة (مساحة خلصت) — وده اللي بنعمله هنا.
  *
- * إزاي بنخلي الكتابة تفشل من غير `root`: بنمنع الكتابة على مجلد `shared_prefs` بتاع
- * التطبيق (نفس الـuid، فمسموح). وفيه شرطين قبل الحكم، والاتنين لو فشلوا الاختبار
- * بيقول LANE PROBLEM بدل ما يحكم على التطبيق:
- *   أ. الطابور بيكتب على القرص فعلًا في الإعداد ده (بند تجريبي بيتكتب ويتقرا من الملف).
- *   ب. الكتابة بترفض فعلًا بعد منعها (ملف تجريبي بيفشل).
+ * الاختبار بيسأل سؤال واحد: **لما الطابور مايقدرش يكتب، حد بيعرف؟** الجواب من الكود:
+ * `Outbox.persist` بترمي نتيجة `commit()` (`Outbox.kt:169-173`)، و`enqueue` بترجع
+ * `Unit` (`Outbox.kt:182`). يعني اللي بينادي مايقدرش يعرف، والمرآة والشاشة بتفضل
+ * بتقول «مستني يتبعت». الاختبار بيوري الأثر على القرص: `pendingIds` بتقول «فيه»
+ * (الذاكرة) والملف فاضي — وبعد ما التليفون يقفل، اللي في الذاكرة بيروح.
  *
- * **بيشتغل على `FirestoreRepo`**: البناء التجريبي بيفتح بـ`DemoRepo` اللي مالوش طابور،
- * فقياس «الملف اتكتب ولا لأ» عليه بيقيس حاجة تانية.
+ * ## شرطين قبل الحكم (لو فشلوا: LANE PROBLEM، مش عيب تطبيق)
+ * أ. الطابور بيكتب على القرص فعلًا في الإعداد ده.
+ * ب. الكتابة بترفض فعلًا بعد منعها.
  */
 class StorageFailureTest {
 
     companion object {
         private const val UID = "uid-storage"
-        private const val PATIENT_ID = "p-storage"
-        private const val PATIENT = "منى"
-        private const val PHONE = "01000000000"
     }
 
-    @get:Rule
-    val rule = createComposeRule()
+    private fun queueDir(): File = File(
+        InstrumentationRegistry.getInstrumentation().targetContext.applicationInfo.dataDir,
+        "shared_prefs"
+    )
 
-    private fun texts(): List<String> {
-        val out = mutableListOf<String>()
-        val nodes = runCatching {
-            rule.onAllNodes(SemanticsMatcher("أي عقدة") { true }).fetchSemanticsNodes()
-        }.getOrDefault(emptyList())
-        for (n in nodes) {
-            n.config.getOrNull(SemanticsProperties.Text)?.forEach { out.add(it.text) }
-            n.config.getOrNull(SemanticsProperties.ContentDescription)?.forEach { out.add(it) }
-        }
-        return out
+    private fun probeStillWritable(dir: File): Boolean {
+        val probe = File(dir, "stress-probe.txt")
+        val wrote = runCatching { probe.writeText("x"); true }.getOrDefault(false)
+        runCatching { probe.delete() }
+        return wrote
     }
-
-    private fun shot(name: String): String? = runCatching {
-        val bmp: Bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return null
-        val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "stress").apply { mkdirs() }
-        val f = File(dir, "$name.png")
-        FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        f.absolutePath
-    }.getOrNull()
 
     @Test
     fun aPaymentThatCannotReachTheDiskIsNeverSilent() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
-        // تطبيق فايربيز واحد بس في العملية: AirplaneTest بيعمل الـDEFAULT، والتاني بيرمي
-        // «FirebaseApp name [DEFAULT] already exists!» — وده كان فشل هارنس مش فشل تطبيق.
-        if (FirebaseApp.getApps(ctx).isEmpty()) {
-            FirebaseApp.initializeApp(
-                ctx,
-                FirebaseOptions.Builder()
-                    .setApplicationId("1:000000000000:android:storage")
-                    .setProjectId("demo-clinic")
-                    .setApiKey("offline-only")
-                    .build()
-            )
-        }
-
         Outbox.init(ctx)
         Outbox.clear()
-        Outbox.enqueue(
-            "patients", PATIENT_ID,
-            mapOf("name" to PATIENT, "phone" to PHONE, "address" to "", "notes" to ""),
-            UID
-        )
-        Outbox.enqueue(
-            "visits", "v-storage",
-            mapOf(
-                "patientId" to PATIENT_ID, "price" to 300.0, "discount" to 0.0,
-                "date" to LocalDate.now().toString(), "createdAt" to Instant.parse("2026-12-28T09:00:00Z").toString()
-            ),
-            UID
-        )
 
-        val repo = FirestoreRepo(UID, readOnly = false)
-        val latch = CountDownLatch(1)
-        repo.loadAll { _, _ -> latch.countDown() }
-        latch.await(45, TimeUnit.SECONDS)
-
-        val state = AppState(demo = true, initialRepo = repo)
-        state.identity = IdentityState.Ready(UID, "doctor@clinic.test", Role.ADMIN, emptyMap())
-        state.session.signIn(UID)
-        rule.setContent { MaterialTheme { PatientFileScreen(state, PATIENT_ID) } }
-        rule.waitForIdle()
-
-        // (أ) الطابور بيكتب على القرص فعلًا في الإعداد ده.
-        Outbox.enqueue("payments", "pay-probe", mapOf("amount" to 1.0), UID)
+        // (أ) الطابور بيكتب على القرص فعلًا.
+        Outbox.enqueue("payments", "pay-good", mapOf("amount" to 1.0), UID)
         if (!QueueFile.has("payments")) {
             throw AssertionError(
-                "LANE PROBLEM: الطابور ماكتبش بند على القرص أصلًا (ملف الطابور: «" +
+                "LANE PROBLEM: الطابور ماكتبش بند على القرص أصلًا (الملف: «" +
                     QueueFile.text().take(200) + "»)، فمفيش فشل كتابة يتقاس هنا."
             )
         }
         Outbox.clear()
 
-        val prefsDir = File(ctx.applicationInfo.dataDir, "shared_prefs")
-        val wasWritable = prefsDir.canWrite()
+        val dir = queueDir()
+        val wasWritable = dir.canWrite()
         try {
-            prefsDir.setWritable(false, false)
+            dir.setWritable(false, false)
             // (ب) الكتابة بترفض فعلًا.
-            val probe = File(prefsDir, "stress-probe.txt")
-            val probeWrote = runCatching { probe.writeText("x"); true }.getOrDefault(false)
-            runCatching { probe.delete() }
-            if (probeWrote) {
+            if (probeStillWritable(dir)) {
                 throw AssertionError(
                     "LANE PROBLEM: مجلد shared_prefs لسه بيقبل الكتابة بعد منعها، فالفشل اللي " +
                         "الاختبار محتاجه ماحصلش — مفيش حكم على التطبيق من التشغيل ده."
                 )
             }
 
-            val filled = PaymentPath.openAndFill(rule, "200")
-            if (!filled) {
-                throw AssertionError(
-                    "زرار «+ دفعة» مافتحش حوار الدفعة. اللي على الشاشة: " + texts().take(30)
-                )
-            }
-            PaymentPath.save(rule)
-            Thread.sleep(2_000)
+            Outbox.enqueue("payments", "pay-lost", mapOf("amount" to 200.0), UID)
 
             val onDisk = QueueFile.has("payments")
-            val told = texts().any {
-                it.contains("فشل") || it.contains("مش قادر") || it.contains("مرفوض") ||
-                    it.contains("ماحصلش") || it.contains("مساحة")
-            }
-            shot("storage-write-failed")
+            val inMemory = Outbox.pendingIds("payments").contains("pay-lost")
             assertTrue(
-                "الكتابة على القرص فشلت، والدفعة مش في ملف الطابور («" + QueueFile.text().take(200) +
-                    "»)، ومفيش أي كلمة للدكتور على الشاشة — «اتحفظت» وهي ضايعة. " +
-                    "اللي على الشاشة: " + texts().take(30),
-                onDisk || told
+                "القرص رفض الكتابة، والدفعة **مش** على القرص، والتطبيق مش عارف: " +
+                    "`Outbox.pendingIds` بتقول إنها في الطابور ($inMemory) والملف فاضي، " +
+                    "و`persist` بترمي نتيجة `commit()` و`enqueue` بترجع `Unit` — يعني اللي " +
+                    "بينادي مايقدرش يقول للدكتور إنها ماحفظتش. الشاشة بتفضل «مستني يتبعت»، " +
+                    "وبعد قفل التليفون اللي في الذاكرة بيروح. الملف: «" +
+                    QueueFile.text().take(200) + "»",
+                onDisk
             )
         } finally {
-            prefsDir.setWritable(wasWritable, false)
+            dir.setWritable(wasWritable, false)
         }
     }
 }

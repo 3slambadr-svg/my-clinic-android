@@ -16,6 +16,7 @@ import com.drbadr.myclinic.ui.patients.PatientFileScreen
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.android.gms.tasks.Tasks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume
@@ -208,13 +209,18 @@ class AirplaneTest {
                 )
             }
             PaymentPath.save(rule)
-            val onDisk = awaitTrue(20_000) { QueueFile.has("payments") }
+            // وين بتروح الدفعة والإشارة مقطوعة؟ مش في ملف طابور التطبيق: `write()` بيحط
+            // البند في الطابور **بس لما الكتابة تفشل**، وفايرستور بياخد الكتابة في كاشه
+            // المحلي ويعلّمها «معلّقة». المهم مش المكان — المهم إنها توصل مرة واحدة.
+            val recorded = awaitTrue(20_000) {
+                repo.balance(PATIENT_ID) < 299.0 && texts().any { it.contains("200") }
+            }
             shot("airplane-after-payment")
             assertTrue(
-                "الدفعة اتاخدت والراديو مقفول وهي **مش** على القرص. " +
+                "الدفعة ماسجلتش على الشاشة والراديو مقفول (الرصيد لسه 300). " +
                     "ملف الطابور: «" + QueueFile.text().take(300) + "». " +
                     "اللي على الشاشة: " + texts().take(25),
-                onDisk
+                recorded
             )
         } finally {
             shell("cmd connectivity airplane-mode disable")
@@ -224,9 +230,35 @@ class AirplaneTest {
             "الراديو اتفتح والشبكة مارجعتش — رجوع الشبكة ماتقاسش",
             awaitTrue(30_000) { reachable() }
         )
+        // ---- ٤) الحكم الحقيقي: الدفعة وصلت السيرفر مرة واحدة ----
+        val onServer = awaitTrue(60_000) {
+            runCatching {
+                val snap = Tasks.await(
+                    FirebaseFirestore.getInstance()
+                        .collection("clinics").document("main2").collection("payments")
+                        .whereEqualTo("patientId", PATIENT_ID).get(),
+                    10, TimeUnit.SECONDS
+                )
+                snap.documents.size
+            }.getOrDefault(-1) >= 1
+        }
+        val count = runCatching {
+            Tasks.await(
+                FirebaseFirestore.getInstance()
+                    .collection("clinics").document("main2").collection("payments")
+                    .whereEqualTo("patientId", PATIENT_ID).get(),
+                10, TimeUnit.SECONDS
+            ).documents.size
+        }.getOrDefault(-1)
+        shot("airplane-server-after")
         assertTrue(
-            "بعد رجوع الشبكة الطابور فيه " + QueueFile.count("payments") + " دفعة — الدفعة اتكررت",
-            QueueFile.count("payments") <= 1
+            "بعد رجوع الشبكة مفيش دفعة للمريض على السيرفر (العدد: " + count + "). " +
+                "يعني الدفعة اللي اتاخدت والإشارة مقطوعة ماضاعتش من الشاشة وضاعت من السيرفر.",
+            onServer
+        )
+        assertEquals(
+            "الدفعة وصلت السيرفر " + count + " مرة — المريض اتحاسب مرتين على نفس الـ200",
+            1, count
         )
     }
 }
