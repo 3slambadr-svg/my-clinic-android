@@ -982,8 +982,4 @@ private fun ClinicRepo.visitsOfEveryPatient(): List<Visit> {
 private fun discountDay(d: Discount): LocalDate? =
     discountInstant(d)?.atZone(ZoneId.systemDefault())?.toLocalDate()
 
-private fun ClinicRepo.paymentsOfEveryPatient(): List<Payment> {
-    val out = mutableListOf<Payment>()
-    for (p in patients()) out.addAll(paymentsOf(p.id))
-    return out
-}
+private fun ClinicRepo.paymentsOfEveryPatient(): List<Payment> = payments()

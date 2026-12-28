@@ -655,6 +655,7 @@ class FirestoreRepo(
             .sortedBy { it.due }
     override fun visitsOf(patientId: String): List<Visit> = visitList.filter { it.patientId == patientId }
     override fun paymentsOf(patientId: String): List<Payment> = paymentList.filter { it.patientId == patientId }
+    override fun payments(): List<Payment> = paymentList.toList()
     /**
      * الخدمات بترتيب الصفحة، مش بترتيب المستندات.
      *

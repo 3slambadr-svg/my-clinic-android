@@ -111,9 +111,13 @@ fun PaymentsScreen(state: AppState) {
     val couldNotRead = state.repo.couldNotRead()
     val todayTotals = remember(state.revision, refresh) { money.collectedOn(today) }
     val monthTotals = remember(state.revision, refresh) { money.collectedThisMonth(today) }
+    // **السطور من الدفعات، مش من المرضى.** كانت `patients().flatMap { paymentsOf(...) }`،
+    // و`patients()` بترجع فاضية لما القراية تفشل بكاش فاضي — فدفعة في الطابور مالهاش
+    // سطر خالص وهي على الجهاز، والدكتور يسجلها تاني. الاسم بيتجاب من ملف المريض،
+    // ولو الملف نفسه مش مقروء السطر بيقول «—» بدل ما يختفي.
     val rows = remember(state.revision, refresh) {
-        state.repo.patients()
-            .flatMap { p -> state.repo.paymentsOf(p.id).map { p to it } }
+        state.repo.payments()
+            .map { pay -> state.repo.patient(pay.patientId) to pay }
             .sortedByDescending { (_, pay) -> pay.at }
     }
 
@@ -229,7 +233,7 @@ fun PaymentsScreen(state: AppState) {
                         val keepAmount = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(
-                                patient.name,
+                                patient?.name ?: "—",
                                 if (keepAmount) Modifier.weight(1f) else Modifier,
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold
@@ -249,7 +253,7 @@ fun PaymentsScreen(state: AppState) {
                             PaymentWriteLine(state, pay.id, onRetry = { state.bumpRevision(); refresh++ })
                             // المسح بصلاحية `delete`، وبيسأل الأول، وبيرجع المبلغ للحساب في نفس اللحظة.
                             if (state.identity.can("delete")) {
-                                TextButton(onClick = { deleting = pay.id to patient.name }) {
+                                TextButton(onClick = { deleting = pay.id to (patient?.name ?: "—") }) {
                                     Text("مسح", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                                 }
                             }

@@ -396,6 +396,20 @@ interface ClinicRepo {
     fun followUps(): List<FollowUp>
     fun visitsOf(patientId: String): List<Visit>
     fun paymentsOf(patientId: String): List<Payment>
+
+    /**
+     * كل الدفعات، من غير ما تعدي على قايمة المرضى.
+     *
+     * الشاشة كانت بتبني سطورها من `patients().flatMap { paymentsOf(it.id) }`، فدفعة
+     * في الطابور لمريض مش في القايمة (فتحة على نت واقع وكاش فاضي) مالهاش سطر خالص —
+     * الطابور شايلها والشاشة مابتوريهاش، والدكتور يسجلها تاني. الأرقام نفسها
+     * (`periodTotals`) بتعدي على نفس الباب، فبتطلع صفر في نفس الحالة.
+     * الافتراضي بيرجع لنفس الطريق القديم (`patients` + `paymentsOf`) — مش فاضي: المستودعات
+     * اللي في التستات مابتعدّلش الدالة دي، ولو الافتراضي فاضي كانت `periodTotals` طلعت
+     * صفر في `MoneyRulesTest` و`ReportsMoneyTest` واتنين اتكسروا من غير ما حد يلمسهم.
+     * المستودع الحقيقي بيعدّي الدالة دي ويقرا القايمة على طول.
+     */
+    fun payments(): List<Payment> = patients().flatMap { paymentsOf(it.id) }
     fun services(): List<Service>
     fun expenses(): List<Expense>
     fun supplies(): List<Supply>
@@ -838,6 +852,7 @@ class DemoRepo(
     override fun visitsOf(patientId: String): List<Visit> = visitList.filter { it.patientId == patientId }
 
     override fun paymentsOf(patientId: String): List<Payment> = paymentList.filter { it.patientId == patientId }
+    override fun payments(): List<Payment> = paymentList.toList()
 
     override fun services(): List<Service> = serviceList.toList()
 
