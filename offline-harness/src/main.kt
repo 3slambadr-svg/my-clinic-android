@@ -553,6 +553,9 @@ private fun pcheck(name: String, app: String, want: String) {
  * app=X|web=Y خلاف حقيقي، وweb=MISSING والأوراكل واقع يعني الفحص ماتقاش.
  */
 private var oracleFailure: String? = null
+
+/** الأوراكل ماتوصلش لأي حاجة: مفيش شبكة ومفيش كاش مطابق. ده «مفيش قياس» مش «خلاف». */
+private var oracleUnreachable: String? = null
 private val oracleSkipped = mutableListOf<String>()
 
 private fun check(name: String, app: String, web: String) {
@@ -625,6 +628,12 @@ private fun oracle(pid: String): Map<String, String> {
         out["__exit"] = p.exitValue().toString()
     } finally {
         f.delete()
+    }
+    if (out["__exit"] == "3") {
+        // الصفحة ماتوصلتش: مفيش قياس. بيتسجل لوحده عشان الفحص مايتحسبش خلاف.
+        oracleUnreachable = out["__noise"] ?: "web-oracle exit=3"
+        println("ORACLE|unreachable|" + oracleUnreachable)
+        return out
     }
     val why = when {
         out["__error"] != null -> out["__error"]
@@ -1320,6 +1329,11 @@ fun crossFrontEnd(): Int {
     check("sequence.4.visit_paid", pounds(Money(repo).visitPaid(repo.visitsOf(pid).first())),
         web["visit.v-seq.paid"] ?: "MISSING")
 
+    oracleUnreachable?.let { why ->
+        // سطر واحد صريح: ماتقاسش. مش بيتزود في crossFails، ومش بيتلبّس شكل الفشل.
+        println("CROSS|cross.oracle_loaded|oracle unreachable: $why|web=NOT_EVALUATED|ORACLE-UNREACHABLE")
+        oracleSkipped.forEach { println("CROSS|$it|web=NOT_EVALUATED|SKIP") }
+    }
     oracleFailure?.let { why ->
         check(
             "cross.oracle_loaded",

@@ -156,11 +156,41 @@ async function main() {
   if (local) {
     src = fs.readFileSync(local, 'utf8');
   } else {
-    try {
-      src = await get(SOURCE_URL, 0);
-    } catch (e) {
-      die('could not fetch app.js at ' + PIN_COMMIT + ': ' + e.message);
+    // A 503 from raw.githubusercontent used to fail the whole run: one attempt, one red, and
+    // every scenario that compares against the page recorded as not-evaluated. The page does
+    // not change during a night, so a cached copy that still matches the pin is the same
+    // oracle — and "no network" is not "the page disagrees".
+    const CACHE = process.env.WEB_ORACLE_CACHE ||
+      require('path').join(__dirname, '.app.js.cache');
+    let lastErr = null;
+    for (const wait of [0, 2000, 4000, 8000]) {
+      if (wait) await new Promise((r) => setTimeout(r, wait));
+      try {
+        src = await get(SOURCE_URL, 0);
+        lastErr = null;
+        break;
+      } catch (e) {
+        lastErr = e;
+      }
     }
+    if (!src && fs.existsSync(CACHE)) {
+      const cached = fs.readFileSync(CACHE, 'utf8');
+      if (crypto.createHash('sha256').update(cached, 'utf8').digest('hex') === PIN_SHA256) {
+        src = cached;
+        console.error('WEB-ORACLE|CACHE|used the cached app.js for ' + PIN_COMMIT +
+          ' after: ' + (lastErr && lastErr.message));
+        lastErr = null;
+      }
+    }
+    if (!src) {
+      // exit 3, not 2: nothing was measured. 2 means the page itself disagrees.
+      console.error('WEB-ORACLE|UNREACHABLE|could not fetch app.js at ' + PIN_COMMIT +
+        ': ' + (lastErr && lastErr.message));
+      process.exit(3);
+    }
+    try {
+      fs.writeFileSync(CACHE, src);
+    } catch (e) { /* a read-only checkout still gets the retries above */ }
   }
   const sha = crypto.createHash('sha256').update(src, 'utf8').digest('hex');
   if (sha !== PIN_SHA256) {
