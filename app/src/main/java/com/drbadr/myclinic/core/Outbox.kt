@@ -50,6 +50,53 @@ object Outbox {
     private const val KEY_LAST = "last_failure_code"
 
     /**
+     * الشغل اللي بيستنى القفل يخلص. اسم لوحده بقصد.
+     *
+     * لو استخدمنا نفس اسم [WORK] بـ`REPLACE` والعامل هو اللي بيجدول، الشغل الحالي
+     * بيتلغي في نصه. اسم تاني = سلسلة مستقلة، والعامل اللي لقي القفل بيخلص دوره
+     * بسلام واللفة الجاية محجوزة.
+     */
+    private const val WORK_PAUSED = "outbox-paused"
+    private const val KEY_PAUSED = "paused_until"
+
+    /**
+     * آخر لحظة مسموح فيها بمحاولة، بعد ما السحابة تقفل بالحصة اليومية. صفر = مفيش قفل.
+     *
+     * ليه على القرص: القفل اللي في الذاكرة بس بيروح مع موت العملية، وأول كتابة بعد
+     * كده بترجع تضرب على حساب مقفول كأن حاجة محصلتش. نفس سبب [lastFailureCode].
+     */
+    @Volatile
+    var pausedUntil: Long = 0L
+        private set
+
+    /** السحابة رجّعت «الحصة خلصت»: مفيش محاولة قبل [QUOTA_PAUSE_MS] من دلوقتي. */
+    internal fun pauseForQuota(now: Long = System.currentTimeMillis()): Long {
+        val until = quotaPauseFrom(now)
+        pausedUntil = until
+        runCatching { prefs()?.edit()?.putLong(KEY_PAUSED, until)?.apply() }
+        return until
+    }
+
+    internal fun clearPause() {
+        if (pausedUntil == 0L) return
+        pausedUntil = 0L
+        runCatching { prefs()?.edit()?.remove(KEY_PAUSED)?.apply() }
+    }
+
+    /** علامة قديمة على القرص وقتها عدّى: بتتشال، مش تفضل تمنع محاولة. */
+    internal fun clearExpiredPause(now: Long = System.currentTimeMillis()) {
+        if (pausedUntil != 0L && pausedUntil <= now) clearPause()
+    }
+
+    /** كام مللي ثانية فاضلين قبل المحاولة الجاية. صفر = مفيش قفل. */
+    internal fun pauseRemaining(now: Long = System.currentTimeMillis()): Long =
+        quotaPauseLeft(pausedUntil, now)
+
+    internal fun loadPause() {
+        pausedUntil = runCatching { prefs()?.getLong(KEY_PAUSED, 0L) }.getOrNull() ?: 0L
+    }
+
+    /**
      * آخر سبب فشل للطابور، بكود فايربيز نفسه.
      *
      * ليه ده موجود: الشاشة كانت بتقول «هيتبعت لما النت يرجع» على كل كتابة مستنية.
@@ -68,6 +115,9 @@ object Outbox {
     }
 
     internal fun noteSent() {
+        // كتابة عدّت معناها السحابة مفتوحة: القفل مالوش لازمة بعد كده، ولو سيبناها
+        // كانت هتمنع أول كتابة جاية من غير سبب.
+        clearPause()
         if (lastFailureCode == null) return
         lastFailureCode = null
         runCatching { prefs()?.edit()?.remove(KEY_LAST)?.apply() }
@@ -84,6 +134,9 @@ object Outbox {
         // السبب بيتقرا من القرص مع الإقلاع: التطبيق اللي اتقفل والسحابة مقفولة لازم
         // يقول الحقيقة لما يفتح تاني، مش يرجع لـ«النت واقف» لمجرد إن العملية جديدة.
         loadLastFailure()
+        // ونفس الكلام للقفل: الطابور اللي اتقفل امبارح بالحصة ممنوع يضرب تاني بمجرد
+        // إن التطبيق فتح، قبل ما وقته يخلص.
+        loadPause()
     }
 
     /** علامة على بند في الطابور معناه «امسح المستند ده من السحابة». */
@@ -452,10 +505,28 @@ object Outbox {
         if (had) changed()
     }
 
-    /** بيطلب من النظام محاولة إرسال الطابور لما يبقى فيه نت. */
+    /**
+     * بيطلب من النظام محاولة إرسال الطابور لما يبقى فيه نت.
+     *
+     * السحابة مقفولة بالحصة؟ مفيش طلب دلوقتي: الطلب بيتحجز بمعاده ([pauseRemaining]).
+     * من غير الفحص ده كل كتابة الدكتور بيسجلها كانت بتضيف طلب جديد بـbackoff من 30
+     * ثانية، يعني محاولة كل نص دقيقة على حساب مقفول — اللي بيطوّل القفل نفسه.
+     */
     fun schedule() {
         if (BuildConfig.READ_ONLY) return
         val c = ctx ?: return
+        clearExpiredPause()
+        val left = pauseRemaining()
+        if (left > 0L) {
+            val paused = OneTimeWorkRequestBuilder<OutboxWorker>()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .setInitialDelay(left, TimeUnit.MILLISECONDS)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+                .build()
+            WorkManager.getInstance(c)
+                .enqueueUniqueWork(WORK_PAUSED, ExistingWorkPolicy.REPLACE, paused)
+            return
+        }
         val req = OneTimeWorkRequestBuilder<OutboxWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
@@ -471,6 +542,19 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         // في نسخة القراءة فقط الشغل ده مالوش وجود: مفيش كتابة تتبعت.
         if (BuildConfig.READ_ONLY) return Result.success()
         if (!Cloud.configured) return Result.success()
+        // السحابة مقفولة بالحصة: مفيش ولا بند بيتبعت في اللفة دي. الفحص قبل أي حاجة
+        // تانية، فاللفة اللي بتوصل والقفل شغال بتخرج من غير ما تلمس الشبكة — بدل ما
+        // تضرب على حساب مقفول وتعيد نفس الرفض.
+        Outbox.clearExpiredPause()
+        when (outboxStart(Outbox.pausedUntil, System.currentTimeMillis())) {
+            is OutboxStart.Locked -> {
+                // لو اللفة دي نفسها هي المحجوزة اللي فتحت بدري، الجدولة دي بتستبدلها
+                // بواحدة على المعاد الصح؛ الطابور مابيتغيّرش في الحالتين.
+                Outbox.schedule()
+                return Result.success()
+            }
+            OutboxStart.Send -> Unit
+        }
         val uid = try {
             com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
         } catch (e: Exception) {
@@ -479,6 +563,8 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         if (uid == null) return Result.retry()
 
         var failed = 0
+        // السحابة قفلت في نص اللفة: مفيش فايدة من باقي البنود، كلهم هيرجعوا نفس الرفض.
+        var locked = false
         for (item in Outbox.all()) {
             val collection = item.optString("collection")
             val id = item.optString("id")
@@ -524,7 +610,16 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                         if (terminalRefusal(e)) {
                             Outbox.removeIfUnchanged(collection, id, sentRev)
                             Outbox.recordRefusal(collection, id, item.optString("uid"), refusalCode(e))
-                        } else failed++
+                        } else {
+                            // السبب بيتحفظ هنا كمان: الشاشة بتقرا آخر كود، ولو التعديل هو
+                            // اللي ضرب بالقفل لازم تقول «الحد اليومي» مش سبب قديم.
+                            Outbox.noteFailure(e)
+                            if (quotaExhausted(refusalCode(e))) {
+                                locked = true
+                                break
+                            }
+                            failed++
+                        }
                     }
                     continue
                 }
@@ -536,11 +631,24 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     Outbox.removeIfUnchanged(collection, id, sentRev)
                     Outbox.recordRefusal(collection, id, item.optString("uid"), refusalCode(e))
                 } else {
-                    failed++
                     // السبب بيتحفظ عشان الشاشة تقول الحقيقة: قفل حصة ≠ نت واقف.
                     Outbox.noteFailure(e)
+                    if (quotaExhausted(refusalCode(e))) {
+                        locked = true
+                        break
+                    }
+                    failed++
                 }
             }
+        }
+        // السحابة مقفولة: القفل بيتسجل، واللفة الجاية بعد ما يخلص — مش كل ٣٠ ثانية
+        // لحد ٥ ساعات. الطابور زي ما هو والكتابة تفضل QUEUED: مفيش حاجة بتتشال عشان
+        // القفل، والجملة اللي على الشاشة هي جملة الحصة ([queuedLabel]).
+        if (locked) {
+            Outbox.pauseForQuota()
+            Outbox.checkStuck(applicationContext)
+            Outbox.schedule()
+            return Result.success()
         }
         // بند دخل الطابور والشغل شغال: من غير المسحة دي بيفضل مستني حاجة تانية تصحّيه.
         // Outbox. صريحة: العامل كلاس لوحده، ودوال الـ object مش في نطاقه.
@@ -578,6 +686,6 @@ internal suspend fun <T> com.google.android.gms.tasks.Task<T>.await(): T =
  * القديم كان بيقول «هيتبعت لما النت يرجع» في الحالتين، وده بيدوّره على عطل مش موجود.
  */
 internal fun queuedLabel(code: String?): String = when (code) {
-    "RESOURCE_EXHAUSTED" -> "مستني السحابة تفتح — الحد اليومي خلص"
+    QUOTA_EXHAUSTED_CODE -> "مستني السحابة تفتح — الحد اليومي خلص"
     else -> "هيتبعت لما النت يرجع"
 }
