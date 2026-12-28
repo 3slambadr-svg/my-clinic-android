@@ -137,6 +137,16 @@ open class ClinicStressBase {
     protected fun openBookings() {
         openHome()
         tapTab("الحجوزات")
+        // تشخيص: «الحجوزات» بتوصل فين فعلًا. النصوص والتاجات على الشاشة **قبل** الانتظار.
+        // التاج `bookings_new` في BookingsScreen.kt:262 من غير أي شرط صلاحية، فغيابه بعد
+        // الدوسة معناه واحد من تلاتة: المسار مش Bookings، أو شاشة فشل (App.kt:948)،
+        // أو الدوسة ماضاعتش للتاب — والطباعة دي هي اللي بتفرّق بينهم في اللوج.
+        val onScreen = texts()
+        val tags = runCatching {
+            rule.onAllNodes(anything(), useUnmergedTree = true).fetchSemanticsNodes()
+                .mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }
+        }.getOrDefault(emptyList())
+        println("BOOKINGS-DUMP texts=$onScreen tags=$tags")
         rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("bookings_new")) }
     }
 
