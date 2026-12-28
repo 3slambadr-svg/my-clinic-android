@@ -5,6 +5,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -32,9 +34,9 @@ import com.drbadr.myclinic.R
  */
 object NotificationCenter {
 
-    const val CHANNEL_BOOKINGS = "bookings"
-    const val CHANNEL_PAYMENTS = "payments"
-    const val CHANNEL_SYSTEM = "system"
+    const val CHANNEL_BOOKINGS = "bookings_v2"
+    const val CHANNEL_PAYMENTS = "payments_v2"
+    const val CHANNEL_SYSTEM = "system_v2"
 
     /** المسار اللي الشاشة بتقراه لما الإشعار يتضغط (SPEC 12.8). */
     const val EXTRA_ROUTE = "clinic.route"
@@ -67,9 +69,19 @@ object NotificationCenter {
 
     private fun channel(mgr: NotificationManager, id: String, name: String, about: String) {
         if (mgr.getNotificationChannel(id) != null) return
-        val importance = if (id == CHANNEL_SYSTEM) NotificationManager.IMPORTANCE_DEFAULT
-        else NotificationManager.IMPORTANCE_HIGH
-        mgr.createNotificationChannel(NotificationChannel(id, name, importance).apply { description = about })
+        // **الصوت لازم يتحدد وقت الإنشاء.** قناة اتعملت من غير `setSound` بتفضل صامتة
+        // للأبد: الاسم والأهمية والصوت مقفولين بعد أول إنشاء، وتغيير الكود بعد كده
+        // مابيوصلش للتليفون. عشان كده القنوات بأسماء جديدة (`_v2`): التليفون بياخد
+        // الإعدادات الجديدة، والقديمة بتفضل مكانها في النظام ومش بتتمسح.
+        val sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build()
+        mgr.createNotificationChannel(
+            NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH).apply {
+                description = about
+                setSound(sound, attrs)
+                enableVibration(true)
+            }
+        )
     }
 
     /**
