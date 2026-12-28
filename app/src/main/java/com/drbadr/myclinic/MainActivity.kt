@@ -87,12 +87,6 @@ class MainActivity : FragmentActivity() {
         // مسافة زيادة تحت على 35 بس. النداء ده بيوحّد السلوك، وبيخلي أرقام لينة
         // api34 توصف api35.
         enableEdgeToEdge()
-        // شريط التنقل: النظام بيرسم طبقة تباين (contrast scrim) فوق الخلفية الفاتحة،
-        // فتظهر حافة بلون تاني بعرض الشريط تحت آخر الصفحة. إيقافها بيخلّي خلفية
-        // التطبيق نفسها هي اللي تبان تحت الأيقونات — نهار وليل.
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = false
-        }
         super.onCreate(savedInstanceState)
 
         // القنوات قبل أي push (SPEC 12.7) — التطبيق كمان بيعملها في Application.onCreate،
