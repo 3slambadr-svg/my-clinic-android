@@ -277,9 +277,14 @@ jobs:
 
       - name: Locate the APK
         id: apk
+        # الـAPK اللي بيتقاس هنا هو اللي بيتسلّم، مش الـdemo. الـdemo بيتوقّع بمفتاح
+        # debug اللي بيتولد على الرَنَر نفسه (شهادة CN=Android Debug بتاريخ البناء)،
+        # فبصمته مختلفة كل رن وS28 كانت بتقارن شهادة debug بالبين — يعني كانت حمرا
+        # دايمًا لأسباب مش بتاعة المفتاح. الـclinic APK هو اللي بيتوقّع بـclinicKey
+        # من الأسرار، وبصمته هي اللي في .github/signing-pin.txt.
         run: |
           set -euo pipefail
-          APK=$(find app/build/outputs/apk/demo -name '*.apk' | head -n 1)
+          APK=$(find app/build/outputs/apk/clinic -name '*.apk' | head -n 1)
           test -n "$APK"
           echo "path=$APK" >> "$GITHUB_OUTPUT"
           echo "GATE C01 compile PASS  $APK $(md5sum "$APK" | cut -d' ' -f1)"
