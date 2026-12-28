@@ -34,8 +34,8 @@ const https = require('https');
 // only changes which version of the page we are lying to ourselves with. Bump it in the same
 // commit that ports the page's change into the app, and say in the commit message what changed
 // on the page and what the app now does instead.
-const PIN_COMMIT = '3401a36';
-const PIN_SHA256 = '8ad80267b6e23970f67cd390912d52e9f0f63b70b846e4fcd1af35898aea87d0';
+const PIN_COMMIT = '6e9fa6d';
+const PIN_SHA256 = '903bb4e104be5b25e84c20dcbb0fef9f42f1f05a2d392bf7d11f7614f349259a';
 const SOURCE_URL = 'https://raw.githubusercontent.com/3slambadr-svg/clinic-app/' + PIN_COMMIT + '/app.js';
 
 function die(msg) {
