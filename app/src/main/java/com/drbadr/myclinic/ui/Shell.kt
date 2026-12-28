@@ -56,8 +56,13 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -606,7 +611,31 @@ fun ClinicBottomBar(
         // من فوق وأطرافه، وظل داخلي تحت. الأيقونات بيضاء عشان تبان على أي لون وراها.
         Box(
             modifier = Modifier.width(pillW).height(60.dp).testTag("bottom-bar-pill")
-                .shadow(12.dp, RoundedCornerShape(26.dp), clip = false)
+        ) {
+            // ---- الظل: طبقة لوحدها **ورا** الحباية، مقصوصة على «برّه الحباية بس» ----
+            // `Modifier.shadow` بيرسم ظل الـ١٢dp **تحت** الحباية كمان، والزجاج شفاف
+            // (أبيض ٠٫٥٨) فبيبان من جوه وبيغمّق الجسم: نهار جسم 219 والشريط 236
+            // (فرق +١٧)، ليل 88 والشريط 95 (فرق +٧) على نفس الصفوف y2214..2236
+            // (إطارات البوابة، 1080×2340 @440، api28/34-font2).
+            // القصّ بـ`ClipOp.Difference` بيشيل كل اللي **جوه** شكل الحباية من الطبقة
+            // دي، فميفضلش غير الظل اللي برّاها: الجسم بيرجع يشوف اللي وراه زي ما هو،
+            // والظل من برّه زي ما هو بالحرف.
+            Box(
+                Modifier.matchParentSize().drawWithContent {
+                    val pillOutline = Path().apply {
+                        addRoundRect(
+                            RoundRect(0f, 0f, size.width, size.height, CornerRadius(26.dp.toPx()))
+                        )
+                    }
+                    clipPath(pillOutline, clipOp = ClipOp.Difference) {
+                        this@drawWithContent.drawContent()
+                    }
+                }
+            ) {
+                Box(Modifier.matchParentSize().shadow(12.dp, RoundedCornerShape(26.dp), clip = false))
+            }
+            Box(
+                Modifier.matchParentSize()
                 .clip(RoundedCornerShape(26.dp))
                 // الزجاج غامق ملوّن مش أبيض: الأيقونات البيضاء لازم تلاقي حاجة تغمق وراها،
                 // وده اللي في الفيديو — الحباية بتاخد لون المحتوى اللي تحتها وبتغمقه.
@@ -618,6 +647,26 @@ fun ClinicBottomBar(
                 // سطوع أفقي جوه الحباية عند سطر التسميات — ده الشريط اللي الدكتور شايفه.
                 // بلاطة واحدة بلون واحد مالهاش حافة أفقية جواها، فمفيش شريط يتكوّن أصلاً.
                 .background(p.glassVeil.copy(alpha = if (dark) 0.70f else 0.58f))
+                // ---- تعويض التغميق اللي الظل كان بيعمله **جوه** الحباية ----
+                // الظل اتشال من جوه الحباية (الطبقة اللي فوق مقصوصة على برّاها بس)،
+                // فالزجاج بقى بيشوف اللي وراه على طول = 236 نهارًا و95 ليلًا. الجسم
+                // قبل التعديل كان 219 نهارًا و88 ليلًا، والفرق ده هو **الظل نفسه**
+                // (٧٫٥٪ نهارًا و٨٪ ليلًا). فالتعتيم ده بيرجّع نفس الأرقام **من غير ظل**:
+                //   نهار: 236 × 0.98 = 231 فوق، 236 × 0.928 = 219 تحت.
+                //   ليل:   95 × 0.976 = 93 فوق،  95 × 0.923 = 88 تحت.
+                // التدرّج مطلوب: الظل مكانش بيغمّق بالتساوي — فوق كان خفيف (٢٪) وتحت
+                // تقيل (٧٫٢٪). تعتيم مسطّح ٢٪ كان هيسيب الجزء اللي تحت أفتح من
+                // النهاردة بـ١٢ وحدة.
+                // الطبقة دي **جوه** الحباية بس (تحت الحد والتسميات والأيقونات)، فمالهاش
+                // أي أثر على الظل اللي برّا الحباية ولا على المحتوى.
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color.Black.copy(alpha = 0.020f),
+                            Color.Black.copy(alpha = 0.072f)
+                        )
+                    )
+                )
                 // **الحافة البيضا هي «الشريط» اللي الدكتور شايفه.** القياس على الإطار:
                 // الصف عند ٢٢٦٨ = ٢٤٥٫٨، وجيرانه ٢١٩ و١٧٦. أبيض ٠٫٧٥ فوق خلفية ٢٢٣ =
                 // ٢٤٧ — الرقم نفسه. يعني الشريط مش خلفية ورا التسميات، هو حافة الحباية.
@@ -799,6 +848,7 @@ fun ClinicBottomBar(
                         }
                     }
                 }
+            }
             }
         }
     }
