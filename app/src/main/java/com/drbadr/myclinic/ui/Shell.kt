@@ -1032,21 +1032,9 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
                 )
             }
         }
-        Row(
-            Modifier.fillMaxWidth().clickable { state.lockNow(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            LineIcon(R.drawable.ic_logout, 23, p.muted)
-            Text("اقفل الآن", style = TextStyle(fontSize = TS.drawerItem, color = p.text))
-        }
-        Row(
-            Modifier.fillMaxWidth().clickable { state.signOut(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            LineIcon(R.drawable.ic_logout, 23, p.danger)
-            Text("خروج", style = TextStyle(fontSize = TS.drawerItem, color = p.danger))
-        }
+        // «اقفل الآن» و«خروج» اتشالوا من الدرج بأمره (28/12 23:24: «في كلمة اقفل
+        // الآن وخروج برضو هنا شيلهم»). الوظيفتين زي ما هما وطريقهما باقي في
+        // الإعدادات: «اقفل الآن» (`SettingsPage.kt:479`) و«تسجيل الخروج»
+        // (`SettingsPage.kt:137`). اللي اتشال هو المكان المكرر، مش الوظيفة.
     }
 }
