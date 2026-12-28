@@ -643,7 +643,10 @@ internal fun NewPatientDialog(
                     onValueChange = { name = it; error = null },
                     label = { Text("الاسم") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    // العلامة دي مش تزيين: صفحة المرضى فيها خانة بحث فوق الفورم، والتست كان
+                    // بيكتب في «أول خانة نص في الشجرة» = البحث، فخانة الاسم تفضل فاضية والحفظ
+                    // يترفض — والتست يقول «المريض ماتسجلش» وهو اللي غلط.
+                    modifier = Modifier.fillMaxWidth().androidx.compose.ui.platform.testTag("new_patient_name")
                 )
                 OutlinedTextField(
                     value = phone,

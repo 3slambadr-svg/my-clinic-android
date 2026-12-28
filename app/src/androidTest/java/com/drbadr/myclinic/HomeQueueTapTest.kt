@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -100,7 +101,7 @@ class HomeQueueTapTest {
 
         rule.onNodeWithText("+ مريض جديد").performClick()
         rule.waitForIdle()
-        rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("سلمى فتحي")
+        rule.onNodeWithTag("new_patient_name").performTextInput("سلمى فتحي")
         rule.onNodeWithText("حفظ").performClick()
         rule.waitForIdle()
 
@@ -122,7 +123,7 @@ class HomeQueueTapTest {
 
         rule.onAllNodesWithText("مريض جديد")[0].performScrollTo().performClick()
         rule.waitForIdle()
-        rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("سلمى فتحي")
+        rule.onNodeWithTag("new_patient_name").performTextInput("سلمى فتحي")
         rule.onNodeWithText("حفظ").performClick()
         rule.waitForIdle()
 
