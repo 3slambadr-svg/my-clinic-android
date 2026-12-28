@@ -49,6 +49,14 @@ object NotifyGate {
         if (last > 0L && now - last < gapMs) return false
         p.edit().putLong(key, now).apply()
         NotificationCenter.reminder(ctx, key, title, body, route, details)
+        // النوعين اللي مصدرهم الجهاز بس بيتكتبوا في السحابة كمان، عشان سكريبت
+        // التنبيهات بيقرا من السحابة ومايشوفهمش غير كده.
+        val kind = when {
+            key.startsWith("err:") -> NotifyMirror.KIND_APP_ERROR
+            key == Outbox.KEY_STUCK -> NotifyMirror.KIND_NOT_UPLOADED
+            else -> null
+        }
+        if (kind != null) NotifyMirror.post(ctx, kind, title, body, route)
         return true
     }
 
