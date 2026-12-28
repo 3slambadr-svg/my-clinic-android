@@ -1,0 +1,964 @@
+12-28 02:16:25.514  5318  5356 I TestRunner: started: theDrawerItselfAtFontScale2(com.drbadr.myclinic.layout.FontScaleSweepTest)
+12-28 02:16:25.560  5318  5356 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@6e3c971]
+12-28 02:16:25.585  5318  5356 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 02:16:25.681   910   961 D SplashScreenView: Build android.window.SplashScreenView{81ddf77 V.E...... ......ID 0,0-0,0}
+12-28 02:16:25.681   910   961 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 02:16:25.681   910   961 D SplashScreenView: Branding: view: android.view.View{bd897e4 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 02:16:25.706  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a8e8365 in: PRE_ON_CREATE
+12-28 02:16:25.706  5318  5318 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-28 02:16:25.715  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a8e8365 in: CREATED
+12-28 02:16:25.715  5318  5318 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@a8e8365
+12-28 02:16:25.717  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a8e8365 in: STARTED
+12-28 02:16:25.717  5318  5318 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@a8e8365
+12-28 02:16:25.719  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a8e8365 in: RESUMED
+12-28 02:16:25.720  5318  5318 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@a8e8365
+12-28 02:16:25.750  1185  1185 D SearchTargetUtil:  query= size=15
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=new jeep trademark rumors,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=new jeep trademark rumors searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2bbe9135-911e-4ae3-8e95-61c43e0ba476
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=denny hamlin nascar cup series,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=denny hamlin nascar cup series searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 4bb66250-7eee-48db-8c0f-0872e2c96ca7
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=crave drama season 2 2027,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=crave drama season 2 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 1075cdd7-ab76-4ddb-b787-1a4bb6985fba
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=affectionate golden retriever response,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=affectionate golden retriever response searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ecdd2720-a6d2-4838-b90b-174b327f66ab
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=moon jupiter mars,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=moon jupiter mars searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: e623d684-dbbf-4208-b1b6-41652b3574ef
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pokemon winds and waves gameplay leaks,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=pokemon winds and waves gameplay leaks searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ae8e34f7-813a-43f5-8ece-2a5de6e6c4a3
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=illinois man dies from tick bite,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=illinois man dies from tick bite searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 46b5c4ea-e940-4cec-a275-0be674eca183
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nfl football playoff picture,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=nfl football playoff picture searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3459794d-fa51-4041-8eb8-941eb0562365
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nyc teacher,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=nyc teacher searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 69e4886f-c94c-4522-af04-a0e0572bf897
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=kate middleton christmas day,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=kate middleton christmas day searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 09ab8f6f-38a3-429b-a1c6-aa1f862fc521
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=springer nature cybersecurity incident,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=springer nature cybersecurity incident searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b8bf6b02-832f-4b80-9160-d94dd56286c8
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=roman telescope stars galaxy photo,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=roman telescope stars galaxy photo searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d88ba1da-137d-4f17-8f92-4e73f859d257
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=chainsaw man ps5 ssd,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=chainsaw man ps5 ssd searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a7a1e0fc-ea9c-4cf9-82aa-eadf7c76931e
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=alan ritchson netflix thriller,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=alan ritchson netflix thriller searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: bda2358e-2ca9-4108-8683-e277b479ef49
+12-28 02:16:25.751  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=air france boeing 777,group_id=web582247,response_id=2da77ac6-86b6-4368-98b6-7db4ab86ee51,support_query_builder=false,} searchAction=air france boeing 777 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 08f5bbe9-9754-452c-9a67-3d821cdefd70
+12-28 02:16:25.761  5318  5318 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-28 02:16:25.868   910   960 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ba0c6ec
+12-28 02:16:25.870   549  2767 W InputManager-JNI: Input channel object 'bdbdab7 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-28 02:16:25.970   549   568 W ziparchive: Unable to open '/data/app/~~rvnSMREGC12nXBx4iE5hsQ==/com.drbadr.myclinic.demo--8CKv-_nmkTl3Y4YNhi4MQ==/base.dm': No such file or directory
+12-28 02:16:25.970   549   568 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity for user 0: +371ms
+12-28 02:16:25.986  5407  5407 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@7aeadb2
+12-28 02:16:25.991   549   563 W InputManager-JNI: Input channel object '72160c1 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-28 02:16:26.197  1113  1451 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 02:16:26.197  1113  1451 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 02:16:26.259  1955  2800 I PBSessionCacheImpl: Deleted sessionId[8599979352837296] from persistence.
+12-28 02:16:26.260  1185  2584 D OneSearchSuggestProvider: Shut down the binder channel
+12-28 02:16:26.261  1185  1208 I IPCThreadState: oneway function results for code 2 on binder at 0x7c6edae5f7b0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-28 02:16:26.265  1955  2737 W SearchServiceCore: Abort, client detached.
+12-28 02:16:26.267  5318  5356 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-28 02:16:26.269  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:87a6c63a: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 02:16:26.269  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:87a6c63a: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 02:16:26.360   910   960 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@106fc13
+12-28 02:16:26.361   549  2129 W InputManager-JNI: Input channel object '53a53a1 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-28 02:16:26.511  1955  2039 I earchbox:search: Background concurrent copying GC freed 548399(26MB) AllocSpace objects, 0(0B) LOS objects, 49% free, 22MB/44MB, paused 29us,22us total 252.737ms
+12-28 02:16:26.665   910   910 I NoBackGesture: NavbarController: newConfig={2.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6652 fontWeightAdjustment=0} mTaskbarDelegate initialized=false willApplyConfigToNavbars=true navBarCount=1
+12-28 02:16:26.666   910   910 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@bd43c15
+12-28 02:16:26.667   426  1001 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 02:16:26.716  1185  1185 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {2.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6585 fontWeightAdjustment=0}
+12-28 02:16:26.716  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.716  1185  1185 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_FONT_SCALE}
+12-28 02:16:26.716  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.716  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.718  1185  1185 D b/254119092: DisplayController#onConfigurationChanged: {2.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6585 fontWeightAdjustment=0}
+12-28 02:16:26.718  1681  1681 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1557 onConfigurationChanged() : NewConfig = {2.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6585 fontWeightAdjustment=0}
+12-28 02:16:26.719  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1575 changedMask : 40000000
+12-28 02:16:26.719  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.719  1681  1681 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-28 02:16:26.719  1681  1681 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-28 02:16:26.719  1681  1681 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-28 02:16:26.720  1681  1681 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff1f0f7-ffb2c5ff-734dbefe1e6f4840c010420f35e14fb0]
+12-28 02:16:26.721  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.721  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.721  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.721  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.721  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.721  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_350_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff1f0f7-ffb2c5ff-734dbefe1e6f4840c010420f35e14fb0_port
+12-28 02:16:26.725   549   563 W InputManager-JNI: Input channel object '[Gesture Monitor] edge-swipe (client)' was disposed without first being removed with the input manager!
+12-28 02:16:26.725  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.725  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.726  1681  1681 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-28 02:16:26.726  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, true)
+12-28 02:16:26.726  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 02:16:26.727  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 02:16:26.727  1681  1681 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-28 02:16:26.727   426   426 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 02:16:26.728  1185  1185 D b/283944974: possibleMaximumWindowMetrics: [WindowMetrics:{bounds=Rect(0, 0 - 768, 1280), windowInsets=WindowInsets{
+12-28 02:16:26.728  1185  1185 D b/283944974:     statusBars=Insets{left=0, top=48, right=0, bottom=0} max=Insets{left=0, top=48, right=0, bottom=0} vis=true
+12-28 02:16:26.728  1185  1185 D b/283944974:     navigationBars=Insets{left=0, top=0, right=0, bottom=48} max=Insets{left=0, top=0, right=0, bottom=48} vis=true
+12-28 02:16:26.728  1185  1185 D b/283944974:     captionBar=null max=null vis=false
+12-28 02:16:26.728  1185  1185 D b/283944974:     ime=Insets{left=0, top=0, right=0, bottom=0} max=null vis=false
+12-28 02:16:26.728  1185  1185 D b/283944974:     systemGestures=Insets{left=60, top=48, right=60, bottom=64} max=Insets{left=60, top=48, right=60, bottom=64} vis=true
+12-28 02:16:26.728  1185  1185 D b/283944974:     mandatorySystemGestures=Insets{left=0, top=48, right=0, bottom=64} max=Insets{left=0, top=48, right=0, bottom=64} vis=true
+12-28 02:16:26.728  1185  1185 D b/283944974:     tappableElement=Insets{left=0, top=48, right=0, bottom=0} max=Insets{left=0, top=48, right=0, bottom=0} vis=true
+12-28 02:16:26.728  1185  1185 D b/283944974:     displayCutout=null max=null vis=false
+12-28 02:16:26.728  1185  1185 D b/283944974:     windowDecor=null max=null vis=false
+12-28 02:16:26.728  1185  1185 D b/283944974:     systemOverlays=null max=null vis=false
+12-28 02:16:26.728  1185  1185 D b/283944974:
+12-28 02:16:26.728  1185  1185 D b/283944974:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=0, center=Point(0, 0)}, RoundedCorner{position=TopRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomLeft, radius=0, center=Point(0, 0)}]}
+12-28 02:16:26.728  1185  1185 D b/283944974:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(576, 0 - 740, 48) rotation=0}
+12-28 02:16:26.728  1185  1185 D b/283944974:     displayShape=DisplayShape{ spec=-1823103427 displayWidth=768 displayHeight=1280 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}
+12-28 02:16:26.728  1185  1185 D b/283944974:     suppressScrimTypes=navigationBars
+12-28 02:16:26.728  1185  1185 D b/283944974:     compatInsetsTypes=statusBars navigationBars captionBar systemOverlays
+12-28 02:16:26.728  1185  1185 D b/283944974:     compatIgnoreVisibility=false
+12-28 02:16:26.728  1185  1185 D b/283944974:     systemWindowInsetsConsumed=false
+12-28 02:16:26.728  1185  1185 D b/283944974:     stableInsetsConsumed=false
+12-28 02:16:26.728  1185  1185 D b/283944974:     displayCutoutConsumed=false
+12-28 02:16:26.728  1185  1185 D b/283944974:     }, density=2.0}]
+12-28 02:16:26.731  1185  1185 W DisplayController: (CHANGE_SUPPORTED_BOUNDS) perDisplayBounds - CachedDisplayInfo{size=Point(768, 1280), cutout=Rect(0, 0 - 0, 0), rotation=0}: [WindowBounds{bounds=Rect(0, 0 - 768, 1280), insets=Rect(0, 48 - 0, 48), availableSize=Point(768, 1184), rotationHint=0}, WindowBounds{bounds=Rect(0, 0 - 1280, 768), insets=Rect(0, 48 - 0, 48), availableSize=Point(1280, 672), rotationHint=1}, WindowBounds{bounds=Rect(0, 0 - 768, 1280), insets=Rect(0, 48 - 0, 48), availableSize=Point(768, 1184), rotationHint=2}, WindowBounds{bounds=Rect(0, 0 - 1280, 768), insets=Rect(0, 48 - 0, 48), availableSize=Point(1280, 672), rotationHint=3}]
+12-28 02:16:26.733   549  2129 W InputManager-JNI: Input channel object '9c7b582 NavigationBar0 (client)' was disposed without first being removed with the input manager!
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: No service published for: ethernet
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1184)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:294)
+12-28 02:16:26.734  1088  1111 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-28 02:16:26.738  1185  2082 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-28 02:16:26.748   910   910 D NavigationModeController: getCurrentInteractionMode: mode=2 contextUser=0
+12-28 02:16:26.755  1681  1681 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1557 onConfigurationChanged() : NewConfig = {2.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h616dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1280) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6657 fontWeightAdjustment=0}
+12-28 02:16:26.755  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1575 changedMask : 20000400
+12-28 02:16:26.756  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.756  1681  1681 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-28 02:16:26.756  1681  1681 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-28 02:16:26.756  1681  1681 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-28 02:16:26.757  1681  1681 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff1f0f7-ffb2c5ff-734dbefe1e6f4840c010420f35e14fb0]
+12-28 02:16:26.757  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.758  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.758  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.758  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.758  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.758  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_350_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff1f0f7-ffb2c5ff-734dbefe1e6f4840c010420f35e14fb0_port
+12-28 02:16:26.759  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.760  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.760  1681  1681 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-28 02:16:26.761  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, true)
+12-28 02:16:26.761  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 02:16:26.761  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 02:16:26.761  1681  1681 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-28 02:16:26.763  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.763   549  3931 D EGL_emulation: app_time_stats: avg=5124.30ms min=97.27ms max=15131.78ms count=3
+12-28 02:16:26.765  1185  2082 E FrameEvents: updateAcquireFence: Did not find frame.
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: No service published for: ethernet
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1184)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:294)
+12-28 02:16:26.769  1088  1111 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-28 02:16:26.779   910   910 D NavigationModeController: getCurrentInteractionMode: mode=2 contextUser=0
+12-28 02:16:26.791   910   910 D NavigationModeController: getCurrentUserContext: contextUser=0 currentUser=0
+12-28 02:16:26.826  1185  2082 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-28 02:16:26.837  1185  2082 E FrameEvents: updateAcquireFence: Did not find frame.
+12-28 02:16:26.842  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.844  1681  1681 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1557 onConfigurationChanged() : NewConfig = {2.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6729 fontWeightAdjustment=0}
+12-28 02:16:26.844  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1575 changedMask : 20000400
+12-28 02:16:26.845  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.845  1681  1681 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-28 02:16:26.845  1681  1681 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-28 02:16:26.845  1681  1681 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-28 02:16:26.846  1681  1681 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff1f0f7-ffb2c5ff-734dbefe1e6f4840c010420f35e14fb0]
+12-28 02:16:26.846  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.846  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.846  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.846  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.846  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.846  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_350_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff1f0f7-ffb2c5ff-734dbefe1e6f4840c010420f35e14fb0_port
+12-28 02:16:26.871   910   910 D CentralSurfaces: Received new disable state: enaihbcrso.qingr (unchanged)
+12-28 02:16:26.872   910   910 D CentralSurfaces: Received new disable state: enaihbcrso.qingr (unchanged)
+12-28 02:16:26.887  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.888  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:26.888  1681  1681 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-28 02:16:26.888  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, true)
+12-28 02:16:26.889  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: No service published for: ethernet
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1184)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:294)
+12-28 02:16:26.890  1088  1111 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-28 02:16:26.901   910   910 W SubscriptionInfo: MCC string is not a number
+12-28 02:16:26.904   910   910 W SubscriptionInfo: MNC string is not a number
+12-28 02:16:26.914   910   910 W SubscriptionInfo: MCC string is not a number
+12-28 02:16:26.914   910   910 W SubscriptionInfo: MNC string is not a number
+12-28 02:16:26.922  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 02:16:26.922   910   910 W SubscriptionInfo: MCC string is not a number
+12-28 02:16:26.922   910   910 W SubscriptionInfo: MNC string is not a number
+12-28 02:16:26.927  1681  1681 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-28 02:16:26.939   910   910 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-28 02:16:26.949  1185  2082 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-28 02:16:26.951   910   910 D LockscreenSmartspaceController: Ended smartspace session for lockscreen
+12-28 02:16:26.960   910  1419 E KeyguardClockSwitch: No clock being shown
+12-28 02:16:26.961  1185  2082 E FrameEvents: updateAcquireFence: Did not find frame.
+12-28 02:16:26.966  1185  1185 D b/254119092: mActivity onDeviceProfileChanged
+12-28 02:16:26.966  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.970  1185  1185 D b/254119092: QuickstepLauncher#onDeviceProfileChanged
+12-28 02:16:26.970  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.972  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:74a0e34: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 02:16:26.972  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:74a0e34: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 02:16:26.981  1185  1185 D b/254119092: destroyExistingTaskbar: null
+12-28 02:16:26.981  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.981  1185  1185 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-28 02:16:26.981  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.981  1185  1185 D b/254119092: DisplayInfoChangeListener#CHANGE_DENSITY|CHANGE_SUPPORTED_BOUNDS
+12-28 02:16:26.981  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.984  1185  1185 I TouchInteractionService: preloadOverview: forSUWAllSet=false, isHomeAndOverviewSame=true
+12-28 02:16:26.985  1185  1185 D b/254119092: DisplayController#onConfigurationChanged: {2.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h616dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1280) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6657 fontWeightAdjustment=0}
+12-28 02:16:26.985   549  1844 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-28 02:16:26.986  1185  1185 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {2.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h616dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1280) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6657 fontWeightAdjustment=0}
+12-28 02:16:26.986  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.986  1185  1185 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_SCREEN_SIZE, CONFIG_WINDOW_CONFIGURATION}
+12-28 02:16:26.986  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.986  1185  1185 D b/254119092: destroyExistingTaskbar: null
+12-28 02:16:26.986  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.986  1185  1185 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-28 02:16:26.986  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.987  1185  1185 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {2.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6729 fontWeightAdjustment=0}
+12-28 02:16:26.987  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.987  1185  1185 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_SCREEN_SIZE, CONFIG_WINDOW_CONFIGURATION}
+12-28 02:16:26.987  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.987  1185  1185 D b/254119092: destroyExistingTaskbar: null
+12-28 02:16:26.987  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.987  1185  1185 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-28 02:16:26.987  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:26.987  1185  1185 D b/254119092: DisplayController#onConfigurationChanged: {2.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6729 fontWeightAdjustment=0}
+12-28 02:16:26.988  1185  2584 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=633, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@1b31432
+12-28 02:16:27.035  1185  1185 D b/254119092: clearActivity
+12-28 02:16:27.035  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:27.039  1185  1185 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b5b5f16
+12-28 02:16:27.040  1185  1185 D AutofillManager: view is not autofillable - activity denied for autofill
+12-28 02:16:27.040  1113  1451 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 02:16:27.040  1113  1451 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 02:16:27.040   910   910 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@fe9c45c
+12-28 02:16:27.041   910   910 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@fe9c45c
+12-28 02:16:27.042   910   910 D LockscreenSmartspaceController: Starting smartspace session for lockscreen
+12-28 02:16:27.042   549  1012 W InputManager-JNI: Input channel object '8667ba2 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-28 02:16:27.044  1827  2100 I AiAiEcho: Predicting[0]:
+12-28 02:16:27.044  1827  2100 I AiAiEcho: EchoTargets:
+12-28 02:16:27.044  1827  2100 I AiAiEcho: Filtered by AiAi flag check:
+12-28 02:16:27.044  1827  2100 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-28 02:16:27.045  1827  2100 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 02:16:27.046  1827  2100 I AiAiEcho: Predicting[0]:
+12-28 02:16:27.046  1827  2100 I AiAiEcho: EchoTargets:
+12-28 02:16:27.046  1827  2100 I AiAiEcho: Filtered by AiAi flag check:
+12-28 02:16:27.046  1827  2100 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-28 02:16:27.046  1827  2100 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 02:16:27.048   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:27.048   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:27.048   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:27.048   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:27.048   910   910 W BcSmartspaceView: Current card is not present in the Adapter; cannot log.
+12-28 02:16:27.050  1827  2100 I AiAiEcho: Predicting[0]:
+12-28 02:16:27.050  1827  2100 I AiAiEcho: EchoTargets:
+12-28 02:16:27.050  1827  2100 I AiAiEcho: Filtered by AiAi flag check:
+12-28 02:16:27.050  1827  2100 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-28 02:16:27.051  1827  2100 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 02:16:27.054  1185  1185 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 02:16:27.054  1185  1185 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 02:16:27.057   910   910 W ConstraintSet: Unknown attribute 0x39   0
+12-28 02:16:27.057   910   910 W ConstraintSet: Unknown attribute 0x39   0
+12-28 02:16:27.058   910   910 W ConstraintSet: Unknown attribute 0x39   0
+12-28 02:16:27.058   910   910 W ConstraintSet: Unknown attribute 0x39   0
+12-28 02:16:27.066  1955  1955 I ImeTracker: com.google.android.googlequicksearchbox:search:7418cdc9: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 02:16:27.067  1955  1955 I ImeTracker: com.google.android.googlequicksearchbox:search:7418cdc9: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 02:16:27.068  1185  1233 I AiAiSuggestUi: Connecting to system intelligence module.
+12-28 02:16:27.070  1185  1874 I AiAiSuggestUi: Successfully connected to system intelligence:
+12-28 02:16:27.072  1955  1955 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@6ab2e59
+12-28 02:16:27.073   549  2768 W InputManager-JNI: Input channel object '3c2f09e com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-28 02:16:27.075  1185  1185 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-28 02:16:27.084   910   910 W SubscriptionInfo: MCC string is not a number
+12-28 02:16:27.084  1185  1185 D DeviceSearchAlg: search timeout = %d200
+12-28 02:16:27.084   910   910 W SubscriptionInfo: MNC string is not a number
+12-28 02:16:27.085  1185  1185 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:27.085  1185  1185 W BcSmartspaceView: Current card is not present in the Adapter; cannot log.
+12-28 02:16:27.090  1185  1185 I OverviewComponentObserver: updateOverviewTargets: mIsHomeDisabled=false, isDefaultHomeNull=false, mIsDefaultHome=true
+12-28 02:16:27.101  1827  1827 I AiAiEcho: SearchContextManagerImpl::setSearchContext resultTypes=[141151] extras=[Bundle[mParcelledData.dataSize=684]] sessionId=[com.google.android.apps.nexuslauncher:f46e744b-c8e5-46ba-8e69-b5746c97ca9a,0]
+12-28 02:16:27.102  1185  1233 D SearchTargetUtil:  query= size=1
+12-28 02:16:27.102  1185  1233 D SearchTargetUtil: layoutType=icon_row resultType=4096 packageName= extras=Bundle{icon_container_enabled=true,zero_state_all_apps_web_suggest_count=3,rank=1.0,key_ipc_start=597601,hide_subtitle=true,zero_state_qsb_web_suggest_count=10,}ParentID: null targetID: SESSION_INFO:0::zero_state_flags
+12-28 02:16:27.107  1185  1185 I ContentCaptureHelper: Setting logging level to DEBUG
+12-28 02:16:27.107  1185  1185 D ContentCaptureManager: setFlushViewTreeAppearingEventDisabled(): setting to false
+12-28 02:16:27.107  1185  1185 D ContentCaptureManager: updateWindowAttributes(): window flags=-2137980672
+12-28 02:16:27.110   910   910 D QSPanel : setUsingHorizontalLayout: false, true
+12-28 02:16:27.110   910   910 D QSPanel : Reattaching media host: false, current com.android.systemui.qs.QSPanel{a52df62 IFE...... ......ID 0,96-704,1320 #7f0a05d8 app:id/quick_settings_panel}, new com.android.systemui.qs.QSPanel{7a63aea VFE...... ......I. 0,0-0,0 #7f0a05d8 app:id/quick_settings_panel}
+12-28 02:16:27.111  1185  1185 D MainContentCaptureSession: Destroying session (ctx=com.google.android.apps.nexuslauncher.NexusLauncherActivity@51658fc, id=-995963908) with 0 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false]
+12-28 02:16:27.114  1185  1185 D AutofillManager: view is not autofillable - activity denied for autofill
+12-28 02:16:27.114   910   910 D QSPanel : setUsingHorizontalLayout: false, true
+12-28 02:16:27.115   910   910 D QSPanel : Reattaching media host: false, current com.android.systemui.qs.QSPanel{7a63aea VFE...... ......I. 0,0-0,0 #7f0a05d8 app:id/quick_settings_panel}, new com.android.systemui.qs.QSPanel{7a63aea VFE...... ......I. 0,0-0,0 #7f0a05d8 app:id/quick_settings_panel}
+12-28 02:16:27.116  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:15633891: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 02:16:27.117   910   910 D QuickQSPanel: setUsingHorizontalLayout: false, true
+12-28 02:16:27.117   910   910 D QuickQSPanel: Reattaching media host: false, current com.android.systemui.qs.QuickQSPanel{ce5046a VFE...... ......ID 0,96-704,400 #7f0a05d6 app:id/quick_qs_panel}, new com.android.systemui.qs.QuickQSPanel{2b74543 VFE...... ......I. 0,0-0,0 #7f0a05d6 app:id/quick_qs_panel}
+12-28 02:16:27.118  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:15633891: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 02:16:27.121   910   910 D QS      : Binding the View implementation of the QS footer actions
+12-28 02:16:27.126  1185  1185 W BcSmartspaceCard: No title view to update
+12-28 02:16:27.126  1185  1185 I BcSmartspaceCard: setFormattedContentDescription: text=null, iconDescription=null, contentDescription=null
+12-28 02:16:27.127   910   910 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@691069e
+12-28 02:16:27.129   549  2768 W InputManager-JNI: Input channel object 'dfdcfa SecondaryHomeHandle0 (client)' was disposed without first being removed with the input manager!
+12-28 02:16:27.133   910   910 D NavigationModeController: getCurrentUserContext: contextUser=0 currentUser=0
+12-28 02:16:27.134  1185  1185 D SearchTargetUtil:  query= size=15
+12-28 02:16:27.135  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=new jeep trademark rumors,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=new jeep trademark rumors searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 282a1d25-09cb-40a9-8176-1f142bdcb9cb
+12-28 02:16:27.136  1185  1185 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=denny hamlin nascar cup series,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=denny hamlin nascar cup series searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 164b5f8a-a683-4a0f-b0fd-5de76992f091
+12-28 02:16:27.137  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=crave drama season 2 2027,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=crave drama season 2 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: fea6cfaa-533f-441f-b3c0-cd3b36dec714
+12-28 02:16:27.137  1955  1955 I ImeTracker: com.google.android.googlequicksearchbox:search:2d1941ae: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 02:16:27.137  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=affectionate golden retriever response,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=affectionate golden retriever response searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5a3282ba-bd79-4598-89e4-618b6ff9f20e
+12-28 02:16:27.137  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=moon jupiter mars,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=moon jupiter mars searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: eeaa3828-c560-4f32-907e-0f25e65ca0eb
+12-28 02:16:27.137  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pokemon winds and waves gameplay leaks,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=pokemon winds and waves gameplay leaks searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 870b9080-39f9-4869-9a8e-86a098825996
+12-28 02:16:27.137  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=illinois man dies from tick bite,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=illinois man dies from tick bite searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ddea50ca-1d6e-4376-90ed-a88926b512db
+12-28 02:16:27.137  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nfl football playoff picture,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=nfl football playoff picture searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 49c6a588-bf6b-4288-b2a7-21b26ea0787c
+12-28 02:16:27.137  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nyc teacher,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=nyc teacher searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 9048c442-2811-4a3a-9264-57a4100cd6c9
+12-28 02:16:27.137  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=kate middleton christmas day,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=kate middleton christmas day searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 84557c5a-066f-433f-b282-0714e2242420
+12-28 02:16:27.137  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=springer nature cybersecurity incident,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=springer nature cybersecurity incident searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 333d582c-c4b9-48f5-966f-a59510bb6c1c
+12-28 02:16:27.137  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=roman telescope stars galaxy photo,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=roman telescope stars galaxy photo searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f42f6e65-98ad-4648-b127-64c2118b38a1
+12-28 02:16:27.138  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=chainsaw man ps5 ssd,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=chainsaw man ps5 ssd searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c081b678-56e2-42cc-9521-c52a8968082d
+12-28 02:16:27.138  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=alan ritchson netflix thriller,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=alan ritchson netflix thriller searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a311bf58-fb28-4d74-8e49-f13ea0e674a2
+12-28 02:16:27.138  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=air france boeing 777,group_id=web582247,response_id=93cf443e-d8d5-476d-8699-588d72c132e8,support_query_builder=false,} searchAction=air france boeing 777 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f73d65ec-7aee-4d2c-98e0-f4eb7ed31655
+12-28 02:16:27.138  1185  1185 D TISBindHelper: TIS service connected
+12-28 02:16:27.138  1185  1185 D b/254119092: Set mActivity=com.google.android.apps.nexuslauncher.NexusLauncherActivity@400c923
+12-28 02:16:27.138  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:27.138  1185  1185 D MainContentCaptureSession: handleScheduleFlush(act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=1 (WAITING_FOR_SERVER), disabled=false], reason=FORCE_FLUSH): not a timeout reason because mDirectServiceInterface is not ready yet
+12-28 02:16:27.140  1955  1955 I ImeTracker: com.google.android.googlequicksearchbox:search:2d1941ae: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 02:16:27.144  1955  1955 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b57efb3
+12-28 02:16:27.152   549  1797 W InputManager-JNI: Input channel object '1979f9c com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-28 02:16:27.232  1955  1955 I A       : Constructor was called
+12-28 02:16:27.232  1955  1955 I A       : No savedInstanceState.
+12-28 02:16:27.233  1955  1955 I A       : makeRequest: subscribing to new source
+12-28 02:16:27.235  1955  1955 I A       : OnCreate Was Called
+12-28 02:16:27.235  1955  1955 I A       : getMinusOnePromotion
+12-28 02:16:27.237   910   910 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b913a00
+12-28 02:16:27.242   549  1797 W InputManager-JNI: Input channel object '5810918 EdgeBackGestureHandler0 (client)' was disposed without first being removed with the input manager!
+12-28 02:16:27.244  1955  2548 I A       : #enqueuePeriodicJob: running = false
+12-28 02:16:27.247   910   985 D EGL_emulation: app_time_stats: avg=1502.73ms min=1.86ms max=14474.69ms count=10
+12-28 02:16:27.251  1955  2548 I A       : #scheduledRefresh: enable_prod_refresh is true but we have no valid refresh schedule
+12-28 02:16:27.254  1955  1955 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=48, right=0, bottom=48}
+12-28 02:16:27.260  1955  1955 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=48, right=0, bottom=48}
+12-28 02:16:27.262  1955  2555 I A       : loading data on surface MinusOne.
+12-28 02:16:27.267  1955  2422 W A       : Didn't find the session (MAIN_FEED, true)
+12-28 02:16:27.269  1955  2422 W A       : Didn't find the session (MAIN_FEED, false)
+12-28 02:16:27.270  1955  2555 W A       : RenderableStreamDataSource#loadData - failed precheck
+12-28 02:16:27.270  1955  2555 W A       : DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@bdb3317)
+12-28 02:16:27.270  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-28 02:16:27.270  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ap.invokeSuspend(PG:5)
+12-28 02:16:27.270  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ap.invoke(PG:1)
+12-28 02:16:27.270  1955  2555 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-28 02:16:27.270  1955  2555 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-28 02:16:27.270  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.v.bb.f(PG:2)
+12-28 02:16:27.270  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.v.bb.d(PG:15)
+12-28 02:16:27.270  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.v.an.invokeSuspend(PG:1)
+12-28 02:16:27.270  1955  2555 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+12-28 02:16:27.270  1955  2555 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+12-28 02:16:27.270  1955  2555 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-28 02:16:27.270  1955  2555 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-28 02:16:27.270  1955  2555 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 02:16:27.270  1955  2555 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 02:16:27.270  1955  2555 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-28 02:16:27.270  1955  2555 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-28 02:16:27.270  1955  2555 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 02:16:27.275  1955  1955 I A       : StreamFragmentPeer#onPending
+12-28 02:16:27.275  1955  1955 I A       : #fetchAndStoreData() on surface MinusOne.
+12-28 02:16:27.277  1955  2555 W A       : Fetch failed. Renderable stream failure reason: USER_SIGNED_OUT
+12-28 02:16:27.277  1955  2555 W A       : DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@bdb3317)
+12-28 02:16:27.277  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-28 02:16:27.277  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invokeSuspend(PG:5)
+12-28 02:16:27.277  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invoke(PG:1)
+12-28 02:16:27.277  1955  2555 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-28 02:16:27.277  1955  2555 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-28 02:16:27.277  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.c(PG:2)
+12-28 02:16:27.277  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:5)
+12-28 02:16:27.277  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invoke(PG:1)
+12-28 02:16:27.277  1955  2555 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-28 02:16:27.277  1955  2555 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-28 02:16:27.277  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.v.al.invokeSuspend(PG:4)
+12-28 02:16:27.277  1955  2555 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+12-28 02:16:27.277  1955  2555 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+12-28 02:16:27.277  1955  2555 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-28 02:16:27.277  1955  2555 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-28 02:16:27.277  1955  2555 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 02:16:27.277  1955  2555 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 02:16:27.277  1955  2555 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-28 02:16:27.277  1955  2555 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-28 02:16:27.277  1955  2555 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 02:16:27.279  1955  1955 W A       : Failed RenderableStream callback; SubscriptionCallbacks#onError(Throwable) called.
+12-28 02:16:27.279  1955  1955 W A       : com.google.android.apps.search.googleapp.discover.v.i: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@bdb3317)
+12-28 02:16:27.279  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.v.ak.a(PG:1)
+12-28 02:16:27.279  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:17)
+12-28 02:16:27.279  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invoke(PG:1)
+12-28 02:16:27.279  1955  1955 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-28 02:16:27.279  1955  1955 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-28 02:16:27.279  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.v.al.invokeSuspend(PG:4)
+12-28 02:16:27.279  1955  1955 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+12-28 02:16:27.279  1955  1955 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+12-28 02:16:27.279  1955  1955 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-28 02:16:27.279  1955  1955 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-28 02:16:27.279  1955  1955 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 02:16:27.279  1955  1955 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 02:16:27.279  1955  1955 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-28 02:16:27.279  1955  1955 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-28 02:16:27.279  1955  1955 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 02:16:27.279  1955  1955 W A       : Caused by: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@bdb3317)
+12-28 02:16:27.279  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-28 02:16:27.279  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invokeSuspend(PG:5)
+12-28 02:16:27.279  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invoke(PG:1)
+12-28 02:16:27.279  1955  1955 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-28 02:16:27.279  1955  1955 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-28 02:16:27.279  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.c(PG:2)
+12-28 02:16:27.279  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:5)
+12-28 02:16:27.279  1955  1955 W A       : 	... 13 more
+12-28 02:16:27.296  1955  1955 W View    : requestLayout() improperly called by android.widget.FrameLayout{91d29c9 V.E...... ......ID 0,0-768,400 #7f0b0fee app:id/googleapp_discover_header_container} during layout: running second layout pass
+12-28 02:16:27.310  1955  2737 I A       : Using proto config with mendel
+12-28 02:16:27.312   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:27.312   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:27.312   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:27.316   910   910 W SubscriptionInfo: MCC string is not a number
+12-28 02:16:27.316   910   910 W SubscriptionInfo: MNC string is not a number
+12-28 02:16:27.317  1955  2737 I A       : Using proto config with mendel
+12-28 02:16:27.353   910   973 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-28 02:16:27.358   910   973 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-28 02:16:27.368   910   973 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-28 02:16:27.376   910   973 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-28 02:16:27.507  1113  1451 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 02:16:27.507  1113  1451 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 02:16:27.519  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:a039f51: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 02:16:27.519  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:a039f51: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 02:16:27.536  1955  2800 I PBSessionCacheImpl: Deleted sessionId[8599979352837302] from persistence.
+12-28 02:16:27.539  1955  2737 W SearchServiceCore: Abort, client detached.
+12-28 02:16:27.616   910   925 I ndroid.systemui: Background concurrent copying GC freed 609390(28MB) AllocSpace objects, 3(60KB) LOS objects, 50% free, 23MB/47MB, paused 2.834ms,25us total 245.754ms
+12-28 02:16:27.718   910   910 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 02:16:27.863  5318  5318 I ActivityThread: Schedule relaunch activity: com.drbadr.myclinic.MainActivity
+12-28 02:16:27.864  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a8e8365 in: PAUSED
+12-28 02:16:27.865  5318  5318 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@a8e8365
+12-28 02:16:27.865  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a8e8365 in: STOPPED
+12-28 02:16:27.865  5318  5318 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@a8e8365
+12-28 02:16:27.872  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a8e8365 in: DESTROYED
+12-28 02:16:27.872  5318  5318 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-28 02:16:27.876  5318  5318 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@f90eb51
+12-28 02:16:27.877  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a011ef1 in: PRE_ON_CREATE
+12-28 02:16:27.877  5318  5318 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was DESTROYED
+12-28 02:16:27.883  5318  5318 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-28 02:16:27.899  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a011ef1 in: CREATED
+12-28 02:16:27.900  5318  5318 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@a011ef1
+12-28 02:16:27.901  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a011ef1 in: STARTED
+12-28 02:16:27.902  5318  5318 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@a011ef1
+12-28 02:16:27.904  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a011ef1 in: RESUMED
+12-28 02:16:27.904  5318  5318 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@a011ef1
+12-28 02:16:27.927  5318  5365 D EGL_emulation: app_time_stats: avg=244.05ms min=42.90ms max=736.27ms count=8
+12-28 02:16:28.073  5318  5356 I layout-test: FONT requested=2.0 applied=2.0 screen=384x592dp window=Measured(w=768, h=1280)
+12-28 02:16:28.082  5318  5356 I layout-test: IDENTITY ready after 8 ms
+12-28 02:16:28.120  5318  5318 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 02:16:28.120  5318  5318 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 02:16:28.929  5318  5365 D EGL_emulation: app_time_stats: avg=57.29ms min=36.70ms max=180.53ms count=16
+12-28 02:16:29.249  5318  5356 I layout-test: TEXTS screen=drawer open at font 2.0 font=2.0 size=384x592dp texts=69 truncated=0 offscreen=0 offCanvas(closed drawer)=50
+12-28 02:16:29.699  5318  5356 I layout-test: SHOTSIDECAR sweep-drawer_open_at_font_2.0-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_open_at_font_2.0-f2.0-384x592dp.json texts=69 statusBarPx=48
+12-28 02:16:29.699  5318  5356 I layout-test: SHOT sweep-drawer_open_at_font_2.0-f2.0-384x592dp /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/sweep-drawer_open_at_font_2.0-f2.0-384x592dp.png 768x1280
+12-28 02:16:29.700  5318  5356 I layout-test: LAYOUTCHECK PASS the drawer at font 2.0
+12-28 02:16:29.717   910   910 I NoBackGesture: NavbarController: newConfig={1.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6868 fontWeightAdjustment=0} mTaskbarDelegate initialized=false willApplyConfigToNavbars=true navBarCount=1
+12-28 02:16:29.717   910   910 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@f51bfbd
+12-28 02:16:29.718   426   438 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 02:16:29.734  1185  1185 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6801 fontWeightAdjustment=0}
+12-28 02:16:29.734  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:29.734  1185  1185 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_FONT_SCALE}
+12-28 02:16:29.734  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:29.734  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.734  1185  1185 D b/254119092: DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6801 fontWeightAdjustment=0}
+12-28 02:16:29.737  1681  1681 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1557 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6801 fontWeightAdjustment=0}
+12-28 02:16:29.737  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1575 changedMask : 40000000
+12-28 02:16:29.737  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.737  1681  1681 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-28 02:16:29.739  1681  1681 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-28 02:16:29.739  1681  1681 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-28 02:16:29.740  1681  1681 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff1f0f7-ffb2c5ff-734dbefe1e6f4840c010420f35e14fb0]
+12-28 02:16:29.740  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.740  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.741   549  2767 W InputManager-JNI: Input channel object '[Gesture Monitor] edge-swipe (client)' was disposed without first being removed with the input manager!
+12-28 02:16:29.741  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.741  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.741  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.741  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_350_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff1f0f7-ffb2c5ff-734dbefe1e6f4840c010420f35e14fb0_port
+12-28 02:16:29.742  1185  1185 D b/283944974: possibleMaximumWindowMetrics: [WindowMetrics:{bounds=Rect(0, 0 - 768, 1280), windowInsets=WindowInsets{
+12-28 02:16:29.742  1185  1185 D b/283944974:     statusBars=Insets{left=0, top=48, right=0, bottom=0} max=Insets{left=0, top=48, right=0, bottom=0} vis=true
+12-28 02:16:29.742  1185  1185 D b/283944974:     navigationBars=Insets{left=0, top=0, right=0, bottom=48} max=Insets{left=0, top=0, right=0, bottom=48} vis=true
+12-28 02:16:29.742  1185  1185 D b/283944974:     captionBar=null max=null vis=false
+12-28 02:16:29.742  1185  1185 D b/283944974:     ime=Insets{left=0, top=0, right=0, bottom=0} max=null vis=false
+12-28 02:16:29.742  1185  1185 D b/283944974:     systemGestures=Insets{left=60, top=48, right=60, bottom=64} max=Insets{left=60, top=48, right=60, bottom=64} vis=true
+12-28 02:16:29.742  1185  1185 D b/283944974:     mandatorySystemGestures=Insets{left=0, top=48, right=0, bottom=64} max=Insets{left=0, top=48, right=0, bottom=64} vis=true
+12-28 02:16:29.742  1185  1185 D b/283944974:     tappableElement=Insets{left=0, top=48, right=0, bottom=0} max=Insets{left=0, top=48, right=0, bottom=0} vis=true
+12-28 02:16:29.742  1185  1185 D b/283944974:     displayCutout=null max=null vis=false
+12-28 02:16:29.742  1185  1185 D b/283944974:     windowDecor=null max=null vis=false
+12-28 02:16:29.742  1185  1185 D b/283944974:     systemOverlays=null max=null vis=false
+12-28 02:16:29.742  1185  1185 D b/283944974:
+12-28 02:16:29.742  1185  1185 D b/283944974:     roundedCorners=RoundedCorners{[RoundedCorner{position=TopLeft, radius=0, center=Point(0, 0)}, RoundedCorner{position=TopRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomRight, radius=0, center=Point(0, 0)}, RoundedCorner{position=BottomLeft, radius=0, center=Point(0, 0)}]}
+12-28 02:16:29.742  1185  1185 D b/283944974:     privacyIndicatorBounds=PrivacyIndicatorBounds {static bounds=Rect(576, 0 - 740, 48) rotation=0}
+12-28 02:16:29.742  1185  1185 D b/283944974:     displayShape=DisplayShape{ spec=-1823103427 displayWidth=768 displayHeight=1280 physicalPixelDisplaySizeRatio=1.0 rotation=0 offsetX=0 offsetY=0 scale=1.0}
+12-28 02:16:29.742  1185  1185 D b/283944974:     suppressScrimTypes=navigationBars
+12-28 02:16:29.742  1185  1185 D b/283944974:     compatInsetsTypes=statusBars navigationBars captionBar systemOverlays
+12-28 02:16:29.742  1185  1185 D b/283944974:     compatIgnoreVisibility=false
+12-28 02:16:29.742  1185  1185 D b/283944974:     systemWindowInsetsConsumed=false
+12-28 02:16:29.742  1185  1185 D b/283944974:     stableInsetsConsumed=false
+12-28 02:16:29.742  1185  1185 D b/283944974:     displayCutoutConsumed=false
+12-28 02:16:29.742  1185  1185 D b/283944974:     }, density=2.0}]
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: No service published for: ethernet
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1184)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:294)
+12-28 02:16:29.742  1088  1111 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-28 02:16:29.743  1185  1185 W DisplayController: (CHANGE_SUPPORTED_BOUNDS) perDisplayBounds - CachedDisplayInfo{size=Point(768, 1280), cutout=Rect(0, 0 - 0, 0), rotation=0}: [WindowBounds{bounds=Rect(0, 0 - 768, 1280), insets=Rect(0, 48 - 0, 48), availableSize=Point(768, 1184), rotationHint=0}, WindowBounds{bounds=Rect(0, 0 - 1280, 768), insets=Rect(0, 48 - 0, 48), availableSize=Point(1280, 672), rotationHint=1}, WindowBounds{bounds=Rect(0, 0 - 768, 1280), insets=Rect(0, 48 - 0, 48), availableSize=Point(768, 1184), rotationHint=2}, WindowBounds{bounds=Rect(0, 0 - 1280, 768), insets=Rect(0, 48 - 0, 48), availableSize=Point(1280, 672), rotationHint=3}]
+12-28 02:16:29.744  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.744   426   426 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 02:16:29.745  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.746  1681  1681 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-28 02:16:29.747   549  2768 W InputManager-JNI: Input channel object '3c164c8 NavigationBar0 (client)' was disposed without first being removed with the input manager!
+12-28 02:16:29.747  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, true)
+12-28 02:16:29.747  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 02:16:29.753  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 02:16:29.753  1681  1681 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-28 02:16:29.768  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.771  1681  1681 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1557 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h616dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1280) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6873 fontWeightAdjustment=0}
+12-28 02:16:29.771  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1575 changedMask : 20000400
+12-28 02:16:29.771  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.772  1681  1681 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-28 02:16:29.773  1681  1681 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-28 02:16:29.773  1681  1681 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-28 02:16:29.776  1681  1681 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff1f0f7-ffb2c5ff-734dbefe1e6f4840c010420f35e14fb0]
+12-28 02:16:29.776  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.777  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.777  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.777  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.778  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.778  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_350_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff1f0f7-ffb2c5ff-734dbefe1e6f4840c010420f35e14fb0_port
+12-28 02:16:29.780  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.784   910   910 D NavigationModeController: getCurrentInteractionMode: mode=2 contextUser=0
+12-28 02:16:29.784  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.785  1681  1681 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-28 02:16:29.787  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, true)
+12-28 02:16:29.787  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 02:16:29.788  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 02:16:29.788  1681  1681 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-28 02:16:29.792   910   910 D NavigationModeController: getCurrentInteractionMode: mode=2 contextUser=0
+12-28 02:16:29.792   910   910 D NavigationModeController: getCurrentUserContext: contextUser=0 currentUser=0
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: No service published for: ethernet
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1184)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:294)
+12-28 02:16:29.815  1088  1111 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-28 02:16:29.831   549  3931 D EGL_emulation: app_time_stats: avg=1022.52ms min=77.47ms max=2811.59ms count=3
+12-28 02:16:29.834  1185  2082 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-28 02:16:29.865  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.866  1681  1681 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1557 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6945 fontWeightAdjustment=0}
+12-28 02:16:29.874  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1575 changedMask : 20000400
+12-28 02:16:29.874  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.875  1681  1681 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-28 02:16:29.875  1681  1681 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-28 02:16:29.875  1681  1681 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-28 02:16:29.878  1681  1681 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff1f0f7-ffb2c5ff-734dbefe1e6f4840c010420f35e14fb0]
+12-28 02:16:29.880  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.880  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.880  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.880  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.880  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.881  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_350_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff1f0f7-ffb2c5ff-734dbefe1e6f4840c010420f35e14fb0_port
+12-28 02:16:29.882  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.888  1681  1681 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:384
+12-28 02:16:29.890  1681  1681 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-28 02:16:29.895  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, true)
+12-28 02:16:29.896  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 02:16:29.901  1681  1681 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: No service published for: ethernet
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1184)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:294)
+12-28 02:16:29.904  1088  1111 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-28 02:16:29.907  1681  1681 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-28 02:16:29.911   910   910 D CentralSurfaces: Received new disable state: enaihbcrso.qingr (unchanged)
+12-28 02:16:29.912   910   910 D CentralSurfaces: Received new disable state: enaihbcrso.qingr (unchanged)
+12-28 02:16:29.947  5318  5365 D EGL_emulation: app_time_stats: avg=202.10ms min=42.21ms max=718.39ms count=5
+12-28 02:16:29.950   910   910 W SubscriptionInfo: MCC string is not a number
+12-28 02:16:29.950   910   910 W SubscriptionInfo: MNC string is not a number
+12-28 02:16:29.952  1185  2082 E FrameEvents: updateAcquireFence: Did not find frame.
+12-28 02:16:29.958   910   910 W SubscriptionInfo: MCC string is not a number
+12-28 02:16:29.976   910   910 W SubscriptionInfo: MNC string is not a number
+12-28 02:16:29.982   910   910 W SubscriptionInfo: MCC string is not a number
+12-28 02:16:29.984   910   910 W SubscriptionInfo: MNC string is not a number
+12-28 02:16:29.998   910   910 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-28 02:16:30.007   910   910 D LockscreenSmartspaceController: Ended smartspace session for lockscreen
+12-28 02:16:30.009   910  1419 E KeyguardClockSwitch: No clock being shown
+12-28 02:16:30.017   910   910 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@fe9c45c
+12-28 02:16:30.017   910   910 W AlarmManager: Unrecognized alarm listener com.google.android.systemui.smartspace.KeyguardZenAlarmViewController$showNextAlarm$1@fe9c45c
+12-28 02:16:30.019   910   910 D LockscreenSmartspaceController: Starting smartspace session for lockscreen
+12-28 02:16:30.020  1827  2100 I AiAiEcho: Predicting[0]:
+12-28 02:16:30.020  1827  2100 I AiAiEcho: EchoTargets:
+12-28 02:16:30.020  1827  2100 I AiAiEcho: Filtered by AiAi flag check:
+12-28 02:16:30.020  1827  2100 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-28 02:16:30.020  1827  2100 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 02:16:30.022  1827  2100 I AiAiEcho: Predicting[0]:
+12-28 02:16:30.022  1827  2100 I AiAiEcho: EchoTargets:
+12-28 02:16:30.022  1827  2100 I AiAiEcho: Filtered by AiAi flag check:
+12-28 02:16:30.023  1827  2100 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-28 02:16:30.023  1827  2100 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 02:16:30.029   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:30.030   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:30.030   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:30.031  1185  2082 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-28 02:16:30.033   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:30.033   910   910 W BcSmartspaceView: Current card is not present in the Adapter; cannot log.
+12-28 02:16:30.040  1827  2100 I AiAiEcho: Predicting[0]:
+12-28 02:16:30.040  1827  2100 I AiAiEcho: EchoTargets:
+12-28 02:16:30.040  1827  2100 I AiAiEcho: Filtered by AiAi flag check:
+12-28 02:16:30.041  1827  2100 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-28 02:16:30.042  1827  2100 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 02:16:30.043  1185  2082 E FrameEvents: updateAcquireFence: Did not find frame.
+12-28 02:16:30.050   910   910 W ConstraintSet: Unknown attribute 0x39   0
+12-28 02:16:30.052   910   910 W ConstraintSet: Unknown attribute 0x39   0
+12-28 02:16:30.052   910   910 W ConstraintSet: Unknown attribute 0x39   0
+12-28 02:16:30.052   910   910 W ConstraintSet: Unknown attribute 0x39   0
+12-28 02:16:30.085   910   910 W SubscriptionInfo: MCC string is not a number
+12-28 02:16:30.088   910   910 W SubscriptionInfo: MNC string is not a number
+12-28 02:16:30.098  1185  2082 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-28 02:16:30.113  1185  2082 E FrameEvents: updateAcquireFence: Did not find frame.
+12-28 02:16:30.114   910   910 D QSPanel : setUsingHorizontalLayout: false, true
+12-28 02:16:30.115   910   910 D QSPanel : Reattaching media host: false, current com.android.systemui.qs.QSPanel{7a63aea IFE...... ......ID 0,96-704,1432 #7f0a05d8 app:id/quick_settings_panel}, new com.android.systemui.qs.QSPanel{b6ac273 VFE...... ......I. 0,0-0,0 #7f0a05d8 app:id/quick_settings_panel}
+12-28 02:16:30.116   910   910 D QSPanel : setUsingHorizontalLayout: false, true
+12-28 02:16:30.116   910   910 D QSPanel : Reattaching media host: false, current com.android.systemui.qs.QSPanel{b6ac273 VFE...... ......I. 0,0-0,0 #7f0a05d8 app:id/quick_settings_panel}, new com.android.systemui.qs.QSPanel{b6ac273 VFE...... ......I. 0,0-0,0 #7f0a05d8 app:id/quick_settings_panel}
+12-28 02:16:30.117  1185  1185 D b/254119092: mActivity onDeviceProfileChanged
+12-28 02:16:30.117  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.119   910   910 D QuickQSPanel: setUsingHorizontalLayout: false, true
+12-28 02:16:30.119   910   910 D QuickQSPanel: Reattaching media host: false, current com.android.systemui.qs.QuickQSPanel{2b74543 VFE...... ......ID 0,96-704,400 #7f0a05d6 app:id/quick_qs_panel}, new com.android.systemui.qs.QuickQSPanel{7a0a451 VFE...... ......I. 0,0-0,0 #7f0a05d6 app:id/quick_qs_panel}
+12-28 02:16:30.120  1185  1185 D b/254119092: QuickstepLauncher#onDeviceProfileChanged
+12-28 02:16:30.120  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.123  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:f9fe259d: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 02:16:30.123  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:f9fe259d: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 02:16:30.124   910   910 D QS      : Binding the View implementation of the QS footer actions
+12-28 02:16:30.128  1185  1185 D b/254119092: destroyExistingTaskbar: null
+12-28 02:16:30.128  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.128  1185  1185 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-28 02:16:30.128  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.129   549  1844 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-28 02:16:30.129  1185  1185 D b/254119092: DisplayInfoChangeListener#CHANGE_DENSITY|CHANGE_SUPPORTED_BOUNDS
+12-28 02:16:30.129  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.130  1185  1185 I TouchInteractionService: preloadOverview: forSUWAllSet=false, isHomeAndOverviewSame=true
+12-28 02:16:30.130   910   910 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@96ab2b3
+12-28 02:16:30.131  1185  2584 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=637, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@8ab4b95
+12-28 02:16:30.131   549  2767 W InputManager-JNI: Input channel object '3922f18 SecondaryHomeHandle0 (client)' was disposed without first being removed with the input manager!
+12-28 02:16:30.132  1185  1185 D b/254119092: DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h616dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1280) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6873 fontWeightAdjustment=0}
+12-28 02:16:30.134  1185  1185 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h616dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1280) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6873 fontWeightAdjustment=0}
+12-28 02:16:30.134  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.134   910   910 D NavigationModeController: getCurrentUserContext: contextUser=0 currentUser=0
+12-28 02:16:30.134  1185  1185 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_SCREEN_SIZE, CONFIG_WINDOW_CONFIGURATION}
+12-28 02:16:30.134  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.134  1185  1185 D b/254119092: destroyExistingTaskbar: null
+12-28 02:16:30.134  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.135  1185  1185 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-28 02:16:30.135  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.135  1185  1185 D b/254119092: DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6945 fontWeightAdjustment=0}
+12-28 02:16:30.136  1185  1185 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw384dp w384dp h592dp 320dpi nrml port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 768, 1280) mAppBounds=Rect(0, 0 - 768, 1232) mMaxBounds=Rect(0, 0 - 768, 1280) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.6945 fontWeightAdjustment=0}
+12-28 02:16:30.136  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.136  1185  1185 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_SCREEN_SIZE, CONFIG_WINDOW_CONFIGURATION}
+12-28 02:16:30.136  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.136  1185  1185 D b/254119092: destroyExistingTaskbar: null
+12-28 02:16:30.136  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.136  1185  1185 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-28 02:16:30.136  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.139  1185  1185 D b/254119092: clearActivity
+12-28 02:16:30.139  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.141  1185  1185 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@f086f4b
+12-28 02:16:30.141  1113  1451 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 02:16:30.141  1113  1451 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 02:16:30.142  1955  1955 I ImeTracker: com.google.android.googlequicksearchbox:search:f4e8c87c: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 02:16:30.142  1955  1955 I ImeTracker: com.google.android.googlequicksearchbox:search:f4e8c87c: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 02:16:30.145  1185  1185 D AutofillManager: view is not autofillable - activity denied for autofill
+12-28 02:16:30.155   549  2768 W InputManager-JNI: Input channel object '52d293 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-28 02:16:30.157  1955  1955 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@52eb3bb
+12-28 02:16:30.158   549  2768 W InputManager-JNI: Input channel object '6ad13d7 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-28 02:16:30.177  1185  1185 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 02:16:30.177  1185  1185 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 02:16:30.197  1185  1233 I AiAiSuggestUi: Connecting to system intelligence module.
+12-28 02:16:30.199  1185  1208 I AiAiSuggestUi: Successfully connected to system intelligence:
+12-28 02:16:30.235  1185  1185 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-28 02:16:30.239  1185  1185 D DeviceSearchAlg: search timeout = %d200
+12-28 02:16:30.240  1185  1185 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:30.241  1185  1185 W BcSmartspaceView: Current card is not present in the Adapter; cannot log.
+12-28 02:16:30.245  1185  1185 I OverviewComponentObserver: updateOverviewTargets: mIsHomeDisabled=false, isDefaultHomeNull=false, mIsDefaultHome=true
+12-28 02:16:30.276   910   910 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@121e2c8
+12-28 02:16:30.278   549  1012 W InputManager-JNI: Input channel object 'd11a50d EdgeBackGestureHandler0 (client)' was disposed without first being removed with the input manager!
+12-28 02:16:30.279  1827  1827 I AiAiEcho: SearchContextManagerImpl::setSearchContext resultTypes=[141151] extras=[Bundle[mParcelledData.dataSize=684]] sessionId=[com.google.android.apps.nexuslauncher:66ec42cb-565a-4f88-b1c2-b7ef0fd261d0,0]
+12-28 02:16:30.280  1185  1233 D SearchTargetUtil:  query= size=1
+12-28 02:16:30.280  1185  1233 D SearchTargetUtil: layoutType=icon_row resultType=4096 packageName= extras=Bundle{icon_container_enabled=true,zero_state_all_apps_web_suggest_count=3,rank=1.0,key_ipc_start=600778,hide_subtitle=true,zero_state_qsb_web_suggest_count=10,}ParentID: null targetID: SESSION_INFO:0::zero_state_flags
+12-28 02:16:30.297  1185  1185 I ContentCaptureHelper: Setting logging level to DEBUG
+12-28 02:16:30.297  1185  1185 D ContentCaptureManager: setFlushViewTreeAppearingEventDisabled(): setting to false
+12-28 02:16:30.297  1185  1185 D ContentCaptureManager: updateWindowAttributes(): window flags=-2137980672
+12-28 02:16:30.316  1185  1185 D MainContentCaptureSession: Destroying session (ctx=com.google.android.apps.nexuslauncher.NexusLauncherActivity@400c923, id=1185382840) with 0 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false]
+12-28 02:16:30.329  1185  1185 D AutofillManager: view is not autofillable - activity denied for autofill
+12-28 02:16:30.334   910   985 D EGL_emulation: app_time_stats: avg=215.76ms min=4.29ms max=2617.23ms count=14
+12-28 02:16:30.352  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:7f6a2277: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 02:16:30.354  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:7f6a2277: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 02:16:30.357  1955  1955 I ImeTracker: com.google.android.googlequicksearchbox:search:2182e11b: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 02:16:30.357  1955  1955 I ImeTracker: com.google.android.googlequicksearchbox:search:2182e11b: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 02:16:30.366   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:30.369   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:30.369   910   910 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 02:16:30.371  1955  1955 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@cb7313b
+12-28 02:16:30.372  1185  1185 W BcSmartspaceCard: No title view to update
+12-28 02:16:30.372   549  1012 W InputManager-JNI: Input channel object '3c0b7c8 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-28 02:16:30.372  1185  1185 I BcSmartspaceCard: setFormattedContentDescription: text=null, iconDescription=null, contentDescription=null
+12-28 02:16:30.378  1185  1185 D TISBindHelper: TIS service connected
+12-28 02:16:30.378  1185  1185 D b/254119092: Set mActivity=com.google.android.apps.nexuslauncher.NexusLauncherActivity@1e27cbe
+12-28 02:16:30.378  1185  1185 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 02:16:30.378  1185  1185 D MainContentCaptureSession: handleScheduleFlush(act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=1 (WAITING_FOR_SERVER), disabled=false], reason=FORCE_FLUSH): not a timeout reason because mDirectServiceInterface is not ready yet
+12-28 02:16:30.385  1185  1185 D SearchTargetUtil:  query= size=15
+12-28 02:16:30.385  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=new jeep trademark rumors,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=new jeep trademark rumors searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 44a7f43e-afe2-4f96-ab0d-80e97a17f56e
+12-28 02:16:30.385  1185  1185 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIAGAAYAMBIgACEQEDEQH/xAAcAAABBAMBAAAAAAAAAAAAAAAHAQQFBgACCAP/xAA3EAABAwMDAgQDBgUFAQAAAAABAgMEAAURBhIhMUETIlFhB3GBFBUykcHwQlKxwvFDYmSh0SP/xAAZAQADAQEBAAAAAAAAAAAAAAAAAQQCBQP/xAAiEQADAQABBAEFAAAAAAAAAAAAAQIRAwQSITFBEzJCUXH/2gAMAwEAAhEDEQA/ACtS1mKXFaAylArAK8LlPiWqE5MnvJZYb6qUep7Aep9qQDkJrbbQc1F8T7hMWWbMfsEdRwHNoU6ofXhP5Z96pT18uL8kyHrrMWoEhtCpKzkDqpRJwOnpS7h4dLqAHBOD1rMVzG5fJyilKb3PbQceIlDyk7seuDzWQ7pdob65Me4S0OFAIy4VFIBzjn3A46daO4MOmiK1NUL4da6Rd0MWm5NvpuAQSHyS4l73KseU+2MenpV/IrSYjSspaSgDalAqmMX/AFFZbpBi6ujW5UW4PBhmXAUvDbp/ClYV6/vNezWoLvddQSmbQ1CZs1rkeFPlSSorcKT/APRLYHQgAjn2Oe1IC3pFAT4l6s+/r6IkZShEhlbbY3cOLyQVY+nFEKFdtXagt7t5tYt8C2kLMZiQ2pbryE5GVEcDOOP1HJEFgiMrubJkBTpCgfMrOf8A2sXWI3E68PKLZZsxaQ2hZI6FIqej6CmFrytuBSmgMKHfP9O9EiA0lsAoSEj2FTDKsjmpPrNnQnpZS8gXnaPmxAh1mIpXlyopGeaiHWpLRUVtObh0GK6AcxioK526LMB8dhC/U7eaFztBXSprwCGy3yTYrpHkR9ywjyvIBxuSTyPn+orpOM540Vl3IO9tKsjpyK5x1PZ24VzcEdO1vdwkHj610LYCpdgtqlq3rMRoqUepO0ZNVxW+jn3Pa8HhpK2NJ0r0MFGci6h1bdLZ98WdNntlukplqSqQHXH3Eg7QMAYHJzkdDUnoyyS4Leomrox4bc+7SX2gFpO9lfQ8E4yOx5qz0opAUSCzq7TNsVZI9qj3WA2laY84SktKbbOT50HlRGT0+VDzRtvVJmrkf6DR6+voKNGrLo5a7QpbLJdW6S2P9mQfMaGmjImy2ONqH4nVA9ugxXhzUswp4IeqizouUFhJC5CBtHNSkCXFlI3svJVVUkQbkoLahvtxkcbEhOQR33HH9P8AD22wnILraw6pQwAsK6E98fWo8WadBVW4WKVIjsNlbriUp9TUKq9W5w4RKQr5ZrL5G+2yGkLWtLHVSWzgqqDiWqdFUU72lJLgwkJ8pR3z7/496eJrQdUniIbXEdQLU1ggoUdi8evYii9pNO3S1oH/AA2vp5BQ01TDP3M8ygbVZSoe3mFX3QMuTJ02w3LbCVxgGAQMb0pAAOKq4GsIOol62WA0lKa1qglFpRWtbCgCM1O0l60K3dELSo/Lof61RouyNIdba6byoZGOSeau2p94tS1NnG0gn3qh+KXpm/ATnjip+eX7LOn5Fil/sscZSVI3Kxx3IrzedR4yUhQzx14pkh/wUJChuHUjtTOVIZnr87sQkHklYP8A3UaOn4fomphDTzKlEA/OvZ5KCnckD6VVFNMtS0SHX2nQn8Ice3YPtk8c1LInh4hIGAruDkZofgX9G9xKHnENuJyFqHA69auWlmktW9woOUqdUE/IdDVFedLb6HCAo9QCfUGrppF5T0FxahjKzj0qvgl+zn9TyLHKJw0lKaSqiEylFYBW4FIBpdI5k295odVJOKD8m8w4t1MEu5koBK0gZ2Y7E9j7VNfFnX8m0vfclhkNpkFtQmPJSStnONqUKzgKxuzwSMjGDQp0jDdm3Ra+SjYpKlHnk9z9cc+4rN/azUb3LAxw5EeU2AdriXTkpIzkHqCKfW937uVtabZS2OUAozt/eKGFsuj0C4BDx27Fcgk9PaiRDkszGOMHKeSDxULlyzqcdzfhju4XB15nwQGSCMeRGOOeOfmajHTHiNBhpDaVlJwAMcnqfenwbZjoJAzgc80Pr5dlyrkWGFZUSBgcfOjHTHdTC8ElLuEcLU846lDKCEblHAzwMfv1oo6Zj+BZ2QRhShk1zpqKQ5AvAipKlMpbaLjRPCyFbvofejBCv1211Kcb0nOFntUVtsuyHI6XHVuKGdm0nAA5BwRyM5IIq2PErDl8jbp6X4ikqlQdR3OxybxadSuInyIEBVwjyWUBsyGhwQoDgHdgfn1xksE3jUsDTiNQzZ7MmRdwy1b7elkJaYU6cpUVdT5ecH5ZremAjhNVb4h6vY0pZXFMuNLujvkjMFQJBP8AGofypHPucDvQf1D8UNTXoqajyRbYx48KJlKiPdf4vyx8qppypalKJUtRypR5Kj3JoASS64844684px1xRWtazkqUeSSfUmiD8P4KUQ5CiAFoioXk/wAyn2/0Tih6oblpT6mi5oeIqYzLiNKCFSIxYbV1wotq2n6K2ms0tWDl40xteLHlX2llPX07UzaVc4LXhx8ONY4SvIKf36VcYa259vbdAwHEBQB9xWJhoT5/DBAHapFXwzovj86imyLnfS14QbDS1ApDhOVDp27HrTvTun1RmlSZR3uOdCSTgVYBbVSHwpaMDPr0FObgUxojzifwttlX5Ch18ISj8mC3XsHw5LUrIUpxsL4/lJKf7a8dFauuOlJbjkBbJZkBKXm5CSpvg8KOCDkZPTsTwamtZs7YFvZUDlNvaUrI7qAX/eaojX5VWliw59PXp0KxpO53C33q43WbCkXm6wTGYUxkR2GiMgJOCSCcEnB6d+pk5Glvt2iYNhmPhuRGisITIZyQ262kAKTnBIyPY4Pah78NfiZFs9uasuoPF+ztKIjy0jeG0H+FY64B6EZ4OMYGaMUOZFuEVEqBJZkx1/hdZWFJP1FbEf/Z,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=denny hamlin nascar cup series,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=denny hamlin nascar cup series searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 0c6aca57-e49e-45c8-97cc-32ab81c462ab
+12-28 02:16:30.385  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=crave drama season 2 2027,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=crave drama season 2 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 03d5dcd2-0459-4ceb-abf9-cc018b71c0e0
+12-28 02:16:30.385  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=affectionate golden retriever response,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=affectionate golden retriever response searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 45f2cd04-7672-448c-9c99-f48ef5df5ee3
+12-28 02:16:30.385  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=moon jupiter mars,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=moon jupiter mars searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2faf4d99-ee3c-47e4-849f-35d0809d4440
+12-28 02:16:30.385  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pokemon winds and waves gameplay leaks,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=pokemon winds and waves gameplay leaks searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 9afcc518-bc30-4ad0-8fe3-1a83e55aebf7
+12-28 02:16:30.385  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=illinois man dies from tick bite,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=illinois man dies from tick bite searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 51addd2b-dbc5-4b0b-8cc8-3e8a86b26116
+12-28 02:16:30.385  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nfl football playoff picture,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=nfl football playoff picture searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 9a0d4c51-f267-4b04-9407-03d77903130f
+12-28 02:16:30.386  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nyc teacher,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=nyc teacher searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 8468245d-d036-404a-8303-29537d4bb349
+12-28 02:16:30.386  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=kate middleton christmas day,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=kate middleton christmas day searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b35a8e53-d53a-4bbe-8ad1-e5a4bd8e3a9e
+12-28 02:16:30.386  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=springer nature cybersecurity incident,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=springer nature cybersecurity incident searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 35fd6d23-2205-463e-8f99-e90dab8cf397
+12-28 02:16:30.386  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=roman telescope stars galaxy photo,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=roman telescope stars galaxy photo searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f886981f-5796-44dc-85db-8afa9e2c1af2
+12-28 02:16:30.386  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=chainsaw man ps5 ssd,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=chainsaw man ps5 ssd searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 33c3ace4-683a-4c6e-a620-5ab610faab74
+12-28 02:16:30.386  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=alan ritchson netflix thriller,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=alan ritchson netflix thriller searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 48fee9d7-97b2-4768-ae1e-1797d12d8b8f
+12-28 02:16:30.386  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=air france boeing 777,group_id=web597558,response_id=c1e386f4-1343-497b-9b0c-91f02a6628de,support_query_builder=false,} searchAction=air france boeing 777 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 16dd0606-a178-4b88-a6eb-95941b889b1f
+12-28 02:16:30.386   910   910 W SubscriptionInfo: MCC string is not a number
+12-28 02:16:30.386   910   910 W SubscriptionInfo: MNC string is not a number
+12-28 02:16:30.423   910   973 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-28 02:16:30.431   910   973 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-28 02:16:30.434   910   973 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-28 02:16:30.440   910   973 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-28 02:16:30.452  1955  1955 I A       : Constructor was called
+12-28 02:16:30.454  1955  1955 I A       : No savedInstanceState.
+12-28 02:16:30.454  1955  1955 I A       : makeRequest: subscribing to new source
+12-28 02:16:30.456  1955  1955 I A       : OnCreate Was Called
+12-28 02:16:30.468  1955  1955 I A       : getMinusOnePromotion
+12-28 02:16:30.487  1955  2555 I A       : #enqueuePeriodicJob: running = false
+12-28 02:16:30.487  1955  2555 I A       : #scheduledRefresh: enable_prod_refresh is true but we have no valid refresh schedule
+12-28 02:16:30.506  1955  2555 I A       : loading data on surface MinusOne.
+12-28 02:16:30.509  1955  2481 W A       : Didn't find the session (MAIN_FEED, true)
+12-28 02:16:30.510  1955  2481 W A       : Didn't find the session (MAIN_FEED, false)
+12-28 02:16:30.516  1955  2555 W A       : RenderableStreamDataSource#loadData - failed precheck
+12-28 02:16:30.516  1955  2555 W A       : DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@bdb3317)
+12-28 02:16:30.516  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-28 02:16:30.516  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ap.invokeSuspend(PG:5)
+12-28 02:16:30.516  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ap.invoke(PG:1)
+12-28 02:16:30.516  1955  2555 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-28 02:16:30.516  1955  2555 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-28 02:16:30.516  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.v.bb.f(PG:2)
+12-28 02:16:30.516  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.v.bb.d(PG:15)
+12-28 02:16:30.516  1955  2555 W A       : 	at com.google.android.apps.search.googleapp.discover.v.an.invokeSuspend(PG:1)
+12-28 02:16:30.516  1955  2555 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+12-28 02:16:30.516  1955  2555 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+12-28 02:16:30.516  1955  2555 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-28 02:16:30.516  1955  2555 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-28 02:16:30.516  1955  2555 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 02:16:30.516  1955  2555 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 02:16:30.516  1955  2555 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-28 02:16:30.516  1955  2555 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-28 02:16:30.516  1955  2555 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 02:16:30.516  1955  1955 I A       : StreamFragmentPeer#onPending
+12-28 02:16:30.516  1955  1955 I A       : #fetchAndStoreData() on surface MinusOne.
+12-28 02:16:30.519  1955  2548 W A       : Fetch failed. Renderable stream failure reason: USER_SIGNED_OUT
+12-28 02:16:30.519  1955  2548 W A       : DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@bdb3317)
+12-28 02:16:30.519  1955  2548 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-28 02:16:30.519  1955  2548 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invokeSuspend(PG:5)
+12-28 02:16:30.519  1955  2548 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invoke(PG:1)
+12-28 02:16:30.519  1955  2548 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-28 02:16:30.519  1955  2548 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-28 02:16:30.519  1955  2548 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.c(PG:2)
+12-28 02:16:30.519  1955  2548 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:5)
+12-28 02:16:30.519  1955  2548 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invoke(PG:1)
+12-28 02:16:30.519  1955  2548 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-28 02:16:30.519  1955  2548 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-28 02:16:30.519  1955  2548 W A       : 	at com.google.android.apps.search.googleapp.discover.v.al.invokeSuspend(PG:4)
+12-28 02:16:30.519  1955  2548 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+12-28 02:16:30.519  1955  2548 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+12-28 02:16:30.519  1955  2548 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-28 02:16:30.519  1955  2548 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-28 02:16:30.519  1955  2548 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 02:16:30.519  1955  2548 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 02:16:30.519  1955  2548 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-28 02:16:30.519  1955  2548 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-28 02:16:30.519  1955  2548 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 02:16:30.520  1955  1955 W A       : Failed RenderableStream callback; SubscriptionCallbacks#onError(Throwable) called.
+12-28 02:16:30.520  1955  1955 W A       : com.google.android.apps.search.googleapp.discover.v.i: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@bdb3317)
+12-28 02:16:30.520  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.v.ak.a(PG:1)
+12-28 02:16:30.520  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:17)
+12-28 02:16:30.520  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invoke(PG:1)
+12-28 02:16:30.520  1955  1955 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-28 02:16:30.520  1955  1955 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-28 02:16:30.520  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.v.al.invokeSuspend(PG:4)
+12-28 02:16:30.520  1955  1955 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+12-28 02:16:30.520  1955  1955 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+12-28 02:16:30.520  1955  1955 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-28 02:16:30.520  1955  1955 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-28 02:16:30.520  1955  1955 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 02:16:30.520  1955  1955 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 02:16:30.520  1955  1955 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-28 02:16:30.520  1955  1955 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-28 02:16:30.520  1955  1955 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 02:16:30.520  1955  1955 W A       : Caused by: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@bdb3317)
+12-28 02:16:30.520  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-28 02:16:30.520  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invokeSuspend(PG:5)
+12-28 02:16:30.520  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invoke(PG:1)
+12-28 02:16:30.520  1955  1955 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-28 02:16:30.520  1955  1955 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-28 02:16:30.520  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.c(PG:2)
+12-28 02:16:30.520  1955  1955 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:5)
+12-28 02:16:30.520  1955  1955 W A       : 	... 13 more
+12-28 02:16:30.521  1955  1955 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=48, right=0, bottom=48}
+12-28 02:16:30.521  1955  1955 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=48, right=0, bottom=48}
+12-28 02:16:30.539  1113  1451 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 02:16:30.539  1113  1451 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 02:16:30.540  1955  1955 W View    : requestLayout() improperly called by android.widget.FrameLayout{dfbb9c V.E...... ......ID 0,0-768,400 #7f0b0fee app:id/googleapp_discover_header_container} during layout: running second layout pass
+12-28 02:16:30.582  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:aa27b22c: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 02:16:30.582  1185  1233 I ImeTracker: com.google.android.apps.nexuslauncher:aa27b22c: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 02:16:30.586  1955  1955 W A       : Could not collect restore state: The DisplayCoordinator's controller has not taken over yet.
+12-28 02:16:31.483  5318  5318 I ActivityThread: Schedule relaunch activity: com.drbadr.myclinic.MainActivity
+12-28 02:16:31.485  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a011ef1 in: PAUSED
+12-28 02:16:31.485  5318  5318 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@a011ef1
+12-28 02:16:31.486  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a011ef1 in: STOPPED
+12-28 02:16:31.486  5318  5318 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@a011ef1
+12-28 02:16:31.494  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@a011ef1 in: DESTROYED
+12-28 02:16:31.494  5318  5318 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-28 02:16:31.498  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@82b5be1 in: PRE_ON_CREATE
+12-28 02:16:31.498  5318  5318 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was DESTROYED
+12-28 02:16:31.505  5318  5318 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-28 02:16:31.522  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@82b5be1 in: CREATED
+12-28 02:16:31.522  5318  5318 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@82b5be1
+12-28 02:16:31.524  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@82b5be1 in: STARTED
+12-28 02:16:31.524  5318  5318 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@82b5be1
+12-28 02:16:31.526  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@82b5be1 in: RESUMED
+12-28 02:16:31.526  5318  5318 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@82b5be1
+12-28 02:16:31.548  5318  5365 D EGL_emulation: app_time_stats: avg=317.05ms min=60.66ms max=1215.23ms count=5
+12-28 02:16:31.559   910   961 D SplashScreenView: Build android.window.SplashScreenView{dfc7fe9 V.E...... ......ID 0,0-0,0}
+12-28 02:16:31.559   910   961 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 02:16:31.559   910   961 D SplashScreenView: Branding: view: android.view.View{ab1a46e G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 02:16:31.562  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@82b5be1 in: PAUSED
+12-28 02:16:31.563  5318  5318 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@82b5be1
+12-28 02:16:31.578   426   426 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 02:16:31.649  5407  5427 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 02:16:31.889  1113  1451 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 02:16:31.889  1113  1451 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 02:16:31.927  1955  1955 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-28 02:16:31.952  1955  2737 I A       : Using proto config with mendel
+12-28 02:16:31.953  1955  2737 I A       : Using proto config with mendel
+12-28 02:16:31.970  1185  1185 W TextView: onProvideContentCaptureStructure(): calling assumeLayout()
+12-28 02:16:31.980  1827  2100 I AiAiEcho: Predicting[0]:
+12-28 02:16:31.980  1827  2100 I AiAiEcho: EchoTargets:
+12-28 02:16:31.980  1827  2100 I AiAiEcho: Filtered by AiAi flag check:
+12-28 02:16:31.980  1827  2100 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-28 02:16:31.981  1827  2100 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 02:16:31.998   549  1844 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-28 02:16:32.029  1185  2584 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=641, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@74cfca8
+12-28 02:16:32.164  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@82b5be1 in: STOPPED
+12-28 02:16:32.169  5318  5318 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@82b5be1
+12-28 02:16:32.171  1185  1185 D SearchTargetUtil:  query= size=15
+12-28 02:16:32.174  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=new jeep trademark rumors,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=new jeep trademark rumors searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: cf3f3e1f-f621-474f-b360-1474ccd5e931
+12-28 02:16:32.174  1185  1185 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=denny hamlin nascar cup series,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=denny hamlin nascar cup series searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d6e3d5da-6908-4b9d-87dc-e5f6d36b8e88
+12-28 02:16:32.174  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=crave drama season 2 2027,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=crave drama season 2 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: db8b0552-1dd8-4067-8284-a1eed34bdd0c
+12-28 02:16:32.174  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=affectionate golden retriever response,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=affectionate golden retriever response searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 81f9959b-3432-4c1e-8618-083fe7a96a4d
+12-28 02:16:32.174  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=moon jupiter mars,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=moon jupiter mars searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7cb9a9b2-3e94-4898-b707-53dbfee9b125
+12-28 02:16:32.174  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pokemon winds and waves gameplay leaks,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=pokemon winds and waves gameplay leaks searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f48773c7-ffab-4a42-a054-b07519910b2e
+12-28 02:16:32.174  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=illinois man dies from tick bite,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=illinois man dies from tick bite searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 80e1d1df-9abd-4cc9-8fc4-89865d86dcf7
+12-28 02:16:32.175  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nfl football playoff picture,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=nfl football playoff picture searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: b2e030b9-4f6b-40a6-b102-e4aa3c0afee6
+12-28 02:16:32.175  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nyc teacher,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=nyc teacher searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: e44275c2-125b-4b41-bc7b-1fb6d7be3475
+12-28 02:16:32.175  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=kate middleton christmas day,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=kate middleton christmas day searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f85daab1-0bba-49b8-a07f-11e3425a028b
+12-28 02:16:32.175  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=springer nature cybersecurity incident,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=springer nature cybersecurity incident searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7be01593-18ec-469d-a38a-64bdf88e6cc6
+12-28 02:16:32.175  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=roman telescope stars galaxy photo,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=roman telescope stars galaxy photo searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 245f876e-31ae-443e-97da-12eda78d0254
+12-28 02:16:32.175  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=chainsaw man ps5 ssd,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=chainsaw man ps5 ssd searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 09e3a61f-d206-4d71-a67e-b57ae0c32e0c
+12-28 02:16:32.175  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=alan ritchson netflix thriller,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=alan ritchson netflix thriller searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a5c52585-3641-4151-adfd-7766e031947c
+12-28 02:16:32.175  1185  1185 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=air france boeing 777,group_id=web600680,response_id=832ef007-2315-48d3-8150-e71bd8710e87,support_query_builder=false,} searchAction=air france boeing 777 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 52678a68-1470-4a43-96d7-c0ca9ea7d0d0
+12-28 02:16:32.206  5318  5318 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@82b5be1 in: DESTROYED
+12-28 02:16:32.211  5318  5318 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-28 02:16:32.218  5318  5356 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@6e3c971]
+12-28 02:16:32.262   549  1012 W InputManager-JNI: Input channel object '36b3a25 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-28 02:16:32.269  5318  5356 I TestRunner: finished: theDrawerItselfAtFontScale2(com.drbadr.myclinic.layout.FontScaleSweepTest)

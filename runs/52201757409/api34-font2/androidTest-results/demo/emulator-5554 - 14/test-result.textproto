@@ -1,0 +1,3215 @@
+# 2026-12-28T02:16:22.569002800Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 160
+}
+test_status: FAILED
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "the_doctor_still_sees_everything"
+    start_time {
+      seconds: 1798423869
+      nanos: 51000000
+    }
+    end_time {
+      seconds: 1798423880
+      nanos: 366000000
+    }
+  }
+  test_status: FAILED
+  error {
+    error_message: "java.lang.IllegalStateException: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs\nat androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release(TestOwner.kt:87)\nat androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release$default(TestOwner.kt:81)\nat androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes(SemanticsNodeInteraction.kt:256)\nat androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes$default(SemanticsNodeInteraction.kt:249)\nat com.drbadr.myclinic.AssistantBookCheckinTest.money(AssistantBookCheckinTest.kt:95)\nat com.drbadr.myclinic.AssistantBookCheckinTest.the_doctor_still_sees_everything(AssistantBookCheckinTest.kt:343)\n"
+    error_type: "java.lang.IllegalStateException"
+    stack_trace: "java.lang.IllegalStateException: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs\nat androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release(TestOwner.kt:87)\nat androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release$default(TestOwner.kt:81)\nat androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes(SemanticsNodeInteraction.kt:256)\nat androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes$default(SemanticsNodeInteraction.kt:249)\nat com.drbadr.myclinic.AssistantBookCheckinTest.money(AssistantBookCheckinTest.kt:95)\nat com.drbadr.myclinic.AssistantBookCheckinTest.the_doctor_still_sees_everything(AssistantBookCheckinTest.kt:343)\n"
+  }
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-the_doctor_still_sees_everything.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "without_the_money_key_a_discount_is_refused"
+    start_time {
+      seconds: 1798423880
+      nanos: 608000000
+    }
+    end_time {
+      seconds: 1798423888
+      nanos: 250000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-without_the_money_key_a_discount_is_refused.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_can_still_work_the_queue"
+    start_time {
+      seconds: 1798423888
+      nanos: 310000000
+    }
+    end_time {
+      seconds: 1798423893
+      nanos: 678000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_can_still_work_the_queue.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_sees_no_amounts_in_the_discounts_tab"
+    start_time {
+      seconds: 1798423893
+      nanos: 787000000
+    }
+    end_time {
+      seconds: 1798423898
+      nanos: 280000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_sees_no_amounts_in_the_discounts_tab.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_cannot_restore_or_export_a_backup"
+    start_time {
+      seconds: 1798423898
+      nanos: 285000000
+    }
+    end_time {
+      seconds: 1798423904
+      nanos: 161000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_cannot_restore_or_export_a_backup.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_can_still_pick_a_patient_to_book"
+    start_time {
+      seconds: 1798423904
+      nanos: 192000000
+    }
+    end_time {
+      seconds: 1798423912
+      nanos: 431000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_can_still_pick_a_patient_to_book.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_cannot_edit_the_medicine_list"
+    start_time {
+      seconds: 1798423912
+      nanos: 483000000
+    }
+    end_time {
+      seconds: 1798423918
+      nanos: 63000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_cannot_edit_the_medicine_list.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_cannot_open_accounts"
+    start_time {
+      seconds: 1798423918
+      nanos: 101000000
+    }
+    end_time {
+      seconds: 1798423921
+      nanos: 259000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_cannot_open_accounts.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_cannot_open_expenses"
+    start_time {
+      seconds: 1798423921
+      nanos: 275000000
+    }
+    end_time {
+      seconds: 1798423923
+      nanos: 939000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_cannot_open_expenses.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_cannot_open_todays_collections"
+    start_time {
+      seconds: 1798423923
+      nanos: 941000000
+    }
+    end_time {
+      seconds: 1798423927
+      nanos: 629000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_cannot_open_todays_collections.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "without_the_money_key_a_payment_from_the_file_is_refused"
+    start_time {
+      seconds: 1798423927
+      nanos: 659000000
+    }
+    end_time {
+      seconds: 1798423932
+      nanos: 54000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-without_the_money_key_a_payment_from_the_file_is_refused.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_cannot_open_supplies"
+    start_time {
+      seconds: 1798423932
+      nanos: 58000000
+    }
+    end_time {
+      seconds: 1798423936
+      nanos: 304000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_cannot_open_supplies.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_home_shows_no_money_but_still_shows_the_queue"
+    start_time {
+      seconds: 1798423936
+      nanos: 335000000
+    }
+    end_time {
+      seconds: 1798423940
+      nanos: 893000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_home_shows_no_money_but_still_shows_the_queue.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "the_doctor_still_gets_the_backup_card"
+    start_time {
+      seconds: 1798423940
+      nanos: 898000000
+    }
+    end_time {
+      seconds: 1798423946
+      nanos: 534000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-the_doctor_still_gets_the_backup_card.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app"
+    start_time {
+      seconds: 1798423946
+      nanos: 672000000
+    }
+    end_time {
+      seconds: 1798423950
+      nanos: 366000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "without_the_money_key_editing_money_is_refused"
+    start_time {
+      seconds: 1798423950
+      nanos: 369000000
+    }
+    end_time {
+      seconds: 1798423955
+      nanos: 688000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-without_the_money_key_editing_money_is_refused.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "a_non_admin_with_the_patients_key_still_does_not_get_the_backup_card"
+    start_time {
+      seconds: 1798423955
+      nanos: 706000000
+    }
+    end_time {
+      seconds: 1798423959
+      nanos: 774000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-a_non_admin_with_the_patients_key_still_does_not_get_the_backup_card.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_settings_opens_but_the_admin_sections_are_closed"
+    start_time {
+      seconds: 1798423959
+      nanos: 801000000
+    }
+    end_time {
+      seconds: 1798423964
+      nanos: 856000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_settings_opens_but_the_admin_sections_are_closed.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_cannot_open_the_payments_screen"
+    start_time {
+      seconds: 1798423964
+      nanos: 861000000
+    }
+    end_time {
+      seconds: 1798423967
+      nanos: 940000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_cannot_open_the_payments_screen.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_cannot_open_reports"
+    start_time {
+      seconds: 1798423967
+      nanos: 942000000
+    }
+    end_time {
+      seconds: 1798423972
+      nanos: 695000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_cannot_open_reports.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_sees_no_amounts_in_the_payments_tab"
+    start_time {
+      seconds: 1798423972
+      nanos: 776000000
+    }
+    end_time {
+      seconds: 1798423977
+      nanos: 379000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_sees_no_amounts_in_the_payments_tab.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AssistantBookCheckinTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "ana_cannot_open_a_patient_file_without_the_patients_key"
+    start_time {
+      seconds: 1798423977
+      nanos: 460000000
+    }
+    end_time {
+      seconds: 1798423982
+      nanos: 744000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.AssistantBookCheckinTest-ana_cannot_open_a_patient_file_without_the_patients_key.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CrossFrontEndTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "missingAFutureFollowUpDoesNotMoveItEarlier"
+    start_time {
+      seconds: 1798423982
+      nanos: 745000000
+    }
+    end_time {
+      seconds: 1798423989
+      nanos: 846000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.CrossFrontEndTest-missingAFutureFollowUpDoesNotMoveItEarlier.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CrossFrontEndTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "aFollowUpCreatedOnTheWebPageShowsThePatientsName"
+    start_time {
+      seconds: 1798423989
+      nanos: 874000000
+    }
+    end_time {
+      seconds: 1798423995
+      nanos: 634000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.CrossFrontEndTest-aFollowUpCreatedOnTheWebPageShowsThePatientsName.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CrossFrontEndTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "attendingAFollowUpPutsThePatientInTodaysQueue"
+    start_time {
+      seconds: 1798423995
+      nanos: 637000000
+    }
+    end_time {
+      seconds: 1798424001
+      nanos: 158000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.CrossFrontEndTest-attendingAFollowUpPutsThePatientInTodaysQueue.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CrossFrontEndTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "homeShowsTodaysBooking"
+    start_time {
+      seconds: 1798424001
+      nanos: 315000000
+    }
+    end_time {
+      seconds: 1798424005
+      nanos: 565000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.CrossFrontEndTest-homeShowsTodaysBooking.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CrossFrontEndTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "aCancelledBookingLeavesTodaysQueue"
+    start_time {
+      seconds: 1798424005
+      nanos: 619000000
+    }
+    end_time {
+      seconds: 1798424008
+      nanos: 449000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.CrossFrontEndTest-aCancelledBookingLeavesTodaysQueue.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CrossFrontEndTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "totalDebtTreatsALateOpenFollowUpAsStillInFollowUp"
+    start_time {
+      seconds: 1798424008
+      nanos: 526000000
+    }
+    end_time {
+      seconds: 1798424012
+      nanos: 170000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.CrossFrontEndTest-totalDebtTreatsALateOpenFollowUpAsStillInFollowUp.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FullAppSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "theSearchFieldOpensInTheWholeApp"
+    start_time {
+      seconds: 1798424012
+      nanos: 201000000
+    }
+    end_time {
+      seconds: 1798424021
+      nanos: 571000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.FullAppSearchTest-theSearchFieldOpensInTheWholeApp.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderBarTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "theThreeSitTogetherAtTheLeftOfTheBar"
+    start_time {
+      seconds: 1798424021
+      nanos: 776000000
+    }
+    end_time {
+      seconds: 1798424026
+      nanos: 216000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderBarTest-theThreeSitTogetherAtTheLeftOfTheBar.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderBarTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "thereIsNoRefreshButton"
+    start_time {
+      seconds: 1798424026
+      nanos: 242000000
+    }
+    end_time {
+      seconds: 1798424029
+      nanos: 121000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderBarTest-thereIsNoRefreshButton.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderBarTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "theSignedInNameIsShown"
+    start_time {
+      seconds: 1798424029
+      nanos: 148000000
+    }
+    end_time {
+      seconds: 1798424032
+      nanos: 59000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderBarTest-theSignedInNameIsShown.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderBarTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "theThreeActionsAreInTheHeader"
+    start_time {
+      seconds: 1798424032
+      nanos: 68000000
+    }
+    end_time {
+      seconds: 1798424035
+      nanos: 54000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderBarTest-theThreeActionsAreInTheHeader.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "anAssistantWithoutThePatientsKeyGetsNoSuggestions"
+    start_time {
+      seconds: 1798424035
+      nanos: 82000000
+    }
+    end_time {
+      seconds: 1798424039
+      nanos: 869000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-anAssistantWithoutThePatientsKeyGetsNoSuggestions.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "withoutTheArticleFindsTheNameStoredWithIt"
+    start_time {
+      seconds: 1798424040
+    }
+    end_time {
+      seconds: 1798424045
+      nanos: 728000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-withoutTheArticleFindsTheNameStoredWithIt.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "alefWithoutHamzaFindsHamzaBelow"
+    start_time {
+      seconds: 1798424045
+      nanos: 781000000
+    }
+    end_time {
+      seconds: 1798424051
+      nanos: 795000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-alefWithoutHamzaFindsHamzaBelow.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "alefWithoutHamzaFindsPlainAlef"
+    start_time {
+      seconds: 1798424051
+      nanos: 797000000
+    }
+    end_time {
+      seconds: 1798424057
+      nanos: 791000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-alefWithoutHamzaFindsPlainAlef.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "aStartsWithMatchIsNotPushedOutBySubstringHits"
+    start_time {
+      seconds: 1798424057
+      nanos: 793000000
+    }
+    end_time {
+      seconds: 1798424063
+      nanos: 482000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-aStartsWithMatchIsNotPushedOutBySubstringHits.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "shaddaInTheQueryIsIgnored"
+    start_time {
+      seconds: 1798424063
+      nanos: 484000000
+    }
+    end_time {
+      seconds: 1798424069
+      nanos: 198000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-shaddaInTheQueryIsIgnored.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "withTheArticleFindsTheNameStoredWithoutIt"
+    start_time {
+      seconds: 1798424069
+      nanos: 304000000
+    }
+    end_time {
+      seconds: 1798424074
+      nanos: 542000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-withTheArticleFindsTheNameStoredWithoutIt.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "anEmptyResultAfterAGoodReadSaysThereIsNoSuchPatient"
+    start_time {
+      seconds: 1798424074
+      nanos: 595000000
+    }
+    end_time {
+      seconds: 1798424079
+      nanos: 537000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-anEmptyResultAfterAGoodReadSaysThereIsNoSuchPatient.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "aPhoneWithDashesFindsThePatient"
+    start_time {
+      seconds: 1798424079
+      nanos: 615000000
+    }
+    end_time {
+      seconds: 1798424083
+      nanos: 553000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-aPhoneWithDashesFindsThePatient.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "theResultRowHasAreaOnScreen"
+    start_time {
+      seconds: 1798424083
+      nanos: 580000000
+    }
+    end_time {
+      seconds: 1798424089
+      nanos: 161000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-theResultRowHasAreaOnScreen.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "aTrailingSpaceDoesNotKillTheMatch"
+    start_time {
+      seconds: 1798424089
+      nanos: 163000000
+    }
+    end_time {
+      seconds: 1798424094
+      nanos: 840000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-aTrailingSpaceDoesNotKillTheMatch.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "aPhoneWithoutTheLeadingZeroFindsThePatient"
+    start_time {
+      seconds: 1798424094
+      nanos: 893000000
+    }
+    end_time {
+      seconds: 1798424099
+      nanos: 385000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-aPhoneWithoutTheLeadingZeroFindsThePatient.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "aFailedReadSaysSoInsteadOfShowingAnEmptyList"
+    start_time {
+      seconds: 1798424099
+      nanos: 386000000
+    }
+    end_time {
+      seconds: 1798424104
+      nanos: 178000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-aFailedReadSaysSoInsteadOfShowingAnEmptyList.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "tatweelInTheQueryIsIgnored"
+    start_time {
+      seconds: 1798424104
+      nanos: 335000000
+    }
+    end_time {
+      seconds: 1798424108
+      nanos: 327000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-tatweelInTheQueryIsIgnored.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "yehFindsAlefMaqsura"
+    start_time {
+      seconds: 1798424108
+      nanos: 353000000
+    }
+    end_time {
+      seconds: 1798424113
+      nanos: 761000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-yehFindsAlefMaqsura.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "arabicIndicDigitsFindThePhone"
+    start_time {
+      seconds: 1798424113
+      nanos: 789000000
+    }
+    end_time {
+      seconds: 1798424118
+      nanos: 150000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-arabicIndicDigitsFindThePhone.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "alefWithoutHamzaFindsHamzaOnAlef"
+    start_time {
+      seconds: 1798424118
+      nanos: 152000000
+    }
+    end_time {
+      seconds: 1798424122
+      nanos: 543000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-alefWithoutHamzaFindsHamzaOnAlef.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "aMedicineOrServiceNameBringsNoPatient"
+    start_time {
+      seconds: 1798424122
+      nanos: 545000000
+    }
+    end_time {
+      seconds: 1798424126
+      nanos: 903000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-aMedicineOrServiceNameBringsNoPatient.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "aQueryBeforeIdentityIsReadySaysItCannotReadPatients"
+    start_time {
+      seconds: 1798424126
+      nanos: 930000000
+    }
+    end_time {
+      seconds: 1798424131
+      nanos: 692000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-aQueryBeforeIdentityIsReadySaysItCannotReadPatients.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "hehFindsTehMarbuta"
+    start_time {
+      seconds: 1798424131
+      nanos: 693000000
+    }
+    end_time {
+      seconds: 1798424135
+      nanos: 784000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-hehFindsTehMarbuta.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "aFailedReadSaysItCannotReadPatients"
+    start_time {
+      seconds: 1798424135
+      nanos: 811000000
+    }
+    end_time {
+      seconds: 1798424140
+      nanos: 333000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-aFailedReadSaysItCannotReadPatients.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HeaderSearchTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "tappingTheSuggestionOpensThePatientFile"
+    start_time {
+      seconds: 1798424140
+      nanos: 411000000
+    }
+    end_time {
+      seconds: 1798424146
+      nanos: 61000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HeaderSearchTest-tappingTheSuggestionOpensThePatientFile.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HomeQueueTapTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "theFollowUpActionsAreFullSizeTargets"
+    start_time {
+      seconds: 1798424146
+      nanos: 63000000
+    }
+    end_time {
+      seconds: 1798424148
+      nanos: 531000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HomeQueueTapTest-theFollowUpActionsAreFullSizeTargets.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HomeQueueTapTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "newPatientRegistersAFileAndNoBooking"
+    start_time {
+      seconds: 1798424148
+      nanos: 557000000
+    }
+    end_time {
+      seconds: 1798424155
+      nanos: 673000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HomeQueueTapTest-newPatientRegistersAFileAndNoBooking.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HomeQueueTapTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "theQueueRowShowsTheMoveAfterOneTap"
+    start_time {
+      seconds: 1798424155
+      nanos: 674000000
+    }
+    end_time {
+      seconds: 1798424158
+      nanos: 750000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HomeQueueTapTest-theQueueRowShowsTheMoveAfterOneTap.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "HomeQueueTapTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "thePatientsScreenButtonRegistersAFileAndNoBooking"
+    start_time {
+      seconds: 1798424158
+      nanos: 754000000
+    }
+    end_time {
+      seconds: 1798424163
+      nanos: 940000000
+    }
+  }
+  test_status: FAILED
+  error {
+    error_message: "java.lang.AssertionError: \330\247\331\204\331\205\330\261\331\212\330\266 \330\247\330\252\330\263\330\254\331\204 expected:<5> but was:<4>\nat org.junit.Assert.fail(Assert.java:89)\nat org.junit.Assert.failNotEquals(Assert.java:835)\nat org.junit.Assert.assertEquals(Assert.java:120)\nat com.drbadr.myclinic.HomeQueueTapTest.thePatientsScreenButtonRegistersAFileAndNoBooking(HomeQueueTapTest.kt:107)\n"
+    error_type: "java.lang.AssertionError"
+    stack_trace: "java.lang.AssertionError: \330\247\331\204\331\205\330\261\331\212\330\266 \330\247\330\252\330\263\330\254\331\204 expected:<5> but was:<4>\nat org.junit.Assert.fail(Assert.java:89)\nat org.junit.Assert.failNotEquals(Assert.java:835)\nat org.junit.Assert.assertEquals(Assert.java:120)\nat com.drbadr.myclinic.HomeQueueTapTest.thePatientsScreenButtonRegistersAFileAndNoBooking(HomeQueueTapTest.kt:107)\n"
+  }
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.HomeQueueTapTest-thePatientsScreenButtonRegistersAFileAndNoBooking.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "LiveRefreshTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "aBookingDeletedOnAnotherClientStopsBeingOfferedHere"
+    start_time {
+      seconds: 1798424164
+      nanos: 187000000
+    }
+    end_time {
+      seconds: 1798424169
+      nanos: 867000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.LiveRefreshTest-aBookingDeletedOnAnotherClientStopsBeingOfferedHere.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "LiveRefreshTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "aPaymentTakenOnAnotherClientReachesTheOpenScreen"
+    start_time {
+      seconds: 1798424169
+      nanos: 869000000
+    }
+    end_time {
+      seconds: 1798424171
+      nanos: 471000000
+    }
+  }
+  test_status: FAILED
+  error {
+    error_message: "java.lang.NullPointerException: Attempt to invoke interface method \'void androidx.compose.runtime.MutableState.setValue(java.lang.Object)\' on a null object reference\nat com.drbadr.myclinic.ui.AppState.setBadDates(App.kt:1528)\nat com.drbadr.myclinic.ui.AppState.bumpRevision(App.kt:603)\nat com.drbadr.myclinic.ui.AppState._init_$lambda$1(App.kt:263)\nat com.drbadr.myclinic.ui.AppState.$r8$lambda$OFCaDXaXfteR5PSy-7BOyaPNNBE(Unknown Source:0)\nat com.drbadr.myclinic.ui.AppState$$ExternalSyntheticLambda2.invoke(D8$$SyntheticClass:0)\nat com.drbadr.myclinic.core.FirestoreRepo.attachLive$lambda$1(FirestoreRepo.kt:137)\nat com.drbadr.myclinic.core.FirestoreRepo.$r8$lambda$oG1Lu2hk3ukknNSGF07nlTdQ2T4(Unknown Source:0)\nat com.drbadr.myclinic.core.FirestoreRepo$$ExternalSyntheticLambda145.onEvent(D8$$SyntheticClass:0)\nat com.google.firebase.firestore.Query.lambda$addSnapshotListenerInternal$3$com-google-firebase-firestore-Query(Query.java:1176)\nat com.google.firebase.firestore.Query$$ExternalSyntheticLambda0.onEvent(D8$$SyntheticClass:0)\nat com.google.firebase.firestore.core.AsyncEventListener.lambda$onEvent$0$com-google-firebase-firestore-core-AsyncEventListener(AsyncEventListener.java:42)\nat com.google.firebase.firestore.core.AsyncEventListener$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)\nat android.os.Handler.handleCallback(Handler.java:958)\nat android.os.Handler.dispatchMessage(Handler.java:99)\nat android.os.Looper.loopOnce(Looper.java:205)\nat android.os.Looper.loop(Looper.java:294)\nat android.app.ActivityThread.main(ActivityThread.java:8177)\nat java.lang.reflect.Method.invoke(Native Method)\nat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)\nat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)\n"
+    error_type: "java.lang.NullPointerException"
+    stack_trace: "java.lang.NullPointerException: Attempt to invoke interface method \'void androidx.compose.runtime.MutableState.setValue(java.lang.Object)\' on a null object reference\nat com.drbadr.myclinic.ui.AppState.setBadDates(App.kt:1528)\nat com.drbadr.myclinic.ui.AppState.bumpRevision(App.kt:603)\nat com.drbadr.myclinic.ui.AppState._init_$lambda$1(App.kt:263)\nat com.drbadr.myclinic.ui.AppState.$r8$lambda$OFCaDXaXfteR5PSy-7BOyaPNNBE(Unknown Source:0)\nat com.drbadr.myclinic.ui.AppState$$ExternalSyntheticLambda2.invoke(D8$$SyntheticClass:0)\nat com.drbadr.myclinic.core.FirestoreRepo.attachLive$lambda$1(FirestoreRepo.kt:137)\nat com.drbadr.myclinic.core.FirestoreRepo.$r8$lambda$oG1Lu2hk3ukknNSGF07nlTdQ2T4(Unknown Source:0)\nat com.drbadr.myclinic.core.FirestoreRepo$$ExternalSyntheticLambda145.onEvent(D8$$SyntheticClass:0)\nat com.google.firebase.firestore.Query.lambda$addSnapshotListenerInternal$3$com-google-firebase-firestore-Query(Query.java:1176)\nat com.google.firebase.firestore.Query$$ExternalSyntheticLambda0.onEvent(D8$$SyntheticClass:0)\nat com.google.firebase.firestore.core.AsyncEventListener.lambda$onEvent$0$com-google-firebase-firestore-core-AsyncEventListener(AsyncEventListener.java:42)\nat com.google.firebase.firestore.core.AsyncEventListener$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)\nat android.os.Handler.handleCallback(Handler.java:958)\nat android.os.Handler.dispatchMessage(Handler.java:99)\nat android.os.Looper.loopOnce(Looper.java:205)\nat android.os.Looper.loop(Looper.java:294)\nat android.app.ActivityThread.main(ActivityThread.java:8177)\nat java.lang.reflect.Method.invoke(Native Method)\nat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)\nat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)\n"
+  }
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.LiveRefreshTest-aPaymentTakenOnAnotherClientReachesTheOpenScreen.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}
+issue {
+  namespace {
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  severity: SEVERE
+  code: 1
+  name: "INSTRUMENTATION_FAILED"
+  message: "Test run failed to complete. Instrumentation run failed due to Process crashed."
+}
+issue {
+  severity: SEVERE
+  message: "Logcat of last crash: \nProcess: com.drbadr.myclinic.demo, PID: 4759\njava.lang.NullPointerException: Attempt to invoke interface method \'void androidx.compose.runtime.MutableState.setValue(java.lang.Object)\' on a null object reference\n\tat com.drbadr.myclinic.ui.AppState.setBadDates(App.kt:1528)\n\tat com.drbadr.myclinic.ui.AppState.bumpRevision(App.kt:603)\n\tat com.drbadr.myclinic.ui.AppState._init_$lambda$1(App.kt:263)\n\tat com.drbadr.myclinic.ui.AppState.$r8$lambda$OFCaDXaXfteR5PSy-7BOyaPNNBE(Unknown Source:0)\n\tat com.drbadr.myclinic.ui.AppState$$ExternalSyntheticLambda2.invoke(D8$$SyntheticClass:0)\n\tat com.drbadr.myclinic.core.FirestoreRepo.attachLive$lambda$1(FirestoreRepo.kt:137)\n\tat com.drbadr.myclinic.core.FirestoreRepo.$r8$lambda$oG1Lu2hk3ukknNSGF07nlTdQ2T4(Unknown Source:0)\n\tat com.drbadr.myclinic.core.FirestoreRepo$$ExternalSyntheticLambda145.onEvent(D8$$SyntheticClass:0)\n\tat com.google.firebase.firestore.Query.lambda$addSnapshotListenerInternal$3$com-google-firebase-firestore-Query(Query.java:1176)\n\tat com.google.firebase.firestore.Query$$ExternalSyntheticLambda0.onEvent(D8$$SyntheticClass:0)\n\tat com.google.firebase.firestore.core.AsyncEventListener.lambda$onEvent$0$com-google-firebase-firestore-core-AsyncEventListener(AsyncEventListener.java:42)\n\tat com.google.firebase.firestore.core.AsyncEventListener$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)\n\tat android.os.Handler.handleCallback(Handler.java:958)\n\tat android.os.Handler.dispatchMessage(Handler.java:99)\n\tat android.os.Looper.loopOnce(Looper.java:205)\n\tat android.os.Looper.loop(Looper.java:294)\n\tat android.app.ActivityThread.main(ActivityThread.java:8177)\n\tat java.lang.reflect.Method.invoke(Native Method)\n\tat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)\n\tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)\n"
+}

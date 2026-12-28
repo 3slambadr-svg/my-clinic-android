@@ -1,0 +1,182 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDemoBuild UP-TO-DATE
+> Task :app:generateDemoBuildConfig UP-TO-DATE
+> Task :app:checkDemoAarMetadata UP-TO-DATE
+> Task :app:generateDemoResValues UP-TO-DATE
+> Task :app:mapDemoSourceSetPaths UP-TO-DATE
+> Task :app:generateDemoResources UP-TO-DATE
+> Task :app:mergeDemoResources UP-TO-DATE
+> Task :app:packageDemoResources UP-TO-DATE
+> Task :app:parseDemoLocalResources UP-TO-DATE
+> Task :app:createDemoCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDemo UP-TO-DATE
+> Task :app:processDemoMainManifest UP-TO-DATE
+> Task :app:processDemoManifest UP-TO-DATE
+> Task :app:processDemoManifestForPackage UP-TO-DATE
+> Task :app:processDemoResources UP-TO-DATE
+> Task :app:compileDemoKotlin UP-TO-DATE
+> Task :app:javaPreCompileDemo UP-TO-DATE
+> Task :app:compileDemoJavaWithJavac UP-TO-DATE
+> Task :app:bundleDemoClassesToCompileJar UP-TO-DATE
+> Task :app:preDemoAndroidTestBuild SKIPPED
+> Task :app:processDemoAndroidTestManifest UP-TO-DATE
+> Task :app:generateDemoAndroidTestBuildConfig UP-TO-DATE
+> Task :app:checkDemoAndroidTestAarMetadata UP-TO-DATE
+> Task :app:generateDemoAndroidTestResValues UP-TO-DATE
+> Task :app:mapDemoAndroidTestSourceSetPaths UP-TO-DATE
+> Task :app:generateDemoAndroidTestResources UP-TO-DATE
+> Task :app:mergeDemoAndroidTestResources UP-TO-DATE
+> Task :app:processDemoAndroidTestResources UP-TO-DATE
+> Task :app:compileDemoAndroidTestKotlin UP-TO-DATE
+> Task :app:javaPreCompileDemoAndroidTest UP-TO-DATE
+> Task :app:compileDemoAndroidTestJavaWithJavac UP-TO-DATE
+> Task :app:mergeDemoShaders UP-TO-DATE
+> Task :app:compileDemoShaders NO-SOURCE
+> Task :app:generateDemoAssets UP-TO-DATE
+> Task :app:mergeDemoAssets UP-TO-DATE
+> Task :app:compressDemoAssets UP-TO-DATE
+> Task :app:desugarDemoFileDependencies UP-TO-DATE
+> Task :app:dexBuilderDemo UP-TO-DATE
+> Task :app:mergeDemoGlobalSynthetics UP-TO-DATE
+> Task :app:processDemoJavaRes UP-TO-DATE
+> Task :app:mergeDemoJavaResource UP-TO-DATE
+> Task :app:checkDemoDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDemo UP-TO-DATE
+> Task :app:mergeLibDexDemo UP-TO-DATE
+> Task :app:mergeProjectDexDemo UP-TO-DATE
+> Task :app:mergeDemoJniLibFolders UP-TO-DATE
+> Task :app:mergeDemoNativeLibs UP-TO-DATE
+> Task :app:stripDemoDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDemo UP-TO-DATE
+> Task :app:writeDemoAppMetadata UP-TO-DATE
+> Task :app:writeDemoSigningConfigVersions UP-TO-DATE
+> Task :app:packageDemo UP-TO-DATE
+> Task :app:createDemoApkListingFileRedirect UP-TO-DATE
+> Task :app:mergeDemoAndroidTestShaders UP-TO-DATE
+> Task :app:compileDemoAndroidTestShaders NO-SOURCE
+> Task :app:generateDemoAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDemoAndroidTestAssets UP-TO-DATE
+> Task :app:compressDemoAndroidTestAssets UP-TO-DATE
+> Task :app:desugarDemoAndroidTestFileDependencies UP-TO-DATE
+> Task :app:dexBuilderDemoAndroidTest UP-TO-DATE
+> Task :app:mergeDemoAndroidTestGlobalSynthetics UP-TO-DATE
+> Task :app:processDemoAndroidTestJavaRes UP-TO-DATE
+> Task :app:mergeDemoAndroidTestJavaResource UP-TO-DATE
+> Task :app:checkDemoAndroidTestDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDemoAndroidTest UP-TO-DATE
+> Task :app:mergeLibDexDemoAndroidTest UP-TO-DATE
+> Task :app:mergeProjectDexDemoAndroidTest UP-TO-DATE
+> Task :app:mergeDemoAndroidTestJniLibFolders UP-TO-DATE
+> Task :app:mergeDemoAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDemoAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDemoAndroidTest UP-TO-DATE
+> Task :app:writeDemoAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :app:packageDemoAndroidTest UP-TO-DATE
+> Task :app:createDemoAndroidTestApkListingFileRedirect UP-TO-DATE
+[EmulatorConsole]: Failed to start Emulator console for 5554
+
+> Task :app:connectedDemoAndroidTest
+Starting 160 tests on emulator-5554 - 14
+
+emulator-5554 - 14 Tests 0/160 completed. (0 skipped) (0 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.AssistantBookCheckinTest > the_doctor_still_sees_everything[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.IllegalStateException: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release(TestOwner.kt:87)
+
+emulator-5554 - 14 Tests 2/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 4/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 5/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 7/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 10/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 12/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 14/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 16/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 19/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 21/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 22/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 24/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 27/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 28/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 31/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 33/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 35/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 37/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 38/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 40/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 42/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 44/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 47/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 49/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 51/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 53/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 56/160 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 58/160 completed. (0 skipped) (1 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.HomeQueueTapTest > thePatientsScreenButtonRegistersAFileAndNoBooking[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: المريض اتسجل expected:<5> but was:<4>
+	at org.junit.Assert.fail(Assert.java:89)
+
+emulator-5554 - 14 Tests 59/160 completed. (0 skipped) (2 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.LiveRefreshTest > aPaymentTakenOnAnotherClientReachesTheOpenScreen[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.NullPointerException: Attempt to invoke interface method 'void androidx.compose.runtime.MutableState.setValue(java.lang.Object)' on a null object reference
+	at com.drbadr.myclinic.ui.AppState.setBadDates(App.kt:1528)
+
+emulator-5554 - 14 Tests 61/160 completed. (0 skipped) (3 failed)
+Finished 61 tests on emulator-5554 - 14
+
+> Task :app:connectedDemoAndroidTest
+Tests on emulator-5554 - 14 failed: There was 3 failure(s).
+Test run failed to complete. Instrumentation run failed due to Process crashed.
+Logcat of last crash: 
+Process: com.drbadr.myclinic.demo, PID: 4759
+java.lang.NullPointerException: Attempt to invoke interface method 'void androidx.compose.runtime.MutableState.setValue(java.lang.Object)' on a null object reference
+	at com.drbadr.myclinic.ui.AppState.setBadDates(App.kt:1528)
+	at com.drbadr.myclinic.ui.AppState.bumpRevision(App.kt:603)
+	at com.drbadr.myclinic.ui.AppState._init_$lambda$1(App.kt:263)
+	at com.drbadr.myclinic.ui.AppState.$r8$lambda$OFCaDXaXfteR5PSy-7BOyaPNNBE(Unknown Source:0)
+	at com.drbadr.myclinic.ui.AppState$$ExternalSyntheticLambda2.invoke(D8$$SyntheticClass:0)
+	at com.drbadr.myclinic.core.FirestoreRepo.attachLive$lambda$1(FirestoreRepo.kt:137)
+	at com.drbadr.myclinic.core.FirestoreRepo.$r8$lambda$oG1Lu2hk3ukknNSGF07nlTdQ2T4(Unknown Source:0)
+	at com.drbadr.myclinic.core.FirestoreRepo$$ExternalSyntheticLambda145.onEvent(D8$$SyntheticClass:0)
+	at com.google.firebase.firestore.Query.lambda$addSnapshotListenerInternal$3$com-google-firebase-firestore-Query(Query.java:1176)
+	at com.google.firebase.firestore.Query$$ExternalSyntheticLambda0.onEvent(D8$$SyntheticClass:0)
+	at com.google.firebase.firestore.core.AsyncEventListener.lambda$onEvent$0$com-google-firebase-firestore-core-AsyncEventListener(AsyncEventListener.java:42)
+	at com.google.firebase.firestore.core.AsyncEventListener$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+	at android.os.Handler.handleCallback(Handler.java:958)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:205)
+	at android.os.Looper.loop(Looper.java:294)
+	at android.app.ActivityThread.main(ActivityThread.java:8177)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+
+
+> Task :app:connectedDemoAndroidTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798423819285.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:connectedDemoAndroidTest'.
+> There were failing tests. See the report at: file:///home/runner/work/my-clinic-android/my-clinic-android/app/build/reports/androidTests/connected/demo/index.html
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 6m 13s
+67 actionable tasks: 1 executed, 66 up-to-date
