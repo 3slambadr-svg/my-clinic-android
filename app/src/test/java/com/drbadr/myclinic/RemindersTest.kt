@@ -316,7 +316,12 @@ class RemindersTest {
 
         val assistant = EventDetails.payment(Role.ASSISTANT, "منى", "400 ج.م", "كاش", "أحمد")
         assertEquals("دفعة جديدة — منى", assistant.first)
-        assertEquals("400 ج.م", assistant.second)
+        // المساعد مابيشوفش مبلغ ولا طريقة — لا في إشعار ولا في السجل (`8da4775`).
+        // التوقع القديم هنا كان `assertEquals("400 ج.م", assistant.second)`، يعني كان
+        // بيثبّت التسريب نفسه كسلوك مطلوب ويحوّل إصلاحه لأحمر.
+        assertFalse(assistant.second.contains("ج.م"))
+        assertFalse(assistant.second.contains("كاش"))
+        assertEquals("سجّلها أحمد", assistant.second)
     }
 
     @Test
