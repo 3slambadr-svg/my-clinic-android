@@ -345,14 +345,25 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                             "ابحث عن مريض بالاسم أو الرقم",
                                             style = TextStyle(fontSize = 17.sp, color = p.muted),
                                             maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                            overflow = TextOverflow.Ellipsis,
+                                            // **في نص الخانة** (طلبه 29/12 00:18): كان
+                                            // ملزوق في ناحية العدسة وسايب فراغ كبير على
+                                            // الناحية التانية، فالشكل بيبان مكسور.
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                            modifier = Modifier.fillMaxWidth()
                                         )
                                     }
                                     BasicTextField(
                                         value = q,
                                         onValueChange = { q = it },
                                         singleLine = true,
-                                        textStyle = TextStyle(fontSize = 17.sp, color = p.text),
+                                        textStyle = TextStyle(
+                                            fontSize = 17.sp,
+                                            color = p.text,
+                                            // نفس مكان الوقوف: اللي بيكتب بيكمّل في نص
+                                            // الخانة، مش ينط من ناحية لناحية.
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                        ),
                                         cursorBrush = SolidColor(p.primaryDark),
                                         modifier = Modifier.fillMaxWidth()
                                             .focusRequester(focus)
