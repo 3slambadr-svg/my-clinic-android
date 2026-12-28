@@ -1523,7 +1523,13 @@ private fun BookingFormDialog(
                     // ---------- الميعاد
                     Spacer(Modifier.height(10.dp))
                     Text("الميعاد", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // زرارين التاريخ والوقت في صف ثابت: `SmallButton` بيكتب سطر واحد
+                    // (`maxLines = 1, softWrap = false`)، فعند 2.0 الأول بياخد الصف كله
+                    // والتاني بيتقصّ من غير نقط. `FlowRow` بينزل التاني سطر لوحده.
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         SmallButton("التاريخ: " + Fmt.date(date), "booking_date") { dateOpen = true }
                         SmallButton("الوقت: " + Fmt.time(atOf(date, hour, minute)), "booking_time") { timeOpen = true }
                     }

@@ -3,7 +3,8 @@ package com.drbadr.myclinic.ui
 import android.content.ActivityNotFoundException
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +36,7 @@ import com.drbadr.myclinic.core.Wa
  * النص من `supplyTemplate` بتاع العيادة، والأصناف اللي حالتها «مطلوب» بس —
  * نفس `supplyMessage` في الصفحة.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StoreOrderButtons(
     local: SuppliesLocal,
@@ -46,7 +48,12 @@ fun StoreOrderButtons(
     var line by remember { mutableStateOf<String?>(null) }
     var confirmSent by remember { mutableStateOf(false) }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // الزرارين في صف ثابت بدون وزن: «ابعت الطلب (N)» بياخد اللي محتاجه، و«تم الإرسال»
+    // بيتزنق في اللي فاضل — وعند 2.0 مفيش فاضل. `FlowRow` بينزل التاني سطر لوحده.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         Button(onClick = {
             val intent = Wa.intent(store.whatsapp, local.orderText(store.id, items), business = false)
             if (intent == null) {

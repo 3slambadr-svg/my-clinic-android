@@ -2,6 +2,8 @@ package com.drbadr.myclinic.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -198,6 +200,7 @@ fun RxEmpty(text: String) {
 }
 
 /** الرفض بسبب الصلاحية: الشاشة بتفتح وتقول السبب وجنبه فعل (SPEC 3.2). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RxRefused(state: AppState, ready: IdentityState.Ready?) {
     Card(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -212,7 +215,13 @@ fun RxRefused(state: AppState, ready: IdentityState.Ready?) {
             if (ready != null && ready.role == Role.ADMIN) {
                 Button(onClick = { state.open(Route.Settings) }) { Text("افتح الإعدادات ← المستخدمين") }
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // زرارين في صف ثابت: التاني («اطلب من الدكتور يفعّلها») أطول من المساحة
+                // اللي بيفضل بعد الأول عند 2.0، فكان بيتزنق لكلمة مقطوعة ومش مقروء.
+                // `FlowRow` بينزله سطر لوحده — نفس اللي باقي الشاشات بتعمله.
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Button(onClick = { state.open(Route.Home) }) { Text("روح للرئيسية") }
                     OutlinedButton(onClick = { state.open(Route.Settings) }) { Text("اطلب من الدكتور يفعّلها") }
                 }

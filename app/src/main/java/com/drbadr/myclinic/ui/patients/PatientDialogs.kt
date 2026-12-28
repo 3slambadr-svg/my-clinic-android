@@ -2,7 +2,8 @@ package com.drbadr.myclinic.ui.patients
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -102,7 +103,10 @@ fun AddVisitDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text("زيارة / خدمة") },
         text = {
-            Column {
+            // قايمة الخدمات بتطول مع قايمة أسعار العيادة، وعند 2.0 كل زرار بيطول كمان.
+            // من غير تمرير، الخدمات اللي تحت بتتقص ومش بتتوصل أصلاً — نفس اللي
+            // `PayMethodList` بيعمله في حوار الدفعة (تمرير جوّه الحوار).
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (services.isEmpty()) Text("مفيش خدمات في قايمة الأسعار لسه.")
                 services.forEach { s ->
                     val on = s.id in picked.value
@@ -293,6 +297,7 @@ fun AddDiscountDialog(
 }
 
 /** «+ متابعة»: فترات القديم + تاريخ بإيدك، و everyDays عشان التكرار يفضل زي ما هو. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AddFollowUpDialog(
     repo: ClinicRepo,
@@ -319,7 +324,15 @@ fun AddFollowUpDialog(
         title = { Text("متابعة") },
         text = {
             Column {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                // خمس فترات في صف واحد: على 1.0 بيسعوا، وعند 2.0 الكلمة بتضاعف
+                // والزرار معاها — الصف الثابت كان بيقصّ اللي آخره (واللي بيتقصّ
+                // مش بيتداس). `FlowRow` بينزلهم سطر جديد لما يخلصوا مساحة،
+                // والترتيب والكلام زي ما هما.
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     presets.forEach { (d, label) ->
                         OutlinedButton(onClick = { days = d }) {
                             Text((if (days == d) "✓ " else "") + label)

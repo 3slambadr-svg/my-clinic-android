@@ -121,7 +121,14 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(rx.patientName, style = MaterialTheme.typography.titleMedium)
+                // الاسم بياخد اللي فاضل بعد الزرارين (`weight`)، مش الأول. من غير وزن،
+                // الاسم الطويل عند 2.0 بياخد الصف كله و«طباعة» و«حفظ PDF» بياخدوا
+                // عرض صفر — يعني الزرارين موجودين في الشجرة ومش بيتداسوا. النص ما اتغيرش.
+                Text(
+                    rx.patientName,
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium
+                )
                 TextButton(onClick = {
                     // اللي بيتطبع هو ورقته نفسها (هيدر العيادة المطبوع في الصورة) على A4
                     // حقيقي — نفس اللي بيتبعت على واتساب، مش ورقة بهيدر تاني.

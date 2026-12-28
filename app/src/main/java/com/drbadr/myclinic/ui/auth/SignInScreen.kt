@@ -5,7 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,6 +66,7 @@ import com.drbadr.myclinic.ui.rememberKeptScroll
  * والبصمة مش هنا: الجلسة المحفوظة بتفتح على القفل بالبصمة (SPEC §3.3)، وشاشة الإيميل
  * والباسورد بتظهر بس لما الجلسة مش موجودة أو انتهت أو الحساب موقوف.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SignInScreen(state: AppState) {
     val ctx = LocalContext.current
@@ -158,7 +160,10 @@ fun SignInScreen(state: AppState) {
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // الربطين في صف واحد بدون وزن: الأول بياخد اللي محتاجه والتاني بياخد
+            // اللي فاضل — وعند 2.0 مفيش فاضل، فـ«نسيت كلمة السر» بتخرج بعرض صفر
+            // ومش بتتداس. `FlowRow` بينزل التاني سطر لوحده؛ على 1.0 الشكل زي ما هو.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     "مساعد جديد؟ اعمل حساب",
                     style = TextStyle(fontSize = TS.secondary, fontWeight = WeightBold, color = p.primaryDark),
