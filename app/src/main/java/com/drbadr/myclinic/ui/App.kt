@@ -70,6 +70,7 @@ import com.drbadr.myclinic.core.ClinicLiveService
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.DemoRepo
+import com.drbadr.myclinic.core.DeviceRegistry
 import com.drbadr.myclinic.core.Diagnostics
 import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Identity
@@ -101,6 +102,7 @@ import com.drbadr.myclinic.core.EventFeed
 import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.BackupSchedule
 import com.drbadr.myclinic.core.ReminderSchedule
+import com.drbadr.myclinic.core.ScreenBeat
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.ui.expenses.ExpensesTab
 import com.drbadr.myclinic.ui.auth.SignInScreen
@@ -412,6 +414,10 @@ class AppState(
      * إنه يلاقيه مقفول لما يرجع. ولو مفيش حساب داخل، مفيش حاجة تتقفل.
      */
     fun onForeground() {
+        // فيه كتابات قاعدة على التليفون؟ بيتقال هنا كمان لأن العامل اللي بيبعتها شرطه
+        // إن فيه شبكة — يعني بالظبط لما الشبكة تكون مقطوعة مابيشتغلش، والدكتور يقعد
+        // يوم كامل بيدخل بيانات وهو فاكر إنها اتزامنت.
+        appContext?.let { Outbox.checkStuck(it) }
         val after = lockAfterMinutes
         val since = backgroundedAt
         backgroundedAt = 0L
@@ -683,9 +689,12 @@ class AppState(
         identity = id
         if (shouldStartSession(id)) {
             val ready = id as IdentityState.Ready
+            // دور الجهاز من الهوية: الإشعارات اللي للمدير بس ([NotifyGate]) بتسأل عليه،
+            // ومن غير قراية زيادة ولا انتظار لتسجيل الإشعارات.
+            appContext?.let { DeviceRegistry.rememberRole(it, ready.role) }
             session.signIn(ready.uid)
             if (repo !is FirestoreRepo) {
-                val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
+                val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready)
                 repo = r
                 r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates(); rolloverNow() }
             }
@@ -703,8 +712,9 @@ class AppState(
         identity = id
         if (!shouldStartSession(id)) return
         val ready = id as IdentityState.Ready
+        appContext?.let { DeviceRegistry.rememberRole(it, ready.role) }
         session.signIn(ready.uid)
-        val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"))
+        val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready)
         repo = r
         r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates(); rolloverNow() }
         // بقى فيه حساب مفعّل: دلوقتي بس يبقى فيه حاجة تتزامن وتتنسخ وتتفكّر.
@@ -969,6 +979,17 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         if (!signedIn) {
             SignInScreen(state)
             return@MyClinicTheme
+        }
+
+        // كل انتقال بين الشاشات بيتقال: نبضة الحضور بتعرف الدكتور «هو فين دلوقتي»،
+        // والمساعد بياخد سطر في سجل الأحداث بيطلّع إشعار عند المدير — كلامه ٢٨/١٢:
+        // «وكل شاشه المساعد يدخلها في التطبيق تعرفني بيها». القفل مابيتقالش: شاشة
+        // القفل مش انتقال.
+        LaunchedEffect(state.route.toString(), state.locked) {
+            val ready = state.identity as? IdentityState.Ready
+            if (ready != null && !state.locked) {
+                ScreenBeat.enter(ready, state.route.toString(), state.route.title)
+            }
         }
 
         // البصمة الأول، زي التطبيق القديم: لو الجهاز بيقدر والقفل شغال، المحفّز بيتفتح

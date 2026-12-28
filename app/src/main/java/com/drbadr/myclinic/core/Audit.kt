@@ -1,0 +1,201 @@
+package com.drbadr.myclinic.core
+
+import android.content.Context
+import com.drbadr.myclinic.BuildConfig
+import com.google.firebase.firestore.DocumentChange
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.SetOptions
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
+
+/**
+ * سجل الأحداث اللي **مستندها نفسه مابيشيلش الخبر**: مسح ملف مريض.
+ *
+ * المشكلة: المريض لما بيتمسح، المستند اللي كان بيقول مين عدّله بيختفي معاه. المستمع
+ * على `patients` بيشوف «اتشال» وبس — مفيش اسم ولا صاحب، ومستند ممسوح مابيتقراش من
+ * نفسه. فالمدير مايعرفش مين مسح.
+ *
+ * الحل: الجهاز اللي بيمسح بيكتب مستند صغير في مجموعة `audit` **قبل** المسح، وفيه
+ * مين عملها واسم الملف. جهاز المدير بيقرا المجموعة دي ([AuditFeed]) ويحوّلها لإشعار.
+ *
+ * ليه مش حدث زي الحجز: الحجز بيتشاف بعد ما يتكتب، والمسح مابيسيبش حاجة تتشاف.
+ * والمجموعة صغيرة بطبعها: مستند لكل مسح، من غير أي صورة أو نسخة من بيانات العيادة —
+ * الاسم والحدث وبس.
+ *
+ * **اللي مابيتكتبش هنا عمدًا: أي مبلغ** — واسم المريض في حدث المسح بيتسجل في سجل
+ * التنبيهات المحلي على جهاز المدير، مش في نص الإشعار (SPEC 12.3).
+ */
+object Audit {
+
+    /** مجموعة السجل: `clinics/main2/audit/{uid}_{session}_{seq}`. */
+    const val COLLECTION = "audit"
+
+    const val KIND_SCREEN = "screen"
+    const val KIND_DELETE = "patient_delete"
+
+    private val seq = AtomicInteger(0)
+
+    /**
+     * معرّف الجلسة: عشوائي لكل فتحة تطبيق.
+     *
+     * ليه: «الانتقال» معناه حاجة حصلت في جلسة معيّنة. من غيره، نفس الشاشة في فتحة
+     * تانية كانت هتبان نفس الحدث، وإعادة الإرسال كانت هتخلي الإشعار القديم يرجع.
+     */
+    private val session: String by lazy { UUID.randomUUID().toString().replace("-", "").take(10) }
+
+    fun sessionId(): String = session
+
+    fun nextSeq(): Int = seq.incrementAndGet()
+
+    /**
+     * بيكتب حدث في السجل. بيرجّع معرّف المستند، أو null لو ماحصلش كتابة.
+     *
+     * مابيرميش استثناء أبدًا: السجل ده **ملحق** بالعملية اللي بيوصفها. لو الكتابة
+     * فشلت (شبكة، أو قاعدة بترفض المجموعة)، العملية نفسها (المسح، الانتقال) لازم
+     * تكمّل — والسبب بيتسجل في سجل الأخطاء عشان يبان.
+     */
+    fun write(
+        kind: String,
+        who: IdentityState.Ready?,
+        targetId: String = "",
+        targetName: String = "",
+        screen: String = ""
+    ): String? {
+        if (who == null) return null
+        if (BuildConfig.READ_ONLY) return null
+        if (!Cloud.isReady()) return null
+        val n = nextSeq()
+        val id = who.uid + "_" + session + "_" + n
+        val fields: Map<String, Any> = mapOf(
+            "kind" to kind,
+            "at" to System.currentTimeMillis(),
+            "byUid" to who.uid,
+            "by" to who.name.ifBlank { who.email },
+            "session" to session,
+            "seq" to n,
+            "screen" to screen,
+            "targetId" to targetId,
+            "targetName" to targetName
+        )
+        return try {
+            Cloud.db().document(Cloud.CLINIC_PATH).collection(Audit.COLLECTION).document(id)
+                .set(fields, SetOptions.merge())
+                .addOnFailureListener { e ->
+                    Diag.record(
+                        "AUDIT",
+                        "سجل التنبيهات مااتكتبش",
+                        e.message ?: e.javaClass.simpleName,
+                        alert = true
+                    )
+                }
+            id
+        } catch (e: Exception) {
+            Diag.record(
+                "AUDIT",
+                "سجل التنبيهات مااتكتبش",
+                e.message ?: e.javaClass.simpleName,
+                alert = true
+            )
+            null
+        }
+    }
+}
+
+/**
+ * قارئ السجل — على جهاز المدير بس: مستند في `audit` ← إشعار.
+ *
+ * ليه مستمع مش قراية دورية: التنبيه لازم يوصل في حدود ثانية زي الحجوزات، ومفيش
+ * سيرفر يبعته (الخطة المجانية، ومفيش Cloud Functions). المستمع بيقرا **الجديد بس**
+ * (آخر ساعة، `limit(50)`) — مش سحب كامل، ومفيش قراية وهو مقطوع.
+ *
+ * والتكرار: [EventLog] بيمسك معرّف كل مستند اتقال، فإعادة اللقطة (فتح التطبيق،
+ * رجوع الشبكة) مابتكرّرش إشعار.
+ */
+object AuditFeed {
+
+    /** نافذة القراءة: آخر ساعة. أوسع منها = سحب تاريخ على كل فتحة تطبيق. */
+    private const val WINDOW_MS = 60L * 60L * 1000L
+
+    /**
+     * الانتقالات الأقدم من كده مابتنبّهش لما التطبيق يتفتح.
+     *
+     * «هو فين دلوقتي» غير «كان فين من ساعة»: فتحة التطبيق بعد ساعتين مش معناها عشرين
+     * إشعار عن مساعد بيتنقل. المسح لأ — ده بيوصل مهما اتأخر.
+     */
+    private const val FRESH_SCREEN_MS = 10L * 60L * 1000L
+
+    private var reg: ListenerRegistration? = null
+
+    @Volatile
+    private var running = false
+
+    fun start(ctx: Context, uid: String) {
+        if (running) return
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
+        if (!Cloud.isReady() || uid.isBlank()) return
+        // المدير بس: ده شغل جهاز الدكتور، والمساعد مالوش دعوة بيه.
+        if (!NotifyGate.isManager(ctx)) return
+        running = true
+        val app = ctx.applicationContext ?: ctx
+        val since = System.currentTimeMillis() - WINDOW_MS
+        var first = true
+        reg = Cloud.db().document(Cloud.CLINIC_PATH).collection(Audit.COLLECTION)
+            .whereGreaterThan("at", since)
+            .orderBy("at", Query.Direction.DESCENDING)
+            .limit(50)
+            .addSnapshotListener { snap, error ->
+                if (error != null || snap == null) return@addSnapshotListener
+                // أول لقطة = اللي حصل والتطبيق مقفول. الانتقالات فيها بتتحاسب
+                // بالعمر ([FRESH_SCREEN_MS])، والمسح بيتقال مهما كان قديم.
+                val baseline = first
+                first = false
+                for (change in snap.documentChanges) {
+                    if (change.type == DocumentChange.Type.REMOVED) continue
+                    post(app, uid, change.document, baseline)
+                }
+            }
+    }
+
+    fun stop() {
+        reg?.remove()
+        reg = null
+        running = false
+    }
+
+    private fun post(ctx: Context, uid: String, doc: DocumentSnapshot, baseline: Boolean) {
+        val byUid = doc.getString("byUid").orEmpty()
+        // اللي عمله صاحب الجهاز ده مابيتقالوش على نفسه.
+        if (byUid.isBlank() || byUid == uid) return
+        val at = doc.getLong("at") ?: return
+        val key = EventLog.key(Audit.COLLECTION, doc.id, at.toString())
+        if (EventLog.wasSeen(ctx, key)) return
+        // العلامة قبل الإشعار: نفس قاعدة [EventFeed]، والحدث اللي بيتقال مابيتقالش مرتين.
+        EventLog.markSeen(ctx, key)
+        val kind = doc.getString("kind").orEmpty()
+        val by = doc.getString("by").orEmpty().ifBlank { "مساعد" }
+        when (kind) {
+            Audit.KIND_SCREEN -> {
+                val screen = doc.getString("screen").orEmpty()
+                if (screen.isBlank()) return
+                if (baseline && System.currentTimeMillis() - at > FRESH_SCREEN_MS) return
+                // اسم المساعد واسم الشاشة — مش اسم مريض ومش مبلغ (SPEC 12.3).
+                NotificationCenter.reminder(
+                    ctx, key,
+                    "المساعد في التطبيق",
+                    by + " · " + screen,
+                    "notifications",
+                    listOf(("انتقل: " + by) to screen)
+                )
+            }
+            Audit.KIND_DELETE -> NotificationCenter.reminder(
+                ctx, key,
+                "ملف مريض اتمسح",
+                "مسحه: " + by + " — افتح التنبيهات للتفاصيل",
+                "notifications",
+                listOf(("ملف مريض اتمسح: " + doc.getString("targetName").orEmpty()) to ("مسحه: " + by))
+            )
+        }
+    }
+}

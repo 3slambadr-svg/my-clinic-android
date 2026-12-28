@@ -47,7 +47,15 @@ class FirestoreRepo(
      * `FirebaseFirestore.getInstance()` بترجع المشروع الحقيقي — والتست بيقيس حاجة
      * تانية خالص وهو فاكر إنه بيقيس الطابور.
      */
-    private val injectedDb: FirebaseFirestore? = null
+    private val injectedDb: FirebaseFirestore? = null,
+    /**
+     * صاحب الجلسة اللي بيكتب — للتنبيهات اللي بتخص المدير بس ([Audit]).
+     *
+     * المستودع بيعرف الـ`uid` وبس، ومستند السجل محتاج **اسم** اللي عمل الحاجة عشان
+     * الدكتور يقرا «مين»، والاسم ده موجود في الهوية. مستودع بيتعمل في الشغل الخلفي
+     * (نسخة/تذكير) بيتبني من غير هوية، ومالوش مسح ملفات مريض أصلاً.
+     */
+    private val actor: IdentityState.Ready? = null
 ) : ClinicRepo, ClinicInfo {
 
     private val db: FirebaseFirestore get() = injectedDb ?: Cloud.db()
@@ -1387,6 +1395,17 @@ class FirestoreRepo(
 
     override fun deletePatient(id: String) {
         refuseWrite("مسح ملف مريض")
+        // سجل المسح **قبل** المسح. المريض لما يتمسح مابيسيبش مستند يتشاف، فده المكان
+        // الوحيد اللي المدير يعرف منه مين مسح وأنهي ملف. بيتكتب قبل أي حاجة تتحرك،
+        // ولو المسح نفسه فشل السجل بيفضل — إشعار عن مسح ماحصلش أهون من مسح بلا إشعار.
+        if (actor?.role == Role.ASSISTANT) {
+            Audit.write(
+                Audit.KIND_DELETE,
+                actor,
+                targetId = id,
+                targetName = patientList.firstOrNull { it.id == id }?.name.orEmpty()
+            )
+        }
         // الـ ids من المرآة **قبل** ما تتشال: لو القراءة من السحابة فشلت (ومن غير نت
         // بتفشل دايمًا)، دي الوسيلة الوحيدة اللي نعرف بيها دفعاته وحجوزاته عشان
         // تتسجل في الطابور. قبل كده المسح كان بيقول FAILED ومايدخلش الطابور خالص:

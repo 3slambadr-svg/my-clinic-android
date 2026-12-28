@@ -45,6 +45,10 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             "supplies", "followups", "discounts", "prescriptions"
         )
         private const val PREFS = "sync"
+
+        /** مفتاح إشعار «السحابة مش متزامنة»، وفاصله: مرة في الساعة. */
+        internal const val KEY_CLOUD = "cloud"
+        private const val CLOUD_GAP_MS = 60L * 60L * 1000L
         // المفتاح بيتغيّر مع الحقل: علامة قديمة اتحسبت على `updatedAt` مالهاش معنى
         // على `createdAt`، وخلطهم معناه إما حدث يعدي أو كل التاريخ القديم ينبّه مرة واحدة.
         private const val KEY = "created:"
@@ -87,6 +91,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         val read = mutableListOf<String>()
         // عدد المجموعات اللي كان ليها علامة، يعني اللي اتقرت فعلاً. صفر = أول جولة.
         var attempted = 0
+        // المجموعات اللي قرايتها فشلت في الجولة دي — أساس إشعار «السحابة مش متزامنة».
+        val failed = mutableListOf<String>()
 
         for (name in COLLECTIONS) {
             val mark = lastSync(applicationContext, signedIn.uid, name)
@@ -111,10 +117,30 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                 // الجولة دي، والجولة اللي بعدها من نفس النقطة — يعني صمت دايم ومفيش
                 // سبب ظاهر. بنسجّل ونكمل، وعلامتها هي بس اللي مابتتقدمش.
                 Diag.record("SYNC", "قراءة $name فشلت", e.message.orEmpty())
+                failed.add(name)
                 continue
             }
             if (snap.size() > 0) found[name] = snap.documents
             read.add(name)
+        }
+
+        // «السحابة مش متزامنة»: الجولة دي فيها قراية فشلت، فالأرقام اللي على التليفون
+        // ممكن تكون أقدم من السحابة. قبل كده كان الفشل بيتسجل في سجل الأخطاء وبس —
+        // الدكتور شايف التطبيق شغال ومحدش بيقوله إنه مش متزامن.
+        //
+        // والمرة: مفتاح واحد، مرة في الساعة، وبيرجع يبلّغ أول ما الجولة تنجح وتفشل
+        // تاني ([NotifyGate.clear]). من غير كده كان يوم شبكة وحشة = ٩٦ إشعار.
+        if (failed.isNotEmpty()) {
+            NotifyGate.once(
+                applicationContext,
+                KEY_CLOUD,
+                CLOUD_GAP_MS,
+                "السحابة مش متزامنة",
+                "قراية " + failed.size + " مجموعة فشلت — الأرقام اللي على التليفون ممكن تكون قديمة",
+                "diagnostics"
+            )
+        } else {
+            NotifyGate.clear(applicationContext, KEY_CLOUD)
         }
 
         // كل الاستعلامات اللي اتحاولت وقعت = جولة فاشلة، إعادة محاولة.
@@ -127,7 +153,9 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         // قراءة كاملة نجحت: دي الحقيقة اللي الشاشة بتعرضها.
         NotifyHealth.check(applicationContext, "المزامنة")
 
-        val events = found.filterKeys { it == "bookings" || it == "payments" }
+        // الخصم كمان: `discounts` في [EventFeed.WATCHED] ومستمع التطبيق المفتوح
+        // بيبلّغ عنه، فلو المزامنة مابلّغتش عنه كان بيضيع لما التطبيق مقفول.
+        val events = found.filterKeys { it == "bookings" || it == "payments" || it == "discounts" }
         if (events.isEmpty()) return Result.success()   // مفيش جديد: مفيش إشعار
 
         postEvents(events)

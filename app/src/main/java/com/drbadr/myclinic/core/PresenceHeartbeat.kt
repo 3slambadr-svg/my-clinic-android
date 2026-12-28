@@ -27,6 +27,22 @@ object PresenceHeartbeat {
     private var lastOnline: Boolean? = null
     private var lastWho: IdentityState.Ready? = null
 
+    /** الشاشة اللي هو عليها دلوقتي — بتتكتب في المستند مع كل نبضة. */
+    @Volatile
+    private var screen: String = ""
+
+    /**
+     * انتقال بين شاشة وشاشة: الحقل بيتغيّر، والنبضة الجاية بتكتبه على طول.
+     *
+     * من غير `lastAt = 0` كان المستند يفضل يقول الشاشة القديمة لحد النبضة الجاية
+     * (٢.٥ دقيقة)، والدكتور يفتح شاشة المستخدمين ويلاقي المساعد في مكانه القديم.
+     */
+    fun screenChanged(name: String) {
+        if (name.isBlank() || name == screen) return
+        screen = name
+        lastAt = 0L
+    }
+
     /** التطبيق بقى في المقدمة: لوب بيسأل كل [PresenceBeat.TICK_MS] ويكتب لو لزم. */
     fun start(scope: CoroutineScope, who: () -> IdentityState.Ready?) {
         if (job?.isActive == true) return
@@ -60,6 +76,7 @@ object PresenceHeartbeat {
                         "name" to who.name,
                         "email" to who.email,
                         "online" to online,
+                        "screen" to screen,
                         "at" to FieldValue.serverTimestamp()
                     ),
                     SetOptions.merge()

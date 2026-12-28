@@ -270,7 +270,15 @@ private fun SyncCard(
                             state.bumpRevision()
                             say("اتزامن")
                         } else {
-                            state.diag.record(Guards.SYNC, err ?: "مزامنة فشلت", "اتعرضت الرسالة للدكتور")
+                            // دوسة «زامن دلوقتي» فشلت: الدكتور طلبها بنفسه، فبيتبلّغ
+                            // بالرسالة اللي قدامه وكمان بإشعار — لو الشاشة اتقفل وهو
+                            // مش واخد باله، الفشل مايتوهش.
+                            com.drbadr.myclinic.core.Diag.record(
+                                Guards.SYNC,
+                                err ?: "مزامنة فشلت",
+                                "اتعرضت الرسالة للدكتور",
+                                alert = true
+                            )
                             state.bumpRevision()
                             say("المزامنة فشلت — السبب في سجل الأخطاء")
                         }

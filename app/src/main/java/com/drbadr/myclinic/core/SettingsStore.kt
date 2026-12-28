@@ -192,7 +192,8 @@ object SettingsStore {
                     d.id to Presence(
                         uid = d.id,
                         online = d.getBoolean("online") ?: false,
-                        atMillis = d.getTimestamp("at")?.toDate()?.time ?: 0L
+                        atMillis = d.getTimestamp("at")?.toDate()?.time ?: 0L,
+                        screen = d.getString("screen").orEmpty()
                     )
                 }
                 onDone(map, null)

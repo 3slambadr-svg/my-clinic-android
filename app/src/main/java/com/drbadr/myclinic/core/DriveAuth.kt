@@ -69,6 +69,12 @@ class DriveAuth(private val ctx: Context) : TokenSource {
         /** جوجل بتدي ساعة؛ بنسيب هامش 5 دقايق قبل الانتهاء. */
         private const val TOKEN_LIFE_MS = 55 * 60 * 1000L
 
+        /** مفتاح إشعار «درايف مش متوصل» — الباكب بيستخدمه هو كمان، فالفاصل واحد. */
+        internal const val KEY_DRIVE = "drive"
+
+        /** مرة كل ١٢ ساعة: الربط بيتحاول مع كل فتحة تطبيق، والإشعار مش سجل. */
+        internal const val DRIVE_GAP_MS = 12L * 60L * 60L * 1000L
+
         private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
         fun connected(c: Context): Boolean = prefs(c).getString(K_TOKEN, null) != null
@@ -146,6 +152,12 @@ class DriveAuth(private val ctx: Context) : TokenSource {
                 .apply()
             // السجل بيشيل الأرقام قبل ما يكتب، فبنسجّل سبب من غير كود.
             Diag.record("DRIVE", DriveFailure.diary(code), "درايف لسه مش متوصل")
+            // وإشعار: قبل كده كان الفشل في السجل وبس، والحساب يفضل من غير نسخة
+            // احتياطية أسبوع ومحدش قاله. المدير بس، ومرة كل ١٢ ساعة.
+            // وإلغاء شاشة الموافقة مابيتبلّغش — ده اختيار الدكتور، مش عطل.
+            if (code != DriveFailure.CANCELED && code != DriveFailure.CANCELLED_BY_USER) {
+                NotifyGate.once(c, KEY_DRIVE, DRIVE_GAP_MS, "درايف مش متوصل", why, "settings")
+            }
         }
 
         private fun failed(c: Context, code: Int?, raw: String?): Step.Failed {

@@ -3,6 +3,7 @@ package com.drbadr.myclinic.core
 import android.content.Context
 import com.google.firebase.firestore.DocumentSnapshot
 import kotlinx.coroutines.tasks.await
+import java.time.Instant
 import java.time.LocalDate
 
 /**
@@ -11,6 +12,10 @@ import java.time.LocalDate
  *
  * النص المسموح من [NotifyText]، والتفاصيل (اسم ومبلغ ومين سجّل) في السجل المحلي
  * من [EventDetails] — الدكتور بيشوف التفاصيل، والمساعد اسم ومبلغ بس.
+ *
+ * وفيه كمان الأحداث اللي **للمدير بس** (٢٨/١٢): تعديل ملف مريض وخصم. الاتنين
+ * مابيوصلوش لجهاز مساعد، واسم المريض والمبلغ فيهم بيتسجلوا في السجل المحلي مش في
+ * نص الإشعار — نفس قاعدة الحجز والدفعة بالحرف (SPEC 12.3، فحص S12).
  */
 object EventPoster {
 
@@ -41,7 +46,99 @@ object EventPoster {
                 )
                 NotificationCenter.event(ctx, NotifyText.KIND_PAYMENT, by, details, "accounts")
             }
+            // ملف مريض اتعدّل أو اتعمل: **للمدير بس**. اسم اللي في الإشعار هو اسم
+            // المساعد اللي عدّل، مش اسم المريض — نص الإشعار ممنوع يشيل اسم مريض
+            // (SPEC 12.3، وفحص S12)، والاسم بيتسجل في السجل المحلي ورا القفل.
+            "patients" -> if (role == Role.ADMIN) patientEdited(ctx, doc)
+            // خصم: للمدير بس، والمبلغ في السجل المحلي مش في الإشعار.
+            "discounts" -> if (role == Role.ADMIN) discountAdded(ctx, doc)
         }
+    }
+
+    /**
+     * مساعد حطّ خصم — الدكتور يعرف مين، والمبلغ واسم المريض في السجل المحلي.
+     *
+     * المفتاح معرّف الخصم نفسه: الخصم بيتسجّل مرة واحدة، وإعادة قراءته (من المستمع
+     * أو من المزامنة) مابتكرّرش الإشعار — [EventLog] بيمنعها قبل كده، والمفتاح
+     * الثابت بيمنع الشريط إنه يمتلي لو اتعاد.
+     */
+    private suspend fun discountAdded(ctx: Context, doc: DocumentSnapshot) {
+        // الخصم اللي سجّله هو بنفسه مابيتقالوش على نفسه، واللي مالوش `updatedBy`
+        // (الصفحة مابتكتبهوش) مابنخمّنش صاحبه — فمفيش إشعار بدل إشعار غلط.
+        val byUid = text(doc, "updatedBy")
+        if (byUid.isBlank() || byUid == me()) return
+        val by = userName(ctx, byUid)
+        val name = patientName(ctx, text(doc, "patientId"))
+        NotificationCenter.reminder(
+            ctx,
+            "disc:" + doc.id,
+            "خصم جديد",
+            if (by.isBlank()) "افتح التنبيهات للتفاصيل" else "سجّله: " + by + " — افتح التنبيهات للتفاصيل",
+            "accounts",
+            listOf(("خصم — " + name.ifBlank { "على حساب" }) to money(doc.get("amount")))
+        )
+    }
+
+    /** مساعد عدّل ملف مريض (أو عمله) — الدكتور يعرف مين، والاسم في السجل المحلي. */
+    private suspend fun patientEdited(ctx: Context, doc: DocumentSnapshot) {
+        val by = userName(ctx, text(doc, "updatedBy"))
+        val name = text(doc, "name")
+        val fresh = isNew(text(doc, "createdAt"), text(doc, "updatedAt"))
+        val title = if (fresh) "ملف مريض جديد" else "تعديل في ملف مريض"
+        val line = (if (fresh) "أضاف ملف: " else "عدّل ملف: ") + name.ifBlank { "من غير اسم" }
+        NotificationCenter.reminder(
+            ctx,
+            "pat:" + doc.id + ":" + text(doc, "updatedAt"),
+            title,
+            if (by.isBlank()) "افتح التنبيهات للتفاصيل" else "سجّله: " + by + " — افتح التنبيهات للتفاصيل",
+            "patients",
+            listOf(line to ("سجّله: " + by).trim())
+        )
+    }
+
+    /**
+     * اسم صاحب الحساب من مستند عضويته — **قراية واحدة** لكل حساب في عمر العملية.
+     * المستند نفسه اللي شاشة المستخدمين بتقراه، ومابيتقراش غير لما يبقى فيه حدث
+     * بيخصه.
+     */
+    private suspend fun userName(ctx: Context, uid: String): String {
+        if (uid.isBlank() || !Cloud.isReady()) return ""
+        names[uid]?.let { return it }
+        return try {
+            val n = Cloud.db().document(Cloud.CLINIC_PATH).collection("users").document(uid)
+                .get().await().getString("name").orEmpty()
+            if (n.isNotBlank()) names[uid] = n
+            n
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
+    /**
+     * ملف جديد ولا تعديل؟ في الإنشاء `createdAt` و`updatedAt` بيتكتبوا في نفس اللحظة،
+     * فالفارق بينهم أقل من ثواني. أي فشل في القراءة = «تعديل» — الوصف الأعم، ومابيوعدش
+     * بحاجة غلط.
+     */
+    private fun isNew(created: String, updated: String): Boolean {
+        if (created.isBlank()) return false
+        if (updated.isBlank()) return true
+        return try {
+            val c = Instant.parse(created)
+            val u = Instant.parse(updated)
+            Math.abs(u.toEpochMilli() - c.toEpochMilli()) < 5_000L
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** أسماء الحسابات اللي شفناها في العملية دي — مفتاحها uid. */
+    private val names = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** حساب الجهاز ده — عشان الأحداث اللي عملها هو نفسه ماتتبلّغش له. */
+    private fun me(): String = try {
+        if (Cloud.isReady()) Cloud.auth().currentUser?.uid.orEmpty() else ""
+    } catch (e: Exception) {
+        ""
     }
 
     private fun text(doc: DocumentSnapshot, key: String): String = doc.getString(key).orEmpty()

@@ -31,6 +31,7 @@ object DeviceRegistry {
     private const val K_TOKEN = "token"
     private const val K_UID = "uid"
     private const val K_ROLE = "role"
+    private const val K_ROLE_EXACT = "role_exact"
     private const val K_ACCOUNTS = "accounts"
     private const val K_SEEN = "seen"
     private const val RESEND_AFTER_MS = 24L * 60L * 60L * 1000L
@@ -49,7 +50,30 @@ object DeviceRegistry {
         return hex.substring(0, 16)
     }
 
-    fun role(ctx: Context): Role = if (prefs(ctx).getString(K_ROLE, "") == "admin") Role.ADMIN else Role.ASSISTANT
+    fun role(ctx: Context): Role {
+        val p = prefs(ctx)
+        // الدور اللي جه من الهوية ([rememberRole]) أدق من اللي جه من التسجيل: `register`
+        // بيكتب «مساعد» لما قراية مستند العضوية تفشل، والهوية عمرها مابتخمّن.
+        when (p.getString(K_ROLE_EXACT, "")) {
+            "admin" -> return Role.ADMIN
+            "assistant" -> return Role.ASSISTANT
+        }
+        return if (p.getString(K_ROLE, "") == "admin") Role.ADMIN else Role.ASSISTANT
+    }
+
+    /**
+     * دور الجهاز من الهوية نفسها.
+     *
+     * [role] بيتقرا كمان في [register]، بس التسجيل محتاج توكن إشعارات وشبكة، والهوية
+     * بتوصل قبل كده. الإشعارات اللي للمدير بس ([NotifyGate]) محتاجة تعرف الجهاز ده
+     * بتاع مين من غير قراية زيادة، فأدق مصدر بيتحفظ هنا.
+     */
+    fun rememberRole(ctx: Context, role: Role) {
+        val text = if (role == Role.ADMIN) "admin" else "assistant"
+        val p = prefs(ctx)
+        if (p.getString(K_ROLE_EXACT, "") == text) return
+        p.edit().putString(K_ROLE_EXACT, text).apply()
+    }
 
     fun canSeeAccounts(ctx: Context): Boolean = prefs(ctx).getBoolean(K_ACCOUNTS, false)
 

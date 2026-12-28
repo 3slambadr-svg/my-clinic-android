@@ -13,7 +13,17 @@ import java.time.Instant
  *
  * [atMillis] = 0 يعني «مفيش معلومة»، ومابتتخمنش: النص بيقول «لسه مفتحش التطبيق».
  */
-data class Presence(val uid: String, val online: Boolean, val atMillis: Long)
+data class Presence(
+    val uid: String,
+    val online: Boolean,
+    val atMillis: Long,
+    /**
+     * الشاشة اللي هو عليها دلوقتي — حقل زيادة على اللي الصفحة بتكتبه، وبتكتبه نبضة
+     * التطبيق ([PresenceHeartbeat]). الصفحة مابتقراهوش ومابتلمسوش، فمفيش تعارض:
+     * الصفحة بتكتب الحضور بـmerge، والحقل ده بيفضل زي ما هو.
+     */
+    val screen: String = ""
+)
 
 object PresenceText {
 
@@ -36,7 +46,8 @@ object PresenceText {
      */
     fun label(p: Presence?, now: Long): String = when {
         p == null || p.atMillis <= 0 -> "مش فاتح — لسه مفتحش التطبيق"
-        isLive(p, now) -> "فاتح دلوقتي"
+        // «فاتح دلوقتي · الحجوزات»: الدكتور طلب يعرف الشاشة كمان (٢٨/١٢).
+        isLive(p, now) -> if (p.screen.isBlank()) "فاتح دلوقتي" else "فاتح دلوقتي · " + p.screen
         else -> "مش فاتح · آخر ظهور " + Fmt.dateTime(Instant.ofEpochMilli(p.atMillis))
     }
 }

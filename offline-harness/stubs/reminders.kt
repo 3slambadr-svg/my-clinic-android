@@ -23,7 +23,10 @@ object ReminderLog {
 
 object DeviceRegistry {
     @Volatile var accounts = true
+    @Volatile var currentRole = Role.ADMIN
     fun canSeeAccounts(ctx: Context): Boolean = accounts
+    fun role(ctx: Context): Role = currentRole
+    fun rememberRole(ctx: Context, role: Role) { currentRole = role }
 }
 
 /** سجل الأخطاء في الهارنس: بنسجّل اللي كان هيتبعت، عشان الفحص يشوفه. */

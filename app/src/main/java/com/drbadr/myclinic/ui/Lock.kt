@@ -97,7 +97,12 @@ fun LockScreen(state: AppState) {
             if (bio != null) Button(onClick = {
                 if (activity == null) {
                     message = "مفيش بصمة ولا وش متسجل على الموبايل — ادخل بالباسورد"
-                    state.diag.record(Guards.LOCK, "القفل مالوش activity", "اتعرضت رسالة مع طريق للباسورد")
+                    com.drbadr.myclinic.core.Diag.record(
+                        Guards.LOCK,
+                        "القفل مالوش activity",
+                        "اتعرضت رسالة مع طريق للباسورد",
+                        alert = true
+                    )
                 } else {
                     promptBiometric(activity, bio, onOk = { state.onUnlocked() },
                         onFail = { why -> message = why })

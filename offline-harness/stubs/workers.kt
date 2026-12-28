@@ -22,6 +22,8 @@ object AuthGate {
 object EventLog {
     private val seen = mutableSetOf<String>()
     fun key(collection: String, doc: DocumentSnapshot): String = collection + "/" + doc.id
+    fun key(collection: String, docId: String, createdAt: String): String =
+        collection + "/" + docId + "/" + createdAt
     fun wasSeen(ctx: Context, key: String): Boolean = seen.contains(key)
     fun markSeen(ctx: Context, key: String) { seen.add(key) }
 }
@@ -43,6 +45,10 @@ class DriveAuth(val ctx: Context) {
     fun accessToken(): String? = "token"
     enum class State { NOT_CONNECTED, CONNECTED, EXPIRED, BLOCKED }
     companion object {
+        // مفاتيح إشعار «درايف مش متوصل» — الباكب (ملف حقيقي) بيستخدمها، فبديل
+        // DriveAuth لازم يشيلها زي الأصل بالحرف.
+        const val KEY_DRIVE = "drive"
+        const val DRIVE_GAP_MS = 12L * 60L * 60L * 1000L
         var expiredFlag = false
         fun expired(ctx: Context): Boolean = expiredFlag
         // الباكب بيسأل قبل ما يستسلم: هل فيه موافقة قديمة تتجدد بهدوء؟
