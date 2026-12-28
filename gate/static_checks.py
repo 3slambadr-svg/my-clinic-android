@@ -660,6 +660,25 @@ def main():
         ("iconInk", "glassVeil", 3.0, "a closed tab's icon on the capsule"),
         ("text", "glassVeil", 4.5, "a closed tab's label on the capsule"),
         ("accent", "glassVeil", 4.5, "the open tab's gold on the capsule"),
+        # the three frames he judges by — patient file, day queue, «خلص الحساب» — plus the
+        # error log. Each pair is a colour those screens really draw on that fill.
+        ("text", "accentWeak", 4.5, "a row's text on the gold chip (notifications off, debts)"),
+        ("muted", "accentWeak", 4.5, "the second line on the gold chip"),
+        ("text", "warnWeak", 4.5, "a waiting row's text on its chip"),
+        ("text", "okWeak", 4.5, "a paid line on its chip"),
+        ("text", "dangerWeak", 4.5, "an overdue line on its chip"),
+        ("text", "infoWeak", 4.5, "an info line on its chip"),
+        ("text", "primaryWeak", 4.5, "the read-only banner's text"),
+        ("primaryDark", "surface", 4.5, "a queue time / a link on a card"),
+        ("primaryDark", "surface2", 4.5, "the same on a chip"),
+        ("primary", "surface", 4.5, "the brand teal as ink on a card"),
+        ("ok", "surface", 4.5, "an amount paid on a card"),
+        ("danger", "surface", 4.5, "an amount owed on a card"),
+        ("ok", "surface2", 4.5, "the same on a chip"),
+        ("danger", "surface2", 4.5, "the same on a chip"),
+        ("warn", "surface2", 4.5, "a warning on a chip"),
+        ("muted", "surface2", 4.5, "a caption on a chip"),
+        ("accent", "bg", 4.5, "gold ink on the page itself"),
     ]
     dark_p = palette_of("DarkPalette")
     if not dark_p:
@@ -813,6 +832,34 @@ def main():
               ("%d UI file(s): every clock is built in Fmt.kt, and Fmt.kt still prints ص/م"
                % len(ui)) if not bad else "; ".join(bad[:6]))
 
+
+    # S27 every dialog opens onto a themed surface, and the error log is drawn from the palette
+    #
+    # The sign-in screen's bug was a screen that painted nothing and showed the window; a
+    # `Dialog` has the same door. Compose gives a dialog its own window, and a body that does
+    # not open a `Surface` draws on whatever that window is — which is not the palette. Every
+    # `Surface` takes `colorScheme.surface` unless it is given a colour, and a given colour
+    # cannot be a fixed one (S21). So the rule is small and complete: a custom `Dialog` must
+    # open onto a `Surface`, and the error log must read the palette like every other screen.
+    bare, dialogs = [], 0
+    for path in files:
+        text = strip_comments(read(path))
+        rel = os.path.relpath(path, root)
+        # `Dialog(` and `window.Dialog(` both count; `AlertDialog(` and `PaymentDialog(` are
+        # other things, and the letter before the D is what tells them apart.
+        for m in re.finditer(r"(?<![A-Za-z0-9_])Dialog\(", text):
+            dialogs += 1
+            body = text[m.end():m.end() + 400]
+            if "Surface(" not in body:
+                bare.append("%s:%d opens a Dialog that paints no Surface"
+                            % (rel, text[:m.start()].count("\n") + 1))
+    diag = strip_comments(read(os.path.join(root, UI_DIR, "settings/DiagnosticsPage.kt")))
+    if "LocalPalette" not in diag and "MaterialTheme.colorScheme" not in diag:
+        bare.append("settings/DiagnosticsPage.kt: the error log reads no palette, so it "
+                    "cannot take the dark theme")
+    check("S27", "dialogs_and_error_log_take_the_palette", "PASS" if not bare else "FAIL",
+          ("%d custom dialog(s) open onto a Surface, and the error log reads the palette"
+           % dialogs) if not bare else "; ".join(bare[:6]))
 
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
