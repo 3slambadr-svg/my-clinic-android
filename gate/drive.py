@@ -319,6 +319,7 @@ def visible_rect():
     rect = (0, 0, w, max(0, h - nav_px))
     _VISIBLE["rect"] = rect
     _VISIBLE["bar_top"] = max(0, h - nav_px - bar_px)
+    _VISIBLE["bar_px"] = bar_px
     print("VISIBLE rect=%s size=%dx%d dpi=%d bar_top=%d"
           % (list(rect), w, h, dpi, _VISIBLE["bar_top"]), flush=True)
     return rect
@@ -345,7 +346,17 @@ def center(b):
     # تحت البار مش البار — وده مابيتداسش (بيرجع None زي الأول).
     _tol = int(round(8 * _density_dpi() / 160.0))
     _edge = int(round(24 * _density_dpi() / 160.0))
-    if (bar_top is not None and y1 >= bar_top - _tol and y2 >= vy2 - _edge):
+    # على Android 10/11 (api 29/30) عنصر التاب بيطلع من uiautomator بارتفاع سطره بس
+    # (المزيد [90,2038][270,2072]) مش بارتفاع البار — فشرط «لازم يوصل لآخر النافذة»
+    # كان بيرمي كل تاب، و`center()` كانت تقصّه عند `bar_top` فيرجع None، و`tap()` تطبع
+    # OUT-OF-REACH وما تدوسش: C17 `nav []` وC19 «المزيد مش بيفتح» على api 29/30،
+    # والتطبيق سليم. العنصر اللي بيبدأ جوّه باند البار وبيقع **كله** جوّه الباند
+    # وارتفاعه أقل من نص البار = تاب. صف محتوى مستخبّي ورا البار أطول من كده ومابيقعش
+    # كله جوّه الباند، فالحماية القديمة ما اتشالتش.
+    bar_px = _VISIBLE.get("bar_px") or max(1, vy2 - (bar_top if bar_top is not None else vy2))
+    inside_band = (bar_top is not None and y1 >= bar_top - _tol and y2 <= vy2
+                   and (y2 - y1) <= bar_px // 4)
+    if (bar_top is not None and y1 >= bar_top - _tol and (y2 >= vy2 - _edge or inside_band)):
         bx = (x1 + x2) // 2
         by = min((y1 + y2) // 2, vy2 - 1)
         RUN_STATE.setdefault("bar_taps", []).append(
