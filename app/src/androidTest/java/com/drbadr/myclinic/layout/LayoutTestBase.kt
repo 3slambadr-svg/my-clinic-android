@@ -152,6 +152,7 @@ abstract class LayoutTestBase {
 
     /** Every @Test ends here: the failures are collected, then thrown together. */
     protected fun finish(what: String) {
+        runCatching { treeReport(what) }
         if (problems.isEmpty()) {
             log("LAYOUTCHECK PASS $what" + if (skips.isEmpty()) "" else " (skipped: ${skips.joinToString("; ")})")
         } else {
@@ -792,6 +793,64 @@ abstract class LayoutTestBase {
      * بتتقرا كأنها تاب البار: تشغيل 381 طلّع أربع تسميات «بره النافذة» وهي صفوف درج،
      * والبار نفسه مااتقاسش خالص.
      */
+    /** نافذة التطبيق بالبكسل، أو null لو ماتقاستش. */
+    private fun winPx(): Pair<Int, Int>? =
+        (window() as? WindowRead.Measured)?.let { it.w to it.h }
+
+    /**
+     * العقد اللي الدكتور شايفها فعلاً: ليها مساحة، وجوّه النافذة أفقيًا ورأسيًا.
+     *
+     * الدرج المقفول بيترسم off-canvas أعلى الشجرة وبيحمل نفس أسماء التابات، فكل بحث
+     * بالنص كان بيلاقيه الأول. ستة أماكن في الهارنس وقعت في ده — كلها بسبب واحد.
+     */
+    protected fun onScreenNodes(): List<SemanticsNode> {
+        val win = winPx()
+        return flatten().filter { n ->
+            val b = n.boundsInRoot
+            if (b.width < 1f || b.height < 1f) return@filter false
+            if (win == null) return@filter true
+            val (w, h) = win
+            b.right > 0f && b.left < w && b.bottom > 0f && b.top < h
+        }
+    }
+
+    /** كل عقدة نصها بالظبط كذا — من اللي على الشاشة بس. */
+    protected fun nodesWithText(text: String): List<SemanticsNode> =
+        onScreenNodes().filter { textOf(it) == text }
+
+    /** كل عقدة وصفها (contentDescription) كذا — من اللي على الشاشة بس. */
+    protected fun nodesWithDesc(desc: String): List<SemanticsNode> = onScreenNodes().filter { n ->
+        n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it == desc } == true
+    }
+
+    /**
+     * حدود العقدة وإحداثياتها، و`OFF-CANVAS` لو خارجة عن النافذة.
+     * أي حكم على عقدة لازم يطبع السطر ده: لو `x` برّه الشاشة، بيتشوف مش بيتخمّن.
+     */
+    protected fun nodeLine(n: SemanticsNode, label: String = ""): String {
+        val b = n.boundsInRoot
+        val win = winPx()
+        val off = win != null &&
+            (b.right <= 0f || b.left >= win.first || b.bottom <= 0f || b.top >= win.second)
+        val name = label.ifEmpty { textOf(n) }
+        return "«$name» at ${b.left.toInt()},${b.top.toInt()}..${b.right.toInt()}," +
+            "${b.bottom.toInt()}px" + (if (off) " OFF-CANVAS" else "") +
+            (win?.let { " in ${it.first}x${it.second}" } ?: " window NOT MEASURED")
+    }
+
+    /**
+     * سطر واحد في كل `finish`: كام عقدة في الشجرة، كام على الشاشة، وكام اتستثنى وليه.
+     * الاستثناء يتقال، مش يتسكت — ده اللي خلّى الدرج يتلبّس على ستة فحوص.
+     */
+    protected fun treeReport(what: String) {
+        val all = flatten()
+        val on = onScreenNodes()
+        val noArea = all.count { it.boundsInRoot.width < 1f || it.boundsInRoot.height < 1f }
+        val offCanvas = all.size - on.size - noArea
+        log("TREE $what: nodes=${all.size} onScreen=${on.size} excluded=${all.size - on.size} " +
+            "(no-area=$noArea, off-canvas=$offCanvas) window=${screenDp()}")
+    }
+
     protected fun onCanvas(n: SemanticsNode): Boolean {
         val (w, _) = windowPxOrFail("on canvas") ?: return true
         val b = n.boundsInRoot
@@ -805,11 +864,8 @@ abstract class LayoutTestBase {
      * (التطبيق مابيرسمش كلماتهم)، وعدّهم «كلمات مرسومة» هو اللي طلّع
      * «found 4: [الرئيسية, الحجوزات, المرضى, التقارير]».
      */
-    protected fun barLabelNodes(label: String): List<SemanticsNode> = flatten()
-        .filter { textOf(it) == label }
-        .filter { it.boundsInRoot.width >= 1f && it.boundsInRoot.height >= 1f }
-        .filter { onCanvas(it) }
-        .sortedByDescending { it.boundsInRoot.top }
+    protected fun barLabelNodes(label: String): List<SemanticsNode> =
+        nodesWithText(label).sortedByDescending { it.boundsInRoot.top }
 
     /**
      * الحباية: أصغر عقدة بتحتوي أيقونات التابات كلها.
@@ -819,12 +875,7 @@ abstract class LayoutTestBase {
      * مفيش قياس.
      */
     protected fun pillBounds(labels: List<String>): androidx.compose.ui.geometry.Rect? {
-        val icons = labels.mapNotNull { l ->
-            runCatching {
-                rule.onAllNodesWithContentDescription(l, useUnmergedTree = true)
-                    .fetchSemanticsNodes().firstOrNull { onCanvas(it) }
-            }.getOrNull()
-        }
+        val icons = labels.mapNotNull { l -> nodesWithDesc(l).firstOrNull() }
         if (icons.size < 2) return null
         var node: SemanticsNode? = icons.first().parent
         var hops = 0
