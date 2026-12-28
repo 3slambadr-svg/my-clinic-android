@@ -650,9 +650,39 @@ abstract class LayoutTestBase {
             return false
         }
         rule.waitForIdle()
-        Thread.sleep(800) // the sheet widens, then the labels fade in
+        // التسميات بتظهر بعد ما الشيت يدخل (labelsDelayMs)، و[tapDrawerRow] بيدوّر عليها
+        // بالنص — فالانتظار ده لسه له شغل. اللي كان بلا معنى هو الشرط اللي بعده.
+        Thread.sleep(800)
         rule.waitForIdle()
-        return waitForText("خروج", 6_000)
+        // «خروج» مش دليل على إن الدرج فتح: النص موجود في الشجرة والدرج مقفول (شوف
+        // [drawerSheetOnScreen]). السؤال الصح واحد: الشيت جوّه النافذة ولا لأ.
+        if (!drawerSheetOnScreen()) {
+            // مش «skip» صامت: درج مافتحش معناه مفيش قياس، و«مفيش قياس» مش أخضر.
+            problem("الدرج مافتحش: شيت الدرج مش جوّه النافذة بعد الدوسة على «القائمة»")
+            return false
+        }
+        return true
+    }
+
+    /**
+     * شيت الدرج جوّه النافذة؟ — عقدة `paneTitle` بتاعة الدرج من Material3.
+     *
+     * ليه مش بالنص: `ModalNavigationDrawer` بيحطّ `drawerContent` في الشجرة **دايمًا**
+     * والمقفول بيتزح برّه النافذة بالـ`offset`، وصفوف «اقفل الآن» و«خروج» و«الوضع الليلي»
+     * في `Shell.kt:945` و`953` مش مربوطة بـ`labelsAlpha` — فبتفضل موجودة والدرج مقفول،
+     * و`boundsInRoot` مش بتتقصّ على النافذة (نفس السبب المكتوب في [onCanvas]).
+     * وزيادة: «خروج» و«اقفل الآن» موجودين كمان جوه شاشات المحتوى (`Screens.kt:1544`،
+     * `SettingsPage`)، فالنص لا لازم ولا كافي.
+     *
+     * الشيت نفسه هو اللي بيفرّق: عقدة الدرج (`paneTitle`) جوّه النافذة = الدرج ظاهر،
+     * وبرّاها (RTL: على اليمين) = مقفول. مفيش ترجمة ولا نص بيتدور عليه.
+     */
+    protected fun drawerSheetOnScreen(): Boolean {
+        val (winW, _) = windowPxOrFail("the drawer sheet") ?: return false
+        return flatten().any { n ->
+            n.config.getOrNull(SemanticsProperties.PaneTitle) != null &&
+                n.boundsInRoot.right > 0f && n.boundsInRoot.left < winW.toFloat()
+        }
     }
 
     protected fun tapDrawerRow(label: String): Boolean {
@@ -691,10 +721,38 @@ abstract class LayoutTestBase {
         }
     }
 
+    /**
+     * صف في الدرج، وبعده **تأكيد إن الدرج قفل** قبل ما أي حد يقيس الشاشة اللي اتفتحت.
+     *
+     * من غير التأكيد ده القياس اللي بعد الصف بيتم والدرج لسه بيتقفل بأنيميشن الإغلاق
+     * (حركة ٣٢٠ms)، فاللي بيتقاس هو الدرج مش الشاشة — وده اللي كان بيطلّع
+     * «the drawer stayed open» في BottomBarInsetTest.
+     *
+     * والتأكيد بالشكل مش بالنص، للسببين المكتوبين في [drawerSheetOnScreen]: صفوف الدرج
+     * المقفول بتفضل في الشجرة، و«خروج» موجود كمان في محتوى الشاشات. يعني
+     * `waitForText("خروج")` بترجّع true والدرج مقفول برضه.
+     */
     protected fun fromDrawer(row: String): Boolean {
         if (!openDrawer()) return false
         if (!tapDrawerRow(row)) return false
         rule.waitForIdle()
+        val (winW, _) = windowPxOrFail("the drawer after «$row»") ?: return false
+        // مهلة سخية: حركة الدرج ٣٢٠ms (Motion.DURATION_MS)، والباقي للجهاز البطيء.
+        val closed = runCatching {
+            rule.waitUntil(5_000) {
+                flatten().none { n ->
+                    n.config.getOrNull(SemanticsProperties.PaneTitle) != null &&
+                        n.boundsInRoot.right > 0f && n.boundsInRoot.left < winW.toFloat()
+                }
+            }
+        }.isSuccess
+        if (!closed) {
+            problem(
+                "الدرج ماقفلش بعد الصف «$row»: شيت الدرج لسه جوّه النافذة بعد ٥ ثواني، " +
+                    "فاللي بعد كده هيتقاس على الدرج مش على الشاشة اللي اتفتحت"
+            )
+            return false
+        }
         return true
     }
 

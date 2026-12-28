@@ -42,7 +42,11 @@ class BottomBarInsetTest : LayoutTestBase() {
      * الفحص القديم كان بيعرف إن الدرج مفتوح من «اقفل الآن» و«خروج» و«الوضع الليلي»،
      * ودول آخر تلات صفوف وبيقعوا تحت الطية على الشاشة القصيرة — فالدرج كان مفتوح
      * والفحص شايفه مقفول. القايمة الكاملة بتشيل الاعتماد على آخر تلاتة.
+     *
+     * بقت سجل مش شرط: النصوص دي بتفضل في الشجرة والدرج مقفول، فالسؤال «فيه عقدة منهم؟»
+     * مالوش جواب. الشرط بقى شكل شيت الدرج ([drawerIsOpen]).
      */
+    @Suppress("unused")
     private val drawerRows = listOf(
         "الرئيسية", "الحجوزات", "المرضى", "الحسابات", "المصروفات",
         "مستلزمات العيادة", "الروشتات", "التقارير", "الإشعارات", "الإعدادات",
@@ -71,13 +75,20 @@ class BottomBarInsetTest : LayoutTestBase() {
      * الدرج شيت عرضه 270dp ملزوق في حرف الشاشة (RTL: اليمين)، فالمقاس هو اللي بيفرّق بينه
      * وبين زرار بنفس الاسم جوه كارت في صفحة.
      */
-    private fun drawerIsOpen(): Boolean {
-        val win = (window() as? WindowRead.Measured) ?: return false
-        val sheet = 270f * (config().densityDpi / 160f)
-        return flatten().any { n ->
-            textOf(n) in drawerRows && n.boundsInRoot.left >= win.w - sheet - 1f
-        }
-    }
+    /**
+     * الدرج مفتوح؟ سؤال واحد: شيت الدرج جوّه النافذة ولا لأ ([drawerSheetOnScreen]).
+     *
+     * **الشرط القديم كان بيمنع القياس، مش بيقيسه.** كان بيسأل: فيه عقدة من نصوص الدرج
+     * عند `left >= win.w - 270dp`؟ وشيت الدرج **المقفول** بيتزح برّه النافذة على اليمين
+     * و`boundsInRoot` مش مقصوصة (LayoutTestBase: عمود [onCanvas])، يعني صفوفه — ومنها
+     * «خروج» و«اقفل الآن» اللي مش مربوطين بـ`labelsAlpha` — بتقعد عند `left >= win.w`
+     * والشرط بيتحقق. النتيجة: الأربع تستات دي كانت بتدخل
+     * `skippedStep("the drawer stayed open…")` كل مرة من غير ما تقيس شاشة واحدة،
+     * والرسالة كانت بتتهم التطبيق في حاجة ماحصلتش.
+     *
+     * وده كمان اللي كان بيخلي [closeDrawerIfOpen] تدوس «رجوع» على شاشة مش درج.
+     */
+    private fun drawerIsOpen(): Boolean = drawerSheetOnScreen()
 
     /** الدرج بيتقفل بـ«رجوع» زي أي طبقة فوق الشاشة. */
     private fun closeDrawerIfOpen() {

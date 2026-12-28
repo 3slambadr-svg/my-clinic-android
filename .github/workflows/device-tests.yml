@@ -13,6 +13,10 @@ on:
   # hour opened twelve device runs on shas that were already superseded, and the queue held
   # nothing but old trees. A measurement branch (lanes/**) or a manual dispatch starts one.
   workflow_dispatch:
+  # قياس فقط: dispatch محتاج توكن بـActions write، واللي معانا بيرجّع 403.
+  push:
+    branches:
+      - 'measure/**'
 
 permissions:
   contents: write
@@ -33,7 +37,7 @@ jobs:
           if [ "$GITHUB_REF" = "refs/heads/fix/integration" ] || [ "$GITHUB_REF" = "refs/heads/main" ]; then
             echo 'lanes=[{"name":"api34-pixel5","api":34,"profile":"pixel_5","font":"1.0"},{"name":"api34-small","api":34,"profile":"Nexus 4","font":"1.0"},{"name":"api34-bigfont","api":34,"profile":"pixel_5","font":"1.3"},{"name":"api34-font2","api":34,"profile":"pixel_5","font":"2.0"}]' >> "$GITHUB_OUTPUT"
           else
-            echo 'lanes=[{"name":"api34-small","api":34,"profile":"Nexus 4","font":"1.0"},{"name":"api34-font2","api":34,"profile":"pixel_5","font":"2.0"}]' >> "$GITHUB_OUTPUT"
+            echo 'lanes=[{"name":"api34-small","api":34,"profile":"Nexus 4","font":"1.0"}]' >> "$GITHUB_OUTPUT"
           fi
           cat "$GITHUB_OUTPUT"
 
