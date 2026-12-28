@@ -159,6 +159,8 @@ object ReminderSchedule {
             rolloverDue(repo.bookings(), repo.followUps(), now.toLocalDate(), now.toInstant())
         }.getOrElse { return false }
         if (roll.isEmpty) return true
+        // الشاشة ممكن تكون مسكت نفس الحدث في نفس الثانية — سطر واحد في السجل، إشعار واحد.
+        if (!RolloverOnce.begin(roll)) return true
         val moved = runCatching { applyRollover(repo, roll) }.getOrElse { return false }
         RolloverNotify.show(ctx, moved)
         // كله اتحوّل = خلصنا. اللي السحابة رفضته لسه فايت، فبنرجّع `false` عشان

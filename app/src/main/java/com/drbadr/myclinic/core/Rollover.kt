@@ -63,15 +63,34 @@ fun rolloverDue(
     return Rollover(movedBookings)
 }
 
-/** بيكتب نتيجة [rolloverDue] في المستودع، وبيرجّع عدد اللي اتحوّل. */
-private var lastAppliedAt = 0L
+/**
+ * حارس «الحدث الواحد مرة واحدة» بين الشاشة والشغل الخلفي.
+ *
+ * `rolloverNow` (الشاشة) و`ReminderWorker.rolloverWith` (الخلفية) ممكن يمسكوا نفس
+ * الحاجة في نفس الثانية، فيتكتب سطرين في السجل ويتقال إشعارين لحدث واحد.
+ *
+ * **الحارس مش جوه [applyRollover] عن قصد.** `applyRollover` بيكتب اللي يتقاله وبس،
+ * والاختبارات بتحكم عليه لوحده؛ حارس جواه بيبلع نداءات اختبارات مختلفة بتشتغل في نفس
+ * الجافا (ده اللي وقّع `RolloverPatchTest`). فالمنع هنا، عند اللي بينادي.
+ */
+object RolloverOnce {
+    private var lastSignature: String? = null
+    private var lastAt = 0L
 
+    /** `true` = أول مرة للحدث ده في الخمس ثواني اللي فاتوا. */
+    fun begin(roll: Rollover): Boolean {
+        if (roll.isEmpty) return false
+        val signature = roll.bookings.joinToString(",") { it.id }
+        val now = System.currentTimeMillis()
+        if (signature == lastSignature && now - lastAt < 5_000L) return false
+        lastSignature = signature
+        lastAt = now
+        return true
+    }
+}
+
+/** بيكتب نتيجة [rolloverDue] في المستودع، وبيرجّع عدد اللي اتحوّل. */
 fun applyRollover(repo: ClinicRepo, roll: Rollover): Rollover {
-    // **مرة واحدة في اللحظة.** `rolloverNow` (الشاشة) و`ReminderWorker.tickWith`
-    // (الخلفية) ممكن يشتغلوا في نفس الثانية، فيتكتب سطرين في السجل لحدث واحد.
-    val now = System.currentTimeMillis()
-    if (now - lastAppliedAt < 5_000L) return Rollover()
-    lastAppliedAt = now
     // اللي السحابة رفضته مش بيتحسب في الإشعار: الإشعار بيقول اللي اتحوّل فعلًا.
     // والمتابعات مش داخلة هنا خالص (قراره 28/12): الترحيل حجوزات بس.
     val movedBookings = roll.bookings.filter { repo.rollBooking(it).state != WriteState.FAILED }

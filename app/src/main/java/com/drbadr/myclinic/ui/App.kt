@@ -735,7 +735,10 @@ class AppState(
             appContext?.let { com.drbadr.myclinic.core.RolloverSchedule.markDone(it, today.toString()) }
             return 0
         }
-        val moved = com.drbadr.myclinic.core.applyRollover(repo, roll)
+        // الشغل الخلفي ممكن يكون مسك نفس الحدث في نفس الثانية — سطر واحد، إشعار واحد.
+        val moved = if (com.drbadr.myclinic.core.RolloverOnce.begin(roll)) {
+            com.drbadr.myclinic.core.applyRollover(repo, roll)
+        } else com.drbadr.myclinic.core.Rollover()
         // الإشعار اللي الدكتور طلبه ٢٠/١٢ (وكان كود ميت: `RolloverNotify.show` مالهاش
         // نداء في التطبيق كله). بيتنادى هنا مرة واحدة بعد ما الكتابة تنجح، عشان
         // «المواعيد اتحوّلت» مايتقالش قبل ما تتحوّل فعلاً.
