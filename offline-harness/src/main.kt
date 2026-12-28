@@ -1557,11 +1557,23 @@ fun crossFrontEnd(): Int {
     FakeServer.listeners.clear(); FakeServer.log.clear()
     EventFeed.start(wctx, "uid-active")
     val attached = waitFor(2000) { FakeServer.listeners.size >= 2 }
-    // ٤ مجموعات × ٢ مستمع (حدث + تغيير) = ٨ تسجيلات. التوقع القديم
-    // (bookings,payments) كان من وقت ما WATCHED كانت مجموعتين بمستمع واحد،
-    // وكان فاشل على 637bd259 قبل أي تعديل في الفرع ده (run 52153585443).
+    // `uid-active` مساعد من غير «الحسابات» ⇒ `EventFeed` مابيتعلّقش على `payments` ولا
+    // `discounts` خالص (`739084b`: المستمع بيسحب المستندات نفسها، مش بيعرض رقم — فإخفاء
+    // الرقم في الشاشة ماكانش بيمنع إن الدفعات تبقى على تليفون المساعد). التوقع القديم هنا
+    // كان ٨ تسجيلات (٤ مجموعات × حدث+تغيير) وكتب قبل `739084b`، فبقى بيقيس سلوك اتشال.
     check("eventfeed.active.attaches",
         "attached=$attached|paths=" + FakeServer.listeners.map { it.path.substringAfterLast('/') }.sorted().joinToString(","),
+        "attached=true|paths=bookings,bookings,visits,visits")
+    EventFeed.stop()
+
+    // ونفس السؤال للمدير: لازم يشوف المجموعات الأربعة كلها. من غير الفحص ده، «مستمع
+    // المساعد اتقصّ» و«المستمع اتقصّ للكل» كانوا هيبقوا نفس اللون الأخضر.
+    AuthGate.currentState = CloudAuth.SignedIn("uid-admin", "d@y")
+    FakeServer.listeners.clear(); FakeServer.log.clear()
+    EventFeed.start(wctx, "uid-admin")
+    val attachedAdmin = waitFor(2000) { FakeServer.listeners.size >= 8 }
+    check("eventfeed.admin.attaches_money",
+        "attached=$attachedAdmin|paths=" + FakeServer.listeners.map { it.path.substringAfterLast('/') }.sorted().joinToString(","),
         "attached=true|paths=bookings,bookings,discounts,discounts,payments,payments,visits,visits")
     EventFeed.stop()
 
