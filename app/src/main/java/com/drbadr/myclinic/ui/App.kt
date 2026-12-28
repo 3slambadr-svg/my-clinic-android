@@ -47,6 +47,7 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.text.TextStyle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -226,6 +227,15 @@ val Route.perm: String?
         Route.Reports -> "reports"
         Route.Settings, Route.DiagnosticsScreen -> "settings"
     }
+
+/**
+ * محاولات قراية الهوية لما تكون المشكلة شبكة: قراية أولى + إعادتين.
+ *
+ * الدكتور واقف على شاشة الدخول وهو مستني، فالفاصل قصير: ١٫٦ ثانية في الإجمالي.
+ * مفيش إعادة للرفض (حساب متوقف أو مش عضو): ده رد، مش انقطاع.
+ */
+private const val IDENTITY_ATTEMPTS = 3
+private val IDENTITY_RETRY_MS = longArrayOf(400L, 1200L)
 
 /** حالة التطبيق. كل حاجة بتتقرأ من هنا، ومفيش حالة مخبّية في شاشة. */
 class AppState(
@@ -729,22 +739,64 @@ class AppState(
         }
     }
 
+    /** قراية هوية جارية — طلب تاني (رجوع التطبيق للمقدمة) بيرجع بدل ما يقرا مرتين. */
+    private var restoringIdentity = false
+
     /** جلسة محفوظة من مرة فاتت: التوكن بيشتغل من غير ما يكتب باسورد تاني. */
     suspend fun restoreSession() {
+        // طلبين في نفس الوقت (الفتح، ورجوع التطبيق للمقدمة) مايقراوش مرتين: التاني
+        // بيرجع، واللي جاري هو اللي بيحط النتيجة.
+        if (restoringIdentity) return
+        restoringIdentity = true
+        try {
+            restoreSessionOnce()
+        } finally {
+            restoringIdentity = false
+        }
+    }
+
+    /**
+     * الهوية واقفة على الشبكة: لسه بتتقرا، أو القراية فشلت بسبب انقطاع.
+     *
+     * الرفض (حساب موقوف، مش عضو، أو السحابة قالت لأ) مش داخل هنا: ده رد، وإعادة
+     * القراية مش هتغيّره — الشاشة بتقوله زي ما هو.
+     */
+    fun identityStuckOnNetwork(): Boolean = when (val id = identity) {
+        is IdentityState.Unknown -> true
+        is IdentityState.Failed -> IdentityCache.looksLikeNetwork(id.cause)
+        else -> false
+    }
+
+    /** القراية نفسها: الهوية، وبعدها المستودع والقراءات لو الهوية جاهزة. */
+    private suspend fun restoreSessionOnce() {
         val a = AuthGate.current()
         if (a !is CloudAuth.SignedIn) return
-        val live = IdentityReader.load(a.uid, a.email)
+        var live = IdentityReader.load(a.uid, a.email)
+        // فيه هوية محفوظة على الجهاز؟ الانقطاع بيتغطّى بيها على طول، من غير إعادة محاولة
+        // — الدكتور في العيادة من غير نت بيدخل زي ما هو. الإعادة بتحصل لما يكون مفيش
+        // كاش أصلاً، يعني الحالة الوحيدة اللي الشاشة هتقول فيها «مش واصلين».
+        // الرفض (حساب مش متفعّل، أو مش عضو) مابيستخدمش الكاش — ده لازم يتقفل.
+        val cached = if (live is IdentityState.Failed && IdentityCache.looksLikeNetwork(live.cause)) {
+            appContext?.let { IdentityCache.load(it, a.uid) }
+        } else {
+            null
+        }
+        // انقطاع مش رفض: بنعيد المحاولة قبل ما الشاشة تقول «مش واصلين». الرفض رد من
+        // السحابة، وإعادة القراية مش هتغيّره.
+        var attempt = 1
+        while (cached == null && attempt < IDENTITY_ATTEMPTS &&
+            live is IdentityState.Failed && IdentityCache.looksLikeNetwork(live.cause)
+        ) {
+            delay(IDENTITY_RETRY_MS[attempt - 1])
+            live = IdentityReader.load(a.uid, a.email)
+            attempt++
+        }
         var id = live
         if (live is IdentityState.Ready) {
             appContext?.let { IdentityCache.save(it, live) }
-        } else if (live is IdentityState.Failed && IdentityCache.looksLikeNetwork(live.cause)) {
-            // الشبكة وقعت: بنفتح بآخر هوية معروفة بدل ما نقف بره العيادة. الرفض الحقيقي
-            // (حساب مش متفعّل، أو مش عضو) مابيستخدمش الكاش — ده لازم يتقفل.
-            val cached = appContext?.let { IdentityCache.load(it, a.uid) }
-            if (cached != null) {
-                id = cached
-                diag.record(Guards.IDENTITY, "مفيش نت: فتحنا بآخر هوية محفوظة", "شغال على آخر نسخة")
-            }
+        } else if (cached != null) {
+            id = cached
+            diag.record(Guards.IDENTITY, "مفيش نت: فتحنا بآخر هوية محفوظة", "شغال على آخر نسخة")
         }
         identity = id
         if (shouldStartSession(id)) {
@@ -977,6 +1029,9 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     // الـComposition بتتبني تاني واللوحة بتتغيّر معاها — مش محتاج يقفله ويفتحه.
     val dark = state.darkFor(systemDark)
     SideEffect { state.systemDark = systemDark }
+    // إعادة قراية الهوية عند رجوع التطبيق للمقدمة: القراية suspend، ومحتاجة سكوب
+    // عايش قد الـcomposition.
+    val identityScope = rememberCoroutineScope()
     // أيقونات شريط الحالة والتنقل تتبع الوضع (نهار = غامقة، ليل = فاتحة) وبتتحدّث
     // مع تغييره والتطبيق مفتوح — على أندرويد 15 دي الحاجة الوحيدة اللي بتحدد إذا
     // كان الشريط مقروء، لأن ألوانه بقت متجاهلة.
@@ -1042,6 +1097,11 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                     Lifecycle.Event.ON_STOP -> state.onBackground()
                     Lifecycle.Event.ON_START -> {
                         state.onForeground()
+                        // الهوية اللي وقفت على الشبكة بتتعاد لما يرجع للتطبيق: غالباً
+                        // الشبكة رجعت وهو بره. مفيش إعادة لما تكون جاهزة أو مرفوضة.
+                        if (state.identityStuckOnNetwork()) {
+                            identityScope.launch { state.restoreSession() }
+                        }
                         // التحويل بيلف مع الرجوع للتطبيق: الصفحة بتحوّل لوحدها كل يوم.
                         state.rolloverNow()
                         // رجوع للتطبيق: قراية واحدة لو عدّت دقيقتين. مش مؤقّت شغال.

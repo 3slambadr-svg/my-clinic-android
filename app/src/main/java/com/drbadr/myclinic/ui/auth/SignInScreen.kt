@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,7 +29,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +41,7 @@ import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.BioArm
 import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.CloudAuth
+import com.drbadr.myclinic.core.IdentityCache
 import com.drbadr.myclinic.core.IdentityReader
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.SettingsStore
@@ -78,6 +83,9 @@ fun SignInScreen(state: AppState) {
     var note by remember { mutableStateOf<String?>(null) }
     var showReset by remember { mutableStateOf(false) }
     var showSignup by remember { mutableStateOf(false) }
+    // هل اتحاول يدخل؟ رسالة الشبكة مابتظهرش قبل المحاولة: كانت بتظهر أول ما الشاشة
+    // تفتح («Failed to get document because the client is offline») قبل أي حاجة منه.
+    var attempted by remember { mutableStateOf(false) }
 
     // **قبل الدخول مفيش جلسة، و`state.repo` لسه `DemoRepo` — واسمه «عيادة تجريبية».**
     // يعني الدكتور كان بيشوف «عيادة تجريبية» على أول شاشة في تطبيقه هو، والـ`?:` اللي
@@ -90,13 +98,39 @@ fun SignInScreen(state: AppState) {
     }
 
     // رسالة الهوية: الحساب الموقوف واللي مش مربوط بالعيادة ليهم كلامهم من SPEC §3.1.
+    // فشل القراية بسبب انقطاع مالوش رسالة هنا: بيتقال بعد المحاولة بس (تحت)، بنص
+    // محايد وزرار «حاول تاني». الرفض (حساب موقوف/مش عضو) رد، وبيتقال زي ما هو.
     val identityMessage = when (val i = state.identity) {
         is IdentityState.Inactive ->
             "حسابك لسه مش مفعّل. كلّم الدكتور يفعّله من الإعدادات ← المستخدمين والصلاحيات"
-        is IdentityState.Failed -> i.cause
+        is IdentityState.Failed -> if (IdentityCache.looksLikeNetwork(i.cause)) null else i.cause
         else -> null
     }
     val mustSignOut = state.identity is IdentityState.Inactive
+
+    // محاولة الدخول: نفس المسار من زرار «دخول» ومن «حاول تاني».
+    val signInNow: () -> Unit = {
+        attempted = true
+        busy = true
+        error = null
+        scope.launch {
+            error = signIn(email.trim(), password) { id ->
+                // الدخول بالإيميل والباسورد هو اللي بيفتح البصمة للحساب ده
+                // (SPEC 239/249) — مش أي حساب بيدخل الجهاز.
+                (id as? IdentityState.Ready)?.let { BioArm.arm(ctx, it.uid) }
+                state.onSignedIn(id)
+            }
+            busy = false
+        }
+    }
+
+    // فشل الشبكة اللي بيتقال: من محاولة الدخول نفسها، أو من قراية الهوية بعدها.
+    // الاتنين بعد محاولة بس — مش أول ما الشاشة تفتح.
+    val netFailed = attempted && (
+        error == NET_ERROR ||
+            (error == null && (state.identity as? IdentityState.Failed)
+                ?.let { IdentityCache.looksLikeNetwork(it.cause) } == true)
+    )
 
     // الخلفية من اللوحة، زي شاشة القفل: الشاشة دي بتترسم قبل الهيكل الزجاجي، فمن غير
     // السطر ده اللي بيبان هو `windowBackground` (#0B0B0B) — وفي النهار العنوان وسطرين
@@ -106,12 +140,24 @@ fun SignInScreen(state: AppState) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            painterResource(R.drawable.ic_tooth),
-            contentDescription = null,
-            tint = p.accent,
-            modifier = Modifier.size(56.dp)
-        )
+        // أيقونة التطبيق نفسها اللي على الشاشة الرئيسية: نفس الخلفية السودا
+        // (@color/ic_bg) ونفس الطبقة الأمامية (@mipmap/ic_fg) اللي الأندرويد بيرسمها.
+        // الطبقة الأمامية جواها هامش الأيقونة التكيّفية (المحتوى ٤٠ من ١٠٨)، فبتترسم
+        // ٨٤dp (١٫٥×) جوه صندوق ٥٦dp مقصوص — نفس نسبة اللانشر: العلامة تطلع ٣١dp
+        // جوه ٥٦dp، زي حجم اللوجو اللي كان قبلها (٣٢dp).
+        Box(
+            Modifier
+                .size(56.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(colorResource(R.color.ic_bg)),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(R.mipmap.ic_fg),
+                contentDescription = null,
+                modifier = Modifier.requiredSize(84.dp)
+            )
+        }
         Spacer(Modifier.height(10.dp))
         Text(
             clinicName,
@@ -132,8 +178,26 @@ fun SignInScreen(state: AppState) {
             Field("كلمة السر", password, { password = it; error = null }, password = true)
 
             if (busy) CardHint("بندخل…")
-            (error ?: identityMessage)?.let {
-                Text(it, style = TextStyle(fontSize = TS.secondary, color = p.danger))
+            if (netFailed) {
+                Text(NET_MESSAGE, style = TextStyle(fontSize = TS.secondary, color = p.danger))
+                // معاه جلسة محفوظة؟ القراية هي اللي فشلت، مش الدخول: بنعيد القراية.
+                // من غيرها، الدخول نفسه هو اللي بيتعاد باللي مكتوب في الخانات.
+                GhostBtn("حاول تاني", enabled = !busy) {
+                    if (FirebaseAuth.getInstance().currentUser != null) {
+                        busy = true
+                        error = null
+                        scope.launch {
+                            state.restoreSession()
+                            busy = false
+                        }
+                    } else {
+                        signInNow()
+                    }
+                }
+            } else {
+                (error ?: identityMessage)?.let {
+                    Text(it, style = TextStyle(fontSize = TS.secondary, color = p.danger))
+                }
             }
             note?.let { CardHint(it) }
 
@@ -143,19 +207,7 @@ fun SignInScreen(state: AppState) {
                 PrimaryBtn(
                     "دخول",
                     enabled = !busy && email.isNotBlank() && password.isNotBlank()
-                ) {
-                    busy = true
-                    error = null
-                    scope.launch {
-                        error = signIn(email.trim(), password) { id ->
-                            // الدخول بالإيميل والباسورد هو اللي بيفتح البصمة للحساب ده
-                            // (SPEC 239/249) — مش أي حساب بيدخل الجهاز.
-                            (id as? IdentityState.Ready)?.let { BioArm.arm(ctx, it.uid) }
-                            state.onSignedIn(id)
-                        }
-                        busy = false
-                    }
-                }
+                ) { signInNow() }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -192,6 +244,13 @@ fun SignInScreen(state: AppState) {
 }
 
 /**
+ * نص فشل الشبكة — واحد للاتنين: اللي جاي من محاولة الدخول، واللي جاي من قراية الهوية
+ * بعدها. اللي بيظهر للدكتور محايد ([NET_MESSAGE])، والتفاصيل في سجل الأخطاء.
+ */
+private const val NET_ERROR = "مفيش نت — جرب تاني"
+private const val NET_MESSAGE = "مش واصلين للسحابة، جرّب تاني"
+
+/**
  * دخول واحد. بترجع رسالة الخطأ أو `null` لو نجحت.
  * الأخطاء كلها جمل عربية واحدة مفهومة — ممنوع «حصل خطأ» من غير سبب (القديم: `authErrorMsg`).
  */
@@ -215,7 +274,7 @@ private suspend fun signIn(email: String, password: String, onReady: (IdentitySt
         when {
             e.message?.contains("no user record", true) == true -> "الإيميل ده مش مسجل"
             e.message?.contains("password is invalid", true) == true -> "كلمة السر غلط"
-            e.message?.contains("network", true) == true -> "مفيش نت — جرب تاني"
+            e.message?.contains("network", true) == true -> NET_ERROR
             e.message?.contains("too many", true) == true -> "محاولات كتير — استنى شوية"
             e.message?.contains("badly formatted", true) == true -> "الإيميل مش صحيح"
             else -> SettingsStore.passwordError(e.message ?: "")
