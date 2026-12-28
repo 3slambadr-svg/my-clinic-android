@@ -25,9 +25,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
+import androidx.biometric.BiometricManager
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +47,7 @@ import com.drbadr.myclinic.BuildConfig
 import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.AlertLog
 import com.drbadr.myclinic.core.Cloud
+import com.drbadr.myclinic.core.Diag
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.Guards
@@ -60,8 +63,11 @@ import com.drbadr.myclinic.core.SyncWorker
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.BioMode
 import com.drbadr.myclinic.ui.ThemeMode
-import com.drbadr.myclinic.ui.canUseBiometric
+import com.drbadr.myclinic.core.Diag
+import com.drbadr.myclinic.ui.bioProbe
+import com.drbadr.myclinic.ui.bioProbeText
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.screenBottomInset
 import com.drbadr.myclinic.ui.Route
@@ -392,16 +398,37 @@ private fun PasswordCard(
 private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
     val p = LocalPalette.current
     val activity = ctx as? androidx.fragment.app.FragmentActivity
-    val bioOk = activity?.let { canUseBiometric(it) } ?: false
+    val probe = activity?.let(::bioProbe)
+    val faceEnabled = probe?.let {
+        it.faceFeature && it.weak == BiometricManager.BIOMETRIC_SUCCESS
+    } == true
+    val faceReason = when {
+        probe == null -> "مش قادرين نفحص القفل دلوقتي"
+        !probe.faceFeature -> "مفيش كاميرا وش"
+        probe.weak != BiometricManager.BIOMETRIC_SUCCESS ->
+            "التليفون مش بيسمح للتطبيقات تستخدمه"
+        else -> null
+    }
+    SideEffect {
+        if (!faceEnabled && state.bioFace) state.bioFace = false
+    }
+    LaunchedEffect(probe) {
+        probe?.let {
+            Diag.record(Guards.LOCK, "فحص إتاحة البصمة", bioProbeText(it)[2])
+        }
+    }
     val ready = state.identity as? IdentityState.Ready
 
     SettingsCard {
         SectionTitle("الأمان")
-        Line("القفل بالبصمة", if (bioOk) "متاح على الجهاز" else "مش متاح على الجهاز")
-        CardHint(
-            if (bioOk) "التطبيق بيتقفل ويفتح ببصمة وشك أو صباعك، ولو البصمة اتلغت بترجع للباسورد."
-            else "الجهاز ده ما فيهوش بصمة متسجلة، أو قافل البصمة من إعدادات الموبايل — الدخول بالباسورد."
-        )
+        if (probe != null) {
+            val probeLines = bioProbeText(probe)
+            CardBody(probeLines[0])
+            CardBody(probeLines[1])
+            CardHint(probeLines[2])
+        } else {
+            CardHint("مش قادرين نفحص دعم البصمة على الجهاز دلوقتي.")
+        }
         if (ready != null) {
             Line("مين داخل", ready.email.ifBlank { ready.uid })
             Line("معرّف الحساب", ready.uid)
@@ -414,10 +441,15 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
             SegBtn("شغال", state.bioFinger) { state.bioFinger = true }
             SegBtn("مقفول", !state.bioFinger) { state.bioFinger = false }
         }
-        Line("بصمة الوش", if (state.bioFace) "شغال" else "مقفول")
+        Line("بصمة الوش", if (faceEnabled && state.bioFace) "شغال" else "مقفول")
+        if (!faceEnabled) CardHint("الوش مش متاح: $faceReason")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SegBtn("شغال", state.bioFace) { state.bioFace = true }
-            SegBtn("مقفول", !state.bioFace) { state.bioFace = false }
+            SegBtn("شغال", faceEnabled && state.bioFace, enabled = faceEnabled) {
+                state.bioFace = true
+            }
+            SegBtn("مقفول", !faceEnabled || !state.bioFace, enabled = faceEnabled) {
+                state.bioFace = false
+            }
         }
         CardHint(
             when (state.bioMode) {
@@ -427,7 +459,6 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
                 BioMode.BOTH -> "هيفتح باللي متسجل على الجهاز ده — صباع أو وش أو الاتنين."
             }
         )
-        if (!bioOk) CardHint("الجهاز ده ما فيهوش بصمة ولا وش متسجل — سجّل واحد منهم من إعدادات الموبايل.")
         // القفل التلقائي: بيتقاس من وقت الخلفية، و«مفيش» هو الافتراضي — مفيش قفل
         // بيحصل من غير ما الدكتور يختاره.
         Line("القفل التلقائي",

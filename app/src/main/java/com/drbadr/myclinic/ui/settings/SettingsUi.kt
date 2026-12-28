@@ -136,19 +136,19 @@ fun DangerBtn(text: String, onClick: () -> Unit) {
 
 /** شريحة اختيار صغيرة (المظهر / شكل الحركة): مش كارت، نص صغير جوه حاجة صغيرة. */
 @Composable
-fun SegBtn(text: String, selected: Boolean, onClick: () -> Unit) {
+fun SegBtn(text: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
     val p = LocalPalette.current
     Text(
         text,
         style = TextStyle(
             fontSize = TS.secondary,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            color = if (selected) p.primaryDark else p.muted
+            color = if (enabled && selected) p.primaryDark else p.muted
         ),
         modifier = Modifier
-            .background(if (selected) p.primaryWeak else p.surface2, RoundedCornerShape(10.dp))
-            .border(1.dp, if (selected) p.primary else p.line, RoundedCornerShape(10.dp))
-            .clickable { onClick() }
+            .background(if (enabled && selected) p.primaryWeak else p.surface2, RoundedCornerShape(10.dp))
+            .border(1.dp, if (enabled && selected) p.primary else p.line, RoundedCornerShape(10.dp))
+            .clickable(enabled = enabled) { onClick() }
             .padding(horizontal = 10.dp, vertical = 7.dp)
     )
 }

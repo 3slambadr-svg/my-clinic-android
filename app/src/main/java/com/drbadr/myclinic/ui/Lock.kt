@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.ui
 
+import android.content.pm.PackageManager
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Arrangement
@@ -164,6 +165,28 @@ fun LockScreen(state: AppState) {
  *   الأجهزة، فالنظام هيعرض الصباع برضه. الواجهة بتقول ده صراحةً بدل ما توعد بحاجة مش مضمونة.
  */
 enum class BioMode { FINGER_ONLY, FACE_ONLY, BOTH }
+
+data class BioProbe(val strong: Int, val weak: Int, val faceFeature: Boolean)
+
+fun bioProbe(activity: FragmentActivity): BioProbe {
+    val manager = BiometricManager.from(activity)
+    return BioProbe(
+        strong = manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG),
+        weak = manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK),
+        faceFeature = activity.packageManager.hasSystemFeature(PackageManager.FEATURE_FACE)
+    )
+}
+
+/** نصوص فحص ثابتة، منفصلة عن قراءة النظام عشان تتختبر على JVM. */
+fun bioProbeText(probe: BioProbe): List<String> = listOf(
+    "الصبع: ${if (probe.strong == BiometricManager.BIOMETRIC_SUCCESS) "متاح" else "مش متاح"}",
+    "الوش: ${when {
+        !probe.faceFeature -> "مفيش كاميرا وش"
+        probe.weak == BiometricManager.BIOMETRIC_SUCCESS -> "متاح"
+        else -> "التليفون مش بيسمح للتطبيقات تستخدمه"
+    }}",
+    "(strong=${probe.strong} weak=${probe.weak} face=${probe.faceFeature})"
+)
 
 fun canUseBiometric(activity: FragmentActivity): Boolean {
     val mgr = BiometricManager.from(activity)
