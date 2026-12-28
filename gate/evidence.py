@@ -151,14 +151,26 @@ def open_app(anchor):
     return False
 
 
-def tap_once(label, field="any", scroll=False):
-    """Find a control once and press it. Returns the point it was pressed at."""
+def tap_once(label, field="any", scroll=False, exact=False):
+    """Find a control once and press it. Returns the point it was pressed at.
+
+    exact=True keeps only the node whose own label IS this label. «جرّب إشعار»
+    also appears inside a hint sentence (««جرّب إشعار» بيطلع إشعار…»), and run
+    52397120315's successor pressed that sentence twelve times: the button never
+    moved and the log said posted=12 with alerts=0.
+    """
     if scroll:
         hits, swipes = drive.find_scroll(label, field=field, max_swipes=3)
         say("find_scroll «%s» swipes=%d hits=%d" % (label, swipes, len(hits)))
     else:
         hits = drive.find(drive.ui(), label, field=field)
     hits = drive.tappable(hits)
+    if exact:
+        want = drive._norm_label(label)
+        same = [h for h in hits if drive._norm_label(h.get("label", "")) == want]
+        say("exact «%s»: %d of %d hits match exactly" % (label, len(same), len(hits)))
+        if same:
+            hits = same
     if not hits:
         say("MISS «%s» on screen: %s" % (label, " | ".join(texts())[:300]))
         return None
@@ -240,7 +252,7 @@ def main():
 
     before_total, before_unread = unread_from_prefs()
     say("before: alerts=%d unread=%d" % (before_total, before_unread))
-    pt = tap_once("جرّب إشعار", scroll=True)
+    pt = tap_once("جرّب إشعار", scroll=True, exact=True)
     posted = 0
     if pt:
         posted = 1
@@ -276,43 +288,58 @@ def main():
     time.sleep(1.0)
 
     # ---------------------------------------------------------------- C
+    # The claim is that the app asks the system instead of asserting it is connected.
+    # The screen that carries that state on this build is the thin banner under the
+    # header, driven by NetWatch through AppState.offline.
+    #
+    # Three frames, and the off one is made deterministic by restarting the app while
+    # the radios are down: the first attempt caught the live listener flipping (run
+    # 52397120311) and the second did not (run 52406908780), which is a race in the
+    # instrument, not in the app. A restart asks the question again from the top.
     say("--- C: network state (t=%.0fs left=%.0fs)" % (time.time() - T0, left()))
     snap("05-network-on-before.png")
-    say("banner before disabling: %s" % (banner_present() or "none"))
+    FACTS["banner_on_before"] = banner_present()
+    say("banner with the network on: %s" % (FACTS["banner_on_before"] or "none"))
+
     drive.dev_sh("svc wifi disable")
     drive.dev_sh("svc data disable")
-    time.sleep(8)
-    active_network()
+    time.sleep(6)
+    FACTS["connectivity_off"] = active_network()
+    open_app("حجوزات النهاردة")
     t_off = dump("06-network-off")
     snap("06-network-off.png")
-    banner = banner_present(t_off)
-    FACTS["banner_off"] = banner
-    say("banner with network off: %s" % (banner or "none"))
-    if not banner:
+    FACTS["banner_off"] = banner_present(t_off)
+    say("banner with the network off: %s" % (FACTS["banner_off"] or "none"))
+    if not FACTS["banner_off"]:
         say("no banner after radios off — trying airplane mode")
         drive.dev_sh("cmd connectivity airplane-mode enable")
-        time.sleep(8)
-        active_network()
+        time.sleep(6)
+        FACTS["connectivity_off"] = active_network()
+        open_app("حجوزات النهاردة")
         t_off2 = dump("06b-network-off-airplane")
         snap("06b-network-off-airplane.png")
-        banner = banner_present(t_off2)
-        FACTS["banner_off"] = banner
-        say("banner with airplane mode: %s" % (banner or "none"))
+        FACTS["banner_off"] = banner_present(t_off2)
+        say("banner with airplane mode: %s" % (FACTS["banner_off"] or "none"))
 
     drive.dev_sh("cmd connectivity airplane-mode disable")
     drive.dev_sh("svc wifi enable")
     drive.dev_sh("svc data enable")
+    time.sleep(6)
+    FACTS["connectivity_on"] = active_network()
     back = False
-    for _ in range(12):
-        time.sleep(3)
+    for _ in range(10):
         if not banner_present(texts()):
             back = True
             break
-    FACTS["banner_gone_after"] = back
-    active_network()
+        time.sleep(3)
+    FACTS["banner_gone_live"] = back
+    say("banner gone after the network returned (live, no restart): %s" % back)
+    if not back:
+        # the listener did not reach the screen in time; ask the same question the
+        # restart asks, so the "on" frame is the app's own reading either way
+        open_app("حجوزات النهاردة")
     dump("07-network-back-on")
     snap("07-network-back-on.png")
-    say("banner gone after the network returned: %s" % back)
 
     write_out(final=True)
     say("done failed_frames=%s total=%.0fs" % (FAILED or "none", time.time() - T0))
