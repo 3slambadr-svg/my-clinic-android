@@ -75,8 +75,11 @@ object NotificationCenter {
         // الإعدادات الجديدة، والقديمة بتفضل مكانها في النظام ومش بتتمسح.
         val sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build()
+        // التذكيرات صوت من غير بانر يقطع اللي بيعمله؛ الحجوزات والدفعات HIGH.
+        val importance = if (id == CHANNEL_SYSTEM) NotificationManager.IMPORTANCE_DEFAULT
+        else NotificationManager.IMPORTANCE_HIGH
         mgr.createNotificationChannel(
-            NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(id, name, importance).apply {
                 description = about
                 setSound(sound, attrs)
                 enableVibration(true)
