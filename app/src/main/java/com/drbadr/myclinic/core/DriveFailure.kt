@@ -25,6 +25,15 @@ object DriveFailure {
     const val SIGN_IN_REQUIRED = 4
     const val INVALID_ACCOUNT = 5
 
+    /**
+     * مش كود من جوجل: خدمات جوجل بلاي نفسها مش جاهزة على الموبايل.
+     *
+     * ليه ده مش `API_NOT_CONNECTED` (17): لما الشاشة كانت بتكتب «كود 17» كان معناها
+     * «جوجل ردّت بخطأ مؤقت، جرّب تاني» — وده كلام غلط على باب مقفول: خدمات متقفلة
+     * أو محتاجة تحديث مش بتتصلح بإعادة المحاولة، ولا هي كود جوجل أصلاً.
+     */
+    const val PLAY_SERVICES = 101
+
     /** أكواد GoogleSignIn القديمة — بتيجي من نفس المكتبة في بعض المسارات. */
     const val SIGN_IN_FAILED = 12500
     const val CANCELLED_BY_USER = 12501
@@ -34,7 +43,7 @@ object DriveFailure {
      * يتظبط مرة واحدة. التطبيق مابيعملش retry عليه ومابيوعدش إنه هيتصلح لوحده.
      */
     fun isConfigProblem(code: Int?): Boolean =
-        code == DEVELOPER_ERROR || code == SIGN_IN_FAILED
+        code == DEVELOPER_ERROR || code == SIGN_IN_FAILED || code == PLAY_SERVICES
 
     /** جملة واحدة للدكتور: السبب، واللي يعمله، والكود لو موجود. */
     fun explain(code: Int?, raw: String? = null): String = when (code) {
@@ -54,6 +63,10 @@ object DriveFailure {
             "جوجل اتأخرت في الرد. جرّب تاني."
         INTERNAL_ERROR, ERROR, API_NOT_CONNECTED ->
             "جوجل ردّت بخطأ مؤقت (كود $code). جرّب تاني بعد شوية." + rawLine(raw)
+        // الجملة الخاصة جاية من `playServicesText` (محتاجة تحديث / متقفلة / مش متسطّبة).
+        // لو مجاتش، بنقول العام بدل ما نقول «كود 101» اللي مالوش معنى للدكتور.
+        PLAY_SERVICES ->
+            raw?.trim()?.takeIf { it.isNotEmpty() && it != "null" } ?: playServicesText(0)
         null -> fromGoogle(raw)
         else -> "الربط ماحصلش (كود $code). جرّب تاني، ولو فضلت ابعت السطر ده من سجل الأخطاء."
     }
@@ -70,6 +83,7 @@ object DriveFailure {
         CANCELLED_BY_USER, CANCELED -> "الموافقة اتقفلت قبل ما تخلص"
         SIGN_IN_REQUIRED, INVALID_ACCOUNT -> "جوجل عايزة تتأكد من حساب المستخدم"
         INTERNAL_ERROR, ERROR, API_NOT_CONNECTED -> "جوجل ردّت بخطأ مؤقت في ربط درايف"
+        PLAY_SERVICES -> "خدمات جوجل بلاي مش جاهزة على الموبايل"
         null -> "ربط درايف فشل من غير سبب من جوجل"
         else -> "ربط درايف فشل"
     }
@@ -99,7 +113,7 @@ object DriveFailure {
         2 -> "خدمات جوجل بلاي محتاجة تحديث على الموبايل. حدّثها من بلاي ستور وجرّب تاني."
         3 -> "خدمات جوجل بلاي متقفلة على الموبايل. شغّلها من إعدادات الموبايل ← التطبيقات، وجرّب تاني."
         9 -> "نسخة خدمات جوجل بلاي على الموبايل مش متوافقة مع التطبيق. حدّثها وجرّب تاني."
-        else -> "خدمات جوجل بلاي مش جاهزة على الموبايل (كود $status). الربط مش هيشتغل قبل ما تتظبط."
+        else -> "خدمات جوجل بلاي مش جاهزة على الموبايل، وربط درايف محتاجها. حدّثها أو شغّلها من إعدادات الموبايل، وبعدها جرّب تاني."
     }
 
     /** اللي جوجل قالته بالحرف — بيتعرض لما مفيش كود نعرفه. */

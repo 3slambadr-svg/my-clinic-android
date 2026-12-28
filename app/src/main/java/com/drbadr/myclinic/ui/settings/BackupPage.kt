@@ -136,6 +136,9 @@ fun BackupCard(state: AppState) {
     val driveState = remember(driveRev) { DriveAuth.state(ctx) }
     val status = remember(driveRev) { driveStatusLine(ctx) }
     val lastError = remember(driveRev) { DriveAuth.lastError(ctx) }
+    // رسالة جوجل الخام: بتتخزن عشان تتقرا زي ما هي (السجل بيشيل الأرقام)،
+    // ومابتتعرضش لو كانت أصلاً جوّه سطر الخطأ — عشان ميبقاش نفس الكلام مرتين.
+    val lastRaw = remember(driveRev) { DriveAuth.lastErrorRaw(ctx) }
 
     // الصلاحية بتعيش ساعة والموافقة بتعيش. جوجل بتدّي توكن جديد لنفس الموافقة
     // من غير أي شاشة، فبنجدده هنا كل ما الشاشة تفتح — بدل ما نطلب منه يضغط
@@ -214,6 +217,9 @@ fun BackupCard(state: AppState) {
         // السبب بيفضل مكتوب تحت الحالة، مش بيختفي مع أول تنقّل: قبل كده كان
         // الفشل بيطلع سطر «10: » من جوجل، وده اللي كان بيخلي الزرار يبان مابيعملش حاجة.
         if (lastError != null && !connected) CardHint("آخر محاولة: $lastError")
+        if (lastRaw != null && !connected && !lastError.orEmpty().contains(lastRaw)) {
+            CardHint("رد جوجل بالحرف: $lastRaw")
+        }
         if (driveState == DriveAuth.State.BLOCKED) {
             CardHint("النسخ على الموبايل (تصدير واستيراد) شغال زي ما هو — الناقص هو الرفع على درايف.")
         }

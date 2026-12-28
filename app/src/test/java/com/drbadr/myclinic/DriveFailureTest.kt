@@ -101,4 +101,27 @@ class DriveFailureTest {
             DriveFailure.diary(DriveFailure.DEVELOPER_ERROR)
         )
     }
+
+    /**
+     * خدمات جوجل بلاي متقفلة أو محتاجة تحديث مش «جوجل اتعثرت».
+     *
+     * قبل كده الحالة دي كانت بتتقال بكود جوجل 17 ومعاها «جرّب تاني بعد شوية» — نصيحة
+     * على باب مقفول: إعادة المحاولة عمرها ما هتصلحها، والكود 17 نفسه مش من جوجل هنا.
+     */
+    @Test
+    fun playServicesProblemsAreNotTemporaryAndSayWhatToDo() {
+        val disabled = DriveFailure.playServicesText(3)
+        assertTrue(disabled, disabled.contains("متقفلة"))
+        assertFalse("retrying cannot fix this: $disabled", disabled.contains("جرّب تاني بعد شوية"))
+        assertTrue("it is a configuration problem, not a hiccup", DriveFailure.isConfigProblem(DriveFailure.PLAY_SERVICES))
+        assertTrue(DriveFailure.explain(DriveFailure.PLAY_SERVICES, disabled).contains("متقفلة"))
+
+        // من غير رسالة محددة، الدكتور مايشوفش «كود 101» — رقم مالوش معنى عنده.
+        val generic = DriveFailure.explain(DriveFailure.PLAY_SERVICES)
+        assertTrue(generic, generic.length > 20)
+        assertFalse(generic, generic.contains("101"))
+
+        val line = DriveFailure.diary(DriveFailure.PLAY_SERVICES)
+        assertFalse("diary must stay digit-free: $line", Regex("[0-9]").containsMatchIn(line))
+    }
 }

@@ -150,7 +150,11 @@ class DriveAuth(private val ctx: Context) : TokenSource {
 
         private fun failed(c: Context, code: Int?, raw: String?): Step.Failed {
             val why = DriveFailure.explain(code, raw)
-            recordError(c, code, why)
+            // **الخام لازم يتخزن هنا كمان، مش يتعرض في الجملة وبس.** قبل كده السطر ده
+            // كان بينادي `recordError(c, code, why)` من غير `raw`، فـ`K_ERR_RAW`
+            // مكانش بيتكتب أبداً من مسار الزرار — يعني الفشل الوحيد اللي الدكتور
+            // بيشوفه بنفسه (ضغطة «اربط درايف») هو الوحيد اللي تفاصيله كانت بتضيع.
+            recordError(c, code, why, raw)
             return Step.Failed(why, code)
         }
 
@@ -167,6 +171,13 @@ class DriveAuth(private val ctx: Context) : TokenSource {
         suspend fun renew(c: Context): Boolean = withContext(Dispatchers.IO) {
             if (!granted(c)) return@withContext false
             if (tokenOf(c) != null) return@withContext true
+            // خدمات جوجل بلاي متقفلة أو محتاجة تحديث: التجديد الصامت هيفشل بكود 8
+            // ويقول «خطأ مؤقت» — والسبب الحقيقي مش مؤقت. بنقوله صح من الأول.
+            val ps = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(c)
+            if (ps != ConnectionResult.SUCCESS) {
+                recordError(c, DriveFailure.PLAY_SERVICES, DriveFailure.playServicesText(ps), "Play Services status $ps")
+                return@withContext false
+            }
             try {
                 val r = Identity.getAuthorizationClient(c).authorize(request0()).await()
                 if (r.hasResolution()) return@withContext false
@@ -195,7 +206,10 @@ class DriveAuth(private val ctx: Context) : TokenSource {
             // والدكتور يفضل يدوس على باب مقفول ويقرا «جرّب تاني بعد شوية».
             val ps = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity)
             if (ps != ConnectionResult.SUCCESS) {
-                return@withContext failed(activity, DriveFailure.API_NOT_CONNECTED, DriveFailure.playServicesText(ps))
+                // **مش كود جوجل.** بنقول السبب الحقيقي بدل «كود 17 — جرّب تاني».
+                val why = DriveFailure.playServicesText(ps)
+                recordError(activity, DriveFailure.PLAY_SERVICES, why, "Play Services status $ps")
+                return@withContext Step.Failed(why, DriveFailure.PLAY_SERVICES)
             }
             var out = attempt(activity)
             // جوجل بتقول إن كود 8 (خطأ داخلي مؤقت) بيتحل بمحاولة تانية. محاولة **واحدة**
