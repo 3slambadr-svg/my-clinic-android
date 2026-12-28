@@ -847,6 +847,7 @@ class FirestoreRepo(
         stopLive()
         loaded = false; lastError = null; unreadableDates = 0
         Outbox.parkForSignOut()
+        InstantPoll.forget()
     }
 
     // ---------- الكتابة ----------
@@ -862,6 +863,9 @@ class FirestoreRepo(
             "createdAt" to p.createdAt.toString(), "updatedBy" to uid,
             "updatedAt" to Instant.now().toString()
         ))
+        // النبضة: سكريبت تلجرام يعدّي دلوقتي بدل ما يستنى مؤقته (core/InstantPoll.kt).
+        // بعد الحفظ، مش قبله، ومابتستناش رد — الكتابة خلصت خلاص.
+        InstantPoll.ping("patient-new")
         return p
     }
 
@@ -875,10 +879,12 @@ class FirestoreRepo(
         if (idx < 0) return WriteReceipt("patients", p.id, WriteState.FAILED)
         patientList[idx] = p
         // `update()` زي الحجز: مريض اتمسح من الصفحة مايرجعش ملف فاضي باسم ورقم تليفون بس.
-        return patchExisting("patients", p.id, mapOf(
+        val receipt = patchExisting("patients", p.id, mapOf(
             "name" to p.name, "phone" to p.phone, "address" to p.address, "notes" to p.note,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )) { patientList.removeAll { it.id == p.id } }
+        InstantPoll.ping("patient-edit")
+        return receipt
     }
 
     /** مصروف — نفس حقول الصفحة: `category` (مش `type`)، `amount`، `date` يوم، `note`. */
@@ -897,7 +903,9 @@ class FirestoreRepo(
         if (status == BookingStatus.DONE) fields["doneAt"] = Instant.now().toString()
         // `update()` مش `set(merge)`: الحجز اللي اتمسح من الصفحة كان بيتكتب تاني كسجل
         // فاضي فيه الحالة بس — مريض «وصل» وهو مجاش، ومن غير اسم ولا ميعاد ولا سعر.
-        return patchExisting("bookings", id, fields) { bookingList.removeAll { it.id == id } }
+        val receipt = patchExisting("bookings", id, fields) { bookingList.removeAll { it.id == id } }
+        InstantPoll.ping("booking-status")
+        return receipt
     }
 
     override fun deleteExpense(id: String): WriteReceipt {
@@ -974,6 +982,7 @@ class FirestoreRepo(
         bookingList.removeAll { it.id == b.id }
         bookingList.add(b)
         write("bookings", b.id, bookingFields(b, patient(b.patientId)?.phone ?: "", hhmm(b.at), uid, Instant.now()))
+        InstantPoll.ping("booking-new")
     }
 
     /**
@@ -989,7 +998,7 @@ class FirestoreRepo(
         // البنود بتتكتب مع السعر: الصفحة بتحسب إجمالي الحجز من `items` (recGross)، فسعر
         // اتغيّر هنا و`items` فضلت زي ما هي = الحجز بيتحسب عليها بمبلغ تاني خالص.
         val gross = if (b.serviceGross > 0.0) b.serviceGross else b.price + b.discount
-        return patchExisting("bookings", b.id, mapOf(
+        val receipt = patchExisting("bookings", b.id, mapOf(
             "patientId" to b.patientId, "patientName" to b.patientName,
             "date" to b.date.toString(), "time" to hhmm(b.at), "at" to b.at.toString(),
             "price" to b.price, "serviceName" to b.serviceName, "serviceId" to b.serviceId,
@@ -1001,6 +1010,8 @@ class FirestoreRepo(
             "notes" to b.note, "phone" to (patient(b.patientId)?.phone ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )) { bookingList.removeAll { it.id == b.id } }
+        InstantPoll.ping("booking-edit")
+        return receipt
     }
 
     /**
@@ -1015,7 +1026,7 @@ class FirestoreRepo(
         val idx = bookingList.indexOfFirst { it.id == b.id }
         if (idx < 0) return WriteReceipt("bookings", b.id, WriteState.FAILED)
         bookingList[idx] = b
-        return patchExisting("bookings", b.id, mapOf(
+        val receipt = patchExisting("bookings", b.id, mapOf(
             "date" to b.date.toString(),
             "origDate" to (b.origDate?.toString() ?: ""),
             "rollFrom" to (b.rollFrom?.toString() ?: ""),
@@ -1023,6 +1034,8 @@ class FirestoreRepo(
             "rolledAt" to (b.rolledAt?.toString() ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )) { bookingList.removeAll { it.id == b.id } }
+        InstantPoll.ping("rollover-booking")
+        return receipt
     }
 
     /**
@@ -1034,7 +1047,7 @@ class FirestoreRepo(
         val idx = followUpList.indexOfFirst { it.id == f.id }
         if (idx < 0) return WriteReceipt("followups", f.id, WriteState.FAILED)
         followUpList[idx] = f
-        return patchExisting("followups", f.id, mapOf(
+        val receipt = patchExisting("followups", f.id, mapOf(
             "date" to f.due.toString(),
             "origDate" to (f.origDate?.toString() ?: ""),
             "rollFrom" to (f.rollFrom?.toString() ?: ""),
@@ -1042,6 +1055,8 @@ class FirestoreRepo(
             "rolledAt" to (f.rolledAt?.toString() ?: ""),
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         )) { followUpList.removeAll { it.id == f.id } }
+        InstantPoll.ping("rollover-followup")
+        return receipt
     }
 
     /**
@@ -1057,7 +1072,7 @@ class FirestoreRepo(
         }
         paymentList.removeAll { it.id == p.id }
         paymentList.add(p)
-        return write("payments", p.id, mapOf(
+        val receipt = write("payments", p.id, mapOf(
             "patientId" to p.patientId, "amount" to p.amount, "method" to p.method.label,
             // `date` يوم بس «YYYY-MM-DD»: الصفحة بتفلتر نصياً `d >= from && d <= to`،
             // فأي وقت جوه النص بيخلي الدفعة مستحيلة الظهور في نفس يومها.
@@ -1065,6 +1080,8 @@ class FirestoreRepo(
             "visitId" to p.visitId,
             "by" to p.recordedBy, "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
+        InstantPoll.ping("payment-new")
+        return receipt
     }
 
     /**
@@ -1089,11 +1106,13 @@ class FirestoreRepo(
         val old = paymentList[idx]
         val now = Instant.now()
         paymentList[idx] = old.copy(amount = amount, method = method, editedAt = now)
-        return patchExisting("payments", id, mapOf(
+        val receipt = patchExisting("payments", id, mapOf(
             "amount" to amount, "method" to method.label,
             "editedAt" to now.toString(), "editedBy" to uid,
             "updatedBy" to uid, "updatedAt" to now.toString()
         )) { paymentList[idx] = old }
+        InstantPoll.ping("payment-edit")
+        return receipt
     }
 
     override fun deletePayment(id: String): WriteReceipt {
@@ -1125,6 +1144,7 @@ class FirestoreRepo(
                 Outbox.schedule()
                 lastError = "حذف دفعة $id فشل: ${e.message}"
             }
+        InstantPoll.ping("payment-delete")
         return WriteReceipt("payments", id, writeState("payments", id))
     }
 
@@ -1219,6 +1239,7 @@ class FirestoreRepo(
                 Outbox.schedule()
                 lastError = "حذف حجز $id فشل: ${e.message}"
             }
+        InstantPoll.ping("booking-delete")
         return WriteReceipt("bookings", id, writeState("bookings", id))
     }
 
@@ -1233,11 +1254,13 @@ class FirestoreRepo(
         val day = d.date.ifBlank { dayOf(Instant.now()) }
         discountList.removeAll { it.id == d.id }
         discountList.add(DiscountRec(d.id, d.patientId, d.amount, day, d.note, created))
-        return write("discounts", d.id, mapOf(
+        val receipt = write("discounts", d.id, mapOf(
             "patientId" to d.patientId, "amount" to d.amount,
             "date" to day, "note" to d.note, "createdAt" to created,
             "updatedBy" to uid, "updatedAt" to Instant.now().toString()
         ))
+        InstantPoll.ping("discount-new")
+        return receipt
     }
 
     /**
@@ -1259,11 +1282,13 @@ class FirestoreRepo(
         val old = discountList[idx]
         val now = Instant.now()
         discountList[idx] = old.copy(amount = amount)
-        return patchExisting("discounts", id, mapOf(
+        val receipt = patchExisting("discounts", id, mapOf(
             "amount" to amount,
             "editedAt" to now.toString(), "editedBy" to uid,
             "updatedBy" to uid, "updatedAt" to now.toString()
         )) { discountList[idx] = old }
+        InstantPoll.ping("discount-edit")
+        return receipt
     }
 
     override fun deleteDiscount(id: String): WriteReceipt {
@@ -1285,6 +1310,7 @@ class FirestoreRepo(
                 Outbox.schedule()
                 lastError = "حذف خصم $id فشل: ${e.message}"
             }
+        InstantPoll.ping("discount-delete")
         return WriteReceipt("discounts", id, writeState("discounts", id))
     }
 
@@ -1589,6 +1615,9 @@ class FirestoreRepo(
 
     override fun deletePatient(id: String) {
         refuseWrite("مسح ملف مريض")
+        // النبضة على النية: المسح نفسه async (قراية + دفعة)، والحدث اللي بيتنبّه عليه
+        // هو الطلب. لو فشل، السجل بيدخل الطابور والمؤقت بيلقطه بعد كده.
+        InstantPoll.ping("patient-delete")
         // سجل المسح **قبل** المسح. المريض لما يتمسح مابيسيبش مستند يتشاف، فده المكان
         // الوحيد اللي المدير يعرف منه مين مسح وأنهي ملف. بيتكتب قبل أي حاجة تتحرك،
         // ولو المسح نفسه فشل السجل بيفضل — إشعار عن مسح ماحصلش أهون من مسح بلا إشعار.

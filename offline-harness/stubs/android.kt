@@ -40,8 +40,23 @@ class MemPrefs : SharedPreferences {
 
 open class Context {
     private val prefs = mutableMapOf<String, MemPrefs>()
+
+    /**
+     * الشبكة اللي النظام بيردّ بيها على `getSystemService`. `null` (الافتراضي) = الجهاز
+     * مابيردّش عن الشبكة خالص، و`NetWatch.online` بترجع false — فالسيناريوهات القديمة
+     * مابتعملش أي نداء خارجي، والسيناريو اللي بيقيس النبضة بيحط شبكة بعينها.
+     */
+    var connectivity: android.net.ConnectivityManager? = null
+
     val applicationContext: Context get() = this
     fun getSharedPreferences(name: String, mode: Int): SharedPreferences = prefs.getOrPut(name) { MemPrefs() }
     fun raw(name: String): MemPrefs = prefs.getOrPut(name) { MemPrefs() }
-    companion object { const val MODE_PRIVATE = 0 }
+    fun getSystemService(name: String): Any? = when (name) {
+        CONNECTIVITY_SERVICE -> connectivity
+        else -> null
+    }
+    companion object {
+        const val MODE_PRIVATE = 0
+        const val CONNECTIVITY_SERVICE = "connectivity"
+    }
 }

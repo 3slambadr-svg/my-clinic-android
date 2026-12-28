@@ -242,6 +242,67 @@ fun main() {
     println("second replay: queue=${Outbox.size()} log=${FakeServer.log} docs=${FakeServer.docs.keys.filter { it.contains("payments") }}")
 
 
+    // ---------------------------------------------------------------- T
+    // زيارة بتتدفع على دفعات: ٥٠٠، النهاردة ٢٠٠ وبكرة ٣٠٠. ده اللي بيحصل في العيادة
+    // كل يوم. وده بالظبط نفس الشكل اللي بيتشتبه فيه في الكتابة الغلط (جهازين بيدفعوا
+    // نفس الزيارة): **الكتابة مابتفرّقش بينهم**، فمفتاح واحد للزيارة كان بيحوّل الدفعة
+    // التانية لتعارض ويخفي الأولى — ٢٠٠ + ٣٠٠ كانوا بيبقوا ٢٥٠، والرصيد ٢٥٠ عليه
+    // بدل صفر. الحماية من الزيادة مكانها **القراية** (سطر الزيادة المدفوعة على الزيارة
+    // والدفعات اللي عملتها)، والكتابة بتسيب كل دفعة على مستندها.
+    hdr("T", "a visit paid in two parts (200 then 300) settles, and does not collide")
+    run {
+        val pid = "p-split"
+        val visitId = "v-bk-split"
+        FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE
+        seed("patients/$pid", "name" to "هدى", "phone" to "0100")
+        val setup = FirestoreRepo("uid-doctor", readOnly = false)
+        setup.loadAll { _, _ -> }
+        setup.addVisit(Visit(visitId, pid, at, listOf(VisitLine("s1", "حشو", 500.0)), 0.0, 500.0, false, "bk-split"))
+        // الدفعة بمعرّفها اللي الحوار بيولّده لكل محاولة (`newId("pay")`) — مسار «+ دفعة».
+        fun payOffline(recorder: String, amount: Double) {
+            Outbox.clear()
+            val r = FirestoreRepo("uid-doctor", readOnly = false)
+            r.loadAll { _, _ -> }
+            FakeServer.mode = FakeServer.Mode.ERROR
+            r.addPayment(Payment(newId("pay"), pid, amount, PayMethod.CASH, at, recorder, "", visitId))
+            FakeServer.mode = FakeServer.Mode.ONLINE
+        }
+        fun drain() = runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+        fun cloud(): FirestoreRepo {
+            val r = FirestoreRepo("uid-doctor", readOnly = false)
+            r.loadAll { _, _ -> }
+            return r
+        }
+        fun paymentDocs() = FakeServer.docs.filterKeys { it.contains("/payments/") && !it.contains("-conflict-") }
+        fun conflictDocs() = FakeServer.docs.filterKeys { it.contains("-conflict-") }
+
+        // الدفعة الأولى: ٢٠٠ والنت واقف.
+        payOffline("د/ إسلام", 200.0)
+        pcheck("split.first.queued", Outbox.size().toString(), "1")
+        drain()
+        pcheck("split.first.docs", paymentDocs().size.toString(), "1")
+        val first = cloud()
+        val m1 = Money(first)
+        pcheck("split.first.visit_state", m1.visitState(first.visitsOf(pid).first()).name, "REMAINING")
+        pcheck("split.first.balance", m1.balance(pid).toString(), "30000")
+
+        // الدفعة التانية: ٣٠٠، من تليفون تاني كمان — نفس الشكل، ومفيش تعارض.
+        payOffline("د/ سارة", 300.0)
+        drain()
+        pcheck("split.second.docs", paymentDocs().size.toString(), "2")
+        pcheck("split.second.conflicts", conflictDocs().size.toString(), "0")
+        pcheck("split.second.queue", Outbox.size().toString(), "0")
+        val both = cloud()
+        val m2 = Money(both)
+        pcheck("split.second.visit_state", m2.visitState(both.visitsOf(pid).first()).name, "PAID")
+        pcheck("split.second.balance", m2.balance(pid).toString(), "0")
+        pcheck("split.second.amounts", both.paymentsOf(pid).sumOf { it.amount }.toString(), "500.0")
+        pcheck("split.second.each_keeps_its_document",
+            both.paymentsOf(pid).map { it.id }.distinct().size.toString() + "|" +
+                both.paymentsOf(pid).all { it.visitId == visitId },
+            "2|true")
+    }
+
     // ---------------------------------------------------------------- N
     hdr("N", "the readonly build: a payment, a booking, an expense")
     FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE
@@ -795,6 +856,137 @@ fun main() {
     pcheck("ghost.edit_writes_nothing", FakeServer.docs.containsKey("$CLINIC/bookings/bk-ghost2").toString(), "false")
     pcheck("ghost.edit_row_leaves_the_screen", rz.bookings().any { it.id == "bk-ghost2" }.toString(), "false")
     rz.reset()
+
+    // ---------------------------------------------------------------- IP
+    // النبضة اللحظية لسكريبت تلجرام: النداء مابيستناش، ومابيوقفش حفظ، ونداء واحد لكل
+    // حدث محفوظ، ومابيشيلش أي بيانات. النداء الحقيقي بيتبدّل بدالة بتسجّل — الجهاز ده
+    // مابيخرجش منه طلب في أي فحص.
+    hdr("IP", "النبضة: نداء واحد لكل حدث، مابيستناش، ومابيكسرش حفظ")
+    FakeServer.reset(); Outbox.clear()
+    val net = android.net.ConnectivityManager().apply { connected = true }
+    ctx.connectivity = net
+    val calls = java.util.Collections.synchronizedList(mutableListOf<String>())
+    var slowMs = 0L
+    InstantPoll.transport = { url ->
+        calls.add(url)
+        if (slowMs > 0) Thread.sleep(slowMs)
+    }
+    fun reached(list: MutableList<String>, n: Int, ms: Long = 3000): Boolean {
+        val end = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < end) {
+            if (list.size >= n) return true
+            Thread.sleep(10)
+        }
+        return list.size >= n
+    }
+
+    seed("patients/p1", "name" to "سارة", "phone" to "0100", "createdAt" to at.toString())
+    val rip = FirestoreRepo("uid-doctor", readOnly = false)
+    rip.loadAll { _, _ -> }
+    InstantPoll.attach(ctx)
+
+    // ١) السكريبت لسه ماحطّش عنوانه: الحفظ بيسأل السحابة مرة، مابيلقاش حاجة، ومابيتصلش.
+    val receipt0 = rip.addPayment(Payment("pay-ip0", "p1", 50.0, PayMethod.CASH, at, "د/ إسلام"))
+    Thread.sleep(400)
+    pcheck("ip.no_endpoint_no_call", calls.size.toString(), "0")
+    pcheck("ip.no_endpoint_save_is_acked", (receipt0.state == WriteState.ACKED).toString(), "true")
+
+    // ٢) السكريبت حطّ عنوانه في `backups/_script`: أول حفظ بعد كده بينادي مرة واحدة،
+    //    والعنوان اللي بيخرج هو العنوان والتوكن وبس — مفيش اسم ولا مبلغ ولا معرّف.
+    FakeServer.docs["$CLINIC/backups/_script"] = linkedMapOf(
+        "url" to "https://script.google.com/macros/s/EXAMPLE/exec",
+        "secret" to "s3cr3t-EXAMPLE"
+    )
+    val t0 = System.nanoTime()
+    rip.addPayment(Payment("pay-ip1", "p1", 75.0, PayMethod.CASH, at, "د/ إسلام"))
+    val saveMs = (System.nanoTime() - t0) / 1_000_000
+    pcheck("ip.save_returns_before_the_call", (saveMs < 150).toString(), "true")
+    pcheck("ip.call_lands", reached(calls, 1).toString(), "true")
+    pcheck("ip.one_call_per_save", calls.size.toString(), "1")
+    pcheck(
+        "ip.request_is_the_endpoint_and_the_key_only",
+        calls.firstOrNull().orEmpty(),
+        "https://script.google.com/macros/s/EXAMPLE/exec?k=s3cr3t-EXAMPLE"
+    )
+
+    // ٣) نداء بطيء (٣٠٠ مللي) والحفظ برضه بيرجع على طول — الحفظ مابيستناش الشبكة.
+    slowMs = 300
+    val t1 = System.nanoTime()
+    rip.addPayment(Payment("pay-ip2", "p1", 25.0, PayMethod.CASH, at, "د/ إسلام"))
+    val slowSaveMs = (System.nanoTime() - t1) / 1_000_000
+    pcheck("ip.slow_call_does_not_slow_the_save", (slowSaveMs < 150).toString(), "true")
+    pcheck("ip.slow_call_still_lands", reached(calls, 2).toString(), "true")
+    slowMs = 0
+
+    // ٤) النداء بيرمي: الحفظ بيخلص ACKED، والمستند في السحابة، ومفيش رسالة خطأ للمستخدم.
+    InstantPoll.transport = { throw java.io.IOException("no route to host") }
+    val receipt3 = rip.addPayment(Payment("pay-ip3", "p1", 40.0, PayMethod.CASH, at, "د/ إسلام"))
+    Thread.sleep(300)
+    pcheck("ip.throwing_call_leaves_the_save_acked", (receipt3.state == WriteState.ACKED).toString(), "true")
+    pcheck("ip.throwing_call_keeps_the_document", FakeServer.docs.containsKey("$CLINIC/payments/pay-ip3").toString(), "true")
+    pcheck("ip.throwing_call_says_nothing_to_the_screen", (rip.lastError == null).toString(), "true")
+
+    // ٥) مفيش نت: مفيش نداء خالص (ولا طابور نداءات — المؤقت بيلقط الحدث لما النت يرجع).
+    val mark = java.util.Collections.synchronizedList(mutableListOf<String>())
+    InstantPoll.transport = { url -> mark.add(url) }
+    net.connected = false
+    rip.addPayment(Payment("pay-ip4", "p1", 60.0, PayMethod.CASH, at, "د/ إسلام"))
+    Thread.sleep(400)
+    pcheck("ip.offline_skips_the_call", mark.size.toString(), "0")
+    net.connected = true
+
+    // ٦) الحفظ اللي بيكتب مستند كامل (٦ حقول) = نداء واحد، مش نداء لكل حقل.
+    mark.clear()
+    rip.addPatient(Patient("p-ip", "منى", "0111", "", ""))
+    pcheck("ip.one_call_per_document_not_per_field", reached(mark, 1).toString(), "true")
+    Thread.sleep(200)
+    pcheck("ip.one_call_count", mark.size.toString(), "1")
+
+    // ٧) المسح والحذف والـrollover كلهم بينادوا مرة واحدة برضه.
+    mark.clear()
+    rip.setBookingStatus("bk-ip", BookingStatus.ARRIVED, "")
+    Thread.sleep(300)
+    pcheck("ip.missing_booking_changes_nothing_and_calls_nothing", mark.size.toString(), "0")
+    seed("bookings/bk-ip", "patientId" to "p1", "patientName" to "سارة",
+        "date" to LocalDate.now().toString(), "time" to "17:30", "status" to "booked", "price" to 300.0)
+    rip.loadAll { _, _ -> }
+    mark.clear()
+    rip.rollBooking(rip.bookings().first { it.id == "bk-ip" }.copy(date = LocalDate.now().plusDays(1)))
+    pcheck("ip.rollover_calls_once", reached(mark, 1).toString(), "true")
+    Thread.sleep(200)
+    pcheck("ip.rollover_count", mark.size.toString(), "1")
+    mark.clear()
+    rip.deletePayment("pay-ip1")
+    pcheck("ip.delete_calls_once", reached(mark, 1).toString(), "true")
+    Thread.sleep(200)
+    pcheck("ip.delete_count", mark.size.toString(), "1")
+
+    // ٧ب) تليفون مساعد: قواعد فايرستور بترفض قراية `backups/_script` (المدير بس).
+    //     الرفض نهائي، فبيسأل مرة واحدة وبس — مش مع كل حفظ.
+    InstantPoll.forget()
+    FakeServer.denyReads = true
+    val deniedFrom = FakeServer.log.size
+    mark.clear()
+    rip.addPayment(Payment("pay-ip5", "p1", 15.0, PayMethod.CASH, at, "د/ إسلام"))
+    Thread.sleep(400)
+    rip.addPayment(Payment("pay-ip6", "p1", 20.0, PayMethod.CASH, at, "د/ إسلام"))
+    Thread.sleep(400)
+    pcheck("ip.denied_endpoint_calls_nothing", mark.size.toString(), "0")
+    pcheck("ip.denied_endpoint_is_asked_once",
+        FakeServer.log.drop(deniedFrom).count { it.contains("backups/_script") }.toString(), "1")
+    FakeServer.denyReads = false
+
+    // ٨) نسخة القراءة فقط: الكتابة بترمي قبل أي نداء، فمفيش نداء أصلاً.
+    mark.clear()
+    val roIp = FirestoreRepo("uid-doctor", readOnly = true)
+    runCatching { roIp.addPayment(Payment("pay-ro", "p1", 10.0, PayMethod.CASH, at, "د/ إسلام")) }
+    Thread.sleep(300)
+    pcheck("ip.readonly_writes_no_call", mark.size.toString(), "0")
+
+    // خروج الحساب بينسى التوكن، والشبكة بترجع مقطوعة عشان البلوك اللي بعده يبقى ساكت.
+    InstantPoll.forget()
+    net.connected = false
+    InstantPoll.transport = { }
 
     // ---------------------------------------------------------------- CROSS
     val crossFailures = crossFrontEnd()

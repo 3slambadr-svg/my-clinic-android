@@ -1110,6 +1110,62 @@ def main():
                   ("the APK is signed by the pinned certificate (%s…)" % got[:16])
                   if why is None else why)
 
+    # S30 the instant poll is reachable, and it never runs on the caller's thread
+    #
+    # The first version of this feature put `InstantPoll.ping(...)` on the line AFTER
+    # `return write(...)` in eight save functions. Kotlin compiles that with a warning and
+    # the call never happens: the save works, the notification is one minute late, and
+    # nothing anywhere says why. The harness caught it (a payment wrote and no call left),
+    # this check keeps it caught.
+    poll_bad = []
+    poll_sites = 0
+    for p in src:
+        if not p.endswith(".kt"):
+            continue
+        body = strip_comments(read(p))
+        lines = body.splitlines()
+        for n, line in enumerate(lines):
+            if "InstantPoll.ping(" not in line:
+                continue
+            poll_sites += 1
+            # The statement before the ping can be a multi-line call (`return write(`
+            # on its own line, `))` four lines later). Walking back one line only reads
+            # `))` and passes the bug — so walk back to where the statement starts:
+            # keep going while the parens are still open.
+            prev = ""
+            back = n - 1
+            while back >= 0 and not lines[back].strip():
+                back -= 1
+            depth = 0
+            while back >= 0:
+                depth += lines[back].count(")") - lines[back].count("(")
+                if depth <= 0:
+                    prev = lines[back].strip()
+                    break
+                back -= 1
+            if prev.startswith("return "):
+                poll_bad.append("%s:%d the ping sits after a return" % (os.path.relpath(p, root), n + 1))
+    core_poll = os.path.join(root, "app/src/main/java/com/drbadr/myclinic/core/InstantPoll.kt")
+    if not os.path.exists(core_poll):
+        poll_bad.append("core/InstantPoll.kt is gone, but save functions still call it")
+    else:
+        body = strip_comments(read(core_poll))
+        if re.search(r"fun ping\(", body) is None:
+            poll_bad.append("InstantPoll has no ping()")
+        else:
+            ping_body = body.split("fun ping(", 1)[1]
+            ping_body = ping_body[:ping_body.find("\n    }")]
+            for forbidden in ("openConnection", "HttpURLConnection", "latch.await", ".get()"):
+                if forbidden in ping_body:
+                    poll_bad.append("ping() itself does %r — that would run on the caller's thread"
+                                    % forbidden)
+            if "scope.launch" not in ping_body:
+                poll_bad.append("ping() does not hand the work to the IO scope")
+    check("S30", "instant_poll_is_reachable_and_off_the_caller_thread",
+          "PASS" if not poll_bad else "FAIL",
+          ("%d ping site(s), each one reachable, and ping() only launches" % poll_sites)
+          if not poll_bad else "; ".join(poll_bad[:6]))
+
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
     #   NOT-TESTED      the check should have run and did not, the build is red

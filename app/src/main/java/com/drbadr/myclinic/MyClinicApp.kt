@@ -2,6 +2,7 @@ package com.drbadr.myclinic
 
 import android.app.Application
 import com.drbadr.myclinic.core.Diag
+import com.drbadr.myclinic.core.InstantPoll
 import com.drbadr.myclinic.core.NotificationCenter
 
 /**
@@ -18,5 +19,9 @@ class MyClinicApp : Application() {
         // سجل الأخطاء بيطلع إشعار للمدير: من غير السياق ده كان بيسجل وبس، والعطل
         // بيوصل للدكتور زي ما الشبكة مقطوعة — مش زي ما التطبيق واقع.
         Diag.attach(this)
+        // النبضة اللحظية لسكريبت تلجرام (core/InstantPoll.kt): محتاجة السياق عشان تعرف
+        // فيه نت دلوقتي ولا لأ. من غير السطر ده كل نداء بيعدّي في صمت — والتنبيه بيرجع
+        // يستنى مؤقت الدقيقة زي ما كان.
+        InstantPoll.attach(this)
     }
 }

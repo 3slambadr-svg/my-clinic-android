@@ -136,8 +136,19 @@ object FakeServer {
         return t
     }
 
+    /**
+     * قواعد فايرستور بترفض القراية (PERMISSION_DENIED) — مش نت مقطوع. الفرق مهم:
+     * الأولى نهائية على الجهاز ده، والتانية بتتصلح لوحدها.
+     */
+    var denyReads = false
+
     fun read(path: String): Task<DocumentSnapshot> {
         val t = Task<DocumentSnapshot>()
+        if (denyReads) {
+            log.add("DENIED $path")
+            t.fail(FirebaseFirestoreException("PERMISSION_DENIED: no", FirebaseFirestoreException.Code.PERMISSION_DENIED))
+            return t
+        }
         when (mode) {
             Mode.PENDING -> {}
             Mode.ERROR -> t.fail(FirebaseFirestoreException("UNAVAILABLE: Unable to resolve host"))
