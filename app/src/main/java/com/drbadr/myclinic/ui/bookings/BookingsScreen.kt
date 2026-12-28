@@ -65,7 +65,11 @@ import com.drbadr.myclinic.R
 import com.drbadr.myclinic.core.Booking
 import com.drbadr.myclinic.core.BookingStatus
 import com.drbadr.myclinic.core.Discount
+import com.drbadr.myclinic.core.applyCheckoutFollowUp
+import com.drbadr.myclinic.core.checkoutFollowUp
+import com.drbadr.myclinic.core.checkoutFollowUpDays
 import com.drbadr.myclinic.core.checkoutWrite
+import com.drbadr.myclinic.core.openFollowUpOf
 import com.drbadr.myclinic.core.newId
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Guards
@@ -821,6 +825,17 @@ internal fun CheckoutDialog(
     }
     val extraTotal = round2(extras.sumOf { it.second })
     val totalDue = round2(price + extraTotal)
+    // ---- «الميعاد الجاي (متابعة)»: نفس قسم شاشة «خلص الحساب» في الصفحة (`ckFollowupHTML`،
+    // app.js:4089). الميعاد اللي في الخانة وقت «حفظ» هو اللي بيتحفظ، وفاضي = مفيش متابعة.
+    // `openFu` هي المتابعة القايمة اللي بتظهر في الخانة وبيتغير ميعادها من هنا — لو فيه.
+    // الحكم كله في `checkoutFollowUp` (core) عشان يتفحص من غير Compose.
+    val today = LocalDate.now()
+    // نفس شرط الصفحة: قسم المتابعة للي مسموح له يحجز — واللي مش مسموح له مايتكتبش له
+    // متابعة من ورا شاشة مخبية.
+    val canFu = state.identity.can("book")
+    val openFu = if (canFu) openFollowUpOf(state.repo.followUps(), booking.patientId) else null
+    var fuText by rememberSaveable { mutableStateOf(openFu?.let { Fmt.date(it.due) } ?: "") }
+    var fuClear by rememberSaveable { mutableStateOf(false) }
 
     fun submit(hideMoney: Boolean) {
         if (done) return
@@ -828,6 +843,12 @@ internal fun CheckoutDialog(
             state.repo.visitsOf(booking.patientId).any { it.bookingId == booking.id }
         ) {
             error = "الحجز ده اتخلص قبل كده — الزيارة متسجلة بالفعل"
+            return
+        }
+        // الميعاد الجاي: بيتقرا ويتأكد قبل ما أي حاجة تتكتب — تاريخ غلط مايسجلش زيارة نصها
+        val fuTyped = if (canFu) Fmt.day(fuText) else null
+        if (canFu && fuText.isNotBlank() && fuTyped == null) {
+            error = "تاريخ الميعاد الجاي بالشكل ده: يوم/شهر/سنة مثال 16/12/2026"
             return
         }
         val paid = if (hideMoney) 0.0 else round2(amountOf(paidText))
@@ -900,6 +921,18 @@ internal fun CheckoutDialog(
                     text = "الزيارة اتسجلت بس الدفعة فشلت"
                 }
             }
+        }
+        // الميعاد الجاي: بيتحدد من الشاشة دي بإيده — فاضي = مفيش متابعة جديدة. مريض عنده
+        // متابعة قايمة ومحدش داس «إلغاء» بيفضل ميعاده زي ما هو (نفس حكم الصفحة).
+        if (canFu) {
+            text += applyCheckoutFollowUp(
+                repo = state.repo,
+                bookingId = booking.id,
+                patientId = booking.patientId,
+                patientName = booking.patientName,
+                plan = checkoutFollowUp(openFu, fuTyped, fuClear),
+                at = Instant.now()
+            )
         }
         done = true
         onDone(text)
@@ -1014,6 +1047,70 @@ internal fun CheckoutDialog(
                                 Text(m.label, style = TextStyle(fontSize = TS.secondary), maxLines = 1, softWrap = false)
                             }
                         }
+                    }
+                    // ---- «الميعاد الجاي (متابعة)»: نفس قسم شاشة «خلص الحساب» في الصفحة
+                    // (`ckFollowupHTML`، app.js:4089). فاضي = مفيش متابعة، والميعاد اللي في
+                    // الخانة وقت «حفظ» هو اللي بيتحفظ.
+                    if (canFu) {
+                        Spacer(Modifier.height(12.dp))
+                        HorizontalDivider()
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            "الميعاد الجاي (متابعة)",
+                            style = TextStyle(fontSize = TS.fieldLabel, fontWeight = FontWeight.Bold, color = p.text)
+                        )
+                        Text(
+                            if (openFu != null)
+                                "عنده متابعة قايمة يوم " + Fmt.date(openFu.due) + " — غيّرها من هنا أو سيبها زي ما هي."
+                            else
+                                "لو عايز متابعة، حدد الميعاد. لو سيبته فاضي، مفيش متابعة.",
+                            style = TextStyle(fontSize = TS.secondary, color = p.muted)
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        OutlinedTextField(
+                            value = fuText,
+                            onValueChange = { fuText = it; fuClear = false; error = null },
+                            singleLine = true,
+                            label = { Text("تاريخ الميعاد الجاي", style = TextStyle(fontSize = TS.secondary)) },
+                            placeholder = { Text("اختياري — يوم/شهر/سنة", style = TextStyle(fontSize = TS.secondary)) },
+                            modifier = Modifier.fillMaxWidth().testTag("checkout_followup_date")
+                        )
+                        FlowRow(
+                            Modifier.padding(top = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            checkoutFollowUpDays.forEach { (days, label) ->
+                                OutlinedButton(onClick = {
+                                    fuText = Fmt.date(today.plusDays(days.toLong()))
+                                    fuClear = false
+                                    error = null
+                                }) {
+                                    Text(label, style = TextStyle(fontSize = TS.secondary), maxLines = 1, softWrap = false)
+                                }
+                            }
+                            OutlinedButton(onClick = {
+                                fuText = ""
+                                fuClear = openFu != null
+                                error = null
+                            }) {
+                                Text(
+                                    if (openFu != null) "إلغاء المتابعة القايمة" else "بدون متابعة",
+                                    style = TextStyle(fontSize = TS.secondary), maxLines = 1, softWrap = false
+                                )
+                            }
+                        }
+                        val typedNow = Fmt.day(fuText)
+                        Text(
+                            when {
+                                fuText.isNotBlank() && typedNow == null ->
+                                    "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026"
+                                typedNow != null -> "الميعاد الجاي " + Fmt.date(typedNow)
+                                fuClear && openFu != null -> "المتابعة القايمة هتتلغي"
+                                else -> "مفيش متابعة — الزيارة بتتسجل من غير ميعاد جديد"
+                            },
+                            style = TextStyle(fontSize = TS.secondary, color = p.muted)
+                        )
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
