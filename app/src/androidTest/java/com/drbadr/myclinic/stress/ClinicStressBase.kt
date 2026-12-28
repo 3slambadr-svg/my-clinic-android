@@ -437,7 +437,10 @@ open class ClinicStressBase {
     private fun orientationNow(): Int? {
         val configured = runCatching { rule.activity.resources.configuration.orientation }.getOrNull()
             ?: return null
-        val size = windowSize() ?: return configured
+        // **مفيش قراءة يعني مفيش حكم.** قبل كده لو المقاس مااتقراش كنا بنمشي على
+        // الـ configuration لوحدها — والـ configuration بتتغيّر قبل الـ layout، فالحكم
+        // كان بيتاخد على شجرة لسه ماترسمتش بالمقاس الجديد. نفس قاعدة `LayoutTestBase.window()`.
+        val size = windowSize() ?: return null
         val measured =
             if (size.first > size.second) Configuration.ORIENTATION_LANDSCAPE
             else Configuration.ORIENTATION_PORTRAIT
