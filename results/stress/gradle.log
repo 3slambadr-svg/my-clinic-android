@@ -87,8 +87,30 @@ emulator-5554 - 14 Tests 2/7 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 3/7 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 4/7 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 5/7 completed. (0 skipped) (0 failed)
-Finished 7 tests on emulator-5554 - 14
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798500899674.json
 
-BUILD SUCCESSFUL in 1m 47s
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.states.StorageFailureTest > aPaymentThatCannotReachTheDiskIsNeverSilent[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: LANE PROBLEM: الطابور لسه بيكتب على القرص بعد منع المجلد والملف، فالفشل اللي الاختبار محتاجه ماحصلش — مفيش حكم على التطبيق من التشغيل ده.
+	at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:67)
+Tests on emulator-5554 - 14 failed: There was 1 failure(s).
+
+Finished 7 tests on emulator-5554 - 14
+
+> Task :app:connectedDemoAndroidTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798501769608.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:connectedDemoAndroidTest'.
+> There were failing tests. See the report at: file:///home/runner/work/my-clinic-android/my-clinic-android/app/build/reports/androidTests/connected/demo/index.html
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 2m 28s
 67 actionable tasks: 1 executed, 66 up-to-date

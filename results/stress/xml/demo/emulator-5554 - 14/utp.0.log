@@ -42,4 +42,9 @@ INFO: Execute com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryTa
 INFO: Execute com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryDrawerScreenReturnsHome: PASSED
 INFO: Execute com.drbadr.myclinic.states.CheckoutServiceListTest.theCheckoutShowsThePriceList: PASSED
 INFO: Execute com.drbadr.myclinic.states.EditMoneyTest.theMoneyEditorOpensWithThePatientsNumbers: PASSED
-INFO: Execute com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent: PASSED
+SEVERE: Execute com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent: FAILED
+java.lang.AssertionError: java.lang.AssertionError: LANE PROBLEM: الطابور لسه بيكتب على القرص بعد منع المجلد والملف، فالفشل اللي الاختبار محتاجه ماحصلش — مفيش حكم على التطبيق من التشغيل ده.
+at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:67)
+
+java.lang.AssertionError: LANE PROBLEM: الطابور لسه بيكتب على القرص بعد منع المجلد والملف، فالفشل اللي الاختبار محتاجه ماحصلش — مفيش حكم على التطبيق من التشغيل ده.
+at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:67)

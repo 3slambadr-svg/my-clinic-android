@@ -1,15 +1,19 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuite name="com.drbadr.myclinic.states.AirplaneTest" tests="7" failures="0" errors="0" skipped="0" time="76.033" timestamp="2026-12-28T23:36:42" hostname="localhost">
+<testsuite name="com.drbadr.myclinic.states.AirplaneTest" tests="7" failures="1" errors="0" skipped="0" time="98.143" timestamp="2026-12-28T23:51:49" hostname="localhost">
   <properties>
     <property name="device" value="emulator-5554 - 14" />
     <property name="flavor" value="" />
     <property name="project" value=":app" />
   </properties>
-  <testcase name="theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk" classname="com.drbadr.myclinic.states.AirplaneTest" time="15.465" />
-  <testcase name="everyScreenStillOpensWithAnimatorsDisabled" classname="com.drbadr.myclinic.states.AnimationsOffTest" time="18.359" />
-  <testcase name="backFromEveryTabReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="9.913" />
-  <testcase name="backFromEveryDrawerScreenReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="15.016" />
-  <testcase name="theCheckoutShowsThePriceList" classname="com.drbadr.myclinic.states.CheckoutServiceListTest" time="8.183" />
-  <testcase name="theMoneyEditorOpensWithThePatientsNumbers" classname="com.drbadr.myclinic.states.EditMoneyTest" time="7.605" />
-  <testcase name="aPaymentThatCannotReachTheDiskIsNeverSilent" classname="com.drbadr.myclinic.states.StorageFailureTest" time="0.025" />
+  <testcase name="theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk" classname="com.drbadr.myclinic.states.AirplaneTest" time="16.94" />
+  <testcase name="everyScreenStillOpensWithAnimatorsDisabled" classname="com.drbadr.myclinic.states.AnimationsOffTest" time="25.114" />
+  <testcase name="backFromEveryTabReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="13.184" />
+  <testcase name="backFromEveryDrawerScreenReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="21.236" />
+  <testcase name="theCheckoutShowsThePriceList" classname="com.drbadr.myclinic.states.CheckoutServiceListTest" time="10.246" />
+  <testcase name="theMoneyEditorOpensWithThePatientsNumbers" classname="com.drbadr.myclinic.states.EditMoneyTest" time="9.863" />
+  <testcase name="aPaymentThatCannotReachTheDiskIsNeverSilent" classname="com.drbadr.myclinic.states.StorageFailureTest" time="0.102">
+    <failure>java.lang.AssertionError: LANE PROBLEM: الطابور لسه بيكتب على القرص بعد منع المجلد والملف، فالفشل اللي الاختبار محتاجه ماحصلش — مفيش حكم على التطبيق من التشغيل ده.
+at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:67)
+</failure>
+  </testcase>
 </testsuite>
