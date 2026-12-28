@@ -13,6 +13,10 @@ on:
   # hour opened twelve device runs on shas that were already superseded, and the queue held
   # nothing but old trees. A measurement branch (lanes/**) or a manual dispatch starts one.
   workflow_dispatch:
+  # قياس فقط: dispatch محتاج توكن بـActions write.
+  push:
+    branches:
+      - 'measure/**'
 
 permissions:
   contents: write
