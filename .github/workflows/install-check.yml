@@ -12,6 +12,9 @@ on:
   push:
     branches:
       - fix/patient-name-and-lane-script
+      # قياس فقط: الفرع ده بيبني نسخة clinic ويصوّر أول شاشة، عشان اللوجو الجديد
+      # على شاشة الدخول يتشاف بعين قبل أي دمج.
+      - 'measure/**'
 
 jobs:
   install:
