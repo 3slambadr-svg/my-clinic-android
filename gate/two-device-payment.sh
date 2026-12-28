@@ -40,11 +40,25 @@ say() { echo "two-device: $*"; }
 
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 [ -d "${SDK:-}" ] || SDK=/usr/local/lib/android/sdk
-AVDM=$(ls "$SDK"/cmdline-tools/*/bin/avdmanager 2>/dev/null | head -1)
 SDKM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+[ -n "${SDKM:-}" ] || SDKM=$(command -v sdkmanager 2>/dev/null || true)
+# The runner image ships the SDK but not the emulator package: the device-tests job gets it
+# from reactivecircus/android-emulator-runner, and this job boots its own AVDs, so it has to
+# install what it needs instead of assuming it. The first run of this job stopped exactly
+# here (no emulator binary at $SDK/emulator/emulator) and wrote NOT-MEASURED: right answer
+# for a missing tool, wasted run.
 EMU="$SDK/emulator/emulator"
-say "sdk=$SDK avdmanager=${AVDM:-none} emulator=$EMU"
-[ -x "$EMU" ] || { echo "NOT-MEASURED: no emulator binary at $EMU" > "$OUT/verdict.txt"; exit 1; }
+say "sdk=$SDK sdkmanager=${SDKM:-none} emulator=$EMU"
+if [ ! -x "$EMU" ] && [ -n "${SDKM:-}" ]; then
+  say "installing emulator + platform-tools (not on this image)"
+  yes | "$SDKM" --licenses > "$OUT/sdk-licenses.log" 2>&1 || true
+  "$SDKM" --install "emulator" "platform-tools" > "$OUT/sdk-emulator.log" 2>&1 || say "emulator install failed"
+  [ -x "$EMU" ] || EMU=$(command -v emulator 2>/dev/null || echo "$EMU")
+fi
+[ -x "$EMU" ] || { echo "NOT-MEASURED: no emulator binary at $EMU (sdkmanager=${SDKM:-none})" > "$OUT/verdict.txt"; exit 1; }
+AVDM=$(ls "$SDK"/cmdline-tools/*/bin/avdmanager 2>/dev/null | head -1)
+[ -n "${AVDM:-}" ] || AVDM=$(command -v avdmanager 2>/dev/null || true)
+[ -n "${AVDM:-}" ] || { echo "NOT-MEASURED: no avdmanager (sdk=$SDK)" > "$OUT/verdict.txt"; exit 1; }
 [ -n "$APK" ] && [ -f "$APK" ] || { echo "NOT-MEASURED: no APK at '${APK:-}'" > "$OUT/verdict.txt"; exit 1; }
 [ -n "$TEST_APK" ] && [ -f "$TEST_APK" ] || { echo "NOT-MEASURED: no test APK at '${TEST_APK:-}'" > "$OUT/verdict.txt"; exit 1; }
 
