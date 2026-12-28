@@ -47,11 +47,43 @@ object Outbox {
     private const val PREFS = "outbox"
     private const val KEY = "queue"
     private const val WORK = "outbox"
+    private const val KEY_LAST = "last_failure_code"
+
+    /**
+     * آخر سبب فشل للطابور، بكود فايربيز نفسه.
+     *
+     * ليه ده موجود: الشاشة كانت بتقول «هيتبعت لما النت يرجع» على كل كتابة مستنية.
+     * ولما السحابة تقفل بالحصة اليومية، النت **سليم** — فالجملة دي بتقول للدكتور
+     * حاجة غلط، وهو يدوّر في الراوتر بدل ما يستنى. الكود بيتحفظ مع الطابور، فالجملة
+     * بتتبع السبب الحقيقي مش السبب المفترض.
+     */
+    @Volatile
+    var lastFailureCode: String? = null
+        private set
+
+    internal fun noteFailure(e: Exception) {
+        val code = refusalCode(e)
+        lastFailureCode = code
+        runCatching { prefs()?.edit()?.putString(KEY_LAST, code)?.apply() }
+    }
+
+    internal fun noteSent() {
+        if (lastFailureCode == null) return
+        lastFailureCode = null
+        runCatching { prefs()?.edit()?.remove(KEY_LAST)?.apply() }
+    }
+
+    internal fun loadLastFailure() {
+        lastFailureCode = runCatching { prefs()?.getString(KEY_LAST, null) }.getOrNull()
+    }
 
     private var ctx: Context? = null
 
     fun init(context: Context) {
         ctx = context.applicationContext
+        // السبب بيتقرا من القرص مع الإقلاع: التطبيق اللي اتقفل والسحابة مقفولة لازم
+        // يقول الحقيقة لما يفتح تاني، مش يرجع لـ«النت واقف» لمجرد إن العملية جديدة.
+        loadLastFailure()
     }
 
     /** علامة على بند في الطابور معناه «امسح المستند ده من السحابة». */
@@ -503,11 +535,16 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 if (terminalRefusal(e)) {
                     Outbox.removeIfUnchanged(collection, id, sentRev)
                     Outbox.recordRefusal(collection, id, item.optString("uid"), refusalCode(e))
-                } else failed++
+                } else {
+                    failed++
+                    // السبب بيتحفظ عشان الشاشة تقول الحقيقة: قفل حصة ≠ نت واقف.
+                    Outbox.noteFailure(e)
+                }
             }
         }
         // بند دخل الطابور والشغل شغال: من غير المسحة دي بيفضل مستني حاجة تانية تصحّيه.
         // Outbox. صريحة: العامل كلاس لوحده، ودوال الـ object مش في نطاقه.
+        if (failed == 0) Outbox.noteSent()
         if (failed == 0 && Outbox.pendingCount(uid) > 0) Outbox.schedule()
         // اللي فضل مستني: الدكتور يعرف، مش الشاشة تقول «مستنية تتبعت» للأبد.
         Outbox.checkStuck(applicationContext)
@@ -533,3 +570,14 @@ internal suspend fun <T> com.google.android.gms.tasks.Task<T>.await(): T =
         addOnSuccessListener { cont.resume(it) }
         addOnFailureListener { cont.resumeWithException(it) }
     }
+
+/**
+ * جملة الكتابة المستنية، من كود آخر فشل — دالة نقية عشان تتقاس من غير جهاز.
+ *
+ * «الحد اليومي خلص» و«النت واقف» حالتين مختلفتين، واللي بيشوفهم الدكتور واحد. النص
+ * القديم كان بيقول «هيتبعت لما النت يرجع» في الحالتين، وده بيدوّره على عطل مش موجود.
+ */
+internal fun queuedLabel(code: String?): String = when (code) {
+    "RESOURCE_EXHAUSTED" -> "مستني السحابة تفتح — الحد اليومي خلص"
+    else -> "هيتبعت لما النت يرجع"
+}
