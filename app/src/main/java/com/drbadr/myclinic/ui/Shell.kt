@@ -449,7 +449,9 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                                 // في مساحة الأيقونة بالحرف اللي التطبيق بيرسمه بيه، الشارة
                                 // بترجع نقطة بدل رقم مقصوص — رقم مقصوص أسوأ من نقطة.
                                 val badge = when (action) {
-                                    HeadAction.BELL -> if (unread > 0) (if (unread > 9) "9+" else unread.toString()) else null
+                                    // **الرقم كامل، من غير سقف** (طلبه 28/12 23:40): كان
+                                    // بيتقصّر على «9+» والرقم الحقيقي مايبانش.
+                                    HeadAction.BELL -> if (unread > 0) unread.toString() else null
                                     // الرقم بس من غير «ج.م»: الشارة مش سطر فلوس، والنص
                                     // الطويل كان بياخد مساحة الأيقونة كلها.
                                     HeadAction.WALLET -> if (todayMoney > 0L)

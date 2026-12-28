@@ -35,7 +35,13 @@ class Notify : FirebaseMessagingService() {
         if (BuildConfig.READ_ONLY) return
         val kind = message.data["kind"].orEmpty()
         val by = message.data["by"].orEmpty()
-        NotificationCenter.event(this, kind, by)
+        // **الـpush بيقول التفاصيل اللي جواه، مش «افتح التطبيق للتفاصيل»**
+        // (قراره 28/12 23:34). الحقول اختيارية: اللي جاي بيتقال، واللي مش جاي
+        // بيتخطى — مفيش نص عام بدل المعلومة.
+        val title = message.data["title"].orEmpty()
+        val body = message.data["body"].orEmpty()
+        val log = if (body.isNotBlank()) (title.ifBlank { "تحديث في العيادة" } to body) else null
+        NotificationCenter.event(this, kind, by, log)
     }
 
     /**

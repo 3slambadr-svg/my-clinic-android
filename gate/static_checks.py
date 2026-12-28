@@ -274,7 +274,10 @@ def main():
               "no FirebaseMessagingService and no NotificationCompat in this build, so there is "
               "no notification path to scan")
     else:
-        allowed_keys = {"kind", "by"}
+        # `title` و`body` اتضافوا بقراره 28/12 23:34: الـpush من السيرفر بيبعت النص
+        # التفصيلي جاهز بدل «افتح التطبيق للتفاصيل». لسه ممنوع: أي مفتاح تاني،
+        # وأي رقم موبايل في النص.
+        allowed_keys = {"kind", "by", "title", "body"}
         bad = []
         for p in notif:
             rel = os.path.relpath(p, root)
