@@ -1,14 +1,14 @@
-# gate — 8fbd7e47a4c9a39d7b94f3cb4b26f428b31d9e15
+# gate — feb20433cc89a558568b378dadde46e7d56cb313
 
-## gate-evidence-8fbd7e47a4c9a39d7b94f3cb4b26f428b31d9e15-api29-flow
-RUN 52358849373  commit 8fbd7e47a4c9  gate fa5901295d
+## gate-evidence-feb20433cc89a558568b378dadde46e7d56cb313-api29-flow
+RUN 52366726023  commit feb20433cc89  gate 1b59e9b7d4
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 8fbd7e47a4c9  apk md5 f0cd66350983b45fb5760c00dcd3d1a9  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
+commit feb20433cc89  apk md5 1fbbea595727167b6b6e6f0c0224f873  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 29  profile pixel_5  google_apis x86_64
-gate files sha256 fa5901295d (drive.py, paths.json, static_checks.py)
+gate files sha256 1b59e9b7d4 (drive.py, paths.json, static_checks.py)
 shard nav,rx — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
 
 Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
@@ -16,8 +16,8 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=f0cd66350983b45fb5760c00dcd3d1a9 installed_md5=f0cd66350983b45fb5760c00dcd3d1a9 |
-| C17 | bottom_nav_matches_spec | FAIL | nav []; missing from the spec's 5 tabs: ['الرئيسية', 'الحجوزات', 'المرضى', 'التقارير', 'المزيد'] |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=1fbbea595727167b6b6e6f0c0224f873 installed_md5=1fbbea595727167b6b6e6f0c0224f873 |
+| C17 | bottom_nav_matches_spec | PASS | all 5 spec tabs present and in order |
 | C19 | prescription_screen | NOT-TESTED | could not reach the prescription list through المزيد → الروشتات: a step did not change the screen |
 | C19b | prescription_prints_to_pdf | NOT-TESTED | the prescription screen was not reached, so printing could not start |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
@@ -32,19 +32,19 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 2.5 |
-| C17 | 26.9 |
-| C19 | 28.2 |
+| C06 | 3.7 |
+| C17 | 32.6 |
+| C19 | 31.4 |
 | C19b | 0.0 |
-| C14 | 0.3 |
-| C18 | 0.7 |
-| C31 | 527.1 |
+| C14 | 0.2 |
+| C18 | 0.6 |
+| C31 | 526.4 |
 | C15 | 0.0 |
-| total in the walk | 585.7 |
+| total in the walk | 594.9 |
 
 ## Evidence
 
-- C17 FAIL: C17
+- C17 PASS: C17
 - C19 NOT-TESTED: C19
 - C19b NOT-TESTED: C19
 - C14 PASS: C14
@@ -52,15 +52,15 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 - C31 NOT-TESTED: C31
 - C15 PASS: C15
 
-## gate-evidence-8fbd7e47a4c9a39d7b94f3cb4b26f428b31d9e15-api29-money
-RUN 52358849373  commit 8fbd7e47a4c9  gate fa5901295d
+## gate-evidence-feb20433cc89a558568b378dadde46e7d56cb313-api29-money
+RUN 52366726023  commit feb20433cc89  gate 1b59e9b7d4
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 8fbd7e47a4c9  apk md5 f0cd66350983b45fb5760c00dcd3d1a9  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
+commit feb20433cc89  apk md5 1fbbea595727167b6b6e6f0c0224f873  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 29  profile pixel_5  google_apis x86_64
-gate files sha256 fa5901295d (drive.py, paths.json, static_checks.py)
+gate files sha256 1b59e9b7d4 (drive.py, paths.json, static_checks.py)
 shard money,lock — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
 
 Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
@@ -68,7 +68,7 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=f0cd66350983b45fb5760c00dcd3d1a9 installed_md5=f0cd66350983b45fb5760c00dcd3d1a9 |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=1fbbea595727167b6b6e6f0c0224f873 installed_md5=1fbbea595727167b6b6e6f0c0224f873 |
 | C20a | save_tap_pressed | FAIL | the balance line on «أحمد محمود» could not be read, so the money path cannot be measured |
 | C20b | dialog_closed | NOT-TESTED | stopped at save_tap_pressed: the balance line could not be read |
 | C20c | row_added_once | NOT-TESTED | stopped at save_tap_pressed: the balance line could not be read |
@@ -100,31 +100,31 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 3.4 |
-| C20a | 67.5 |
-| C20b | 1.2 |
+| C06 | 3.1 |
+| C20a | 55.6 |
+| C20b | 0.6 |
 | C20c | 0.0 |
 | C20d | 0.0 |
 | C20e | 0.0 |
 | C20f | 0.0 |
 | C20g | 0.0 |
 | C20h | 0.0 |
-| C21a | 31.5 |
+| C21a | 29.2 |
 | C21b | 0.0 |
 | C21c | 0.0 |
 | C21d | 0.0 |
 | C21e | 0.0 |
 | C21f | 0.0 |
-| C12 | 339.8 |
+| C12 | 386.3 |
 | C12b | 0.0 |
 | C12c | 0.0 |
 | C12d | 0.0 |
-| C12e | 54.4 |
-| C14 | 1.5 |
-| C18 | 0.8 |
-| C31 | 570.4 |
+| C12e | 51.3 |
+| C14 | 1.4 |
+| C18 | 0.6 |
+| C31 | 558.4 |
 | C15 | 0.0 |
-| total in the walk | 1070.5 |
+| total in the walk | 1086.5 |
 
 ## Evidence
 
@@ -152,15 +152,15 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 - C31 NOT-TESTED: C31
 - C15 PASS: C15
 
-## gate-evidence-8fbd7e47a4c9a39d7b94f3cb4b26f428b31d9e15-api29-paths
-RUN 52358849373  commit 8fbd7e47a4c9  gate fa5901295d
+## gate-evidence-feb20433cc89a558568b378dadde46e7d56cb313-api29-paths
+RUN 52366726023  commit feb20433cc89  gate 1b59e9b7d4
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 8fbd7e47a4c9  apk md5 f0cd66350983b45fb5760c00dcd3d1a9  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
+commit feb20433cc89  apk md5 1fbbea595727167b6b6e6f0c0224f873  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 29  profile pixel_5  google_apis x86_64
-gate files sha256 fa5901295d (drive.py, paths.json, static_checks.py)
+gate files sha256 1b59e9b7d4 (drive.py, paths.json, static_checks.py)
 shard paths,round2 — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
 
 Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
@@ -168,23 +168,23 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=f0cd66350983b45fb5760c00dcd3d1a9 installed_md5=f0cd66350983b45fb5760c00dcd3d1a9 |
-| C08 | icon_to_first_screen | PASS | OPENED in 6187 ms; START lines: 2 |
-| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 1235 ms |
-| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 2850 ms |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=1fbbea595727167b6b6e6f0c0224f873 installed_md5=1fbbea595727167b6b6e6f0c0224f873 |
+| C08 | icon_to_first_screen | PASS | OPENED in 1420 ms; START lines: 2 |
+| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 1186 ms |
+| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 1571 ms |
 | C11 | reports_tab | FAIL | «التقارير» is not on the screen we arrived at, and not after 4 swipe(s) of the container it lives in, tap not attempted |
-| C22 | expenses_screen | PASS | IN_PROCESS_ROUTE in 1223 ms |
-| C23 | supplies_screen | PASS | IN_PROCESS_ROUTE in 1209 ms |
-| C24 | settings_screen | PASS | IN_PROCESS_ROUTE in 1201 ms |
-| C25 | booking_row_actions | PASS | IN_PROCESS_ROUTE in 1200 ms |
-| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 2007 ms; START lines: 2 |
-| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 1209 ms |
-| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 1268 ms |
+| C22 | expenses_screen | PASS | IN_PROCESS_ROUTE in 1167 ms |
+| C23 | supplies_screen | PASS | IN_PROCESS_ROUTE in 1180 ms |
+| C24 | settings_screen | PASS | IN_PROCESS_ROUTE in 1187 ms |
+| C25 | booking_row_actions | PASS | IN_PROCESS_ROUTE in 1168 ms |
+| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 1839 ms; START lines: 2 |
+| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 1172 ms |
+| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 1197 ms |
 | C11r2 | reports_tab | FAIL | «التقارير» is not on the screen we arrived at, and not after 4 swipe(s) of the container it lives in, tap not attempted |
-| C22r2 | expenses_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1182 ms |
-| C23r2 | supplies_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1210 ms |
-| C24r2 | settings_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1179 ms |
-| C25r2 | booking_row_actions (round 2) | PASS | IN_PROCESS_ROUTE in 1177 ms |
+| C22r2 | expenses_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1176 ms |
+| C23r2 | supplies_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1178 ms |
+| C24r2 | settings_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1187 ms |
+| C25r2 | booking_row_actions (round 2) | PASS | IN_PROCESS_ROUTE in 1189 ms |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
 | C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
 | C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — the app was not in the theme this picture is named after · نفس المكان في الوضع الليلي مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار مرفوضة — the app was not in the day theme · شاشة القفل في الوضع الليلي مرفوضة — no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in · شاشة القفل نهار مرفوضة — no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in — ناقص: home-followups-day.png, home-followups-night.png, expenses-screen-day.png, lock-screen-night.png, lock-screen-day.png |
@@ -197,28 +197,28 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 3.8 |
-| C08 | 24.6 |
-| C09 | 42.8 |
-| C10 | 34.8 |
-| C11 | 45.9 |
-| C22 | 35.1 |
-| C23 | 43.3 |
-| C24 | 47.3 |
-| C25 | 30.6 |
-| C08r2 | 14.2 |
-| C09r2 | 35.4 |
-| C10r2 | 31.8 |
-| C11r2 | 44.7 |
-| C22r2 | 35.0 |
-| C23r2 | 43.1 |
-| C24r2 | 43.2 |
-| C25r2 | 30.7 |
+| C06 | 3.5 |
+| C08 | 18.1 |
+| C09 | 36.1 |
+| C10 | 31.5 |
+| C11 | 44.5 |
+| C22 | 34.4 |
+| C23 | 42.5 |
+| C24 | 46.6 |
+| C25 | 30.1 |
+| C08r2 | 13.9 |
+| C09r2 | 34.7 |
+| C10r2 | 30.9 |
+| C11r2 | 44.4 |
+| C22r2 | 34.4 |
+| C23r2 | 42.6 |
+| C24r2 | 42.5 |
+| C25r2 | 30.1 |
 | C14 | 0.2 |
-| C18 | 0.6 |
-| C31 | 543.0 |
+| C18 | 0.5 |
+| C31 | 537.5 |
 | C15 | 0.0 |
-| total in the walk | 1130.1 |
+| total in the walk | 1099.0 |
 
 ## Evidence
 
@@ -243,15 +243,15 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 - C31 NOT-TESTED: C31
 - C15 PASS: C15
 
-## gate-evidence-8fbd7e47a4c9a39d7b94f3cb4b26f428b31d9e15-api30-flow
-RUN 52358849373  commit 8fbd7e47a4c9  gate fa5901295d
+## gate-evidence-feb20433cc89a558568b378dadde46e7d56cb313-api30-flow
+RUN 52366726023  commit feb20433cc89  gate 1b59e9b7d4
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 8fbd7e47a4c9  apk md5 f0cd66350983b45fb5760c00dcd3d1a9  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
+commit feb20433cc89  apk md5 1fbbea595727167b6b6e6f0c0224f873  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 30  profile pixel_5  google_apis x86_64
-gate files sha256 fa5901295d (drive.py, paths.json, static_checks.py)
+gate files sha256 1b59e9b7d4 (drive.py, paths.json, static_checks.py)
 shard nav,rx — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
 
 Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
@@ -259,13 +259,13 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=f0cd66350983b45fb5760c00dcd3d1a9 installed_md5=f0cd66350983b45fb5760c00dcd3d1a9 |
-| C17 | bottom_nav_matches_spec | FAIL | nav []; missing from the spec's 5 tabs: ['الرئيسية', 'الحجوزات', 'المرضى', 'التقارير', 'المزيد'] |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=1fbbea595727167b6b6e6f0c0224f873 installed_md5=1fbbea595727167b6b6e6f0c0224f873 |
+| C17 | bottom_nav_matches_spec | PASS | all 5 spec tabs present and in order |
 | C19 | prescription_screen | NOT-TESTED | could not reach the prescription list through المزيد → الروشتات: a step did not change the screen |
 | C19b | prescription_prints_to_pdf | NOT-TESTED | the prescription screen was not reached, so printing could not start |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
 | C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
-| C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — the app was not in the theme this picture is named after · نفس المكان في الوضع الليلي مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار مرفوضة — the app was not in the day theme · شاشة القفل في الوضع الليلي مرفوضة — no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in · شاشة القفل نهار مرفوضة — no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in — ناقص: home-followups-day.png, home-followups-night.png, expenses-screen-day.png, lock-screen-night.png, lock-screen-day.png |
+| C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · نفس المكان في الوضع الليلي مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار موجودة · شاشة القفل في الوضع الليلي مرفوضة — no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in · شاشة القفل نهار مرفوضة — no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in — ناقص: home-followups-day.png, home-followups-night.png, lock-screen-night.png, lock-screen-day.png |
 | C15 | evidence_complete | PASS | every check has its screenshots and verdict.json |
 
 Unmeasurable on the emulator, not a pass and not a failure — verify on his phone: C31 eye_shots
@@ -275,19 +275,19 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 10.6 |
-| C17 | 45.6 |
-| C19 | 37.4 |
+| C06 | 4.4 |
+| C17 | 37.8 |
+| C19 | 23.7 |
 | C19b | 0.0 |
-| C14 | 0.3 |
-| C18 | 1.1 |
-| C31 | 607.2 |
+| C14 | 0.2 |
+| C18 | 0.6 |
+| C31 | 774.9 |
 | C15 | 0.0 |
-| total in the walk | 702.2 |
+| total in the walk | 841.6 |
 
 ## Evidence
 
-- C17 FAIL: C17
+- C17 PASS: C17
 - C19 NOT-TESTED: C19
 - C19b NOT-TESTED: C19
 - C14 PASS: C14
@@ -295,15 +295,15 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 - C31 NOT-TESTED: C31
 - C15 PASS: C15
 
-## gate-evidence-8fbd7e47a4c9a39d7b94f3cb4b26f428b31d9e15-api30-money
-RUN 52358849373  commit 8fbd7e47a4c9  gate fa5901295d
+## gate-evidence-feb20433cc89a558568b378dadde46e7d56cb313-api30-money
+RUN 52366726023  commit feb20433cc89  gate 1b59e9b7d4
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 8fbd7e47a4c9  apk md5 f0cd66350983b45fb5760c00dcd3d1a9  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
+commit feb20433cc89  apk md5 1fbbea595727167b6b6e6f0c0224f873  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 30  profile pixel_5  google_apis x86_64
-gate files sha256 fa5901295d (drive.py, paths.json, static_checks.py)
+gate files sha256 1b59e9b7d4 (drive.py, paths.json, static_checks.py)
 shard money,lock — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
 
 Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
@@ -311,7 +311,7 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=f0cd66350983b45fb5760c00dcd3d1a9 installed_md5=f0cd66350983b45fb5760c00dcd3d1a9 |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=1fbbea595727167b6b6e6f0c0224f873 installed_md5=1fbbea595727167b6b6e6f0c0224f873 |
 | C20a | save_tap_pressed | FAIL | the balance line on «أحمد محمود» could not be read, so the money path cannot be measured |
 | C20b | dialog_closed | NOT-TESTED | stopped at save_tap_pressed: the balance line could not be read |
 | C20c | row_added_once | NOT-TESTED | stopped at save_tap_pressed: the balance line could not be read |
@@ -330,10 +330,10 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | C12b | biometric_prompt | NOT-TESTED | the lock control is not in this build yet: no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in |
 | C12c | wrong_password_stays_locked | NOT-TESTED | the lock control is not in this build yet: no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in |
 | C12d | right_password_opens_tapped_screen | NOT-TESTED | the lock control is not in this build yet: no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in |
-| C12e | lock_button_tap_unlocks_at_font_13 | NOT-TESTED | could not reach the locked state at font 1.3: no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in |
+| C12e | lock_button_tap_unlocks_at_font_13 | PASS | font 1.3, «دخول» at [66,803][312,935] (bottom 935 of 2340 px), tapped with the keyboard up: the right password opened the app |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
 | C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
-| C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — the app was not in the theme this picture is named after · نفس المكان في الوضع الليلي موجودة · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار مرفوضة — the app was not in the day theme · شاشة القفل في الوضع الليلي مرفوضة — no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in · شاشة القفل نهار مرفوضة — locked in 1799 ms from «اقفل الآن» after 1 swipe(s) to reach it — ناقص: home-followups-day.png, expenses-screen-day.png, lock-screen-night.png, lock-screen-day.png |
+| C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — the app was not in the theme this picture is named after · نفس المكان في الوضع الليلي موجودة · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار مرفوضة — the app was not in the day theme · شاشة القفل في الوضع الليلي ناقصة · شاشة القفل نهار مرفوضة — locked from «اقفل الآن» after 1 swipe(s) and the system prompt «بصمة أو وش» is up — ناقص: home-followups-day.png, expenses-screen-day.png, lock-screen-night.png, lock-screen-day.png |
 | C15 | evidence_complete | PASS | every check has its screenshots and verdict.json |
 
 Unmeasurable on the emulator, not a pass and not a failure — verify on his phone: C31 eye_shots
@@ -343,31 +343,31 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 4.9 |
-| C20a | 69.1 |
-| C20b | 0.9 |
+| C06 | 4.5 |
+| C20a | 50.3 |
+| C20b | 0.6 |
 | C20c | 0.0 |
 | C20d | 0.0 |
 | C20e | 0.0 |
 | C20f | 0.0 |
 | C20g | 0.0 |
 | C20h | 0.0 |
-| C21a | 40.5 |
+| C21a | 25.4 |
 | C21b | 0.0 |
 | C21c | 0.0 |
 | C21d | 0.0 |
 | C21e | 0.0 |
 | C21f | 0.0 |
-| C12 | 439.2 |
+| C12 | 209.8 |
 | C12b | 0.0 |
 | C12c | 0.0 |
 | C12d | 0.0 |
-| C12e | 68.6 |
-| C14 | 1.5 |
-| C18 | 0.8 |
-| C31 | 378.4 |
+| C12e | 58.7 |
+| C14 | 2.0 |
+| C18 | 0.6 |
+| C31 | 392.4 |
 | C15 | 0.0 |
-| total in the walk | 1003.9 |
+| total in the walk | 744.3 |
 
 ## Evidence
 
@@ -389,21 +389,21 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 - C12b NOT-TESTED: C12
 - C12c NOT-TESTED: C12
 - C12d NOT-TESTED: C12
-- C12e NOT-TESTED: C12e
+- C12e PASS: C12e
 - C14 PASS: C14
 - C18 PASS: C18
 - C31 NOT-TESTED: C31
 - C15 PASS: C15
 
-## gate-evidence-8fbd7e47a4c9a39d7b94f3cb4b26f428b31d9e15-api30-paths
-RUN 52358849373  commit 8fbd7e47a4c9  gate fa5901295d
+## gate-evidence-feb20433cc89a558568b378dadde46e7d56cb313-api30-paths
+RUN 52366726023  commit feb20433cc89  gate 1b59e9b7d4
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 8fbd7e47a4c9  apk md5 f0cd66350983b45fb5760c00dcd3d1a9  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
+commit feb20433cc89  apk md5 1fbbea595727167b6b6e6f0c0224f873  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 30  profile pixel_5  google_apis x86_64
-gate files sha256 fa5901295d (drive.py, paths.json, static_checks.py)
+gate files sha256 1b59e9b7d4 (drive.py, paths.json, static_checks.py)
 shard paths,round2 — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
 
 Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
@@ -411,26 +411,26 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=f0cd66350983b45fb5760c00dcd3d1a9 installed_md5=f0cd66350983b45fb5760c00dcd3d1a9 |
-| C08 | icon_to_first_screen | PASS | OPENED in 1983 ms; START lines: 2 |
-| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 1574 ms |
-| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 1632 ms |
-| C11 | reports_tab | FAIL | «التقارير» is not on the screen we arrived at, and not after 4 swipe(s) of the container it lives in, tap not attempted |
-| C22 | expenses_screen | PASS | IN_PROCESS_ROUTE in 1567 ms |
-| C23 | supplies_screen | PASS | IN_PROCESS_ROUTE in 1571 ms |
-| C24 | settings_screen | PASS | IN_PROCESS_ROUTE in 1576 ms |
-| C25 | booking_row_actions | PASS | IN_PROCESS_ROUTE in 1558 ms |
-| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 2004 ms; START lines: 2 |
-| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 1572 ms |
-| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 1560 ms |
-| C11r2 | reports_tab | FAIL | «التقارير» is not on the screen we arrived at, and not after 4 swipe(s) of the container it lives in, tap not attempted |
-| C22r2 | expenses_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1572 ms |
-| C23r2 | supplies_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1570 ms |
-| C24r2 | settings_screen (round 2) | PASS | IN_PROCESS_ROUTE in 1565 ms |
-| C25r2 | booking_row_actions (round 2) | PASS | IN_PROCESS_ROUTE in 1554 ms |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=1fbbea595727167b6b6e6f0c0224f873 installed_md5=1fbbea595727167b6b6e6f0c0224f873 |
+| C08 | icon_to_first_screen | PASS | OPENED in 2335 ms; START lines: 2 |
+| C09 | patient_row_to_file | FAIL | pre-step failed: tapping «المرضى» changed nothing at (540,2055), (540,2055) (keyboard up before the tap: no, placed by arithmetic: no) — a silent click, so the tab was never reached. On screen: القائمة | د. محمود | مدير | بحث | الوضع الليلي | الإشعارات | الحسابات | أهلاً د. محمود | 28/12/2026 | حجز جديد |
+| C10 | new_booking | FAIL | pre-step failed: tapping «الحجوزات» changed nothing at (720,2055), (720,2055) (keyboard up before the tap: no, placed by arithmetic: no) — a silent click, so the tab was never reached. On screen: القائمة | د. محمود | مدير | بحث | الوضع الليلي | الإشعارات | الحسابات | أهلاً د. محمود | 28/12/2026 | حجز جديد |
+| C11 | reports_tab | FAIL | SILENT_CLICK in 20094 ms; missing: أسبوع, شهر |
+| C22 | expenses_screen | FAIL | pre-step failed: tapping «المزيد» changed nothing at (180,2055), (180,2055) (keyboard up before the tap: no, placed by arithmetic: no) — a silent click, so the tab was never reached. On screen: القائمة | د. محمود | مدير | بحث | الوضع الليلي | الإشعارات | الحسابات | أهلاً د. محمود | 28/12/2026 | حجز جديد |
+| C23 | supplies_screen | FAIL | pre-step failed: tapping «المزيد» changed nothing at (180,2055), (180,2055) (keyboard up before the tap: no, placed by arithmetic: no) — a silent click, so the tab was never reached. On screen: القائمة | د. محمود | مدير | بحث | الوضع الليلي | الإشعارات | الحسابات | أهلاً د. محمود | 28/12/2026 | حجز جديد |
+| C24 | settings_screen | FAIL | pre-step failed: tapping «المزيد» changed nothing at (180,2055), (180,2055) (keyboard up before the tap: no, placed by arithmetic: no) — a silent click, so the tab was never reached. On screen: القائمة | د. محمود | مدير | بحث | الوضع الليلي | الإشعارات | الحسابات | أهلاً د. محمود | 28/12/2026 | حجز جديد |
+| C25 | booking_row_actions | FAIL | pre-step failed: tapping «الحجوزات» changed nothing at (720,2055), (720,2055) (keyboard up before the tap: no, placed by arithmetic: no) — a silent click, so the tab was never reached. On screen: القائمة | د. محمود | مدير | بحث | الوضع الليلي | الإشعارات | الحسابات | أهلاً د. محمود | 28/12/2026 | حجز جديد |
+| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 1665 ms; START lines: 2 |
+| C09r2 | patient_row_to_file | FAIL | pre-step failed: tapping «المرضى» changed nothing at (540,2055), (540,2055) (keyboard up before the tap: no, placed by arithmetic: no) — a silent click, so the tab was never reached. On screen: القائمة | د. محمود | مدير | بحث | الوضع الليلي | الإشعارات | الحسابات | أهلاً د. محمود | 28/12/2026 | حجز جديد |
+| C10r2 | new_booking | FAIL | pre-step failed: tapping «الحجوزات» changed nothing at (720,2055), (720,2055) (keyboard up before the tap: no, placed by arithmetic: no) — a silent click, so the tab was never reached. On screen: القائمة | د. محمود | مدير | بحث | الوضع الليلي | الإشعارات | الحسابات | أهلاً د. محمود | 28/12/2026 | حجز جديد |
+| C11r2 | reports_tab (round 2) | FAIL | SILENT_CLICK in 20025 ms; missing: أسبوع, شهر |
+| C22r2 | expenses_screen | FAIL | pre-step failed: tapping «المزيد» changed nothing at (180,2055), (180,2055) (keyboard up before the tap: no, placed by arithmetic: no) — a silent click, so the tab was never reached. On screen: القائمة | د. محمود | مدير | بحث | الوضع الليلي | الإشعارات | الحسابات | أهلاً د. محمود | 28/12/2026 | حجز جديد |
+| C23r2 | supplies_screen | FAIL | pre-step failed: tapping «المزيد» changed nothing at (180,2055), (180,2055) (keyboard up before the tap: no, placed by arithmetic: no) — a silent click, so the tab was never reached. On screen: القائمة | د. محمود | مدير | بحث | الوضع الليلي | الإشعارات | الحسابات | أهلاً د. محمود | 28/12/2026 | حجز جديد |
+| C24r2 | settings_screen | FAIL | pre-step failed: tapping «المزيد» changed nothing at (180,2055), (180,2055) (keyboard up before the tap: no, placed by arithmetic: no) — a silent click, so the tab was never reached. On screen: القائمة | د. محمود | مدير | بحث | الوضع الليلي | الإشعارات | الحسابات | أهلاً د. محمود | 28/12/2026 | حجز جديد |
+| C25r2 | booking_row_actions | FAIL | pre-step failed: tapping «الحجوزات» changed nothing at (720,2055), (720,2055) (keyboard up before the tap: no, placed by arithmetic: no) — a silent click, so the tab was never reached. On screen: القائمة | د. محمود | مدير | بحث | الوضع الليلي | الإشعارات | الحسابات | أهلاً د. محمود | 28/12/2026 | حجز جديد |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
 | C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
-| C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — the app was not in the theme this picture is named after · نفس المكان في الوضع الليلي مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار مرفوضة — the app was not in the day theme · شاشة القفل في الوضع الليلي مرفوضة — no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in · شاشة القفل نهار مرفوضة — no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in — ناقص: home-followups-day.png, home-followups-night.png, expenses-screen-day.png, lock-screen-night.png, lock-screen-day.png |
+| C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · نفس المكان في الوضع الليلي مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار موجودة · شاشة القفل في الوضع الليلي مرفوضة — no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in · شاشة القفل نهار مرفوضة — no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in — ناقص: home-followups-day.png, home-followups-night.png, lock-screen-night.png, lock-screen-day.png |
 | C15 | evidence_complete | PASS | every check has its screenshots and verdict.json |
 
 Unmeasurable on the emulator, not a pass and not a failure — verify on his phone: C31 eye_shots
@@ -440,53 +440,107 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 2.9 |
-| C08 | 29.2 |
-| C09 | 46.3 |
-| C10 | 41.2 |
-| C11 | 59.8 |
-| C22 | 45.5 |
-| C23 | 54.5 |
-| C24 | 59.6 |
-| C25 | 38.5 |
-| C08r2 | 16.6 |
-| C09r2 | 45.4 |
-| C10r2 | 39.2 |
-| C11r2 | 59.8 |
-| C22r2 | 45.5 |
-| C23r2 | 54.5 |
-| C24r2 | 54.5 |
-| C25r2 | 38.4 |
-| C14 | 0.3 |
+| C06 | 2.6 |
+| C08 | 23.4 |
+| C09 | 32.1 |
+| C10 | 31.7 |
+| C11 | 38.2 |
+| C22 | 31.6 |
+| C23 | 31.6 |
+| C24 | 31.6 |
+| C25 | 31.7 |
+| C08r2 | 16.0 |
+| C09r2 | 31.6 |
+| C10r2 | 31.5 |
+| C11r2 | 38.2 |
+| C22r2 | 31.5 |
+| C23r2 | 31.6 |
+| C24r2 | 31.5 |
+| C25r2 | 31.5 |
+| C14 | 0.2 |
 | C18 | 0.7 |
-| C31 | 619.6 |
+| C31 | 780.2 |
 | C15 | 0.0 |
-| total in the walk | 1352.0 |
+| total in the walk | 1279.0 |
 
 ## Evidence
 
 - C08 PASS: C08
-- C09 PASS: C09
-- C10 PASS: C10
+- C09 FAIL: C09
+- C10 FAIL: C10
 - C11 FAIL: C11
-- C22 PASS: C22
-- C23 PASS: C23
-- C24 PASS: C24
-- C25 PASS: C25
+- C22 FAIL: C22
+- C23 FAIL: C23
+- C24 FAIL: C24
+- C25 FAIL: C25
 - C08r2 PASS: C08r2
-- C09r2 PASS: C09r2
-- C10r2 PASS: C10r2
+- C09r2 FAIL: C09r2
+- C10r2 FAIL: C10r2
 - C11r2 FAIL: C11r2
-- C22r2 PASS: C22r2
-- C23r2 PASS: C23r2
-- C24r2 PASS: C24r2
-- C25r2 PASS: C25r2
+- C22r2 FAIL: C22r2
+- C23r2 FAIL: C23r2
+- C24r2 FAIL: C24r2
+- C25r2 FAIL: C25r2
 - C14 PASS: C14
 - C18 PASS: C18
 - C31 NOT-TESTED: C31
 - C15 PASS: C15
 
-## gate-evidence-8fbd7e47a4c9a39d7b94f3cb4b26f428b31d9e15-api34-flow
+## gate-evidence-feb20433cc89a558568b378dadde46e7d56cb313-api34-flow
+RUN 52366726023  commit feb20433cc89  gate 1b59e9b7d4
+If those numbers are not the run and the commit you are reading about, this file is stale.
+
+Emulator evidence, not a real device.
+
+commit feb20433cc89  apk md5 1fbbea595727167b6b6e6f0c0224f873  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
+runner ubuntu-latest  api 34  profile pixel_5  google_apis x86_64
+gate files sha256 1b59e9b7d4 (drive.py, paths.json, static_checks.py)
+shard nav,rx — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
+
+Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
+
+| check | name | verdict | detail |
+|---|---|---|---|
+| C05 | emulator_booted | PASS | sys.boot_completed=1 |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=1fbbea595727167b6b6e6f0c0224f873 installed_md5=1fbbea595727167b6b6e6f0c0224f873 |
+| C17 | bottom_nav_matches_spec | PASS | all 5 spec tabs present and in order |
+| C19 | prescription_screen | PASS | the paper renders 1024x1299 px with طباعة, نسخ, إغلاق around it |
+| C19b | prescription_prints_to_pdf | PASS | «حفظ PDF» wrote /storage/emulated/0/Download/My clinic/روشتة-أحمد محمود.pdf on the device and it reads as 1 page(s); the app writes the file itself, so no print sheet was involved |
+| C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
+| C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
+| C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — the app was not in the theme this picture is named after · نفس المكان في الوضع الليلي مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار مرفوضة — the app was not in the day theme · شاشة القفل في الوضع الليلي موجودة · شاشة القفل نهار مرفوضة — locked in 2132 ms from «اقفل الآن» without scrolling — ناقص: home-followups-day.png, home-followups-night.png, expenses-screen-day.png, lock-screen-day.png |
+| C15 | evidence_complete | PASS | every check has its screenshots and verdict.json |
+
+Unmeasurable on the emulator, not a pass and not a failure — verify on his phone: C31 eye_shots
+
+## Time
+
+| check | seconds |
+|---|---|
+| C05 | 0.0 |
+| C06 | 3.2 |
+| C17 | 47.0 |
+| C19 | 45.1 |
+| C19b | 21.2 |
+| C14 | 0.5 |
+| C18 | 1.5 |
+| C31 | 694.5 |
+| C15 | 0.0 |
+| total in the walk | 813.0 |
+
+## Evidence
+
+- C17 PASS: C17
+- C19 PASS: C19
+- C19b PASS: C19
+- C14 PASS: C14
+- C18 PASS: C18
+- C31 NOT-TESTED: C31
+- C15 PASS: C15
+
+driver exit 
+
+## gate-evidence-feb20433cc89a558568b378dadde46e7d56cb313-api34-money
 # gate — 542c91aa91eee4d79ee858890f8ef42c729d7c52
 
 ## gate-evidence-542c91aa91eee4d79ee858890f8ef42c729d7c52-api29-flow
@@ -1182,115 +1236,15 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 ::notice::gate: 21 checks, 0 failed, 0 not tested (0 of them unmeasurable here: none), 0 gaps
 ::notice::gate: 7 checks, 0 failed, 0 not tested (0 of them unmeasurable here: none), 0 gaps
 
-## gate-evidence-8fbd7e47a4c9a39d7b94f3cb4b26f428b31d9e15-api34-money
-RUN 52358849373  commit 8fbd7e47a4c9  gate fa5901295d
+## gate-evidence-feb20433cc89a558568b378dadde46e7d56cb313-api34-paths
+RUN 52366726023  commit feb20433cc89  gate 1b59e9b7d4
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 8fbd7e47a4c9  apk md5 f0cd66350983b45fb5760c00dcd3d1a9  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
+commit feb20433cc89  apk md5 1fbbea595727167b6b6e6f0c0224f873  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
 runner ubuntu-latest  api 34  profile pixel_5  google_apis x86_64
-gate files sha256 fa5901295d (drive.py, paths.json, static_checks.py)
-shard money,lock — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
-
-Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
-
-| check | name | verdict | detail |
-|---|---|---|---|
-| C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=f0cd66350983b45fb5760c00dcd3d1a9 installed_md5=f0cd66350983b45fb5760c00dcd3d1a9 |
-| C20a | save_tap_pressed | PASS | pressed «احفظ»; «احفظ»<android.view.View> hops=1 at (364,2174) keyboard_up=False screen_changed=yes; amount field «50» read back from payment_amount; patient «أحمد محمود» picked from the list the field offers («أحمد محمود · 01000000001 · عليه 200 ج.م»<android.view.View> hops=1 at (540,576) keyboard_up=False screen_changed=yes); method «فودافون كاش» pressed («فودافون كاش»<android.view.View> hops=1 at (890,1239) keyboard_up=False screen_changed=no); no keyboard panel up |
-| C20b | dialog_closed | PASS | the dialog closed after «احفظ» |
-| C20c | row_added_once | PASS | rows carrying «فودافون كاش» went 0 -> 1 after walking the list (1 swipe(s)) |
-| C20d | balance_moved_by_amount | FAIL | balance 200.0 -> 150.0, moved -50.0, recorded 50.0 |
-| C20e | row_reads_acked | PASS | the row reads «اتحفظ» (on the payments screen, after 2005 ms) |
-| C20f | shows_in_accounts_today | PASS | the payments screen lists a row with أحمد محمود, فودافون كاش and 50 |
-| C20g | delete_restores_balance | PASS | the row is gone from the payments list and the balance is back to 200.0 |
-| C20h | zero_amount_refused | PASS | a zero amount wrote no row and said why |
-| C21a | visit_form_opened | PASS | opened the visit form with «+ زيارة / خدمة»; «+ زيارة / خدمة»<android.view.View> hops=1 at (820,1377) keyboard_up=False screen_changed=yes |
-| C21b | services_selected | PASS | picked حشو · 400; تنظيف جير · 250 |
-| C21c | discount_typed | PASS | the discount field reads '50' |
-| C21d | visit_saved | PASS | saved with «حفظ» and the form closed |
-| C21e | visit_lines_on_the_visits_tab | FAIL | the الزيارات tab is missing «خصم − 50» after 3 swipe(s) of the file, so they are not on the page and not merely below the first screen (the screen says the selected tab is not saying). It says: د. محمود · بحث · الوضع الليلي · الإشعارات · الحسابات · القائمة | مدير | + زيارة / خدمة · + دفعة · + خصم | تعديل الفلوس · + متابعة · + روشتة | 📍 ابودره | كشف الحساب · عليه 800 ج.م | التاريخ · البيان · المبلغ · الرصيد بعدها | 25/12/2026 · حشو · 400 · عليه 400 ج.م · ج.م | 26/12/2026 · دفعة · كاش · 200 · عليه 200 ج.م · ج.م | حشو + تنظيف جير | 28/12/2026 · 600 · عليه 800 ج.م · ج.م · الخدمات 650 ج.م بعد خصم 50 ج.م | الزيارات (2) · المدفوعات (1) · الخصومات (0) | 28/12/2026 · 600 ج.م | الخدمات 650 ج.م | |
-| C21f | statement_row_and_net | NOT-TESTED | stopped at visit_lines_on_the_visits_tab: the الزيارات tab is missing «خصم − 50» after 3 swipe(s) of the file, so they are not on the page and not merely below the first screen (the screen says the selected tab is not saying). It says: د. محمود · بحث · الوضع الليلي · الإشعارات · الحسابات · القائمة | مدير | + زيارة / خدمة · + دفعة · + خصم | تعديل الفلوس · + متابعة · + روشتة | 📍 ابودره | كشف الحساب · عليه 800 ج.م | التاريخ · البيان · المبلغ · الرصيد بعدها | 25/12/2026 · حشو · 400 · عليه 400 ج.م · ج.م | 26/12/2026 · دفعة · كاش · 200 · عليه 200 ج.م · ج.م | حشو + تنظيف جير | 28/12/2026 · 600 · عليه 800 ج.م · ج.م · الخدمات 650 ج.م بعد خصم 50 ج.م | الزيارات (2) · المدفوعات (1) · الخصومات (0) | 28/12/2026 · 600 ج.م | الخدمات 650 ج.م | |
-| C12 | lock_holds_without_password | PASS | the bar is not on the lock screen (it came off by the doctor's decision on 26/12), so the tap went to the middle of the screen: the app stayed locked and opened nothing |
-| C12b | biometric_prompt | NOT-TESTED | the bar is not on the lock screen, so the tapped-screen premise does not exist in this build |
-| C12c | wrong_password_stays_locked | NOT-TESTED | the bar is not on the lock screen, so the tapped-screen premise does not exist in this build |
-| C12d | right_password_opens_tapped_screen | NOT-TESTED | the bar is not on the lock screen, so the tapped-screen premise does not exist in this build |
-| C12e | lock_button_tap_unlocks_at_font_13 | PASS | font 1.3, «دخول» at [66,795][312,927] (bottom 927 of 2340 px), tapped with the keyboard up: the right password opened the app |
-| C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
-| C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
-| C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · نفس المكان في الوضع الليلي مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار موجودة · شاشة القفل في الوضع الليلي ناقصة · شاشة القفل نهار ناقصة — ناقص: home-followups-day.png, home-followups-night.png, lock-screen-night.png, lock-screen-day.png |
-| C15 | evidence_complete | PASS | every check has its screenshots and verdict.json |
-
-Unmeasurable on the emulator, not a pass and not a failure — verify on his phone: C31 eye_shots
-
-## Time
-
-| check | seconds |
-|---|---|
-| C05 | 0.0 |
-| C06 | 4.3 |
-| C20a | 201.8 |
-| C20b | 2.4 |
-| C20c | 15.4 |
-| C20d | 30.3 |
-| C20e | 41.0 |
-| C20f | 34.2 |
-| C20g | 103.3 |
-| C20h | 143.1 |
-| C21a | 57.5 |
-| C21b | 20.5 |
-| C21c | 10.8 |
-| C21d | 18.7 |
-| C21e | 87.6 |
-| C21f | 0.0 |
-| C12 | 194.6 |
-| C12b | 0.4 |
-| C12c | 0.0 |
-| C12d | 0.0 |
-| C12e | 85.6 |
-| C14 | 3.0 |
-| C18 | 1.3 |
-| C31 | 774.6 |
-| C15 | 0.0 |
-| total in the walk | 1830.4 |
-
-## Evidence
-
-- C20a PASS: C20
-- C20b PASS: C20
-- C20c PASS: C20
-- C20d FAIL: C20
-- C20e PASS: C20
-- C20f PASS: C20
-- C20g PASS: C20
-- C20h PASS: C20
-- C21a PASS: C21
-- C21b PASS: C21
-- C21c PASS: C21
-- C21d PASS: C21
-- C21e FAIL: C21
-- C21f NOT-TESTED: C21
-- C12 PASS: C12
-- C12b NOT-TESTED: C12
-- C12c NOT-TESTED: C12
-- C12d NOT-TESTED: C12
-- C12e PASS: C12e
-- C14 PASS: C14
-- C18 PASS: C18
-- C31 NOT-TESTED: C31
-- C15 PASS: C15
-
-## gate-evidence-8fbd7e47a4c9a39d7b94f3cb4b26f428b31d9e15-api34-paths
-RUN 52358849373  commit 8fbd7e47a4c9  gate fa5901295d
-If those numbers are not the run and the commit you are reading about, this file is stale.
-
-Emulator evidence, not a real device.
-
-commit 8fbd7e47a4c9  apk md5 f0cd66350983b45fb5760c00dcd3d1a9  versionName 1.0.0-demo  package com.drbadr.myclinic.demo
-runner ubuntu-latest  api 34  profile pixel_5  google_apis x86_64
-gate files sha256 fa5901295d (drive.py, paths.json, static_checks.py)
+gate files sha256 1b59e9b7d4 (drive.py, paths.json, static_checks.py)
 shard paths,round2 — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
 
 Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
@@ -1298,26 +1252,26 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=f0cd66350983b45fb5760c00dcd3d1a9 installed_md5=f0cd66350983b45fb5760c00dcd3d1a9 |
-| C08 | icon_to_first_screen | PASS | OPENED in 10870 ms; START lines: 2 |
-| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 2488 ms |
-| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 3058 ms |
-| C11 | reports_tab | PASS | IN_PROCESS_ROUTE in 2078 ms |
-| C22 | expenses_screen | PASS | IN_PROCESS_ROUTE in 2101 ms |
-| C23 | supplies_screen | PASS | IN_PROCESS_ROUTE in 2150 ms |
-| C24 | settings_screen | PASS | IN_PROCESS_ROUTE in 2084 ms |
-| C25 | booking_row_actions | PASS | IN_PROCESS_ROUTE in 2022 ms |
-| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 2092 ms; START lines: 2 |
-| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 2096 ms |
-| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 2134 ms |
-| C11r2 | reports_tab (round 2) | PASS | IN_PROCESS_ROUTE in 2073 ms |
-| C22r2 | expenses_screen (round 2) | PASS | IN_PROCESS_ROUTE in 2128 ms |
-| C23r2 | supplies_screen (round 2) | PASS | IN_PROCESS_ROUTE in 2118 ms |
-| C24r2 | settings_screen (round 2) | PASS | IN_PROCESS_ROUTE in 2064 ms |
-| C25r2 | booking_row_actions (round 2) | PASS | IN_PROCESS_ROUTE in 2033 ms |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.demo versionName=1.0.0-demo md5=1fbbea595727167b6b6e6f0c0224f873 installed_md5=1fbbea595727167b6b6e6f0c0224f873 |
+| C08 | icon_to_first_screen | PASS | OPENED in 9177 ms; START lines: 2 |
+| C09 | patient_row_to_file | PASS | IN_PROCESS_ROUTE in 2297 ms |
+| C10 | new_booking | PASS | IN_PROCESS_ROUTE in 3344 ms |
+| C11 | reports_tab | PASS | IN_PROCESS_ROUTE in 2066 ms |
+| C22 | expenses_screen | PASS | IN_PROCESS_ROUTE in 2079 ms |
+| C23 | supplies_screen | PASS | IN_PROCESS_ROUTE in 2097 ms |
+| C24 | settings_screen | PASS | IN_PROCESS_ROUTE in 2085 ms |
+| C25 | booking_row_actions | PASS | IN_PROCESS_ROUTE in 2040 ms |
+| C08r2 | icon_to_first_screen (round 2) | PASS | OPENED in 2225 ms; START lines: 2 |
+| C09r2 | patient_row_to_file (round 2) | PASS | IN_PROCESS_ROUTE in 2110 ms |
+| C10r2 | new_booking (round 2) | PASS | IN_PROCESS_ROUTE in 2191 ms |
+| C11r2 | reports_tab (round 2) | PASS | IN_PROCESS_ROUTE in 2048 ms |
+| C22r2 | expenses_screen (round 2) | PASS | IN_PROCESS_ROUTE in 2134 ms |
+| C23r2 | supplies_screen (round 2) | PASS | IN_PROCESS_ROUTE in 2094 ms |
+| C24r2 | settings_screen (round 2) | PASS | IN_PROCESS_ROUTE in 2073 ms |
+| C25r2 | booking_row_actions (round 2) | PASS | IN_PROCESS_ROUTE in 2023 ms |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.demo |
 | C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
-| C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — the app was not in the theme this picture is named after · نفس المكان في الوضع الليلي مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار مرفوضة — the app was not in the day theme · شاشة القفل في الوضع الليلي موجودة · شاشة القفل نهار مرفوضة — locked in 2104 ms from «اقفل الآن» after 1 swipe(s) to reach it — ناقص: home-followups-day.png, home-followups-night.png, expenses-screen-day.png, lock-screen-day.png |
+| C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — the app was not in the theme this picture is named after · نفس المكان في الوضع الليلي مرفوضة — «متابعات قريبة» never landed in 280..748 after 12 moves · شاشة المصروفات في الوضع الليلي موجودة · شاشة المصروفات نهار مرفوضة — the app was not in the day theme · شاشة القفل في الوضع الليلي موجودة · شاشة القفل نهار مرفوضة — locked in 2144 ms from «اقفل الآن» after 1 swipe(s) to reach it — ناقص: home-followups-day.png, home-followups-night.png, expenses-screen-day.png, lock-screen-day.png |
 | C15 | evidence_complete | PASS | every check has its screenshots and verdict.json |
 
 Unmeasurable on the emulator, not a pass and not a failure — verify on his phone: C31 eye_shots
@@ -1327,28 +1281,28 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 4.1 |
-| C08 | 39.2 |
-| C09 | 46.7 |
-| C10 | 48.7 |
-| C11 | 35.5 |
-| C22 | 42.7 |
-| C23 | 43.0 |
-| C24 | 49.3 |
-| C25 | 43.0 |
-| C08r2 | 21.0 |
-| C09r2 | 37.6 |
-| C10r2 | 45.3 |
-| C11r2 | 33.4 |
-| C22r2 | 42.4 |
-| C23r2 | 43.1 |
-| C24r2 | 42.2 |
-| C25r2 | 42.5 |
+| C06 | 2.7 |
+| C08 | 31.3 |
+| C09 | 44.1 |
+| C10 | 49.4 |
+| C11 | 34.3 |
+| C22 | 41.9 |
+| C23 | 42.4 |
+| C24 | 48.2 |
+| C25 | 42.8 |
+| C08r2 | 23.5 |
+| C09r2 | 37.5 |
+| C10r2 | 45.4 |
+| C11r2 | 33.3 |
+| C22r2 | 42.0 |
+| C23r2 | 42.6 |
+| C24r2 | 42.1 |
+| C25r2 | 42.4 |
 | C14 | 0.4 |
 | C18 | 1.2 |
-| C31 | 709.3 |
+| C31 | 708.9 |
 | C15 | 0.0 |
-| total in the walk | 1370.6 |
+| total in the walk | 1356.4 |
 
 ## Evidence
 
@@ -1375,15 +1329,15 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 
 driver exit 
 
-## gate-evidence-8fbd7e47a4c9a39d7b94f3cb4b26f428b31d9e15-real
-RUN 52358849373  commit 8fbd7e47a4c9  gate fa5901295d
+## gate-evidence-feb20433cc89a558568b378dadde46e7d56cb313-real
+RUN 52366726023  commit feb20433cc89  gate 1b59e9b7d4
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 Emulator evidence, not a real device.
 
-commit 8fbd7e47a4c9  apk md5 50c423f3c216a82d840aee90605b5d01  versionName 1.0.0-readonly  package com.drbadr.myclinic.readonly
+commit feb20433cc89  apk md5 1ac88cbbf37e2b15ad93a03192e020a7  versionName 1.0.0-readonly  package com.drbadr.myclinic.readonly
 runner ubuntu-latest  api 34  profile pixel_5  google_apis x86_64
-gate files sha256 fa5901295d (drive.py, paths.json, static_checks.py)
+gate files sha256 1b59e9b7d4 (drive.py, paths.json, static_checks.py)
 shard real — بقية الشرايح على أجهزة تانية، والملخص الكامل بيتجمع برّه
 
 Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
@@ -1391,9 +1345,9 @@ Data layer present: firebase-auth, firebase-firestore, firebase-messaging.
 | check | name | verdict | detail |
 |---|---|---|---|
 | C05 | emulator_booted | PASS | sys.boot_completed=1 |
-| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.readonly versionName=1.0.0-readonly md5=50c423f3c216a82d840aee90605b5d01 installed_md5=50c423f3c216a82d840aee90605b5d01 |
-| C30a | real_build_opens | PASS | opened: icon tapped (drawer, try 1 attempt 1) |
-| C30b | real_build_reaches_signin | PASS | reached sign-in in 4570 ms; cloud: no cloud-config problem logged |
+| C06 | install_and_identity | PASS | installed com.drbadr.myclinic.readonly versionName=1.0.0-readonly md5=1ac88cbbf37e2b15ad93a03192e020a7 installed_md5=1ac88cbbf37e2b15ad93a03192e020a7 |
+| C30a | real_build_opens | PASS | opened: icon tapped (workspace, try 1 attempt 2) |
+| C30b | real_build_reaches_signin | PASS | reached sign-in in 6087 ms; cloud: no cloud-config problem logged |
 | C14 | no_crash_in_run | PASS | no am_crash or FATAL EXCEPTION for com.drbadr.myclinic.readonly |
 | C18 | verdict_matches_evidence | PASS | every verdict agrees with the tree it recorded |
 | C31 | eye_shots | NOT-TESTED | ست صور: الرئيسية عند «متابعات قريبة» نهار مرفوضة — the app was not in the theme this picture is named after · نفس المكان في الوضع الليلي مرفوضة — the app was not in the theme this picture is named after · شاشة المصروفات في الوضع الليلي مرفوضة — the app was not in the night theme · شاشة المصروفات نهار مرفوضة — the app was not in the day theme · شاشة القفل في الوضع الليلي مرفوضة — no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in · شاشة القفل نهار مرفوضة — no control labelled «اقفل الآن» on screen, and not after 4 swipes of the container it lives in — ناقص: home-followups-day.png, home-followups-night.png, expenses-screen-night.png, expenses-screen-day.png, lock-screen-night.png, lock-screen-day.png |
@@ -1406,14 +1360,14 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 | check | seconds |
 |---|---|
 | C05 | 0.0 |
-| C06 | 5.1 |
-| C30a | 22.7 |
+| C06 | 6.9 |
+| C30a | 28.0 |
 | C30b | 0.0 |
 | C14 | 0.6 |
-| C18 | 1.1 |
-| C31 | 690.4 |
+| C18 | 1.4 |
+| C31 | 691.6 |
 | C15 | 0.0 |
-| total in the walk | 719.9 |
+| total in the walk | 728.5 |
 
 ## Evidence
 
@@ -1425,12 +1379,12 @@ Unmeasurable on the emulator, not a pass and not a failure — verify on his pho
 - C15 PASS: C15
 
 ## the gate line from every lane
-::notice::gate: 9 checks, 1 failed, 3 not tested (1 of them unmeasurable here: C31), 2 gaps
+::notice::gate: 9 checks, 0 failed, 3 not tested (1 of them unmeasurable here: C31), 2 gaps
 ::notice::gate: 25 checks, 1 failed, 19 not tested (1 of them unmeasurable here: C31), 18 gaps
 ::notice::gate: 22 checks, 2 failed, 1 not tested (1 of them unmeasurable here: C31), 0 gaps
-::notice::gate: 9 checks, 1 failed, 3 not tested (1 of them unmeasurable here: C31), 2 gaps
-::notice::gate: 25 checks, 1 failed, 19 not tested (1 of them unmeasurable here: C31), 18 gaps
-::notice::gate: 22 checks, 2 failed, 1 not tested (1 of them unmeasurable here: C31), 0 gaps
-::notice::gate: 25 checks, 2 failed, 5 not tested (1 of them unmeasurable here: C31), 4 gaps
+::notice::gate: 9 checks, 0 failed, 3 not tested (1 of them unmeasurable here: C31), 2 gaps
+::notice::gate: 25 checks, 1 failed, 18 not tested (1 of them unmeasurable here: C31), 17 gaps
+::notice::gate: 22 checks, 14 failed, 1 not tested (1 of them unmeasurable here: C31), 0 gaps
+::notice::gate: 9 checks, 0 failed, 1 not tested (1 of them unmeasurable here: C31), 0 gaps
 ::notice::gate: 22 checks, 0 failed, 1 not tested (1 of them unmeasurable here: C31), 0 gaps
 ::notice::gate: 8 checks, 0 failed, 1 not tested (1 of them unmeasurable here: C31), 0 gaps
