@@ -120,7 +120,7 @@ object NotificationCenter {
             ctx, id, intentFor(ctx, route),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val n = NotificationCompat.Builder(ctx, channel)
+        val builder = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat_tooth)
             // أيقونة التطبيق الكبيرة (SPEC 12.4، وطلبه 28/12 23:32): نفس الأصل اللي
             // على اللانشر — السنة الدهبي على الأسود — مش مربع أبيض.
@@ -132,14 +132,15 @@ object NotificationCenter {
             .setContentIntent(open)
             .setOnlyAlertOnce(true)
             // **التفاصيل على شاشة القفل كمان** (قراره 28/12 23:34: «عادي تبان مفيش
-            // مشكلة»). `setPublicVersion` بنفس النص بيمشي على القفل مهما كان إعداد
-            // الجهاز — قبل كده كان `VISIBILITY_PRIVATE` من غير نسخة عامة، فاللي بيبان
-            // على القفل بيعتمد على إعداد المستخدم مش على التطبيق.
+            // مشكلة») — **على جهاز المدير بس**. النسخة العامة كانت بتتحط على كل جهاز
+            // بلا شرط، فاللي بيقرا نص الإشعار على قفل جهاز المساعد هو نص الدكتور.
+            // النص نفسه بقى مفلتر قبل هنا ([Notify] مابياخدش نص جاي من بره لو
+            // الجهاز مابيشوفش فلوس)، والقفل بيمشي على نفس القرار.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPublicVersion(publicVersion(ctx, channel, title, body))
             .setGroup(groupFor(channel))
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
-            .build()
+        if (NotifyGate.isManager(ctx)) builder.setPublicVersion(publicVersion(ctx, channel, title, body))
+        val n = builder.build()
         NotificationManagerCompat.from(ctx).notify(id, n)
         // الحقيقة اللي الشاشة بتعرضها: إشعار خرج فعلاً.
         NotifyHealth.delivered(ctx)

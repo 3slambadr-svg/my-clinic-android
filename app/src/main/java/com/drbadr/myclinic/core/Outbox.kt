@@ -471,8 +471,7 @@ object Outbox {
 
     /** وإشعار واحد كل ساعة على الأكثر. */
     private const val STUCK_GAP_MS = 60L * 60L * 1000L
-    /** مفتاح إشعار «لسه ماطلعتش» — [NotifyGate] بيستخدمه عشان يعرف يكتب الحدث للسحابة. */
-    const val KEY_STUCK = "outbox"
+    private const val KEY_STUCK = "outbox"
 
     /**
      * فيه كتابات قاعدة على التليفون بقالها أطول من [STUCK_MS]؟ إشعار للمدير.
