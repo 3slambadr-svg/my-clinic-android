@@ -69,11 +69,17 @@ fi
 
 mk_avd() {
   name=$1; profile=$2
-  echo no | "$AVDM" create avd -n "$name" -k "$IMG" -d "$profile" --force >/dev/null 2>&1 \
-    && say "avd $name ($profile) created" || say "avd $name could not be created"
+  echo no | "$AVDM" create avd -n "$name" -k "$IMG" -d "$profile" --force > "$OUT/avd-$name.log" 2>&1 \
+    && say "avd $name ($profile) created" || say "avd $name could not be created (profile $profile)"
+  # A profile name that this SDK does not know fails silently and costs a 15-minute boot
+  # timeout that reads like a device problem. It is not: no AVD means nothing to measure.
+  "$AVDM" list avd 2>/dev/null | grep -q "Name: $name" || {
+    echo "NOT-MEASURED: AVD $name was not created (profile '$profile' unknown to this SDK) — see avd-$name.log" > "$OUT/verdict.txt"
+    exit 1
+  }
 }
 mk_avd probeA pixel_5
-mk_avd probeB Nexus 4
+mk_avd probeB pixel_2
 
 launch() {
   avd=$1; port=$2; log=$3
