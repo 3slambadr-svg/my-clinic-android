@@ -19,6 +19,14 @@ on:
       - 'v3/**'
   workflow_dispatch:
 
+concurrency:
+  # A superseded push on the same ref is a runner the tree that ships is waiting for. The
+  # queue held twelve runs of four older shas of this branch and the shipping head sat
+  # behind all of them. A cancelled run is neither green nor red: it measured nothing, so
+  # nothing may be read from it.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
