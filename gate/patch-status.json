@@ -1,0 +1,154 @@
+{
+  "patches": {
+    "lock_drawer.py": {
+      "outcome": "applied",
+      "hunks": 2,
+      "detail": [
+        "paths: lock.drawerMenuButton = «القائمة»",
+        "lock_drawer: patched"
+      ],
+      "evidence": []
+    },
+    "zz_biometric_arabic.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "zz_biometric_arabic: the Arabic wizard buttons are matched, the search scrolls twice, and a miss logs the labels that were on screen"
+      ],
+      "evidence": []
+    },
+    "zz_c19b_destination.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "c19b: destination is waited for, pressed, and its refusal is reported"
+      ],
+      "evidence": []
+    },
+    "zz_c20_patient_pick.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "c20: a refused suggestion is tapped at its own centre, and C20a cannot pass without a patient"
+      ],
+      "evidence": []
+    },
+    "zz_c21e_c28_instrument.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "c21e reads the container; c28 captures its screen before it fails"
+      ],
+      "evidence": []
+    },
+    "zz_c21e_visits_scroll.py": {
+      "outcome": "satisfied-by-head",
+      "hunks": 0,
+      "detail": [
+        "c21e: the visits failure message already names the swipes (satisfied by the head)"
+      ],
+      "evidence": [
+        {
+          "claim": "the visits failure message names the swipes",
+          "line": 3381,
+          "text": "stop_at(\"e\", \"the الزيارات tab is missing %s after %d swipe(s) of the file, so they are not \""
+        }
+      ]
+    },
+    "zz_c28_steps.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "zz_c28_steps: a shot + the tree + the display state at home, after the tab tap, after the lock, and at the verdict"
+      ],
+      "evidence": []
+    },
+    "zz_check_fixes.py": {
+      "outcome": "satisfied-by-head",
+      "hunks": 0,
+      "detail": [
+        "zz_check_fixes: C20c already satisfied by the head (the row check walks the list)"
+      ],
+      "evidence": [
+        {
+          "claim": "C20c reads the rows by walking the list",
+          "line": 2867,
+          "text": "rows_after_walk, after_swipes = method_rows(cfg)"
+        },
+        {
+          "claim": "C12d has its own no-tab-under-lock path",
+          "line": 1504,
+          "text": "for cid, nm in ((cfg[\"id\"], \"lock_holds_without_password\"),"
+        }
+      ]
+    },
+    "zz_drawer_retry.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "zz_drawer_retry: a missed screen is tapped a second time, and the verdict records whether the tree moved and whether the screen landed"
+      ],
+      "evidence": []
+    },
+    "zz_driver_submit.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "submit: scroll, then ENTER until the lock clears; C12c needs the rejection word"
+      ],
+      "evidence": []
+    },
+    "zz_wrapframe.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "zz_wrapframe: frame() first, every label prints bounds/lineCount/didOverflowWidth/maxWidthPx/fontScale, three shots; assertions unchanged"
+      ],
+      "evidence": []
+    },
+    "zz_z_c21e_visit_swipes.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "zz_z_c21e_visit_swipes: visit_swipes defined and counted (C21 no longer raises)"
+      ],
+      "evidence": []
+    },
+    "zz_z_c28_tree.py": {
+      "outcome": "applied",
+      "hunks": 3,
+      "detail": [
+        "zz_c28_tree: lock_app's own evidence is recorded",
+        "zz_c28_tree: C28 records the tree at 1/3/8s after the lock tap, the evidence lock_app used, and the tree at the verdict"
+      ],
+      "evidence": []
+    },
+    "zz_z_center_visible.py": {
+      "outcome": "applied",
+      "hunks": 2,
+      "detail": [
+        "zz_center_visible: find() drops an unreachable node instead of handing back (None, None)",
+        "zz_center_visible: taps aim at the visible part; an unreachable node is reported, not tapped"
+      ],
+      "evidence": []
+    },
+    "zz_z_center_visible_b.py": {
+      "outcome": "applied",
+      "hunks": 2,
+      "detail": [
+        "zz_center_none: 6 tap(*center(...)) call(s) rewritten, 0 left",
+        "zz_center_none: center() returns None, tap_center() is the only way to tap a node"
+      ],
+      "evidence": []
+    },
+    "zz_z_today_roll.py": {
+      "outcome": "applied",
+      "hunks": 1,
+      "detail": [
+        "zz_today_roll: a lane that crosses midnight restarts the app so the fixture rebuilds, and says so"
+      ],
+      "evidence": []
+    }
+  },
+  "measured": true
+}
