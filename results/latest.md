@@ -1,14 +1,14 @@
-# gate — c47cf6873a0ea20d54ce92cf3d726166e28cb499
+# gate — 1e22fd69ad8e9ee4d3b95ef5a674b26f8cbd353e
 
-RUN 52219291576  commit c47cf6873a0e  written 2026-12-28T03:54:46Z
+RUN 52220226264  commit 1e22fd69ad8e  written 2026-12-28T03:56:20Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: 462 tests, 1 failed, 0 skipped, 74 result files
+- unit tests: not measured — no result file in this run
 - device tests: not measured — no device lane ran in this run
 - static gates: 25 PASS, 0 FAIL, 2 not applicable
 
 ## red
 
-- unit com.drbadr.myclinic.DrugsOrderTest.theSameNameKeepsItsOrder
+- none
