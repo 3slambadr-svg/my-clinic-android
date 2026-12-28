@@ -192,6 +192,51 @@ class RemindersTest {
         assertFalse(keyA == c.first { it.title == "تذكير مديونية" }.key)
     }
 
+    /**
+     * **الاتجاه التاني، وهو اللي كان ناقص:** مساعد من غير «الحسابات» مايوصلهوش ولا رقم.
+     *
+     * التستات اللي فوق بتقيس **نص** التقرير، وهي بتتنادى بـ`accountsAllowed=true` لأن
+     * ده اللي بتوصفه. ده ساب الحالة الممنوعة من غير أي فحص: قبل الإصلاح كانت التلات
+     * تقارير (اليوم/الأسبوع/الشهر) بتتبني **بعد** شرط الحسابات من غير ما تسأله، فمساعد
+     * مالوش «الحسابات» كان بيوصله الساعة ٩ «محصّل النهاردة 1,250 ج.م».
+     *
+     * التست ده بيسأل السؤالين في نفس الوقت: الممنوع **مش موجود خالص** (مش مخفي ورا
+     * صفر)، والمسموح **لسه موجود** — عشان لو حد قفل الحاجة على الكل مايعدّيش.
+     */
+    @Test
+    fun withoutAccounts_noMoneyReminderIsBuiltAtAll() {
+        val money = listOf("تذكير مديونية", "تقرير اليوم", "تقرير الأسبوع", "تقرير الشهر")
+        val week = PeriodNumbers(
+            LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 26),
+            "9,000 ج.م", "2,000 ج.م", "7,000 ج.م"
+        )
+        val month = PeriodNumbers(
+            LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
+            "40,000 ج.م", "9,000 ج.م", "31,000 ج.م"
+        )
+        val owed = listOf(patient("منى", "400 ج.م", 8))
+        val denied = mapOf(
+            "خميس بمديونية ويوم" to Reminders.evening(thursday, emptyList(), owed, false, day(), null, null),
+            "سبت بأسبوع" to Reminders.evening(saturday, emptyList(), emptyList(), false, null, week, null),
+            "أول الشهر بشهر" to Reminders.evening(at(2027, 1, 1, 21), emptyList(), emptyList(), false, null, null, month)
+        )
+        for ((what, out) in denied) {
+            val found = out.map { it.title }.filter { it in money }
+            assertTrue("$what: من غير «الحسابات» وصل $found", found.isEmpty())
+            val withAmount = out.filter { it.body.contains("ج.م") }
+            assertTrue(
+                "$what: إشعار لمستخدم ممنوع فيه مبلغ: " + withAmount.joinToString { it.title + "=" + it.body },
+                withAmount.isEmpty()
+            )
+        }
+        // والاتجاه التاني في نفس التست: نفس المدخلات بالسماح بترجّع الاتنين
+        val allowed = Reminders.evening(thursday, emptyList(), owed, true, day(), null, null)
+        assertEquals(
+            setOf("تذكير مديونية", "تقرير اليوم"),
+            allowed.map { it.title }.filter { it in money }.toSet()
+        )
+    }
+
     @Test
     fun daily_report_is_numbers_only() {
         val due = Reminders.evening(thursday, emptyList(), emptyList(), true, day(), null, null)
