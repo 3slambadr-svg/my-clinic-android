@@ -50,8 +50,11 @@ jobs:
     # our own report commits must not start another run
     if: ${{ !contains(github.event.head_commit.message, 'ci:') }}
     concurrency:
-      group: acceptance-build-${{ github.sha }}
-      cancel-in-progress: false
+      # على الفروع: كوميت جديد بيلغي اللي قبله — اللي قبله بيقيس شجرة اتغيّرت، وقعدته
+      # في الطابور بتأخّر اللي بيفرق. على main: مفيش إلغاء، لأن إلغاء البناء بيسحب معاه
+      # وظايف الأجهزة اللي بتقيس فعلًا (ده اللي قتل الرنات #311 و#312).
+      group: acceptance-build-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
