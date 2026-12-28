@@ -26,10 +26,12 @@ import java.time.ZoneOffset
  * التحويل التلقائي بيكتب **حقول التحويل بس**، واللي الكتابة عليه اترفضت مايتحسبش.
  *
  * [RolloverTest] بيحكم على `rolloverDue` لوحده (إيه اللي بيتحوّل). الملف ده بيحكم على
- * الكتابة: `applyRollover` بيمشي على `rollBooking`/`rollFollowUp` — الحقول الخمسة اللي
- * الصفحة بتكتبها (`app.js:1856-1866`) — مش على الكتابة الكاملة اللي بترجّع حجز متمسوح
- * وبتمسح `createdAt` وبتلغي حالة «وصل». وسجل اترفض (مستند مش موجود في السحابة) مايدخلش
- * عدد الإشعار، عشان الرسالة تقول عدد اللي اتحوّل مش عدد اللي حاولنا.
+ * الكتابة: `applyRollover` بيمشي على `rollBooking` — الحقول الخمسة اللي الصفحة بتكتبها
+ * (`app.js:1856-1866`) — مش على الكتابة الكاملة اللي بترجّع حجز متمسوح وبتمسح `createdAt`
+ * وبتلغي حالة «وصل». وسجل اترفض (مستند مش موجود في السحابة) مايدخلش عدد الإشعار، عشان
+ * الرسالة تقول عدد اللي اتحوّل مش عدد اللي حاولنا.
+ *
+ * والمتابعات مالهاش ترحيل أصلًا (قراره 28/12)، فـ`applyRollover` مابيكتبش عليها ولا حرف.
  */
 class RolloverPatchTest {
 
@@ -110,9 +112,10 @@ class RolloverPatchTest {
         val roll = rolloverDue(listOf(booking("b1", yesterday)), listOf(followUp("f1", yesterday)), today, at)
         val moved = applyRollover(repo, roll)
 
-        assertEquals("الحجز والمتابعة اتحوّلوا", 2, moved.count)
-        assertEquals("ومفيش كتابة كاملة في السكة", listOf("b1", "f1"), applied)
+        assertEquals("الحجز اتحوّل", 1, moved.count)
+        assertEquals("ومفيش كتابة كاملة في السكة", listOf("b1"), applied)
         assertTrue("مفيش FULL في السجل", applied.none { it.startsWith("FULL:") })
+        assertEquals("والمتابعة مالمستش — مالهاش ترحيل", 0, moved.followUps.size)
     }
 
     @Test

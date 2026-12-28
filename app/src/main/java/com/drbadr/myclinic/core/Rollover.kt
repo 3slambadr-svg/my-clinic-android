@@ -4,11 +4,16 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * المواعيد اللي فاتت ومحدش علّمها — الصفحة بتحوّلها للنهاردة لوحدها (`app.js:1792-1838`).
+ * المواعيد اللي فاتت ومحدش علّمها — **الحجوزات بس**.
  *
- * القاعدة (كلامه 20/12): الحجز اللي فضل «محجوز» ومحدش علّمه حضر/لم يحضر، والمتابعة اللي
- * فضلت مفتوحة وتاريخها فات — الاتنين بيتحوّلوا للنهاردة، وكل يوم تاني لو لسه محدش علّمهم.
- * **من غير غياب ومن غير فلوس**: مفيش `missedCount` بيزيد هنا، ومفيش زيارة ومفيش دفعة.
+ * القاعدة القديمة (20/12) لسه شغالة على الحجز: اللي فضل «محجوز» ومحدش علّمه حضر/لم يحضر
+ * بيتحوّل للنهاردة، وكل يوم تاني لو لسه محدش علّمه. **من غير غياب ومن غير فلوس**: مفيش
+ * `missedCount` بيزيد هنا، ومفيش زيارة ومفيش دفعة.
+ *
+ * **المتابعات خرجت من الترحيل (قراره 28/12):** الميعاد الجاي بيحدده هو بإيده كل مرة،
+ * والمتابعة اللي فات يومها بتفضل مكانها في القايمة «متأخرة» لحد ما يحدد ميعاد جديد أو
+ * يشيلها — مابتتنقلش لبكره لوحدها. [followUps] فاضية دايمًا، وسايبينها في الشكل عشان
+ * مسار الكتابة ([applyRollover]) والإشعار ([RolloverNotify]) ما يتغيّروش.
  *
  * اللي بيتكتب زي الصفحة بالحرف: `date` = النهاردة، `origDate` = أول تاريخ (بيتحفظ مرة
  * واحدة ومابيتغيّرش)، `rollFrom` = التاريخ اللي كان قبل النقل ده، `rollCount` +1، و`rolledAt`
@@ -51,28 +56,17 @@ fun rolloverDue(
             )
         )
     }
-    val movedFollowUps = mutableListOf<FollowUp>()
-    for (f in followUps) {
-        if (f.done || f.cancelled) continue
-        if (!f.due.isBefore(today)) continue
-        val old = f.due
-        movedFollowUps.add(
-            f.copy(
-                due = today,
-                origDate = f.origDate ?: old,
-                rollFrom = old,
-                rollCount = f.rollCount + 1,
-                rolledAt = at
-            )
-        )
-    }
-    return Rollover(movedBookings, movedFollowUps)
+    // المتابعات مالهاش ترحيل (قراره 28/12): الميعاد الجاي بيتحدد بإيده كل مرة، واللي فات
+    // يومها بيفضل في القايمة «متأخرة» لحد ما يحدد ميعاد أو يشيلها. الحلقة اللي كانت هنا
+    // بتنقل `due` للنهاردة وتزوّد `rollCount` — اتشالت. `followUps` بتتاخد في التوقيع وبس
+    // (نفس نداء الشاشة)، واللي بيرجع منها فاضي عشان الشكل ما يتغيّرش.
+    return Rollover(movedBookings)
 }
 
 /** بيكتب نتيجة [rolloverDue] في المستودع، وبيرجّع عدد اللي اتحوّل. */
 fun applyRollover(repo: ClinicRepo, roll: Rollover): Rollover {
     // اللي السحابة رفضته مش بيتحسب في الإشعار: الإشعار بيقول اللي اتحوّل فعلًا.
+    // والمتابعات مش داخلة هنا خالص (قراره 28/12): الترحيل حجوزات بس.
     val movedBookings = roll.bookings.filter { repo.rollBooking(it).state != WriteState.FAILED }
-    val movedFollowUps = roll.followUps.filter { repo.rollFollowUp(it).state != WriteState.FAILED }
-    return Rollover(movedBookings, movedFollowUps)
+    return Rollover(movedBookings)
 }

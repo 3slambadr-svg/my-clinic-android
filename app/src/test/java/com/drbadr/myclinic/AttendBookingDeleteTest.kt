@@ -4,6 +4,7 @@ import com.drbadr.myclinic.core.Booking
 import com.drbadr.myclinic.core.BookingStatus
 import com.drbadr.myclinic.core.DemoRepo
 import com.drbadr.myclinic.core.FollowUp
+import com.drbadr.myclinic.core.followUpAfterAttend
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -31,10 +32,14 @@ class AttendBookingDeleteTest {
     fun `deleting the booking a follow-up created puts the follow-up back on its own date`() {
         val repo = demo()
         val originalDue = today.minusDays(2)
+        // متابعة كانت مستحقة 26/12 واتنقلت قبل كده، فـ`origDate` متسجل.
         repo.addFollowUp(
-            FollowUp(id = "f1", patientId = "p1", patientName = "أحمد محمود", due = originalDue, everyDays = 30)
+            FollowUp(
+                id = "f1", patientId = "p1", patientName = "أحمد محمود",
+                due = today, everyDays = 30, origDate = originalDue
+            )
         )
-        // «حضر» عمل الحجز وربطه بالمتابعة، وقدّم الميعاد — زي ما الشاشة بتعمل.
+        // «حضر» عمل الحجز وربطه بالمتابعة — زي ما الشاشة بتعمل.
         repo.addBooking(
             Booking(
                 id = "b1", patientId = "p1", patientName = "أحمد محمود",
@@ -42,12 +47,9 @@ class AttendBookingDeleteTest {
                 status = BookingStatus.ARRIVED, followUpId = "f1"
             )
         )
-        // «حضر» بيقدّم الميعاد وبيسيب وراه تاريخه الأصلي (`origDate`) — من غيره مفيش
-        // حاجة تقول المتابعة كانت مستحقة إمتى، والوعد «ترجع زي ما كانت» يبقى بلا معنى.
-        repo.addFollowUp(
-            repo.followUps().first { it.id == "f1" }
-                .copy(due = today.plusDays(30), missedCount = 0, origDate = originalDue)
-        )
+        // وقفل المتابعة على نفس مستندها (قراره 28/12): الميعاد و`origDate` مابتتلمسش.
+        repo.addFollowUp(followUpAfterAttend(repo.followUps().first { it.id == "f1" }, now))
+        assertTrue("«حضر» لازم يقفل المتابعة", repo.followUps().first { it.id == "f1" }.done)
 
         repo.deleteBooking("b1")
 

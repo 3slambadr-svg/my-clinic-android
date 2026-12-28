@@ -14,11 +14,16 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * النقل التلقائي (`rolloverDue`) — قاعدة 20/12: الحجز أو المتابعة اللي فاتت ومحدش علّمها
- * بتتحوّل للنهاردة، وكل يوم تاني لو لسه محدش علّمها، **من غير غياب ومن غير فلوس**.
+ * النقل التلقائي (`rolloverDue`) — **الحجوزات بس**.
+ *
+ * قاعدة 20/12 لسه شغالة على الحجز: اللي فات ومحدش علّمه بيتحوّل للنهاردة، وكل يوم تاني لو
+ * لسه محدش علّمه، **من غير غياب ومن غير فلوس**.
+ *
+ * والمتابعات اتشالت من الترحيل (قراره 28/12): ميعادها الجاي بيحدده بإيده كل مرة، فاللي
+ * فات يومها بيفضل في القايمة «متأخرة» ومايتنقلش لبكره لوحده.
  *
  * الاختبارات دي على الدالة الخالصة: بتفشل لو الحجز مامشيش، أو لو الغياب اتعدّ، أو لو
- * `origDate` اتمسح في النقلة التانية.
+ * `origDate` اتمسح في النقلة التانية، أو لو متابعة اتحوّلت.
  */
 class RolloverTest {
 
@@ -106,16 +111,13 @@ class RolloverTest {
     }
 
     @Test
-    fun `aFollowUpFromYesterdayMovesWithoutAddingToMissedCount`() {
+    fun `anOpenFollowUpFromYesterdayStaysWhereItIs`() {
+        // قرار 28/12: الميعاد الجاي بيحدده بإيده كل مرة — المتابعة اللي فات يومها
+        // مابتتنقلش لبكره لوحدها، وبتفضل في القايمة «متأخرة» لحد ما يحدد ميعاد أو يشيلها.
         val r = rolloverDue(emptyList(), listOf(followUp("f1", yesterday)), today, at)
-        assertEquals("المتابعة المفتوحة اللي فاتت لازم تتحوّل", 1, r.followUps.size)
-        val f = r.followUps.single()
-        assertEquals(today, f.due)
-        assertEquals("الغياب مايتعدّش في النقل", 0, f.missedCount)
-        assertEquals(yesterday, f.origDate)
-        assertEquals(yesterday, f.rollFrom)
-        assertEquals(1, f.rollCount)
-        assertEquals(at, f.rolledAt)
+        assertTrue("مفيش ترحيل للمتابعات — حتى لو الميعاد فات", r.followUps.isEmpty())
+        assertEquals("ومحدش اتحوّل، فالإشعار مايقولش حاجة", 0, r.count)
+        assertTrue(r.isEmpty)
     }
 
     @Test

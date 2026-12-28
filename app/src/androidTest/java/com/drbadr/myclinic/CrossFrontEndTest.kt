@@ -26,6 +26,7 @@ import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.HomeScreen
 import com.drbadr.myclinic.ui.MyClinicTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -149,16 +150,11 @@ class CrossFrontEndTest {
     /**
      * app.js:5046-5075 — «حضر» puts the patient into today's queue as «وصل» (a booking whose
      * `fromFollowup` is the follow-up's id), so the visit and its payment are recorded from the
-     * queue. That is what he asked for on 16/12.
+     * queue. That is what he asked for on 16/12, and it still holds.
      *
-     * The app's own «حضر» does the same at Screens.kt:394-435 (as of 42300fd): it creates that
-     * booking (status ARRIVED, isFollowUp, service «متابعة», price from the «متابعة» service)
-     * or, when the patient already has a live booking today, moves that one to ARRIVED — then
-     * advances the same follow-up document to today + everyDays with missedCount = 0.
-     *
-     * A comment here used to say the app only marked the follow-up done and never queued the
-     * patient. That was false at 42300fd, and it sent one fix after a booking that already
-     * existed. Read the whole handler — `onClick = {` at 394 to its brace at 435 — not its tail.
+     * What changed on 28/12 is the follow-up itself: the next appointment is his to set, so
+     * attending closes the same document (`done` + `lastAction = attended`) instead of moving it
+     * to today + everyDays. It leaves the follow-up list, and no second document is written.
      */
     @Test
     fun attendingAFollowUpPutsThePatientInTodaysQueue() {
@@ -176,16 +172,14 @@ class CrossFrontEndTest {
                 "In the app the queue stayed empty: bookings today = ${repo.bookings()}",
             queued.isNotEmpty()
         )
-        // and the same follow-up rolls forward: the web patches the one document
-        // (date = today + everyDays, missedCount = 0, lastAction = attended, app.js:5072).
-        // The app does the same: it calls addFollowUp(f.copy(due = ...)) with the same id, and
-        // addFollowUp upserts by id (FirestoreRepo.kt:846), so it updates the one document
-        // instead of writing a second. This assertion is what notices if that ever changes.
+        // His rule of 28/12: the follow-up closes on the same document — done, with
+        // lastAction = attended — and no new one is written for the next appointment.
         val rows = repo.followUps().filter { it.patientId == "p1" }
         assertTrue(
-            "the web page rolls one follow-up forward (app.js:5072); the app left $rows",
-            rows.size == 1 && !rows.first().done
+            "«حضر» لازم يقفل المتابعة نفسها من غير ما يعمل واحدة جديدة — ساب $rows",
+            rows.size == 1 && rows.first().done && rows.first().lastAction == FollowUp.ATTENDED
         )
+        assertEquals("والميعاد مابيتقدّمش لوحده", today, rows.first().due)
     }
 
     // ------------------------------------------------------------------ follow-up missed
