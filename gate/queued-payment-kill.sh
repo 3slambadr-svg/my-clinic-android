@@ -239,6 +239,9 @@ fi
 if adb shell run-as "$Q_PKG" ls files/queued/payments-semantics.txt 2>/dev/null | tr -d '\r' | grep -q payments-semantics; then
   adb shell run-as "$Q_PKG" cat files/queued/payments-semantics.txt > "$OUT/payments-semantics.txt" 2>/dev/null || true
 fi
+if adb shell run-as "$Q_PKG" ls files/queued/queued-quota-label-screen.png 2>/dev/null | tr -d '\r' | grep -q queued-quota-label; then
+  adb exec-out run-as "$Q_PKG" cat files/queued/queued-quota-label-screen.png > "$OUT/queued-quota-label-screen.png" 2>/dev/null || true
+fi
 if adb shell run-as "$Q_PKG" ls files/queued/payments-screen.png 2>/dev/null | tr -d '\r' | grep -q payments-screen; then
   adb exec-out run-as "$Q_PKG" cat files/queued/payments-screen.png > "$OUT/payments-screen.png" 2>/dev/null || true
 fi

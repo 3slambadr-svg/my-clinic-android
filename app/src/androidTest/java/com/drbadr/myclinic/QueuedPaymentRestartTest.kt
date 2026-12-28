@@ -367,6 +367,17 @@ class QueuedPaymentRestartTest {
             )
             rule.onNode(hasText("منى", substring = true)).assertIsDisplayed()
             rule.onNodeWithText("هيتبعت لما النت يرجع").assertIsDisplayed()
+
+            // النص الصادق: نفس الصف ونفس الشاشة، والفرق الوحيد إن الطابور شايل سبب فشل =
+            // الحصة اليومية. الكود بيتحط في نفس المكان اللي العامل بيكتبه، وبعدها الشاشة
+            // الحقيقية بتترسم من جديد وبتتصوّر — دليل من جهاز، مش صورة مركّبة.
+            ctx.getSharedPreferences("outbox", android.content.Context.MODE_PRIVATE)
+                .edit().putString("last_failure_code", "RESOURCE_EXHAUSTED").commit()
+            com.drbadr.myclinic.core.Outbox.loadLastFailure()
+            renderPayments(repo)
+            rule.onNode(hasText("مستني السحابة تفتح", substring = true)).assertIsDisplayed()
+            rule.onNodeWithText("هيتبعت لما النت يرجع").assertDoesNotExist()
+            captureScreen(ctx, "queued-quota-label")
         } catch (e: AssertionError) {
             // الصف مش ظاهر ومش بيتسحب ليه: الصورة وشجرة الشجرة هما الدليل، ومن
             // غيرهم «الصف مش ظاهر» تخمين. اللانة بتسحبهم من files/queued.
