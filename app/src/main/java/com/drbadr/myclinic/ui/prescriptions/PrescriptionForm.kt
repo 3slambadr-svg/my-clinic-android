@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -94,10 +93,7 @@ fun PrescriptionForm(
             // الصف بيتفرض LTR صريح، لأن في RTL أول عنصر بيقعد على اليمين فيتقلب.
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                // 26dp ثابتة كانت بتقصّ رقم السطر «12.» عند 2.0 (بيعوز ≈ 48dp)،
-                // والرقم المقطوع بيلفّ على سطرين. الحد الأدنى بيسيب 26dp على 1.0
-                // ويسيب الرقم ياخد حقه فوق 1.0.
-                Text("${i + 1}.", Modifier.widthIn(min = 26.dp), style = MaterialTheme.typography.bodyLarge)
+                Text("${i + 1}.", Modifier.width(26.dp), style = MaterialTheme.typography.bodyLarge)
                 // الخانتين جوّه الصف الـLTR، فاتجاه الكتابة جواهم كان LTR كمان.
                 // الجرعة اللي بتبدأ برقم — «1 قرص كل 8 ساعات» — كان الرقم بيتقذف على
                 // أقصى الشمال (آخر السطر) وهي بتتكتب، والمؤشر بيقف في الناحية الغلط.

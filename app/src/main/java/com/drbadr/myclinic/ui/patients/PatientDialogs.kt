@@ -103,10 +103,7 @@ fun AddVisitDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text("زيارة / خدمة") },
         text = {
-            // قايمة الخدمات بتطول مع قايمة أسعار العيادة، وعند 2.0 كل زرار بيطول كمان.
-            // من غير تمرير، الخدمات اللي تحت بتتقص ومش بتتوصل أصلاً — نفس اللي
-            // `PayMethodList` بيعمله في حوار الدفعة (تمرير جوّه الحوار).
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column {
                 if (services.isEmpty()) Text("مفيش خدمات في قايمة الأسعار لسه.")
                 services.forEach { s ->
                     val on = s.id in picked.value

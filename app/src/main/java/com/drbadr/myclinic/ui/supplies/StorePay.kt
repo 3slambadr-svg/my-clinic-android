@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
@@ -87,9 +85,7 @@ fun StorePayDialog(
             }
             val paid = pays.sumOf { it.amount }
             val left = store.opening - paid
-            // سجل الدفعات بيطول مع كل دفعة، والحوار مالوش سقف تمرير: عند 2.0
-            // الصفوف اللي تحت بتتقص ومش بتتوصل (وبيتقص قبل كده لو الدفعات كتير).
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column {
                 if (money) {
                     Text("كان عليا: ${Fmt.money(store.opening)}", style = MaterialTheme.typography.bodyLarge)
                     Text("دفعت: ${Fmt.money(paid)}", style = MaterialTheme.typography.bodyLarge)
