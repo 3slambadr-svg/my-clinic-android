@@ -1556,6 +1556,7 @@ fun DiagnosticsScreen(state: AppState) {
             Text("مفيش أي بيانات مريض في السجل — الأسماء والمبالغ بتتشال قبل التسجيل.", style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
             Text(state.diag.export(state.repo.patients().map { it.name }), style = MaterialTheme.typography.bodyMedium)
+            Text("صفوف آخر تحميل: " + ((state.repo as? com.drbadr.myclinic.core.FirestoreRepo)?.readRows?.toString() ?: "—"), style = MaterialTheme.typography.bodyMedium)
             if (entries.isEmpty()) Text("مفيش أخطاء مسجلة", style = MaterialTheme.typography.bodyMedium)
         }
     }
