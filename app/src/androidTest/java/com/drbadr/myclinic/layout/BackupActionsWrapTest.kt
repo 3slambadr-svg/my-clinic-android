@@ -6,12 +6,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -31,6 +27,12 @@ import org.junit.runner.RunWith
  * الفحص بيقيس الرسم نفسه: بيعرض الصف في صندوق بعرض كارت الإعدادات (٣٣٠dp) عند خط
  * 1.0 و2.0، وبيسأل `TextLayoutResult` بتاع كل زرار — السطور لازم تبقى ١ ومفيش تجاوز.
  * قبل الإصلاح التالت بيطلع ٩-١١ سطر.
+ *
+ * **الشرط على العرض اتغيّر، مش العتبة:** كان `!didOverflowWidth`، وده flag من **آخر
+ * قياس** للنص مش من الرسم النهائي — و`FlowRow` بيقيس الطفل على الفاضي اللي فاضل في
+ * السطر قبل ما ينقله لسطر جديد، فالقياس الضيّق بيسيب العَلَم مرفوع والنص مرسوم عريض
+ * جوه الصندوق. الشرط دلوقتي هندسي: المساحة المرسومة (boundsInRoot) جوه صندوق الكارت.
+ * والأرقام كلها بتتطبع من [measureText] عشان الحكم يبقى على أرقام.
  */
 @RunWith(AndroidJUnit4::class)
 class BackupActionsWrapTest {
@@ -63,13 +65,6 @@ class BackupActionsWrapTest {
         rule.waitForIdle()
     }
 
-    private fun layoutOf(n: SemanticsNode): TextLayoutResult? = runCatching {
-        val action = n.config.getOrNull(SemanticsActions.GetTextLayoutResult) ?: return null
-        val out = mutableListOf<TextLayoutResult>()
-        action.action?.invoke(out)
-        out.firstOrNull()
-    }.getOrNull()
-
     /**
      * [maxLines] = 1 عند الخط العادي: الزرار كلمة واحدة بالعرض. وعند 2.0 بنسمح بسطرين
      * (الكلام بيتقسم عند المسافة، وده مش العطل) — العطل كان ١٠ سطور وأكتر، حرف في كل
@@ -78,10 +73,11 @@ class BackupActionsWrapTest {
     private fun assertWhole(label: String, fontScale: Float, maxLines: Int) {
         val nodes = rule.onAllNodesWithText(label, substring = false).fetchSemanticsNodes()
         assertTrue("«$label» مش على الشاشة أصلاً عند خط $fontScale", nodes.isNotEmpty())
+        val boxRight = with(rule.density) { cardWidth.toPx() }
         nodes.forEach { n ->
             val b = n.boundsInRoot
             assertTrue("«$label» مساحته ${b.width}x${b.height} — مش مرسوم", b.width > 1f && b.height > 1f)
-            val l = layoutOf(n)
+            val l = measureText(n, "«$label»@$fontScale", fontScale)
             if (l == null) {
                 assertTrue("«$label» مفيش له text layout — مش مقيس", false)
                 return@forEach
@@ -91,7 +87,11 @@ class BackupActionsWrapTest {
                     "الحرف تحت الحرف (خط $fontScale)",
                 l.lineCount <= maxLines
             )
-            assertTrue("«$label» تجاوز عرض الصندوق عند خط $fontScale", !l.didOverflowWidth)
+            // العرض بالمساحة المرسومة، مش بـ`didOverflowWidth` — السبب مكتوب فوق.
+            assertTrue(
+                "«$label» خارج صندوق الكارت عند خط $fontScale: right=${b.right} > $boxRight",
+                b.right <= boxRight + 1f
+            )
         }
     }
 
