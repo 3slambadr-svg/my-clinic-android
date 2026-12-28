@@ -77,6 +77,25 @@ object DeviceRegistry {
 
     fun canSeeAccounts(ctx: Context): Boolean = prefs(ctx).getBoolean(K_ACCOUNTS, false)
 
+    /**
+     * صلاحية «الحسابات» من الهوية نفسها — **مش** من تسجيل الإشعارات.
+     *
+     * العيب اللي السطر ده بيقفله: [canSeeAccounts] افتراضيه false، وكان بيتكتب في
+     * مكان واحد بس: جوه [register]، بعد ما توكن FCM ينجح. فبناء مالوش توكن (أو جهاز
+     * فشل فيه التوكن مرة واحدة) كان `canSeeAccounts` بيفضل false **على تليفون
+     * الدكتور نفسه**، وتذكيرات المديونيات وتقرير اليوم/الأسبوع/الشهر ماكانتش بتتبعت
+     * أبدًا — لأن [ReminderSchedule] بيحرس عليهم بالفلاج ده (ReminderWorker.kt:131).
+     *
+     * الهوية بتوصل قبل أي شبكة إشعارات وبتحمل نفس القاعدة (admin، أو perms["accounts"])،
+     * فبقت هي المصدر. التسجيل بيفضل يكتبها كمان لما يقرا العضوية بنجاح، والقيمة
+     * واحدة في الحالتين.
+     */
+    fun rememberAccounts(ctx: Context, allowed: Boolean) {
+        val p = prefs(ctx)
+        if (p.getBoolean(K_ACCOUNTS, false) == allowed) return
+        p.edit().putBoolean(K_ACCOUNTS, allowed).apply()
+    }
+
     fun cachedToken(ctx: Context): String = prefs(ctx).getString(K_TOKEN, "") ?: ""
 
     /**
@@ -148,8 +167,10 @@ object DeviceRegistry {
             val accounts = roleText == "admin" || perms?.get("accounts") == true
             p.edit().putBoolean(K_ACCOUNTS, accounts).apply()
         } catch (e: Exception) {
-            // مش قادرين نقرا العضوية دلوقتي: بنسجل بدور مساعد (أضيق) وبنسيبه يتحدث بعدين.
-            p.edit().putBoolean(K_ACCOUNTS, false).apply()
+            // مش قادرين نقرا العضوية دلوقتي: **مابنكتبش الفلاج**. كان بيكتب false،
+            // وده كان بيمسح قيمة صح كتبتها الهوية ([rememberAccounts]) بسبب فشل
+            // قراية واحد — والتذكيرات المالية تقف يوم كامل من غير سبب ظاهر.
+            // القيمة القديمة أصدق من «مش مسموح» مخترعة من فشل شبكة.
         }
         if (roleText == "admin") active = true
 
@@ -225,6 +246,8 @@ object DeviceRegistry {
         ClinicLiveService.stop(ctx)
         EventLog.clear(ctx)
         ReminderSchedule.cancel(ctx)
+        // الفحص الدوري كمان: من غير حساب مفيش حاجة تتفحص، وتنبيهاته للمدير بس.
+        HealthSchedule.cancel(ctx)
         NotificationCenter.cancelAll(ctx)
         AlertLog.clear(ctx)
         ReminderLog.clear(ctx)

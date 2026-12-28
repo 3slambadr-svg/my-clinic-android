@@ -48,7 +48,10 @@ object PresenceText {
         p == null || p.atMillis <= 0 -> "مش فاتح — لسه مفتحش التطبيق"
         // «فاتح دلوقتي · الحجوزات»: الدكتور طلب يعرف الشاشة كمان (٢٨/١٢).
         isLive(p, now) -> if (p.screen.isBlank()) "فاتح دلوقتي" else "فاتح دلوقتي · " + p.screen
-        else -> "مش فاتح · آخر ظهور " + Fmt.dateTime(Instant.ofEpochMilli(p.atMillis))
+        // **«أو مش متصل» مش زيادة في الكلام.** نبضة قديمة معناها حاجتين: التطبيق مقفول،
+        // أو فاتح والنت مقطوع فالكتابة فشلت (PresenceHeartbeat.kt:84-88 بتسكت عن الفشل).
+        // النص القديم كان بيقول «مش فاتح» — وده ادّعاء عن المساعد مش معلوم.
+        else -> "مش فاتح أو مش متصل · آخر ظهور " + Fmt.dateTime(Instant.ofEpochMilli(p.atMillis))
     }
 }
 

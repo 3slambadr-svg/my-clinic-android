@@ -1097,6 +1097,16 @@ class FirestoreRepo(
 
     override fun deletePayment(id: String): WriteReceipt {
         refuseWrite("مسح دفعة")
+        // قبل الشيل: بعد `removeAll` مفيش حاجة تقول اسم المريض ولا المبلغ.
+        val gone = paymentList.firstOrNull { it.id == id }
+        Audit.write(
+            Audit.KIND_PAYMENT_DELETE,
+            actor,
+            targetId = id,
+            targetName = patientList.firstOrNull { it.id == gone?.patientId }?.name.orEmpty(),
+            // المبلغ في سطر السجل (جهاز المدير بس) — مش في نص الإشعار.
+            note = gone?.let { Fmt.money(it.amount) }.orEmpty()
+        )
         paymentList.removeAll { it.id == id }
         val key = "payments/$id"
         writeStates[key] = WriteState.QUEUED
@@ -1149,6 +1159,14 @@ class FirestoreRepo(
         refuseWrite("مسح حجز")
         val b = bookingList.firstOrNull { it.id == id }
             ?: return WriteReceipt("bookings", id, WriteState.FAILED)
+        // السجل **قبل** المسح: الحجز لما يتمسح مابيسيبش مستند يتشاف، وده المكان الوحيد
+        // اللي المدير يعرف منه إنه اتمسح ومين مسحه. زي مسح ملف المريض بالحرف.
+        Audit.write(
+            Audit.KIND_BOOKING_DELETE,
+            actor,
+            targetId = id,
+            targetName = patientList.firstOrNull { it.id == b.patientId }?.name.orEmpty()
+        )
         // القاعدة نفسها في `core/BookingDelete.kt` — نفس الدالتين اللي `DemoRepo` بينادي عليهم،
         // عشان مسار المسح مايبقاش ليه نسختين يقدروا يختلفوا.
         val fromFollowUp = followUpToRestore(id, b.followUpId, followUpList)
@@ -1573,14 +1591,15 @@ class FirestoreRepo(
         // سجل المسح **قبل** المسح. المريض لما يتمسح مابيسيبش مستند يتشاف، فده المكان
         // الوحيد اللي المدير يعرف منه مين مسح وأنهي ملف. بيتكتب قبل أي حاجة تتحرك،
         // ولو المسح نفسه فشل السجل بيفضل — إشعار عن مسح ماحصلش أهون من مسح بلا إشعار.
-        if (actor?.role == Role.ASSISTANT) {
-            Audit.write(
-                Audit.KIND_DELETE,
-                actor,
-                targetId = id,
-                targetName = patientList.firstOrNull { it.id == id }?.name.orEmpty()
-            )
-        }
+        // **كل مسح، مش مسح المساعد بس.** كان محروس على `role == ASSISTANT`، فمسح
+        // الدكتور نفسه ماكانش بيتسجل — والدكتور طلب ٢٨/١٢ إنه يتسجل كمان. جهاز
+        // الدكتور ما بيبلّغوش عن نفسه في [AuditFeed]، فالسطر بيفيد السجل مش الإشعار.
+        Audit.write(
+            Audit.KIND_DELETE,
+            actor,
+            targetId = id,
+            targetName = patientList.firstOrNull { it.id == id }?.name.orEmpty()
+        )
         // الـ ids من المرآة **قبل** ما تتشال: لو القراءة من السحابة فشلت (ومن غير نت
         // بتفشل دايمًا)، دي الوسيلة الوحيدة اللي نعرف بيها دفعاته وحجوزاته عشان
         // تتسجل في الطابور. قبل كده المسح كان بيقول FAILED ومايدخلش الطابور خالص:

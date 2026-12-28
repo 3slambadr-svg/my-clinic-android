@@ -112,6 +112,38 @@ class RolloverWiringTest {
     }
 
     @Test
+    fun everyDeleteWritesAnAuditRecord() {
+        // مسح حجز ومسح دفعة ماكانش ليهم أي سجل خالص: الحذف بيتم على طول ومفيش مستند
+        // بيفضل يقول إنه حصل ولا مين عمله. الدكتور طلب ٢٨/١٢ يعرف.
+        val src = flat(source(repo))
+        val patient = bodyOf(src, "override fun deletePatient(id: String)")
+        assertTrue("مسح ملف المريض بيتسجل", patient.contains("Audit.write("))
+        assertTrue("ونوعه patient_delete", patient.contains("Audit.KIND_DELETE"))
+        val booking = bodyOf(src, "override fun deleteBooking(id: String)")
+        assertTrue("مسح الحجز بيتسجل", booking.contains("Audit.write("))
+        assertTrue("ونوعه booking_delete", booking.contains("Audit.KIND_BOOKING_DELETE"))
+        val payment = bodyOf(src, "override fun deletePayment(id: String)")
+        assertTrue("مسح الدفعة بيتسجل", payment.contains("Audit.write("))
+        assertTrue("ونوعه payment_delete", payment.contains("Audit.KIND_PAYMENT_DELETE"))
+    }
+
+    @Test
+    fun theRolloverNotificationIsWiredToTheWriteThatCausesIt() {
+        // `RolloverNotify.show` كانت مكتوبة ومتحانة ومحدش بيناديها — يعني الدكتور طلب
+        // إشعار «المواعيد اتحوّلت» (٢٠/١٢) وكان بيحصل في صمت. الفحص هنا على النداء
+        // نفسه، جوه `rolloverNow` وبعد الكتابة.
+        val body = flat(bodyOf(flat(source(app)), "fun rolloverNow(): Int"))
+        assertTrue(
+            "التحويل لازم يبلّغ بعد ما يكتب: مفيش RolloverNotify.show في rolloverNow",
+            body.contains("RolloverNotify.show(")
+        )
+        assertTrue(
+            "الإشعار بعد applyRollover، مش قبلها",
+            body.indexOf("applyRollover(") < body.indexOf("RolloverNotify.show(")
+        )
+    }
+
+    @Test
     fun rolloverWritesThePageFieldsOnly() {
         val booking = flat(bodyOf(source(repo), "override fun rollBooking(b: Booking): WriteReceipt"))
         assertTrue("التحويل بيكتب بـupdate() مش كتابة كاملة", booking.contains("patchExisting("))

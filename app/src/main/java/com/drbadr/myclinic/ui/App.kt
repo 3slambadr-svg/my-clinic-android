@@ -85,6 +85,7 @@ import com.drbadr.myclinic.core.Refusal
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Session
 import com.drbadr.myclinic.core.unreadableDates
+import com.drbadr.myclinic.core.HealthSchedule
 import com.drbadr.myclinic.core.QueueWatch
 import com.drbadr.myclinic.core.queueBanner
 import com.drbadr.myclinic.core.SyncSchedule
@@ -729,6 +730,12 @@ class AppState(
         val roll = com.drbadr.myclinic.core.rolloverDue(repo.bookings(), repo.followUps(), today, now)
         if (roll.isEmpty) return 0
         val moved = com.drbadr.myclinic.core.applyRollover(repo, roll)
+        // الإشعار اللي الدكتور طلبه ٢٠/١٢ (وكان كود ميت: `RolloverNotify.show` مالهاش
+        // نداء في التطبيق كله). بيتنادى هنا مرة واحدة بعد ما الكتابة تنجح، عشان
+        // «المواعيد اتحوّلت» مايتقالش قبل ما تتحوّل فعلاً.
+        // المفتاح الثابت جوه [RolloverNotify] بيخليها إشعار واحد بيحل محل نفسه بدل
+        // ما الشريط يتملي كل ما التطبيق يتفتح.
+        appContext?.let { com.drbadr.myclinic.core.RolloverNotify.show(it, moved) }
         bumpRevision()
         return moved.count
     }
@@ -797,6 +804,9 @@ class AppState(
             // دور الجهاز من الهوية: الإشعارات اللي للمدير بس ([NotifyGate]) بتسأل عليه،
             // ومن غير قراية زيادة ولا انتظار لتسجيل الإشعارات.
             appContext?.let { DeviceRegistry.rememberRole(it, ready.role) }
+            // صلاحية الفلوس من الهوية، مش من تسجيل الإشعارات: تذكيرات ٩ بالليل
+            // (مديونيات وتقارير) بتقراها، وكانت مربوطة بنجاح توكن FCM.
+            appContext?.let { DeviceRegistry.rememberAccounts(it, ready.can("accounts")) }
             session.signIn(ready.uid)
             bindScrollOwner()
             if (repo !is FirestoreRepo) {
@@ -824,6 +834,8 @@ class AppState(
         if (!shouldStartSession(id)) return
         val ready = id as IdentityState.Ready
         appContext?.let { DeviceRegistry.rememberRole(it, ready.role) }
+        // نفس السبب اللي فوق: الفلاج بيتكتب من الهوية قبل أي شبكة إشعارات.
+        appContext?.let { DeviceRegistry.rememberAccounts(it, ready.can("accounts")) }
         session.signIn(ready.uid)
         bindScrollOwner()
         val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready)
@@ -864,6 +876,9 @@ class AppState(
         // والنت واقف. باقي الشغل كله بشرط `CONNECTED`، يعني في الحالة دي مفيش حاجة
         // بتشتغل والإشعار مايجيش غير لما يفتح التطبيق.
         QueueWatch.ensure(ctx)
+        // فحص الأعطال كل نص ساعة: بيقول لما السحابة مابقاش حد بيقراها، أو الباكب
+        // مابقاش بينجح، أو فيه خطأ مااتقالش — الحاجات اللي مالهاش مسار فشل بيبلّغ.
+        HealthSchedule.ensure(ctx)
         // بعد الدخول: طابور الحساب اللي داخل بيتجدول لوحده. من غير السطر ده، شغل
         // اتحفظ والسحابة مقفولة (أو مساعد خرج) بيفضل واقف لحد أول كتابة جديدة —
         // `SyncWorker` الدوري مابيلمسش `Outbox` خالص.
@@ -1064,6 +1079,28 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         DisposableEffect(netCtx) {
             val stop = state.watchNetwork(netCtx)
             onDispose { stop() }
+        }
+        // إذن الإشعارات (SPEC 12.7): مرة واحدة، بعد أول دخول ناجح — مش لما الدكتور
+        // يلاقي كارت ويقرر. من غير الإذن مفيش بانر بيظهر لأي نوع، والسجل بيتكتب عادي،
+        // فالصمت كان بيبان كأن التطبيق مش بيبعت بدل إنه مش مسموح له.
+        val notifCtx = androidx.compose.ui.platform.LocalContext.current
+        val askNotif = androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+        ) { state.bumpRevision() }
+        LaunchedEffect(state.identity) {
+            if (state.identity is com.drbadr.myclinic.core.IdentityState.Ready &&
+                com.drbadr.myclinic.core.NotifyAsk.shouldAsk(
+                    android.os.Build.VERSION.SDK_INT,
+                    com.drbadr.myclinic.core.NotifyAsk.granted(notifCtx),
+                    com.drbadr.myclinic.core.NotifyAsk.askedBefore(notifCtx),
+                    state.demo
+                )
+            ) {
+                // العلامة قبل الطلب: لو النظام ما عرضش الحوار (ممنوع نهائيًا) ما نفضلش
+                // نطلب كل فتحة، والزرار بقى بيفتح الإعدادات.
+                com.drbadr.myclinic.core.NotifyAsk.markAsked(notifCtx)
+                askNotif.launch(com.drbadr.myclinic.core.NotifyAsk.PERMISSION)
+            }
         }
         // جلسة محفوظة: التوكن بيفتح التطبيق من غير باسورد، والهوية بتتقرا بقراءتين.
         LaunchedEffect(Unit) {

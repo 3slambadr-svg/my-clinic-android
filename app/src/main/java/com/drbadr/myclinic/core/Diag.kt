@@ -45,6 +45,9 @@ object Diag {
         instance.record(guard, cause, action, account)
         if (!alert) return
         val ctx = app ?: return
+        // علامة للفحص الدوري: التنبيه اللي فوق بيتبعت ساعتها، لكن لو الإذن كان مقفول
+        // (أو العملية اتقتلت قبل العرض) الحدث كان بيضيع. الفحص كل نص ساعة بيقوله تاني.
+        HealthState.noteError(ctx, Guards.label(guard))
         NotifyGate.once(
             ctx,
             "err:" + guard,

@@ -11,7 +11,7 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * سجل الأحداث اللي **مستندها نفسه مابيشيلش الخبر**: مسح ملف مريض.
+ * سجل الأحداث اللي **مستندها نفسه مابيشيلش الخبر**: مسح ملف مريض، ومسح حجز، ومسح دفعة.
  *
  * المشكلة: المريض لما بيتمسح، المستند اللي كان بيقول مين عدّله بيختفي معاه. المستمع
  * على `patients` بيشوف «اتشال» وبس — مفيش اسم ولا صاحب، ومستند ممسوح مابيتقراش من
@@ -34,6 +34,13 @@ object Audit {
 
     const val KIND_SCREEN = "screen"
     const val KIND_DELETE = "patient_delete"
+
+    /**
+     * مسح حجز ومسح دفعة: قبل كده ماكانش ليهم أي أثر خالص — الحذف بيتم على طول،
+     * ومفيش مستند بيفضل يقول إنه حصل ولا مين عمله. الدكتور طلب ٢٨/١٢ يعرف.
+     */
+    const val KIND_BOOKING_DELETE = "booking_delete"
+    const val KIND_PAYMENT_DELETE = "payment_delete"
 
     private val seq = AtomicInteger(0)
 
@@ -61,7 +68,13 @@ object Audit {
         who: IdentityState.Ready?,
         targetId: String = "",
         targetName: String = "",
-        screen: String = ""
+        screen: String = "",
+        /**
+         * سطر تفصيلي في السجل — المبلغ في مسح الدفعة مثلاً. **بيتقرا على جهاز
+         * المدير بس** ([AuditFeed] بيبدأ للمدير)، فالمساعد مايشوفهوش ولا في إشعار
+         * ولا في سجل، زي باقي قواعد الفلوس.
+         */
+        note: String = ""
     ): String? {
         if (who == null) return null
         if (BuildConfig.READ_ONLY) return null
@@ -77,7 +90,8 @@ object Audit {
             "seq" to n,
             "screen" to screen,
             "targetId" to targetId,
-            "targetName" to targetName
+            "targetName" to targetName,
+            "note" to note
         )
         return try {
             Cloud.db().document(Cloud.CLINIC_PATH).collection(Audit.COLLECTION).document(id)
@@ -203,13 +217,57 @@ object AuditFeed {
                     listOf(("انتقل: " + by) to screen)
                 )
             }
-            Audit.KIND_DELETE -> NotificationCenter.reminder(
-                ctx, key,
-                "ملف مريض اتمسح",
-                "مسحه: " + by + " — افتح التنبيهات للتفاصيل",
-                "notifications",
-                listOf(("ملف مريض اتمسح: " + doc.getString("targetName").orEmpty()) to ("مسحه: " + by))
-            )
+            Audit.KIND_DELETE, Audit.KIND_BOOKING_DELETE, Audit.KIND_PAYMENT_DELETE -> {
+                // النص كله في [AuditText] عشان يتفحص من غير جهاز: الاسم والمبلغ في
+                // سطر السجل المحلي، ونص الإشعار نفسه مافيهوش لا اسم ولا رقم.
+                val name = doc.getString("targetName").orEmpty()
+                val note = doc.getString("note").orEmpty()
+                NotificationCenter.reminder(
+                    ctx, key,
+                    AuditText.title(kind),
+                    AuditText.body(by),
+                    "notifications",
+                    listOf(AuditText.detail(kind, name, by, note))
+                )
+            }
         }
+    }
+}
+
+/**
+ * نص إشعار المسح — دالة واحدة بره أي كود أندرويد، عشان يتفحص باختبار وحدة.
+ *
+ * نفس قاعدة [NotifyText]: اللي بيروح للشاشة المقفولة هو «اتمسح + مين» بس. اسم
+ * المريض (والمبلغ، في مسح الدفعة) بيتسجلوا في سجل التنبيهات المحلي على جهاز
+ * المدير — وده للمدير بس، فالمبلغ فيه مسموح.
+ */
+object AuditText {
+
+    fun title(kind: String): String = when (kind) {
+        Audit.KIND_DELETE -> "ملف مريض اتمسح"
+        Audit.KIND_BOOKING_DELETE -> "حجز اتمسح"
+        Audit.KIND_PAYMENT_DELETE -> "دفعة اتمسحت"
+        else -> "حدث في العيادة"
+    }
+
+    /** جسم الإشعار اللي بيبان على الشاشة: مين مسح، وبس. */
+    fun body(by: String): String =
+        if (by.isBlank()) "افتح التنبيهات للتفاصيل" else "مسحه: " + by + " — افتح التنبيهات للتفاصيل"
+
+    /** سطر السجل المحلي: إيه اللي اتمسح، ومين، والمبلغ لو كان دفعة. */
+    fun detail(kind: String, targetName: String, by: String, note: String): Pair<String, String> {
+        val what = when (kind) {
+            Audit.KIND_DELETE -> "ملف مريض اتمسح"
+            Audit.KIND_BOOKING_DELETE -> "حجز اتمسح"
+            Audit.KIND_PAYMENT_DELETE -> "دفعة اتمسحت"
+            else -> "حدث"
+        }
+        val name = targetName.ifBlank { "من غير اسم" }
+        val tail = when {
+            by.isBlank() -> note
+            note.isBlank() -> "مسحه: " + by
+            else -> note + " · مسحه: " + by
+        }
+        return (what + ": " + name) to tail
     }
 }

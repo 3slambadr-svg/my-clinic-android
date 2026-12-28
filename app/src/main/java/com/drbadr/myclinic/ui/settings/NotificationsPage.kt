@@ -33,6 +33,7 @@ import com.drbadr.myclinic.core.ClinicLiveService
 import com.drbadr.myclinic.core.Cloud
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
+import com.drbadr.myclinic.core.NotifyAsk
 import com.drbadr.myclinic.core.NotifyHealth
 import com.drbadr.myclinic.core.NotifyReport
 import com.drbadr.myclinic.core.FirestoreRepo
@@ -242,10 +243,22 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
             CardBody("دوسة واحدة بس على الزرار اللي تحت، وبعدها كل التنبيهات بتيجي لوحدها على شاشة الموبايل حتى لو التطبيق مقفول.")
             CardHint("كل واحد بيفعّلها على جهازه هو — المدير والمساعدين كلهم.")
             PrimaryBtn("اسمح بالإشعارات") {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    ask.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    note = "الإشعارات مقفولة من إعدادات الموبايل — افتحها من هناك"
+                val asked = NotifyAsk.askedBefore(ctx)
+                val rationale = NotifyAsk.canShowRationale(ctx as? android.app.Activity)
+                when {
+                    // اترفض مرتين: مفيش حوار تاني، فالزرار بيفتح إعدادات النظام.
+                    NotifyAsk.openSettingsInsteadOfAsking(Build.VERSION.SDK_INT, false, asked, rationale) -> {
+                        NotifyAsk.openAppNotificationSettings(ctx)
+                        note = "الإذن ممنوع نهائيًا — فتحت إعدادات التطبيق"
+                    }
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
+                        NotifyAsk.markAsked(ctx)
+                        ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    else -> {
+                        NotifyAsk.openAppNotificationSettings(ctx)
+                        note = "الإشعارات مقفولة من إعدادات الموبايل — افتحها من هناك"
+                    }
                 }
             }
         }

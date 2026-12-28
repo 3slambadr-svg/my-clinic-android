@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.biometric.BiometricManager
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -491,7 +492,7 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableStateOf(0) }
     // حضور كل حساب زي ما الصفحة بتكتبه: `clinics/main2/presence/{uid}` = {online, at}.
-    // قراءة واحدة للكوليكشن لما الكارت يتحمّل، من غير listener ومن غير أي كتابة.
+    // مستمع (شوف تحت)، من غير أي كتابة من التطبيق.
     var presence by remember { mutableStateOf<Map<String, Presence>>(emptyMap()) }
     var presenceError by remember { mutableStateOf<String?>(null) }
     // الساعة اللي النص بيعتمد عليها: «فاتح دلوقتي» بتبقى كذب لو ماحدش أعاد حسابها،
@@ -507,10 +508,17 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
             members = list
             error = err
         }
-        SettingsStore.loadPresence { map, err ->
+    }
+
+    // الحضور مستمع مش قراءة مرة واحدة: قراءة واحدة كانت بتخلي النقطة تحمر بعد
+    // دقيقتين ونص وهي على الشاشة، لأن الخريطة نفسها ماكانتش بتتحدث مع النبضات.
+    // بيتشال لما الشاشة تقفل، عشان مايفضلش مستمع شغال من غير قارئ.
+    DisposableEffect(Cloud.isReady()) {
+        val reg = SettingsStore.watchPresence { map, err ->
             presence = map
             presenceError = err
         }
+        onDispose { reg?.remove() }
     }
 
     LaunchedEffect(Unit) {

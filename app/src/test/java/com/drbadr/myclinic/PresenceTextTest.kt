@@ -54,7 +54,7 @@ class PresenceTextTest {
     fun anExplicitOfflineBeatIsNeverOpenNow() {
         val p = Presence("u1", online = false, atMillis = now - 1_000)
         assertFalse(PresenceText.isLive(p, now))
-        assertTrue(PresenceText.label(p, now).startsWith("مش فاتح · آخر ظهور "))
+        assertTrue(PresenceText.label(p, now).startsWith("مش فاتح أو مش متصل · آخر ظهور "))
     }
 
     /** آخر ظهور بيتكتب بالتاريخ والوقت اللي في المستند، 12 ساعة بـ ص/م. */
@@ -62,7 +62,7 @@ class PresenceTextTest {
     fun anOldBeatCarriesTheRealTimeNotTheCurrentOne() {
         val at = Instant.parse("2026-12-27T14:05:00Z").toEpochMilli()
         val label = PresenceText.label(Presence("u1", online = true, atMillis = at), now)
-        assertEquals("مش فاتح · آخر ظهور " + Fmt.dateTime(Instant.ofEpochMilli(at)), label)
+        assertEquals("مش فاتح أو مش متصل · آخر ظهور " + Fmt.dateTime(Instant.ofEpochMilli(at)), label)
         assertFalse("الوقت اللي في النص مش وقت دلوقتي", label.contains(Fmt.dateTime(Instant.ofEpochMilli(now))))
     }
 }

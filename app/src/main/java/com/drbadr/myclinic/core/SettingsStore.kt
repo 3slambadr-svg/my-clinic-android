@@ -181,13 +181,33 @@ object SettingsStore {
      * بتكتبه من ١٨/١٢. **قراءة واحدة** للكوليكشن لما كارت المستخدمين يتحمّل (مستند
      * صغير لكل حساب)، مفيش listener ومفيش كتابة: التطبيق لسه مابيكتبش حضوره.
      */
-    fun loadPresence(onDone: (Map<String, Presence>, String?) -> Unit) {
+    /**
+     * حضور الحسابات — **مستمع**، مش قراءة مرة واحدة.
+     *
+     * ليه: النقطة الخضرا في شاشة المستخدمين بتحسب «فاتح دلوقتي» من عمر آخر نبضة
+     * (٢.٥ دقيقة). لما الخريطة كانت بتتقرا بـ`get()` مرة واحدة عند فتح الشاشة، الساعة
+     * كانت بتتحرك والخريطة لأ — فبعد دقيقتين ونص **كل المساعدين بيبقوا حمرا وهم
+     * فاتحين**، والنقطة كانت بتتصحح بس بالخروج والرجوع للشاشة.
+     *
+     * التكلفة: لقطة واحدة لكل نبضة. النبضة كل ٢.٥ دقيقة لكل جهاز فاتح، فده أرخص من
+     * قراءة الكارت كله، وبيشتغل على المدير بس (الشاشة دي للمدير).
+     *
+     * بيرجّع المستمع عشان الشاشة تشيله في `onDispose` — مستمع بيفضل شغال بعد ما
+     * الشاشة تقفل = قراءات على الفاضي.
+     */
+    fun watchPresence(
+        onChange: (Map<String, Presence>, String?) -> Unit
+    ): com.google.firebase.firestore.ListenerRegistration? {
         if (!Cloud.isReady()) {
-            onDone(emptyMap(), "السحابة مش مربوطة في النسخة دي")
-            return
+            onChange(emptyMap(), "السحابة مش مربوطة في النسخة دي")
+            return null
         }
-        Cloud.db().document(Cloud.CLINIC_PATH).collection("presence").get()
-            .addOnSuccessListener { snap ->
+        return Cloud.db().document(Cloud.CLINIC_PATH).collection("presence")
+            .addSnapshotListener { snap, e ->
+                if (e != null || snap == null) {
+                    onChange(emptyMap(), e?.message ?: "القراءة فشلت")
+                    return@addSnapshotListener
+                }
                 val map = snap.documents.associate { d ->
                     d.id to Presence(
                         uid = d.id,
@@ -196,9 +216,8 @@ object SettingsStore {
                         screen = d.getString("screen").orEmpty()
                     )
                 }
-                onDone(map, null)
+                onChange(map, null)
             }
-            .addOnFailureListener { e -> onDone(emptyMap(), e.message ?: "القراءة فشلت") }
     }
 
     // ------------------------------------------------------------------ كتابة بيانات العيادة
