@@ -253,7 +253,12 @@ fun BookingsPage(state: AppState) {
                             "تمام",
                             state.diag
                         )
-                    } else {
+                    } else if (!formOpen) {
+                        // الفورم مفتوح خلاص: دوسة تانية على الزرار مش فتحة جديدة.
+                        // قبل كده كانت بتزوّد `formSession`، و`key(formSession)` بيعيد
+                        // بناء الحوار من الأول — يعني اللي اتكتب في النص بين الدوستين
+                        // بيتمسح، وعقدة `booking_patient_search` بتتدمر وتتبني تاني،
+                        // فعدّاد الفورم في التست بيشوف صفر لحظة.
                         editing = null
                         formSession++
                         formOpen = true
