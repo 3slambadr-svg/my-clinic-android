@@ -134,7 +134,9 @@ object EventFeed {
         // الخدمة بتبدأ العملية من غير Activity، فمفيش حاجة بتنادي `Cloud.init`
         // على المسار ده: `ready` بيفضل false، و`AuthGate` بترجع «مش متظبط»,
         // والدالة دي بترجع قبل ما تربط أي مستمع — والشريط يقول «العيادة شغالة».
-        if (!Cloud.init(ctx)) return
+        // القيمة مش مستخدمة: الهارنس بيعمل stub لـ`Cloud.init` من غير Boolean،
+        // ولو التهيئة فشلت `AuthGate.current()` تحت بترجع `NotConfigured` وترجع لوحدها.
+        Cloud.init(ctx)
         val uid = when (val a = AuthGate.current()) {
             is CloudAuth.SignedIn -> a.uid
             else -> return
