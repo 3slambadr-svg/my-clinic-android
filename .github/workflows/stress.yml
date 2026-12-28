@@ -110,8 +110,12 @@ jobs:
           set -euo pipefail
           git config user.name "ci"
           git config user.email "ci@users.noreply.github.com"
+          rm -rf /tmp/stress-evidence
+          mkdir -p /tmp/stress-evidence
+          cp -r results/stress/. /tmp/stress-evidence/ 2>/dev/null || true
+          rm -rf "results/stress/run-${GITHUB_RUN_ID}"
           mkdir -p "results/stress/run-${GITHUB_RUN_ID}"
-          cp -r results/stress/. "results/stress/run-${GITHUB_RUN_ID}/" 2>/dev/null || true
+          cp -r /tmp/stress-evidence/. "results/stress/run-${GITHUB_RUN_ID}/" 2>/dev/null || true
           git add -f results/stress
           git commit -m "ci: stress results ${GITHUB_RUN_ID}" || echo "nothing to commit"
           git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true

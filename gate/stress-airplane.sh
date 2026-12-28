@@ -14,7 +14,7 @@ adb shell cmd connectivity airplane-mode enable > "$OUT/airplane-mode.txt" 2>&1
 sleep 3
 adb shell am force-stop "$PKG"
 adb logcat -c
-adb shell am start -W -n "$PKG"/.MainActivity > "$OUT/cold-start-offline.txt" 2>&1
+adb shell am start -W -n "$PKG"/com.drbadr.myclinic.MainActivity > "$OUT/cold-start-offline.txt" 2>&1
 sleep 12
 adb shell uiautomator dump /sdcard/ui-offline.xml > /dev/null 2>&1
 adb pull /sdcard/ui-offline.xml "$OUT/ui-offline.xml" > /dev/null 2>&1

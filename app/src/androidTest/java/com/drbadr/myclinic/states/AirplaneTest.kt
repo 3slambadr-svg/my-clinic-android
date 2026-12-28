@@ -5,20 +5,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.ui.AppState
-import com.drbadr.myclinic.ui.patients.PatientFileScreen
+import com.drbadr.myclinic.ui.PaymentsScreen
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.firestore.FirebaseFirestore
@@ -42,15 +36,18 @@ import java.util.concurrent.TimeUnit
  *
  * كل اختبار «من غير نت» في الريبو بيقفل شبكة الـSDK (`disableNetwork`)، والنظام ساعتها
  * لسه شايف شبكة شغالة: `NetWatch` بيقول «متصل»، والوركرز بيحاولوا، والمحاولات بترجع
- * بسرعة. الوضع اللي الدكتور عايش فيه في القرية مختلف: الراديو نفسه مقفول، فالنظام
- * بيقول «مفيش شبكة» وكل حاجة بتفشل بسرعة تانية.
+ * بسرعة تانية. الوضع اللي الدكتور عايش فيه في القرية مختلف: الراديو نفسه مقفول.
  *
- * اللي بيقيسه الاختبار:
+ * اللي بيقيسه:
  *   1. الشرط الأول: الراديو المقفول **بيقطع** فعلًا الوصول للسيرفر (سوكيت لـ10.0.2.2).
  *      لو ماقطعش، الاختبار بيقول LANE PROBLEM ومابيحكمش على التطبيق.
- *   2. الشاشة المفتوحة **مابتفرغش** لما الإشارة تروح: المريض ورصيده لسه عليها.
- *   3. دفعة بتتاخد والإشارة مقطوعة: بتوصل **القرص** (الطابور)، مش بس الشاشة.
- *   4. الإشارة بترجع والتطبيق مابيكررش الدفعة ومابيقعش.
+ *   2. الشاشة المفتوحة **مابتفرغش** لما الإشارة تروح.
+ *   3. دفعة بتتاخد والإشارة مقطوعة: بتوصل **القرص** (ملف الطابور)، مش بس الشاشة.
+ *   4. الإشارة بترجع: مفيش دفعة مكررة.
+ *
+ * **بيشتغل على `FirestoreRepo` مش على شاشة `MainActivity`**: البناء التجريبي بيفتح
+ * بـ`DemoRepo` (مفيش طابور أصلًا)، فقياس الطابور عليه بيقيس حاجة تانية خالص. نفس
+ * اللي `OfflineDoubleTapTest` بيعمله.
  */
 class AirplaneTest {
 
@@ -61,6 +58,7 @@ class AirplaneTest {
         private const val UID = "uid-airplane"
         private const val PATIENT_ID = "p-airplane"
         private const val PATIENT = "منى"
+        private const val PHONE = "01000000000"
 
         @BeforeClass
         @JvmStatic
@@ -112,7 +110,7 @@ class AirplaneTest {
 
     private fun shot(name: String): String? = runCatching {
         val bmp: Bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return null
-        val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null), "stress").apply { mkdirs() }
+        val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "stress").apply { mkdirs() }
         val f = File(dir, "$name.png")
         FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         f.absolutePath
@@ -140,7 +138,7 @@ class AirplaneTest {
         Outbox.clear()
         Outbox.enqueue(
             "patients", PATIENT_ID,
-            mapOf("name" to PATIENT, "phone" to "01000000000", "address" to "", "notes" to ""),
+            mapOf("name" to PATIENT, "phone" to PHONE, "address" to "", "notes" to ""),
             UID
         )
         Outbox.enqueue(
@@ -160,62 +158,62 @@ class AirplaneTest {
         val state = AppState(demo = true, initialRepo = repo)
         state.identity = IdentityState.Ready(UID, "doctor@clinic.test", Role.ADMIN, emptyMap())
         state.session.signIn(UID)
-        rule.setContent { MaterialTheme { PatientFileScreen(state, PATIENT_ID) } }
+        rule.setContent { MaterialTheme { PaymentsScreen(state) } }
         rule.waitForIdle()
 
         assertTrue(
-            "ملف المريض مافتحش قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. " +
+            "شاشة المدفوعات مافتحتش بالمريض قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. " +
                 "اللي على الشاشة: " + texts().take(25),
             awaitTrue(20_000) { texts().any { it.contains(PATIENT) } }
         )
 
-        // ---- الشرط الأول: الراديو المقفول بيقطع الوصول فعلًا ----
-        shell("cmd connectivity airplane-mode enable")
-        val cut = awaitTrue(30_000) { !reachable() }
-        if (!cut) {
-            shell("cmd connectivity airplane-mode disable")
-            throw AssertionError(
-                "LANE PROBLEM: الراديو اتقفل و$HOST:$PORT لسه بيرد — يعني الانقطاع اللي " +
-                    "الاختبار محتاجه ماحصلش، ومفيش حكم على التطبيق من التشغيل ده."
+        try {
+            // ---- الشرط الأول: الراديو المقفول بيقطع الوصول فعلًا ----
+            shell("cmd connectivity airplane-mode enable")
+            if (!awaitTrue(30_000) { !reachable() }) {
+                throw AssertionError(
+                    "LANE PROBLEM: الراديو اتقفل و$HOST:$PORT لسه بيرد — يعني الانقطاع اللي " +
+                        "الاختبار محتاجه ماحصلش، ومفيش حكم على التطبيق من التشغيل ده."
+                )
+            }
+
+            // ---- ٢) الشاشة مابتفرغش ----
+            val stillThere = awaitTrue(10_000) { texts().any { it.contains(PATIENT) } }
+            shot("airplane-screen")
+            assertTrue(
+                "الإشارة راحت والشاشة فقدت المريض — العيادة بقت فاضية قدام الدكتور. " +
+                    "اللي على الشاشة: " + texts().take(25),
+                stillThere
             )
+
+            // ---- ٣) دفعة والإشارة مقطوعة: لازم تبقى على القرص ----
+            val filled = PaymentPath.openAndFill(rule, PATIENT, PHONE, "200")
+            if (!filled) {
+                throw AssertionError(
+                    "زرار «+ دفعة» مافتحش حوار الدفعة والراديو مقفول. " +
+                        "اللي على الشاشة: " + texts().take(30)
+                )
+            }
+            PaymentPath.save(rule)
+            val onDisk = awaitTrue(20_000) { QueueFile.has("payments") }
+            shot("airplane-after-payment")
+            assertTrue(
+                "الدفعة اتاخدت والراديو مقفول وهي **مش** على القرص. " +
+                    "ملف الطابور: «" + QueueFile.text().take(300) + "». " +
+                    "اللي على الشاشة: " + texts().take(25),
+                onDisk
+            )
+        } finally {
+            shell("cmd connectivity airplane-mode disable")
         }
 
-        // ---- ٢) الشاشة مابتفرغش ----
-        val stillThere = awaitTrue(10_000) { texts().any { it.contains(PATIENT) } }
-        shot("airplane-screen")
-        assertTrue(
-            "الإشارة راحت والشاشة فقدت المريض — العيادة بقت فاضية قدام الدكتور. " +
-                "اللي على الشاشة: " + texts().take(25),
-            stillThere
-        )
-
-        // ---- ٣) دفعة والإشارة مقطوعة: لازم تبقى على القرص ----
-        Outbox.remove("payments", "pay-airplane")
-        rule.onAllNodes(hasText("+ دفعة")).onFirst().performScrollTo().performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag("payment_amount").performTextInput("200")
-        rule.waitForIdle()
-        rule.onAllNodes(hasText("حفظ")).onFirst().performClick()
-        rule.waitForIdle()
-        val queued = awaitTrue(15_000) { Outbox.pendingIds("payments").isNotEmpty() }
-        shot("airplane-after-payment")
-        assertTrue(
-            "الدفعة اتاخدت والراديو مقفول وهي **مش** في الطابور على القرص — " +
-                "يعني اتقالت للدكتور وضاعت. اللي على الشاشة: " + texts().take(25),
-            queued
-        )
-
-        // ---- ٤) الإشارة ترجع ----
-        shell("cmd connectivity airplane-mode disable")
         assertTrue(
             "الراديو اتفتح والشبكة مارجعتش — رجوع الشبكة ماتقاسش",
             awaitTrue(30_000) { reachable() }
         )
-        val pending = Outbox.pendingIds("payments")
-        shot("airplane-network-back")
         assertTrue(
-            "بعد رجوع الشبكة الطابور فيه ${pending.size} دفعة ($pending) — الدفعة اتكررت",
-            pending.size <= 1
+            "بعد رجوع الشبكة الطابور فيه " + QueueFile.count("payments") + " دفعة — الدفعة اتكررت",
+            QueueFile.count("payments") <= 1
         )
     }
 }
