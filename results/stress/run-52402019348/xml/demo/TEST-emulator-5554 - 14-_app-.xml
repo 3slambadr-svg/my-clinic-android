@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.drbadr.myclinic.states.AirplaneTest" tests="7" failures="2" errors="0" skipped="0" time="91.677" timestamp="2026-12-28T22:53:18" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk" classname="com.drbadr.myclinic.states.AirplaneTest" time="27.011">
+    <failure>java.lang.AssertionError: شاشة المدفوعات مافتحتش بالمريض قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة]
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:164)
+</failure>
+  </testcase>
+  <testcase name="everyScreenStillOpensWithAnimatorsDisabled" classname="com.drbadr.myclinic.states.AnimationsOffTest" time="16.924" />
+  <testcase name="backFromEveryTabReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="9.634" />
+  <testcase name="backFromEveryDrawerScreenReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="13.586" />
+  <testcase name="theCheckoutShowsThePriceList" classname="com.drbadr.myclinic.states.CheckoutServiceListTest" time="9.93" />
+  <testcase name="theMoneyEditorOpensWithThePatientsNumbers" classname="com.drbadr.myclinic.states.EditMoneyTest" time="9.734" />
+  <testcase name="aPaymentThatCannotReachTheDiskIsNeverSilent" classname="com.drbadr.myclinic.states.StorageFailureTest" time="2.76">
+    <failure>java.lang.IllegalStateException: FirebaseApp name [DEFAULT] already exists!
+at com.google.android.gms.common.internal.Preconditions.checkState(com.google.android.gms:play-services-basement&#64;&#64;18.3.0:2)
+at com.google.firebase.FirebaseApp.initializeApp(FirebaseApp.java:291)
+at com.google.firebase.FirebaseApp.initializeApp(FirebaseApp.java:264)
+at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:78)
+</failure>
+  </testcase>
+</testsuite>

@@ -1,27 +1,15 @@
 
-�
-|
-AirplaneTestcom.drbadr.myclinic.states5theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk2�����屒:�������Z�
-�java.lang.AssertionError: Failed to perform text input.
-Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'payment_amount')
-
-at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
-at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
-at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
-at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
-at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
-at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
-at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:196)
-java.lang.AssertionError�java.lang.AssertionError: Failed to perform text input.
-Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'payment_amount')
-
-at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
-at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
-at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
-at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)
-at androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)
-at androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)
-at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:196)
+�
+}
+AirplaneTestcom.drbadr.myclinic.states5theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk2�������:��������	
+�java.lang.AssertionError: شاشة المدفوعات مافتحتش بالمريض قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة]
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:164)
+java.lang.AssertionError�java.lang.AssertionError: شاشة المدفوعات مافتحتش بالمريض قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة]
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:164)
 "�
 
 logcatandroid�
@@ -36,7 +24,7 @@ at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPuts
 device-info.cpuinfoandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
 w
-AnimationsOffTestcom.drbadr.myclinic.states*everyScreenStillOpensWithAnimatorsDisabled2�������:�����蛠"�
+AnimationsOffTestcom.drbadr.myclinic.states*everyScreenStillOpensWithAnimatorsDisabled2��������:������ݥ"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.AnimationsOffTest-everyScreenStillOpensWithAnimatorsDisabled.txt"�
@@ -48,9 +36,9 @@ w
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
-m
-BackFromEveryScreenTestcom.drbadr.myclinic.statesbackFromEveryTabReturnsHome2��������:�������W"�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+n
+BackFromEveryScreenTestcom.drbadr.myclinic.statesbackFromEveryTabReturnsHome2��������:��������"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.BackFromEveryScreenTest-backFromEveryTabReturnsHome.txt"�
@@ -62,9 +50,9 @@ m
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
-u
-BackFromEveryScreenTestcom.drbadr.myclinic.states$backFromEveryDrawerScreenReturnsHome2�������q:�������"�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+v
+BackFromEveryScreenTestcom.drbadr.myclinic.states$backFromEveryDrawerScreenReturnsHome2��������:�������"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.BackFromEveryScreenTest-backFromEveryDrawerScreenReturnsHome.txt"�
@@ -76,9 +64,9 @@ u
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
-m
-CheckoutServiceListTestcom.drbadr.myclinic.statestheCheckoutShowsThePriceList2�������':�������|"�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+n
+CheckoutServiceListTestcom.drbadr.myclinic.statestheCheckoutShowsThePriceList2�����֞$:��������"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.CheckoutServiceListTest-theCheckoutShowsThePriceList.txt"�
@@ -90,9 +78,10 @@ m
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
-q
-EditMoneyTestcom.drbadr.myclinic.states)theMoneyEditorOpensWithThePatientsNumbers2��������:�������d"�
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+p
+EditMoneyTestcom.drbadr.myclinic.states)theMoneyEditorOpensWithThePatientsNumbers2
+������=:��������"�
 
 logcatandroid�
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.EditMoneyTest-theMoneyEditorOpensWithThePatientsNumbers.txt"�
@@ -104,17 +93,19 @@ q
 �/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"�
 
 device-info.cpuinfoandroid�
-�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
-w
-StorageFailureTestcom.drbadr.myclinic.states+aPaymentThatCannotReachTheDiskIsNeverSilent2�����Åf:�������K�
-�java.lang.AssertionError: الكتابة على القرص فشلت، والدفعة مش في الطابور ([])، ومفيش أي كلمة للدكتور على الشاشة — «اتحفظت» وهي ضايعة. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, 200, الحسابات, مفيش نت — بتبص على آخر نسخة محفوظة على الجهاز, اتحفظ على الجهاز — مستني يتبعت للسحابة, تمام, + دفعة, التقرير, تحديث, تحصيل النهاردة, 200 ج.م, دفعة واحدة, تحصيل الشهر, 650 ج.م, 3 دفعات, 3 دفعات مسجلة, 28/12/2026, أحمد محمود, 200,  ج.م, 28/12/2026 10:25 م · كاش · سجّلها: د. محمود, متابعة, هيتبعت لما النت يرجع, مسح, 26/12/2026]
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:62)
-java.lang.AssertionError�java.lang.AssertionError: الكتابة على القرص فشلت، والدفعة مش في الطابور ([])، ومفيش أي كلمة للدكتور على الشاشة — «اتحفظت» وهي ضايعة. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, 200, الحسابات, مفيش نت — بتبص على آخر نسخة محفوظة على الجهاز, اتحفظ على الجهاز — مستني يتبعت للسحابة, تمام, + دفعة, التقرير, تحديث, تحصيل النهاردة, 200 ج.م, دفعة واحدة, تحصيل الشهر, 650 ج.م, 3 دفعات, 3 دفعات مسجلة, 28/12/2026, أحمد محمود, 200,  ج.م, 28/12/2026 10:25 م · كاش · سجّلها: د. محمود, متابعة, هيتبعت لما النت يرجع, مسح, 26/12/2026]
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:62)
+�/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo�
+y
+StorageFailureTestcom.drbadr.myclinic.states+aPaymentThatCannotReachTheDiskIsNeverSilent2��������:�����ܩ��
+�java.lang.IllegalStateException: FirebaseApp name [DEFAULT] already exists!
+at com.google.android.gms.common.internal.Preconditions.checkState(com.google.android.gms:play-services-basement@@18.3.0:2)
+at com.google.firebase.FirebaseApp.initializeApp(FirebaseApp.java:291)
+at com.google.firebase.FirebaseApp.initializeApp(FirebaseApp.java:264)
+at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:78)
+java.lang.IllegalStateException�java.lang.IllegalStateException: FirebaseApp name [DEFAULT] already exists!
+at com.google.android.gms.common.internal.Preconditions.checkState(com.google.android.gms:play-services-basement@@18.3.0:2)
+at com.google.firebase.FirebaseApp.initializeApp(FirebaseApp.java:291)
+at com.google.firebase.FirebaseApp.initializeApp(FirebaseApp.java:264)
+at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:78)
 "�
 
 logcatandroid�

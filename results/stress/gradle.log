@@ -86,8 +86,8 @@ emulator-5554 - 14 Tests 0/7 completed. (0 skipped) (0 failed)
 > Task :app:connectedDemoAndroidTest
 
 com.drbadr.myclinic.states.AirplaneTest > theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk[emulator-5554 - 14] [31mFAILED [0m
-	java.lang.AssertionError: Failed to perform text input.
-	Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'payment_amount')
+	java.lang.AssertionError: شاشة المدفوعات مافتحتش بالمريض قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة]
+	at org.junit.Assert.fail(Assert.java:89)
 
 emulator-5554 - 14 Tests 1/7 completed. (0 skipped) (1 failed)
 emulator-5554 - 14 Tests 2/7 completed. (0 skipped) (1 failed)
@@ -99,14 +99,14 @@ emulator-5554 - 14 Tests 6/7 completed. (0 skipped) (1 failed)
 > Task :app:connectedDemoAndroidTest
 
 com.drbadr.myclinic.states.StorageFailureTest > aPaymentThatCannotReachTheDiskIsNeverSilent[emulator-5554 - 14] [31mFAILED [0m
-	java.lang.AssertionError: الكتابة على القرص فشلت، والدفعة مش في الطابور ([])، ومفيش أي كلمة للدكتور على الشاشة — «اتحفظت» وهي ضايعة. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, 200, الحسابات, مفيش نت — بتبص على آخر نسخة محفوظة على الجهاز, اتحفظ على الجهاز — مستني يتبعت للسحابة, تمام, + دفعة, التقرير, تحديث, تحصيل النهاردة, 200 ج.م, دفعة واحدة, تحصيل الشهر, 650 ج.م, 3 دفعات, 3 دفعات مسجلة, 28/12/2026, أحمد محمود, 200,  ج.م, 28/12/2026 10:25 م · كاش · سجّلها: د. محمود, متابعة, هيتبعت لما النت يرجع, مسح, 26/12/2026]
-	at org.junit.Assert.fail(Assert.java:89)
+	java.lang.IllegalStateException: FirebaseApp name [DEFAULT] already exists!
+	at com.google.android.gms.common.internal.Preconditions.checkState(com.google.android.gms:play-services-basement@@18.3.0:2)
 Tests on emulator-5554 - 14 failed: There was 2 failure(s).
 
 Finished 7 tests on emulator-5554 - 14
 
 > Task :app:connectedDemoAndroidTest FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798496572247.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798498277611.json
 
 FAILURE: Build failed with an exception.
 
@@ -120,5 +120,5 @@ Execution failed for task ':app:connectedDemoAndroidTest'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 2m 37s
+BUILD FAILED in 2m 6s
 67 actionable tasks: 1 executed, 66 up-to-date

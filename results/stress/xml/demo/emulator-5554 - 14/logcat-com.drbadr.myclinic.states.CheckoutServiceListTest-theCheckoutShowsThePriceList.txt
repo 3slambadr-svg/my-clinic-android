@@ -1,249 +1,481 @@
-12-28 22:24:44.857  5424  5539 I TestRunner: started: theCheckoutShowsThePriceList(com.drbadr.myclinic.states.CheckoutServiceListTest)
-12-28 22:24:44.887  5424  5539 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@45a73ea]
-12-28 22:24:44.898  1979  2572 I A       : GMSCore Auth returned 0 accounts.
-12-28 22:24:44.898  1979  2572 I A       : GoogleOwnersProvider returned 0 accounts.
-12-28 22:24:44.927  5424  5539 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
-12-28 22:24:44.931   361  6313 I resolv  : GetAddrInfoHandler::run: {0 262144 0 983040 10132 0}
-12-28 22:24:44.952   361  6314 I resolv  : res_nmkquery: (QUERY, IN, A)
-12-28 22:24:44.952   361  6314 I resolv  : doQuery: rcode=0, ancount=0, return value=-3
-12-28 22:24:44.978   361  6315 I resolv  : GetAddrInfoHandler::run: {0 262144 0 983040 10132 0}
-12-28 22:24:44.978   361  6316 I resolv  : res_nmkquery: (QUERY, IN, A)
-12-28 22:24:44.978   361  6316 I resolv  : doQuery: rcode=0, ancount=0, return value=-3
-12-28 22:24:44.983  1979  2570 W A       : GetSuggestions failed
-12-28 22:24:44.983  1979  2570 W A       : com.google.frameworks.client.data.android.ab: Http networking stack error
-12-28 22:24:44.983  1979  2570 W A       : 	at com.google.frameworks.client.data.android.y.run(PG:7)
-12-28 22:24:44.983  1979  2570 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
-12-28 22:24:44.983  1979  2570 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-28 22:24:44.983  1979  2570 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-28 22:24:44.983  1979  2570 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
-12-28 22:24:44.983  1979  2570 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
-12-28 22:24:44.983  1979  2570 W A       : 	at java.lang.Thread.run(Thread.java:1012)
-12-28 22:24:44.983  1979  2570 W A       : Caused by: iq: Exception in CronetUrlRequest: net::ERR_INTERNET_DISCONNECTED, ErrorCode=2, InternalErrorCode=-106, Retryable=false
-12-28 22:24:44.983  1979  2570 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
-12-28 22:24:44.987  1186  6312 E OneSearchSuggestProvider: Unable to get suggestions from AGA
-12-28 22:24:44.987  1186  6312 E OneSearchSuggestProvider: io.grpc.StatusRuntimeException: UNKNOWN
-12-28 22:24:44.987  1186  6312 E OneSearchSuggestProvider: 	at S2.d.a(Unknown Source:68)
-12-28 22:24:44.987  1186  6312 E OneSearchSuggestProvider: 	at io.grpc.internal.p.b(Unknown Source:32)
-12-28 22:24:44.987  1186  6312 E OneSearchSuggestProvider: 	at io.grpc.internal.p.a(Unknown Source:14)
-12-28 22:24:44.987  1186  6312 E OneSearchSuggestProvider: 	at io.grpc.internal.C.run(Unknown Source:6)
-12-28 22:24:44.987  1186  6312 E OneSearchSuggestProvider: 	at io.grpc.internal.y2.run(Unknown Source:18)
-12-28 22:24:44.987  1186  6312 E OneSearchSuggestProvider: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-28 22:24:44.987  1186  6312 E OneSearchSuggestProvider: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-28 22:24:44.987  1186  6312 E OneSearchSuggestProvider: 	at java.lang.Thread.run(Thread.java:1012)
-12-28 22:24:45.105  5424  5424 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c56d48e in: PRE_ON_CREATE
-12-28 22:24:45.105  5424  5424 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
-12-28 22:24:45.216  1186  1186 D SearchTargetUtil:  query= size=0
-12-28 22:24:45.225  5424  5424 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c56d48e in: CREATED
-12-28 22:24:45.225  5424  5424 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@c56d48e
-12-28 22:24:45.227  5424  5424 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c56d48e in: STARTED
-12-28 22:24:45.228  5424  5424 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@c56d48e
-12-28 22:24:45.229  5424  5424 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c56d48e in: RESUMED
-12-28 22:24:45.230  5424  5424 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@c56d48e
-12-28 22:24:45.338   910   966 D SplashScreenView: Build android.window.SplashScreenView{f659351 V.E...... ......ID 0,0-0,0}
-12-28 22:24:45.338   910   966 D SplashScreenView: Icon: view: null drawable: null size: 0
-12-28 22:24:45.338   910   966 D SplashScreenView: Branding: view: android.view.View{2c897b6 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
-12-28 22:24:45.361  5424  5424 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
-12-28 22:24:45.505   549  1087 D ConnectivityService: requestNetwork for uid/pid:10192/5424 activeRequest: null callbackRequest: 151 [NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-28 22:24:45.508   549   838 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 1]
-12-28 22:24:45.508   549   831 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-28 22:24:45.508   549   831 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-28 22:24:45.508   549   831 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-28 22:24:45.508   549   831 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-28 22:24:45.636   910   965 I Choreographer: Skipped 33 frames!  The application may be doing too much work on its main thread.
-12-28 22:24:45.769   910   965 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b85dd01
-12-28 22:24:45.789   549  1000 W InputManager-JNI: Input channel object '215d036 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
-12-28 22:24:45.821   910   979 D EGL_emulation: app_time_stats: avg=192.16ms min=51.72ms max=354.80ms count=5
-12-28 22:24:45.841   549   567 W ziparchive: Unable to open '/data/app/~~DPdghJ-6GY5NY0C8LTF-tg==/com.drbadr.myclinic.demo-7V5XwspK5bAzKB7J6Lb-yg==/base.dm': No such file or directory
-12-28 22:24:45.845   549   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity for user 0: +910ms
-12-28 22:24:45.889  5753  5753 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b146165
-12-28 22:24:45.902   549  1086 I ImeTracker: com.drbadr.myclinic.demo:cd7fd4e2: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-12-28 22:24:45.906   549  1086 I ImeTracker: com.drbadr.myclinic.demo:cd7fd4e2: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-28 22:24:45.907  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
-12-28 22:24:45.909  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
-12-28 22:24:45.909  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
-12-28 22:24:45.909  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
-12-28 22:24:45.915  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
-12-28 22:24:45.917   549  2073 W InputManager-JNI: Input channel object '4651772 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
-12-28 22:24:45.937   910   979 D EGL_emulation: app_time_stats: avg=1458.43ms min=29.54ms max=16658.34ms count=12
-12-28 22:24:46.341  1186  1243 I ImeTracker: com.google.android.apps.nexuslauncher:455b56ef: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
-12-28 22:24:46.341  1186  1243 I ImeTracker: com.google.android.apps.nexuslauncher:455b56ef: onFailed at PHASE_CLIENT_VIEW_SERVED
-12-28 22:24:46.346  1979  3252 I PBSessionCacheImpl: Deleted sessionId[8705532542022551] from persistence.
-12-28 22:24:46.350  1186  2615 D OneSearchSuggestProvider: Shut down the binder channel
-12-28 22:24:46.350  1186  1209 I IPCThreadState: oneway function results for code 2 on binder at 0x7159f90cb0f0 will be dropped but finished with status UNKNOWN_TRANSACTION
-12-28 22:24:46.379  1979  2713 W SearchServiceCore: Abort, client detached.
-12-28 22:24:46.707   910   965 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b3e7942
-12-28 22:24:46.707   549  1086 W InputManager-JNI: Input channel object 'cea6bfb Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
-12-28 22:24:46.758   910   965 W FrameTracker: Missed App frame:UNKNOWN: 10, 18906, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
-12-28 22:24:46.758   910   965 W FrameTracker: Missed SF frame:UNKNOWN: 10, 18906, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
-12-28 22:24:46.758   910   965 W FrameTracker: Missing HWUI jank callback for vsyncId: 18906, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
-12-28 22:24:46.758   910   965 W FrameTracker: Missed App frame:UNKNOWN: 74, 18928, 351419542, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
-12-28 22:24:46.758   910   965 W FrameTracker: Missed SF frame:UNKNOWN: 74, 18928, 351419542, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
-12-28 22:24:46.758   910   965 W FrameTracker: Missed App frame:UNKNOWN: 74, 19035, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
-12-28 22:24:46.758   910   965 W FrameTracker: Missed SF frame:UNKNOWN: 74, 19035, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
-12-28 22:24:46.758   910   965 W FrameTracker: Missing HWUI jank callback for vsyncId: 19035, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
-12-28 22:24:46.963   910   979 D EGL_emulation: app_time_stats: avg=194.94ms min=44.38ms max=594.59ms count=5
-12-28 22:24:47.118   910   979 D EGL_emulation: app_time_stats: avg=246.20ms min=81.66ms max=415.23ms count=5
-12-28 22:24:47.429  5424  5424 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
-12-28 22:24:47.429  5424  5424 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
-12-28 22:24:47.492  5424  5587 I OpenGLRenderer: Davey! duration=908ms; Flags=0, FrameTimelineVsyncId=19229, IntendedVsync=179346200533, Vsync=179696200519, InputEventId=0, HandleInputStart=179697517245, AnimationStart=179697523005, PerformTraversalsStart=179707675183, DrawStart=179722426422, FrameDeadline=179362867199, FrameInterval=179697362965, FrameStartTime=16666666, SyncQueued=179795549183, SyncStart=179842859839, IssueDrawCommandsStart=179843561552, SwapBuffers=180108561640, FrameCompleted=180302054049, DequeueBufferDuration=5866, QueueBufferDuration=329407, GpuCompleted=180302054049, SwapBuffersCompleted=180275552484, DisplayPresentTime=55044300865537, CommandSubmissionCompleted=180108561640,
-12-28 22:24:47.737  5424  5424 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
-12-28 22:24:47.969   910   979 D EGL_emulation: app_time_stats: avg=67.26ms min=11.77ms max=303.97ms count=10
-12-28 22:24:48.139  5424  5424 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
-12-28 22:24:48.139  5424  5424 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
-12-28 22:24:48.474  5424  5560 D EGL_emulation: app_time_stats: avg=371.81ms min=131.44ms max=1501.33ms count=7
-12-28 22:24:48.609  5424  5424 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
-12-28 22:24:48.941  5962  6323 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
-12-28 22:24:49.008  5962  6323 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
-12-28 22:24:49.051  5962  6323 I GmsDebugLogger: [73] 1801
-12-28 22:24:49.069  5962  6323 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
-12-28 22:24:49.069  5962  6323 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
-12-28 22:24:49.093  5962  6323 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
-12-28 22:24:49.093  5962  6323 I GmsDebugLogger: [83] 1 [vision.ocr]
-12-28 22:24:49.101  5962  6322 W Vision  : Request for optional module download of ocr failed. Request again.
-12-28 22:24:49.101  5962  6322 W Vision  : Would have logged:
-12-28 22:24:49.101  5962  6322 W Vision  : # dsae@37884fe7
-12-28 22:24:49.101  5962  6322 I Vision  : Schedule retrying download ocr at 182037 with backoff 20 seconds
-12-28 22:24:49.422   910   979 D EGL_emulation: app_time_stats: avg=1151.75ms min=254.53ms max=2048.96ms count=2
-12-28 22:24:49.426  5424  5587 I OpenGLRenderer: Davey! duration=1158ms; Flags=1, FrameTimelineVsyncId=19671, IntendedVsync=181029533799, Vsync=181529533779, InputEventId=0, HandleInputStart=181546024943, AnimationStart=181546035910, PerformTraversalsStart=181546460385, DrawStart=181918547930, FrameDeadline=181046200465, FrameInterval=181545608737, FrameStartTime=16666666, SyncQueued=181934387350, SyncStart=182018730129, IssueDrawCommandsStart=182018864207, SwapBuffers=182160117588, FrameCompleted=182272063739, DequeueBufferDuration=4555, QueueBufferDuration=811249, GpuCompleted=182272063739, SwapBuffersCompleted=182248755943, DisplayPresentTime=1, CommandSubmissionCompleted=182160117588,
-12-28 22:24:49.507  5424  5560 D EGL_emulation: app_time_stats: avg=146.73ms min=91.10ms max=317.06ms count=7
-12-28 22:24:49.522  5424  5424 I Choreographer: Skipped 53 frames!  The application may be doing too much work on its main thread.
-12-28 22:24:49.555   549  1086 I ImeTracker: com.drbadr.myclinic.demo:4006c544: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-12-28 22:24:49.555   549  1086 I ImeTracker: com.drbadr.myclinic.demo:4006c544: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-28 22:24:49.580  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
-12-28 22:24:49.598  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
-12-28 22:24:49.599  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
-12-28 22:24:49.599  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
-12-28 22:24:49.603  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
-12-28 22:24:49.679  5424  6320 I OpenGLRenderer: Davey! duration=1351ms; Flags=1, FrameTimelineVsyncId=19671, IntendedVsync=181029533799, Vsync=181529533779, InputEventId=0, HandleInputStart=181546024943, AnimationStart=181546035910, PerformTraversalsStart=181546460385, DrawStart=182252835696, FrameDeadline=182379533745, FrameInterval=181545608737, FrameStartTime=16666666, SyncQueued=182253895196, SyncStart=182343676676, IssueDrawCommandsStart=182344009587, SwapBuffers=182359578543, FrameCompleted=182471102655, DequeueBufferDuration=7283301, QueueBufferDuration=953409, GpuCompleted=182471102655, SwapBuffersCompleted=182451180205, DisplayPresentTime=7, CommandSubmissionCompleted=182359578543,
-12-28 22:24:49.864  5424  5439 I OpenGLRenderer: Davey! duration=1052ms; Flags=0, FrameTimelineVsyncId=19764, IntendedVsync=181562867111, Vsync=182446200409, InputEventId=0, HandleInputStart=182462133578, AnimationStart=182462139009, PerformTraversalsStart=182462185531, DrawStart=182465055409, FrameDeadline=182496200407, FrameInterval=182458500056, FrameStartTime=16666666, SyncQueued=182468279923, SyncStart=182468517323, IssueDrawCommandsStart=182468896480, SwapBuffers=182477281087, FrameCompleted=182615569636, DequeueBufferDuration=4339, QueueBufferDuration=3762628, GpuCompleted=182615479828, SwapBuffersCompleted=182615569636, DisplayPresentTime=0, CommandSubmissionCompleted=182477281087,
-12-28 22:24:49.885   910   979 D EGL_emulation: app_time_stats: avg=240.42ms min=10.52ms max=1563.48ms count=7
-12-28 22:24:50.585  5424  5560 D EGL_emulation: app_time_stats: avg=172.68ms min=151.98ms max=192.48ms count=6
-12-28 22:24:50.758  5424  5424 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c8ba236
-12-28 22:24:50.834  5424  5560 D OpenGLRenderer: endAllActiveAnimators on 0x715899206960 (UnprojectedRipple) with handle 0x7159f9106c10
-12-28 22:24:50.841   549  1818 W InputManager-JNI: Input channel object '3ca3490 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
-12-28 22:24:50.867  5424  5424 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
-12-28 22:24:50.867  5424  5424 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
-12-28 22:24:50.901   910   979 D EGL_emulation: app_time_stats: avg=82.20ms min=7.35ms max=164.89ms count=10
-12-28 22:24:51.061   910   979 D EGL_emulation: app_time_stats: avg=358.17ms min=4.35ms max=1204.44ms count=4
-12-28 22:24:51.399  5424  5433 I r.myclinic.demo: Background concurrent copying GC freed 282566(10MB) AllocSpace objects, 14(664KB) LOS objects, 49% free, 12MB/24MB, paused 8.002ms,1.722ms total 336.362ms
-12-28 22:24:51.500  5424  5424 I Choreographer: Skipped 34 frames!  The application may be doing too much work on its main thread.
-12-28 22:24:51.504  5424  5439 I OpenGLRenderer: Davey! duration=977ms; Flags=1, FrameTimelineVsyncId=20248, IntendedVsync=183446200369, Vsync=183846200353, InputEventId=0, HandleInputStart=183851499267, AnimationStart=183851516456, PerformTraversalsStart=183851598050, DrawStart=184303660516, FrameDeadline=183462867035, FrameInterval=183847597649, FrameStartTime=16666666, SyncQueued=184341530409, SyncStart=184348797255, IssueDrawCommandsStart=184348871416, SwapBuffers=184368742655, FrameCompleted=184430504008, DequeueBufferDuration=4382, QueueBufferDuration=239746, GpuCompleted=184430504008, SwapBuffersCompleted=184414651660, DisplayPresentTime=0, CommandSubmissionCompleted=184368742655,
-12-28 22:24:51.576   549  2490 I ImeTracker: com.drbadr.myclinic.demo:f3afa134: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-12-28 22:24:51.576   549  2490 I ImeTracker: com.drbadr.myclinic.demo:f3afa134: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-28 22:24:51.600  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
-12-28 22:24:51.602  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
-12-28 22:24:51.602  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
-12-28 22:24:51.602  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
-12-28 22:24:51.609  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
-12-28 22:24:51.623  5424  5659 D TrafficStats: tagSocket(140) with statsTag=0xffffffff, statsUid=-1
-12-28 22:24:51.876  1701  1714 I putmethod.latin: JIT allocated 106KB for compiled code of boolean drz.a(ikb, java.lang.Object[])
-12-28 22:24:51.876  1701  1714 I putmethod.latin: Compiler allocated 5216KB to compile boolean drz.a(ikb, java.lang.Object[])
-12-28 22:24:51.930  5403  5420 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-12-28 22:24:51.931  5403  5420 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
-12-28 22:24:51.931  5403  5420 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
-12-28 22:24:51.931  5403  5420 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
-12-28 22:24:51.931  5403  5420 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
-12-28 22:24:51.931  5403  5420 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-12-28 22:24:51.931  5403  5420 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
-12-28 22:24:51.931  5403  5420 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
-12-28 22:24:51.931  5403  5420 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
-12-28 22:24:51.931  5403  5420 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
-12-28 22:24:51.982   910   979 D EGL_emulation: app_time_stats: avg=56.47ms min=6.24ms max=159.85ms count=17
-12-28 22:24:52.286   910   966 D SplashScreenView: Build android.window.SplashScreenView{338c1fa V.E...... ......ID 0,0-0,0}
-12-28 22:24:52.286   910   966 D SplashScreenView: Icon: view: null drawable: null size: 0
-12-28 22:24:52.286   910   966 D SplashScreenView: Branding: view: android.view.View{ba0f3ab G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
-12-28 22:24:52.306  5424  5424 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c56d48e in: PAUSED
-12-28 22:24:52.310  5424  5424 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@c56d48e
-12-28 22:24:52.359   429   429 I BpBinder: onLastStrongRef automatically unlinking death recipients:
-12-28 22:24:52.689  5753  5770 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-28 22:24:53.042   549  1819 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
-12-28 22:24:53.045  1186  2615 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=21, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@fb119e
-12-28 22:24:53.048  1805  2182 I AiAiEcho: Predicting[0]:
-12-28 22:24:53.048  1805  2182 I AiAiEcho: EchoTargets:
-12-28 22:24:53.048  1805  2182 I AiAiEcho: Filtered by AiAi flag check:
-12-28 22:24:53.048  1805  2182 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
-12-28 22:24:53.078  1805  2182 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
-12-28 22:24:53.199  5753  5753 I Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread.
-12-28 22:24:53.307  5753  6304 I OpenGLRenderer: Davey! duration=764ms; Flags=1, FrameTimelineVsyncId=21072, IntendedVsync=185379533625, Vsync=185446200289, InputEventId=0, HandleInputStart=185456385273, AnimationStart=185456390034, PerformTraversalsStart=185456392600, DrawStart=185820956450, FrameDeadline=185396200291, FrameInterval=185456355939, FrameStartTime=16666666, SyncQueued=185822160651, SyncStart=185825479252, IssueDrawCommandsStart=185825662067, SwapBuffers=185924311586, FrameCompleted=186147394176, DequeueBufferDuration=5155, QueueBufferDuration=477888, GpuCompleted=186147394176, SwapBuffersCompleted=186128759398, DisplayPresentTime=0, CommandSubmissionCompleted=185924311586,
-12-28 22:24:53.308   910   979 D EGL_emulation: app_time_stats: avg=86.90ms min=24.27ms max=311.47ms count=14
-12-28 22:24:53.325  1979  1979 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
-12-28 22:24:53.354  1979  2570 I A       : group apa_head_suggest not present without account in *
-12-28 22:24:53.464  1979  2570 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.11S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT2M29.129S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M28.448S (ONE_TO_FIVE_MINUTES))
-12-28 22:24:53.474   549  1952 W system_server: Long monitor contention with owner android.anim (571) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=0 in void com.android.server.wm.ActivityClientController.activityIdle(android.os.IBinder, android.content.res.Configuration, boolean) for 157ms
-12-28 22:24:53.511  1979  2572 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
-12-28 22:24:53.525  1979  2713 I A       : Using proto config with mendel
-12-28 22:24:53.526  1979  2713 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
-12-28 22:24:53.563   910   979 D EGL_emulation: app_time_stats: avg=407.26ms min=29.97ms max=1658.30ms count=6
-12-28 22:24:53.565  1979  2570 I A       : GMSCore Auth returned 0 accounts.
-12-28 22:24:53.565  1979  2570 I A       : GoogleOwnersProvider returned 0 accounts.
-12-28 22:24:53.598  1979  2713 I A       : Using proto config with mendel
-12-28 22:24:53.645   361  6338 I resolv  : GetAddrInfoHandler::run: {0 262144 0 983040 10132 0}
-12-28 22:24:53.661   361  6339 I resolv  : res_nmkquery: (QUERY, IN, A)
-12-28 22:24:53.661   361  6339 I resolv  : doQuery: rcode=0, ancount=0, return value=-3
-12-28 22:24:53.668   910   934 I ndroid.systemui: NativeAlloc concurrent copying GC freed 140081(6905KB) AllocSpace objects, 9(180KB) LOS objects, 50% free, 18MB/36MB, paused 54us,39us total 193.984ms
-12-28 22:24:53.686   361  6340 I resolv  : GetAddrInfoHandler::run: {0 262144 0 983040 10132 0}
-12-28 22:24:53.692   361  6341 I resolv  : res_nmkquery: (QUERY, IN, A)
-12-28 22:24:53.692   361  6341 I resolv  : doQuery: rcode=0, ancount=0, return value=-3
-12-28 22:24:53.694  1979  2570 W A       : GetSuggestions failed
-12-28 22:24:53.694  1979  2570 W A       : com.google.frameworks.client.data.android.ab: Http networking stack error
-12-28 22:24:53.694  1979  2570 W A       : 	at com.google.frameworks.client.data.android.y.run(PG:7)
-12-28 22:24:53.694  1979  2570 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
-12-28 22:24:53.694  1979  2570 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-28 22:24:53.694  1979  2570 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-28 22:24:53.694  1979  2570 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
-12-28 22:24:53.694  1979  2570 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
-12-28 22:24:53.694  1979  2570 W A       : 	at java.lang.Thread.run(Thread.java:1012)
-12-28 22:24:53.694  1979  2570 W A       : Caused by: iq: Exception in CronetUrlRequest: net::ERR_INTERNET_DISCONNECTED, ErrorCode=2, InternalErrorCode=-106, Retryable=false
-12-28 22:24:53.694  1979  2570 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
-12-28 22:24:53.706  1186  6337 E OneSearchSuggestProvider: Unable to get suggestions from AGA
-12-28 22:24:53.706  1186  6337 E OneSearchSuggestProvider: io.grpc.StatusRuntimeException: UNKNOWN
-12-28 22:24:53.706  1186  6337 E OneSearchSuggestProvider: 	at S2.d.a(Unknown Source:68)
-12-28 22:24:53.706  1186  6337 E OneSearchSuggestProvider: 	at io.grpc.internal.p.b(Unknown Source:32)
-12-28 22:24:53.706  1186  6337 E OneSearchSuggestProvider: 	at io.grpc.internal.p.a(Unknown Source:14)
-12-28 22:24:53.706  1186  6337 E OneSearchSuggestProvider: 	at io.grpc.internal.C.run(Unknown Source:6)
-12-28 22:24:53.706  1186  6337 E OneSearchSuggestProvider: 	at io.grpc.internal.y2.run(Unknown Source:18)
-12-28 22:24:53.706  1186  6337 E OneSearchSuggestProvider: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-28 22:24:53.706  1186  6337 E OneSearchSuggestProvider: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-28 22:24:53.706  1186  6337 E OneSearchSuggestProvider: 	at java.lang.Thread.run(Thread.java:1012)
-12-28 22:24:53.726  5962  5962 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mdd.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
-12-28 22:24:53.812  5962  5962 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
-12-28 22:24:53.818  5962  5962 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsInternalApiService }
-12-28 22:24:54.004   910   965 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c6f3add
-12-28 22:24:54.006   549  2500 W InputManager-JNI: Input channel object '8164b75 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
-12-28 22:24:54.094  1186  1186 D SearchTargetUtil:  query= size=0
-12-28 22:24:54.120   418   418 I android.hardware.power-service.example: Power isModeSupported: 6
-12-28 22:24:54.577   549  1952 I ImeTracker: com.google.android.apps.nexuslauncher:b8b1953: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-12-28 22:24:54.577   549  1952 I ImeTracker: com.google.android.apps.nexuslauncher:b8b1953: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-28 22:24:54.580   429  1185 D PermissionCache: checking android.permission.WAKEUP_SURFACE_FLINGER for uid=10169 => granted (5167 us)
-12-28 22:24:54.580   429  1185 W VsyncModulator: setTransactionSchedule: Unexpected EarlyEnd
-12-28 22:24:54.595  5962  5962 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.pay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
-12-28 22:24:54.601  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
-12-28 22:24:54.602  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
-12-28 22:24:54.602  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
-12-28 22:24:54.602  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
-12-28 22:24:54.602  1701  1701 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
-12-28 22:24:54.717  1186  4044 I OpenGLRenderer: Davey! duration=825ms; Flags=0, FrameTimelineVsyncId=21473, IntendedVsync=186496200247, Vsync=186796200235, InputEventId=0, HandleInputStart=186803948597, AnimationStart=186803949197, PerformTraversalsStart=186807734172, DrawStart=186807908870, FrameDeadline=187029533559, FrameInterval=186803762614, FrameStartTime=16666666, SyncQueued=186808132159, SyncStart=186996675405, IssueDrawCommandsStart=186996915185, SwapBuffers=187419595985, FrameCompleted=187509807105, DequeueBufferDuration=4770, QueueBufferDuration=510076, GpuCompleted=187509728192, SwapBuffersCompleted=187509807105, DisplayPresentTime=72057628415623459, CommandSubmissionCompleted=187419595985,
-12-28 22:24:54.720  5753  5753 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@a72aab6
-12-28 22:24:54.782   549  2500 W InputManager-JNI: Input channel object 'a0d29f1 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
-12-28 22:24:54.803  5424  5424 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c56d48e in: STOPPED
-12-28 22:24:54.803  5424  5424 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@c56d48e
-12-28 22:24:54.865  1186  2093 D EGL_emulation: app_time_stats: avg=218.32ms min=29.19ms max=580.51ms count=7
-12-28 22:24:54.873  1186  1186 W FrameTracker: Missed App frame:UNKNOWN: 76, 21451, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
-12-28 22:24:54.873  1186  1186 W FrameTracker: Missed SF frame:UNKNOWN: 76, 21451, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
-12-28 22:24:54.873  1186  1186 W FrameTracker: Missing HWUI jank callback for vsyncId: 21451, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
-12-28 22:24:54.873  1186  1186 W FrameTracker: Missed App frame:UNKNOWN: 74, 21473, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
-12-28 22:24:54.873  1186  1186 W FrameTracker: Missed SF frame:UNKNOWN: 74, 21473, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
-12-28 22:24:54.873  1186  1186 W FrameTracker: Missing HWUI jank callback for vsyncId: 21473, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
-12-28 22:24:54.873  1186  1186 W FrameTracker: Missed App frame:UNKNOWN: 74, 21563, 854578090, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
-12-28 22:24:54.873  1186  1186 W FrameTracker: Missed SF frame:UNKNOWN: 74, 21563, 854578090, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
-12-28 22:24:54.873  1186  1186 W FrameTracker: Missed App frame:UNKNOWN: 74, 21674, 645139002, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
-12-28 22:24:54.873  1186  1186 W FrameTracker: Missed SF frame:UNKNOWN: 74, 21674, 645139002, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME>
-12-28 22:24:54.879   910   979 D EGL_emulation: app_time_stats: avg=213.29ms min=8.60ms max=904.09ms count=7
-12-28 22:24:54.954  5424  5424 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@f1bcf81
-12-28 22:24:54.989   549   624 W InputManager-JNI: Input channel object '8db2225 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
-12-28 22:24:55.021  5424  5424 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@c56d48e in: DESTROYED
-12-28 22:24:55.021  5424  5424 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
-12-28 22:24:55.021  5424  5424 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@70d0484
-12-28 22:24:55.031  5424  5539 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@45a73ea]
-12-28 22:24:55.054   549   624 W InputManager-JNI: Input channel object '74e7394 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
-12-28 22:24:55.075  5424  5539 I TestRunner: finished: theCheckoutShowsThePriceList(com.drbadr.myclinic.states.CheckoutServiceListTest)
+12-28 22:52:53.883  5641  5664 I TestRunner: started: theCheckoutShowsThePriceList(com.drbadr.myclinic.states.CheckoutServiceListTest)
+12-28 22:52:53.892  5641  5664 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@ff4ff69]
+12-28 22:52:53.899  5641  5664 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 22:52:53.934  1182  1182 D SearchTargetUtil:  query= size=15
+12-28 22:52:53.934  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=timberwolves vs golden state warriors,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=timberwolves vs golden state warriors searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 25d5343e-4276-4253-9813-ca955fd9b85d
+12-28 22:52:53.934  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=chicken sandwich wars,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=chicken sandwich wars searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5d89a8b6-fb66-45b3-90af-67021448f241
+12-28 22:52:53.934  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=my hero academia ai backlash,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=my hero academia ai backlash searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: bab49ca6-e392-4ffc-8696-049f7b8f3cd0
+12-28 22:52:53.934  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=affectionate golden retriever response,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=affectionate golden retriever response searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 48258a60-ab69-4c98-a0ef-243bab98846c
+12-28 22:52:53.934  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=snow storm weather forecast,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=snow storm weather forecast searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5af1ca79-79fe-41fe-b34d-12b67b8182f6
+12-28 22:52:53.934  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=adidas tokyo mj shoes,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=adidas tokyo mj shoes searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2474d6b2-dc19-4c11-9b39-c037a22799e0
+12-28 22:52:53.934  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=atom chain event horizon simulation,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=atom chain event horizon simulation searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: da47862c-d234-406d-985d-dec5cdf41061
+12-28 22:52:53.934  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=donald trump attack cuba,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=donald trump attack cuba searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 1f7c0175-50a4-41ba-9df1-eeb14d1e1e8d
+12-28 22:52:53.934  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=walmart five dollar fleece hoodies,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=walmart five dollar fleece hoodies searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7bb3bb9b-f9a6-4434-aae2-2109524ed780
+12-28 22:52:53.934  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=paul skenes livvy dunne,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=paul skenes livvy dunne searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 1606e680-c73e-4ba1-917f-77b97bf7060f
+12-28 22:52:53.935  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=tesla cybercab first sale price,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=tesla cybercab first sale price searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: e247c7d6-d1fc-418f-8a21-c60db749d0d5
+12-28 22:52:53.935  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=apple iphone duo,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=apple iphone duo searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 84ab571f-eab9-48b3-b3da-b7e4df397356
+12-28 22:52:53.935  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=military thriller,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=military thriller searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 76c007b3-db18-4cd7-a42d-d9931a277c45
+12-28 22:52:53.935  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=tgl broadcast error charlie woods,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=tgl broadcast error charlie woods searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: e2256fb1-858d-40fc-8ea9-806ea6a93b8c
+12-28 22:52:53.935  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=levi's historic jeans reproduction,group_id=web128592,response_id=4f3e10d2-150a-41ad-b7fc-c9cbe062feaf,support_query_builder=false,} searchAction=levi's historic jeans reproduction searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: e077fd40-81fb-4f4d-8014-1b4f28c3e067
+12-28 22:52:53.970  5641  5641 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16057dd in: PRE_ON_CREATE
+12-28 22:52:53.970  5641  5641 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-28 22:52:53.987  5641  5641 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16057dd in: CREATED
+12-28 22:52:53.988  5641  5641 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.drbadr.myclinic.MainActivity@16057dd
+12-28 22:52:53.989  5641  5641 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16057dd in: STARTED
+12-28 22:52:53.989  5641  5641 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.drbadr.myclinic.MainActivity@16057dd
+12-28 22:52:53.993  5641  5641 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16057dd in: RESUMED
+12-28 22:52:53.995  5641  5641 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.drbadr.myclinic.MainActivity@16057dd
+12-28 22:52:54.012  5641  5641 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-28 22:52:54.122  1182  1199 W System  : A resource failed to call release.
+12-28 22:52:54.122  1182  1199 W System  : A resource failed to call release.
+12-28 22:52:54.122  1182  1199 W System  : A resource failed to call release.
+12-28 22:52:54.169   907   907 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 22:52:54.174   548   557 I system_server: NativeAlloc concurrent copying GC freed 374006(13MB) AllocSpace objects, 15(300KB) LOS objects, 48% free, 25MB/49MB, paused 64us,67us total 242.874ms
+12-28 22:52:54.224   548   624 D ConnectivityService: requestNetwork for uid/pid:10192/5641 activeRequest: null callbackRequest: 157 [NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-28 22:52:54.242   548   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-28 22:52:54.243   548   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-28 22:52:54.243   548   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-28 22:52:54.243   548   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=158, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-28 22:52:54.243   548   839 D ConnectivityService: NetReassign [158 : null → 103] [c 0] [a 0] [i 19]
+12-28 22:52:54.259   548   558 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.wm.ActivityRecord$$ExternalSyntheticLambda0
+12-28 22:52:54.259   548   558 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 22:52:54.287   907   987 D SplashScreenView: Build android.window.SplashScreenView{bf5e486 V.E...... ......ID 0,0-0,0}
+12-28 22:52:54.287   907   987 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 22:52:54.287   907   987 D SplashScreenView: Branding: view: android.view.View{8f75147 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 22:52:54.293   907   986 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c3aab4d
+12-28 22:52:54.296   548  2292 W InputManager-JNI: Input channel object '68c0909 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-28 22:52:54.304   907   986 W FrameTracker: Missed App frame:UNKNOWN: 10, 21206, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 22:52:54.304   907   986 W FrameTracker: Missed SF frame:UNKNOWN: 10, 21206, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 22:52:54.304   907   986 W FrameTracker: Missing HWUI jank callback for vsyncId: 21206, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 22:52:54.304   907   986 W FrameTracker: Missed App frame:UNKNOWN: 74, 21228, 138388989, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 22:52:54.304   907   986 W FrameTracker: Missed SF frame:UNKNOWN: 74, 21228, 138388989, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 22:52:54.568  5641  5641 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-28 22:52:54.580   548   567 W ziparchive: Unable to open '/data/app/~~JVKhYQIDTp08myB817TeJw==/com.drbadr.myclinic.demo-JcuFYmRe8P0AC6UD17VIhQ==/base.dm': No such file or directory
+12-28 22:52:54.587   548   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity for user 0: +672ms
+12-28 22:52:54.595   548  2292 I ImeTracker: com.drbadr.myclinic.demo:de8a609a: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-28 22:52:54.598   548  2292 I ImeTracker: com.drbadr.myclinic.demo:de8a609a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 22:52:54.601  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-28 22:52:54.612  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-28 22:52:54.612  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-28 22:52:54.612  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 22:52:54.618  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 22:52:54.620  6299  6299 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ded8b61
+12-28 22:52:54.657   907   994 D EGL_emulation: app_time_stats: avg=167.71ms min=14.23ms max=373.33ms count=6
+12-28 22:52:54.677   548   624 W InputManager-JNI: Input channel object 'dea21d4 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-28 22:52:54.738   907   994 D EGL_emulation: app_time_stats: avg=1913.56ms min=2.12ms max=11205.00ms count=6
+12-28 22:52:54.890  4751  4817 D BtGatt.ScanManager: uid 10123 isForeground true scanMode -1
+12-28 22:52:54.890  4751  4817 D BtGatt.ScanManager: uid 10123 isForeground true scanMode 1
+12-28 22:52:54.890  4751  4817 D BtGatt.ScanManager: uid 10123 isForeground true scanMode -1
+12-28 22:52:55.018  1182  1224 I ImeTracker: com.google.android.apps.nexuslauncher:4cde26e3: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 22:52:55.018  1182  1224 I ImeTracker: com.google.android.apps.nexuslauncher:4cde26e3: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 22:52:55.048  1182  2611 D OneSearchSuggestProvider: Shut down the binder channel
+12-28 22:52:55.051  1182  1216 I IPCThreadState: oneway function results for code 2 on binder at 0x78b44b09c060 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-28 22:52:55.097  1870  3333 I PBSessionCacheImpl: Deleted sessionId[8226145474007243] from persistence.
+12-28 22:52:55.109  1870  2723 W SearchServiceCore: Abort, client detached.
+12-28 22:52:55.114  1870  2723 W SearchServiceCore: Abort, client detached.
+12-28 22:52:55.114  1870  2723 W SearchServiceCore: Abort, client detached.
+12-28 22:52:55.114  1870  2723 W SearchServiceCore: Abort, client detached.
+12-28 22:52:55.114  1870  2723 W SearchServiceCore: Abort, client detached.
+12-28 22:52:55.164   907   986 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@d3bc312
+12-28 22:52:55.166   548  2292 W InputManager-JNI: Input channel object '76f2601 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-28 22:52:55.228   907   986 W FrameTracker: Missed App frame:UNKNOWN: 10, 21754, 270560515, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 22:52:55.228   907   986 W FrameTracker: Missed SF frame:UNKNOWN: 10, 21754, 270560515, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 22:52:55.658   907   994 D EGL_emulation: app_time_stats: avg=78.74ms min=15.94ms max=267.65ms count=12
+12-28 22:52:55.786   907   994 D EGL_emulation: app_time_stats: avg=102.06ms min=8.34ms max=412.54ms count=10
+12-28 22:52:55.833  5641  5641 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 22:52:55.833  5641  5641 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 22:52:55.853  5641  5650 I r.myclinic.demo: Background young concurrent copying GC freed 122651(4963KB) AllocSpace objects, 11(432KB) LOS objects, 26% free, 12MB/17MB, paused 6.373ms,53us total 193.669ms
+12-28 22:52:55.887  5641  6764 I OpenGLRenderer: Davey! duration=716ms; Flags=0, FrameTimelineVsyncId=22058, IntendedVsync=166901445126, Vsync=167168111782, InputEventId=0, HandleInputStart=167181072423, AnimationStart=167181076014, PerformTraversalsStart=167181231148, DrawStart=167187873339, FrameDeadline=166918111792, FrameInterval=167180924270, FrameStartTime=16666666, SyncQueued=167391400728, SyncStart=167402459022, IssueDrawCommandsStart=167403084428, SwapBuffers=167500986324, FrameCompleted=167628669050, DequeueBufferDuration=11902, QueueBufferDuration=576552, GpuCompleted=167628669050, SwapBuffersCompleted=167610320212, DisplayPresentTime=132718784413697, CommandSubmissionCompleted=167500986324,
+12-28 22:52:56.518   907   907 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 22:52:56.659  5641  5641 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 22:52:56.659  5641  5641 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 22:52:56.873  5641  5682 D EGL_emulation: app_time_stats: avg=227.30ms min=88.20ms max=1213.61ms count=10
+12-28 22:52:56.976   907   994 D EGL_emulation: app_time_stats: avg=67.26ms min=4.60ms max=232.72ms count=14
+12-28 22:52:57.004   907   907 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 22:52:57.589  5641  5654 I OpenGLRenderer: Davey! duration=801ms; Flags=1, FrameTimelineVsyncId=22587, IntendedVsync=168418111732, Vsync=168851445048, InputEventId=0, HandleInputStart=168861907164, AnimationStart=168861914874, PerformTraversalsStart=168862101448, DrawStart=169038702597, FrameDeadline=168434778398, FrameInterval=168861687248, FrameStartTime=16666666, SyncQueued=169043767672, SyncStart=169160616399, IssueDrawCommandsStart=169161074825, SwapBuffers=169249061544, FrameCompleted=169336707164, DequeueBufferDuration=5857, QueueBufferDuration=444505, GpuCompleted=169336707164, SwapBuffersCompleted=169323472517, DisplayPresentTime=0, CommandSubmissionCompleted=169249061544,
+12-28 22:52:57.591  5641  5641 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-28 22:52:57.609   907   994 D EGL_emulation: app_time_stats: avg=1951.13ms min=1951.13ms max=1951.13ms count=1
+12-28 22:52:57.894   548   624 I ImeTracker: com.drbadr.myclinic.demo:47e5ec89: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-28 22:52:57.894   548   624 I ImeTracker: com.drbadr.myclinic.demo:47e5ec89: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 22:52:57.896  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-28 22:52:57.899  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-28 22:52:57.899  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-28 22:52:57.900  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 22:52:57.900  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 22:52:57.922  5641  5682 D EGL_emulation: app_time_stats: avg=126.09ms min=68.83ms max=266.32ms count=8
+12-28 22:52:58.119   907   994 D EGL_emulation: app_time_stats: avg=373.99ms min=7.17ms max=1004.45ms count=3
+12-28 22:52:58.297  5641  5641 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@2e26859
+12-28 22:52:58.491  5641  5682 D OpenGLRenderer: endAllActiveAnimators on 0x78b4bb17d770 (UnprojectedRipple) with handle 0x78b44b099fc0
+12-28 22:52:58.495   548  2506 W InputManager-JNI: Input channel object '7d86cb6 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-28 22:52:58.519  5641  5641 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 22:52:58.519  5641  5641 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 22:52:58.693  1870  2680 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-28 22:52:58.694  1870  1870 E A       : Task 255 failed or timed out. Client 8226145474007119 disconnecting from SearchService!
+12-28 22:52:58.694  1870  1870 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-28 22:52:58.694  1870  1870 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-28 22:52:58.694  1870  1870 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-28 22:52:58.694  1870  1870 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-28 22:52:58.694  1870  1870 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-28 22:52:58.694  1870  1870 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-28 22:52:58.694  1870  1870 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-28 22:52:58.694  1870  1870 E A       : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-28 22:52:58.694  1870  1870 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-28 22:52:58.694  1870  1870 E A       : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-28 22:52:58.694  1870  1870 E A       : 	at android.os.Looper.loop(Looper.java:294)
+12-28 22:52:58.694  1870  1870 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-28 22:52:58.694  1870  1870 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-28 22:52:58.694  1870  1870 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-28 22:52:58.694  1870  1870 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-28 22:52:58.695  1870  2723 W SearchServiceCore: Abort, client detached.
+12-28 22:52:58.713  1870  2685 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-28 22:52:58.716  1870  3007 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-28 22:52:58.732  1870  1870 E A       : Task 255 failed or timed out. Client 8226145474007125 disconnecting from SearchService!
+12-28 22:52:58.732  1870  1870 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-28 22:52:58.732  1870  1870 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-28 22:52:58.732  1870  1870 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-28 22:52:58.732  1870  1870 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-28 22:52:58.732  1870  1870 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-28 22:52:58.732  1870  1870 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-28 22:52:58.732  1870  1870 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-28 22:52:58.732  1870  1870 E A       : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-28 22:52:58.732  1870  1870 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-28 22:52:58.732  1870  1870 E A       : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-28 22:52:58.732  1870  1870 E A       : 	at android.os.Looper.loop(Looper.java:294)
+12-28 22:52:58.732  1870  1870 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-28 22:52:58.732  1870  1870 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-28 22:52:58.732  1870  1870 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-28 22:52:58.732  1870  1870 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-28 22:52:58.758  1870  2544 W A       : Corpus: GDD_APA_LIGHTWEIGHT_TOKENS is disabled
+12-28 22:52:58.770  1870  2544 I A       : Starting batch sync for corpora: [1014]
+12-28 22:52:58.799   907   994 D EGL_emulation: app_time_stats: avg=198.93ms min=11.55ms max=861.36ms count=5
+12-28 22:52:58.828  1870  2556 I A       : Starting batch sync for corpora: [1015]
+12-28 22:52:58.831  1870  2557 I A       : Starting batch sync for corpora: [1004]
+12-28 22:52:58.839  5641  5641 I Choreographer: Skipped 42 frames!  The application may be doing too much work on its main thread.
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: PERIODIC background task MDD_WIFI_CHARGING_TASK was cancelled.
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-28 22:52:58.841  1870  6153 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 22:52:58.853  1870  1903 I earchbox:search: JIT allocated 66KB for compiled code of com.google.android.apps.gsa.s.h com.google.android.apps.gsa.s.h.a(int)
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: PERIODIC background task MDD_CELLULAR_CHARGING_TASK was cancelled.
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-28 22:52:58.947  1870  6157 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 22:52:59.057  5641  5682 D EGL_emulation: app_time_stats: avg=159.40ms min=122.15ms max=274.56ms count=7
+12-28 22:52:59.161  1870  2544 I A       : Setting isLegacySQLite mode to false.
+12-28 22:52:59.169  1870  2557 W earchbox:search: Long monitor contention with owner BG Thread #0 (2544) at com.google.android.libraries.geller.portable.database.GellerDatabase com.google.android.libraries.geller.portable.Geller.c(java.lang.String)(PG:30) waiters=0 in long com.google.android.libraries.geller.portable.Geller.a(java.lang.String) for 328ms
+12-28 22:52:59.358  1870  2884 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-28 22:52:59.361  1870  6157 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-28 22:52:59.412  1870  2884 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_SMART_ACTION_MODELS to true.
+12-28 22:52:59.416  1870  6153 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-28 22:52:59.416  1870  2685 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-28 22:52:59.416  1870  2685 I A       : There are 0 elements to delete from the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-28 22:52:59.419  1870  2884 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-28 22:52:59.421   907   994 D EGL_emulation: app_time_stats: avg=99.55ms min=10.12ms max=457.84ms count=11
+12-28 22:52:59.424  1870  2680 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-28 22:52:59.424  1870  2680 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-28 22:52:59.429  1870  2884 I A       : No previous syncToken for corpus GDD_APA_BISTO found.
+12-28 22:52:59.438  1870  6157 I A       : No previous syncToken for corpus GDD_APA_SMART_ACTION_MODELS found.
+12-28 22:52:59.449   358  6774 I resolv  : GetAddrInfoHandler::run: {103 262247 103 983143 10130 0}
+12-28 22:52:59.451  1870  6157 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_HEAD_SUGGEST to true.
+12-28 22:52:59.452  1870  2685 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_HEAD_SUGGEST.
+12-28 22:52:59.452  1870  2685 I A       : There are 0 elements to delete from the server for corpus GDD_APA_HEAD_SUGGEST.
+12-28 22:52:59.452  1870  6153 I A       : No previous syncToken for corpus GDD_APA_HEAD_SUGGEST found.
+12-28 22:52:59.453   358  6777 I resolv  : GetAddrInfoHandler::run: {103 262247 103 983143 10130 0}
+12-28 22:52:59.453   358  6778 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 22:52:59.456   358  6775 I resolv  : GetAddrInfoHandler::run: {103 262247 103 983143 10130 0}
+12-28 22:52:59.457   358  6780 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 22:52:59.457   358  6780 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-28 22:52:59.468   358  6782 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 22:52:59.469   358  6783 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 22:52:59.475   358  6781 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 22:52:59.478   358  6782 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-28 22:52:59.478   358  6781 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-28 22:52:59.482   358  6779 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 22:52:59.482   358  6779 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-28 22:52:59.509   358  6783 I resolv  : res_nsend: used send_dg 170 terrno: 0
+12-28 22:52:59.509   358  6783 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-28 22:52:59.509   358  6778 I resolv  : res_nsend: used send_dg 266 terrno: 0
+12-28 22:52:59.509   358  6778 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-28 22:52:59.513   358  6780 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fc583e19d90
+12-28 22:52:59.513   358  6780 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-28 22:52:59.513   358  6782 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fc583e19d90
+12-28 22:52:59.513   358  6782 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-28 22:52:59.513   358  6781 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fc5d3e114b0
+12-28 22:52:59.513   358  6781 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-28 22:52:59.528   358  6779 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fc5d3e114b0
+12-28 22:52:59.528   358  6779 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-28 22:52:59.530  1870  6157 D TrafficStats: tagSocket(193) with statsTag=0x0, statsUid=-1
+12-28 22:52:59.530  1870  6153 D TrafficStats: tagSocket(211) with statsTag=0x0, statsUid=-1
+12-28 22:52:59.533  1870  2884 D TrafficStats: tagSocket(200) with statsTag=0x0, statsUid=-1
+12-28 22:52:59.608  5641  6764 I OpenGLRenderer: Davey! duration=1329ms; Flags=1, FrameTimelineVsyncId=23104, IntendedVsync=169968111670, Vsync=170668111642, InputEventId=0, HandleInputStart=170679495213, AnimationStart=170679501296, PerformTraversalsStart=170679541103, DrawStart=171154146393, FrameDeadline=169984778336, FrameInterval=170673923796, FrameStartTime=16666666, SyncQueued=171235532257, SyncStart=171263356592, IssueDrawCommandsStart=171263738952, SwapBuffers=171279974489, FrameCompleted=171325378176, DequeueBufferDuration=7303, QueueBufferDuration=520695, GpuCompleted=171325378176, SwapBuffersCompleted=171307010276, DisplayPresentTime=1, CommandSubmissionCompleted=171279974489,
+12-28 22:52:59.712  5641  5641 I Choreographer: Skipped 50 frames!  The application may be doing too much work on its main thread.
+12-28 22:52:59.733   548   979 I ImeTracker: com.drbadr.myclinic.demo:c4e9ee34: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-28 22:52:59.747   548   979 I ImeTracker: com.drbadr.myclinic.demo:c4e9ee34: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 22:52:59.748  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-28 22:52:59.758  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-28 22:52:59.758  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-28 22:52:59.758  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 22:52:59.772  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 22:52:59.788  5641  6764 I OpenGLRenderer: Davey! duration=897ms; Flags=0, FrameTimelineVsyncId=23378, IntendedVsync=170701444974, Vsync=171534778274, InputEventId=0, HandleInputStart=171550012304, AnimationStart=171550016614, PerformTraversalsStart=171550699409, DrawStart=171556041913, FrameDeadline=171351444948, FrameInterval=171547095597, FrameStartTime=16666666, SyncQueued=171558527807, SyncStart=171559119467, IssueDrawCommandsStart=171559626997, SwapBuffers=171572268359, FrameCompleted=171599327944, DequeueBufferDuration=2184, QueueBufferDuration=216210, GpuCompleted=171599327944, SwapBuffersCompleted=171596705811, DisplayPresentTime=132722714593271, CommandSubmissionCompleted=171572268359,
+12-28 22:52:59.918  1870  1904 I earchbox:search: Background young concurrent copying GC freed 202931(8656KB) AllocSpace objects, 88(7916KB) LOS objects, 43% free, 20MB/36MB, paused 40us,29us total 145.511ms
+12-28 22:53:00.019  1870  6157 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_SMART_ACTION_MODELS
+12-28 22:53:00.019  1870  6157 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_SMART_ACTION_MODELS
+12-28 22:53:00.020  1870  6157 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_BISTO
+12-28 22:53:00.020  1870  6157 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_BISTO
+12-28 22:53:00.020  1870  6157 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_HEAD_SUGGEST
+12-28 22:53:00.020  1870  6157 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_HEAD_SUGGEST
+12-28 22:53:00.035  1870  2685 W A       : onTaskDone() callback not found; batchId=1
+12-28 22:53:00.047  1870  6787 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-28 22:53:00.079  1670  1704 I putmethod.latin: JIT allocated 106KB for compiled code of boolean drz.a(ikb, java.lang.Object[])
+12-28 22:53:00.079  1670  1704 I putmethod.latin: Compiler allocated 5216KB to compile boolean drz.a(ikb, java.lang.Object[])
+12-28 22:53:00.094   907   994 D EGL_emulation: app_time_stats: avg=299.51ms min=4.80ms max=484.55ms count=4
+12-28 22:53:00.097  1870  2544 I A       : Scheduling a pending sync for corpus: GDD_APA_BISTO
+12-28 22:53:00.122  1870  2544 W A       : Corpus: GDD_APA_LIGHTWEIGHT_TOKENS is disabled
+12-28 22:53:00.122  1870  2544 I A       : Scheduling a pending sync for corpus: GDD_APA_HEAD_SUGGEST
+12-28 22:53:00.122  1870  2544 I A       : Scheduling a pending sync for corpus: GDD_APA_SMART_ACTION_MODELS
+12-28 22:53:00.125  1870  2680 I A       : Starting batch sync for corpora: [1014]
+12-28 22:53:00.126  1870  2680 I A       : Starting batch sync for corpora: [1015]
+12-28 22:53:00.127  1870  2685 I A       : Starting batch sync for corpora: [1004]
+12-28 22:53:00.193  1870  6786 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-28 22:53:00.201  1870  6786 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-28 22:53:00.201  1870  2680 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-28 22:53:00.201  1870  2680 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-28 22:53:00.210  1870  6128 I A       : The syncToken for corpus GDD_APA_BISTO is Ei4I2rm8yJj3mAPiPiIKIDZjNWQ2YjJjODVjZWJmOTFiZGRjMTViN2MzYTY1Njc5.
+12-28 22:53:00.216  1870  6786 D TrafficStats: tagSocket(193) with statsTag=0x0, statsUid=-1
+12-28 22:53:00.228  1870  2884 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-28 22:53:00.251  1870  2884 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_HEAD_SUGGEST to true.
+12-28 22:53:00.252  1870  2685 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_HEAD_SUGGEST.
+12-28 22:53:00.252  1870  2685 I A       : There are 0 elements to delete from the server for corpus GDD_APA_HEAD_SUGGEST.
+12-28 22:53:00.276  1870  6787 I A       : The syncToken for corpus GDD_APA_HEAD_SUGGEST is EgkIkce8yJj3mAM=.
+12-28 22:53:00.339  1870  2884 D TrafficStats: tagSocket(211) with statsTag=0x0, statsUid=-1
+12-28 22:53:00.371   907   907 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 22:53:00.375  1780  2118 I AiAiEcho: Predicting[0]:
+12-28 22:53:00.375  1780  2118 I AiAiEcho: EchoTargets:
+12-28 22:53:00.375  1780  2118 I AiAiEcho: Filtered by AiAi flag check:
+12-28 22:53:00.375  1780  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-28 22:53:00.375  1780  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-28 22:53:00.384   907   907 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 22:53:00.405  5889  5889 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.constellation.service.START pkg=com.google.android.gms }
+12-28 22:53:00.427   907   994 D EGL_emulation: app_time_stats: avg=100.59ms min=6.22ms max=223.24ms count=9
+12-28 22:53:00.430  1870  6786 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_BISTO
+12-28 22:53:00.431  1870  6786 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_BISTO
+12-28 22:53:00.468  1870  6128 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-28 22:53:00.473  1870  6128 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_SMART_ACTION_MODELS to true.
+12-28 22:53:00.473  1870  2685 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-28 22:53:00.473  1870  2685 I A       : There are 0 elements to delete from the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-28 22:53:00.474  1870  6786 I A       : The syncToken for corpus GDD_APA_SMART_ACTION_MODELS is EgkIs+i5yJj3mAM=.
+12-28 22:53:00.475  1870  6786 D TrafficStats: tagSocket(193) with statsTag=0x0, statsUid=-1
+12-28 22:53:00.492  1870  6787 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_HEAD_SUGGEST
+12-28 22:53:00.492  1870  6787 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_HEAD_SUGGEST
+12-28 22:53:00.545  1870  6786 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_SMART_ACTION_MODELS
+12-28 22:53:00.545  1870  6786 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_SMART_ACTION_MODELS
+12-28 22:53:00.547  1870  2685 I A       : Batch succeeded; batchId=2 taskId=-1000007
+12-28 22:53:00.601  1870  2884 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/ed0f96777a389bea5994e7465ec7caca366d904a
+12-28 22:53:00.601  1870  2884 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/ed0f96777a389bea5994e7465ec7caca366d904a)
+12-28 22:53:00.609  1870  6128 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/0fad69316d6cfdbe6a541a278d2f18c3560eb959
+12-28 22:53:00.609  1870  6128 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/0fad69316d6cfdbe6a541a278d2f18c3560eb959)
+12-28 22:53:00.649  1870  6128 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798498292313
+12-28 22:53:00.693  1870  2884 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798498292312
+12-28 22:53:00.750  1870  6786 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-head-suggest/13542/630b1cf5f9c1bc65b8c0c67f6d73ed20fa9c5a2c
+12-28 22:53:00.750  1870  6786 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-head-suggest/13542/630b1cf5f9c1bc65b8c0c67f6d73ed20fa9c5a2c)
+12-28 22:53:00.760  1870  2884 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/093578cccafa7554c592b1756ecd6d0176942a9f
+12-28 22:53:00.760  1870  2884 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/093578cccafa7554c592b1756ecd6d0176942a9f)
+12-28 22:53:00.768   907   987 D SplashScreenView: Build android.window.SplashScreenView{9305382 V.E...... ......ID 0,0-0,0}
+12-28 22:53:00.768   907   987 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 22:53:00.768   907   987 D SplashScreenView: Branding: view: android.view.View{b915a93 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 22:53:00.777  1870  6786 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798498292314
+12-28 22:53:00.792  1870  2884 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798498292308
+12-28 22:53:00.831  5641  5641 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16057dd in: PAUSED
+12-28 22:53:00.831  5641  5641 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.drbadr.myclinic.MainActivity@16057dd
+12-28 22:53:00.852   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 22:53:01.053  1870  1870 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPLOAD_ASSISTANT_DEVICE_SETTINGS.
+12-28 22:53:01.093  1870  3333 W LocationOracle: getBestLocation(): no location is available
+12-28 22:53:01.098  1870  6128 I NetworkRecognitionRnr: Using pair HTTP connection
+12-28 22:53:01.127  1870  2557 W LocationOracle: No location returned by GMS core getLastLocation()
+12-28 22:53:01.149  1870  3333 I A       : [Upload] Connected
+12-28 22:53:01.155  1870  1870 E A       : onError
+12-28 22:53:01.155  1870  1870 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-28 22:53:01.155  1870  1870 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-28 22:53:01.155  1870  1870 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-28 22:53:01.155  1870  1870 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 22:53:01.155  1870  1870 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 22:53:01.155  1870  1870 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-28 22:53:01.155  1870  1870 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-28 22:53:01.155  1870  1870 E A       : 	... 15 more
+12-28 22:53:01.155  1870  1870 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-28 22:53:01.155  1870  1870 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-28 22:53:01.155  1870  1870 E A       : 	... 12 more
+12-28 22:53:01.173  1870  3333 I NetworkRecognitionRnr: Using pair HTTP connection
+12-28 22:53:01.177  1870  2735 I A       : [Upload] Connected
+12-28 22:53:01.187  1870  3007 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.googlequicksearchbox/shared_prefs/gms_icing_mdd_shared_files.xml: [<1: 2, <2: 10, <4: 6, <8: 4, <16: 8, <32: 2, <64: 7, <128: 1, <256: 0, <512: 1, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-28 22:53:01.190  1870  1870 W A       : Failed to sync device settings.
+12-28 22:53:01.190  1870  1870 I A       : Retrying to sync device settings.
+12-28 22:53:01.199  6299  6320 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 22:53:01.433   907   994 D EGL_emulation: app_time_stats: avg=63.67ms min=17.02ms max=136.61ms count=14
+12-28 22:53:01.645  4751  4817 D BtGatt.ScanManager: uid 10123 isForeground true scanMode -1
+12-28 22:53:01.645  4751  4817 D BtGatt.ScanManager: uid 10123 isForeground true scanMode 1
+12-28 22:53:01.645  4751  4817 D BtGatt.ScanManager: uid 10123 isForeground true scanMode -1
+12-28 22:53:01.674   548  1774 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-28 22:53:01.679  1182  2611 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=29, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@c18c551
+12-28 22:53:01.699  1780  2118 I AiAiEcho: Predicting[0]:
+12-28 22:53:01.699  1780  2118 I AiAiEcho: EchoTargets:
+12-28 22:53:01.699  1780  2118 I AiAiEcho: Filtered by AiAi flag check:
+12-28 22:53:01.700  1780  2118 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-28 22:53:01.700  1780  2118 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:53:01.870  1870  1870 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-28 22:53:01.957  1870  2680 I A       : group apa_head_suggest not present without account in *
+12-28 22:53:01.958  1870  2680 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.002S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT2M22.831S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M18.859S (ONE_TO_FIVE_MINUTES))
+12-28 22:53:01.962  1870  2680 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-28 22:53:02.017  1870  2723 I A       : Using proto config with mendel
+12-28 22:53:02.020  1870  2723 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-28 22:53:02.028  1870  2723 I A       : Using proto config with mendel
+12-28 22:53:02.041  1870  6157 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/7c880c786013ae8631e40f5d800ff15a868d2929
+12-28 22:53:02.041  1870  6157 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/7c880c786013ae8631e40f5d800ff15a868d2929)
+12-28 22:53:02.212   548  2511 W system_server: Long monitor contention with owner android.anim (571) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=0 in void com.android.server.wm.WindowManagerService.finishDrawingWindow(com.android.server.wm.Session, android.view.IWindow, android.view.SurfaceControl$Transaction, int) for 331ms
+12-28 22:53:02.228   907   994 D EGL_emulation: app_time_stats: avg=698.51ms min=27.34ms max=1907.02ms count=3
+12-28 22:53:02.278  1182  1182 D SearchTargetUtil:  query= size=15
+12-28 22:53:02.278  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=timberwolves vs golden state warriors,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=timberwolves vs golden state warriors searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f1366ed5-e351-47c3-be56-0530ae099806
+12-28 22:53:02.278  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=chicken sandwich wars,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=chicken sandwich wars searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5e997c25-414a-42cc-aa92-cbe95c99e955
+12-28 22:53:02.278  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=my hero academia ai backlash,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=my hero academia ai backlash searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ad9a4940-1921-48e9-9c9a-bf7f3cbd6407
+12-28 22:53:02.278  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=affectionate golden retriever response,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=affectionate golden retriever response searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c44fa2b8-1171-469d-8b68-acf994d12fae
+12-28 22:53:02.278  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=snow storm weather forecast,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=snow storm weather forecast searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 26a10680-8461-4c7d-9623-824977e4eb57
+12-28 22:53:02.278  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=adidas tokyo mj shoes,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=adidas tokyo mj shoes searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 06b28e16-1a47-48da-b795-ba105455c7b8
+12-28 22:53:02.278  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=atom chain event horizon simulation,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=atom chain event horizon simulation searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d1a4e0e6-3096-44d9-92b4-bf899394e28a
+12-28 22:53:02.278  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=donald trump attack cuba,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=donald trump attack cuba searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 78226290-d253-4d54-8d7f-86b3043ac46f
+12-28 22:53:02.278  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=walmart five dollar fleece hoodies,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=walmart five dollar fleece hoodies searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 574158c5-9b88-4776-a1ee-46f388251497
+12-28 22:53:02.278  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=paul skenes livvy dunne,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=paul skenes livvy dunne searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: bc2a1e4d-21f4-45c0-9e59-f392b6fc8fdb
+12-28 22:53:02.279  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=tesla cybercab first sale price,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=tesla cybercab first sale price searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f46c2a6b-86d4-4fe8-a4bc-7ff885600a05
+12-28 22:53:02.279  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=apple iphone duo,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=apple iphone duo searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5fa47e79-a28a-4d30-b4ac-a35205d91419
+12-28 22:53:02.279  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=military thriller,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=military thriller searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: fcb63fb3-aaa9-4f7c-b7ef-27aae2ab17ba
+12-28 22:53:02.279  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=tgl broadcast error charlie woods,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=tgl broadcast error charlie woods searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 701e0d4d-b385-4908-bd6e-72ba5daec2bd
+12-28 22:53:02.279  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=levi's historic jeans reproduction,group_id=web128592,response_id=133bcf44-1b4a-4e7c-aed4-f8f64279249d,support_query_builder=false,} searchAction=levi's historic jeans reproduction searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: eea5960d-5136-47d7-951e-62bf2808058b
+12-28 22:53:02.304  1870  2680 I A       : NGA Sync: MDD Task: MDD.CELLULAR.CHARGING.PERIODIC.TASK done.
+12-28 22:53:02.304  1870  2680 I A       : NGA Sync: isNgaSyncEnabled: false; enableFileGroupPopulator: false; requiresMddAssets: false
+12-28 22:53:02.308  1870  2557 I A       : Refresh account policy.
+12-28 22:53:02.484   907   994 D EGL_emulation: app_time_stats: avg=67.59ms min=12.95ms max=150.93ms count=13
+12-28 22:53:02.639   410   410 I android.hardware.power-service.example: Power isModeSupported: 6
+12-28 22:53:02.926   907   986 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@a50d0da
+12-28 22:53:02.929   548  2511 W InputManager-JNI: Input channel object 'b78335f Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-28 22:53:02.931   548   996 I ImeTracker: com.google.android.apps.nexuslauncher:421bce0: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-28 22:53:02.931   548   996 I ImeTracker: com.google.android.apps.nexuslauncher:421bce0: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 22:53:02.932  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-28 22:53:02.933  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-28 22:53:02.933  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-28 22:53:02.933  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 22:53:02.933  1670  1670 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 22:53:02.995  1870  6157 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798498292309
+12-28 22:53:03.014   358   391 I netd    : tetherGetStats() -> {[]} <4.02ms>
+12-28 22:53:03.033   358   391 I netd    : bandwidthSetGlobalAlert(2097152) <0.13ms>
+12-28 22:53:03.039   358   391 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.99ms>
+12-28 22:53:03.040   358   391 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.61ms>
+12-28 22:53:03.217   548  2294 D ConnectivityService: requestNetwork for uid/pid:10130/1870 activeRequest: null callbackRequest: 159 [NetworkRequest [ REQUEST id=159, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10130 RequestorUid: 10130 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-28 22:53:03.225   358   391 I netd    : networkSetPermissionForNetwork(102, 0) <1.14ms>
+12-28 22:53:03.237   548   839 D ConnectivityService: NetReassign [159 : null → 102] [c 1] [a 11] [i 2]
+12-28 22:53:03.237   548   839 D ConnectivityService: reportNetworkConnectivity(103, false) by 10130
+12-28 22:53:03.237  1064  4988 D NetworkMonitor/103: Forcing reevaluation for UID 10130. Dns signal count: 0
+12-28 22:53:03.252  1064  6800 D TrafficStats: tagSocket(68) with statsTag=0xffffff81, statsUid=-1
+12-28 22:53:03.253  1064  6800 D TrafficStats: tagSocket(68) with statsTag=0xffffff81, statsUid=-1
+12-28 22:53:03.257  1064  6799 D TrafficStats: tagSocket(107) with statsTag=0xffffff81, statsUid=-1
+12-28 22:53:03.258  1064  6799 D TrafficStats: tagSocket(107) with statsTag=0xffffff81, statsUid=-1
+12-28 22:53:03.264   358  6802 I resolv  : ResNSendHandler::run: 0 / {103 983143 103 983143 1073 1}
+12-28 22:53:03.264   358  6802 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fc583e18c10
+12-28 22:53:03.265   358  6803 I resolv  : ResNSendHandler::run: 0 / {103 983143 103 983143 1073 1}
+12-28 22:53:03.265   358  6803 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fc6e3e120d0
+12-28 22:53:03.265  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.266   358  6801 I resolv  : ResNSendHandler::run: 0 / {103 983143 103 983143 1073 1}
+12-28 22:53:03.270  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.270  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.271  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.271  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.267   358  6801 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fc633e0e270
+12-28 22:53:03.273  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.274  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.274  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.274  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.274  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.280  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.281  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.281  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.281  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.286  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.286  1064  1064 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.288  1064  6799 D NetworkMonitor/103: PROBE_DNS www.google.com 29ms OK 142.251.150.119,142.251.157.119,142.251.151.119,142.251.156.119,142.251.155.119,142.251.154.119,142.251.152.119,142.251.153.119,2001:4860:4829:7700::,2001:4860:482c:7700::,2001:4860:482b:7700::,2001:4860:482a:7700::,2001:4860:4826:7700::,2001:4860:4828:7700::,2001:4860:4827:7700::,2001:4860:482d:7700::
+12-28 22:53:03.291   358  6804 I resolv  : GetAddrInfoHandler::run: {103 983143 103 983143 1073 1}
+12-28 22:53:03.292   358  6806 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 22:53:03.292   358  6806 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fc6e3e120d0
+12-28 22:53:03.292   358  6806 I resolv  : doQuery: rcode=0, ancount=8, return value=160
+12-28 22:53:03.315   358  6805 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 22:53:03.315   358  6805 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fc583e18c10
+12-28 22:53:03.315   358  6805 I resolv  : doQuery: rcode=0, ancount=8, return value=256
+12-28 22:53:03.317  1064  6799 D TrafficStats: tagSocket(107) with statsTag=0xffffff81, statsUid=-1
+12-28 22:53:03.370  1064  6799 D NetworkMonitor/103: PROBE_HTTPS https://www.google.com/generate_204 time=80ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Mon, 28 Dec 2026 22:53:03 GMT], X-Android-Received-Millis=[1798498383352], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798498383346]}
+12-28 22:53:03.394  1064  6798 D NetworkMonitor/103: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=148ms
+12-28 22:53:03.396   548   839 D ConnectivityService: [103 WIFI] validation passed
+12-28 22:53:03.396   358  6807 I resolv  : ResNSendHandler::run: 0 / {103 983143 103 983143 1073 1}
+12-28 22:53:03.397   358  6807 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fc633e0ec10
+12-28 22:53:03.404  1064  1064 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.413  1064  1064 D TrafficStats: tagSocket(68) with statsTag=0xffffffff, statsUid=-1
+12-28 22:53:03.430  6299  6299 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@bace6c2
+12-28 22:53:03.443   424   439 D PermissionCache: checking android.permission.WAKEUP_SURFACE_FLINGER for uid=10169 => granted (16320 us)
+12-28 22:53:03.443   548  2514 W InputManager-JNI: Input channel object '66ed72d com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-28 22:53:03.444   424   439 W VsyncModulator: setTransactionSchedule: Unexpected EarlyEnd
+12-28 22:53:03.445  1064  6800 D NetworkMonitor/103: PROBE_DNS connectivitycheck.gstatic.com 193ms OK 142.251.150.120,2001:4860:4826:7800::
+12-28 22:53:03.451   358  6808 I resolv  : GetAddrInfoHandler::run: {103 983143 103 983143 1073 1}
+12-28 22:53:03.458   358  6810 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 22:53:03.458   358  6810 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fc633e0ec10
+12-28 22:53:03.458   358  6810 I resolv  : doQuery: rcode=0, ancount=1, return value=63
+12-28 22:53:03.471   358  6809 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 22:53:03.471   358  6809 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fc633e0e270
+12-28 22:53:03.471   358  6809 I resolv  : doQuery: rcode=0, ancount=1, return value=75
+12-28 22:53:03.473  1064  6800 D TrafficStats: tagSocket(68) with statsTag=0xffffff81, statsUid=-1
+12-28 22:53:03.508   907   994 D EGL_emulation: app_time_stats: avg=189.43ms min=9.01ms max=706.06ms count=5
+12-28 22:53:03.514  1064  6800 D NetworkMonitor/103: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=68ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Mon, 28 Dec 2026 22:53:03 GMT], X-Android-Received-Millis=[1798498383513], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798498383503]}
+12-28 22:53:03.548  1182  2102 D EGL_emulation: app_time_stats: avg=238.02ms min=37.55ms max=632.68ms count=6
+12-28 22:53:03.552   548   571 W system_server: Long monitor contention with owner binder:548_20 (2514) at int com.android.server.wm.WindowManagerService.relayoutWindow(com.android.server.wm.Session, android.view.IWindow, android.view.WindowManager$LayoutParams, int, int, int, int, int, int, android.window.ClientWindowFrames, android.util.MergedConfiguration, android.view.SurfaceControl, android.view.InsetsState, android.view.InsetsSourceControl$Array, android.os.Bundle)(WindowManagerService.java:2557) waiters=0 in void com.android.server.wm.WindowAnimator.lambda$new$1(long) for 105ms
+12-28 22:53:03.589  5641  5641 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16057dd in: STOPPED
+12-28 22:53:03.590  5641  5641 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.drbadr.myclinic.MainActivity@16057dd
+12-28 22:53:03.684  5641  5641 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@f00540e
+12-28 22:53:03.687  1870  6786 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/265b5ad4cc2df325212297efbc5c8dd52681b24a
+12-28 22:53:03.687  1870  6786 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/265b5ad4cc2df325212297efbc5c8dd52681b24a)
+12-28 22:53:03.703   548   895 W InputManager-JNI: Input channel object 'f7706fa com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-28 22:53:03.728  5641  5641 D LifecycleMonitor: Lifecycle status change: com.drbadr.myclinic.MainActivity@16057dd in: DESTROYED
+12-28 22:53:03.728  5641  5641 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-28 22:53:03.731  5641  5664 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@ff4ff69]
+12-28 22:53:03.732  5641  5641 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8b9595a
+12-28 22:53:03.771   548   895 W InputManager-JNI: Input channel object '9c9b6d0 com.drbadr.myclinic.demo/com.drbadr.myclinic.MainActivity (client)' was disposed without first being removed with the input manager!
+12-28 22:53:03.802  5641  5664 I TestRunner: finished: theCheckoutShowsThePriceList(com.drbadr.myclinic.states.CheckoutServiceListTest)
