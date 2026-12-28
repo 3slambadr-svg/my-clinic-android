@@ -645,7 +645,7 @@ internal sealed interface PaymentResult {
 
 internal fun writeLabel(write: WriteState): String = when (write) {
     WriteState.ACKED -> "اتحفظ"
-    WriteState.QUEUED -> "هيتبعت لما النت يرجع"
+    WriteState.QUEUED -> com.drbadr.myclinic.core.queuedLabel(com.drbadr.myclinic.core.Outbox.lastFailureCode)
     WriteState.FAILED -> "الدفعة متحفظتش"
 }
 
