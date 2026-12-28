@@ -153,12 +153,24 @@ def main():
 
     before_total, before_unread = unread_from_prefs()
     say("before: alerts=%d unread=%d" % (before_total, before_unread))
+
+    def post_one():
+        """«جرّب إشعار» can sit below the fold — scroll to it, then tap it."""
+        hits, swipes = drive.find_scroll("جرّب إشعار", max_swipes=4)
+        hits = drive.tappable(hits)
+        if not hits:
+            say("MISS «جرّب إشعار» after %d swipes: %s" % (swipes, " | ".join(texts())[:300]))
+            return False
+        drive.tap_center(hits[0]["bounds"], "جرّب إشعار")
+        time.sleep(0.6)
+        return True
+
     posted = 0
     for i in range(15):
-        if not tap_label("جرّب إشعار", why="post a test notification"):
+        if not post_one():
             break
         posted += 1
-        time.sleep(0.5)
+        time.sleep(0.4)
     time.sleep(1.0)
     total, unread = unread_from_prefs()
     say("posted=%d alerts=%d unread=%d" % (posted, total, unread))
@@ -166,8 +178,15 @@ def main():
     snap("02-notifications-after-posting.png")
 
     # back to the header, where the bell and its number are
-    drive.sh("input", "keyevent", "KEYCODE_BACK")
+    try:
+        drive.go_tab("الرئيسية")
+    except Exception as e:
+        say("go_tab failed (%s), falling back to BACK" % e)
+        drive.sh("input", "keyevent", "KEYCODE_BACK")
     time.sleep(1.5)
+    if not any("حجوزات النهاردة" in x for x in texts()):
+        drive.sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.5)
     t = dump("03-home-with-badge")
     snap("03-home-with-badge.png")
     bell_bounds, nums = digit_nodes()
