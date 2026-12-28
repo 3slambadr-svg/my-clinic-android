@@ -22,14 +22,54 @@ import com.drbadr.myclinic.core.Visit
  * بالظبط لما «تعديل الفلوس» يغيّر السعر ويسيب الخصم — المربع يقول 400 والحساب 350.
  */
 class PatientMoney(
-    val currentVisitNet: Double,
+    /** صافي آخر زيارة بالقروش. */
+    val currentVisitNetPiasters: Long,
     val currentVisitDate: java.time.Instant?,
-    val carried: Double,
-    val balance: Double,
+    /** المتأخر من قبل بالقروش. */
+    val carriedPiasters: Long,
+    /** رصيد الملف كله بالقروش — ده «إجمالي المبلغ على المريض». */
+    val balancePiasters: Long,
     /** false لما القراءة لسه ناقصة — بنعرض فراغ مش رقم من نصف بيانات. */
     val ready: Boolean
 ) {
+    val currentVisitNet: Double get() = currentVisitNetPiasters / 100.0
+    val carried: Double get() = carriedPiasters / 100.0
+    val balance: Double get() = balancePiasters / 100.0
     val hasVisits: Boolean get() = currentVisitDate != null
+
+    /**
+     * إجمالي المبلغ على المريض: كل اللي اتحسب عليه — الزيارة الحالية واللي متأخر من
+     * قبل — ناقص اللي اتحصّل واتخصم. صفر لما يبقى ماعليهوش حاجة أو ليه رصيد.
+     */
+    val totalDuePiasters: Long get() = if (balancePiasters > 0L) balancePiasters else 0L
+
+    /**
+     * اللي اتغطّى من الحساب (دفعات على الحساب وخصومات ملف) = (الجديدة + القديم) −
+     * الإجمالي. بالقروش زي كل فلوس الملف، والشاشة بتعرضه زي ما هو.
+     */
+    val coveredPiasters: Long
+        get() = (currentVisitNetPiasters + carriedPiasters - balancePiasters).coerceAtLeast(0L)
+}
+
+/**
+ * السطر اللي تحت خانة الإجمالي: بيفكّك الرقم لأجزائه — الزيارة الحالية، واللي متأخر
+ * من قبل، واللي اتحصّل أو اتخصم — عشان الأرقام اللي فوق تتقري مع بعضها.
+ *
+ * السطر بيقول الأجزاء بس لما تكون هي هي الحقيقة: الجزء «مدفوع وخصم» بيظهر بس لما
+ * يكون فيه فرق فعلاً، ومابيخترعش رقم من عنده.
+ */
+fun totalHint(money: PatientMoney): String {
+    if (money.balancePiasters < 0L) return "دفع زيادة"
+    if (money.balancePiasters == 0L) return "مفيش حاجة عليه"
+    val parts = StringBuilder("الحالية ").append(Money.textOf(money.currentVisitNetPiasters))
+    parts.append(
+        if (money.carriedPiasters > 0L) " + القديم " + Money.textOf(money.carriedPiasters)
+        else " + القديم مفيش"
+    )
+    if (money.coveredPiasters > 0L) {
+        parts.append(" − مدفوع وخصم ").append(Money.textOf(money.coveredPiasters))
+    }
+    return parts.toString()
 }
 
 /**
@@ -66,10 +106,10 @@ fun patientMoney(repo: ClinicRepo, patientId: String): PatientMoney {
     val olderNet = charges - curNet
     val carried = maxOf(0L, minOf(bal, olderNet - paid))
     return PatientMoney(
-        currentVisitNet = curNet / 100.0,
+        currentVisitNetPiasters = curNet,
         currentVisitDate = cur?.at,
-        carried = carried / 100.0,
-        balance = bal / 100.0,
+        carriedPiasters = carried,
+        balancePiasters = bal,
         ready = true
     )
 }

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Money
 
 /** مربع فلوس: عنوان صغير، رقم كبير، وسطر تحت. الخلفية بتتلوّن بحالة الرقم. */
 @Composable
@@ -53,7 +54,11 @@ fun MoneyTile(
 
 enum class TileTone { PLAIN, OK, WARN, DANGER }
 
-/** المربعات التلاتة بترتيب الصفحة: الحالية، متأخر من قبل، المتبقي عليه (بعرض السطر). */
+/**
+ * المربعات التلاتة بترتيب الصفحة: الحالية، متأخر من قبل، إجمالي المبلغ على المريض
+ * (بعرض السطر). التالتة هي مجموع الاتنين اللي فوق بعد المدفوعات والخصومات، وبسطر
+ * تحت الرقم بيفكّكه — عشان مايبقاش رقم كبير من غير ما تعرف جاي من إيه.
+ */
 @Composable
 fun PatientMoneyTiles(money: PatientMoney) {
     val due = money.balance > 0.001
@@ -75,15 +80,19 @@ fun PatientMoneyTiles(money: PatientMoney) {
     }
     Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
         MoneyTile(
-            label = if (money.balance >= 0.0) "المتبقي عليه" else "رصيد له",
-            value = Fmt.money(Math.abs(money.balance)),
+            // الاسم اللي بيتطلب بيه الرقم: «إجمالي المبلغ على المريض» — والرقم هو رصيد
+            // الملف كله (الزيارة الحالية + اللي متأخر من قبل − المدفوع والخصم)، مش
+            // الزيارة الحالية لوحدها. والسطر اللي تحته بيفكّكه لأجزائه.
+            label = if (money.balancePiasters >= 0L) "إجمالي المبلغ على المريض" else "رصيد له",
+            // «مفيش» مش «0»: مريض ماعليهوش حاجة الشاشة بتقولها بالكلام.
+            value = when {
+                money.totalDuePiasters > 0L -> Money.textOf(money.totalDuePiasters)
+                money.balancePiasters < 0L -> Money.textOf(-money.balancePiasters)
+                else -> "مفيش"
+            },
             // مريض دافع زيادة ليه «رصيد له»، واللمسة اللي تحته كانت بتقول «مسدد» —
             // يعني الشاشة تقول له في سطرين حاجتين مختلفتين. دلوقتي كل حالة ليها كلمة.
-            hint = when {
-                due -> "مطلوب تحصيله"
-                money.balance < -0.001 -> "دفع زيادة"
-                else -> "مسدد"
-            },
+            hint = totalHint(money),
             tone = if (due) TileTone.DANGER else TileTone.PLAIN
         )
     }
