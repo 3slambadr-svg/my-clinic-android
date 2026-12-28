@@ -30,7 +30,7 @@ class WaChatTest {
         assertEquals("201012345678", Wa.number("+20 101 234 5678"))
         assertEquals("201012345678", Wa.number("00201012345678"))
         assertEquals("201012345678", Wa.number("0101 234 5678"))
-        assertEquals("201500771404", Wa.number("01500771404"))   // رقم العيادة
+        assertEquals("201000000000", Wa.number("01000000000"))   // رقم العيادة
     }
 
     @Test
