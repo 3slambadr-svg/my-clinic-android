@@ -71,6 +71,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -418,14 +420,19 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         HEAD_ACTIONS.forEach { action ->
+                            // مكان القمر على الشاشة: الدايرة بتفتح من هنا.
+                            val reveal = LocalThemeReveal.current
+                            val view = androidx.compose.ui.platform.LocalView.current
                             // **مفيش `clip` على الصندوق اللي شايل الشارة.** القصّ الدايري
                             // على 40dp كان بيقطع ركن الشارة فوق يمين، فالرقم يبان ناقص
                             // (شكوى الدكتور 28/12 23:27: «الرقم مش بيبان كامل»). القصّ
                             // اتنقل جوه على زرار الأيقونة نفسه، والشارة بترسم على الصندوق.
                             Box(
-                                Modifier.size(44.dp).clickable {
+                                Modifier.size(44.dp)
+                                    .onGloballyPositioned { reveal.aim(it.boundsInRoot().center) }
+                                    .clickable {
                                     when (action) {
-                                        HeadAction.MOON -> state.toggleDark()
+                                        HeadAction.MOON -> if (!reveal.flip(view, state)) state.toggleDark()
                                         HeadAction.BELL -> state.open(Route.Notifications)
                                         HeadAction.WALLET -> state.open(Route.Accounts)
                                     }
@@ -992,8 +999,12 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         Spacer(Modifier.height(8.dp))
         // الوضع الليلي: كان قمر صغير فوق في البار، وبقى صف هنا زي صف «Night mode» في
         // الفيديو — نفس التبديل، بس في مكان بيبان ومش مزحوم.
+        val drawerReveal = LocalThemeReveal.current
+        val drawerView = androidx.compose.ui.platform.LocalView.current
         Row(
-            Modifier.fillMaxWidth().clickable { state.toggleDark() }
+            Modifier.fillMaxWidth()
+                .onGloballyPositioned { drawerReveal.aim(it.boundsInRoot().center) }
+                .clickable { if (!drawerReveal.flip(drawerView, state)) state.toggleDark() }
                 .padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)

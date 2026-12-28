@@ -1,0 +1,133 @@
+package com.drbadr.myclinic.ui
+
+import android.graphics.Bitmap
+import android.graphics.Canvas as AndroidCanvas
+import android.view.View
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.hypot
+
+/**
+ * تبديل الوضع (نهار/ليل) بيفتح **دايرة من مكان الزرار** وتاخد الشاشة كلها — زي تيليجرام.
+ *
+ * الطريقة: بناخد صورة من الشاشة **قبل** التبديل، وبعد ما اللوحة تتغيّر بنحط الصورة
+ * القديمة فوق التطبيق ونقصّ منها دايرة بتكبر. اللي جوه الدايرة هو التطبيق الجديد،
+ * واللي برّاها لسه الصورة القديمة — فالحَدَفة بتمشي على الشاشة بدل ما الشاشة ترمش.
+ *
+ * الحالة واحدة للتطبيق كله ([LocalThemeReveal]، بتتحط في `MyClinicApp`)، واللي عايز
+ * يبدّل الوضع بيقول مكانه ([aim]) وبعدين بينادي [flip].
+ *
+ * **«تقليل الحركة» (SPEC 2.7):** لو الحركة مقفولة على الجهاز، أو الصورة فشلت، أو
+ * الأبعاد لسه صفر — التبديل فوري زي الأول. الحركة عمرها ما تكون شرط للتبديل.
+ */
+@Stable
+class ThemeRevealState {
+
+    /** مركز الدايرة بمقاسات جذر الواجهة (نفس مقاسات [ThemeRevealOverlay]). */
+    var center by mutableStateOf(Offset.Zero)
+        private set
+
+    /** 0 = لسه الصورة القديمة، 1 = التطبيق الجديد كله. */
+    var progress by mutableStateOf(1f)
+
+    /** صورة الشاشة القديمة — موجودة بس طول الحركة. */
+    var shot by mutableStateOf<Bitmap?>(null)
+        private set
+
+    private var seq by mutableStateOf(0)
+
+    /** مكان الزرار اللي بيبدّل. بيتنادى من `onGloballyPositioned`. */
+    fun aim(at: Offset) {
+        if (shot == null) center = at
+    }
+
+    /**
+     * بيبدّل الوضع بحركة من [center]. بيرجع `false` لو ماعملش حاجة (حركة مقفولة أو
+     * مفيش صورة) — ساعتها اللي نادى لازم يبدّل بنفسه.
+     */
+    fun flip(view: View, state: AppState): Boolean {
+        if (shot != null) return false
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return false
+        val w = view.width
+        val h = view.height
+        if (w <= 0 || h <= 0) return false
+        val bmp = try {
+            Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also {
+                view.draw(AndroidCanvas(it))
+            }
+        } catch (e: Throwable) {
+            // ذاكرة مش كفاية (جهاز قديم) — الحركة تتفوّت، والتبديل مايتفوّتش.
+            null
+        } ?: return false
+        // اللوحة بتتغيّر بعد السطر ده، فاللقطة لازم تكون قبله.
+        state.toggleDark()
+        progress = 0f
+        shot = bmp
+        seq++
+        return true
+    }
+
+    internal fun done() {
+        shot?.recycle()
+        shot = null
+        progress = 1f
+    }
+
+    internal fun token(): Int = seq
+}
+
+val LocalThemeReveal = compositionLocalOf { ThemeRevealState() }
+
+/**
+ * الصورة القديمة فوق التطبيق، ومنها بتتقصّ دايرة بتكبر لحد ما تختفي.
+ *
+ * لازم تتحط **بعد** المحتوى في الشجرة (فوقه) و**برّه** `MyClinicTheme` — هي مش
+ * محتاجة لوحة، وكل اللي بترسمه لقطة قديمة.
+ */
+@Composable
+fun ThemeRevealOverlay(reveal: ThemeRevealState) {
+    val shot = reveal.shot ?: return
+    val token = reveal.token()
+    LaunchedEffect(token) {
+        try {
+            animate(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 430, easing = FastOutSlowInEasing)
+            ) { value, _ -> reveal.progress = value }
+        } finally {
+            reveal.done()
+        }
+    }
+    Canvas(Modifier.fillMaxSize()) {
+        val image = shot.asImageBitmap()
+        val size = IntSize(this.size.width.toInt(), this.size.height.toInt())
+        val maxRadius = hypot(this.size.width.toDouble(), this.size.height.toDouble()).toFloat()
+        val radius = (maxRadius * reveal.progress).coerceIn(0.01f, maxRadius + 1f)
+        // الدايرة اللي التطبيق الجديد بيبان فيها — الباقي لسه الصورة القديمة.
+        val hole = Path().apply {
+            addOval(Rect(center = reveal.center, radius = radius))
+        }
+        clipPath(hole, clipOp = ClipOp.Difference) {
+            drawImage(image, dstSize = size)
+        }
+    }
+}

@@ -1095,6 +1095,10 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     var motionOn by remember {
         mutableStateOf(android.animation.ValueAnimator.areAnimatorsEnabled())
     }
+    // حاوية واحدة فوق التطبيق كله: اللقطة القديمة بتترسم فوقه طول حركة تبديل الوضع.
+    val themeReveal = androidx.compose.runtime.remember { ThemeRevealState() }
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalThemeReveal provides themeReveal) {
     MyClinicTheme(dark = dark) {
         // حالة الشبكة: مستمع واحد للتطبيق كله، والشريط اللي فوق وشارة المزامنة بيقروا
         // منها الاتنين. بيتشال لما الشاشة تقفل، ومايتسجّلش تاني مع كل رسم.
@@ -1486,6 +1490,10 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             )
             }
         }
+    }
+    // برّه `MyClinicTheme` عن قصد: بترسم لقطة قديمة، مش بتقرا لوحة.
+    ThemeRevealOverlay(themeReveal)
+    }
     }
 }
 
