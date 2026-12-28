@@ -743,3 +743,110 @@ jobs:
           if publish; then exit 0; fi
           echo "::error::this run's report could not be published: main still carries an older gate summary than run $GITHUB_RUN_ID"
           exit 1
+
+  c30:
+    # C30 — الصور اللي بيتحكم بيها على الشكل: الشارة، الدارك، الشريط.
+    #
+    # كانت عايشة **جوه** وظيفة الأجهزة اللي شرطها `refs/heads/main`، فأي فرع بنقيسه
+    # فعلًا (fix/all-in-one، lanes/**) كان بيطلع **صفر صور**. يعني البنود دي كانت
+    # هتتسلّم «مش مقاسة» مش لأنها بايظة، لأن الأداة مااشتغلتش. نفس اللي حصل على
+    # fix/eye-shots بالحرف.
+    #
+    # جهاز واحد وشريحة واحدة: `TRACE_ONLY=C30` بتخلي كل `want(...)` ترجع False،
+    # و`check_eye_shots()` بتتنادى في drive.py من غير شرط — فالوظيفة دي بتصوّر الست
+    # صور وخلاص، من غير الـ44 فحص.
+    name: C30 · the six eye shots
+    needs: build
+    if: ${{ (github.ref == 'refs/heads/fix/all-in-one' || startsWith(github.ref, 'refs/heads/lanes/')) && !contains(github.event.head_commit.message, 'ci:') }}
+    concurrency:
+      group: acceptance-c30-${{ github.sha }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TRACE_ONLY: C30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc || true
+          df -h /
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo-apk
+          path: apk
+      - name: Point the gate at the demo APK
+        run: |
+          set -euo pipefail
+          APK=$(find "$GITHUB_WORKSPACE/apk" -name '*.apk' | head -n 1)
+          test -n "$APK" || { echo "::error::no demo APK was downloaded"; exit 1; }
+          echo "TRACE_APK=$APK" >> "$GITHUB_ENV"
+          echo "demo apk: $APK"
+      - name: Boot the emulator and shoot the six
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set -euo pipefail
+            cd "$GITHUB_WORKSPACE"
+            mkdir -p results
+            set +e
+            python3 gate/drive.py > results/driver.log 2>&1
+            rc=$?
+            tail -n 40 results/driver.log
+            ls -l results/C30 || true
+            exit $rc
+      - name: Keep the six as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c30-${{ github.sha }}
+          path: results/C30
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Publish the six to the evidence branch
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -d results/C30 ]; then echo "no results/C30 was produced; nothing to publish"; exit 0; fi
+          # الصور بتتنقل بره شجرة الـgit قبل أي checkout: فرع الأدلة بيتعمل منه
+          # `git clean -fdx` في حالة الـorphan، وده بيمسح results/ كلها.
+          rm -rf /tmp/c30 && mkdir -p /tmp/c30 && cp -a results/C30/. /tmp/c30/
+          git config user.name "device-tests"
+          git config user.email "device-tests@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin evidence-layout; then
+            git fetch origin evidence-layout
+            git checkout -B evidence-layout FETCH_HEAD
+          else
+            git checkout --orphan evidence-layout
+            git rm -rf --cached .
+            git clean -fdx
+          fi
+          mkdir -p "runs/$GITHUB_RUN_ID/C30"
+          cp -a /tmp/c30/. "runs/$GITHUB_RUN_ID/C30/"
+          printf 'run_id=%s\nsource_branch=%s\nsource_sha=%s\n' "$GITHUB_RUN_ID" "$GITHUB_REF_NAME" "$GITHUB_SHA" > "runs/$GITHUB_RUN_ID/C30/RUN.txt"
+          git add -f "runs/$GITHUB_RUN_ID/C30"
+          if git diff --cached --quiet; then
+            echo "the six for run $GITHUB_RUN_ID are already on the branch"
+            exit 0
+          fi
+          git commit -m "ci: C30 eye shots run ${GITHUB_RUN_ID} ${GITHUB_SHA}"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:evidence-layout; then exit 0; fi
+            git fetch origin evidence-layout && git merge --no-edit --allow-unrelated-histories FETCH_HEAD || true
+          done
+          echo "::error::the evidence push failed after 5 attempts; the six are still in this run's artifact"
+          exit 1

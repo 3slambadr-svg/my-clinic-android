@@ -4100,20 +4100,31 @@ def check_consistency():
 
 
 def check_eye_shots():
-    """أربع صور للعين، من غير أي حكم على الشكل.
+    """ست صور للعين، من غير أي حكم على الشكل.
 
     شارة الميعاد والشريط السفلي على خط 2.0 اتقال عنهم كلام كتير، واللي بيحكم عليهم في الآخر
-    عين إسلام على تليفونه. الفحص ده بيصوّر بس: الرئيسية عند «متابعات قريبة» نهار، ونفس المكان
-    ليل، وشاشة المصروفات، وشاشة القفل. **مابيدّيش PASS ولا FAIL على التخطيط** — لو صورة ناقصة
-    بيتكتب اسمها في الـdetail والحكم NOT-TESTED، عشان أداة تصوير وقعت ماتبقاش عيب تطبيق.
+    عين إسلام على تليفونه. الفحص ده بيصوّر بس: الرئيسية عند «متابعات قريبة» نهار وليل،
+    والمصروفات نهار وليل، والقفل نهار وليل.
+
+    **الدارك كان بيضيع:** النسخة القديمة كانت بترجّع النهاري بعد صورة الليل مباشرة، فالمصروفات
+    والقفل كانوا بيتصوّروا **نهار** والاسم مابيقولش كده. يعني «الدارك شغال» مكانش مقيس، كان
+    مستنتج من صورة واحدة — وأي حكم على الدارك من الصور دي كان حكم على النهار.
+    دلوقتي كل شاشة ليها صورة في الوضعين، والرجوع للنهاري بيتأكد بنفسه: `tap_first` بترجع
+    التسمية اللي داست عليها، ووجود «الوضع النهاري» في الدرج هو الدليل إننا كنا في الليل.
+    لو الرجوع فشل، صور النهار بتتكتب **ناقصة** مش بتتكتب باسم غلط.
+
+    **مابيدّيش PASS ولا FAIL على التخطيط** — لو صورة ناقصة بيتكتب اسمها في الـdetail والحكم
+    NOT-TESTED، عشان أداة تصوير وقعت ماتبقاش عيب تطبيق.
     """
     d = os.path.join(OUT, "C30")
     os.makedirs(d, exist_ok=True)
     names = [
         ("home-followups-day.png", "الرئيسية عند «متابعات قريبة» نهار"),
         ("home-followups-night.png", "نفس المكان في الوضع الليلي"),
-        ("expenses-screen.png", "شاشة المصروفات"),
-        ("lock-screen.png", "شاشة القفل"),
+        ("expenses-screen-night.png", "شاشة المصروفات في الوضع الليلي"),
+        ("expenses-screen-day.png", "شاشة المصروفات نهار"),
+        ("lock-screen-night.png", "شاشة القفل في الوضع الليلي"),
+        ("lock-screen-day.png", "شاشة القفل نهار"),
     ]
     got = {}
 
@@ -4129,6 +4140,11 @@ def check_eye_shots():
         ensure_home()
         find_scroll("متابعات قريبة", max_swipes=5)
 
+    def open_expenses():
+        ensure_home()
+        tap_first(["القائمة"], wait=2.0, swipes=2)
+        tap_first(["المصروفات"], wait=2.0, swipes=3)
+
     try:
         home_followups()
         save("home-followups-day.png")
@@ -4138,25 +4154,50 @@ def check_eye_shots():
         tap_first(["الوضع الليلي", "🌙"], wait=2.0, swipes=3)
         home_followups()
         save("home-followups-night.png")
-        tap_first(["الوضع النهاري", "الوضع الليلي", "🌙"], wait=2.0, swipes=3)
     except Exception as e:
         note("EYE night failed: %s" % e)
     try:
-        ensure_home()
-        tap_first(["القائمة"], wait=2.0, swipes=2)
-        tap_first(["المصروفات"], wait=2.0, swipes=3)
-        save("expenses-screen.png")
+        open_expenses()
+        save("expenses-screen-night.png")
     except Exception as e:
-        note("EYE expenses failed: %s" % e)
+        note("EYE expenses night failed: %s" % e)
     try:
         lock_app(CFG["lock"])
-        save("lock-screen.png")
+        save("lock-screen-night.png")
         dismiss_keyguard()
     except Exception as e:
-        note("EYE lock failed: %s" % e)
+        note("EYE lock night failed: %s" % e)
+    # الرجوع للنهاري **مش** خطوة شكلية: صور النهار اللي بعدها بتتسمّى نهار، فلازم نتأكد
+    # إننا في النهار فعلًا. `tap_first` بترجع التسمية اللي داست عليها أو None، ووجود
+    # «الوضع النهاري» في الدرج هو الدليل إن التطبيق كان في الليل. لو مالقاهاش، الصورتين
+    # دول بيتكتبوا ناقصين — أحسن من صورة ليل باسم «نهار».
+    back_to_day = None
+    try:
+        ensure_home()
+        tap_first(["القائمة"], wait=2.0, swipes=2)
+        back_to_day = tap_first(["الوضع النهاري"], wait=2.0, swipes=3)
+    except Exception as e:
+        note("EYE return to day failed: %s" % e)
+    if back_to_day:
+        try:
+            open_expenses()
+            save("expenses-screen-day.png")
+        except Exception as e:
+            note("EYE expenses day failed: %s" % e)
+        try:
+            lock_app(CFG["lock"])
+            save("lock-screen-day.png")
+            dismiss_keyguard()
+        except Exception as e:
+            note("EYE lock day failed: %s" % e)
+    else:
+        note(
+            "EYE the day shots were not taken: the drawer never offered «الوضع النهاري», so the "
+            "app was not in night mode when this ran and a picture labelled «نهار» would be a guess"
+        )
 
     missing = [n for n, _ in names if not got.get(n)]
-    detail = "أربع صور: " + " · ".join("%s %s" % (label, "موجودة" if got.get(n) else "ناقصة")
+    detail = "ست صور: " + " · ".join("%s %s" % (label, "موجودة" if got.get(n) else "ناقصة")
                                        for n, label in names)
     if missing:
         check("C30", "eye_shots", "NOT-TESTED", detail + " — ناقص: " + ", ".join(missing), d, env=True)
