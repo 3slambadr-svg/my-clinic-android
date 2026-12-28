@@ -570,18 +570,18 @@ private suspend fun flushPayment(
     ref: com.google.firebase.firestore.DocumentReference,
     id: String,
     map: Map<String, Any?>
-): PaymentOutcome {
+): Pair<PaymentOutcome, PaymentConflict?> {
     val incoming = (map["amount"] as? Number)?.toDouble() ?: 0.0
     val incomingBy = map["by"] as? String ?: ""
     return Cloud.db().runTransaction { tx ->
         val snap = tx.get(ref)
         if (!snap.exists()) {
             tx.set(ref, map)
-            return@runTransaction PaymentOutcome.WROTE
+            return@runTransaction PaymentOutcome.WROTE to null
         }
         val stored = (snap.get("amount") as? Number)?.toDouble() ?: 0.0
         val storedBy = snap.getString("by") ?: ""
-        if (stored == incoming && storedBy == incomingBy) return@runTransaction PaymentOutcome.ALREADY
+        if (stored == incoming && storedBy == incomingBy) return@runTransaction PaymentOutcome.ALREADY to null
         tx.set(
             ref.parent.document(id + "-conflict-" + System.currentTimeMillis()),
             mapOf(
@@ -603,7 +603,16 @@ private suspend fun flushPayment(
                 "at" to com.google.firebase.firestore.FieldValue.serverTimestamp()
             )
         )
-        PaymentOutcome.CONFLICT
+        PaymentOutcome.CONFLICT to PaymentConflict(
+            paymentId = id,
+            patientId = map["patientId"] as? String ?: "",
+            visitId = map["visitId"] as? String ?: "",
+            existingAmount = stored,
+            existingBy = storedBy,
+            incomingAmount = incoming,
+            incomingBy = incomingBy,
+            at = System.currentTimeMillis()
+        )
     }.await()
 }
 
@@ -700,11 +709,16 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 // سجّله = خلص خلاص؛ موجود بمبلغ تاني = المستند الأصلي مايتلمسش
                 // وبيتكتب تعارض جنبه، والاتنين بيفضلوا في السجل.
                 if (collection == "payments") {
-                    when (flushPayment(doc, id, map)) {
+                    val (outcome, conflict) = flushPayment(doc, id, map)
+                    when (outcome) {
                         PaymentOutcome.WROTE, PaymentOutcome.ALREADY ->
                             Outbox.removeIfUnchanged(collection, id, sentRev)
                         PaymentOutcome.CONFLICT -> {
                             Outbox.removeIfUnchanged(collection, id, sentRev)
+                            // **السؤال بيتسجل قبل ما الطابور يتفضّ.** لو السجل ده كان
+                            // بيتشال مع البند، الدكتور كان بيخسر السؤال أول ما الطابور
+                            // يخلص — وده بالظبط اللي طلبه مايحصلش.
+                            conflict?.let { PaymentConflicts.record(applicationContext, it) }
                             Outbox.recordRefusal(collection, id, item.optString("uid"), "CONFLICT")
                             // ممنوع يكون صامت: الدكتور يعرف من جهازه إن فيه دفعة
                             // متعارضة مستنية قراره. من غير مبالغ — القرار في الشاشة.

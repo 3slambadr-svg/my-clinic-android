@@ -326,11 +326,16 @@ private fun PaymentBox(content: @Composable () -> Unit) {
 @Composable
 internal fun PaymentWriteLine(state: AppState, paymentId: String, onRetry: () -> Unit = {}) {
     val write = writeStateOf(state.repo, "payments", paymentId)
+    // **التعارض قبل أي حالة تانية** (قراره ٢٩/١٢): الدفعة اللي ليها تعارض مابتقولش
+    // «هتتبعت» ولا «خلصت» — بتقول إن فيه سؤال مستني قراره، والصف بيفضل كده لحد ما يجاوب.
+    val conflicted = com.drbadr.myclinic.core.PaymentConflicts.has(
+        androidx.compose.ui.platform.LocalContext.current, paymentId
+    )
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            writeLabel(write),
+            if (conflicted) "متعارضة — راجع" else writeLabel(write),
             style = MaterialTheme.typography.bodyMedium,
-            color = when (write) {
+            color = if (conflicted) MaterialTheme.colorScheme.error else when (write) {
                 WriteState.ACKED -> MaterialTheme.colorScheme.onSurface
                 WriteState.QUEUED -> MaterialTheme.colorScheme.primary
                 WriteState.FAILED -> MaterialTheme.colorScheme.error
