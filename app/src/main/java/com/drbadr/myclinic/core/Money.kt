@@ -30,6 +30,21 @@ enum class PayBucket(val label: String) {
 }
 
 /** حساب زيارة واحدة بالقروش. `paid` هو نصيبها من الدفعات بالتوزيع على الأقدم أول. */
+/**
+ * زيادة مدفوعة على زيارة: اتدفع عليها أكتر من صافيها.
+ *
+ * [payments] هي الدفعات اللي على الزيارة دي (المبلغ واسم اللي سجّله) — السطر اللي
+ * بيتعرض بيسمّيهم، عشان الزيادة تبقى ليها هوية مش رقم سايب.
+ */
+data class VisitCredit(
+    val visitId: String,
+    val at: java.time.Instant,
+    val paid: Long,
+    val net: Long,
+    val excess: Long,
+    val payments: List<Pair<Double, String>>
+)
+
 data class VisitMoney(
     val gross: Long,
     val discount: Long,
@@ -216,6 +231,34 @@ class Money(private val repo: ClinicRepo) {
      * (ممنوع «فاضل −100»)، فالزيادة دي بتظهر في الرصيد كcredit ومش في عمود الزيارات —
      * السطر في تاب الزيارات بيسميها عشان المعادلة تفضل صح في كل الحالات.
      */
+    /**
+     * الزيادة المدفوعة **زيارة زيارة**، ومعاها الدفعات اللي عملتها.
+     *
+     * [visitCredit] بترجّع الرقم الكلي، وكان الرقم ده بيتحسب ومحدش بيعرضه — يعني الزيادة
+     * كانت بتختفي في الرصيد كـcredit من غير سطر يقول منين. القرار (٢٩/١٢): الزيادة
+     * بتتعرض كسطر مستقل باسمها، والدفعات اللي عملوها بيتقالوا، ومايتخصموش من مديونية
+     * زيارة تانية.
+     */
+    fun visitCreditLines(patientId: String): List<VisitCredit> {
+        val pays = repo.paymentsOf(patientId)
+        return repo.visitsOf(patientId).mapNotNull { v ->
+            val paid = visitPaid(v)
+            val net = visitNet(v)
+            val excess = (paid - net).coerceAtLeast(0L)
+            if (excess <= 0L) return@mapNotNull null
+            VisitCredit(
+                visitId = v.id,
+                at = v.at,
+                paid = paid,
+                net = net,
+                excess = excess,
+                payments = pays.filter { it.visitId == v.id && it.amount > 0.0 }
+                    .sortedBy { it.at }
+                    .map { p -> p.amount to p.recordedBy }
+            )
+        }.sortedByDescending { it.at }
+    }
+
     fun visitCredit(patientId: String): Long =
         repo.visitsOf(patientId).sumOf { (visitPaid(it) - visitNet(it)).coerceAtLeast(0L) }
 

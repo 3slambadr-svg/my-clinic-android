@@ -112,6 +112,26 @@ fun PatientTabs(
                 )
             } else {
                 visits.forEach { v -> VisitRow(v, canSeeMoney) }
+                // **الزيادة المدفوعة سطر باسمها** (قراره ٢٩/١٢): كانت بتتحسب وتختفي في
+                // الرصيد كـcredit، والدفعتين اللي عملوها ماكانوش بيتقالوا. دلوقتي بتتعرض
+                // كبند مستقل، ومابتتخصمش من مديونية زيارة تانية — القرار قراره.
+                Money.visitCreditLines(patient.id).forEach { c ->
+                    Line(
+                        left = Fmt.date(c.at),
+                        mid = "زيادة مدفوعة على زيارة",
+                        right = Fmt.money(c.excess / 100.0)
+                    )
+                    Text(
+                        "اتدفع " + Fmt.money(c.paid / 100.0) +
+                            " على زيارة صافيها " + Fmt.money(c.net / 100.0) +
+                            if (c.payments.isEmpty()) "" else " · " + c.payments.joinToString(" · ") { p ->
+                                Fmt.money(p.first) + if (p.second.isBlank()) "" else " (" + p.second + ")"
+                            },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = pal.muted,
+                        modifier = Modifier.padding(start = 12.dp, bottom = 6.dp)
+                    )
+                }
             }
             "payments" -> if (!canMoney) {
                 Text(
