@@ -268,8 +268,9 @@ object RxPaper {
     /**
      * ورقة طباعة واحدة (صفحة رقم [index]): نفس ورقة الواتساب بالظبط (هيدر العيادة
      * المطبوع في الصورة، من غير أي هيدر مرسوم فوقه)، بس على ورقة A4 حقيقية
-     * 2480×3508 عند 300dpi، والورقة في نص الورقة بنسبها زي التطبيق القديم
-     * (204.4×297 جوّه 210×297).
+     * 2480×3508 عند 300dpi، والورقة بتتملى على الورقة كلها **زي طباعة الصفحة**:
+     * كود الطباعة في الصفحة (`@media print` في `styles.css`) بيمدّد الصورة على
+     * 210×297 بالظبط، ومابيسيبش شريط أبيض على الجناب.
      *
      * الرسم بيتم على مقاس الطباعة نفسه (مش تكبير صورة)، فالنص بيطلع حاد.
      *
@@ -304,8 +305,14 @@ object RxPaper {
         val sheet = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(sheet)
         c.drawColor(Color.WHITE)
-        val left = (w - inner.width) / 2f
-        c.drawBitmap(inner, left, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
+        // الورقة بتتمدّد على الورقة كلها زي طباعة الصفحة. قبل كده كانت بتتحط بنسبها
+        // في نص الورقة، فكان بيطلع شريط أبيض 2.8 مم يمين وشمال — والصفحة مابتعملش
+        // كده (`.rx-sheet-page img{width:100%;height:100%}` بتملا الورقة). الطباعة
+        // اللي في إيد الدكتور لازم تطلع زي اللي شافها على الشاشة وفي الصفحة.
+        c.drawBitmap(
+            inner, null, RectF(0f, 0f, w.toFloat(), h.toFloat()),
+            Paint(Paint.FILTER_BITMAP_FLAG)
+        )
         inner.recycle()
         return sheet
     }
