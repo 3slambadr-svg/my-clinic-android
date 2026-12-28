@@ -486,6 +486,9 @@ object Outbox {
         val pending = pendingCount()
         if (pending == 0) {
             NotifyGate.clear(ctx, KEY_STUCK)
+            // الحلقة خلصت: الحدث اللي في السحابة بيتمسح من الذاكرة، فالفشل اللي بعدها
+            // بيتقال من جديد. من غير السطر ده التنبيه كان بيتقال مرة في عمر التليفون.
+            UploadAlert.reset(ctx)
             return
         }
         val age = System.currentTimeMillis() - oldestQueuedAt()
@@ -499,6 +502,10 @@ object Outbox {
             pending.toString() + " تسجيل لسه على التليفون — أقدمهم من " + minutes + " دقيقة",
             "notifications"
         )
+        // نفس اللحظة ونفس الشرط، ونسخة في السحابة عشان سكريبت تلجرام يبعتها.
+        // الكتابة على Firestore مباشرة، مش عن طريق الطابور: الطابور وعمّاله
+        // مابيتغيّروش، والحدث بيتكتب مرة واحدة لكل حلقة ([UploadAlert]).
+        UploadAlert.onStuck(ctx, pending, age)
     }
 
     @Synchronized
