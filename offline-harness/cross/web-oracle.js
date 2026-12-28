@@ -156,11 +156,20 @@ async function main() {
   if (local) {
     src = fs.readFileSync(local, 'utf8');
   } else {
-    try {
-      src = await get(SOURCE_URL, 0);
-    } catch (e) {
-      die('could not fetch app.js at ' + PIN_COMMIT + ': ' + e.message);
+    // A 503 from raw.githubusercontent is the network, not the page: three attempts with a
+    // short gap, and if all of them fail the run says so in a way the harness can tell apart
+    // from a real divergence (FATAL|NET|). "could not download" is not "the page changed".
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 3 && src == null; attempt++) {
+      try {
+        src = await get(SOURCE_URL, 0);
+        lastErr = null;
+      } catch (e) {
+        lastErr = e;
+        if (attempt < 3) await new Promise((r) => setTimeout(r, 2000 * attempt));
+      }
     }
+    if (lastErr) die('NET|app.js fetch failed after 3 attempts at ' + PIN_COMMIT + ': ' + lastErr.message);
   }
   const sha = crypto.createHash('sha256').update(src, 'utf8').digest('hex');
   if (sha !== PIN_SHA256) {
