@@ -3,10 +3,12 @@ package com.drbadr.myclinic
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
+import com.drbadr.myclinic.core.BookingStatus
 import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
+import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.HomeScreen
 import com.drbadr.myclinic.ui.MyClinicTheme
@@ -219,8 +221,9 @@ class LiveRefreshTest {
         } catch (e: Throwable) {
             throw AssertionError(
                 "the home still shows 0 ج.م twenty seconds after another client wrote a 300 ج.م " +
-                    "payment. The app reads once at sign-in and has no snapshot listener, and " +
-                    "SyncWorker returns early while the app is in the foreground. Repo error: " +
+                    "payment. FirestoreRepo.attachLive holds a snapshot listener on the same " +
+                    "collections loadAll reads, so the write has to reach the open screen without " +
+                    "a restart. It did not. Repo error: " +
                     (repo.lastError ?: "none"),
                 e
             )
@@ -270,12 +273,91 @@ class LiveRefreshTest {
             }
         } catch (e: Throwable) {
             throw AssertionError(
-                "the home still counts a booking that was deleted on the other client. The app " +
-                    "has no snapshot listener, so the deleted booking stays on screen and the " +
-                    "next tap on it writes it back as a booking with no patient. Repo error: " +
+                "the home still counts a booking that was deleted on the other client twenty " +
+                    "seconds later. The listener did not take it off the screen; the tap that " +
+                    "would then write it back is measured by " +
+                    "aTapOnABookingDeletedOnAnotherClientDoesNotPutItBack. Repo error: " +
                     (repo.lastError ?: "none"),
                 e
             )
         }
+    }
+
+    /**
+     * The half of a deleted booking that costs a record instead of a number: the row is still on
+     * the phone, and the doctor taps it.
+     *
+     * [aBookingDeletedOnAnotherClientStopsBeingOfferedHere] proves the listener takes the row off
+     * the screen. This one covers the seconds before it does, and the offline case where it cannot:
+     * the page deleted the booking, the phone has not been told, and he marks it «وصل». A
+     * `set(merge)` there writes the booking back with the status and nothing else — no patient, no
+     * time, no price — and the assistant on the page sees a booking for nobody.
+     *
+     * The write has to fail instead: the row leaves the mirror, the cloud document stays deleted,
+     * and the screen is told why. The listener is deliberately not wired here, because the
+     * assertion is about the write path and not about how fast a snapshot arrives.
+     *
+     * The same behaviour is measured on the JVM harness at the document level (CROSS W5:
+     * `booking.deleted_on_web.stays_deleted`). This is that check on a real server, at the level
+     * the doctor sees.
+     */
+    @Test
+    fun aTapOnABookingDeletedOnAnotherClientDoesNotPutItBack() {
+        val clinic = peer().collection("clinics").document("main2")
+        Tasks.await(
+            clinic.collection("bookings").document("bk-ghost").set(
+                mapOf(
+                    "patientId" to "p-live",
+                    "patientName" to "منى",
+                    "date" to today.toString(),
+                    "time" to "17:30",
+                    "status" to "booked",
+                    "price" to 300.0
+                )
+            ),
+            30, TimeUnit.SECONDS
+        )
+
+        val repo = FirestoreRepo(UID, canBrowsePatients = true)
+        repo.loadOrFail()
+        assertTrue(
+            "the booking the peer client wrote is not in the mirror after a load that succeeded, " +
+                "so this check would be testing nothing. Mirror: " + repo.bookings().map { it.id },
+            repo.bookings().any { it.id == "bk-ghost" }
+        )
+
+        // the page deletes it while the phone still has the row on screen
+        Tasks.await(clinic.collection("bookings").document("bk-ghost").delete(), 30, TimeUnit.SECONDS)
+
+        val receipt = repo.setBookingStatus("bk-ghost", BookingStatus.ARRIVED, "")
+
+        // the write is asynchronous: give the NOT_FOUND answer time to land before reading the mirror
+        val deadline = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < deadline && repo.bookings().any { it.id == "bk-ghost" }) {
+            Thread.sleep(50)
+        }
+
+        val after = Tasks.await(
+            clinic.collection("bookings").document("bk-ghost").get(), 30, TimeUnit.SECONDS
+        )
+        assertTrue(
+            "the tap put the deleted booking back on the server as a document with no patient: " +
+                after.data,
+            !after.exists()
+        )
+        assertTrue(
+            "the row is still in the mirror ten seconds after the server answered NOT_FOUND: " +
+                repo.bookings().map { it.id },
+            repo.bookings().none { it.id == "bk-ghost" }
+        )
+        assertTrue(
+            "the screen was not told the booking is gone; lastError = " + (repo.lastError ?: "none"),
+            repo.lastError?.contains("bk-ghost") == true
+        )
+        assertTrue(
+            "the tap reported " + receipt.state + " for a booking that no longer exists; a " +
+                "receipt may say QUEUED or FAILED, never ACKED",
+            receipt.state != WriteState.ACKED
+        )
     }
 }

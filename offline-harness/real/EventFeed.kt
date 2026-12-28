@@ -131,6 +131,13 @@ object EventFeed {
      */
     fun startFromService(ctx: Context) {
         if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
+        // الخدمة بتبدأ العملية من غير Activity، فمفيش حاجة بتنادي `Cloud.init`
+        // على المسار ده: `ready` بيفضل false، و`AuthGate` بترجع «مش متظبط»,
+        // والدالة دي بترجع قبل ما تربط أي مستمع — والشريط يقول «العيادة شغالة».
+        // لو التهيئة فشلت، `Cloud.init` بترجع قبل ما تلمس أي حاجة (أول سطر فيها
+        // `if (!configured) return false`) — فمفيش half-state، والرجوع هنا بيمنع
+        // ربط مستمع على سحابة مش متظبطة.
+        if (!Cloud.init(ctx)) return
         val uid = when (val a = AuthGate.current()) {
             is CloudAuth.SignedIn -> a.uid
             else -> return

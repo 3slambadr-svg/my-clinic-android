@@ -82,11 +82,20 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
 
         val clinic = Cloud.db().document(Cloud.CLINIC_PATH)
         val runAt = Instant.now().toString()
-        var failed: String? = null
         val found = mutableMapOf<String, List<DocumentSnapshot>>()
+        // المجموعات اللي قريت بنجاح — هي بس اللي علامتها بتتقدم.
+        val read = mutableListOf<String>()
+        // عدد المجموعات اللي كان ليها علامة، يعني اللي اتقرت فعلاً. صفر = أول جولة.
+        var attempted = 0
 
         for (name in COLLECTIONS) {
-            val mark = lastSync(applicationContext, signedIn.uid, name) ?: continue   // أول جولة: بتثبت العلامة بس
+            val mark = lastSync(applicationContext, signedIn.uid, name)
+            if (mark == null) {
+                // أول جولة: بتثبت العلامة بس، مفيش قراية ومفيش حدث.
+                read.add(name)
+                continue
+            }
+            attempted++
             // نفس نقطة البداية اللي المستمع بيمشي منها، بنفس هامش الأمان.
             val since = EventFeed.sinceFrom(mark)
             val snap = try {
@@ -97,20 +106,23 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                     .get()
                     .await()
             } catch (e: Exception) {
-                failed = "$name: ${e.message}"
-                break
+                // **مجموعة واحدة مالهاش توقف التنبيهات كلها.** كان `break` + `retry`:
+                // أي مجموعة تفشل (صلاحية، شبكة، استعلام) كانت بتمنع كل حجز ودفعة في
+                // الجولة دي، والجولة اللي بعدها من نفس النقطة — يعني صمت دايم ومفيش
+                // سبب ظاهر. بنسجّل ونكمل، وعلامتها هي بس اللي مابتتقدمش.
+                Diag.record("SYNC", "قراءة $name فشلت", e.message.orEmpty())
+                continue
             }
             if (snap.size() > 0) found[name] = snap.documents
+            read.add(name)
         }
 
-        if (failed != null) {
-            // ممنوع نقدّم العلامة. الجولة الجاية بتحاول من نفس النقطة.
-            Diag.record("SYNC", "مزامنة فشلت", failed)
-            return Result.retry()
-        }
+        // كل الاستعلامات اللي اتحاولت وقعت = جولة فاشلة، إعادة محاولة.
+        // جزء ناجح = بنكمّل بيه، والعلامات بتتقدم للمجموعات اللي قريت بس.
+        if (attempted > 0 && read.isEmpty()) return Result.retry()
 
-        // العلامة بتتقدم **بعد** ما كل الاستعلامات نجحت، مش قبلها.
-        for (name in COLLECTIONS) setLastSync(applicationContext, signedIn.uid, name, runAt)
+        // العلامة بتتقدم للمجموعات اللي قريت، وبعد القراية مش قبلها.
+        for (name in read) setLastSync(applicationContext, signedIn.uid, name, runAt)
 
         // قراءة كاملة نجحت: دي الحقيقة اللي الشاشة بتعرضها.
         NotifyHealth.check(applicationContext, "المزامنة")

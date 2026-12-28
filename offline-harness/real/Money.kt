@@ -725,6 +725,15 @@ class Money(private val repo: ClinicRepo) {
 
     fun collectedOn(day: LocalDate): PeriodTotals = periodTotals(day, day)
 
+    /**
+     * محصّل النهاردة — **المصدر الوحيد** للرقم ده في الواجهة.
+     *
+     * كارت «محصّل النهاردة» في الرئيسية وشارة المحفظة في الهيدر لازم يقراوا من هنا،
+     * مش كل واحد يحسب بنفسه: لو اتنين حسبوا، أي فرق بينهم بيبان للدكتور كتناقض بين
+     * الهيدر والرئيسية في نفس اللحظة.
+     */
+    fun collectedToday(today: LocalDate = LocalDate.now()): Long = collectedOn(today).collected
+
     fun collectedThisMonth(today: LocalDate = LocalDate.now()): PeriodTotals =
         periodTotals(monthStart(today), today)
 
@@ -775,6 +784,11 @@ class Money(private val repo: ClinicRepo) {
     }
 
     companion object {
+
+        /** نفس [collectedToday] للي معاه `ClinicRepo` بس (زي الهيدر). */
+        fun collectedToday(repo: ClinicRepo, today: LocalDate = LocalDate.now()): Long =
+            Money(repo).collectedToday(today)
+
         const val DEFAULT_OVERDUE_DAYS = 7L
 
         /** عدد أيام الشارت (SPEC 5.7: أول 63 يوم في الفترة). */
