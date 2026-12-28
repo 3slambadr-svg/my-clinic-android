@@ -21,12 +21,14 @@ object EventPoster {
 
     suspend fun post(ctx: Context, collection: String, doc: DocumentSnapshot) {
         val role = DeviceRegistry.role(ctx)
+        // المبلغ بيبان للي معاه صلاحية «الحسابات» — المدير دايمًا، والمساعد لو المفتاح معاه.
+        val canSeeMoney = role == Role.ADMIN || DeviceRegistry.canSeeAccounts(ctx)
         when (collection) {
             "bookings" -> {
                 val by = text(doc, "by").ifBlank { text(doc, "recordedBy") }
                 val name = text(doc, "patientName").ifBlank { patientName(ctx, text(doc, "patientId")) }
                 val details = EventDetails.booking(
-                    role = role,
+                    canSeeMoney = canSeeMoney,
                     name = name,
                     day = day(text(doc, "date")),
                     time = text(doc, "time"),
@@ -50,7 +52,7 @@ object EventPoster {
                 val by = text(doc, "by").ifBlank { text(doc, "recordedBy") }
                 val name = patientName(ctx, text(doc, "patientId"))
                 val details = EventDetails.payment(
-                    role = role,
+                    canSeeMoney = canSeeMoney,
                     name = name,
                     paid = money(doc.get("amount")),
                     method = text(doc, "method"),

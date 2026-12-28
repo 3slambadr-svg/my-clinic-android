@@ -35,7 +35,7 @@ class Notify : FirebaseMessagingService() {
         if (BuildConfig.READ_ONLY) return
         val kind = message.data["kind"].orEmpty()
         val by = message.data["by"].orEmpty()
-        // **الـpush بيقول التفاصيل اللي جواه، مش «افتح التطبيق للتفاصيل»**
+        // **الـpush بيقول التفاصيل اللي جواه** — مش نص عام بيحيل للتطبيق
         // (قراره 28/12 23:34). الحقول اختيارية: اللي جاي بيتقال، واللي مش جاي
         // بيتخطى — مفيش نص عام بدل المعلومة.
         val title = message.data["title"].orEmpty()

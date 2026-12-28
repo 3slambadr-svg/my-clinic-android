@@ -18,12 +18,12 @@ import org.junit.Test
  */
 class EventDetailsMoneyTest {
 
-    private fun body(role: Role) =
-        EventDetails.payment(role, "منى", "1,250 ج.م", "كاش", "سارة").second
+    private fun body(canSeeMoney: Boolean) =
+        EventDetails.payment(canSeeMoney, "منى", "1,250 ج.م", "كاش", "سارة").second
 
     @Test
     fun anAssistantGetsNoAmountAtAll() {
-        val b = body(Role.ASSISTANT)
+        val b = body(false)
         assertFalse("نص الإشعار عند المساعد فيه مبلغ: $b", b.contains("ج.م"))
         assertFalse("نص الإشعار عند المساعد فيه رقم: $b", b.any { it.isDigit() })
         assertTrue("المساعد لازم يعرف مين سجّلها", b.contains("سارة"))
@@ -31,7 +31,7 @@ class EventDetailsMoneyTest {
 
     @Test
     fun theDoctorStillSeesTheWholeLine() {
-        val b = body(Role.ADMIN)
+        val b = body(true)
         assertTrue("الدكتور لازم يشوف المبلغ: $b", b.contains("1,250 ج.م"))
         assertTrue("والطريقة: $b", b.contains("كاش"))
         assertTrue("ومين سجّلها: $b", b.contains("سارة"))
@@ -39,7 +39,7 @@ class EventDetailsMoneyTest {
 
     @Test
     fun theTitleStillNamesThePatientForBoth() {
-        val t = EventDetails.payment(Role.ASSISTANT, "منى", "1,250 ج.م", "كاش", "").first
+        val t = EventDetails.payment(false, "منى", "1,250 ج.م", "كاش", "").first
         assertTrue("اسم المريض في العنوان: $t", t.contains("منى"))
     }
 }

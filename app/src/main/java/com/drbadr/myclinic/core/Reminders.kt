@@ -109,7 +109,11 @@ object Reminders {
             Reminder(
                 key = "fu-" + now.toLocalDate(),
                 title = "متابعات مستحقة النهاردة",
-                body = followUps.size.toString() + " متابعة مستحقة — افتح الرئيسية",
+                // **أسماء أصحاب المتابعات في النص** (قراره 28/12 23:34: كل إشعار يعرّف
+                // نفسه). كان «N متابعة مستحقة — افتح الرئيسية» والأسماء في السجل بس.
+                body = followUps.size.toString() + " متابعة: " +
+                    followUps.take(NAMES_SHOWN).joinToString("، ") { it.first } +
+                    (if (followUps.size > NAMES_SHOWN) " وكمان " + (followUps.size - NAMES_SHOWN) else ""),
                 route = "home",
                 details = followUps
             )

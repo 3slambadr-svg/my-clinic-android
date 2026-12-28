@@ -729,7 +729,12 @@ class AppState(
         val now = java.time.Instant.now()
         val today = java.time.LocalDate.now()
         val roll = com.drbadr.myclinic.core.rolloverDue(repo.bookings(), repo.followUps(), today, now)
-        if (roll.isEmpty) return 0
+        if (roll.isEmpty) {
+            // مفيش حاجة فايتة النهاردة: الـWorker مالهوش شغل، والعلامة بتوفر عليه قراية
+            // العيادة كلها عشان يتأكد من نفس الحاجة.
+            appContext?.let { com.drbadr.myclinic.core.RolloverSchedule.markDone(it, today.toString()) }
+            return 0
+        }
         val moved = com.drbadr.myclinic.core.applyRollover(repo, roll)
         // الإشعار اللي الدكتور طلبه ٢٠/١٢ (وكان كود ميت: `RolloverNotify.show` مالهاش
         // نداء في التطبيق كله). بيتنادى هنا مرة واحدة بعد ما الكتابة تنجح، عشان
@@ -737,6 +742,11 @@ class AppState(
         // المفتاح الثابت جوه [RolloverNotify] بيخليها إشعار واحد بيحل محل نفسه بدل
         // ما الشريط يتملي كل ما التطبيق يتفتح.
         appContext?.let { com.drbadr.myclinic.core.RolloverNotify.show(it, moved) }
+        // العلامة بتتكتب بس لو كله اتحوّل: اللي السحابة رفضته لسه فايت، والـWorker
+        // لازم تبقى له فرصة تانية النهاردة.
+        if (moved.count == roll.count) {
+            appContext?.let { com.drbadr.myclinic.core.RolloverSchedule.markDone(it, today.toString()) }
+        }
         bumpRevision()
         return moved.count
     }
@@ -872,6 +882,9 @@ class AppState(
         val ctx = appContext ?: return
         SyncSchedule.ensure(ctx)
         ReminderSchedule.ensure(ctx)
+        // الترحيل من غير ما التطبيق يتفتح: صحوة كل ساعة، بتحرسها علامة اليوم
+        // فمابتعملش قراية كاملة غير مرة واحدة في اليوم.
+        com.drbadr.myclinic.core.RolloverSchedule.ensure(ctx)
         BackupSchedule.ensure(ctx)
         // صحوة محلية من غير شرط شبكة: بتقول إن فيه شغل مستني حتى والتطبيق مقفول
         // والنت واقف. باقي الشغل كله بشرط `CONNECTED`، يعني في الحالة دي مفيش حاجة
@@ -990,6 +1003,8 @@ class AppState(
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء المزامنة فشل", it.message.orEmpty()) }
             runCatching { ReminderSchedule.cancel(c) }
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء التذكيرات فشل", it.message.orEmpty()) }
+            runCatching { com.drbadr.myclinic.core.RolloverSchedule.cancel(c) }
+                .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء الترحيل فشل", it.message.orEmpty()) }
             runCatching { BackupSchedule.cancel(c) }
                 .onFailure { diag.record(Guards.LOCK, "signOut: إلغاء النسخ الاحتياطي فشل", it.message.orEmpty()) }
         }

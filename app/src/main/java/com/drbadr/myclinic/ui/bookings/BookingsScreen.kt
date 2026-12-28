@@ -832,34 +832,33 @@ internal fun CheckoutDialog(
     // طريقة تسجّل خدمة تانية اتعملت في نفس الزيارة — ودي نص «خلص وحساب» عند الدكتور.
     // النص بيتخزن سطر لكل خدمة («اسم\tسعر») عشان يفضل مع الدوران زي باقي الحقول.
     var extrasText by rememberSaveable { mutableStateOf("") }
-    var newServiceName by rememberSaveable { mutableStateOf("") }
-    var newServicePrice by rememberSaveable { mutableStateOf("") }
+    // سطر لكل خدمة: «المعرّف \t الاسم \t السعر». **المعرّف من قايمة الأسعار** —
+    // قبل كده كان بيتكتب فاضي، فسطر الزيارة ماكانش مربوط بالخدمة اللي في القايمة.
     val extras = remember(extrasText) {
         extrasText.split('\n').mapNotNull { line ->
             val parts = line.split('\t')
-            if (parts.size != 2) null
-            else parts[0].trim().takeIf { it.isNotEmpty() }?.let { name ->
+            if (parts.size != 3) null
+            else parts[1].trim().takeIf { it.isNotEmpty() }?.let { name ->
                 // amountOf مش toDoubleOrNull: الدكتور بيكتب ٢٥ بأرقام عربية على تليفون
                 // مصري، وtoDoubleOrNull بترجّع null عليها — الخدمة تبقى صفر في الحساب.
-                name to amountOf(parts[1])
+                Triple(parts[0].trim(), name, amountOf(parts[2]))
             }
         }
     }
-    val extraTotal = round2(extras.sumOf { it.second })
+    val extraTotal = round2(extras.sumOf { it.third })
     val totalDue = round2(price + extraTotal)
 
     /**
-     * خدمة زيادة بتتضاف من مكانين: الأزرار اللي فوق (قايمة الأسعار) والكتابة الحرة.
+     * خدمة بتتضاف من قايمة الأسعار، بمعرّفها.
      *
-     * الاتنين لازم يمشوا من نفس الطريق، وإلا سطر بيتضاف بحساب وسطر بيتضاف من غيره.
-     * والحجز اللي وصل من غير خدمة (زي اللي جاي من الصفحة أو من المساعد) كان قدامه
-     * كتابة حرة بس، والإجمالي يفضل صفر — الدكتور قالها: «ازاي اكتب خدمه وحط السعر».
+     * **الكتابة الحرة اتشالت خلاص** (قراره 28/12 23:40: «مش المفروض اما بخلص اختار
+     * خدمه»). الخدمة اللي مش في القايمة بتتضاف من الإعدادات، مش بتتكتب هنا.
      */
-    fun addExtra(name: String, amount: Double) {
+    fun addExtra(id: String, name: String, amount: Double) {
         val wasWhole = paidText.trim() == totalDue.toLong().toString() || paidText.isBlank()
         val clean = round2(amount)
         extrasText = (extrasText.split('\n').filter { it.isNotBlank() } +
-            (name + "\t" + clean.toLong())).joinToString("\n")
+            (id + "\t" + name + "\t" + clean.toLong())).joinToString("\n")
         // لو المدفوع كان مساوي الإجمالي القديم، بيتحرك مع الإجمالي الجديد — الدكتور مش
         // مطالب يجمع في دماغه.
         if (wasWhole) paidText = round2(totalDue + clean).toLong().toString()
@@ -909,7 +908,7 @@ internal fun CheckoutDialog(
         // سعر الحجز صافي بعد الخصم، فسطر الخدمة بياخد الإجمالي والخصم بيتسجل لوحده.
         val lines = buildList {
             if (booking.serviceName.isNotBlank()) add(VisitLine(booking.serviceId, booking.serviceName, round2(w.gross)))
-            extras.forEach { (name, amount) -> add(VisitLine("", name, round2(amount))) }
+            extras.forEach { (id, name, amount) -> add(VisitLine(id, name, round2(amount))) }
         }
         // خصم أكبر من سعر الحجز: الزيارة تتسجل بخصم قد سعرها، والزيادة سطر على حساب
         // المريض — من غيرها الـ200 الزيادة كانت بتختفي والرصيد يفضل صفر (SPEC 5.3/M2).
@@ -1014,7 +1013,7 @@ internal fun CheckoutDialog(
                         Text("خصم " + Fmt.money(discount), style = TextStyle(fontSize = TS.secondary, color = p.muted))
                     }
                     // الخدمات اللي اتضافت هنا — كل واحدة بسطرها وبسعرها، وبتتشال بـ«×»
-                    extras.forEachIndexed { index, (name, amount) ->
+                    extras.forEachIndexed { index, (_, name, amount) ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 "• " + name + " — " + Fmt.money(round2(amount)),
@@ -1043,7 +1042,7 @@ internal fun CheckoutDialog(
                         ) {
                             priceList.forEach { s ->
                                 OutlinedButton(
-                                    onClick = { addExtra(s.name, s.price); error = null },
+                                    onClick = { addExtra(s.id, s.name, s.price); error = null },
                                     modifier = Modifier.testTag("checkout_pick_" + s.id)
                                 ) {
                                     Text(
@@ -1054,34 +1053,8 @@ internal fun CheckoutDialog(
                             }
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedTextField(
-                            value = newServiceName,
-                            onValueChange = { newServiceName = it },
-                            singleLine = true,
-                            placeholder = { Text("خدمة زيادة", style = TextStyle(fontSize = TS.secondary)) },
-                            modifier = Modifier.weight(2f).testTag("checkout_service_name")
-                        )
-                        OutlinedTextField(
-                            value = newServicePrice,
-                            onValueChange = { newServicePrice = it },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            placeholder = { Text("السعر", style = TextStyle(fontSize = TS.secondary)) },
-                            modifier = Modifier.weight(1f).testTag("checkout_service_price")
-                        )
-                        Button(onClick = {
-                            val name = newServiceName.trim()
-                            if (name.isEmpty()) {
-                                error = "اكتب اسم الخدمة الأول"
-                            } else {
-                                addExtra(name, amountOf(newServicePrice))
-                                newServiceName = ""
-                                newServicePrice = ""
-                                error = null
-                            }
-                        }) { Text("إضافة") }
-                    }
+                    // **مفيش كتابة حرة هنا** (قراره 28/12 23:40). الخدمة بتتاختار من
+                    // قايمة الأسعار فوق بس، واللي مش في القايمة بيتضاف من الإعدادات.
                     Spacer(Modifier.height(10.dp))
                     Text(
                         "الإجمالي بعد الخصم: " + Fmt.money(totalDue),

@@ -130,13 +130,13 @@ class TwelveHourProofTest {
 
     @Test
     fun theBookingLogLineShowsTwelveHour() {
-        val (title, detail) = EventDetails.booking(Role.ADMIN, "منى", "27/12/2026", "16:30", "كشف", "المساعد")
+        val (title, detail) = EventDetails.booking(true, "منى", "27/12/2026", "16:30", "كشف", "المساعد")
         assertTrue("العنوان: $title", title.contains("منى"))
         assertTrue("السطر لازم يقول «4:30 م» مش «16:30»: $detail", detail.contains("4:30"))
         assertNoTwentyFour(detail, "EventDetails.booking")
         // والصفقة اللي جاية على 12 بالظبط: 12:00 م، مش 00:00.
-        val (_, noon) = EventDetails.booking(Role.ADMIN, "منى", "27/12/2026", "12:00", "كشف", "")
-        assertNoTwentyFour(noon, "EventDetails.booking(Role.ADMIN, 12:00)")
+        val (_, noon) = EventDetails.booking(true, "منى", "27/12/2026", "12:00", "كشف", "")
+        assertNoTwentyFour(noon, "EventDetails.booking(true, 12:00)")
     }
 
     // ------------------------------------------------------------------ الحارس

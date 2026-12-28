@@ -290,9 +290,52 @@ def main():
                 if arg not in ("title", "body"):
                     bad.append("%s puts %r into the notification text instead of the builder's output"
                                % (rel, arg))
-            # **النص العام ممنوع** (قراره 28/12 23:34: كل إشعار يعرّف نفسه). الفحص
-            # القديم كان بيبص على أسماء المتغيرات بس، فمسار «افتح التطبيق للتفاصيل»
-            # كان بيعدّي وهو مخالف. دلوقتي الجملة نفسها ممنوعة في أي ملف إشعار.
+
+        # المسار نفسه، مش أسماء المتغيرات: EventDetails ← NotifyText ← NotificationCenter.
+        by_name = {os.path.basename(p): strip_comments(read(p)) for p in src}
+        notify_text = by_name.get("NotifyText.kt", "")
+        event_details = by_name.get("EventDetails.kt", "")
+        event_poster = by_name.get("EventPoster.kt", "")
+        notification_center = by_name.get("NotificationCenter.kt", "")
+        if not all((notify_text, event_details, event_poster, notification_center)):
+            bad.append("the EventDetails -> NotifyText -> NotificationCenter path is incomplete")
+        else:
+            compact_notify = re.sub(r"\s+", " ", notify_text)
+            compact_center = re.sub(r"\s+", " ", notification_center)
+            compact_poster = re.sub(r"\s+", " ", event_poster)
+            if not re.search(
+                    r"fun\s+forKind\s*\([^)]*details\s*:\s*Pair\s*<\s*String\s*,\s*String\s*>\s*\?",
+                    compact_notify):
+                bad.append("NotifyText.forKind does not accept EventDetails output")
+            if not re.search(
+                    r'details\?\.takeIf\s*\{\s*it\.first\.isNotBlank\(\)\s*&&\s*'
+                    r'it\.second\.isNotBlank\(\)\s*&&\s*it\.second\s*!=\s*"افتح التطبيق للتفاصيل"',
+                    compact_notify):
+                bad.append("NotifyText does not reject empty or generic-only detail text")
+            if not re.search(r'val\s+safeBody\s*=\s*body\.ifBlank\s*\{\s*"[^"]+"\s*\}', compact_notify):
+                bad.append("NotifyText has no non-empty fallback body")
+            if 'NotifyText.forKind(kind, by, log)' not in compact_center:
+                bad.append("NotificationCenter.event bypasses NotifyText for EventDetails input")
+            if not re.search(r"EventDetails\.booking\s*\(", event_poster) or \
+                    not re.search(r"EventDetails\.payment\s*\(", event_poster):
+                bad.append("booking/payment details are not built by EventDetails")
+            for kind in ("BOOKING", "PAYMENT"):
+                if not re.search(
+                        r"NotificationCenter\.event\([^)]*NotifyText\.KIND_" + kind +
+                        r"[^)]*\bdetails\b", compact_poster):
+                    bad.append("%s detail output does not reach NotificationCenter.event" % kind.lower())
+            for label, code in (("EventDetails", event_details), ("NotifyText", notify_text)):
+                for m in re.finditer(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)", code):
+                    if re.search(r"(phone|mobile)", m.group(1), re.I):
+                        bad.append("%s interpolates phone data into notification text" % label)
+        # **النص العام ممنوع** (قراره 28/12 23:34: كل إشعار يعرّف نفسه). الفحص
+        # القديم كان بيبص على أسماء المتغيرات بس، فمسار النص العام كان بيعدّي.
+        # `NotifyText` مستثنى: عنده الجملة كمقارنة بيرفضها بيها، مش كنص بيتبعت.
+        for p in notif:
+            rel = os.path.relpath(p, root)
+            if os.path.basename(p) == "NotifyText.kt":
+                continue
+            code = strip_comments(read(p))
             for lit in ("افتح التطبيق للتفاصيل", "افتح التنبيهات للتفاصيل"):
                 if lit in code:
                     bad.append("%s still sends the generic line %r" % (rel, lit))

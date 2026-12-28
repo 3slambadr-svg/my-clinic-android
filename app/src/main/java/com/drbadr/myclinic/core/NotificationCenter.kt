@@ -90,8 +90,10 @@ object NotificationCenter {
         // «افتح التطبيق للتفاصيل» والاسم والمبلغ محبوسين في السجل المحلي بس.
         // النص التفصيلي هو نفسه اللي `EventDetails` بتبنيه للسجل — مصدر واحد،
         // فالإشعار والسجل مابيفترقوش.
-        val (title, body) = log ?: NotifyText.forKind(kind, by)
-        AlertLog.record(ctx, log?.first ?: title, log?.second ?: body)
+        // **مسار واحد:** التفاصيل بتدخل `NotifyText`، والنص النهائي بيطلع منه —
+        // مفيش فرعين ولا نص عام بديل.
+        val (title, body) = NotifyText.forKind(kind, by, log)
+        AlertLog.record(ctx, title, body)
         // مفيش حاجة تتقال = مفيش إشعار. إشعار فاضي أسوأ من مفيش إشعار.
         if (body.isBlank()) return
         deliver(ctx, channelFor(kind), title, body, route.ifBlank { routeFor(kind) }, nextId(ctx))

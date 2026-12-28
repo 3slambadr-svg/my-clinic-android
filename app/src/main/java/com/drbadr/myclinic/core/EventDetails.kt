@@ -14,7 +14,7 @@ package com.drbadr.myclinic.core
 object EventDetails {
 
     fun booking(
-        role: Role,
+        canSeeMoney: Boolean,
         name: String,
         day: String,
         time: String,
@@ -33,17 +33,19 @@ object EventDetails {
         // والفحص اتعدّل بقراره — التفاصيل بقت في الإشعار زي ما هي في السجل.
         // **المبلغ للمدير بس** — نفس حكم الدفعة بالحرف. قبل كده الحجز كان بيبعت
         // السعر لكل الأجهزة، فالمساعد كان بيشوف فلوس في إشعار الحجز ومش في إشعار الدفعة.
-        if (role == Role.ADMIN && price.isNotBlank()) parts.add(price)
+        // **المبلغ للي معاه صلاحية «الحسابات» بس** — القاعدة اللي قفلناها في feb2043
+        // («مفيش فلوس خالص» للمساعد اللي مش معاه المفتاح)، مش على الدور لوحده.
+        if (canSeeMoney && price.isNotBlank()) parts.add(price)
         if (by.isNotBlank()) parts.add("سجّله " + by)
         return title to parts.joinToString(" · ")
     }
 
-    fun payment(role: Role, name: String, paid: String, method: String, by: String): Pair<String, String> {
+    fun payment(canSeeMoney: Boolean, name: String, paid: String, method: String, by: String): Pair<String, String> {
         val title = "دفعة جديدة — " + (name.ifBlank { "دفعة على حساب" })
         // **المساعد مابيشوفش مبلغ في إشعار ولا في السجل.** قبل كده كان السطر ده
         // `return title to paid` — يعني نص الإشعار عند المساعد كان **المبلغ لوحده**،
         // وده أسوأ من إنه يبان في سطر: الرقم هو الرسالة كلها.
-        if (role != Role.ADMIN) return title to if (by.isNotBlank()) "سجّلها " + by else ""
+        if (!canSeeMoney) return title to if (by.isNotBlank()) "سجّلها " + by else ""
         val parts = mutableListOf(paid)
         if (method.isNotBlank()) parts.add(method)
         if (by.isNotBlank()) parts.add("سجّلها " + by)

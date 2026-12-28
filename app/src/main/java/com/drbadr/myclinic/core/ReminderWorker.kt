@@ -11,6 +11,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.drbadr.myclinic.BuildConfig
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.tasks.await
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalDate
@@ -112,13 +113,9 @@ object ReminderSchedule {
 
     /** جولة على مستودع جاهز — التطبيق بيستخدمها وهو مفتوح، من غير قراية زيادة. */
     suspend fun tickWith(ctx: Context, repo: ClinicRepo, now: ZonedDateTime): Boolean = try {
-        // **الترحيل من غير ما التطبيق يتفتح** (طلبه 28/12 23:32). قبل كده كان بيتنادى
-        // من `App.kt:731` بس — يعني موعد فايت مايتحوّلش غير لما الدكتور يفتح التطبيق،
-        // والإشعار بيوصله بعدين. القاعدة نفسها (`rolloverDue`) هي هي، والحجوزات بس.
-        runCatching {
-            val roll = rolloverDue(repo.bookings(), repo.followUps(), now.toLocalDate(), now.toInstant())
-            if (!roll.isEmpty) RolloverNotify.show(ctx, applyRollover(repo, roll))
-        }
+        // الترحيل هنا كمان (مش بس في الـWorker): التطبيق بيفتح والبيانات متحمّلة، فمفيش
+        // قراية زيادة. القاعدة واحدة في الاتنين — [rolloverWith].
+        rolloverWith(ctx, repo, now)
         for (r in dueReminders(ctx, repo, now)) {
             if (ReminderLog.wasSent(ctx, r.key)) continue
             NotificationCenter.reminder(ctx, r.key, r.title, r.body, r.route, r.details)
@@ -128,6 +125,53 @@ object ReminderSchedule {
         // وقتها، الجولة اللي بعدها تلاقي حاجة تبعتها بدل ما تفشل بصمت.
         runCatching { ReminderFallback.remember(ctx, dueReminders(ctx, repo, nextSlot(now)), now) }
         true
+    } catch (e: Exception) {
+        false
+    }
+
+    /**
+     * جولة ترحيل لوحدها، للشغل في الخلفية: بتحمّل البيانات بنفسها وبترحّل.
+     *
+     * بيرجّع `false` بس لما البيانات ماتحمّلتش (نت أو جلسة) — عشان [RolloverWorker]
+     * يعيد المحاولة. «مفيش حاجة فايتة» و«مالوش صلاحية» خلصوا، مش فشل.
+     */
+    suspend fun rolloverTick(ctx: Context): Boolean {
+        val now = ZonedDateTime.now()
+        val repo = loadRepo(ctx) ?: return false
+        return rolloverWith(ctx, repo, now)
+    }
+
+    /**
+     * الترحيل: الحجز اللي فضل «محجوز» ومحدش علّمه بيتحوّل للنهاردة — **الحجوزات بس**
+     * (قراره 28/12)، ومن غير غياب ومن غير فلوس. نفس الدالة اللي الشاشة بتستخدمها.
+     *
+     * **صلاحية «حجز»:** الشاشة بتمنع اللي مالوش الصلاحية (`identity.can("book")`)،
+     * والشغل الخلفي مالهوش هوية في الذاكرة — فالمفتاح بيتقري من مستند العضوية بنفس
+     * طريقة [Identity.canBrowsePatients]. أي فشل في القراية = منع.
+     *
+     * والكتابة اللي السحابة رفضتها مابتتحسبش في الإشعار (`applyRollover` بيرجّع
+     * اللي اتحوّل فعلًا)، فالإشعار مايقولش حاجة ماحصلتش.
+     */
+    suspend fun rolloverWith(ctx: Context, repo: ClinicRepo, now: ZonedDateTime): Boolean {
+        val uid = (AuthGate.current() as? CloudAuth.SignedIn)?.uid ?: return false
+        if (!canBook(uid)) return true
+        val roll = runCatching {
+            rolloverDue(repo.bookings(), repo.followUps(), now.toLocalDate(), now.toInstant())
+        }.getOrElse { return false }
+        if (roll.isEmpty) return true
+        val moved = runCatching { applyRollover(repo, roll) }.getOrElse { return false }
+        RolloverNotify.show(ctx, moved)
+        // كله اتحوّل = خلصنا. اللي السحابة رفضته لسه فايت، فبنرجّع `false` عشان
+        // [RolloverWorker] تعيد المحاولة بدل ما تستنى بكرة.
+        return moved.count == roll.count
+    }
+
+    /** مفتاح «الحجز» من مستند العضوية — لنفس سبب [Identity.canBrowsePatients]. */
+    private suspend fun canBook(uid: String): Boolean = try {
+        val snap = Cloud.db().document(Cloud.CLINIC_PATH)
+            .collection("users").document(uid).get().await()
+        val perms = snap.get("perms") as? Map<*, *>
+        snap.exists() && (snap.getString("role") == "admin" || perms?.get("book") == true)
     } catch (e: Exception) {
         false
     }

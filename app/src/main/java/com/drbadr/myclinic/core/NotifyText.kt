@@ -19,21 +19,31 @@ object NotifyText {
     const val KIND_TEST = "test"
     const val KIND_EVENT = "event"
 
-    fun forKind(kind: String, by: String): Pair<String, String> {
+    /**
+     * نص الإشعار النهائي.
+     *
+     * [details] هو سطر `EventDetails` (اسم · مبلغ · مين). لو جاي ونضيف، **هو** النص —
+     * مفيش نص عام بدله (قراره 28/12 23:34). لو مش جاي أو فاضي، بنبني نص من النوع
+     * واللي سجّل، وأي نص بيطلع فاضي بياخد [safeBody] بدل ما يتبعت فراغ.
+     */
+    fun forKind(kind: String, by: String, details: Pair<String, String>? = null): Pair<String, String> {
         val title = when (kind) {
             KIND_BOOKING -> "حجز جديد"
             KIND_PAYMENT -> "دفعة جديدة"
             KIND_TEST -> "إشعار تجريبي"
             else -> "تحديث في العيادة"
         }
-        // **مفيش «افتح التطبيق للتفاصيل» خلاص** (قراره 28/12 23:34: كل إشعار يعرّف نفسه).
-        // ولو اللي سجّل مش معروف، بنقولها بصراحة بدل نص عام مالوش معلومة.
+        val fromDetails = details?.takeIf {
+            it.first.isNotBlank() && it.second.isNotBlank() && it.second != "افتح التطبيق للتفاصيل"
+        }
+        if (fromDetails != null) return fromDetails.first to fromDetails.second
         val body = when {
             kind == KIND_TEST -> "لو شفت ده على شاشة الموبايل يبقى الإشعارات شغالة تمام"
             by.isBlank() -> "سجّله: حد تاني"
             kind == KIND_PAYMENT -> "سجّلها: $by"
             else -> "سجّله: $by"
         }
-        return title to body
+        val safeBody = body.ifBlank { "تحديث في العيادة" }
+        return title to safeBody
     }
 }

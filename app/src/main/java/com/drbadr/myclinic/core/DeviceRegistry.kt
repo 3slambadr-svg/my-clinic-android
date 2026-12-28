@@ -246,6 +246,9 @@ object DeviceRegistry {
         ClinicLiveService.stop(ctx)
         EventLog.clear(ctx)
         ReminderSchedule.cancel(ctx)
+        // الترحيل كمان: من غير حساب مفيش قراية ولا كتابة، والصحوة الساعية تفضل
+        // تفشل كل ساعة على الفاضي.
+        RolloverSchedule.cancel(ctx)
         // الفحص الدوري كمان: من غير حساب مفيش حاجة تتفحص، وتنبيهاته للمدير بس.
         HealthSchedule.cancel(ctx)
         SweepSchedule.cancel(ctx)

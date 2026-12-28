@@ -156,16 +156,32 @@ class RemindersTest {
         assertTrue(due.none { it.route == "supplies" })
     }
 
+    /**
+     * **بقى بالاسم والمبلغ** (قراره 28/12 23:34: «مديونية ← الاسم + المبلغ + كام يوم»).
+     * قبل كده كان «عندك N مريض متأخر — افتح الحسابات» والأسماء في السجل بس؛ والقرار ده
+     * هو نفسه اللي خلّى فحص S12 يسمح بالاسم والمبلغ في نص الإشعار.
+     *
+     * اللي لسه ممنوع ومايتغيّرش: **رقم موبايل** في نص الإشعار.
+     */
     @Test
-    fun debts_notification_carries_a_count_only() {
+    fun debts_notification_carries_the_names_and_the_amounts() {
         val overdue = listOf(patient("منى", "400 ج.م", 8), patient("أحمد", "250 ج.م", 40))
         val due = Reminders.evening(thursday, emptyList(), overdue, true, null, null, null)
         val debt = due.first { it.title == "تذكير مديونية" }
-        assertEquals("عندك 2 مريض متأخر — افتح الحسابات", debt.body)
-        assertFalse(debt.body.contains("منى"))
-        assertFalse(debt.body.contains("ج.م"))
+        assertEquals("منى 400 ج.م · 8 يوم، أحمد 250 ج.م · 40 يوم · متأخرين", debt.body)
+        assertFalse(debt.body.contains("010"))
         assertEquals(2, debt.details.size)
         assertTrue(debt.details[0].second.contains("ج.م"))
+    }
+
+    /** الأسماء بتتقص على أربعة والباقي بيتعدّ — الإشعار مايبقاش أطول من الشاشة. */
+    @Test
+    fun debts_notification_names_four_and_counts_the_rest() {
+        val overdue = (1..6).map { patient("م$it", "100 ج.م", 8) }
+        val due = Reminders.evening(thursday, emptyList(), overdue, true, null, null, null)
+        val debt = due.first { it.title == "تذكير مديونية" }
+        assertEquals("م1 100 ج.م · 8 يوم، م2 100 ج.م · 8 يوم، م3 100 ج.م · 8 يوم، م4 100 ج.م · 8 يوم وكمان 2 تاني · متأخرين", debt.body)
+        assertEquals(6, debt.details.size)
     }
 
     @Test
@@ -311,11 +327,11 @@ class RemindersTest {
 
     @Test
     fun payment_log_gives_the_doctor_details_and_the_assistant_name_and_amount() {
-        val doctor = EventDetails.payment(Role.ADMIN, "منى", "400 ج.م", "كاش", "أحمد")
+        val doctor = EventDetails.payment(true, "منى", "400 ج.م", "كاش", "أحمد")
         assertTrue(doctor.second.contains("كاش"))
         assertTrue(doctor.second.contains("سجّلها أحمد"))
 
-        val assistant = EventDetails.payment(Role.ASSISTANT, "منى", "400 ج.م", "كاش", "أحمد")
+        val assistant = EventDetails.payment(false, "منى", "400 ج.م", "كاش", "أحمد")
         assertEquals("دفعة جديدة — منى", assistant.first)
         // المساعد مابيشوفش مبلغ ولا طريقة — لا في إشعار ولا في السجل (`8da4775`).
         // التوقع القديم هنا كان `assertEquals("400 ج.م", assistant.second)`، يعني كان
@@ -327,7 +343,7 @@ class RemindersTest {
 
     @Test
     fun booking_log_names_the_patient_the_day_and_the_recorder() {
-        val line = EventDetails.booking(Role.ADMIN, "منى", "24/12/2026", "10:30", "حشو", "أحمد")
+        val line = EventDetails.booking(true, "منى", "24/12/2026", "10:30", "حشو", "أحمد")
         assertEquals("حجز جديد — منى", line.first)
         assertTrue(line.second.contains("24/12/2026"))
         assertTrue(line.second.contains("10:30"))
