@@ -243,6 +243,27 @@ class AppState(
         private set
 
     /**
+     * آخر نقطة لمس على الشاشة، نسبة من عرضها وارتفاعها.
+     *
+     * ملف المريض بيتفتح **من النقطة اللي الدكتور داس عليها**، مش من نص الشاشة:
+     * `scaleIn` من غير `transformOrigin` بيكبّر من المركز، فالكارت اللي في آخر
+     * القايمة كان بيفتح بتكبير جايب من النص — «تكبير عام» مش «الكارت فتح على
+     * الملف». النسبة بتتحسب من مقاس الشاشة لحظة اللمس، والافتراضي نص الشاشة.
+     */
+    var tapOrigin by mutableStateOf(androidx.compose.ui.graphics.TransformOrigin.Center)
+        internal set
+
+    /** بتتنده من مراقب اللمس في جذر التطبيق، في مرحلة Initial — قبل أي `clickable`. */
+    internal fun noteTap(x: Float, y: Float, w: Float, h: Float) {
+        if (w > 0f && h > 0f) {
+            tapOrigin = androidx.compose.ui.graphics.TransformOrigin(
+                (x / w).coerceIn(0f, 1f),
+                (y / h).coerceIn(0f, 1f)
+            )
+        }
+    }
+
+    /**
      * المستودع بيتغيّر بعد الدخول: قبل الدخول مفيش مستودع سحابي أصلاً، فمستحيل
      * شاشة تقرا بيانات عيادة من غير جلسة.
      */
@@ -1131,7 +1152,25 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         ) {
             // الخلفية الناعمة بتحت الأعمدة كلها: من غيرها الشفافية بتقرا لون مسطح،
             // والألواح الزجاجية مش هتلاقي حاجة تبان من وراها.
-            Box(Modifier.fillMaxSize()) {
+            Box(
+                Modifier.fillMaxSize().androidx.compose.ui.input.pointer.pointerInput(Unit) {
+                    // **اللمس بيتقرا في مرحلة Initial**، قبل ما أي `clickable` يستهلكه.
+                    // النقطة دي هي أصل حركة «الكارت فتح على الملف» — من غيرها الشاشة
+                    // بتكبر من نصها والحركة مالهاش علاقة بالكارت اللي اتلمس.
+                    awaitPointerEventScope {
+                        while (true) {
+                            val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                            val ch = e.changes.firstOrNull() ?: continue
+                            if (ch.pressed) {
+                                state.noteTap(
+                                    ch.position.x, ch.position.y,
+                                    size.width.toFloat(), size.height.toFloat()
+                                )
+                            }
+                        }
+                    }
+                }
+            ) {
             GlassBackdrop {
             Column(
                 Modifier.fillMaxSize().navigationBarsPadding()
@@ -1319,7 +1358,10 @@ fun Box2(state: AppState, instantMotion: Boolean = false) {
                     initialAlpha = m.enterAlpha
                 ) + androidx.compose.animation.scaleIn(
                     animationSpec = androidx.compose.animation.core.tween(m.durationMs, easing = ease),
-                    initialScale = m.enterScale
+                    initialScale = m.enterScale,
+                    // **من النقطة اللي اتلمست**، مش من مركز الشاشة: دي الحركة اللي
+                    // الدكتور بيحكم بيها («كارت المريض وهو بيفتح على الملف»).
+                    transformOrigin = state.tapOrigin
                 )
                 // شاشة فيها رقم فلوس: الشفافية بس — الرقم في مكانه من أول فريم.
                 MotionKind.FADE -> androidx.compose.animation.fadeIn(
