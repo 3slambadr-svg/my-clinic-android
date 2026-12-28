@@ -248,6 +248,8 @@ object DeviceRegistry {
         ReminderSchedule.cancel(ctx)
         // الفحص الدوري كمان: من غير حساب مفيش حاجة تتفحص، وتنبيهاته للمدير بس.
         HealthSchedule.cancel(ctx)
+        SweepSchedule.cancel(ctx)
+        ServicePrices.clear(ctx)
         NotificationCenter.cancelAll(ctx)
         AlertLog.clear(ctx)
         ReminderLog.clear(ctx)

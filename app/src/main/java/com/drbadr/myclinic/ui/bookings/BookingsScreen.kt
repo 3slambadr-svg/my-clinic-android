@@ -956,6 +956,9 @@ internal fun CheckoutDialog(
                 at = Instant.now()
             )
         }
+        // «زيارة من غير دفع» مابيتجدولش من هنا: الإشعار بيطلع من فحص على جهاز المدير
+        // ([com.drbadr.myclinic.core.SweepWorker])، عشان يوصل لما **المساعد** هو اللي
+        // يسجّل الزيارة بصفر فلوس — وهي الحالة اللي بتخسّر فلوس كل يوم.
         done = true
         onDone(text)
     }

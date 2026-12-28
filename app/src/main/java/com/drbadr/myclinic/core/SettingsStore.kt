@@ -258,7 +258,12 @@ object SettingsStore {
         write(
             "services",
             docId,
-            linkedMapOf("name" to name.trim(), "price" to price, "active" to active),
+            linkedMapOf(
+                "name" to name.trim(), "price" to price, "active" to active,
+                // **مين عدّل**: من غير السطر ده تغيير السعر مالوش صاحب، والإشعار
+                // اللي بيقول «مين غيّر» ماكانش هيعرف يقول. (`write` بيكتب updatedAt بس.)
+                "updatedBy" to (FirebaseAuth.getInstance().currentUser?.uid ?: "")
+            ),
             onDone
         )
     }

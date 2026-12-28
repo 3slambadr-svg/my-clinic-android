@@ -86,6 +86,7 @@ import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Session
 import com.drbadr.myclinic.core.unreadableDates
 import com.drbadr.myclinic.core.HealthSchedule
+import com.drbadr.myclinic.core.SweepSchedule
 import com.drbadr.myclinic.core.QueueWatch
 import com.drbadr.myclinic.core.queueBanner
 import com.drbadr.myclinic.core.SyncSchedule
@@ -879,6 +880,9 @@ class AppState(
         // فحص الأعطال كل نص ساعة: بيقول لما السحابة مابقاش حد بيقراها، أو الباكب
         // مابقاش بينجح، أو فيه خطأ مااتقالش — الحاجات اللي مالهاش مسار فشل بيبلّغ.
         HealthSchedule.ensure(ctx)
+        // فحص نص ساعة على بيانات السحابة: زيارة من غير دفع، وسعر خدمة اتغيّر.
+        // على جهاز المدير بس، وبيشتغل والتطبيق مقفول.
+        SweepSchedule.ensure(ctx)
         // بعد الدخول: طابور الحساب اللي داخل بيتجدول لوحده. من غير السطر ده، شغل
         // اتحفظ والسحابة مقفولة (أو مساعد خرج) بيفضل واقف لحد أول كتابة جديدة —
         // `SyncWorker` الدوري مابيلمسش `Outbox` خالص.

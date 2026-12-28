@@ -112,6 +112,20 @@ class RolloverWiringTest {
     }
 
     @Test
+    fun theSweepIsScheduledAndOwnedByTheManager() {
+        // «زيارة من غير دفع» و«سعر خدمة اتغيّر» بيطلعوا من فحص على جهاز المدير، مش من
+        // الشاشة اللي سجّلت — عشان يوصلوا لما المساعد هو اللي بيسجّل.
+        val appSrc = flat(source(app))
+        assertTrue("الفحص بيتجدول بعد الدخول", appSrc.contains("SweepSchedule.ensure(ctx)"))
+        val worker = flat(source("src/main/java/com/drbadr/myclinic/core/UnpaidVisitWatch.kt"))
+        assertTrue("وللمدير بس", worker.contains("if (!NotifyGate.isManager(app)) return Result.success()"))
+        assertTrue(
+            "وبيقرا زيارات النهاردة بالتاريخ مش createdAt",
+            worker.contains("whereEqualTo(\"date\", todayText)")
+        )
+    }
+
+    @Test
     fun everyDeleteWritesAnAuditRecord() {
         // مسح حجز ومسح دفعة ماكانش ليهم أي سجل خالص: الحذف بيتم على طول ومفيش مستند
         // بيفضل يقول إنه حصل ولا مين عمله. الدكتور طلب ٢٨/١٢ يعرف.

@@ -98,6 +98,7 @@ object EventFeed {
      */
     private const val EDITED = "patients"
 
+
     private val registrations = mutableListOf<ListenerRegistration>()
 
     @Volatile
