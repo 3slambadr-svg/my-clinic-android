@@ -304,8 +304,9 @@ class RemindersTest {
         assertEquals("دفعة جديدة", payment.first)
         assertTrue(payment.second.startsWith("سجّلها: أحمد"))
 
+        // النص العام اتشال بقراره 28/12: مفيش «افتح التطبيق للتفاصيل» في أي مسار.
         val anonymous = NotifyText.forKind(NotifyText.KIND_PAYMENT, "")
-        assertEquals("افتح التطبيق للتفاصيل", anonymous.second)
+        assertEquals("سجّله: حد تاني", anonymous.second)
     }
 
     @Test

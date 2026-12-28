@@ -80,13 +80,20 @@ object EventPoster {
         if (byUid.isBlank() || byUid == me()) return
         val by = userName(ctx, byUid)
         val name = patientName(ctx, text(doc, "patientId"))
+        val amount = money(doc.get("amount"))
+        // **الإشعار بيقول الاسم والمبلغ ومين** (قراره 28/12 23:34). كان
+        // «افتح التنبيهات للتفاصيل» والمبلغ في السجل بس.
+        val body = listOf(name.ifBlank { "على حساب" }, amount, "سجّله " + by.ifBlank { "حد تاني" })
+            .filter { it.isNotBlank() }
+            .joinToString(" · ")
+        if (body.isBlank()) return
         NotificationCenter.reminder(
             ctx,
             "disc:" + doc.id,
             "خصم جديد",
-            if (by.isBlank()) "افتح التنبيهات للتفاصيل" else "سجّله: " + by + " — افتح التنبيهات للتفاصيل",
+            body,
             "accounts",
-            listOf(("خصم — " + name.ifBlank { "على حساب" }) to money(doc.get("amount")))
+            listOf(("خصم — " + name.ifBlank { "على حساب" }) to amount)
         )
     }
 
@@ -97,11 +104,14 @@ object EventPoster {
         val fresh = isNew(text(doc, "createdAt"), text(doc, "updatedAt"))
         val title = if (fresh) "ملف مريض جديد" else "تعديل في ملف مريض"
         val line = (if (fresh) "أضاف ملف: " else "عدّل ملف: ") + name.ifBlank { "من غير اسم" }
+        // نفس القاعدة: الاسم ومين، في الإشعار مش في السجل بس.
+        val body = listOf(line, "سجّله " + by.ifBlank { "حد تاني" }).joinToString(" · ")
+        if (body.isBlank()) return
         NotificationCenter.reminder(
             ctx,
             "pat:" + doc.id + ":" + text(doc, "updatedAt"),
             title,
-            if (by.isBlank()) "افتح التنبيهات للتفاصيل" else "سجّله: " + by + " — افتح التنبيهات للتفاصيل",
+            body,
             "patients",
             listOf(line to ("سجّله: " + by).trim())
         )
@@ -165,7 +175,13 @@ object EventPoster {
         return Fmt.date(parsed)
     }
 
-    private fun money(raw: Any?): String = Fmt.money((raw as? Number)?.toDouble() ?: 0.0)
+    private fun money(raw: Any?): String {
+        val value = (raw as? Number)?.toDouble() ?: return ""
+        // Missing or invalid numbers must not become a plausible zero, and a negative
+        // value must not be shown as positive because Money.textOf formats absolute value.
+        if (!value.isFinite() || value < 0.0) return ""
+        return Fmt.money(value)
+    }
 
     /** الدفعة مابتحملش اسم المريض في المستند — قراية واحدة للمريض، ومش أكتر. */
     private suspend fun patientName(ctx: Context, id: String): String {

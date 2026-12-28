@@ -284,6 +284,12 @@ def main():
                 if arg not in ("title", "body"):
                     bad.append("%s puts %r into the notification text instead of the builder's output"
                                % (rel, arg))
+            # **النص العام ممنوع** (قراره 28/12 23:34: كل إشعار يعرّف نفسه). الفحص
+            # القديم كان بيبص على أسماء المتغيرات بس، فمسار «افتح التطبيق للتفاصيل»
+            # كان بيعدّي وهو مخالف. دلوقتي الجملة نفسها ممنوعة في أي ملف إشعار.
+            for lit in ("افتح التطبيق للتفاصيل", "افتح التنبيهات للتفاصيل"):
+                if lit in code:
+                    bad.append("%s still sends the generic line %r" % (rel, lit))
             for m in re.finditer(r'\$\{?([A-Za-z_][A-Za-z0-9_]*)', code):
                 tok = m.group(1)
                 # الأرقام والأسماء مسموحة بقراره؛ **رقم الموبايل لأ** — ده اللي بيتسرّب

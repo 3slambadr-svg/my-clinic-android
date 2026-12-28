@@ -84,6 +84,8 @@ object NotificationCenter {
         // فالإشعار والسجل مابيفترقوش.
         val (title, body) = log ?: NotifyText.forKind(kind, by)
         AlertLog.record(ctx, log?.first ?: title, log?.second ?: body)
+        // مفيش حاجة تتقال = مفيش إشعار. إشعار فاضي أسوأ من مفيش إشعار.
+        if (body.isBlank()) return
         deliver(ctx, channelFor(kind), title, body, route.ifBlank { routeFor(kind) }, nextId(ctx))
     }
 
