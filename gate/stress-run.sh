@@ -24,9 +24,11 @@ mkdir -p results/stress/xml
 cp -r app/build/outputs/androidTest-results/connected/. results/stress/xml/ 2>/dev/null
 
 # الصور: الاختبارات بتكتبها في files/stress جوه التطبيق، والـrun-as هو الطريق المسموح.
+adb exec-out run-as com.drbadr.myclinic.demo ls -l files/stress > results/stress/shots-listing.txt 2>&1
 adb exec-out run-as com.drbadr.myclinic.demo sh -c 'cd files && tar -cf - stress' > /tmp/stress-shots.tar 2>/dev/null
 mkdir -p results/stress/shots
 tar -xf /tmp/stress-shots.tar -C results/stress/shots 2>/dev/null
+find results/stress/shots -type f | sed 's/^/shot: /' >> results/stress/shots-listing.txt
 
 adb exec-out screencap -p > results/stress/final.png 2>/dev/null
 

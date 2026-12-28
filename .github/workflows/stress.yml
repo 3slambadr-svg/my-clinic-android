@@ -112,7 +112,7 @@ jobs:
           git config user.email "ci@users.noreply.github.com"
           rm -rf /tmp/stress-evidence
           mkdir -p /tmp/stress-evidence
-          cp -r results/stress/. /tmp/stress-evidence/ 2>/dev/null || true
+          tar -cf - --exclude='run-*' -C results/stress . 2>/dev/null | tar -xf - -C /tmp/stress-evidence 2>/dev/null || true
           rm -rf "results/stress/run-${GITHUB_RUN_ID}"
           mkdir -p "results/stress/run-${GITHUB_RUN_ID}"
           cp -r /tmp/stress-evidence/. "results/stress/run-${GITHUB_RUN_ID}/" 2>/dev/null || true

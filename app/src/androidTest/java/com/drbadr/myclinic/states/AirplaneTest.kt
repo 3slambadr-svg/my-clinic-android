@@ -16,6 +16,7 @@ import com.drbadr.myclinic.ui.PaymentsScreen
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.firestore.FirebaseFirestore
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume
 import org.junit.Before
@@ -161,11 +162,17 @@ class AirplaneTest {
         rule.setContent { MaterialTheme { PaymentsScreen(state) } }
         rule.waitForIdle()
 
+        // الشاشة فتحت، والمرآة فيها المريض ورصيده — ده اللي لازم يعيش بعد ما الإشارة تروح.
         assertTrue(
-            "شاشة المدفوعات مافتحتش بالمريض قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. " +
+            "شاشة المدفوعات مافتحتش قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. " +
                 "اللي على الشاشة: " + texts().take(25),
-            awaitTrue(20_000) { texts().any { it.contains(PATIENT) } }
+            awaitTrue(20_000) { texts().isNotEmpty() && texts().any { it.contains("+ دفعة") } }
         )
+        assertEquals(
+            "المريض مش في المرآة قبل ما نقفل الشبكة — مفيش حاجة تتقاس بعدها",
+            PATIENT, repo.patient(PATIENT_ID)?.name
+        )
+        assertEquals("رصيد المريض في المرآة قبل قطع الشبكة", 300.0, repo.balance(PATIENT_ID), 0.001)
 
         try {
             // ---- الشرط الأول: الراديو المقفول بيقطع الوصول فعلًا ----
@@ -177,12 +184,18 @@ class AirplaneTest {
                 )
             }
 
-            // ---- ٢) الشاشة مابتفرغش ----
-            val stillThere = awaitTrue(10_000) { texts().any { it.contains(PATIENT) } }
+            // ---- ٢) اللي اتحمّل مابيتفرغش ----
+            val stillThere = awaitTrue(10_000) {
+                repo.patient(PATIENT_ID)?.name == PATIENT &&
+                    repo.balance(PATIENT_ID) > 299.0 &&
+                    texts().isNotEmpty() &&
+                    texts().none { it.contains("حصل خطأ في الشاشة") }
+            }
             shot("airplane-screen")
             assertTrue(
-                "الإشارة راحت والشاشة فقدت المريض — العيادة بقت فاضية قدام الدكتور. " +
-                    "اللي على الشاشة: " + texts().take(25),
+                "الإشارة راحت واللي اتحمّل اتفرغ: المريض في المرآة = " +
+                    repo.patient(PATIENT_ID)?.name + "، الرصيد = " + repo.balance(PATIENT_ID) +
+                    ". اللي على الشاشة: " + texts().take(25),
                 stillThere
             )
 

@@ -75,14 +75,18 @@ class StorageFailureTest {
     @Test
     fun aPaymentThatCannotReachTheDiskIsNeverSilent() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
-        FirebaseApp.initializeApp(
-            ctx,
-            FirebaseOptions.Builder()
-                .setApplicationId("1:000000000000:android:storage")
-                .setProjectId("demo-clinic")
-                .setApiKey("offline-only")
-                .build()
-        )
+        // تطبيق فايربيز واحد بس في العملية: AirplaneTest بيعمل الـDEFAULT، والتاني بيرمي
+        // «FirebaseApp name [DEFAULT] already exists!» — وده كان فشل هارنس مش فشل تطبيق.
+        if (FirebaseApp.getApps(ctx).isEmpty()) {
+            FirebaseApp.initializeApp(
+                ctx,
+                FirebaseOptions.Builder()
+                    .setApplicationId("1:000000000000:android:storage")
+                    .setProjectId("demo-clinic")
+                    .setApiKey("offline-only")
+                    .build()
+            )
+        }
 
         Outbox.init(ctx)
         Outbox.clear()
