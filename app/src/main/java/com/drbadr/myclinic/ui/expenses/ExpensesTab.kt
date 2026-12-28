@@ -51,6 +51,7 @@ import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
+import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.refuse
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.Route
@@ -99,7 +100,12 @@ internal fun parseMonthText(text: String): YearMonth? {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ExpensesTab(state: AppState) {
-    if (!state.identity.can("expenses")) {
+    // الحارس كان `can("expenses")` لوحده، فاللي مفتاحه «المصروفات» بس (من غير «الحسابات»
+    // ولا «شوف الأسعار والأرصدة») كان بيشوف كل مصروف وكل إجمالي شهر — والشاشة دي أرقام
+    // فلوس من أول سطر لآخره. الاتنين مطلوبين: «المصروفات» بتفتح الشاشة، و«الفلوس» بتفتح
+    // أرقامها. الشرط ده **بيضيّق** مش بيوسّع: صاحب «شوف الأسعار» لوحده مكانش بيدخلها قبل
+    // كده ومش هيدخلها بعد كده.
+    if (!state.identity.can("expenses") || !state.identity.canSeeMoney()) {
         ExpensesRefusal(state)
         return
     }

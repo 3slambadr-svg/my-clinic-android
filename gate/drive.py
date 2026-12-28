@@ -4099,6 +4099,137 @@ def check_consistency():
               "every verdict agrees with the tree it recorded", d, synthetic=True)
 
 
+# ---------------------------------------------------------------- what the eye's shot contains
+#
+# A picture taken for the eye has one job: contain the thing it is evidence for. C08's
+# «shot_after» did not. The home list is one `Column` with `verticalScroll` (`Screens.kt:291`),
+# so every card is composed whatever the scroll position; `find_scroll` therefore finds
+# «متابعات قريبة» with **zero** swipes and the shutter fires wherever the previous path left the
+# page. And the page keeps its position between paths (`rememberKeptScroll("screens:1")`, and the
+# offset now survives the process), so that place is different on every run. A screenshot that is
+# off by a screen still looks like evidence, which is worse than no screenshot at all.
+#
+# So the frame is measured, not counted: read the header's bounds out of the tree, move the
+# content by the distance that puts it in a target band, and refuse the shot unless the due-date
+# badge itself is inside the window.
+
+# The badge's own text, whole: a day word with an optional numeric date. A loose match on a date
+# would also pass on the header «النهاردة (2)» and on a card's line «متحوّل من 21/12/2026», and
+# neither of them is the badge this shot exists to show.
+BADGE_RE = re.compile(
+    r"^(النهاردة|بكره|السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة)( \d{2}/\d{2}/\d{4})?$")
+
+
+def _rect(b):
+    """`bounds` as four signed ints. `center()`'s pattern has no minus sign, so a node scrolled
+    above the top of the window reads there as if it were below it."""
+    m = re.match(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", b or "")
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def _drag(dy, dur=600):
+    """Move the content by `dy` px; positive scrolls the page down (the content comes up).
+    Slow on purpose: the loop that calls this measures what happened and corrects, and a fling
+    would overshoot the correction as well."""
+    h, x = screen_height(), screen_width() // 2
+    y1 = int(h * 0.62)
+    y2 = max(int(h * 0.10), min(int(h * 0.92), y1 - int(dy)))
+    sh("input", "swipe", str(x), str(y1), str(x), str(y2), str(dur))
+    time.sleep(0.8)
+
+
+def frame_card(title, target=0.20, tries=12):
+    """Put `title` near the top of the window with one of its cards under it. (ok, why).
+
+    `why` is written next to the screenshot, so a frame that is off can be read as off without
+    re-running anything.
+    """
+    w, h = screen_width(), screen_height()
+    # 12%..32%: فوق 9% من الشاشة بيعدّي تحتها الهيدر العايم (docs/layout-predictions.md
+    # بيقصّ اللي فوق 9% واللي تحت 14% من المسح لنفس السبب)، وتحت 32% بيسيب مكان لكارت كامل.
+    band = (int(h * 0.12), int(h * 0.32))
+    goal = int(h * target)
+    landed = None
+    # القايمة بتفتكر مكان السكرول بين المسارات، فالسحب لتحت الأول عشان نبدأ من أولها.
+    for _ in range(6):
+        swipe_down()
+    for _ in range(tries):
+        nodes, _ = parse(ui())
+        head = None
+        for n in nodes:
+            if (n["text"] or "").strip().startswith(title):
+                r = _rect(n["bounds"])
+                if r:
+                    head = r
+                    break
+        if head is None:
+            swipe_up()
+            continue
+        cy = (head[1] + head[3]) // 2
+        badges = []
+        for n in nodes:
+            if not BADGE_RE.match((n["text"] or "").strip()):
+                continue
+            r = _rect(n["bounds"])
+            if r and r[1] >= head[3] and r[0] >= 0 and r[1] >= 0 and r[2] <= w and r[3] <= h:
+                badges.append(r)
+        if band[0] <= cy <= band[1]:
+            if badges:
+                return True, ("«%s» y=%d in %d..%d; badge %s inside %dx%d"
+                              % (title, cy, band[0], band[1], badges[0], w, h))
+            landed = cy
+            # العنوان في مكانه والشارة لسه تحت الحد: نرفع الكارت شوية ونبص تاني،
+            # بدل ما نقرر إن مفيش شارة والكارت أصلاً مالوش أول سطر في الفريم.
+            _drag(int(h * 0.10))
+            continue
+        _drag(cy - goal)
+    if landed is not None:
+        return False, ("«%s» framed at y=%d but no due-date badge is inside %dx%d"
+                       % (title, landed, w, h))
+    return False, "«%s» never landed in %d..%d after %d moves" % (title, band[0], band[1], tries)
+
+
+def _theme_row():
+    """What the drawer's theme row says now: «الوضع الليلي» in the light theme, «الوضع النهاري»
+    in the dark one. None when the drawer is not up."""
+    t = texts(ui())
+    for word in ("الوضع النهاري", "الوضع الليلي"):
+        if any(word in x for x in t):
+            return word
+    return None
+
+
+def set_theme(dark):
+    """Put the app in the theme the picture needs, and prove the switch moved.
+
+    The switch is a row inside the drawer, and tapping it does not close the drawer (`Shell.kt`
+    gives that row `toggleDark()` and nothing else). The forward tap used to be made from the
+    home screen, where the row is not composed at all: `tap_first` found nothing, raised nothing,
+    and the file named «night» was the day screen saved under another name. A picture that lies
+    about its own theme is the one thing this check cannot produce.
+    """
+    want = "الوضع الليلي" if dark else "الوضع النهاري"
+    for _ in range(3):
+        ensure_home()
+        # زرار الدرج في الهيدر ووصفه «القائمة» (`Shell.kt:226`)، و«المزيد» بديل لو الزر
+        # مش في الشجرة.
+        if not tap_first(["القائمة", "المزيد"], wait=1.6, swipes=1):
+            return False
+        row = _theme_row()
+        if row is None:
+            # الدرج مافتحش. مفيش BACK هنا: على الرئيسية BACK بيقفل التطبيق.
+            continue
+        if row != want:
+            tap_first([row], wait=1.8, swipes=0)
+            row = _theme_row()
+        # الصف بيقلب الوضع ومابيقفلش الدرج، فالقفل بـBACK بعد ما نتأكد من الصف.
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.2)
+        if row == want:
+            return True
+    return False
+
+
 def check_eye_shots():
     """ست صور للعين، من غير أي حكم على الشكل.
 
@@ -4109,14 +4240,22 @@ def check_eye_shots():
     **الدارك كان بيضيع:** النسخة القديمة كانت بترجّع النهاري بعد صورة الليل مباشرة، فالمصروفات
     والقفل كانوا بيتصوّروا **نهار** والاسم مابيقولش كده. يعني «الدارك شغال» مكانش مقيس، كان
     مستنتج من صورة واحدة — وأي حكم على الدارك من الصور دي كان حكم على النهار.
-    دلوقتي كل شاشة ليها صورة في الوضعين، والرجوع للنهاري بيتأكد بنفسه: `tap_first` بترجع
-    التسمية اللي داست عليها، ووجود «الوضع النهاري» في الدرج هو الدليل إننا كنا في الليل.
-    لو الرجوع فشل، صور النهار بتتكتب **ناقصة** مش بتتكتب باسم غلط.
+    دلوقتي كل شاشة ليها صورة في الوضعين، والتبديل بيتأكد من صف الدرج نفسه في الاتجاهين.
+
+    **والفريم مقيس مش معدود:** الرئيسية `Column` بـ`verticalScroll`، فكل الكروت متكوّنة أي كان
+    مكان السكرول، و`find_scroll` بيلاقي «متابعات قريبة» **بصفر سحبات** — فالصورة كانت بتتاخد من
+    المكان اللي المسار اللي قبله ساب الصفحة فيه (والسكرول بقى محفوظ على الديسك كمان). دلوقتي
+    العنوان بيتقاس بالبكسل وبيتحرّك للمكان الصح، والصورة مابتتاخدش غير لما **الشارة نفسها**
+    تبقى جوه النافذة.
 
     **مابيدّيش PASS ولا FAIL على التخطيط** — لو صورة ناقصة بيتكتب اسمها في الـdetail والحكم
     NOT-TESTED، عشان أداة تصوير وقعت ماتبقاش عيب تطبيق.
+
+    الرقم C31 مش C30: الـC30 على الشجرة دي محجوز لفحص «البناء الحقيقي بيوصل لشاشة الدخول»
+    (`guarded(run_real, "C30", "real_build_reaches_signin")`)، والفحصين كانوا بيكتبوا في نفس
+    مجلد الأدلة ويطلعوا رقم واحد مرتين في الملخص.
     """
-    d = os.path.join(OUT, "C30")
+    d = os.path.join(OUT, "C31")
     os.makedirs(d, exist_ok=True)
     names = [
         ("home-followups-day.png", "الرئيسية عند «متابعات قريبة» نهار"),
@@ -4126,84 +4265,94 @@ def check_eye_shots():
         ("lock-screen-night.png", "شاشة القفل في الوضع الليلي"),
         ("lock-screen-day.png", "شاشة القفل نهار"),
     ]
-    got = {}
+    got, why = {}, {}
 
-    def save(name):
+    def save(name, framed=None):
+        """Shoot only when what the picture is evidence for was measured on screen."""
         path = os.path.join(d, name)
+        if framed is not None and not framed[0]:
+            got[name] = False
+            why[name] = framed[1]
+            note("EYE %s not taken: %s" % (name, framed[1]))
+            return
         try:
             shot(path)
         except Exception as e:
             note("EYE shot %s failed: %s" % (name, e))
         got[name] = os.path.isfile(path) and os.path.getsize(path) > 1024
+        if framed is not None and got[name]:
+            # مكان العنوان والشارة بالبكسل جانب الصورة: إنسان يقدر يقول إن الفريم غلط
+            # من غير ما يعيد تشغيل حاجة.
+            with open(os.path.join(d, name[:-4] + ".frame.txt"), "w", encoding="utf-8") as f:
+                f.write(framed[1] + "\n")
 
     def home_followups():
         ensure_home()
-        find_scroll("متابعات قريبة", max_swipes=5)
+        return frame_card("متابعات قريبة")
 
     def open_expenses():
         ensure_home()
-        tap_first(["القائمة"], wait=2.0, swipes=2)
+        tap_first(["القائمة", "المزيد"], wait=2.0, swipes=2)
         tap_first(["المصروفات"], wait=2.0, swipes=3)
+        up = [x for x in texts(ui()) if "المصروفات" in x]
+        return bool(up), "«المصروفات» is on the screen" if up else "the expenses screen never opened"
 
+    def shoot_home(name, theme_ok):
+        save(name, home_followups() if theme_ok
+             else (False, "the app was not in the theme this picture is named after"))
+
+    def shoot_lock(name, theme_ok):
+        locked, why_lock = lock_app(CFG["lock"])
+        save(name, (bool(locked) and theme_ok, why_lock))
+        dismiss_keyguard()
+
+    # نهار
+    _theme_ok = set_theme(False)
+    if not _theme_ok:
+        note("EYE the day shots were not taken: the drawer never offered «الوضع النهاري»/«الوضع "
+             "الليلي» in a state the app agreed with")
     try:
-        home_followups()
-        save("home-followups-day.png")
+        shoot_home("home-followups-day.png", _theme_ok)
     except Exception as e:
         note("EYE home day failed: %s" % e)
     try:
-        tap_first(["الوضع الليلي", "🌙"], wait=2.0, swipes=3)
-        home_followups()
-        save("home-followups-night.png")
+        save("expenses-screen-day.png", open_expenses() if _theme_ok
+             else (False, "the app was not in the day theme"))
     except Exception as e:
-        note("EYE night failed: %s" % e)
+        note("EYE expenses day failed: %s" % e)
     try:
-        open_expenses()
-        save("expenses-screen-night.png")
+        shoot_lock("lock-screen-day.png", _theme_ok)
+    except Exception as e:
+        note("EYE lock day failed: %s" % e)
+    # ليل
+    _theme_ok = set_theme(True)
+    if not _theme_ok:
+        note("EYE the night shots were not taken: the drawer never flipped to «الوضع النهاري», "
+             "so a picture labelled «ليل» would be a guess")
+    try:
+        shoot_home("home-followups-night.png", _theme_ok)
+    except Exception as e:
+        note("EYE home night failed: %s" % e)
+    try:
+        save("expenses-screen-night.png", open_expenses() if _theme_ok
+             else (False, "the app was not in the night theme"))
     except Exception as e:
         note("EYE expenses night failed: %s" % e)
     try:
-        lock_app(CFG["lock"])
-        save("lock-screen-night.png")
-        dismiss_keyguard()
+        shoot_lock("lock-screen-night.png", _theme_ok)
     except Exception as e:
         note("EYE lock night failed: %s" % e)
-    # الرجوع للنهاري **مش** خطوة شكلية: صور النهار اللي بعدها بتتسمّى نهار، فلازم نتأكد
-    # إننا في النهار فعلًا. `tap_first` بترجع التسمية اللي داست عليها أو None، ووجود
-    # «الوضع النهاري» في الدرج هو الدليل إن التطبيق كان في الليل. لو مالقاهاش، الصورتين
-    # دول بيتكتبوا ناقصين — أحسن من صورة ليل باسم «نهار».
-    back_to_day = None
-    try:
-        ensure_home()
-        tap_first(["القائمة"], wait=2.0, swipes=2)
-        back_to_day = tap_first(["الوضع النهاري"], wait=2.0, swipes=3)
-    except Exception as e:
-        note("EYE return to day failed: %s" % e)
-    if back_to_day:
-        try:
-            open_expenses()
-            save("expenses-screen-day.png")
-        except Exception as e:
-            note("EYE expenses day failed: %s" % e)
-        try:
-            lock_app(CFG["lock"])
-            save("lock-screen-day.png")
-            dismiss_keyguard()
-        except Exception as e:
-            note("EYE lock day failed: %s" % e)
-    else:
-        note(
-            "EYE the day shots were not taken: the drawer never offered «الوضع النهاري», so the "
-            "app was not in night mode when this ran and a picture labelled «نهار» would be a guess"
-        )
+    # نرجع نهار في الآخر عشان المسار اللي بعده مايلاقيش التطبيق ليل.
+    set_theme(False)
 
     missing = [n for n, _ in names if not got.get(n)]
-    detail = "ست صور: " + " · ".join("%s %s" % (label, "موجودة" if got.get(n) else "ناقصة")
-                                       for n, label in names)
+    detail = "ست صور: " + " · ".join(
+        "%s %s" % (label, "موجودة" if got.get(n) else ("مرفوضة — " + why[n] if n in why else "ناقصة"))
+        for n, label in names)
     if missing:
-        check("C30", "eye_shots", "NOT-TESTED", detail + " — ناقص: " + ", ".join(missing), d, env=True)
+        check("C31", "eye_shots", "NOT-TESTED", detail + " — ناقص: " + ", ".join(missing), d, env=True)
     else:
-        check("C30", "eye_shots", "PASS", detail, d)
-
+        check("C31", "eye_shots", "PASS", detail, d)
 
 def check_evidence():
     d = os.path.join(OUT, "C15")

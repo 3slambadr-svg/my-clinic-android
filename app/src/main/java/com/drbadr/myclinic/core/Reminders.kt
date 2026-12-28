@@ -130,10 +130,16 @@ object Reminders {
         val today = now.toLocalDate()
         val out = mutableListOf<Reminder>()
         if (isSuppliesDay(now.dayOfWeek)) out.add(suppliesReminder(today, supplies))
-        if (accountsAllowed) debtsReminder(overdue)?.let { out.add(it) }
-        if (day != null) out.add(dayReminder(today, day))
-        if (week != null && now.dayOfWeek == DayOfWeek.SATURDAY) out.add(weekReminder(week))
-        if (month != null && now.dayOfMonth == 1) out.add(monthReminder(month))
+        // **الفلوس تخص اللي مسموح له بالفلوس.** التلات تذكيرات اللي تحت كلهم أرقام: تقرير
+        // اليوم فيه المحصّل، والأسبوع والشهر فيهم الإجماليات والصافي. الحارس كان على
+        // المديونية بس، فمساعد مفتاحه «الحسابات» مقفول كان بيوصله الساعة ٩ بالليل
+        // «محصّل النهاردة 1,250 ج.م» — رقم مالوش شغل عنده أصلاً.
+        if (accountsAllowed) {
+            debtsReminder(overdue)?.let { out.add(it) }
+            if (day != null) out.add(dayReminder(today, day))
+            if (week != null && now.dayOfWeek == DayOfWeek.SATURDAY) out.add(weekReminder(week))
+            if (month != null && now.dayOfMonth == 1) out.add(monthReminder(month))
+        }
         return out
     }
 

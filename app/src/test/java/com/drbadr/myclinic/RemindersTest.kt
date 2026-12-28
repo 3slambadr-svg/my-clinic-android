@@ -194,7 +194,7 @@ class RemindersTest {
 
     @Test
     fun daily_report_is_numbers_only() {
-        val due = Reminders.evening(thursday, emptyList(), emptyList(), false, day(), null, null)
+        val due = Reminders.evening(thursday, emptyList(), emptyList(), true, day(), null, null)
         val report = due.first { it.title == "تقرير اليوم" }
         assertEquals("محصّل النهاردة 1,250 ج.م · حجوزات 8 · مستنيين الدكتور 2", report.body)
         assertEquals("day-2026-12-24", report.key)
@@ -207,18 +207,18 @@ class RemindersTest {
             LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 26),
             "9,000 ج.م", "2,000 ج.م", "7,000 ج.م"
         )
-        assertTrue(Reminders.evening(thursday, emptyList(), emptyList(), false, null, week, null)
+        assertTrue(Reminders.evening(thursday, emptyList(), emptyList(), true, null, week, null)
             .none { it.title == "تقرير الأسبوع" })
-        assertTrue(Reminders.evening(saturday, emptyList(), emptyList(), false, null, week, null)
+        assertTrue(Reminders.evening(saturday, emptyList(), emptyList(), true, null, week, null)
             .any { it.title == "تقرير الأسبوع" })
 
         val month = PeriodNumbers(
             LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
             "40,000 ج.م", "9,000 ج.م", "31,000 ج.م"
         )
-        assertTrue(Reminders.evening(thursday, emptyList(), emptyList(), false, null, null, month)
+        assertTrue(Reminders.evening(thursday, emptyList(), emptyList(), true, null, null, month)
             .none { it.title == "تقرير الشهر" })
-        assertTrue(Reminders.evening(at(2027, 1, 1, 21), emptyList(), emptyList(), false, null, null, month)
+        assertTrue(Reminders.evening(at(2027, 1, 1, 21), emptyList(), emptyList(), true, null, null, month)
             .any { it.title == "تقرير الشهر" })
     }
 
@@ -233,7 +233,7 @@ class RemindersTest {
             LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 26),
             "2,000 ج.م", "2,800 ج.م", Money.netText(-80000L)
         )
-        val body = Reminders.evening(saturday, emptyList(), emptyList(), false, null, week, null)
+        val body = Reminders.evening(saturday, emptyList(), emptyList(), true, null, week, null)
             .first { it.title == "تقرير الأسبوع" }.body
         assertTrue(body, body.contains("عجز 800 ج.م"))
         assertFalse("ممنوع إشارة سالب في نص بيتشبع: $body", body.contains("-") || body.contains("−"))
