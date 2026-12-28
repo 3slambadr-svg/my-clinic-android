@@ -432,6 +432,15 @@ private fun StatTile(
         color = tint,
         border = BorderStroke(1.dp, border)
     ) {
+        // **سطر الشرح على 2.0 بياخد اللي هو محتاجه، ومابيتقصش.**
+        // المقيس على جهاز (رن 52036848767، api34-small، 768px، خط 2.0): الخلية تلت
+        // الصندوق = صندوق 184x110 للعنوان وللشرح، و«مفيش مرضى · 200 ج.م في المتابعة»
+        // طلع `overflowH=true` — يعني النص محتاج أكتر من السطرين اللي السقف سامح بيهم
+        // فاتقص. السقف بيفضل 2 تحت 1.5 (زي StoreMoneyBlock): على 1.0 الشكل بالحرف
+        // زي ما هو، والفرق بيبدأ من 1.5.
+        // العنوان فوقه سايبه على 2: «إجمالي المديونيات» و«المحصل النهاردة» طلعوا
+        // 184x110 في نفس الرن من غير أي قص.
+        val wrapAll = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
         Column(Modifier.padding(horizontal = 10.dp, vertical = 9.dp)) {
             Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 10.sp), color = ink, maxLines = 2)
             Spacer(Modifier.height(2.dp))
@@ -442,7 +451,12 @@ private fun StatTile(
                 }
             }
             if (hint.isNotBlank()) {
-                Text(hint, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 10.sp), color = ink, maxLines = 2)
+                Text(
+                    hint,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 10.sp),
+                    color = ink,
+                    maxLines = if (wrapAll) Int.MAX_VALUE else 2
+                )
             }
         }
     }

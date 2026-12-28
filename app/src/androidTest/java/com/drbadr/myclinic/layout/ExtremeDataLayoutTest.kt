@@ -26,6 +26,11 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
      */
     private fun checkQueueRows(screen: String) {
         listOf(Extreme.LONG_AR, Extreme.MIXED).forEach { name ->
+            // `LazyColumn` مابيكومبوزش الصف اللي تحت الڤيوبورت، فغياب الاسم من الشجرة مش
+            // دليل إن الصف مش موجود. بنسحب الليستة الأول، زي ما `patientsRow…` بيعمل — من
+            // غير السحب ده البندين 5 و6 كانوا بيقولوا «مش على الشاشة» للأبد ومش بيقيسوا
+            // الإصلاح أصلاً.
+            if (flatten().none { textOf(it) == name }) scrollToText(name)
             if (flatten().none { textOf(it) == name }) {
                 problem("$screen at font ${config().fontScale}: «$name» is nowhere on the screen — the row was not created, or the screen does not draw it")
                 return@forEach
