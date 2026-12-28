@@ -432,6 +432,21 @@ abstract class LayoutTestBase {
         shell("wm density reset").onFailure { log("restore wm density failed: ${it.message}") }
         Thread.sleep(1500)
         runCatching { rule.activityRule.scenario.recreate() }
+        // A reset nobody read back is a reset nobody knows happened. If the device keeps the
+        // big font or the overridden size, the NEXT class in the same lane measures a screen
+        // that is not the one its name says — and that shows up as a mystery layout defect,
+        // not as a harness fault. So read the values back and say whether they came home.
+        val font = shell("settings get system font_scale").getOrNull()?.trim()
+        val size = shell("wm size").getOrNull()?.trim()?.lines()?.joinToString(" ")?.trim()
+        val density = shell("wm density").getOrNull()?.trim()?.lines()?.joinToString(" ")?.trim()
+        val applied = runCatching { config().fontScale }.getOrNull()
+        val fontHome = font?.toFloatOrNull()?.let { kotlin.math.abs(it - 1.0f) <= 0.05f } == true
+        val sizeHome = size != null && !size.contains("Override")
+        val densityHome = density != null && !density.contains("Override")
+        log(
+            "RESTORE font=$font applied=$applied size=[$size] density=[$density] " +
+                "ok=${fontHome && sizeHome && densityHome}"
+        )
     }
 
     // ------------------------------------------------------------------ shots
@@ -564,6 +579,57 @@ abstract class LayoutTestBase {
             Thread.sleep(150)
         }
         log("SETTLE $what: still changing after ${timeoutMs}ms — measuring anyway")
+        return false
+    }
+
+    /**
+     * Waits until the PIXELS stop moving, not until the text stops changing.
+     *
+     * [settleScreen] polls the semantics tree, and a theme switch (day/night) keeps every
+     * text identical while the window is still cross-fading. A capture taken in that gap
+     * measures a colour that no longer exists once the fade lands — which is how the same
+     * band can read 1 on one capture and 17 on the next and nobody knows which is real.
+     *
+     * The fingerprint is a coarse grid of luminance samples, so a still ripple or a
+     * blinking caret on a two-pixel line does not keep this waiting until the timeout.
+     */
+    protected fun awaitSteadyFrame(what: String, timeoutMs: Long = 3_000): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        var previous = -1L
+        var stable = 0
+        var tries = 0
+        while (System.currentTimeMillis() < deadline) {
+            tries++
+            val bmp = runCatching {
+                InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+            }.getOrNull()
+            if (bmp == null) {
+                log("FRAME $what: the screen could not be captured on try $tries")
+                return false
+            }
+            var sum = 0L
+            var n = 0
+            var y = 0
+            while (y < bmp.height) {
+                var x = 0
+                while (x < bmp.width) {
+                    val c = bmp.getPixel(x, y)
+                    sum += ((c shr 16 and 0xFF) * 299 + (c shr 8 and 0xFF) * 587 + (c and 0xFF) * 114) / 1000
+                    n++
+                    x += 17
+                }
+                y += 23
+            }
+            val fp = if (n == 0) -1L else sum / n
+            stable = if (fp == previous) stable + 1 else 0
+            if (stable >= 2) {
+                log("FRAME $what steady after $tries captures")
+                return true
+            }
+            previous = fp
+            Thread.sleep(120)
+        }
+        log("FRAME $what: still changing after ${timeoutMs}ms and $tries captures")
         return false
     }
 

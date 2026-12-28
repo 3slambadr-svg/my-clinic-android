@@ -91,6 +91,18 @@ class BottomBarBandTest : LayoutTestBase() {
             )
         }
         val row = labels.ifEmpty { tabs }
+        // الثيم بيتغيّر بكسلات مش نصوص: `settleScreen` بتشوف الشجرة ساكنة والشفافية لسه
+        // بتتحرك، وصورة في وسط التلاشي بتقيس لون مش موجود بعد ما التلاشي يخلص. الرقم
+        // بيستنى البكسلات تسكن فعليًا، ولو ماسكنتش بيقول «ماتقاسش» بدل ما يحكم على الشريط
+        // بلون نص الطريق.
+        if (!awaitSteadyFrame(screen)) {
+            problem(
+                "$screen: the pixels were still changing when the band was measured — a capture " +
+                    "taken mid-fade is not a colour verdict"
+            )
+            finish(screen)
+            return
+        }
         val bmp = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
         if (bmp == null) {
             problem("$screen: the screen could not be captured, so nothing about the band was measured")
