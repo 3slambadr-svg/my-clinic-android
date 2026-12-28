@@ -57,7 +57,10 @@ class FollowupAttendTest {
         assertEquals("الميعاد مابيتقدّمش — هو اللي بيحدده", today, after.due)
         assertEquals("ولا المدة بتتغيّر", 7, after.everyDays)
         assertEquals("ولا عدّاد الغياب", 0, after.missedCount)
-        assertNull("ومفيش أصل بيتكتب من غير نقل", after.origDate)
+        // الأصل بيتثبت على ميعاد المتابعة نفسها، مش بيفضل فاضي: لو «حضر» اتضغطت غلط
+        // والحجز اتمسح، `restoredFollowUp` بترجّعها على `origDate` — ولو كان فاضي
+        // كانت هترجع على النهاردة، يعني متابعة متأخرة ٣ أيام تتنقل للنهاردة.
+        assertEquals("والأصل بيتثبت على ميعادها", today, after.origDate)
         assertEquals("ونفس المستند مش مستند جديد", "f1", after.id)
         assertEquals("ونفس المريض", "p1", after.patientId)
         assertFalse("ومش متلغية", after.cancelled)
