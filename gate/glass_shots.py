@@ -247,6 +247,11 @@ def theme_clip():
     اللي اتضغط** — مش لقطة قبل ولقطة بعد.
     """
     animations_on()
+    # **الحركة بتتباطأ للتصوير بس.** `screenrecord` بيبعت فريم لما الشاشة تتغيّر،
+    # فـ٤٣٠ مللي بتخلص بين فريمين والفيديو يبان تبديل فوري — ده اللي حصل ٢٩/١٢
+    # والفيديو مابقاش دليل. الإعداد ده `adb` بس اللي بيكتبه، والتطبيق على جهاز
+    # الدكتور مابيشوفوش (الافتراضي ٤٣٠ في الكود).
+    sh("settings", "put", "global", "theme_reveal_ms", "3000")
     time.sleep(0.8)
     if not ensure_app():
         print("theme_clip: the app is not in front")
@@ -280,6 +285,7 @@ def theme_clip():
     out = os.path.join(OUT, "theme_reveal.mp4")
     adb("pull", "/sdcard/theme_reveal.mp4", out)
     print("theme clip bytes", os.path.getsize(out) if os.path.exists(out) else 0)
+    sh("settings", "delete", "global", "theme_reveal_ms")
     animations_off()
 
 

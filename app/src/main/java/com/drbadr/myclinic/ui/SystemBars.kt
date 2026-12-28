@@ -40,6 +40,11 @@ fun SystemBarIcons(dark: Boolean, background: androidx.compose.ui.graphics.Color
             @Suppress("DEPRECATION")
             activity.window.navigationBarColor = bg.toArgb()
             activity.window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(bg.toArgb()))
+            // **والـDecorView كمان.** مقاس على الإيميوليتور 29/12: التطبيق بقى ليل
+            // والشريط فوق فضل أبيض. التطبيق edge-to-edge، فالشريط بيبان منه اللي
+            // ورا المحتوى — وخلفية النافذة لوحدها مابتغطيهوش. الـDecorView بيغطي
+            // النافذة كلها، فهو اللي بيلوّن الشريط فعلًا.
+            activity.window.decorView.setBackgroundColor(bg.toArgb())
         }
     }
 }

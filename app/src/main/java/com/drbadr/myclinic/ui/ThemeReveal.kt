@@ -65,6 +65,10 @@ class ThemeRevealState {
      * بيرجع `false` لو ماعملش حاجة (حركة مقفولة أو مفيش صورة) — ساعتها اللي نادى
      * لازم يبدّل بنفسه.
      */
+    /** مدة الحركة. الافتراضي ٤٣٠ مللي، وبتتغيّر للتصوير بس من إعداد نظام. */
+    var durationMs by mutableStateOf(430)
+        private set
+
     fun flip(view: View, state: AppState, at: Offset): Boolean {
         if (shot != null) return false
         if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return false
@@ -80,6 +84,7 @@ class ThemeRevealState {
             null
         } ?: return false
         center = at
+        durationMs = previewDurationMs(view.context)
         // اللوحة بتتغيّر بعد السطر ده، فاللقطة لازم تكون قبله.
         state.toggleDark()
         progress = 0f
@@ -100,6 +105,23 @@ class ThemeRevealState {
 val LocalThemeReveal = compositionLocalOf { ThemeRevealState() }
 
 /**
+ * مدة الحركة الفعلية: ٤٣٠ مللي دايمًا، إلا لو حد ظبّط `theme_reveal_ms` في إعدادات
+ * النظام — ودي حاجة `adb` بس اللي يقدر يكتبها، مش المستخدم.
+ *
+ * ليه: `screenrecord` بيبعت فريم لما الشاشة تتغيّر بس، فحركة ٤٣٠ مللي بتخلص بين
+ * فريمين والفيديو بيبان تبديل فوري. التصوير بيبطّأها مؤقتًا ويرجّعها — والتطبيق
+ * اللي في إيد الدكتور مابيشوفش الإعداد ده أصلًا.
+ */
+private fun previewDurationMs(ctx: android.content.Context): Int {
+    val v = try {
+        android.provider.Settings.Global.getInt(ctx.contentResolver, "theme_reveal_ms", 0)
+    } catch (e: Exception) {
+        0
+    }
+    return if (v in 60..10_000) v else 430
+}
+
+/**
  * الصورة القديمة فوق التطبيق، ومنها بتتقصّ دايرة بتكبر لحد ما تختفي.
  *
  * لازم تتحط **بعد** المحتوى في الشجرة (فوقه) و**برّه** `MyClinicTheme` — هي مش
@@ -114,7 +136,7 @@ fun ThemeRevealOverlay(reveal: ThemeRevealState) {
             animate(
                 initialValue = 0f,
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 430, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = reveal.durationMs, easing = FastOutSlowInEasing)
             ) { value, _ -> reveal.progress = value }
         } finally {
             reveal.done()
