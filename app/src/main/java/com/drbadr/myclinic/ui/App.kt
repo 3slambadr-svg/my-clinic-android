@@ -1100,9 +1100,15 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
     // «تقليل الحركة» بيوصل للحوارات من هنا كمان: الحوار بيترسم في نافذة تانية بس
     // الـCompositionLocal بيعدي معاه، فمفيش حوار بيقرا الإعداد بنفسه.
+    // اللقطة اللي الزجاج بيضبّبها: شجرة الـView بتاعت التطبيق، مش الشاشة (Frost.kt).
+    // بتتزوّد من هنا عشان الحوارات — اللي بتفتح في نافذة لوحدها — تلاقي نفس اللقطة
+    // وتضبّب الليسته اللي وراها، مش محتوى الحوار نفسه.
+    val frostRoot = androidx.compose.ui.platform.LocalView.current
+    val frost = androidx.compose.runtime.remember(frostRoot) { FrostCapture(frostRoot) }
     androidx.compose.runtime.CompositionLocalProvider(
         LocalThemeReveal provides themeReveal,
-        LocalMotionOn provides motionOn
+        LocalMotionOn provides motionOn,
+        LocalFrost provides frost
     ) {
     MyClinicTheme(dark = dark) {
         // حالة الشبكة: مستمع واحد للتطبيق كله، والشريط اللي فوق وشارة المزامنة بيقروا

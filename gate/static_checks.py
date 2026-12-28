@@ -942,6 +942,89 @@ def main():
           ("%d custom dialog(s) open onto a Surface, and the error log reads the palette"
            % dialogs) if not bare else "; ".join(bare[:6]))
 
+    # S29 the glass is real frost, not a translucent box
+    #
+    # The doctor rejected "liquid glass" twice, and the third attempt shipped a panel whose
+    # fill was 0.46 alpha with no blur at all: the patient names and prices of the list behind
+    # it read straight through the menu items. `Modifier.blur` cannot fix that - it blurs the
+    # element, not what is behind it - so this check pins the mechanism that can: a capture of
+    # the window drawn by hand (never PixelCopy, which would pick up another app's window), at
+    # quarter scale, one box pass, painted inside the panel under the tint, with a shadow, a
+    # sheen and a solid fallback when animators are off.
+    glass_p, frost_p = os.path.join(root, UI_DIR, "Glass.kt"), os.path.join(root, UI_DIR, "Frost.kt")
+    g_bad = []
+    if not os.path.exists(frost_p):
+        g_bad.append("ui/Frost.kt is missing, so nothing captures the layer behind the panel")
+        frost = ""
+    else:
+        frost = strip_comments(read(frost_p))
+        for need, why in (
+            ("Bitmap.createBitmap", "the window is never drawn into a bitmap"),
+            ("view.draw(", "the capture does not draw our own view tree"),
+            ("FLAG_SECURE", "a window marked secure could still be captured"),
+        ):
+            if need not in frost:
+                g_bad.append("ui/Frost.kt: %s" % why)
+        for bad_call, why in (
+            ("PixelCopy", "PixelCopy grabs whatever is on screen, including another app's window"),
+            ("compress(", "the capture is written out as an image file"),
+            ("FileOutputStream", "the capture is written to disk"),
+        ):
+            if bad_call in frost:
+                g_bad.append("ui/Frost.kt: %s" % why)
+        if "fun blur(" not in frost:
+            g_bad.append("ui/Frost.kt: no box blur, so the capture is painted sharp")
+    glass = strip_comments(read(glass_p))
+    panel = function_body(glass, "fun FrostedPanel(") or ""
+    spec = function_body(glass, "object GlassSpec") or ""
+    if not panel:
+        g_bad.append("ui/Glass.kt: FrostedPanel is gone")
+    else:
+        if "drawImage(" not in panel or "srcOffset" not in panel:
+            g_bad.append("FrostedPanel paints no capture of the layer behind it")
+        if "drawRect(" not in panel or "veil" not in panel:
+            g_bad.append("FrostedPanel paints no tint over the capture")
+        if ".blur(" in panel or "Modifier.blur" in panel:
+            g_bad.append("FrostedPanel blurs itself again, which is the bug this check exists for")
+        if "drawOutline(" not in panel:
+            g_bad.append("FrostedPanel has no hairline border")
+        if "shadow(" not in panel:
+            g_bad.append("FrostedPanel has no shadow, so nothing lifts it off the list")
+
+    def spec_num(name, default=None):
+        m = re.search(r"const val %s\s*=\s*([0-9.]+)f?" % name, spec)
+        return float(m.group(1)) if m else default
+
+    if not spec:
+        g_bad.append("ui/Glass.kt: GlassSpec is gone, so the glass numbers have no single home")
+    else:
+        scale = spec_num("CAPTURE_SCALE")
+        if scale != 0.25:
+            g_bad.append("the capture is not at quarter scale (%s)" % scale)
+        if (spec_num("BLUR_RADIUS", 0) or 0) < 4:
+            g_bad.append("the blur radius is too small to hide the text behind the panel")
+        for name in ("VEIL_DARK", "VEIL_LIGHT"):
+            v = spec_num(name)
+            if v is None or not (0.72 <= v <= 0.80):
+                g_bad.append("%s is %s, outside the 0.72-0.80 the panel has to sit in" % (name, v))
+        sh = spec_num("SHADOW_DP")
+        if sh is None or not (20 <= sh <= 24):
+            g_bad.append("the shadow is %sdp, not 20-24dp" % sh)
+        al = spec_num("SHADOW_ALPHA")
+        if al is None or abs(al - 0.28) > 0.02:
+            g_bad.append("the shadow is %s black, not about 28%%" % al)
+        ms = spec_num("SHEEN_MS")
+        if ms is None or not (150 <= ms <= 200):
+            g_bad.append("the sheen is %sms, not 150-200ms" % ms)
+        if "frost = false" not in spec or "sheenMs = 0" not in spec:
+            g_bad.append("reduce motion does not fall back to a solid panel")
+        if "frost = true" not in spec:
+            g_bad.append("the normal opening never asks for a capture")
+    check("S29", "glass_is_real_frost", "PASS" if not g_bad else "FAIL",
+          ("the panel paints a quarter-scale box-blurred capture of our own window under the "
+           "tint, with a 22dp shadow, a 180ms sheen and a solid fallback")
+          if not g_bad else "; ".join(g_bad[:6]))
+
     # S28 the pin on the shipping branch actually guards the APK
     #
     # `.github/signing-pin.txt` was written on main and nothing read it, so it guarded nothing:
