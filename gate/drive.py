@@ -252,12 +252,70 @@ def parse(xml):
     return nodes, parent
 
 
+_VISIBLE = {}
+
+
+def _density_dpi():
+    """كثافة الجهاز مرة واحدة: البار 104dp، وبالبكسل بيتحسب من الكثافة."""
+    if "dpi" not in _VISIBLE:
+        dpi = 0
+        try:
+            out = sh("wm", "density") or ""
+            m = re.search(r"(\d+)", out)
+            if m:
+                dpi = int(m.group(1))
+        except Exception:
+            dpi = 0
+        _VISIBLE["dpi"] = dpi or 320
+    return _VISIBLE["dpi"]
+
+
+def visible_rect():
+    """المساحة اللي الدوسة بتوصلها وبتتشاف: الشاشة ناقص شريط النظام وناقص البار.
+
+    البار بيترسم جوه نافذة التطبيق فوق المحتوى، فحدود العقدة بتمتد تحته وهو مش شايفها.
+    الأرقام من نفس المصدر اللي الشاشة بتتقاس بيه، مش من نسبة مخمّنة.
+    """
+    if "rect" in _VISIBLE:
+        return _VISIBLE["rect"]
+    try:
+        w, h = _screen_size()
+    except Exception:
+        return (0, 0, 10 ** 6, 10 ** 6)
+    dpi = _density_dpi()
+    bar_px = int(round(float(CFG.get("barHeightDp", 104)) * dpi / 160.0))
+    nav_px = int(round(float(CFG.get("systemNavDp", 24)) * dpi / 160.0))
+    rect = (0, 0, w, max(0, h - nav_px - bar_px))
+    _VISIBLE["rect"] = rect
+    return rect
+
+
 def center(b):
+    """منتصف الجزء الظاهر من العقدة — مش منتصف مستطيلها الكامل.
+
+    عقدة آخرها تحت البار منتصفها بيقع في الفراغ اللي بين المحتوى والبار: دوسة مالهاش
+    أثر، وفحص بيقول «الصف ميت». لو مفيش جزء ظاهر أصلاً بنرجّع (None, None) و`tap()`
+    بيطبع OUT-OF-REACH بدل ما يدوس في الفراغ.
+    """
     m = re.findall(r"\[(\d+),(\d+)\]", b or "")
     if len(m) < 2:
         return None
     (x1, y1), (x2, y2) = [(int(a), int(c)) for a, c in m[:2]]
-    return ((x1 + x2) // 2, (y1 + y2) // 2)
+    vx1, vy1, vx2, vy2 = visible_rect()
+    cx1, cy1 = max(x1, vx1), max(y1, vy1)
+    cx2, cy2 = min(x2, vx2), min(y2, vy2)
+    if cx2 <= cx1 or cy2 <= cy1:
+        # None، مش (None, None): `if not c` لازم تشتغل في كل مستهلك، ونوع رجوع واحد
+        # أبسط من tuple ممكن يكون جوّاه None.
+        RUN_STATE["out_of_reach"] = "node %s is outside the visible area %s" % (b, list(visible_rect()))
+        return None
+    cx, cy = (cx1 + cx2) // 2, (cy1 + cy2) // 2
+    if (cx, cy) != ((x1 + x2) // 2, (y1 + y2) // 2):
+        # الدوسة اتحركت عن المنتصف الهندسي: بيتكتب عشان اللي يقرا يعرف إن الصف كان مقطوع.
+        RUN_STATE.setdefault("clipped_taps", []).append(
+            {"node": b, "geometric": [(x1 + x2) // 2, (y1 + y2) // 2], "tapped": [cx, cy],
+             "visible": list(visible_rect())})
+    return (cx, cy)
 
 
 def texts(xml):
@@ -329,7 +387,12 @@ def find(xml, needle, field="any"):
                 break
         target = nodes[idx] if idx is not None else n
         c = center(target["bounds"])
+        # (None, None) حقيقة في بايثون: `if not c` مابتمسكش عقدة مقطوعة، فالـtap بيطلع
+        # (None, None) و`max(hits, key=lambda h: h["tap"][1])` بيرمي
+        # "'>' not supported between instances of 'NoneType' and 'NoneType'" — اللي وقع
+        # في 52191684129 (7 نجاح / 18 فشل على اللينتين).
         if not c:
+            RUN_STATE.setdefault("unreachable_nodes", []).append(target["bounds"])
             continue
         hits.append({
             "label": hay.strip()[:80],
@@ -499,6 +562,22 @@ def _is_excluded(label, exclude=None, exclude_any=None):
     return False
 
 
+def tap_center(b, why=""):
+    """دوسة على منتصف الجزء الظاهر من العقدة — أو `OUT-OF-REACH` ومفيش دوسة.
+
+    `tap_center(b)` كانت بتفكّ tuple؛ لما `center` بقت ترجّع None، التفكيك بيرمي
+    TypeError وبيوقف المسار كله. الدالة دي المدخل الوحيد للدوسة على عقدة.
+    """
+    c = center(b)
+    if c is None:
+        print("OUT-OF-REACH tap skipped%s: node %s is outside the visible area %s"
+              % ((" for " + why) if why else "", b, list(visible_rect())), flush=True)
+        note_tap(-1, -1, "OUT-OF-REACH " + (why or ""))
+        return False
+    tap(c[0], c[1], why)
+    return True
+
+
 def tap(x, y, why=""):
     """ضغطة، وفشلها مش صامت.
 
@@ -506,6 +585,13 @@ def tap(x, y, why=""):
     الكود ده كان بيرمي الخرج ويعدّي، فالسواق يفتكر إنه ضغط والشاشة ما اتغيرتش — ويقول
     "التاب مش شغال" وهو أصلاً مش واصل. الضغطة الفاشلة بتتعاد مرة، وبتتسجل.
     """
+    if x is None or y is None:
+        # مفيش جزء من العقدة ظاهر: مفيش دوسة. دوسة في الفراغ بتخلّي الفحص يقول «ميت»
+        # وهو مااتلمسش أصلاً.
+        print("OUT-OF-REACH tap skipped%s: %s"
+              % ((" for " + why) if why else "", RUN_STATE.get("out_of_reach", "outside the visible area")))
+        note_tap(-1, -1, "OUT-OF-REACH " + (why or ""))
+        return
     note_tap(x, y, why)
     out = sh("input", "tap", str(x), str(y)) or ""
     if "Error" in out or "Exception" in out:
@@ -915,6 +1001,54 @@ def open_app_from_launcher(label, tries=3):
 
 # ---------------------------------------------------------------- one path
 
+FIXTURE_DAY = {}
+
+
+def device_date():
+    """تاريخ الجهاز اللي الشاشة بتقراه — نفس الساعة اللي التطبيق بيقرا منها."""
+    out = sh("date", "+%Y-%m-%d") or ""
+    for line in out.splitlines():
+        line = line.strip()
+        if len(line) == 10 and line[4] == "-" and line[7] == "-":
+            return line
+    return ""
+
+
+def restart_app():
+    """اقفل التطبيق وافتحه: الفيكستشر بيتعاد بناؤه على اليوم الحالي."""
+    sh("am", "force-stop", PKG)
+    time.sleep(1.5)
+    out = sh("cmd", "package", "resolve-activity", "--brief", "-a",
+             "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", PKG)
+    comp = [l.strip() for l in out.splitlines() if "/" in l]
+    if comp:
+        sh("am", "start", "-n", comp[-1])
+        time.sleep(3)
+    return bool(comp)
+
+
+def ensure_fixture_day():
+    """الفيكستشر بيتبني بـ`LocalDate.now()` وقت تشغيل التطبيق. رن بيلفّ نص الليل بيقارن
+    شاشة اليوم الجديد بريبو فيه بيانات اليوم القديم، وكل فحص فيه «النهاردة» بيطلع أحمر على
+    كود سليم. لما التاريخ يتحرك: restart، وسطر واحد صريح في اللوج."""
+    d = device_date()
+    if not d:
+        return
+    if not FIXTURE_DAY.get("date"):
+        FIXTURE_DAY["date"] = d
+        RUN_STATE["fixture_date"] = d
+        print("TODAY %s — the fixture day this lane measures" % d, flush=True)
+        return
+    if d != FIXTURE_DAY["date"]:
+        print("TODAY-ROLLED from=%s to=%s — restarting the app so the demo fixture rebuilds "
+              "on the new day (a check that reads «today» would otherwise compare the new day "
+              "against the old day's rows)" % (FIXTURE_DAY["date"], d), flush=True)
+        FIXTURE_DAY["date"] = d
+        RUN_STATE["fixture_date"] = d
+        RUN_STATE.setdefault("today_rolls", []).append(d)
+        restart_app()
+
+
 def ensure_home():
     """Come back to a known screen before the next path runs.
 
@@ -922,6 +1056,7 @@ def ensure_home():
     one open dialog turned C11, C17 and C12 into confident-looking failures that had nothing
     to do with the app.
     """
+    ensure_fixture_day()
     anchor = CFG.get("homeAnchor") or CFG["paths"][0]["expect"]["all"][0]
     dismiss_system_dialogs()
     for _ in range(4):
@@ -1083,6 +1218,28 @@ def run_path(cfg, phase, round_no):
     rec["alias"] = alias
     rec["forbid_hit"] = forb
     rec["edit_fields"] = edits
+
+    # الدوسة اللي مابتوصلش: هل التطبيق مابيفتحش، ولا الإيميل ضاع في أنيميشن؟
+    # محاولة تانية على نفس النقطة، والفرق بين الشجرتين هو الجواب. الحكم زي ما هو.
+    if not ok and rec.get("tap") and rec.get("label"):
+        try:
+            before_retry = texts(xml_after)
+            tap(*rec["tap"])
+            time.sleep(1.6)
+            xml_retry = ui()
+            after_retry = texts(xml_retry)
+            ok_retry, missing_retry = evaluate(xml_retry, cfg["expect"])[:2]
+            with open(os.path.join(d, "ui_retry.xml"), "w", encoding="utf-8") as f:
+                f.write(xml_retry)
+            shot(os.path.join(d, "shot_retry.png"))
+            rec["retry_tap"] = list(rec["tap"])
+            rec["retry_changed"] = before_retry != after_retry
+            rec["retry_landed"] = bool(ok_retry)
+            rec["retry_missing"] = list(missing_retry)
+            rec["retry_texts"] = after_retry[:40]
+        except Exception as exc:
+            rec["retry_error"] = "PATH-EXCEPTION %s" % exc
+
     verdict = classify(rec, sl, ok2, missing, alias, forb, xml_before, xml_450, xml_after)
     rec["verdict"] = verdict
     bad = contradiction(cid, verdict, xml_after, missing, alias, forb)
@@ -1311,7 +1468,7 @@ def dismiss_keyguard(pin="1234"):
             return True
         edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
         if edits:
-            tap(*center(edits[0]["bounds"]))
+            tap_center(edits[0]["bounds"])
             time.sleep(0.3)
         sh("input", "text", pin)
         time.sleep(0.4)
@@ -1374,14 +1531,19 @@ def enroll_fingerprint(d):
         time.sleep(3)
         snap("01_enroll_component")
 
+    # أزرار المعالج بلغة الجهاز. اللين العربي شغّال ar-EG، فالزرار اللي بيظهر هو
+    # «المزيد» و«أوافق» — والقايمة كانت إنجليزي + «متابعة»/«أوافق» بس، فالمعالج وقف
+    # على شاشة فيها «المزيد» ومفيش زرار من اللي بيدوّر عليه.
     agree = ("MORE", "More", "I AGREE", "I agree", "NEXT", "Next", "CONTINUE", "Continue",
-             "Get started", "Add fingerprint", "ADD FINGERPRINT", "متابعة", "أوافق")
+             "Get started", "Add fingerprint", "ADD FINGERPRINT",
+             "متابعة", "أوافق", "المزيد", "التالي", "إضافة بصمة", "ابدأ", "موافق",
+             "أوافق على", "تمام")
     for step in range(1, 12):
         if on_sensor() or left() < 12:
             break
         edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
         if edits:
-            tap(*center(edits[0]["bounds"]))
+            tap_center(edits[0]["bounds"])
             time.sleep(0.4)
             type_text("1234")
             time.sleep(0.6)
@@ -1392,14 +1554,17 @@ def enroll_fingerprint(d):
             continue
         got = None
         for lab in agree:
-            hits, _ = find_scroll(lab, max_swipes=1)
+            # سحبتين مش سحبة: «أوافق» تحت «المزيد» في شاشة عربية على 1080 عرض.
+            hits, _ = find_scroll(lab, max_swipes=2)
             if hits:
                 tap(*hits[0]["tap"])
                 got = lab
                 break
         time.sleep(2.0)
-        log.append("step %d -> tapped %s, on sensor now: %s"
-                   % (step, got or "nothing: no agree button found", on_sensor()))
+        # «nothing» مش تشخيص. اللي كان على الشاشة هو التشخيص.
+        log.append("step %d -> tapped %s, on sensor now: %s, on screen: %s"
+                   % (step, got or "nothing: no agree button found", on_sensor(),
+                      " | ".join(labels_now(12))[:240]))
         snap("03_step_%d" % step)
         if not got:
             break
@@ -1454,7 +1619,7 @@ def password_route(cfg, password, d, tag):
         if not edits:
             return None, [], "the password route opened with no field to type in"
     # a field that already holds the previous attempt must be emptied first
-    tap(*center(edits[0]["bounds"]))
+    tap_center(edits[0]["bounds"])
     time.sleep(0.4)
     sh("input", "keyevent", "KEYCODE_MOVE_END")
     dev_sh("for i in $(seq 1 24); do input keyevent 67; done")
@@ -1464,21 +1629,55 @@ def password_route(cfg, password, d, tag):
         return None, [], ("the password field still holds %d characters after clearing it, so "
                           "typing would append to a stale attempt" % len(left))
     sh("input", "text", password)
-    time.sleep(0.5)
+    time.sleep(1.5)
     typed = _edit_text()
     # advisory, not a gate: a password field may report its content masked or empty, and the
     # verdict here belongs to whether the app unlocked, not to what the tree says the field holds
     typed_note = ("the field read %d characters after typing %d"
                   % (len(typed or ""), len(password)))
     shot(os.path.join(d, "shot_%s_filled.png" % tag))
-    if not tap_first(cfg["submitLabels"], wait=2.5, swipes=1, exclude=cfg["passwordRoute"]):
-        sh("input", "keyevent", "KEYCODE_ENTER")
-        time.sleep(2.5)
+    open(os.path.join(d, "ui_%s_typed.xml" % tag), "w", encoding="utf-8").write(ui())
+    submitted = tap_first(cfg["submitLabels"], wait=2.5, swipes=2, exclude=cfg["passwordRoute"])
+    how = "button" if submitted else None
+    if not submitted:
+        # the keyboard can still be animating when the tree is first read: one quiet re-read
+        # before any fallback, so a button that IS on screen is not reported as missing
+        time.sleep(2.0)
+        if tap_first(cfg["submitLabels"], wait=1.5, swipes=1, exclude=cfg["passwordRoute"]):
+            submitted, how = True, "button after the keyboard settled"
+    if not submitted:
+        # 1. on a 384x640 screen the button is not composed at all while the keyboard is up, so
+        #    the IME's own action key is the next thing a person would press
+        for label in ("Done", "Enter", "تم", "إنهاء", "تمّ"):
+            hits = find(ui(), label, field="contentDesc")
+            if hits:
+                tap(*hits[0]["tap"])
+                time.sleep(1.5)
+                how = "ime-action «%s»" % label
+                break
+    if how is None:
+        # 2. ENTER, repeated: the first one commits the composing text and does not reach onDone
+        for _ in range(3):
+            sh("input", "keyevent", "KEYCODE_ENTER")
+            time.sleep(1.2)
+            if not any(cfg["lockedText"] in x for x in texts(ui())):
+                break
+        how = "enter x3"
+    if any(cfg["lockedText"] in x for x in texts(ui())):
+        # 3. BACK with the IME up closes the keyboard, not the app (the drawer is what BACK
+        #    finishes, and it is not open here), and the button is visible once it is gone
+        sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.0)
+        if tap_first(cfg["submitLabels"], wait=2.0, swipes=1, exclude=cfg["passwordRoute"]):
+            how = "button after the keyboard was dismissed"
+    rec_submit = how or "nothing to press"
+    open(os.path.join(d, "submit_%s.txt" % tag), "w", encoding="utf-8").write(rec_submit)
+    time.sleep(1.5)
     after = texts(ui())
     new = [x for x in after if x not in before]
     shot(os.path.join(d, "shot_%s_after.png" % tag))
     return (any(cfg["lockedText"] in x for x in after), new,
-            "typed and submitted; %s" % typed_note)
+            "typed and submitted via %s; %s" % (rec_submit, typed_note))
 
 
 def run_lock():
@@ -1491,7 +1690,16 @@ def run_lock():
     rec["enrolment"] = elog
     ensure_home()
 
+    # الشجرة لحظة القفل: الصورة السودا لوحدها مابتقولش إذا الدوسة راحت على «اقفل الآن»
+    # ولا على حاجة تانية، ولا إذا كان التطبيق بيرسم نص أسود على أسود. التلات لقطات دي
+    # بتتاخد قبل أي حكم، وبتتكتب في المجلد نفسه.
+    rec["c28_after_lock"] = []
     ok, why = lock_app(cfg)
+    # `why` هو الدليل اللي lock_app حكم بيه إن التطبيق اتقفل. لما الشاشة تبقى سودا ومفيش
+    # «التطبيق مقفول» في الشجرة، السطر ده هو اللي بيقول: التطبيق قال مقفول منين، ولا
+    # الفحص شاف حاجة تانية وسمّاها قفل.
+    rec["lock_evidence"] = {"locked": ok, "why": why}
+    print("C28-EVIDENCE locked=%s why=%s" % (ok, why))
     if ok is None:
         for cid, nm in ((cfg["id"], "lock_holds_without_password"),
                         (cfg["id"] + "b", "biometric_prompt"),
@@ -1631,12 +1839,18 @@ def run_lock():
                   "the password route is not in this build yet: %s" % note, d)
         else:
             rec["wrong_password"] = {"still_locked": still, "new_texts": new[:10]}
-            if still and new:
+            # the typed dots and the field's own label are not the app saying anything: the
+            # rejection word is what a person reads, and the path config already names it.
+            word = cfg.get("wrongPasswordText") or "غلط"
+            said = [x for x in new if word in x]
+            rec["wrong_password"]["rejection"] = said[:4]
+            if still and said:
                 check(cfg["id"] + "c", "wrong_password_stays_locked", "PASS",
-                      "a wrong password kept the lock and said: %s" % " | ".join(new[:4]), d)
+                      "a wrong password kept the lock and said: %s" % " | ".join(said[:4]), d)
             elif still:
                 check(cfg["id"] + "c", "wrong_password_stays_locked", "FAIL",
-                      "a wrong password kept the lock but said nothing: no reason on screen", d)
+                      "a wrong password kept the lock but said no reason: no «%s» on screen. "
+                      "new texts: %s" % (word, " | ".join(new[:4])), d)
             else:
                 check(cfg["id"] + "c", "wrong_password_stays_locked", "FAIL",
                       "a wrong password unlocked the app: anyone holding the phone is inside", d)
@@ -1644,6 +1858,27 @@ def run_lock():
             # 4. the right password opens the screen that was tapped under the lock
             still, new, note = password_route(cfg, cfg["testPassword"], d, "right")
             t = texts(ui())
+            # the lock step opens the drawer to reach «اقفل الآن», and the app brings that
+            # drawer back after unlocking, on top of the screen this check is about
+            drawer_note = ""
+            marker = cfg.get("drawerMarker") or ""
+            if marker and any(marker in x for x in t):
+                # BACK is not the tool for this drawer: it does not consume the key, so it
+                # reaches the activity and finishes the app - measured on all three lanes as a
+                # phone sitting on its launcher. The app-bar menu button toggles the drawer
+                # and closes nothing else.
+                menu = cfg.get("drawerMenuButton") or "القائمة"
+                hits, _ = find_scroll(menu)
+                if hits:
+                    tap(*hits[0]["tap"])
+                    time.sleep(1.2)
+                    t = texts(ui())
+                    drawer_note = " (the drawer the lock step left open was closed with «%s»)" % menu
+                    rec["drawer_closed_before_read"] = True
+                else:
+                    drawer_note = (" (the drawer was open and «%s» was not on the screen to "
+                                   "close it)" % menu)
+                    rec["drawer_closed_before_read"] = False
             # مساواة، مش احتواء: «ابحث عن مريض بالاسم» كانت جزء من «ابحث عن مريض بالاسم
             # أو الرقم»، فاختبار جزئي بيفضل أخضر بعد ما الشاشة تتغير، وأول ما حد يشدّده
             # لمساواة بيحمرّ على تغيير في النص مش في المسار. القايمة بتقبل الاسم الحالي
@@ -1659,12 +1894,12 @@ def run_lock():
                       "the right password did not unlock the app. texts: %s" % " | ".join(t[:6]), d)
             elif on_target:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "PASS",
-                      "the right password opened «%s», the screen tapped under the lock"
-                      % cfg["tabToTapUnderLock"], d)
+                      "the right password opened «%s», the screen tapped under the lock%s"
+                      % (cfg["tabToTapUnderLock"], drawer_note), d)
             else:
                 check(cfg["id"] + "d", "right_password_opens_tapped_screen", "FAIL",
-                      "the right password unlocked the app but not onto «%s». texts: %s"
-                      % (cfg["tabToTapUnderLock"], " | ".join(t[:6])), d)
+                      "the right password unlocked the app but not onto «%s»%s. texts: %s"
+                      % (cfg["tabToTapUnderLock"], drawer_note, " | ".join(t[:6])), d)
     else:
         t = texts(ui())
         on_target = any(cfg["expectedScreenText"] in x for x in t)
@@ -1726,7 +1961,7 @@ def run_lock_button():
             check(cid, name, "NOT-TESTED",
                   "the password route opened with no field to type in at font %s" % applied, d)
             return
-        tap(*center(edits[0]["bounds"]))
+        tap_center(edits[0]["bounds"])
         time.sleep(0.4)
         sh("input", "text", cfg["testPassword"])
         time.sleep(0.6)
@@ -2092,12 +2327,49 @@ def _prescription_walk():
         # then the save presses hit nothing and the sheet sat open with the menu still showing.
         # So the menu is waited for, and its absence is reported with the sheet's own words.
         dests = cfg.get("pdfDestinationLabels", ["Save as PDF", "حفظ كـ PDF"])
-        appeared, waited, _ = wait_text_any(dests, 8.0)
+        # القائمة بتفتح متأخرة، والضغط قبل ما السطر يبقى في الشجرة بيقع على لا حاجة —
+        # وبعدها السكربت بيقول «مفيش PDF» ويبلع السبب الحقيقي. فبنستنى السطر، بنضغط،
+        # وبنشوف القائمة قفلت ولا لأ قبل ما نعتبر الوجهة اتاختارت.
+        dest, dest_why, appeared, waited = None, "", False, 0
+        for _attempt in range(3):
+            appeared, waited, _ = wait_text_any(dests, 20.0 if _attempt == 0 else 6.0)
+            if appeared:
+                dest, dest_why = press(dests, max_swipes=1)
+                if dest:
+                    time.sleep(1.2)
+                    if not any(find(ui(), lab) for lab in dests):
+                        break
+                    dest_why = ("the row «%s» was pressed but the menu is still open after "
+                                "the tap, so no destination was chosen" % dest)
+                    dest = None
+                else:
+                    # `press` رفض السطر (الـclickable أعلى من مستويين) — بنضغط مركز
+                    # العقدة نفسها بإحداثياتها، وبعدها بنشوف القائمة قفلت.
+                    _hits, _ = find_scroll(dests[0] if dests else "", max_swipes=1)
+                    _hit = None
+                    for _lab in dests:
+                        _hits, _ = find_scroll(_lab, max_swipes=1)
+                        if _hits:
+                            _hit = _hits[0]
+                            break
+                    if _hit:
+                        tap(*_hit["tap"])
+                        time.sleep(1.5)
+                        if not any(find(ui(), lab) for lab in dests):
+                            dest = _hit["label"]
+                            dest_why = ("tapped the row's own centre at %s after press() refused "
+                                        "it" % (_hit["tap"],))
+                            break
+                    dest_why = dest_why or "the row is in the tree but the press was refused"
+            if _attempt < 2:
+                time.sleep(1.5)
         shot(os.path.join(d, "shot_printer_list.png"))
         if not appeared:
             note("print: no destination (%s) appeared %d ms after «%s» — the sheet says: %s"
                  % (" | ".join(dests), waited, sel, " | ".join(texts(ui())[:12])[:240]))
-        dest, dest_why = press(dests, max_swipes=2)
+        if not dest:
+            note("print: no destination chosen — %s" % (dest_why or "the row never became pressable"))
+
         still_open = []
         if dest:
             time.sleep(2.5)
@@ -2193,7 +2465,8 @@ def _prescription_walk():
     if not pdf:
         check(cid + "b", "prescription_prints_to_pdf", "FAIL",
               "the print sheet was completed but no PDF file appeared anywhere under /sdcard "
-              "in the 12 s after the save", d)
+              "in the 12 s after the save"
+              + ((" — the destination step is where it broke: %s" % dest_why) if dest_why else ""), d)
         return
     # a fixed local name: the device's own name once produced a path that was a directory
     local = os.path.join(d, "prescription.pdf")
@@ -2634,6 +2907,16 @@ def fill_payment_dialog(cfg, name, amount, d, tag):
             time.sleep(1.8)
             shot(os.path.join(d, "shot_%s_patient_search.png" % tag))
             row, why = press([name], max_swipes=2)
+        if not row:
+            # الاقتراح في الشجرة و`press` رفضه: الـclickable أعلى من مستويين. بنضغط
+            # مركز العقدة نفسها — نفس اللي بيحصل لما حد بيلمس الشجرة بإصبعه.
+            hits, _ = find_scroll(name, max_swipes=1)
+            if hits:
+                tap(*hits[0]["tap"])
+                time.sleep(1.5)
+                row = name
+                why = "tapped the row's own centre at %s after press() refused it" % (
+                    hits[0]["tap"],)
         if row:
             patient_state = "patient «%s» picked from the list the field offers (%s)" % (name, why)
         else:
@@ -2763,6 +3046,13 @@ def run_money():
     shot(os.path.join(d, "shot_450ms.png"))
     if not pressed:
         stop_at("a", "no save control was found among %s" % cfg.get("submitLabels"))
+        return
+    if "patient NOT picked" in note:
+        # الدفعة مابيتسجّلش من غير مريض. قبل كده الفحص كان PASS على الضغطة، والتطبيق
+        # كان بيرفض يحفظ، وC20b هو اللي بياخد الأحمر — يعني شرط مسبق مكسور متغطي
+        # بأخضر. بقى FAIL بسبب مكتوب، والباقي NOT-TESTED.
+        stop_at("a", "«%s» was pressed but no patient was picked, so no payment could be "
+                     "recorded: %s" % (pressed, note))
         return
     check(ids["a"], names["a"], "PASS", "pressed «%s»; %s" % (pressed, note), d)
 
@@ -3206,6 +3496,35 @@ def run_visit_items():
             label = nd.get("text") or nd.get("content-desc") or ""
             if label and cfg["visitsTab"] in label and nd.get("selected") == "true":
                 return True, carries
+        # Compose marks the tab's container, not its label: «الزيارات (2)» carries
+        # selected="false" while the View around it carries selected="true". A label is
+        # active when a selected node's bounds contain the label's own bounds — that is the
+        # app's own statement, read from the node it is actually on.
+        def _box(b):
+            try:
+                p = b.replace("][", ",").strip("[]").split(",")
+                return tuple(int(v) for v in p)
+            except Exception:
+                return None
+        label_box = None
+        for nd in nodes:
+            label = nd.get("text") or nd.get("content-desc") or ""
+            if label and cfg["visitsTab"] in label:
+                label_box = _box(nd.get("bounds") or "")
+                if label_box:
+                    break
+        if label_box:
+            lx1, ly1, lx2, ly2 = label_box
+            for nd in nodes:
+                if nd.get("selected") != "true":
+                    continue
+                box = _box(nd.get("bounds") or "")
+                if not box:
+                    continue
+                x1, y1, x2, y2 = box
+                if x1 <= lx1 and y1 <= ly1 and x2 >= lx2 and y2 >= ly2:
+                    # contained by a selected container
+                    return True, carries
         return False, carries
 
     active, carries_selection = False, False
@@ -3237,29 +3556,30 @@ def run_visit_items():
         return rows, visits_missing(rows, exp)
 
     # التاب بيتعاد رسمه بعد الضغط، والقراءة الفورية بتشوف نصه القديم. بنستنى لحد ما
-    # السطور تظهر (أو تلات ثواني) قبل ما نحكم — مش بنقرا مرة واحدة ونقول ناقص.
-    t0 = time.time()
-    while True:
-        lines, missing = _visits_missing()
-        if not missing or time.time() - t0 > 3.0:
-            break
-        time.sleep(0.6)
-
-    # وبعدين بنمشي الصفحة. السطور بتفتح تحت الهيدر ومربعات الفلوس وكارت الأزرار وكشف
-    # الحساب، وCompose مابيحطش اللي برّه الشاشة في الشجرة — فالحكم على أول شاشة كان
-    # بيقول «السطور ناقصة» والصفحة لسه ماسحبتهاش. عشر ثواني استنى في نفس المكان مش سحب.
-    # والحكم على الصفحة كلها مش على آخر شاشة: سطرين الخدمة والخصم والصافي ممكن مايجتمعوش
-    # في شاشة واحدة على الخط الكبير، فاللي بيتراكم عبر السحب هو اللي بيتحاكم.
+    # السطور تظهر (أو عشر ثواني) قبل ما نحكم — مش بنقرا مرة واحدة ونقول ناقص.
+    #
+    # والسحب جزء من القراءة: كارت الزيارة أطول من الأوضة على 384dp، وسطر الخصم بيسقط
+    # تحت حد الشاشة (الـpanel بيقف عند 1130 = آخر الـScrollView). فحص بيدوّر على وجود
+    # من غير سحب بيقيس الـviewport، مش الشاشة.
+    budget = int(cfg.get("visitsSwipes", 3))
+    # العدّاد ده بيتطبع في الرسالة وفي rec()؛ قبل كده كان مستعمل ومش معرّف، وكل
+    # C21 طلع «driver exception: name 'visit_swipes' is not defined».
     visit_swipes = 0
-    if missing:
-        seen_rows = list(lines)
+    for _swipe in range(budget + 1):
+        t0 = time.time()
+        while True:
+            lines, missing = _visits_missing()
+            if not missing or time.time() - t0 > 10.0:
+                break
+            time.sleep(0.6)
+        if not missing or _swipe == budget:
+            break
+        swipe_up()
+        visit_swipes += 1
+    # اللي على الشاشة فعلاً، للرسالة: كشف الحساب بيحط «الخدمات X − خصم Y» فوق التاب
+    # في سطر واحد، وده اللي بيتقري غلط على إنه كارت الزيارة.
+    on_screen = " | ".join(_rows()[:24])[:500]
 
-        def _walk_complete():
-            seen_rows.extend(_rows())
-            return (not _visits_missing(seen_rows)[1]), None
-
-        _, visit_swipes, _ = read_below_fold(_walk_complete, max_swipes=3, restore=False)
-        lines, missing = _visits_missing(seen_rows)
     shot(os.path.join(d, "shot_visits.png"))
     save_tree(os.path.join(d, "ui_visits.xml"))
     # التاب المفعّل من الشاشة نفسها، مش مستنتج من محتوى تاب تاني.
@@ -3588,7 +3908,39 @@ def run_lock_fix():
     cid = "C28"
     d = os.path.join(OUT, cid)
     os.makedirs(d, exist_ok=True)
+
+    # كل خطوة بتسيب صورة وشجرة وحالة شاشة. الرسالة لوحدها مابتقولش إن كانت الشاشة سودا
+    # قبل القفل ولا بعده، ولا إن كانت الشاشة أصلاً مقفولة — وده الفرق بين عيب تطبيق
+    # وعيب أداة.
+    c28_log = os.path.join(d, "steps.txt")
+
+    def c28_step(name):
+        line = ["== %s" % name]
+        png = os.path.join(d, "c28_%s.png" % name)
+        ok = shot(png)
+        size = os.path.getsize(png) if os.path.exists(png) else -1
+        line.append("shot=%s bytes=%s" % ("ok" if ok else "FAILED", size))
+        try:
+            out = sh("dumpsys", "power") or ""
+            hit = [l.strip() for l in out.splitlines()
+                   if ("mWakefulness" in l or "mScreenState" in l or "Display Power" in l)][:3]
+            line.append("power: %s" % (" | ".join(hit) if hit else "no wakefulness line"))
+        except Exception as exc:
+            line.append("power: PATH-EXCEPTION %s" % exc)
+        try:
+            xml = ui()
+            with open(os.path.join(d, "c28_%s.xml" % name), "w", encoding="utf-8") as f:
+                f.write(xml)
+            seen = texts(xml)
+            line.append("texts(%d): %s" % (len(seen), " | ".join(seen[:14])))
+        except Exception as exc:
+            line.append("ui: PATH-EXCEPTION %s" % exc)
+        with open(c28_log, "a", encoding="utf-8") as f:
+            f.write("\n".join(line) + "\n")
+        return "\n".join(line)
+
     ensure_home()
+    c28_step("00_home")
     # The lock control «اقفل الآن» lives in the drawer, so whatever screen is open when it is
     # tapped is the screen the app has to come back to. Locking from home made the check demand
     # «المرضى» of a screen that was never on display: it went red on 51954543781 while the app
@@ -3609,6 +3961,7 @@ def run_lock_fix():
         return
     tap(*tab[0]["tap"])
     time.sleep(1.5)
+    c28_step("01_after_tab")
     under = texts(ui())
     want_screen = [cfg["expectedScreenText"]] + list(cfg.get("expectedScreenTextAliases") or [])
     if not any(any(w in x for w in want_screen) for x in under):
@@ -3622,14 +3975,32 @@ def run_lock_fix():
               "the lock control is not in this build: %s" % why, d)
         return
     if not ok:
+        # شجرة الشاشة بعد القفل، على ثلاث وقفات: لو فيها «التطبيق مقفول» فالعيب إن التطبيق
+        # بيرسم نص أسود على خلفية سودا؛ ولو فاضية أو فيها شاشة الخروج فالدوسة راحت غلط.
+        for _i, _wait in enumerate((1.0, 2.0, 5.0)):
+            time.sleep(_wait)
+            try:
+                _t = texts(ui())
+            except Exception as _e:
+                _t = ["<ui() failed: %s>" % _e]
+            rec["c28_after_lock"].append({"after_s": round(_wait, 1), "texts": _t[:20]})
+            shot(os.path.join(d, "shot_after_lock_%d.png" % (_i + 1)))
+        # فحص بيفشل من غير صورة بيخلي الأحمر بلا دليل، وC15 بعد كده بيقول «ناقص» ويبان
+        # عطل تاني وهو نتيجة. التلات صور بتتاخد قبل الحكم.
+        for _n in ("shot_before.png", "shot_450ms.png", "shot_after.png"):
+            shot(os.path.join(d, _n))
         check(cid, "lock_screen_usable", "FAIL", "the app did not lock: %s" % why, d)
         return
 
     def stop(detail):
+        # الشجرة عند الحكم: الرسالة بتقول «مفيش نص القفل»، والشجرة بتقول إيه اللي كان
+        # على الشاشة بدله.
+        c28_step("99_at_fail")
         shot(os.path.join(d, "shot_after.png"))
         check(cid, "lock_screen_usable", "FAIL", detail, d)
 
     shot(os.path.join(d, "lock_01_locked.png"))
+    c28_step("02_after_lock")
     t0 = texts(ui())
     if not any(cfg["lockedText"] in x for x in t0):
         return stop("the app is not showing «%s», so the lock screen was never reached"
@@ -3648,7 +4019,7 @@ def run_lock_fix():
     edits = [n for n in parse(ui())[0] if "EditText" in n["class"]]
     if not edits:
         return stop("the password route opened with no field to type in")
-    tap(*center(edits[0]["bounds"]))
+    tap_center(edits[0]["bounds"])
     time.sleep(1.2)
     if not ime_shown():
         return stop("the keyboard did not come up after tapping the password field, so the state "
