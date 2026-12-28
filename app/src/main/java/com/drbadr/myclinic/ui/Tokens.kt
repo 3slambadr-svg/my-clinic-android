@@ -37,7 +37,17 @@ data class Palette(
     /** الزجاج المحايد: أبيض نهارًا وأسود مرفوع ليلًا — من غير أي صبغة. */
     val glassVeil: Color,
     /** حبر الأيقونات غير النشطة جوه الشريط. */
-    val iconInk: Color
+    val iconInk: Color,
+    /**
+     * جسم الحباية السفلية: لون واحد مصمت بدل الزجاج الشفاف.
+     *
+     * الظل (١٢dp) بيترسم ورا الحباية، ولما الجسم كان شفاف (أبيض ٠٫٥٨) الظل كان
+     * بيبان من جوه الحباية وبيغمّقها، والشريط اللي الدكتور شايفه هو الجزء اللي
+     * الظل مش واصل له (نهار +١٧، ليل +٧ على نفس الصفوف). الأرقام دي هي نفس أرقام
+     * الجسم المقاسة على إطارات البوابة (1080×2340 @440، api34-font2)، فوق وتحت.
+     */
+    val barBodyTop: Color,
+    val barBodyBottom: Color
 )
 
 val LightPalette = Palette(
@@ -66,7 +76,10 @@ val LightPalette = Palette(
     infoWeak = Color(0xFFE9F1FB),
     onFill = Color(0xFFFFFFFF),
     glassVeil = Color(0xFFFFFFFF),
-    iconInk = Color(0xFF33404B)
+    iconInk = Color(0xFF33404B),
+    // جسم الحباية: 231 فوق و219 تحت — نفس اللي بيتقاس على الإطار النهاري.
+    barBodyTop = Color(0xFFE7E7E3),
+    barBodyBottom = Color(0xFFDBDFDD)
 )
 
 val DarkPalette = Palette(
@@ -92,7 +105,10 @@ val DarkPalette = Palette(
     infoWeak = Color(0xFF13202E),
     onFill = Color(0xFF131C24),
     glassVeil = Color(0xFF1C2126),
-    iconInk = Color(0xFFFFFFFF)
+    iconInk = Color(0xFFFFFFFF),
+    // جسم الحباية ليليًا: 94 فوق و85 تحت — نفس اللي بيتقاس على الإطار الليلي.
+    barBodyTop = Color(0xFF5E605E),
+    barBodyBottom = Color(0xFF555756)
 )
 
 val LocalPalette = staticCompositionLocalOf { LightPalette }
