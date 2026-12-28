@@ -1,0 +1,52 @@
+12-28 22:36:05.737  5347  5369 I TestRunner: started: aBookingFromAnotherClientReachesTheAppWhileItIsInTheBackground(com.drbadr.myclinic.notify.LiveDeliveryProofTest)
+12-28 22:36:05.750  1925  2783 I A       : Using proto config with mendel
+12-28 22:36:05.750  1925  2783 I A       : Merging legacy hotword config map with new proto.
+12-28 22:36:05.750  1925  2783 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-28 22:36:05.750  1925  2783 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-28 22:36:05.750  1925  2783 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-28 22:36:05.750  1925  2783 I A       : Skipping. Expected model: 2 Found: 1
+12-28 22:36:05.750  1925  2783 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-28 22:36:05.751  1925  2783 I A       : Using proto config with mendel
+12-28 22:36:05.751  1925  2783 I A       : Using proto config with mendel
+12-28 22:36:05.751  1925  2783 I A       : Using proto config with mendel
+12-28 22:36:05.796  5347  5369 I System.out: LIVE-DELIVERY|STOP|the live service is not running, so there is nothing to prove
+12-28 22:36:05.797  5347  5369 E TestRunner: assumption failed: aBookingFromAnotherClientReachesTheAppWhileItIsInTheBackground(com.drbadr.myclinic.notify.LiveDeliveryProofTest)
+12-28 22:36:05.797  5347  5369 E TestRunner: ----- begin exception -----
+12-28 22:36:05.802  5347  5369 E TestRunner: org.junit.AssumptionViolatedException: the live service is not running on this build: the demo variant returns early from ClinicLiveService.start() (BuildConfig.DEMO_MODE=true), and without it there is no listener to prove delivery with. This check needs a non-demo build signed in to the clinic project; until then it is excluded from the verdict, not counted as a failure.
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.Assume.assumeTrue(Assume.java:68)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at com.drbadr.myclinic.notify.LiveDeliveryProofTest.aBookingFromAnotherClientReachesTheAppWhileItIsInTheBackground(LiveDeliveryProofTest.kt:56)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:67)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:58)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:446)
+12-28 22:36:05.802  5347  5369 E TestRunner: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2402)
+12-28 22:36:05.804  5347  5369 E TestRunner: ----- end exception -----
+12-28 22:36:05.806  5347  5369 I TestRunner: finished: aBookingFromAnotherClientReachesTheAppWhileItIsInTheBackground(com.drbadr.myclinic.notify.LiveDeliveryProofTest)

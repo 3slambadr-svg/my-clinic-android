@@ -1,0 +1,220 @@
+12-28 22:24:04.284  5269  5302 I TestRunner: started: aStartsWithMatchIsNotPushedOutBySubstringHits(com.drbadr.myclinic.HeaderSearchTest)
+12-28 22:24:04.305  5269  5302 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@34257a0]
+12-28 22:24:04.310  5269  5302 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 22:24:04.329  3190  4263 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@ad37488 [CONTEXT enable_persistent_logger=true ]
+12-28 22:24:04.330  3190  3190 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_ACTIVATION_STARTED
+12-28 22:24:04.370  3190  4263 I DialerPreOMigrationHandler: com.android.voicemail.impl.PreOMigrationHandler.migrate:76 ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} already migrated [CONTEXT enable_persistent_logger=true ]
+12-28 22:24:04.387  3190  4263 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+12-28 22:24:04.388  3190  4263 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-28 22:24:04.389  3190  4263 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-28 22:24:04.415  3190  6795 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 23]" ]
+12-28 22:24:04.416  3190  6795 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 11]" ]
+12-28 22:24:04.561  3190  6795 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 22:24:04.562  3190  6795 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-28 22:24:04.569  3190  4263 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:292 VVM content provider configured - vvm_type_cvvm PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-28 22:24:04.569  3190  4263 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.updateVoicemailsWithIccId:477 conversion disabled [CONTEXT enable_persistent_logger=true ]
+12-28 22:24:04.573  3190  4263 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_ACTIVATING PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-28 22:24:04.573  3190  4263 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-28 22:24:04.595  3190  4263 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-28 22:24:04.618  5269  5269 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ead8a64 in: PRE_ON_CREATE
+12-28 22:24:04.618  5269  5269 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-28 22:24:04.625  5269  5269 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ead8a64 in: CREATED
+12-28 22:24:04.639  5269  5269 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@ead8a64
+12-28 22:24:04.653  5269  5269 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ead8a64 in: STARTED
+12-28 22:24:04.653  5269  5269 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@ead8a64
+12-28 22:24:04.659  5269  5269 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ead8a64 in: RESUMED
+12-28 22:24:04.659  5269  5269 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@ead8a64
+12-28 22:24:04.721  1609  1626 D StrictMode: StrictMode policy violation: android.os.strictmode.SqliteObjectLeakedViolation: Finalizing a Cursor that has not been deactivated or closed. database = /data/user/0/com.android.providers.contacts/databases/contacts2.db, table = raw_contacts, query = SELECT contacts_view._id AS _id, contacts_view.display_name AS display_name, contacts_view.photo_thumb_uri AS photo_thumb_uri, data1 AS number, data2 AS type, data3 AS label, contacts_view.lookup AS lookup FROM raw_contacts JOIN view_contacts as contacts_view ON (contacts_view._id = raw_contacts.contact_id) JOIN (SELECT data_id,normalized_number FROM phone_lookup WHERE (phone_lookup.min_match = '7654321')) AS lookup ON lookup.data_id=data._id JOIN data ON data.raw_contact_id=raw_contacts._id WHERE (PHONE_NUMBERS_EQUAL(data.data1, '+15551234567', 0, 7)) ORDER BY  length(lookup.normalized_number) DESC
+12-28 22:24:04.721  1609  1626 D StrictMode: 	at android.os.StrictMode.onSqliteObjectLeaked(StrictMode.java:2222)
+12-28 22:24:04.721  1609  1626 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:282)
+12-28 22:24:04.721  1609  1626 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-28 22:24:04.721  1609  1626 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-28 22:24:04.721  1609  1626 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-28 22:24:04.721  1609  1626 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-28 22:24:04.721  1609  1626 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 22:24:04.741  5361  5361 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b3fa84
+12-28 22:24:04.801  1609  1626 D StrictMode: StrictMode policy violation: android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1994)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.database.AbstractCursor.finalize(AbstractCursor.java:531)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:291)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 22:24:04.801  1609  1626 D StrictMode: Caused by: java.lang.Throwable: Explicit termination method 'AbstractCursor.close' not called
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.database.AbstractCursor.<init>(AbstractCursor.java:227)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.database.AbstractWindowedCursor.<init>(AbstractWindowedCursor.java:39)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.database.sqlite.SQLiteCursor.<init>(SQLiteCursor.java:98)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:52)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1714)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:592)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.doQuery(ContactsProvider2.java:7543)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7249)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryCorpLookupIfNecessary(ContactsProvider2.java:7728)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLookupEnterprise(ContactsProvider2.java:7867)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryPhoneLookupEnterprise(ContactsProvider2.java:7838)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7172)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryDirectoryIfNecessary(ContactsProvider2.java:5883)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryInternal(ContactsProvider2.java:5728)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.query(ContactsProvider2.java:5673)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.content.ContentProvider.query(ContentProvider.java:1692)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.content.ContentProvider$Transport.query(ContentProvider.java:292)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:107)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 22:24:04.801  1609  1626 D StrictMode: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 22:24:04.826   546  2211 W InputManager-JNI: Input channel object '98fd031 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-28 22:24:04.862  5669  5669 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.pay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-28 22:24:04.885  3190  6795 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 22:24:04.886  3190  6795 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-28 22:24:04.957  3190  4263 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:339 sending an activation request [CONTEXT enable_persistent_logger=true ]
+12-28 22:24:04.960  1128  1378 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-28 22:24:05.010  1128  1378 D SmsNumberUtils: destAddr is not formatted.
+12-28 22:24:05.010  1128  1378 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-28 22:24:05.021   900   977 D EGL_emulation: app_time_stats: avg=165.30ms min=26.42ms max=475.72ms count=8
+12-28 22:24:05.025   900   900 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-28 22:24:05.029   546   563 W ziparchive: Unable to open '/data/app/~~UMsUXO838ulrGhy29nZmBg==/com.drbadr.myclinic.demo-AyaW9Go5C1xPDKJxHrtoBw==/base.dm': No such file or directory
+12-28 22:24:05.030   546   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +706ms
+12-28 22:24:05.037  3190  4263 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:46 Impression: CVVM_SEND_VVM_SMS
+12-28 22:24:05.101   900   952 D SplashScreenView: Build android.window.SplashScreenView{dc63ba8 V.E...... ......ID 0,0-0,0}
+12-28 22:24:05.101   900   952 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 22:24:05.101   900   952 D SplashScreenView: Branding: view: android.view.View{f84c6c1 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 22:24:05.154   900   977 D EGL_emulation: app_time_stats: avg=709.33ms min=188.55ms max=1230.11ms count=2
+12-28 22:24:05.174   546  2303 I ImeTracker: com.drbadr.myclinic.demo:b9c26704: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-28 22:24:05.175   546  2303 I ImeTracker: com.drbadr.myclinic.demo:b9c26704: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 22:24:05.179  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-28 22:24:05.190  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-28 22:24:05.191  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-28 22:24:05.191  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 22:24:05.191  1173  2041 D EGL_emulation: app_time_stats: avg=138.48ms min=13.80ms max=228.79ms count=8
+12-28 22:24:05.198  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 22:24:05.209   900   951 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@570dbda
+12-28 22:24:05.215   546  1875 W InputManager-JNI: Input channel object '84f5469 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-28 22:24:05.381  1099  1406 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 22:24:05.381  1099  1406 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 22:24:05.400  5269  5269 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-28 22:24:05.499  1173  2335 D OneSearchSuggestProvider: Shut down the binder channel
+12-28 22:24:05.500  1173  3360 I IPCThreadState: oneway function results for code 2 on binder at 0x7dd173f3f410 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-28 22:24:05.534  1173  1220 I ImeTracker: com.google.android.apps.nexuslauncher:61afe5a1: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 22:24:05.534  1173  1220 I ImeTracker: com.google.android.apps.nexuslauncher:61afe5a1: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 22:24:05.535  1918  3513 I PBSessionCacheImpl: Deleted sessionId[8437251704720153] from persistence.
+12-28 22:24:05.546  1918  2953 W SearchServiceCore: Abort, client detached.
+12-28 22:24:05.579  3190  3190 I DialerStatusSmsFetcher: com.android.voicemail.impl.sms.StatusSmsFetcher.onReceive:106 Request SMS successfully sent [CONTEXT enable_persistent_logger=true ]
+12-28 22:24:05.676  5243  5263 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-28 22:24:05.676  5243  5263 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+12-28 22:24:05.676  5243  5263 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-28 22:24:05.676  5243  5263 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-28 22:24:05.676  5243  5263 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+12-28 22:24:05.676  5243  5263 W System  : A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-28 22:24:05.676  5243  5263 W System  : java.lang.Throwable: Explicit termination method 'HardwareBuffer.close' not called
+12-28 22:24:05.676  5243  5263 W System  : 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-28 22:24:05.676  5243  5263 W System  : 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-28 22:24:05.676  5243  5263 W System  : 	at android.hardware.HardwareBuffer.<init>(HardwareBuffer.java:266)
+12-28 22:24:05.773   546   555 I system_server: NativeAlloc concurrent copying GC freed 246451(7663KB) AllocSpace objects, 4(80KB) LOS objects, 48% free, 25MB/49MB, paused 62us,63us total 312.285ms
+12-28 22:24:05.998  5269  5269 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 22:24:05.998  5269  5269 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 22:24:06.150  5269  5278 I r.myclinic.demo: NativeAlloc concurrent copying GC freed 207302(8265KB) AllocSpace objects, 1(84KB) LOS objects, 49% free, 7772KB/15MB, paused 49us,1.437ms total 374.847ms
+12-28 22:24:06.472  5269  5280 W System  : A resource failed to call release.
+12-28 22:24:06.472  5269  5280 W System  : A resource failed to call release.
+12-28 22:24:06.474  5269  5280 W System  : A resource failed to call release.
+12-28 22:24:06.482  5269  5280 W System  : A resource failed to call release.
+12-28 22:24:06.493  5269  5269 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-28 22:24:06.499  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-28 22:24:06.500  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-28 22:24:06.500  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x8001(Normal) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, false)
+12-28 22:24:06.500  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 22:24:06.500  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 22:24:06.503  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x8001(Normal) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, true)
+12-28 22:24:06.503  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 22:24:06.503  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 22:24:06.504  5269  5269 I ImeTracker: com.drbadr.myclinic.demo:10ce9c26: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-28 22:24:06.504  5269  5269 D InsetsController: show(ime(), fromIme=false)
+12-28 22:24:06.504  5269  5269 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{eee5e39 VFED..... .F....ID 0,0-1080,167 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT_BY_INSETS_API
+12-28 22:24:06.512  1672  1672 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-28 22:24:06.520  5269  5269 I ImeTracker: com.drbadr.myclinic.demo:25c1cf87: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-28 22:24:06.521  5269  5269 D InputMethodManager: showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{eee5e39 VFED..... .F...... 0,0-1080,167 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-28 22:24:06.521  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x8001(Normal) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}]}, false)
+12-28 22:24:06.524  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 22:24:06.526  1672  1672 W ModuleManager: ModuleManager.loadModule():450 Module erj is not available
+12-28 22:24:06.532  1672  1672 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-28 22:24:06.533  1672  1672 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x8001(Normal) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=-1 fieldName=null extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}], IncognitoMode = false, DeviceLocked = false
+12-28 22:24:06.534  1672  1745 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-28 22:24:06.538  1672  1672 I Delight5Facilitator: Delight5Facilitator.initializeForIme():777 initializeForIme() : Locale = [en_US], layout = qwerty
+12-28 22:24:06.539  1672  1672 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.cancelShutdown():55 cancelShutdown()
+12-28 22:24:06.539  1672  1672 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.syncLanguagePacks():67 syncLanguagePacks()
+12-28 22:24:06.539  1672  1672 I LatinIme: LatinIme.updateEnableInlineSuggestionsOnDecoderSideFlags():1003 inline flag updated to:false
+12-28 22:24:06.544  1672  6776 I SpeechFactory: SpeechRecognitionFactory.maybeScheduleAutoPackDownloadForFallback():205 maybeScheduleAutoPackDownloadForFallback()
+12-28 22:24:06.544  1672  6776 I FallbackOnDeviceRecognitionProvider: FallbackOnDeviceRecognitionProvider.maybeScheduleAutoPackDownload():195 maybeScheduleAutoPackDownload() for language tag en-US
+12-28 22:24:06.549  1672  1672 I KeyboardWrapper: KeyboardWrapper.consumeEvent():275 Skip consuming an event as current keyboard is deactivated (state=0, keyboard existence=true)
+12-28 22:24:06.555  1672  1672 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 344 height for app when screen height:2208, header height:121 and isFullscreenMode:false, so the max keyboard body height is:1743
+12-28 22:24:06.557  1672  1672 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-28 22:24:06.557  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = HEADER, shownType = SHOW_OPTIONAL
+12-28 22:24:06.557  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-28 22:24:06.557  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = BODY, shownType = SHOW_MANDATORY
+12-28 22:24:06.557  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = true
+12-28 22:24:06.558  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3483 setKeyboardViewShown() : type = FLOATING_CANDIDATES, shownType = HIDE
+12-28 22:24:06.560  1672  1672 I GoogleInputMethodService: GoogleInputMethodService.setKeyboardViewShown():3530 setKeyboardViewShown() : shouldShow = false
+12-28 22:24:06.561  1672  1672 I KeyboardViewUtil: KeyboardViewUtil.calculateMaxKeyboardBodyHeight():40 leave 344 height for app when screen height:2208, header height:121 and isFullscreenMode:false, so the max keyboard body height is:1743
+12-28 22:24:06.561  1672  1672 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-28 22:24:06.562  1672  1672 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:393
+12-28 22:24:06.562  1672  1672 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-28 22:24:06.562  1672  1672 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-28 22:24:06.565  1672  1672 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-28 22:24:06.566  5269  5312 D EGL_emulation: app_time_stats: avg=54.05ms min=20.04ms max=539.58ms count=26
+12-28 22:24:06.567  1672  1672 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-28 22:24:06.569  1672  1672 I VoiceImeExtension: VoiceImeExtension.shouldStartVoiceInputAutomatically():383 No private IME option set to start voice input.
+12-28 22:24:06.575   546  2303 I ImeTracker: com.drbadr.myclinic.demo:10ce9c26: onFailed at PHASE_WM_SHOW_IME_RUNNER
+12-28 22:24:06.580  5669  5669 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 22:24:06.581  5669  5669 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 22:24:06.588  5669  5669 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 22:24:06.706  1672  1672 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-28 22:24:06.708  1672  2656 I Delight5Decoder: Delight5DecoderWrapper.setKeyboardLayout():457 setKeyboardLayout()
+12-28 22:24:06.717  5669  5669 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 22:24:06.717  5669  5669 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 22:24:06.723  5669  5669 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-28 22:24:06.746  5269  5269 D InsetsController: show(ime(), fromIme=true)
+12-28 22:24:06.833   900   952 D SplashScreenView: Build android.window.SplashScreenView{bffb29f V.E...... ......ID 0,0-0,0}
+12-28 22:24:06.833   900   952 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 22:24:06.833   900   952 D SplashScreenView: Branding: view: android.view.View{a45afec G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 22:24:06.841  5269  5269 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ead8a64 in: PAUSED
+12-28 22:24:06.842  5269  5269 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@ead8a64
+12-28 22:24:06.961  1672  1672 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():159 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-28 22:24:06.970   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 22:24:06.990  5269  5269 I ImeTracker: com.drbadr.myclinic.demo:25c1cf87: onShown
+12-28 22:24:07.167  1173  1193 W System  : A resource failed to call release.
+12-28 22:24:07.167  1173  1193 W System  : A resource failed to call release.
+12-28 22:24:07.167  1173  1193 W System  : A resource failed to call release.
+12-28 22:24:07.168  1173  1193 W System  : A resource failed to call release.
+12-28 22:24:07.168  1173  1193 W System  : A resource failed to call release.
+12-28 22:24:07.168  1173  1193 W System  : A resource failed to call release.
+12-28 22:24:07.196   900   977 D EGL_emulation: app_time_stats: avg=1060.04ms min=10.27ms max=2109.81ms count=2
+12-28 22:24:07.237   900   977 D EGL_emulation: app_time_stats: avg=514.78ms min=35.47ms max=1870.89ms count=4
+12-28 22:24:07.237  5361  5393 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 22:24:07.325   900   900 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 22:24:07.704   546   563 W ziparchive: Unable to open '/data/app/~~qdNSB6jBSCXLYo_rivwX6g==/com.drbadr.myclinic.demo.test-iCMTWlvBvPxoSnDo6Sga-w==/base.dm': No such file or directory
+12-28 22:24:07.705   546   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +884ms
+12-28 22:24:07.734  5361  5361 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-28 22:24:07.755   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 22:24:07.769   546  1822 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-28 22:24:07.779  1787  2200 I AiAiEcho: Predicting[0]:
+12-28 22:24:07.779  1787  2200 I AiAiEcho: EchoTargets:
+12-28 22:24:07.779  1787  2200 I AiAiEcho: Filtered by AiAi flag check:
+12-28 22:24:07.779  1787  2200 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-28 22:24:07.780  1787  2200 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 22:24:07.799  5269  5269 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ead8a64 in: STOPPED
+12-28 22:24:07.800  1173  2335 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=161, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@8b86fdb
+12-28 22:24:07.805  5269  5269 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@ead8a64
+12-28 22:24:07.842  5269  5269 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@ead8a64 in: DESTROYED
+12-28 22:24:07.842  5269  5269 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-28 22:24:07.844  5269  5269 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@69603916 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@e2cc022
+12-28 22:24:07.846  5269  5269 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@892e0e7
+12-28 22:24:07.899   546  2303 W InputManager-JNI: Input channel object '8ac88b9 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-28 22:24:07.919  5269  5269 I ImeTracker: com.drbadr.myclinic.demo:e1be19cd: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 22:24:07.920  5269  5269 I ImeTracker: com.drbadr.myclinic.demo:e1be19cd: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 22:24:07.928  5269  5302 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@34257a0]
+12-28 22:24:07.932  1918  2953 I A       : Using proto config with mendel
+12-28 22:24:07.932  1918  2953 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-28 22:24:07.933  5269  5302 I TestRunner: finished: aStartsWithMatchIsNotPushedOutBySubstringHits(com.drbadr.myclinic.HeaderSearchTest)
