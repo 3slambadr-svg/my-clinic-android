@@ -137,7 +137,10 @@ const EPILOGUE = `
   recGross: recGross,
   recDiscount: recDiscount,
   recNet: recNet,
-  fuEveryOf: fuEveryOf,
+  // fuEveryOf is gone from the page at 3401a36 (no repeat exists there any more). A bare
+  // reference here is evaluated when app.js loads, so leaving it in killed the whole oracle
+  // with 'fuEveryOf is not defined' before a single value was read. The other hooks stay
+  // eager on purpose: if the page ever drops one of them, the run must say so by name.
   payMethodBucket: payMethodBucket,
   fmtTime: fmtTime,
   patientName: patientName,
