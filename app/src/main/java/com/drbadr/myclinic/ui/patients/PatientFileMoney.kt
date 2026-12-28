@@ -93,7 +93,10 @@ fun patientMoney(repo: ClinicRepo, patientId: String, disputedPiasters: Long = 0
         carriedPiasters = carried,
         // **المبلغ المتنازع عليه مابيدخلش الإجمالي** لحد ما الدكتور يقرر (٢٩/١٢):
         // الجهاز ده سجّل رقم، والسحابة فيها رقم تاني، والصفر الصامت هو اللي بيبلع دفعة.
-        balancePiasters = (bal - disputedPiasters).coerceAtLeast(0L),
+        // **من غير `coerceAtLeast(0)`:** الرصيد السالب معناه «رصيد له»، وهو اللي بيخلي
+        // `totalDuePiasters` صفر لمريض دفع زيادة. قصّه على صفر كان بيحوّل الرصيد لصفر
+        // ويضيّع الفرق — ده اللي وقّع `overpaid_owesNothing`.
+        balancePiasters = bal - disputedPiasters,
         ready = true
     )
 }
