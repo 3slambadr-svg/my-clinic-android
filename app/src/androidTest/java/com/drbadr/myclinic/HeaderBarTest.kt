@@ -1,8 +1,13 @@
 package com.drbadr.myclinic
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Role
@@ -81,6 +86,32 @@ class HeaderBarTest {
         header()
         assertEquals("زرار التحديث اتشال بقراره — ممنوع يرجع", 0, nodes("تحديث").size)
         assertEquals(0, nodes("تحديث البيانات").size)
+    }
+
+    /**
+     * «بحث كبير في النص»: الخانة وقت الكتابة بتاخد معظم عرض البار.
+     *
+     * القياس من الشجرة المرسومة: عرض خانة النص الفعلي (`hasSetTextAction`) مقابل عرض
+     * الجذر، مش من الكود. وبيتأكد كمان إن الأزرار التلاتة مالهاش وجود على الشاشة
+     * وقت الكتابة — لو رجعت، الخانة بتضيق 124dp على 384dp وده اللي بيتقاس هنا.
+     */
+    @Test
+    fun openingTheSearchGivesTheFieldMostOfTheBar() {
+        header()
+        rule.onAllNodesWithContentDescription("بحث").onFirst().performClick()
+        rule.waitForIdle()
+        val field = rule.onAllNodes(hasSetTextAction()).onFirst().fetchSemanticsNode().boundsInRoot
+        val bar = rule.onRoot().fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "خانة البحث بتاخد ${field.width.toInt()}px من ${bar.width.toInt()}px — " +
+                "المطلوب معظم عرض البار",
+            field.width >= bar.width * 0.7f
+        )
+        assertEquals(
+            "الأزرار لسه على الشاشة وقت الكتابة، وده اللي بيحشر الخانة",
+            0,
+            nodes("الوضع الليلي").size + nodes("الإشعارات").size + nodes("الحسابات").size
+        )
     }
 
     @Test

@@ -361,44 +361,55 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                 // لو اتنين حسبوا الرقم ده كل واحد بطريقته، أي فرق بينهم بيبان للدكتور
                 // كتناقض بين الهيدر والرئيسية.
                 val todayMoney = remember(state.revision) { Money.collectedToday(state.repo) }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                // والخانة وقت الكتابة: الأزرار بتختفي مع الاسم والهمبرجر، والخانة بتاخد
+                // البار. الأرقام على 384dp: وهي مقفولة الخانة بتاخد ~90dp عند الخط 1.0
+                // و~200dp عند 2.0 (الأزرار التلاتة 124dp لوحدها)، وبعد ما تختفي بتاخد
+                // ~335dp في الحالتين. «بحث كبير في النص» مايتحققش وهي محشورة في 90dp.
+                // الأزرار بترجع زي ما هي أول ما تتقفل، ومفيش حاجة اتشالت من الشاشة.
+                AnimatedVisibility(
+                    visible = !expanded,
+                    enter = fadeIn(tween(180)) + expandHorizontally(tween(220)),
+                    exit = fadeOut(tween(140)) + shrinkHorizontally(tween(220))
                 ) {
-                    HEAD_ACTIONS.forEach { action ->
-                        Box(
-                            Modifier.size(40.dp).clip(RoundedCornerShape(50)).clickable {
-                                when (action) {
-                                    HeadAction.MOON -> state.toggleDark()
-                                    HeadAction.BELL -> state.open(Route.Notifications)
-                                    HeadAction.WALLET -> state.open(Route.Accounts)
-                                }
-                            },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            LineIcon(
-                                when (action) {
-                                    HeadAction.MOON -> R.drawable.ic_moon
-                                    HeadAction.BELL -> R.drawable.ic_bell
-                                    HeadAction.WALLET -> R.drawable.ic_wallet
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        HEAD_ACTIONS.forEach { action ->
+                            Box(
+                                Modifier.size(40.dp).clip(RoundedCornerShape(50)).clickable {
+                                    when (action) {
+                                        HeadAction.MOON -> state.toggleDark()
+                                        HeadAction.BELL -> state.open(Route.Notifications)
+                                        HeadAction.WALLET -> state.open(Route.Accounts)
+                                    }
                                 },
-                                20,
-                                if (action == HeadAction.MOON && state.dark) p.primaryDark else p.muted,
-                                action.desc
-                            )
-                            // **شارة برقم، مش نقطة.** الجرس: عدد الإشعارات اللي مش مقروءة
-                            // (نفس مصدر الدرج: AlertLog). المحفظة: محصّل النهاردة، نفس رقم
-                            // كارت الرئيسية.
-                            // صفر مابيرسمش حاجة. والرقم بيتقاس قبل ما يتعرض: لو مش داخل
-                            // في مساحة الأيقونة بالحرف اللي التطبيق بيرسمه بيه، الشارة
-                            // بترجع نقطة بدل رقم مقصوص — رقم مقصوص أسوأ من نقطة.
-                            val badge = when (action) {
-                                HeadAction.BELL -> if (unread > 0) (if (unread > 9) "9+" else unread.toString()) else null
-                                HeadAction.WALLET -> if (todayMoney > 0L) Money.textOf(todayMoney) else null
-                                else -> null
-                            }
-                            if (badge != null) {
-                                NumberBadge(badge, p.danger, p.onFill, Modifier.align(Alignment.TopEnd))
+                                contentAlignment = Alignment.Center
+                            ) {
+                                LineIcon(
+                                    when (action) {
+                                        HeadAction.MOON -> R.drawable.ic_moon
+                                        HeadAction.BELL -> R.drawable.ic_bell
+                                        HeadAction.WALLET -> R.drawable.ic_wallet
+                                    },
+                                    20,
+                                    if (action == HeadAction.MOON && state.dark) p.primaryDark else p.muted,
+                                    action.desc
+                                )
+                                // **شارة برقم، مش نقطة.** الجرس: عدد الإشعارات اللي مش مقروءة
+                                // (نفس مصدر الدرج: AlertLog). المحفظة: محصّل النهاردة، نفس رقم
+                                // كارت الرئيسية.
+                                // صفر مابيرسمش حاجة. والرقم بيتقاس قبل ما يتعرض: لو مش داخل
+                                // في مساحة الأيقونة بالحرف اللي التطبيق بيرسمه بيه، الشارة
+                                // بترجع نقطة بدل رقم مقصوص — رقم مقصوص أسوأ من نقطة.
+                                val badge = when (action) {
+                                    HeadAction.BELL -> if (unread > 0) (if (unread > 9) "9+" else unread.toString()) else null
+                                    HeadAction.WALLET -> if (todayMoney > 0L) Money.textOf(todayMoney) else null
+                                    else -> null
+                                }
+                                if (badge != null) {
+                                    NumberBadge(badge, p.danger, p.onFill, Modifier.align(Alignment.TopEnd))
+                                }
                             }
                         }
                     }
