@@ -120,6 +120,34 @@ open class ClinicStressBase {
         if (!awaitCondition(timeoutMs) { readable(m) == false }) throw AssertionError(message())
     }
 
+    /**
+     * انتقال لشاشة: [m] لازم تظهر خلال [timeoutMs]، وإلا [HarnessTimeout] **بالصورة**:
+     * الشرط اللي فشل، والسقف، وكل اللي كان على الشاشة في آخر لحظة.
+     *
+     * ليه مش `rule.waitUntil` مباشرة: التشغيل 52329306533 (api34-small) رمى
+     * «Condition still not satisfied after 15000 ms» سبع مرات على نفس الشجرة، وولا
+     * واحدة منهم قالت الشاشة كانت إيه — فالسؤال «ده التست ولا التطبيق؟» مابقاش له
+     * جواب من اللوج. السقف نفسه مش الحكم: اللي بعده هو اللي بيحكم.
+     */
+    protected fun awaitScreen(m: SemanticsMatcher, what: String, timeoutMs: Long = NAV_SETTLE_MS) {
+        if (!awaitCondition(timeoutMs) { readable(m) == true }) {
+            throw HarnessTimeout(
+                "«$what» ماظهرتش خلال ${timeoutMs / 1000} ثانية. " +
+                    "اللي على الشاشة دلوقتي: ${texts().take(25)}"
+            )
+        }
+    }
+
+    /** نفس [awaitScreen] لكن على نص جوه الشاشة، مش على عقدة بعينها. */
+    protected fun awaitScreenText(needle: String, what: String, timeoutMs: Long = NAV_SETTLE_MS) {
+        if (!awaitCondition(timeoutMs) { texts().any { it.contains(needle) } }) {
+            throw HarnessTimeout(
+                "«$what» (نص فيه «$needle») ماظهرش خلال ${timeoutMs / 1000} ثانية. " +
+                    "اللي على الشاشة دلوقتي: ${texts().take(25)}"
+            )
+        }
+    }
+
     /** حوار «فيه بيانات مش محفوظة» (`UnsavedChanges.kt:60`) — الشرط اللي تستات المقاطعة بتقيسه. */
     protected fun unsavedDialog(): SemanticsMatcher = hasText(UNSAVED)
 
@@ -193,7 +221,12 @@ open class ClinicStressBase {
                 rule.waitForIdle()
             }
         }
-        rule.waitUntil(timeoutMillis = 30_000) { homeVisible() }
+        if (!awaitCondition(NAV_SETTLE_MS) { homeVisible() }) {
+            throw HarnessTimeout(
+                "«الرئيسية» ماظهرتش خلال ${NAV_SETTLE_MS / 1000} ثانية. " +
+                    "اللي على الشاشة دلوقتي: ${texts().take(25)}"
+            )
+        }
     }
 
     /**
@@ -203,7 +236,7 @@ open class ClinicStressBase {
      */
     protected fun tapTab(label: String) {
         val hits = rule.onAllNodes(hasText(label) and hasClickAction())
-        rule.waitUntil(timeoutMillis = 15_000) { runCatching { hits.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
+        awaitScreen(hasText(label) and hasClickAction(), "تاب «$label» في الشريط السفلي")
         hits.onLast().performClick()
         rule.waitForIdle()
     }
@@ -211,7 +244,7 @@ open class ClinicStressBase {
     protected fun openBookings() {
         openHome()
         tapTab("الحجوزات")
-        rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("bookings_new")) }
+        awaitScreen(hasTestTag("bookings_new"), "شاشة الحجوزات («+ حجز جديد»)")
     }
 
     /** «المزيد» تاب بيفتح شاشة فيها كل الشاشات، وبعدها اسم الشاشة (paths.json: money.navPayments). */
@@ -219,7 +252,7 @@ open class ClinicStressBase {
         openHome()
         tapTab("المزيد")
         val hit = rule.onAllNodes(hasText(label) and hasClickAction())
-        rule.waitUntil(timeoutMillis = 15_000) { runCatching { hit.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
+        awaitScreen(hasText(label) and hasClickAction(), "صف «$label» في «المزيد»")
         hit.onLast().performClick()
         rule.waitForIdle()
     }
@@ -230,7 +263,7 @@ open class ClinicStressBase {
         // والبذرة فيها دفعتين («دفعتين مسجلتين») — فالانتظار ده كان بيخلص تايم أوت قبل
         // ما الاختبار يفتح الحوار أصلاً، وده كان بيوقف اختبارين الفلوس الاتنين من أول سطر.
         // زرار «+ دفعة» موجود على الشاشة في كل الأحوال، وهو اللي الخطوة اللي بعده بتدوس عليه.
-        rule.waitUntil(timeoutMillis = 20_000) { exists(hasText("+ دفعة") and hasClickAction()) }
+        awaitScreen(hasText("+ دفعة") and hasClickAction(), "زرار «+ دفعة» في شاشة المدفوعات", timeoutMs = 20_000)
     }
 
     /**
@@ -265,7 +298,7 @@ open class ClinicStressBase {
 
     protected fun openBookingForm() {
         onNodeWithTagSafe("bookings_new").performClick()
-        rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("booking_patient_search")) }
+        awaitScreen(hasTestTag("booking_patient_search"), "فورم الحجز (خانة البحث)")
     }
 
     /**
@@ -276,7 +309,7 @@ open class ClinicStressBase {
     protected fun pickPatient(phone: String = PATIENT_PHONE, name: String = PATIENT) {
         onNodeWithTagSafe("booking_patient_search").performTextInput(phone)
         val row = rule.onAllNodes(suggestionOf(name))
-        rule.waitUntil(timeoutMillis = 15_000) { runCatching { row.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
+        awaitScreen(suggestionOf(name), "اقتراح «$name» تحت خانة البحث")
         row.onFirst().performClick()
         rule.waitForIdle()
     }
@@ -365,7 +398,7 @@ open class ClinicStressBase {
 
     protected fun openPaymentDialog() {
         rule.onAllNodes(hasText("+ دفعة") and hasClickAction()).onFirst().performScrollTo().performClick()
-        rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("payment_amount")) }
+        awaitScreen(hasTestTag("payment_amount"), "حوار الدفعة (خانة المبلغ)")
     }
 
     /** المريض + المبلغ. الطريقة بتفضل زي ما هي (كاش) — الاختبار مش بيسأل عن الطريقة. */
@@ -373,7 +406,7 @@ open class ClinicStressBase {
         if (exists(hasTestTag("payment_patient"))) {
             onNodeWithTagSafe("payment_patient").performTextInput(phone)
             val row = rule.onAllNodes(suggestionOf(name))
-            rule.waitUntil(timeoutMillis = 15_000) { runCatching { row.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
+            awaitScreen(suggestionOf(name), "اقتراح «$name» تحت خانة المريض")
             row.onFirst().performClick()
             rule.waitForIdle()
         }
@@ -411,7 +444,7 @@ open class ClinicStressBase {
             val item = rule.onAllNodes(hasText("خلص وحساب") and hasClickAction())
             if (runCatching { item.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)) {
                 item.onFirst().performClick()
-                rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("checkout_paid")) }
+                awaitScreen(hasTestTag("checkout_paid"), "حوار «خلص وحساب»")
                 return true
             }
             closeIfOpen()
@@ -569,6 +602,21 @@ open class ClinicStressBase {
          * الدوسة. الأثر الحقيقي (حوار يظهر، فورم يقفل) تغيير حالة في التطبيق، مش شغل شبكة.
          */
         const val PRESS_SETTLE_MS = 3_000L
+
+        /**
+         * سقف «الشاشة توصل» — مش رقم مزاج، ومش نفس رقم كل انتقال.
+         *
+         * الـ١٥ ثانية القديمة كانت **أقل من التكلفة المقاسة للّينة نفسها**:
+         * `results/driver.log` بيقول أول شاشة بتفتح في 27421 مللي ثانية (C08) و25381
+         * في الدورة التانية (C08r2) على نفس الـrunner. و`ROTATION_SETTLE_MS` هنا
+         * 30 ثانية لنفس السبب بالحرف. يعني الاختبار كان بيحكم على شاشة قبل ما التطبيق
+         * يخلص رسمها، ويقول «التطبيق بطيء» وهو بيقيس عدّته.
+         *
+         * **السقف مش الحكم.** اللي بعده هو اللي بيحكم: لو الشاشة وصلت في ٣ ثواني،
+         * الانتظار بيرجع في ٣ ثواني. الزيادة دي بتكلّف وقت الفشل بس — واللي بيدفع
+         * تمنه هو التشغيل الأحمر، مش التشغيل الأخضر.
+         */
+        const val NAV_SETTLE_MS = 30_000L
 
         /** سقف «الدوران خلص». واسع لأن الـ lane نفسه بطيء (أول شاشة بتفتح في ٢٧ ثانية). */
         const val ROTATION_SETTLE_MS = 30_000L

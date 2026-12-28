@@ -5,7 +5,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
@@ -158,11 +157,9 @@ class RapidInputTest : ClinicStressBase() {
         openHome()
         tapTab("المرضى")
         val row = rule.onAllNodes(hasText(PATIENT) and hasClickAction())
-        rule.waitUntil(timeoutMillis = 15_000) {
-            runCatching { row.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
-        }
+        awaitScreen(hasText(PATIENT) and hasClickAction(), "صف «$PATIENT» في ليستة المرضى")
         row.onFirst().performScrollTo().performClick()
-        rule.waitUntil(timeoutMillis = 15_000) { texts().any { it.contains("ملف المريض") } }
+        awaitScreenText("ملف المريض", "ملف المريض من تاب المرضى")
 
         // المسار التاني: حجز للمريض نفسه، وبعدين ملفه من قائمة أفعال الحجز.
         openBookings()
@@ -177,17 +174,13 @@ class RapidInputTest : ClinicStressBase() {
         // بيطلع آخر صف بس لو الاختبار جرى قبل 4 — قبل كده كان الاختبار بيتوقف على
         // الساعة اللي بيشتغل فيها، مش على التطبيق.
         val mine = rule.onAllNodes(bookingRowOf(PATIENT))
-        rule.waitUntil(timeoutMillis = 15_000) {
-            runCatching { mine.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
-        }
+        awaitScreen(bookingRowOf(PATIENT), "صف حجز «$PATIENT» بعد الحفظ")
         mine.onFirst().performScrollTo().performClick()
         rule.waitForIdle()
         val openFile = rule.onAllNodes(hasText("فتح ملف المريض") and hasClickAction())
-        rule.waitUntil(timeoutMillis = 15_000) {
-            runCatching { openFile.fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
-        }
+        awaitScreen(hasText("فتح ملف المريض") and hasClickAction(), "«فتح ملف المريض» في قائمة أفعال الحجز")
         openFile.onFirst().performClick()
-        rule.waitUntil(timeoutMillis = 15_000) { texts().any { it.contains("ملف المريض") } }
+        awaitScreenText("ملف المريض", "ملف المريض من الحجز")
 
         // ملف واحد للمريض: عنوان واحد على الشاشة، واسم صاحبه، وقائمة الأفعال اتقفلت.
         assertEquals(
@@ -212,7 +205,8 @@ class RapidInputTest : ClinicStressBase() {
         openBookings()
         rule.onAllNodes(hasTestTag("bookings_new")).onFirst()
             .performTouchInput { doubleClick() }
-        rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("booking_patient_search")) }
+        // السقف هنا من القاعدة (NAV_SETTLE_MS) وبرسالة فيها الشاشة، مش ١٥ ثانية صامتة.
+        awaitScreen(hasTestTag("booking_patient_search"), "فورم الحجز بعد الدوسة المزدوجة")
         // كل دوسة على «+ حجز جديد» بتعمل `formSession++`، و`key(formSession)` بيعيد بناء
         // الحوار من أوله — يعني الدوسة المزدوجة بتدمّر `booking_patient_search` وتبنيها
         // تاني، وفيه لحظة العقدة فيها مش موجودة. العدّ في اللحظة دي بيقول صفر (وده اللي

@@ -7,9 +7,14 @@ that stayed open, a form the driver never reached. Counting those as app failure
 round red for no reason and sends a fix back to a worker that has nothing to fix.
 
 Buckets, decided by the failure's own first message (never by the "Caused by" chain):
-  timeout      the message is a Compose wait that expired
+  timeout      the message is a Compose wait that expired, or the harness's own ceiling
+               (`HarnessTimeout` — the stress base throws it carrying the screen it saw)
   prerequisite the message says something was not measured
   assertion    everything else — this is the only bucket that means the app is wrong
+
+The exception's own class name is part of the message now. Without it a harness ceiling and a
+Compose wait that expired are indistinguishable once the message stops being the framework's
+wording, and the launch failure below looked exactly like an app assertion.
 
 Usage: python3 gate/test_split.py [outfile]
 """
@@ -18,13 +23,21 @@ import os
 import sys
 import xml.etree.ElementTree as ET
 
-TIMEOUT = ("Condition still not satisfied", "ComposeTimeoutException", "IdlingResourceTimeout")
+TIMEOUT = ("Condition still not satisfied", "ComposeTimeoutException", "IdlingResourceTimeout",
+           "HarnessTimeout")
 NOT_MEASURED = ("prerequisite not met", "was not measured", "not measured", "could not be measured",
-                "nothing was measured", "was never measured")
+                "nothing was measured", "was never measured",
+                # Compose's own words for "the host activity has no composition yet". Run
+                # 52329306533 on api34-small failed `the_doctor_still_sees_everything` with
+                # this, and counting it as an assertion is what moved the small lane from
+                # assertions=4 to assertions=5 between three runs of one tree: the app was
+                # never drawn, so nothing about the app was asserted. A real crash on launch
+                # does not look like this - it kills the process and the test errors out.
+                "No compose hierarchies found")
 
 
 def first_line(node):
-    text = (node.get("message") or "") + " " + (node.text or "")
+    text = (node.get("type") or "") + " " + (node.get("message") or "") + " " + (node.text or "")
     text = " ".join(text.split())
     return text.strip()
 

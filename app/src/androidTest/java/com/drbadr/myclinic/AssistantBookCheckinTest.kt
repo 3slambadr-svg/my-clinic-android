@@ -2,6 +2,7 @@ package com.drbadr.myclinic
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -85,10 +86,28 @@ class AssistantBookCheckinTest {
         identity = IdentityState.Ready("u-doctor", "doctor@clinic.test", Role.ADMIN, emptyMap())
     }
 
+    private companion object {
+        /** سقف ظهور الشجرة. واسع عن قصد: بيتدفع تمنه في التشغيل الفاشل بس. */
+        const val TREE_SETTLE_MS = 10_000L
+    }
+
     private fun render(content: @Composable () -> Unit) {
         rule.setContent { MaterialTheme { content() } }
         rule.waitForIdle()
+        // «No compose hierarchies found in the app» is Compose saying the host activity had
+        // no composition yet — it is not a statement about the screen. It hit
+        // `the_doctor_still_sees_everything` in run 52329306533 on api34-small, once in three
+        // runs of one tree, and it was the whole difference between the small lane's
+        // assertions=4 and assertions=5. Every assertion in this class reads the tree, so
+        // wait for the tree to exist before reading it.
+        rule.waitUntil(TREE_SETTLE_MS) { treeReadable() }
     }
+
+    /** الشجرة اتقرت فعلًا (مش «مفيش عقد») — نفس تمييز [readable] في ClinicStressBase. */
+    private fun treeReadable(): Boolean = runCatching {
+        rule.onAllNodes(SemanticsMatcher("أي عقدة") { true }).fetchSemanticsNodes()
+        true
+    }.getOrDefault(false)
 
     /** أي رقم فلوس = نص فيه «ج.م». صفر معناه مفيش رقم ظاهر. */
     private fun money(): Int =
