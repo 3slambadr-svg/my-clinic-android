@@ -345,13 +345,21 @@ class QueuedPaymentRestartTest {
             // `size` هو مقاس التخطيط، مش `boundsInRoot`: الاتنين مش حاجة واحدة.
             // `boundsInRoot` **مقصوصة على الجذر**، فالصف اللي تحت الطية بيرجع 0x0
             // وهو متحطّ بمقاسه الكامل — وده اللي خلّى «مساحة صفر» تتكتب عن صف سليم.
-            println("QUEUED-ROW: size=${row.size.width}x${row.size.height}px")
+            // الرقم بيتكتب في ملف مرحلة، مش في `println` بس: ستريام اللوجكات بيروح في
+            // `am instrument` (الرن 52317028225 طبع «العملية الجديدة شافت الدفعة»
+            // وماطبعش سطرَي الحجم والظهور)، والملف بيتسحب في الدليل ومستحيل يضيع.
+            val size = row.size
+            val visible = row.boundsInRoot
+            stage(
+                ctx, "queued-row.txt",
+                "size=${size.width}x${size.height}px visible=${visible.width}x${visible.height}px"
+            )
+            println("QUEUED-ROW: size=${size.width}x${size.height}px")
             assertTrue(
-                "الصف متحطّ بمساحة ${row.size.width}x${row.size.height}px — لازم يبقى له عرض وارتفاع",
-                row.size.width > 0 && row.size.height > 0
+                "الصف متحطّ بمساحة ${size.width}x${size.height}px — لازم يبقى له عرض وارتفاع",
+                size.width > 0 && size.height > 0
             )
             // وبعد السحب لازم يبقى **ظاهر**: الجزء المقصوص منه على الشاشة مش فاضي.
-            val visible = row.boundsInRoot
             println("QUEUED-ROW: visible=${visible.width}x${visible.height}px")
             assertTrue(
                 "بعد السحب الصف لسه مش ظاهر — الظاهر منه ${visible.width}x${visible.height}px",
