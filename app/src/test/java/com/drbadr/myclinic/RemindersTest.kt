@@ -118,7 +118,8 @@ class RemindersTest {
         assertEquals(1, due.size)
         assertEquals("متابعات مستحقة النهاردة", due[0].title)
         assertTrue(due[0].body.contains("1"))
-        assertFalse(due[0].body.contains("منى"))
+        // الأسماء بقت في النص نفسه (2ec6f22)، مش في السجل بس — التست ده كان لسه بيقيس العكس.
+        assertTrue("اسم صاحب المتابعة في النص: " + due[0].body, due[0].body.contains("منى"))
         assertEquals("منى", due[0].details[0].first)
     }
 
@@ -164,14 +165,24 @@ class RemindersTest {
      * اللي لسه ممنوع ومايتغيّرش: **رقم موبايل** في نص الإشعار.
      */
     @Test
-    fun debts_notification_carries_the_names_and_the_amounts() {
+    fun debts_notification_names_them_with_the_amount_and_the_days() {
         val overdue = listOf(patient("منى", "400 ج.م", 8), patient("أحمد", "250 ج.م", 40))
         val due = Reminders.evening(thursday, emptyList(), overdue, true, null, null, null)
-        val debt = due.first { it.title == "تذكير مديونية" }
-        assertEquals("منى 400 ج.م · 8 يوم، أحمد 250 ج.م · 40 يوم · متأخرين", debt.body)
-        assertFalse(debt.body.contains("010"))
+        val debt = due.first { it.title.startsWith("مديونية") }
+        // «مديونية — الاسم / المبلغ · متأخر N يوم» (قراره 28/12 23:34).
+        assertEquals("مديونية — مريضين", debt.title)
+        assertEquals("منى · 400 ج.م · متأخر 8 أيام\nأحمد · 250 ج.م · متأخر 40 يوم", debt.body)
+        assertFalse("مفيش رقم موبايل: " + debt.body, debt.body.contains("010"))
+        assertFalse("مفيش سطر بيوعد بتفاصيل: " + debt.body, debt.body.contains("افتح"))
         assertEquals(2, debt.details.size)
-        assertTrue(debt.details[0].second.contains("ج.م"))
+    }
+
+    @Test
+    fun a_single_debtor_is_named_in_the_title() {
+        val due = Reminders.evening(thursday, emptyList(), listOf(patient("منى", "400 ج.م", 8)), true, null, null, null)
+        val debt = due.first { it.title.startsWith("مديونية") }
+        assertEquals("مديونية — منى", debt.title)
+        assertEquals("400 ج.م · متأخر 8 أيام", debt.body)
     }
 
     /** الأسماء بتتقص على أربعة والباقي بيتعدّ — الإشعار مايبقاش أطول من الشاشة. */
@@ -179,8 +190,13 @@ class RemindersTest {
     fun debts_notification_names_four_and_counts_the_rest() {
         val overdue = (1..6).map { patient("م$it", "100 ج.م", 8) }
         val due = Reminders.evening(thursday, emptyList(), overdue, true, null, null, null)
-        val debt = due.first { it.title == "تذكير مديونية" }
-        assertEquals("م1 100 ج.م · 8 يوم، م2 100 ج.م · 8 يوم، م3 100 ج.م · 8 يوم، م4 100 ج.م · 8 يوم وكمان 2 تاني · متأخرين", debt.body)
+        val debt = due.first { it.title.startsWith("مديونية") }
+        assertEquals("مديونية — 6 مرضى", debt.title)
+        assertEquals(
+            "م1 · 100 ج.م · متأخر 8 أيام\nم2 · 100 ج.م · متأخر 8 أيام\n" +
+                "م3 · 100 ج.م · متأخر 8 أيام\nم4 · 100 ج.م · متأخر 8 أيام\nوكمان 2 تاني",
+            debt.body
+        )
         assertEquals(6, debt.details.size)
     }
 
@@ -188,14 +204,14 @@ class RemindersTest {
     fun debts_below_the_mark_are_not_reminded() {
         val overdue = listOf(patient("منى", "400 ج.م", 6))
         val due = Reminders.evening(thursday, emptyList(), overdue, true, null, null, null)
-        assertTrue(due.none { it.title == "تذكير مديونية" })
+        assertTrue(due.none { it.title.startsWith("مديونية") })
     }
 
     @Test
     fun debts_are_not_reminded_without_accounts_permission() {
         val overdue = listOf(patient("منى", "400 ج.م", 8))
         val due = Reminders.evening(thursday, emptyList(), overdue, false, null, null, null)
-        assertTrue(due.none { it.title == "تذكير مديونية" })
+        assertTrue(due.none { it.title.startsWith("مديونية") })
     }
 
     @Test
@@ -203,9 +219,9 @@ class RemindersTest {
         val a = Reminders.evening(thursday, emptyList(), listOf(patient("منى", "400 ج.م", 8)), true, null, null, null)
         val b = Reminders.evening(thursday.plusDays(1), emptyList(), listOf(patient("منى", "400 ج.م", 9)), true, null, null, null)
         val c = Reminders.evening(thursday, emptyList(), listOf(patient("منى", "400 ج.م", 16)), true, null, null, null)
-        val keyA = a.first { it.title == "تذكير مديونية" }.key
-        assertEquals(keyA, b.first { it.title == "تذكير مديونية" }.key)
-        assertFalse(keyA == c.first { it.title == "تذكير مديونية" }.key)
+        val keyA = a.first { it.title.startsWith("مديونية") }.key
+        assertEquals(keyA, b.first { it.title.startsWith("مديونية") }.key)
+        assertFalse(keyA == c.first { it.title.startsWith("مديونية") }.key)
     }
 
     /**
@@ -221,7 +237,7 @@ class RemindersTest {
      */
     @Test
     fun withoutAccounts_noMoneyReminderIsBuiltAtAll() {
-        val money = listOf("تذكير مديونية", "تقرير اليوم", "تقرير الأسبوع", "تقرير الشهر")
+        val money = listOf("مديونية", "تقرير اليوم", "تقرير الأسبوع", "تقرير الشهر")
         val week = PeriodNumbers(
             LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 26),
             "9,000 ج.م", "2,000 ج.م", "7,000 ج.م"
@@ -237,7 +253,7 @@ class RemindersTest {
             "أول الشهر بشهر" to Reminders.evening(at(2027, 1, 1, 21), emptyList(), emptyList(), false, null, null, month)
         )
         for ((what, out) in denied) {
-            val found = out.map { it.title }.filter { it in money }
+            val found = out.map { it.title }.filter { t -> money.any { t.startsWith(it) } }
             assertTrue("$what: من غير «الحسابات» وصل $found", found.isEmpty())
             val withAmount = out.filter { it.body.contains("ج.م") }
             assertTrue(
@@ -248,8 +264,8 @@ class RemindersTest {
         // والاتجاه التاني في نفس التست: نفس المدخلات بالسماح بترجّع الاتنين
         val allowed = Reminders.evening(thursday, emptyList(), owed, true, day(), null, null)
         assertEquals(
-            setOf("تذكير مديونية", "تقرير اليوم"),
-            allowed.map { it.title }.filter { it in money }.toSet()
+            setOf("مديونية — منى", "تقرير اليوم"),
+            allowed.map { it.title }.filter { t -> money.any { t.startsWith(it) } }.toSet()
         )
     }
 

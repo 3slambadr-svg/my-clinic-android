@@ -55,10 +55,13 @@ class UnpaidVisitTest {
     }
 
     @Test
-    fun theVisibleTextCarriesNoNameAndNoAmount() {
+    fun theVisibleTextNamesThePatientAndPromisesNothing() {
+        val title = UnpaidVisit.title("منى")
         val body = UnpaidVisit.body()
+        assertTrue("الاسم في العنوان: $title", title.contains("منى"))
         assertFalse("رقم في نص الإشعار: $body", body.any { it.isDigit() })
         assertFalse("كلمة فلوس: $body", body.contains("ج.م"))
+        assertFalse("سطر بيوعد بتفاصيل: $body", body.contains("افتح"))
         assertTrue(UnpaidVisit.detail("منى", now).first.contains("منى"))
     }
 

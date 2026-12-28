@@ -1411,6 +1411,7 @@ private fun BookingFormDialog(
 
                     // ---------- المريض
                     Text("المريض", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    Spacer(Modifier.height(6.dp))
                     if (patient != null) {
                         Text("المريض: " + patient.name, style = TextStyle(fontSize = TS.body, color = p.text))
                         val info = buildList {
@@ -1460,8 +1461,12 @@ private fun BookingFormDialog(
                     }
 
                     // ---------- مريض جديد
-                    Spacer(Modifier.height(10.dp))
+                    // في التعديل والمريض متحدد، الحقول دي مش بتتقرا في الحفظ،
+                    // فإظهارها كان بوعد إن الحجز هيتبدّل لمريض تاني وهو مش هيحصل.
+                    if (editing == null || patientId == null) {
+                    Spacer(Modifier.height(14.dp))
                     Text("أو مريض جديد", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    Spacer(Modifier.height(6.dp))
                     OutlinedTextField(
                         value = newName,
                         onValueChange = { newName = it; error = null },
@@ -1469,6 +1474,7 @@ private fun BookingFormDialog(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().focusRequester(nameFocus).testTag("booking_new_name")
                     )
+                    Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = newPhone,
                         onValueChange = { newPhone = it },
@@ -1477,6 +1483,7 @@ private fun BookingFormDialog(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         modifier = Modifier.fillMaxWidth()
                     )
+                    Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = address,
                         onValueChange = { address = it },
@@ -1485,15 +1492,18 @@ private fun BookingFormDialog(
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (newName.trim().isNotEmpty() && patientId != null) {
+                        Spacer(Modifier.height(6.dp))
                         Text(
                             "الحجز هيتسجل لمريض جديد: " + newName.trim(),
                             style = TextStyle(fontSize = TS.secondary, fontWeight = FontWeight.Bold, color = p.warn)
                         )
                     }
+                    }
 
                     // ---------- الخدمات
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(14.dp))
                     Text("الخدمات (اختياري)", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    Spacer(Modifier.height(6.dp))
                     if (serviceName.isNotBlank()) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(serviceName, style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
@@ -1522,6 +1532,7 @@ private fun BookingFormDialog(
 
                     // ---------- الخصم والإجمالي (لـ«الحسابات» بس)
                     if (canMoney) {
+                        Spacer(Modifier.height(14.dp))
                         OutlinedTextField(
                             value = discountText,
                             onValueChange = { discountText = it },
@@ -1530,6 +1541,7 @@ private fun BookingFormDialog(
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth()
                         )
+                        Spacer(Modifier.height(6.dp))
                         Text(
                             "الإجمالي بعد الخصم: " + Fmt.money(net),
                             style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)
@@ -1537,8 +1549,9 @@ private fun BookingFormDialog(
                     }
 
                     // ---------- الميعاد
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(14.dp))
                     Text("الميعاد", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
+                    Spacer(Modifier.height(6.dp))
                     // زرارين التاريخ والوقت في صف ثابت: `SmallButton` بيكتب سطر واحد
                     // (`maxLines = 1, softWrap = false`)، فعند 2.0 الأول بياخد الصف كله
                     // والتاني بيتقصّ من غير نقط. `FlowRow` بينزل التاني سطر لوحده.
@@ -1551,7 +1564,7 @@ private fun BookingFormDialog(
                     }
 
                     // ---------- ملاحظات
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(14.dp))
                     OutlinedTextField(
                         value = notes,
                         onValueChange = { notes = it },

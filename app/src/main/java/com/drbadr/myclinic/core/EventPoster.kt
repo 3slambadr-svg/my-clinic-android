@@ -70,7 +70,8 @@ object EventPoster {
     }
 
     /**
-     * مساعد حطّ خصم — الدكتور يعرف مين، والمبلغ واسم المريض في السجل المحلي.
+     * مساعد حطّ خصم — الدكتور يعرف الاسم والمبلغ ومين في الإشعار نفسه
+     * (طلبه 28/12 23:34: «خصم — الاسم / المبلغ · سجّله فلان»).
      *
      * المفتاح معرّف الخصم نفسه: الخصم بيتسجّل مرة واحدة، وإعادة قراءته (من المستمع
      * أو من المزامنة) مابتكرّرش الإشعار — [EventLog] بيمنعها قبل كده، والمفتاح
@@ -84,32 +85,40 @@ object EventPoster {
         val by = userName(ctx, byUid)
         val name = patientName(ctx, text(doc, "patientId"))
         val amount = money(doc.get("amount"))
-        // **الإشعار بيقول الاسم والمبلغ ومين** (قراره 28/12 23:34). كان
-        // «افتح التنبيهات للتفاصيل» والمبلغ في السجل بس.
-        val body = listOf(name.ifBlank { "على حساب" }, amount, "سجّله " + by.ifBlank { "حد تاني" })
+        // **العنوان فيه الاسم، والسطر فيه المبلغ ومين** (طلبه 28/12 23:34). الاسم
+        // مكانه العنوان زي كل نصوص التطبيق — قبل كده كان «خصم جديد» والاسم في السطر.
+        val title = "خصم — " + name.ifBlank { "على حساب" }
+        val body = listOf(amount, if (by.isBlank()) "" else "سجّله " + by)
             .filter { it.isNotBlank() }
             .joinToString(" · ")
-        if (body.isBlank()) return
         NotificationCenter.reminder(
             ctx,
             "disc:" + doc.id,
-            "خصم جديد",
+            title,
             body,
             "accounts",
-            listOf(("خصم — " + name.ifBlank { "على حساب" }) to amount)
+            listOf(title to amount)
         )
     }
 
-    /** مساعد عدّل ملف مريض (أو عمله) — الدكتور يعرف مين، والاسم في السجل المحلي. */
+    /**
+     * مساعد عدّل ملف مريض (أو عمله) — **«تعديل ملف — منى» / «عدّله سارة»**
+     * (طلبه 28/12 23:34)، و«ملف جديد — منى» / «عمله سارة» للملف الجديد.
+     *
+     * **إيه اللي اتغيّر مش معروف هنا:** اللي واصل هو الحالة الجديدة بس، من غير نسخة
+     * قديمة نقارن بيها — فالسطر بيقول اللي يعرفه (مين) وبس، بدل ما يخمّن.
+     */
     private suspend fun patientEdited(ctx: Context, doc: DocumentSnapshot) {
         val by = userName(ctx, text(doc, "updatedBy"))
         val name = text(doc, "name")
         val fresh = isNew(text(doc, "createdAt"), text(doc, "updatedAt"))
-        val title = if (fresh) "ملف مريض جديد" else "تعديل في ملف مريض"
+        val title = (if (fresh) "ملف جديد — " else "تعديل ملف — ") + name.ifBlank { "من غير اسم" }
+        val body = when {
+            by.isBlank() -> ""
+            fresh -> "عمله " + by
+            else -> "عدّله " + by
+        }
         val line = (if (fresh) "أضاف ملف: " else "عدّل ملف: ") + name.ifBlank { "من غير اسم" }
-        // نفس القاعدة: الاسم ومين، في الإشعار مش في السجل بس.
-        val body = listOf(line, "سجّله " + by.ifBlank { "حد تاني" }).joinToString(" · ")
-        if (body.isBlank()) return
         NotificationCenter.reminder(
             ctx,
             "pat:" + doc.id + ":" + text(doc, "updatedAt"),

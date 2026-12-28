@@ -169,21 +169,29 @@ object Reminders {
             .map { it.id + ":" + debtMark(it.days) + ":" + (it.lastActivity ?: "") }
             .sorted()
             .joinToString("|")
-        // **بالأسماء والمبلغ في الإشعار نفسه** (قراره 28/12 23:34: «مديونية ← الاسم +
-        // المبلغ + كام يوم»). قبل كده كان «عندك N مريض متأخر — افتح الحسابات» والأسماء
-        // في السجل بس. أول [NAMES_SHOWN] بالاسم والمبلغ، والباقي بيتعدّ.
-        // **الاسم والمبلغ وكام يوم** في النص (طلبه 28/12 23:39: «مديونية ← الاسم +
-        // المبلغ + كام يوم»). الأيام كانت في السجل بس.
-        val shownDebt = due.take(NAMES_SHOWN).joinToString("، ") {
-            it.name + " " + it.owed + " · " + it.days + " يوم"
+        // **«مديونية — الاسم / المبلغ · متأخر N يوم»** (طلبه 28/12 23:34). مريض
+        // واحد: اسمه في العنوان وسطر واحد تحته. أكتر من واحد: سطر لكل واحد (أول
+        // [NAMES_SHOWN])، والباقي بيتعدّ — وإشعار واحد بمفتاح ثابت، مش إشعار لكل
+        // مريض، عشان الساعة 9 بالليل ماتبقاش 30 إشعار.
+        val shown = due.take(NAMES_SHOWN)
+        val more = if (due.size > NAMES_SHOWN) "وكمان " + (due.size - NAMES_SHOWN) + " تاني" else ""
+        val title = if (due.size == 1) {
+            "مديونية — " + due[0].name
+        } else {
+            "مديونية — " + Ar.count(due.size, "", "مريض واحد", "مريضين", "مرضى", "مريض")
         }
-        val moreDebt = if (due.size > NAMES_SHOWN) " وكمان " + (due.size - NAMES_SHOWN) + " تاني" else ""
+        val body = if (due.size == 1) {
+            due[0].owed + " · " + Ar.overdueByDays(due[0].days.toInt())
+        } else {
+            (shown.map { it.name + " · " + it.owed + " · " + Ar.overdueByDays(it.days.toInt()) } +
+                listOfNotNull(more.ifBlank { null })).joinToString("\n")
+        }
         return Reminder(
             key = key,
-            title = "تذكير مديونية",
-            body = shownDebt + moreDebt + " · متأخرين",
+            title = title,
+            body = body,
             route = "accounts",
-            details = due.map { it.name to (it.owed + " · متأخر " + it.days + " يوم") }
+            details = due.map { it.name to (it.owed + " · " + Ar.overdueByDays(it.days.toInt())) }
         )
     }
 

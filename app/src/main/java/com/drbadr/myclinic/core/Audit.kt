@@ -218,18 +218,16 @@ object AuditFeed {
                 )
             }
             Audit.KIND_DELETE, Audit.KIND_BOOKING_DELETE, Audit.KIND_PAYMENT_DELETE -> {
-                // النص كله في [AuditText] عشان يتفحص من غير جهاز: الاسم والمبلغ في
-                // سطر السجل المحلي، ونص الإشعار نفسه مافيهوش لا اسم ولا رقم.
+                // النص كله في [AuditText] عشان يتفحص من غير جهاز: العنوان فيه إيه
+                // اللي اتمسح واسمه، والسطر فيه مين مسحه. المبلغ (مسح دفعة) بيفضل في
+                // سطر السجل المحلي — رقم فلوس مش لازم يعدّي في نص إشعار.
                 val name = doc.getString("targetName").orEmpty()
                 val note = doc.getString("note").orEmpty()
-                // **نص الإشعار هو سطر السجل نفسه**: إيه اللي اتمسح، ومين. كان
-                // «افتح التنبيهات للتفاصيل» والاسم في السجل بس (قراره 28/12 23:34).
                 val detail = AuditText.detail(kind, name, by, note)
-                val body = listOf(detail.first, detail.second).filter { it.isNotBlank() }.joinToString(" · ")
-                if (body.isNotBlank()) NotificationCenter.reminder(
+                NotificationCenter.reminder(
                     ctx, key,
-                    AuditText.title(kind),
-                    body,
+                    AuditText.title(kind, name),
+                    AuditText.body(by),
                     "notifications",
                     listOf(detail)
                 )
@@ -241,18 +239,24 @@ object AuditFeed {
 /**
  * نص إشعار المسح — دالة واحدة بره أي كود أندرويد، عشان يتفحص باختبار وحدة.
  *
- * نفس قاعدة [NotifyText]: اللي بيروح للشاشة المقفولة هو «اتمسح + مين» بس. اسم
- * المريض (والمبلغ، في مسح الدفعة) بيتسجلوا في سجل التنبيهات المحلي على جهاز
- * المدير — وده للمدير بس، فالمبلغ فيه مسموح.
+ * **«مسح ملف — منى» / «مسحه سارة»** (طلبه 28/12 23:34: الإشعار يقول إيه اللي حصل
+ * ومين عمله). كان «ملف مريض اتمسح» والاسم في السجل بس. والمبلغ في مسح الدفعة بيفضل
+ * في سطر السجل المحلي — رقم فلوس مش لازم يعدّي في نص إشعار.
  */
 object AuditText {
 
-    fun title(kind: String): String = when (kind) {
-        Audit.KIND_DELETE -> "ملف مريض اتمسح"
-        Audit.KIND_BOOKING_DELETE -> "حجز اتمسح"
-        Audit.KIND_PAYMENT_DELETE -> "دفعة اتمسحت"
-        else -> "حدث في العيادة"
+    fun title(kind: String, name: String): String {
+        val what = when (kind) {
+            Audit.KIND_DELETE -> "مسح ملف"
+            Audit.KIND_BOOKING_DELETE -> "مسح حجز"
+            Audit.KIND_PAYMENT_DELETE -> "مسح دفعة"
+            else -> "مسح"
+        }
+        return what + " — " + name.ifBlank { "من غير اسم" }
     }
+
+    /** جسم الإشعار اللي بيبان على الشاشة: مين مسح. مفيش اسم = السطر بيتشال. */
+    fun body(by: String): String = if (by.isBlank()) "" else "مسحه " + by
 
     /** سطر السجل المحلي: إيه اللي اتمسح، ومين، والمبلغ لو كان دفعة. */
     fun detail(kind: String, targetName: String, by: String, note: String): Pair<String, String> {
