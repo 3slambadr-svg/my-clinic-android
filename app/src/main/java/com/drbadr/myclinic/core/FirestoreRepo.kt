@@ -218,30 +218,48 @@ class FirestoreRepo(
     var readRows: Int = 0
         private set
 
+    /** مستند العيادة: مستمع لحظي واحد لكل مستودع. */
+    private var clinicWatch: ListenerRegistration? = null
+
+    /**
+     * إعدادات العيادة بتتحدّث **لحظياً** من مستند العيادة — مش عند فتح التطبيق بس.
+     *
+     * اللي كان بيحصل: `loadAll` بيقرا المستند مرة واحدة، فالدكتور يضيف نوع مصروف أو
+     * يشيله على تليفونه، وتليفون المساعد (أو التليفون التاني) يفضل شايف القايمة القديمة
+     * لحد ما التطبيق يتقفل ويتفتح. المجموعات كلها ليها مستمع لحظي ([watchLive])،
+     * والمستند نفسه ماكانش ليه. ده نفس عائلة عيب «الدوا بيتمسح ومابيوصلش».
+     *
+     * التكلفة: مستند واحد — قراية واحدة عند الربط، وقراية لكل تغيير على المستند.
+     * والربط مرة واحدة لكل مستودع، فالنداء التاني مابيعملش مستمع تاني.
+     */
+    fun watchClinic(onChanged: () -> Unit) {
+        if (clinicWatch != null) return
+        clinicWatch = clinic.addSnapshotListener { d, error ->
+            // مستند مش موجود أو قراية فاشلة = مفيش تغيير: ممنوع نمسح إعدادات شغالة.
+            if (error != null || d == null || !d.exists()) return@addSnapshotListener
+            applyClinic(ClinicSettings.from(d.getData()))
+            onChanged()
+        }
+    }
+
+    /** نفس اللي `loadAll` بيعمله بالمستند: الإعدادات بس، والهوية مالهاش دعوة هنا. */
+    private fun applyClinic(v: ClinicSettings) {
+        clinicNameCache = v.name
+        clinicSubtitleCache = v.subtitle
+        clinicPhoneCache = v.phone
+        clinicAddressCache = v.address
+        clinicHoursCache = v.hours
+        if (v.overdueDays != null) overdueDaysCache = v.overdueDays
+        expenseCatsCache = v.expenseCats
+        supplyTemplateCache = v.supplyTemplate
+    }
+
     /** تحميل كل المجموعات. بترجع عدد اللي اتحمّل، أو -1 لو فشلت. */
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
         unreadableDates = 0
         val collections = PENDING_COLLECTIONS
-        // مستند العيادة: إعداد واحد بنحتاجه (overdueDays). قراءة مستند واحد، مرة عند الفتح.
-        clinic.get()
-            .addOnSuccessListener { d ->
-                clinicNameCache = str(d, "name")
-                clinicSubtitleCache = str(d, "subtitle")
-                clinicPhoneCache = str(d, "phone")
-                clinicAddressCache = str(d, "address")
-                clinicHoursCache = str(d, "hours")
-                // `overdueDays` جوه `settings` في مستند العيادة، مش على المستوى الأول.
-                val settings = d.get("settings") as? Map<*, *>
-                val v = (settings?.get("overdueDays") as? Number)?.toLong()
-                    ?: (d.get("overdueDays") as? Number)?.toLong()
-                if (v != null && v > 0L) overdueDaysCache = v
-                val cats = d.get("expenseCats") as? List<*>
-                expenseCatsCache = cats?.mapNotNull { it as? String }?.filter { it.isNotBlank() }
-                    ?: emptyList()
-                supplyTemplateCache = str(d, "supplyTemplate").ifBlank {
-                    (settings?.get("supplyTemplate") as? String) ?: ""
-                }
-            }
+        // مستند العيادة: إعداداته بتتقري مرة عند الفتح، وبتتحدّث لحظياً من `watchClinic`.
+        clinic.get().addOnSuccessListener { d -> applyClinic(ClinicSettings.from(d.getData())) }
         var remaining = collections.size
         var failed: String? = null
         // السؤال اللي الشاشات محتاجاه مش «فيه استثناء؟» بس: «القراية دي ممكن تكون ناقصة؟»

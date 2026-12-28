@@ -2,6 +2,7 @@ package com.drbadr.myclinic
 
 import com.drbadr.myclinic.core.DayNumbers
 import com.drbadr.myclinic.core.EventDetails
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.NotifyText
 import com.drbadr.myclinic.core.OverduePatient
 import com.drbadr.myclinic.core.PeriodNumbers
@@ -219,6 +220,30 @@ class RemindersTest {
             .none { it.title == "تقرير الشهر" })
         assertTrue(Reminders.evening(at(2027, 1, 1, 21), emptyList(), emptyList(), false, null, null, month)
             .any { it.title == "تقرير الشهر" })
+    }
+
+    /**
+     * الصافي في تذكير الأسبوع/الشهر: بالكلام مش بإشارة سالب.
+     * قبل كده `Fmt.money` كان بياخد abs، فتذكير شهر خسران كان بيقول «الصافي 800 ج.م»
+     * — رقم غلط مش رقم بإشارة. والكلمة هي اللي بتحمل المعنى.
+     */
+    @Test
+    fun a_loss_reaches_the_reminder_as_عجز_not_as_a_bare_number() {
+        val week = PeriodNumbers(
+            LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 26),
+            "2,000 ج.م", "2,800 ج.م", Money.netText(-80000L)
+        )
+        val body = Reminders.evening(saturday, emptyList(), emptyList(), false, null, week, null)
+            .first { it.title == "تقرير الأسبوع" }.body
+        assertTrue(body, body.contains("عجز 800 ج.م"))
+        assertFalse("ممنوع إشارة سالب في نص بيتشبع: $body", body.contains("-") || body.contains("−"))
+    }
+
+    @Test
+    fun net_text_speaks_the_three_cases() {
+        assertEquals("متصفّي", Money.netText(0L))
+        assertEquals("زيادة 7,000 ج.م", Money.netText(700000L))
+        assertEquals("عجز 800 ج.م", Money.netText(-80000L))
     }
 
     // ---------- نصوص الإشعارات ----------

@@ -899,6 +899,20 @@ class Money(private val repo: ClinicRepo) {
             else -> "مسدد"
         }
 
+        /**
+         * «زيادة X» / «عجز X» / «متصفّي» — صافي الفلوس بالكلام، من غير إشارة سالب.
+         * نفس صياغة التقارير، والقاعدة: الفلوس بتتكتب بالكلام مش بالإشارة.
+         *
+         * ليه: `textOf` بياخد abs، فالصافي السالب كان بيتكتب «800 ج.م» من غير إشارة —
+         * تذكير الأسبوع والشهر كانوا بيقولوا «الصافي 800 ج.م» والشهر خسران 800. الكلمة
+         * هي اللي بتشيل المعنى، مش الإشارة.
+         */
+        fun netText(piasters: Long): String = when {
+            piasters > 0L -> "زيادة " + textOf(piasters)
+            piasters < 0L -> "عجز " + textOf(-piasters)
+            else -> "متصفّي"
+        }
+
         /** نفس المبلغ من غير «ج.م» — للحقول اللي بتتكتب. */
         fun plainOf(piasters: Long): String {
             val abs = if (piasters < 0L) -piasters else piasters

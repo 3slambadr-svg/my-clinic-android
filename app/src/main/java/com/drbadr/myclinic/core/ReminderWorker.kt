@@ -172,7 +172,9 @@ object ReminderSchedule {
             to = to,
             collected = Fmt.money(t.collected / 100.0),
             spent = Fmt.money(t.expenses / 100.0),
-            net = Fmt.money(t.netCash / 100.0)
+            // الصافي بالكلام («زيادة» / «عجز» / «متصفّي»): `Fmt.money` بياخد abs،
+            // فالشهر اللي خسران كان بيطلع في الإشعار «الصافي 800 ج.م» كأنه مكسب.
+            net = Money.netText(t.netCash)
         )
     }
 

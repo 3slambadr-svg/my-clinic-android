@@ -575,6 +575,37 @@ fun main() {
     pcheck("junk.refused_with_reason", if ((junkReport.error ?: "").isBlank()) "blank" else "reason", "reason")
     pcheck("junk.wrote_nothing", "${rxJunk.patients().size}|${rxJunk.services().size}", "0|0")
 
+    // ---------------------------------------------------------------- W
+    // إعدادات العيادة من جهاز تاني: الدكتور يشيل نوع مصروف من تليفونه، والتليفون التاني
+    // لازم يشوفه من غير ما التطبيق يتقفل ويتفتح. المجموعات كلها ليها مستمع لحظي،
+    // ومستند العيادة (`expenseCats` عليه) ماكانش ليه — فالتغيير كان بيوصل عند الفتح بس،
+    // وده نفس عائلة عيب «الدوا بيتمسح ومابيوصلش».
+    hdr("O", "expense types changed on another device arrive without a reload")
+    FakeServer.reset(); Outbox.clear()
+    FakeServer.docs[CLINIC] = linkedMapOf(
+        "name" to "العيادة", "expenseCats" to listOf("أدوات تعقيم"))
+    val rw = FirestoreRepo("uid-doctor", readOnly = false)
+    var clinicBumps = 0
+    rw.watchClinic { clinicBumps++ }
+    pcheck("clinic.first_snapshot", rw.expenseCats().toString(), "[أدوات تعقيم]")
+    pcheck("clinic.one_listener", FakeServer.listeners.count { it.active }.toString(), "1")
+    rw.watchClinic { clinicBumps++ }
+    pcheck("clinic.watch_is_idempotent", FakeServer.listeners.count { it.active }.toString(), "1")
+    // الجهاز التاني شال النوع
+    FakeServer.docs[CLINIC] = linkedMapOf("name" to "العيادة", "expenseCats" to emptyList<String>())
+    FakeServer.notify(CLINIC)
+    pcheck("clinic.deletion_arrives", rw.expenseCats().toString(), "[]")
+    pcheck("clinic.screen_is_bumped", (clinicBumps >= 2).toString(), "true")
+    // ونوع جديد بيتضاف من الجهاز التاني
+    FakeServer.docs[CLINIC] = linkedMapOf("name" to "العيادة", "expenseCats" to listOf("سفر"))
+    FakeServer.notify(CLINIC)
+    pcheck("clinic.addition_arrives", rw.expenseCats().toString(), "[سفر]")
+    // ومستند مش موجود (أو قراية فاشلة) مابيمسحش القايمة اللي عندنا
+    FakeServer.docs.remove(CLINIC)
+    FakeServer.notify(CLINIC)
+    pcheck("clinic.missing_doc_keeps_the_list", rw.expenseCats().toString(), "[سفر]")
+
+
     // ---------------------------------------------------------------- CROSS
     val crossFailures = crossFrontEnd()
 

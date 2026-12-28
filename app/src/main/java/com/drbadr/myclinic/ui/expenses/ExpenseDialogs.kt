@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Expense
+import com.drbadr.myclinic.core.ExpenseCats
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.ReadOnlyWriteRefused
 import com.drbadr.myclinic.ui.AppState
@@ -74,12 +75,22 @@ internal fun ExpenseDialog(
     state: AppState,
     cats: List<String>,
     editing: Expense?,
+    /** نوع اتضاف للتو من نفس الحوار — بيتعلّم على طول. */
+    pick: String? = null,
     onClose: () -> Unit,
     onAddCat: () -> Unit,
     onSaved: (String) -> Unit
 ) {
-    var cat by remember {
-        mutableStateOf(editing?.type?.takeIf { it.isNotBlank() } ?: cats.firstOrNull() ?: "أخرى")
+    // الأنواع اللي بتتعرض: القايمة + نوع المصروف نفسه لو النوع ده اتشال منها بعد ما
+    // اتسجل (المصروفات القديمة مابتتغيّرش، والدكتور لازم يشوف نوعها متعَلِّم).
+    val chips = ExpenseCats.forEditing(cats, editing?.type.orEmpty())
+    var cat by remember(pick) {
+        mutableStateOf(
+            pick?.takeIf { it.isNotBlank() }
+                ?: if (editing == null) (cats.firstOrNull() ?: ExpenseCats.OTHER)
+                // نوع فاضي = «أخرى»، مش أول نوع في القايمة (زي الصفحة بالحرف).
+                else ExpenseCats.forSaving(editing.type)
+        )
     }
     var amount by remember { mutableStateOf(editing?.let { plainAmount(it.amount) } ?: "") }
     var dateText by remember {
@@ -101,7 +112,7 @@ internal fun ExpenseDialog(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    cats.forEach { c ->
+                    chips.forEach { c ->
                         val selected = c == cat
                         Surface(
                             shape = RoundedCornerShape(99.dp),
@@ -221,7 +232,8 @@ internal fun ExpenseCatDialog(
     state: AppState,
     existing: List<String>,
     onClose: () -> Unit,
-    onSaved: (String) -> Unit
+    /** (اسم النوع اللي اتضاف، سطر الحالة) */
+    onSaved: (String, String) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
     var line by remember { mutableStateOf<String?>(null) }
@@ -263,7 +275,7 @@ internal fun ExpenseCatDialog(
                             line = "البناء ده قراءة فقط — مفيش حفظ"
                             false
                         }
-                        if (ok) onSaved("النوع اتضاف: $clean")
+                        if (ok) onSaved(clean, "النوع اتضاف: $clean")
                     }
                 }
             }) { Text("إضافة النوع") }

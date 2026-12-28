@@ -31,12 +31,23 @@ object FakeServer {
 
     /** بينده مستمع بالحالة الحالية — الـ SDK بيعمل ده لوحده، والفيك محتاج حد يقول له. */
     fun fire(reg: ListenerRegistration) {
+        reg.docCb?.let { cb ->
+            when (mode) {
+                Mode.ERROR -> cb(null, FirebaseFirestoreException("UNAVAILABLE: Unable to resolve host"))
+                else -> cb(documentSnapshot(reg.path), null)
+            }
+            return
+        }
         val cb = reg.cb ?: return
         when (mode) {
             Mode.ERROR -> cb(null, FirebaseFirestoreException("UNAVAILABLE: Unable to resolve host"))
             else -> cb(snapshot(reg.path), null)
         }
     }
+
+    /** مستند واحد بالحالة الحالية — للمستمع على مستند (مستند العيادة). */
+    fun documentSnapshot(path: String): DocumentSnapshot =
+        DocumentSnapshot(path.substringAfterLast('/'), docs[path], DocumentReference(path))
 
     /**
      * تغيير من عميل تاني: كل مستمع مفتوح على المجموعة بيتنادى بالحالة الجديدة،
@@ -157,6 +168,17 @@ class DocumentReference(val path: String) {
     fun update(fields: Map<String, Any>): Task<Void?> = FakeServer.update(path, fields)
     fun get(): Task<DocumentSnapshot> = FakeServer.read(path)
     fun delete(): Task<Void?> = FakeServer.delete(path)
+    /**
+     * مستمع على مستند واحد — زي الـSDK بالحرف: بيسجّل، وبيبعت الحالة الحالية على طول.
+     * المجموعات كان ليها مستمع والمستند ماكانش ليه، فالتطبيق ماكانش يقدر يسمع تغيير
+     * على مستند العيادة (`expenseCats`) جاي من جهاز تاني.
+     */
+    fun addSnapshotListener(l: (DocumentSnapshot?, Exception?) -> Unit): ListenerRegistration {
+        val reg = ListenerRegistration(path, docCb = l)
+        FakeServer.listeners.add(reg)
+        FakeServer.fire(reg)
+        return reg
+    }
 }
 
 class CollectionReference(val path: String) {
@@ -187,7 +209,11 @@ class Query(val path: String, val field: String? = null) {
     }
 }
 
-class ListenerRegistration(val path: String, val cb: ((QuerySnapshot?, Exception?) -> Unit)? = null) {
+class ListenerRegistration(
+    val path: String,
+    val cb: ((QuerySnapshot?, Exception?) -> Unit)? = null,
+    val docCb: ((DocumentSnapshot?, Exception?) -> Unit)? = null
+) {
     @Volatile var active = true
     fun remove() { active = false }
 }
@@ -215,6 +241,8 @@ class DocumentSnapshot(val id: String, private val data: Map<String, Any?>?, val
     val metadata: SnapshotMetadata get() = SnapshotMetadata(pendingWrites = FakeServer.pendingDocs.contains(reference.path))
     fun exists(): Boolean = data != null
     fun get(k: String): Any? = data?.get(k)
+    /** زي الـSDK: الخريطة كلها مرة واحدة (القراية الموحّدة في `ClinicSettings`). */
+    fun getData(): Map<String, Any?>? = data
     fun getString(k: String): String? = data?.get(k) as? String
     fun getBoolean(k: String): Boolean? = data?.get(k) as? Boolean
     fun contains(k: String): Boolean = data?.containsKey(k) == true

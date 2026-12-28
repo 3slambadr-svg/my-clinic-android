@@ -738,6 +738,11 @@ class AppState(
                 val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready)
                 repo = r
                 r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates(); rolloverNow() }
+        // نفس السبب: `expenseCats` بيتغيّر من جهاز تاني، والمستند ماكانش ليه مستمع.
+        r.watchClinic { bumpRevision() }
+                // إعدادات العيادة (أنواع المصروفات وغيرها) بتتحدّث لحظياً كمان: الحقل
+                // بيتغيّر من جهاز تاني، والمستند ماكانش ليه مستمع.
+                r.watchClinic { bumpRevision() }
             }
             scheduleBackgroundWork(id.uid)
             locked = true

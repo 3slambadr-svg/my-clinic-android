@@ -61,12 +61,10 @@ import com.drbadr.myclinic.ui.rememberKeptScroll
 
 /**
  * أنواع المصروفات الثمانية الثابتة — نفس الترتيب اللي في الصفحة (`EXPENSE_CATS`،
- * app.js:2377) وSPEC 4.7. الثابتة دي مابتتشالش؛ اللي بيتشال هو اللي الدكتور ضافه.
+ * app.js:2437) وSPEC 4.7. الثابتة دي مابتتشالش؛ اللي بيتشال هو اللي الدكتور ضافه.
+ * القواعد نفسها في [com.drbadr.myclinic.core.ExpenseCats] عشان تتقاس بتست.
  */
-internal val FIXED_EXPENSE_CATS = listOf(
-    "خامات ومستلزمات", "رواتب", "إيجار", "كهربا ومياه",
-    "صيانة أجهزة", "إنترنت وتليفون", "مواصلات", "أخرى"
-)
+internal val FIXED_EXPENSE_CATS = com.drbadr.myclinic.core.ExpenseCats.FIXED
 
 /** «12/2026» زي `myOf` في الصفحة (app.js:93): شهر/سنة، مش سنة/شهر. */
 internal fun monthTextOf(m: YearMonth): String {
@@ -115,13 +113,15 @@ fun ExpensesTab(state: AppState) {
     var catOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<Expense?>(null) }
     var confirmDeleteCat by remember { mutableStateOf<String?>(null) }
+    // النوع اللي الدكتور لسه ضافه من جوه الحوار — بيتعلّم على طول، زي الصفحة.
+    var newCat by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
 
     // الأنواع: الثمانية الثابتة + اللي الدكتور ضافه على مستند العيادة (`expenseCats`).
     val custom = remember(state.revision) {
-        state.repo.expenseCats().filter { it.isNotBlank() && it !in FIXED_EXPENSE_CATS }
+        com.drbadr.myclinic.core.ExpenseCats.stored(state.repo.expenseCats())
     }
-    val cats = FIXED_EXPENSE_CATS + custom
+    val cats = com.drbadr.myclinic.core.ExpenseCats.shown(custom)
 
     val all = remember(state.revision) { state.repo.expenses() }
     val inMonth = remember(all, month) {
@@ -306,9 +306,10 @@ fun ExpensesTab(state: AppState) {
             state = state,
             cats = cats,
             editing = null,
-            onClose = { addOpen = false },
+            pick = newCat,
+            onClose = { addOpen = false; newCat = null },
             onAddCat = { catOpen = true },
-            onSaved = { line -> message = line; addOpen = false }
+            onSaved = { line -> message = line; addOpen = false; newCat = null }
         )
     }
     editing?.let { rec ->
@@ -316,9 +317,10 @@ fun ExpensesTab(state: AppState) {
             state = state,
             cats = cats,
             editing = rec,
-            onClose = { editing = null },
+            pick = newCat,
+            onClose = { editing = null; newCat = null },
             onAddCat = { catOpen = true },
-            onSaved = { line -> message = line; editing = null }
+            onSaved = { line -> message = line; editing = null; newCat = null }
         )
     }
     if (catOpen) {
@@ -326,7 +328,8 @@ fun ExpensesTab(state: AppState) {
             state = state,
             existing = cats,
             onClose = { catOpen = false },
-            onSaved = { line -> message = line; catOpen = false }
+            // النوع الجديد بيتعلّم في الحوار اللي تحته بدل ما الدكتور يدوّر عليه تاني.
+            onSaved = { name, line -> message = line; catOpen = false; newCat = name }
         )
     }
 
