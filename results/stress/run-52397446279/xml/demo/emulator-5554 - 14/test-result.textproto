@@ -1,0 +1,390 @@
+# 2026-12-28T22:25:21.010121289Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 7
+}
+test_status: FAILED
+test_result {
+  test_case {
+    test_class: "AirplaneTest"
+    test_package: "com.drbadr.myclinic.states"
+    test_method: "theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk"
+    start_time {
+      seconds: 1798496616
+      nanos: 307000000
+    }
+    end_time {
+      seconds: 1798496631
+      nanos: 190000000
+    }
+  }
+  test_status: FAILED
+  error {
+    error_message: "java.lang.AssertionError: Failed to perform text input.\nReason: Expected exactly \'1\' node but could not find any node that satisfies: (TestTag = \'payment_amount\')\n\nat androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)\nat androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)\nat androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)\nat androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)\nat androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)\nat androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)\nat com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:196)\n"
+    error_type: "java.lang.AssertionError"
+    stack_trace: "java.lang.AssertionError: Failed to perform text input.\nReason: Expected exactly \'1\' node but could not find any node that satisfies: (TestTag = \'payment_amount\')\n\nat androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)\nat androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)\nat androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)\nat androidx.compose.ui.test.TextActionsKt.getNodeAndFocus(TextActions.kt:114)\nat androidx.compose.ui.test.TextActionsKt.getNodeAndFocus$default(TextActions.kt:108)\nat androidx.compose.ui.test.TextActionsKt.performTextInput(TextActions.kt:44)\nat com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:196)\n"
+  }
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.AirplaneTest-theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "AnimationsOffTest"
+    test_package: "com.drbadr.myclinic.states"
+    test_method: "everyScreenStillOpensWithAnimatorsDisabled"
+    start_time {
+      seconds: 1798496631
+      nanos: 375000000
+    }
+    end_time {
+      seconds: 1798496653
+      nanos: 336000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.AnimationsOffTest-everyScreenStillOpensWithAnimatorsDisabled.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "BackFromEveryScreenTest"
+    test_package: "com.drbadr.myclinic.states"
+    test_method: "backFromEveryTabReturnsHome"
+    start_time {
+      seconds: 1798496653
+      nanos: 419000000
+    }
+    end_time {
+      seconds: 1798496666
+      nanos: 183000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.BackFromEveryScreenTest-backFromEveryTabReturnsHome.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "BackFromEveryScreenTest"
+    test_package: "com.drbadr.myclinic.states"
+    test_method: "backFromEveryDrawerScreenReturnsHome"
+    start_time {
+      seconds: 1798496666
+      nanos: 239000000
+    }
+    end_time {
+      seconds: 1798496685
+      nanos: 44000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.BackFromEveryScreenTest-backFromEveryDrawerScreenReturnsHome.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "CheckoutServiceListTest"
+    test_package: "com.drbadr.myclinic.states"
+    test_method: "theCheckoutShowsThePriceList"
+    start_time {
+      seconds: 1798496685
+      nanos: 83000000
+    }
+    end_time {
+      seconds: 1798496695
+      nanos: 261000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.CheckoutServiceListTest-theCheckoutShowsThePriceList.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "EditMoneyTest"
+    test_package: "com.drbadr.myclinic.states"
+    test_method: "theMoneyEditorOpensWithThePatientsNumbers"
+    start_time {
+      seconds: 1798496695
+      nanos: 290000000
+    }
+    end_time {
+      seconds: 1798496705
+      nanos: 211000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.EditMoneyTest-theMoneyEditorOpensWithThePatientsNumbers.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "StorageFailureTest"
+    test_package: "com.drbadr.myclinic.states"
+    test_method: "aPaymentThatCannotReachTheDiskIsNeverSilent"
+    start_time {
+      seconds: 1798496705
+      nanos: 214000000
+    }
+    end_time {
+      seconds: 1798496718
+      nanos: 159000000
+    }
+  }
+  test_status: FAILED
+  error {
+    error_message: "java.lang.AssertionError: \330\247\331\204\331\203\330\252\330\247\330\250\330\251 \330\271\331\204\331\211 \330\247\331\204\331\202\330\261\330\265 \331\201\330\264\331\204\330\252\330\214 \331\210\330\247\331\204\330\257\331\201\330\271\330\251 \331\205\330\264 \331\201\331\212 \330\247\331\204\330\267\330\247\330\250\331\210\330\261 ([])\330\214 \331\210\331\205\331\201\331\212\330\264 \330\243\331\212 \331\203\331\204\331\205\330\251 \331\204\331\204\330\257\331\203\330\252\331\210\330\261 \330\271\331\204\331\211 \330\247\331\204\330\264\330\247\330\264\330\251 \342\200\224 \302\253\330\247\330\252\330\255\331\201\330\270\330\252\302\273 \331\210\331\207\331\212 \330\266\330\247\331\212\330\271\330\251. \330\247\331\204\331\204\331\212 \330\271\331\204\331\211 \330\247\331\204\330\264\330\247\330\264\330\251: [\330\247\331\204\331\202\330\247\330\246\331\205\330\251, \330\257. \331\205\330\255\331\205\331\210\330\257, \331\205\330\257\331\212\330\261, \330\250\330\255\330\253, \330\247\331\204\331\210\330\266\330\271 \330\247\331\204\331\204\331\212\331\204\331\212, \330\247\331\204\330\245\330\264\330\271\330\247\330\261\330\247\330\252, 200, \330\247\331\204\330\255\330\263\330\247\330\250\330\247\330\252, \331\205\331\201\331\212\330\264 \331\206\330\252 \342\200\224 \330\250\330\252\330\250\330\265 \330\271\331\204\331\211 \330\242\330\256\330\261 \331\206\330\263\330\256\330\251 \331\205\330\255\331\201\331\210\330\270\330\251 \330\271\331\204\331\211 \330\247\331\204\330\254\331\207\330\247\330\262, \330\247\330\252\330\255\331\201\330\270 \330\271\331\204\331\211 \330\247\331\204\330\254\331\207\330\247\330\262 \342\200\224 \331\205\330\263\330\252\331\206\331\212 \331\212\330\252\330\250\330\271\330\252 \331\204\331\204\330\263\330\255\330\247\330\250\330\251, \330\252\331\205\330\247\331\205, + \330\257\331\201\330\271\330\251, \330\247\331\204\330\252\331\202\330\261\331\212\330\261, \330\252\330\255\330\257\331\212\330\253, \330\252\330\255\330\265\331\212\331\204 \330\247\331\204\331\206\331\207\330\247\330\261\330\257\330\251, 200 \330\254.\331\205, \330\257\331\201\330\271\330\251 \331\210\330\247\330\255\330\257\330\251, \330\252\330\255\330\265\331\212\331\204 \330\247\331\204\330\264\331\207\330\261, 650 \330\254.\331\205, 3 \330\257\331\201\330\271\330\247\330\252, 3 \330\257\331\201\330\271\330\247\330\252 \331\205\330\263\330\254\331\204\330\251, 28/12/2026, \330\243\330\255\331\205\330\257 \331\205\330\255\331\205\331\210\330\257, 200,  \330\254.\331\205, 28/12/2026 10:25\302\240\331\205 \302\267 \331\203\330\247\330\264 \302\267 \330\263\330\254\331\221\331\204\331\207\330\247: \330\257. \331\205\330\255\331\205\331\210\330\257, \331\205\330\252\330\247\330\250\330\271\330\251, \331\207\331\212\330\252\330\250\330\271\330\252 \331\204\331\205\330\247 \330\247\331\204\331\206\330\252 \331\212\330\261\330\254\330\271, \331\205\330\263\330\255, 26/12/2026]\nat org.junit.Assert.fail(Assert.java:89)\nat org.junit.Assert.assertTrue(Assert.java:42)\nat com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:62)\n"
+    error_type: "java.lang.AssertionError"
+    stack_trace: "java.lang.AssertionError: \330\247\331\204\331\203\330\252\330\247\330\250\330\251 \330\271\331\204\331\211 \330\247\331\204\331\202\330\261\330\265 \331\201\330\264\331\204\330\252\330\214 \331\210\330\247\331\204\330\257\331\201\330\271\330\251 \331\205\330\264 \331\201\331\212 \330\247\331\204\330\267\330\247\330\250\331\210\330\261 ([])\330\214 \331\210\331\205\331\201\331\212\330\264 \330\243\331\212 \331\203\331\204\331\205\330\251 \331\204\331\204\330\257\331\203\330\252\331\210\330\261 \330\271\331\204\331\211 \330\247\331\204\330\264\330\247\330\264\330\251 \342\200\224 \302\253\330\247\330\252\330\255\331\201\330\270\330\252\302\273 \331\210\331\207\331\212 \330\266\330\247\331\212\330\271\330\251. \330\247\331\204\331\204\331\212 \330\271\331\204\331\211 \330\247\331\204\330\264\330\247\330\264\330\251: [\330\247\331\204\331\202\330\247\330\246\331\205\330\251, \330\257. \331\205\330\255\331\205\331\210\330\257, \331\205\330\257\331\212\330\261, \330\250\330\255\330\253, \330\247\331\204\331\210\330\266\330\271 \330\247\331\204\331\204\331\212\331\204\331\212, \330\247\331\204\330\245\330\264\330\271\330\247\330\261\330\247\330\252, 200, \330\247\331\204\330\255\330\263\330\247\330\250\330\247\330\252, \331\205\331\201\331\212\330\264 \331\206\330\252 \342\200\224 \330\250\330\252\330\250\330\265 \330\271\331\204\331\211 \330\242\330\256\330\261 \331\206\330\263\330\256\330\251 \331\205\330\255\331\201\331\210\330\270\330\251 \330\271\331\204\331\211 \330\247\331\204\330\254\331\207\330\247\330\262, \330\247\330\252\330\255\331\201\330\270 \330\271\331\204\331\211 \330\247\331\204\330\254\331\207\330\247\330\262 \342\200\224 \331\205\330\263\330\252\331\206\331\212 \331\212\330\252\330\250\330\271\330\252 \331\204\331\204\330\263\330\255\330\247\330\250\330\251, \330\252\331\205\330\247\331\205, + \330\257\331\201\330\271\330\251, \330\247\331\204\330\252\331\202\330\261\331\212\330\261, \330\252\330\255\330\257\331\212\330\253, \330\252\330\255\330\265\331\212\331\204 \330\247\331\204\331\206\331\207\330\247\330\261\330\257\330\251, 200 \330\254.\331\205, \330\257\331\201\330\271\330\251 \331\210\330\247\330\255\330\257\330\251, \330\252\330\255\330\265\331\212\331\204 \330\247\331\204\330\264\331\207\330\261, 650 \330\254.\331\205, 3 \330\257\331\201\330\271\330\247\330\252, 3 \330\257\331\201\330\271\330\247\330\252 \331\205\330\263\330\254\331\204\330\251, 28/12/2026, \330\243\330\255\331\205\330\257 \331\205\330\255\331\205\331\210\330\257, 200,  \330\254.\331\205, 28/12/2026 10:25\302\240\331\205 \302\267 \331\203\330\247\330\264 \302\267 \330\263\330\254\331\221\331\204\331\207\330\247: \330\257. \331\205\330\255\331\205\331\210\330\257, \331\205\330\252\330\247\330\250\330\271\330\251, \331\207\331\212\330\252\330\250\330\271\330\252 \331\204\331\205\330\247 \330\247\331\204\331\206\330\252 \331\212\330\261\330\254\330\271, \331\205\330\263\330\255, 26/12/2026]\nat org.junit.Assert.fail(Assert.java:89)\nat org.junit.Assert.assertTrue(Assert.java:42)\nat com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:62)\n"
+  }
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.states.StorageFailureTest-aPaymentThatCannotReachTheDiskIsNeverSilent.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}
