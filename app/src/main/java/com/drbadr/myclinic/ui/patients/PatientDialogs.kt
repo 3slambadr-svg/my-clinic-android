@@ -1,5 +1,14 @@
 package com.drbadr.myclinic.ui.patients
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -375,19 +384,18 @@ fun AddFollowUpDialog(
 }
 
 /**
- * «تعديل الفلوس»: الحساب كله زي صفحة الويب، والتعديل على الزيارة اللي هو شايفها.
+ * «تعديل الفلوس» — نسخة من الشاشة اللي في صفحة الويب، بنفس الترتيب والكلام العربي.
  *
- * قبل كده الحوار كان بياخد `visitsOf(patient.id).maxByOrNull { it.at }` — آخر زيارة
- * وبس — وبيملا حقلين بـ`remember` مرة واحدة. مريض عنده ٣٠٠ ج.م في الهيدر وآخر زيارة
- * بصفر (زيارة اتسجلت من غير خدمة) كان الحوار بيقوله «0 ج.م» ومفيش رصيد ولا مدفوع
- * ولا كشف حساب، والدكتور مايفهمش هو بيعدّل إيه. الصفحة بتعرض الرصيد والمستحق
- * والمدفوع والخصومات ولكل زيارة صافيها (`patientBalance`/`patientCharges`/
- * `patientPaid`/`patientDiscountTotal`، web-oracle.js:213-225)، وده اللي الحوار بيعرضه
- * دلوقتي من نفس الدالتين اللي شاشة الملف بتستخدمهم.
+ * الدكتور قال بالحرف: «انا عاوزه زي صفحة الويب في الشكل». فالحوار بقى شاشة كاملة:
+ * عنوان + سطر شرح + «الزيارات (N)» كل زيارة سطر ومبلغها قابل للتعديل + «الخصومات (N)»
+ * و«المدفوعات (N)» + سطر جُمَل (الخدمات · المدفوع · عليه) + سطر المساعدة + حفظ/إلغاء.
  *
- * والخصم مابقاش يتبلع في صمت: زيارة من غير بنود `reprice` بيرجّع خصمها صفر مهما
- * كتب (Model.kt:735)، فالحوار بيقولها قبل الحفظ وبيرفض يحفظ لو الرقم اللي مكتوب
- * في الخصم هو اللي كان مقصود.
+ * والحوار القديم كان `visitsOf(patient.id).maxByOrNull { it.at }` — آخر زيارة وبس —
+ * وبيملا حقلين بـ`remember` مرة واحدة: مريض عنده ٣٠٠ ج.م في الهيدر وآخر زيارة بصفر
+ * كان الحوار بيقوله «0 ج.م» ومفيش رصيد ولا مدفوع ولا كشف حساب.
+ *
+ * الحفظ بيطبّق كل اللي في الشاشة مرة واحدة (زي الصفحة)، والرصيد بيتحسب من اللي مكتوب
+ * قبل الحفظ كمان — الدكتور بيشوف النتيجة وهو بيكتب.
  */
 @Composable
 fun EditMoneyDialog(
@@ -402,104 +410,212 @@ fun EditMoneyDialog(
         return
     }
     val p = LocalPalette.current
-    val money = patientMoney(repo, patient.id)
-    val rows = statementRows(repo, patient.id)
-    val calc = Money(repo)
     val visits = repo.visitsOf(patient.id).sortedByDescending { it.at }
-    var visitId by rememberSaveable { mutableStateOf(visits.firstOrNull()?.id ?: "") }
-    val visit = visits.firstOrNull { it.id == visitId } ?: visits.firstOrNull()
-    var price by rememberSaveable { mutableStateOf("") }
-    var discount by rememberSaveable { mutableStateOf("") }
-    // الحقول بتتحدّث لما الزيارة أو اللي متخزن فيها يتغيّر — مش `remember` مرة واحدة
-    // اللي كان بيسيب قيمة أول رسم للأبد حتى لو التحديث اللحظي غيّر الصف.
-    LaunchedEffect(visit?.id, visit?.total, visit?.discount, visit?.services) {
-        price = visit?.let { Fmt.money(it.priceOverride ?: it.total) } ?: ""
-        discount = visit?.discount?.takeIf { it > 0.0 }?.let { Fmt.money(it) } ?: ""
+    val payments = repo.paymentsOf(patient.id).sortedByDescending { it.at }
+    val discounts = repo.discountsOf(patient.id)
+    val money = patientMoney(repo, patient.id)
+
+    // اللي مكتوب في كل خانة. فاضي = زي ما هو في المستودع.
+    var visitText by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var payText by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var discText by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var newDiscount by remember { mutableStateOf("") }
+    var newPayment by remember { mutableStateOf("") }
+    var gone by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    fun visitNow(v: Visit): Double = visitText[v.id]?.let { numberOf(it) } ?: (v.priceOverride ?: v.total)
+    fun payNow(x: Payment): Double = payText[x.id]?.let { numberOf(it) } ?: x.amount
+    fun discNow(d: Discount): Double = discText[d.id]?.let { numberOf(it) } ?: d.amount
+
+    val servicesTotal = visits.sumOf { visitNow(it) }
+    val paidTotal = payments.filter { it.id !in gone }.sumOf { payNow(it) }
+    val discTotal = discounts.filter { it.id !in gone }.sumOf { discNow(it) }
+    val balanceNow = Math.round((servicesTotal - paidTotal - discTotal) * 100.0) / 100.0
+
+    fun plain(v: Double): String = if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()
+
+    fun save() {
+        val bad = visitText.values.any { numberOf(it) == null } ||
+            payText.values.any { numberOf(it) == null } ||
+            discText.values.any { numberOf(it) == null } ||
+            (newDiscount.isNotBlank() && numberOf(newDiscount) == null) ||
+            (newPayment.isNotBlank() && numberOf(newPayment) == null)
+        if (bad) {
+            error = "في مبلغ مش رقم — راجع الخانات"
+            return
+        }
+        // ١) الزيارات: السعر الصافي بس. الخصم بيتحسب من البنود جوّه `reprice`،
+        // فتمرير صفر هنا مابيمسحش خصم قايم — بيسيبه يتعاد حسابه.
+        for ((id, text) in visitText) {
+            val v = visits.firstOrNull { it.id == id } ?: continue
+            val now = numberOf(text) ?: continue
+            if (now != (v.priceOverride ?: v.total)) repo.setVisitPrice(id, now, 0.0)
+        }
+        // ٢) الدفعات: تعديل أو مسح
+        for (x in payments) {
+            if (x.id in gone) { repo.deletePayment(x.id); continue }
+            val now = payNow(x)
+            if (now != x.amount) repo.editPayment(x.id, now, x.method)
+        }
+        // ٣) الخصومات: تعديل أو مسح
+        for (d in discounts) {
+            if (d.id in gone) { repo.deleteDiscount(d.id); continue }
+            val now = discNow(d)
+            if (now != d.amount) repo.editDiscount(d.id, now)
+        }
+        // ٤) الجديد
+        numberOf(newDiscount)?.takeIf { it > 0.0 }?.let { amount ->
+            repo.addDiscount(
+                Discount(
+                    id = com.drbadr.myclinic.core.newId("d"),
+                    patientId = patient.id,
+                    amount = amount,
+                    date = LocalDate.now().toString(),
+                    note = "",
+                    createdAt = Instant.now().toString()
+                )
+            )
+        }
+        numberOf(newPayment)?.takeIf { it > 0.0 }?.let { amount ->
+            repo.addPayment(
+                Payment(
+                    id = com.drbadr.myclinic.core.newId("pay"),
+                    patientId = patient.id,
+                    amount = amount,
+                    method = PayMethod.CASH,
+                    at = Instant.now(),
+                    recordedBy = ""
+                )
+            )
+        }
+        onDone("الفلوس: اتعدلت")
+        onClose()
     }
-    val hasItems = visit?.services?.isNotEmpty() == true
-    val typedDiscount = numberOf(discount) ?: 0.0
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("تعديل الفلوس") },
-        text = {
-            Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
-                Text("عليه: " + totalValueText(money), style = MaterialTheme.typography.titleSmall)
-                Text("اتحسب: " + Money.textOf(calc.charges(patient.id)), style = MaterialTheme.typography.bodyMedium)
-                Text("اتدفع: " + Money.textOf(calc.paid(patient.id)), style = MaterialTheme.typography.bodyMedium)
-                Text("خصومات: " + Money.textOf(calc.discountTotal(patient.id)), style = MaterialTheme.typography.bodyMedium)
-                if (rows.isNotEmpty()) {
-                    Text("آخر الحركة", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-                    rows.takeLast(5).reversed().forEach { r ->
-                        Text(
-                            Fmt.date(r.at) + " · " + r.label + " · " + Fmt.money(r.amount),
-                            style = MaterialTheme.typography.bodySmall
+
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "تعديل الفلوس — " + patient.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = onClose) { Text("✕") }
+                }
+                Text(
+                    "غيّر أي مبلغ من هنا — سعر الزيارة أو قيمة الدفعة — والرصيد بيتحسب من " +
+                        "جديد لوحده. الرصيد دلوقتي: " + totalValueText(money) + ".",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                error?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = p.danger)
+                }
+
+                // ---- الزيارات
+                Text("الزيارات (" + visits.size + ")", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+                visits.forEach { v ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                v.services.joinToString(" + ") { it.name }.ifBlank { "خصم" },
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(Fmt.date(v.at), style = MaterialTheme.typography.bodySmall)
+                        }
+                        OutlinedTextField(
+                            value = visitText[v.id] ?: plain(v.priceOverride ?: v.total),
+                            onValueChange = { visitText = visitText + (v.id to it); error = null },
+                            singleLine = true,
+                            modifier = Modifier.width(120.dp).testTag("money_visit_" + v.id)
                         )
                     }
                 }
-                if (visits.isEmpty()) {
-                    Text(
-                        "مفيش زيارات على الملف — الحساب اللي فوق زي ما هو، ومفيش حاجة تتعدل.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                } else {
-                    Text("اختار الزيارة", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-                    FlowRow(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        visits.forEach { v ->
-                            OutlinedButton(
-                                onClick = { visitId = v.id },
-                                modifier = Modifier.testTag("money_visit_" + v.id)
-                            ) {
-                                Text(
-                                    Fmt.date(v.at) + " · " + Fmt.money(v.priceOverride ?: v.total),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
+
+                // ---- الخصومات
+                Text("الخصومات (" + discounts.count { it.id !in gone } + ")", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+                if (discounts.none { it.id !in gone }) {
+                    Text("مفيش خصومات", style = MaterialTheme.typography.bodySmall)
+                }
+                discounts.filter { it.id !in gone }.forEach { d ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(d.note.ifBlank { "خصم" }, style = MaterialTheme.typography.bodyMedium)
+                            Text(d.date.ifBlank { Fmt.date(Instant.now()) }, style = MaterialTheme.typography.bodySmall)
                         }
-                    }
-                    OutlinedTextField(
-                        price, { price = it }, label = { Text("السعر بعد الخصم") }, singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("money_price")
-                    )
-                    OutlinedTextField(
-                        discount, { discount = it }, label = { Text("الخصم") }, singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("money_discount")
-                    )
-                    if (!hasItems && typedDiscount > 0.0) {
-                        Text(
-                            "الزيارة دي من غير بنود: الخصم مش بيتطبق عليها، السعر هو اللي بيتحفظ. " +
-                                "سجّل الخدمة الأول لو عايز خصم.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = p.warn
+                        OutlinedTextField(
+                            value = discText[d.id] ?: plain(d.amount),
+                            onValueChange = { discText = discText + (d.id to it); error = null },
+                            singleLine = true,
+                            modifier = Modifier.width(120.dp).testTag("money_discount_" + d.id)
                         )
+                        TextButton(onClick = { gone = gone + d.id }) { Text("✕") }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = newDiscount,
+                        onValueChange = { newDiscount = it; error = null },
+                        singleLine = true,
+                        label = { Text("خصم جديد") },
+                        modifier = Modifier.weight(1f).testTag("money_new_discount")
+                    )
+                }
+
+                // ---- المدفوعات
+                Text("المدفوعات (" + payments.count { it.id !in gone } + ")", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+                if (payments.none { it.id !in gone }) {
+                    Text("مفيش مدفوعات لسه.", style = MaterialTheme.typography.bodySmall)
+                }
+                payments.filter { it.id !in gone }.forEach { x ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("دفعة · " + x.method.label, style = MaterialTheme.typography.bodyMedium)
+                            Text(Fmt.date(x.at), style = MaterialTheme.typography.bodySmall)
+                        }
+                        OutlinedTextField(
+                            value = payText[x.id] ?: plain(x.amount),
+                            onValueChange = { payText = payText + (x.id to it); error = null },
+                            singleLine = true,
+                            modifier = Modifier.width(120.dp).testTag("money_payment_" + x.id)
+                        )
+                        TextButton(onClick = { gone = gone + x.id }) { Text("✕") }
+                    }
+                }
+                OutlinedTextField(
+                    value = newPayment,
+                    onValueChange = { newPayment = it; error = null },
+                    singleLine = true,
+                    label = { Text("دفعة جديدة") },
+                    modifier = Modifier.fillMaxWidth().testTag("money_new_payment")
+                )
+
+                // ---- سطر الجُمَل
+                Text(
+                    "الخدمات " + Fmt.money(servicesTotal) + " — المدفوع " + Fmt.money(paidTotal) +
+                        " — " + (if (balanceNow > 0) "عليه " else if (balanceNow < 0) "له " else "") +
+                        Fmt.money(Math.abs(balanceNow)),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 14.dp)
+                )
+                Text(
+                    "لو مختار تغيير الخدمة نفسها، امسح الزيارة من جدول الزيارات في الملف، وضيفها " +
+                        "من جديد — ها يتعدل المبلغ بس، علامة ✕ على الدفعات والخصومات بتشيل السطر، " +
+                        "والحفظ بيطبق كل اللي في الشاشة.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onClose, modifier = Modifier.weight(1f)) { Text("إلغاء") }
+                    Button(onClick = { save() }, modifier = Modifier.weight(1f).testTag("money_save")) {
+                        Text("حفظ التعديلات")
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                val pr = numberOf(price)
-                when {
-                    visit == null -> onDone("مفيش زيارة تتعدل")
-                    pr == null || pr < 0.0 -> onDone("السعر لازم يبقى رقم")
-                    // مستحيل يكتب خصم ويتحفظ صفر من غير ما يعرف.
-                    !hasItems && typedDiscount > 0.0 -> onDone(
-                        "الزيارة دي من غير بنود — الخصم مش بيتطبق عليها. عدّل السعر، أو سجّل الخدمة الأول."
-                    )
-                    else -> {
-                        val r = repo.setVisitPrice(visit.id, pr, typedDiscount)
-                        onDone("الفلوس: " + receiptLine(r))
-                        onClose()
-                    }
-                }
-            }) { Text("حفظ") }
-        },
-        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
-    )
+        }
+    }
 }
 
 /**

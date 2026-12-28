@@ -126,16 +126,33 @@ private fun ActionChip(
     ink: androidx.compose.ui.graphics.Color,
     fill: androidx.compose.ui.graphics.Color,
     line: androidx.compose.ui.graphics.Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /**
+     * زرار مش هينفّذ حاجة دلوقتي: بيبان باقت وبلا دوسة.
+     *
+     * «لم يحضر» قبل يوم الميعاد كان بيبان زرار شغال وبيرمي Toast بس — الدكتور
+     * مش بيشوف التوست، فبيقول «مش شغال». الزرار اللي بيرفض دوسة لازم يبان إنه
+     * مش متاح، والسبب يتكتب على الكارت نفسه.
+     */
+    enabled: Boolean = true
 ) {
     Surface(
         shape = RoundedCornerShape(50),
-        color = fill,
-        border = BorderStroke(1.dp, line),
-        modifier = modifier.heightIn(min = 48.dp).clickable(onClick = onClick)
+        color = if (enabled) fill else fill.copy(alpha = 0.35f),
+        border = BorderStroke(1.dp, if (enabled) line else line.copy(alpha = 0.35f)),
+        modifier = modifier.heightIn(min = 48.dp).then(
+            if (enabled) Modifier.clickable(onClick = onClick) else Modifier
+        )
     ) {
         Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-            Text(text, style = TextStyle(fontSize = TS.button, fontWeight = FontWeight.Bold, color = ink))
+            Text(
+                text,
+                style = TextStyle(
+                    fontSize = TS.button,
+                    fontWeight = FontWeight.Bold,
+                    color = if (enabled) ink else ink.copy(alpha = 0.45f)
+                )
+            )
         }
     }
 }
@@ -623,7 +640,12 @@ fun HomeScreen(state: AppState) {
                                     DueBadge(f.due, today)
                                 }
                             }
+                            val canMiss = com.drbadr.myclinic.core.followupMissAllowed(f.due, today)
                             val bits = buildList {
+                                // الميعاد نفسه مكتوب بالنص: شارة «النهاردة» مابتقولش التاريخ،
+                                // واللي تحت الكارت كان «متحوّل من 18/12 · اتأجل 4 مرات» —
+                                // فالدكتور مايعرفش الميعاد إمتى (طلبه 28/12 23:19).
+                                add("الميعاد " + Fmt.date(f.due))
                                 if (f.note.isNotBlank()) add(f.note)
                                 val bal = Money(state.repo).balance(f.patientId)
                                 if (canSeeMoney && bal > 0L) add("عليه " + Money(state.repo).text(bal))
@@ -639,6 +661,12 @@ fun HomeScreen(state: AppState) {
                             }
                             if (bits.isNotEmpty()) Text(
                                 bits.joinToString(" · "),
+                                style = TextStyle(fontSize = TS.meta, color = p.muted)
+                            )
+                            // السبب على الكارت، مش Toast تحت: «لم يحضر» قبل يوم الميعاد
+                            // ممنوع (نفس قاعدة الصفحة)، والزرار بيبان مقفول فوق.
+                            if (!canMiss) Text(
+                                "الغياب بيتسجل يوم الميعاد · " + Fmt.date(f.due),
                                 style = TextStyle(fontSize = TS.meta, color = p.muted)
                             )
                             FlowRow(
@@ -702,6 +730,7 @@ fun HomeScreen(state: AppState) {
                                     text = "لم يحضر",
                                     ink = p.danger, fill = p.dangerWeak, line = p.danger,
                                     modifier = Modifier.padding(vertical = 3.dp),
+                                    enabled = canMiss,
                                     onClick = {
                                     // «لم يحضر»: الغياب بيتسجل والميعاد **مابيتنقلش** (قراره
                                     // 28/12) — المتابعة تفضل في القايمة «متأخرة» لحد ما هو يحدد
