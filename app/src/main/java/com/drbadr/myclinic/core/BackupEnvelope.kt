@@ -36,7 +36,10 @@ object BackupEnvelope {
         // **قبل أي trim:** `String.trim()` بيشيل U+001F لأنه whitespace في Java، وأول
         // بايت في gzip الخام هو 0x1F. لو قصّيناه الأول، الملف الخام بيتحوّل لـ«مش
         // JSON ومش base64» — وده اللي حصل في أول تشغيل للفحص.
-        if (looksLikeRawGzip(raw)) return gunzip(raw.toByteArray(Charsets.ISO_8859_1))
+        // المسافات اللي قبل الملف بتتشال **من غير** `trim()`: `trim()` بيشيل U+001F
+        // كمان (whitespace في Java) وهو أول بايت في هيدر gzip.
+        val head = raw.trimStart(' ', '\n', '\r', '\t')
+        if (looksLikeRawGzip(head)) return gunzip(head.toByteArray(Charsets.ISO_8859_1))
         val text = raw.trim()
         if (text.isEmpty()) throw EnvelopeError("الملف فاضي")
         if (text.startsWith("{") || text.startsWith("[")) {

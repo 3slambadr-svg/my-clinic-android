@@ -321,7 +321,12 @@ object BackupPayload {
         // BackupPage بترجع null — فالليستة تطلع من غير عدد ولا زرار استرجاع،
         // وده بالظبط العرض اللي كان بيقول «مفيش نسخة».
         val root = JSONObject(BackupEnvelope.unwrap(json))
-        return listOf("patients", "payments", "visits", "followups", "drugs", "services")
+        // كل مجموعة الاسترجاع بيعرفها — اللي في الليستة بيبان عددها في الحوار قبل
+        // التأكيد، واللي مش فيها بيرجع صفر ويسيب الدكتور يتفاجئ بعد ما يدوس.
+        return listOf(
+            "patients", "payments", "visits", "followups", "drugs", "services",
+            "discounts", "expenses", "stores", "storePays", "bookings", "prescriptions", "supplies"
+        )
             .associateWith { root.optJSONArray(it)?.length() ?: 0 }
     }
 }

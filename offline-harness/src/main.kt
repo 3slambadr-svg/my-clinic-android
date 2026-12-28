@@ -549,7 +549,19 @@ fun main() {
             .put("amount", 50.0).put("date", "2026-12-26")))
         .put("services", JSONArray().put(JSONObject().put("id", "sv-env").put("name", "حشو").put("price", 400.0)))
         .put("drugs", JSONArray().put(JSONObject().put("id", "dr-env").put("name", "أوجمنتين")))
-        .put("bookings", JSONArray().put(JSONObject().put("id", "bk-env").put("patientId", "p-env")))
+        .put("bookings", JSONArray().put(JSONObject().put("id", "bk-env").put("patientId", "p-env")
+            .put("patientName", "منى").put("date", "2026-12-27").put("time", "17:30").put("price", 400.0)
+            .put("serviceName", "حشو")))
+        .put("expenses", JSONArray()
+            .put(JSONObject().put("id", "ex-env").put("category", "كهربا").put("amount", 200.0).put("date", "2026-12-26"))
+            .put(JSONObject().put("id", "ex-sp-env").put("category", "خامات ومستلزمات")
+                .put("amount", 200.0).put("date", "2026-12-20").put("supplyPayId", "sp-env")))
+        .put("stores", JSONArray().put(JSONObject().put("id", "st-env").put("name", "النور").put("opening", 1200.0)))
+        .put("storePays", JSONArray().put(JSONObject().put("id", "sp-env").put("storeId", "st-env")
+            .put("amount", 200.0).put("date", "2026-12-20").put("note", "قفازات").put("expenseId", "ex-sp-env")))
+        .put("prescriptions", JSONArray().put(JSONObject().put("id", "rx-env").put("patientId", "p-env")
+            .put("patientName", "منى").put("date", "2026-12-26T10:00:00Z").put("notes", "كمّل الأسبوع")
+            .put("items", JSONArray().put(JSONObject().put("name", "Augmentin").put("dose", "قرص كل 12 ساعة")))))
     val raw = snapshot.toString().toByteArray(Charsets.UTF_8)
     val gz = java.io.ByteArrayOutputStream().also { out ->
         java.util.zip.GZIPOutputStream(out).use { it.write(raw) }
@@ -566,7 +578,14 @@ fun main() {
     pcheck("envelope.discount", rxEnv.discountsOf("p-env").map { it.id }.toString(), "[d-env]")
     pcheck("envelope.service", rxEnv.services().map { it.id }.toString(), "[sv-env]")
     pcheck("envelope.drug", rxEnv.drugs().map { it.id }.toString(), "[dr-env]")
-    pcheck("envelope.bookings_not_restorable", (envReport.notRestorable.keys.contains("حجوزات")).toString(), "true")
+    // الحجوزات والمصروفات والاستورات والروشتات بقت بترجع — مش في «مش قادر أسترجع».
+    pcheck("envelope.booking_restored", rxEnv.bookings().map { it.id }.toString(), "[bk-env]")
+    pcheck("envelope.booking_not_in_unrestorable", (envReport.notRestorable.keys.contains("حجوزات")).toString(), "false")
+    // استرجاع تاني: مفيش سجل جديد في أي مجموعة، ولا مصروف دفعة استور بيتكرر.
+    val countsBefore = "${rxEnv.patients().size}|${rxEnv.services().size}|${rxEnv.bookings().size}|${rxEnv.expenses().size}|${rxEnv.allStorePays().size}"
+    BackupRestore.apply(rxEnv, b64)
+    val countsAfter = "${rxEnv.patients().size}|${rxEnv.services().size}|${rxEnv.bookings().size}|${rxEnv.expenses().size}|${rxEnv.allStorePays().size}"
+    pcheck("envelope.second_restore_no_growth", countsAfter, countsBefore)
     // ملف بايظ: مفيش أي كتابة، والسبب مكتوب
     FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE
     val rxJunk = FirestoreRepo("uid-doctor", readOnly = false, canBrowsePatients = true)

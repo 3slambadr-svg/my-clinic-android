@@ -451,7 +451,14 @@ private fun recordLine(counts: Map<String, Int>): String {
         "services" to "خدمة",
         "payments" to "دفعة",
         "visits" to "زيارة",
-        "followups" to "متابعة"
+        "followups" to "متابعة",
+        "discounts" to "خصم",
+        "expenses" to "مصروف",
+        "stores" to "استور",
+        "storePays" to "دفعة استور",
+        "bookings" to "حجز",
+        "prescriptions" to "روشتة",
+        "supplies" to "مستلزم"
     )
     val parts = labels.mapNotNull { (key, label) ->
         val n = counts[key] ?: 0
