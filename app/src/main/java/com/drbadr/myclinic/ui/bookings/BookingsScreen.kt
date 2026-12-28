@@ -847,6 +847,23 @@ internal fun CheckoutDialog(
     }
     val extraTotal = round2(extras.sumOf { it.second })
     val totalDue = round2(price + extraTotal)
+
+    /**
+     * خدمة زيادة بتتضاف من مكانين: الأزرار اللي فوق (قايمة الأسعار) والكتابة الحرة.
+     *
+     * الاتنين لازم يمشوا من نفس الطريق، وإلا سطر بيتضاف بحساب وسطر بيتضاف من غيره.
+     * والحجز اللي وصل من غير خدمة (زي اللي جاي من الصفحة أو من المساعد) كان قدامه
+     * كتابة حرة بس، والإجمالي يفضل صفر — الدكتور قالها: «ازاي اكتب خدمه وحط السعر».
+     */
+    fun addExtra(name: String, amount: Double) {
+        val wasWhole = paidText.trim() == totalDue.toLong().toString() || paidText.isBlank()
+        val clean = round2(amount)
+        extrasText = (extrasText.split('\n').filter { it.isNotBlank() } +
+            (name + "\t" + clean.toLong())).joinToString("\n")
+        // لو المدفوع كان مساوي الإجمالي القديم، بيتحرك مع الإجمالي الجديد — الدكتور مش
+        // مطالب يجمع في دماغه.
+        if (wasWhole) paidText = round2(totalDue + clean).toLong().toString()
+    }
     // ---- «الميعاد الجاي (متابعة)»: نفس قسم شاشة «خلص الحساب» في الصفحة (`ckFollowupHTML`،
     // app.js:4089). الميعاد اللي في الخانة وقت «حفظ» هو اللي بيتحفظ، وفاضي = مفيش متابعة.
     // `openFu` هي المتابعة القايمة اللي بتظهر في الخانة وبيتغير ميعادها من هنا — لو فيه.
@@ -1010,6 +1027,33 @@ internal fun CheckoutDialog(
                             }) { Text("×") }
                         }
                     }
+                    // قايمة الأسعار: دوسة على الخدمة بتضيفها بسعرها. الكتابة الحرة
+                    // (تحت) فضلت زي ما هي — خيار تاني مش بديل.
+                    val priceList = state.repo.services().filter { it.active }
+                    if (priceList.isNotEmpty()) {
+                        Text(
+                            "اختار خدمة من قايمة الأسعار",
+                            style = TextStyle(fontSize = TS.fieldLabel, color = p.muted),
+                            modifier = Modifier.padding(top = 10.dp)
+                        )
+                        FlowRow(
+                            Modifier.fillMaxWidth().padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            priceList.forEach { s ->
+                                OutlinedButton(
+                                    onClick = { addExtra(s.name, s.price); error = null },
+                                    modifier = Modifier.testTag("checkout_pick_" + s.id)
+                                ) {
+                                    Text(
+                                        s.name + " · " + Fmt.money(s.price),
+                                        style = TextStyle(fontSize = TS.secondary)
+                                    )
+                                }
+                            }
+                        }
+                    }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedTextField(
                             value = newServiceName,
@@ -1031,16 +1075,10 @@ internal fun CheckoutDialog(
                             if (name.isEmpty()) {
                                 error = "اكتب اسم الخدمة الأول"
                             } else {
-                                val wasWhole = paidText.trim() == totalDue.toLong().toString() || paidText.isBlank()
-                                val amount = round2(amountOf(newServicePrice))
-                                extrasText = (extrasText.split('\n').filter { it.isNotBlank() } +
-                                    (name + "\t" + amount.toLong())).joinToString("\n")
+                                addExtra(name, amountOf(newServicePrice))
                                 newServiceName = ""
                                 newServicePrice = ""
                                 error = null
-                                // لو المدفوع كان مساوي الإجمالي القديم، بيتحرك مع الإجمالي
-                                // الجديد — الدكتور مش مطالب يجمع في دماغه.
-                                if (wasWhole) paidText = round2(totalDue + amount).toLong().toString()
                             }
                         }) { Text("إضافة") }
                     }
