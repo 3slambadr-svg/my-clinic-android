@@ -430,6 +430,13 @@ class AppState(
     private fun prefs() =
         appContext?.getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
 
+    /**
+     * ذاكرة التمرير بتتعلّق بالحساب: مكان كل شاشة بيتحفظ في نفس ملف `last_route`
+     * وباسم الحساب اللي فتحه. بيتنادى مع كل دخول (من غير كده الإزاحات بتفضل في
+     * الذاكرة بس، وفتحة جديدة بتبدأ من أول الشاشة).
+     */
+    private fun bindScrollOwner() = ScrollMemory.bind(appContext, session.uid)
+
     private var fingerState by mutableStateOf(prefs()?.getBoolean("bio_finger", true) ?: true)
     private var faceState by mutableStateOf(prefs()?.getBoolean("bio_face", true) ?: true)
 
@@ -751,7 +758,10 @@ class AppState(
     fun start() {
         if (demo) {
             identity = resolveIdentity()
-            (identity as? IdentityState.Ready)?.let { session.signIn(it.uid) }
+            (identity as? IdentityState.Ready)?.let {
+                session.signIn(it.uid)
+                bindScrollOwner()
+            }
             return
         }
         // النسخة الحقيقية: الهوية مش معروفة لحد ما نسأل السحابة. مفيش صلاحية من الفاضي.
@@ -787,6 +797,7 @@ class AppState(
             // ومن غير قراية زيادة ولا انتظار لتسجيل الإشعارات.
             appContext?.let { DeviceRegistry.rememberRole(it, ready.role) }
             session.signIn(ready.uid)
+            bindScrollOwner()
             if (repo !is FirestoreRepo) {
                 val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready)
                 repo = r
@@ -813,6 +824,7 @@ class AppState(
         val ready = id as IdentityState.Ready
         appContext?.let { DeviceRegistry.rememberRole(it, ready.role) }
         session.signIn(ready.uid)
+        bindScrollOwner()
         val r = FirestoreRepo(ready.uid, canBrowsePatients = ready.can("patients"), actor = ready)
         repo = r
         r.loadAll { ok, _ -> noteRead(ok); badDates = r.unreadableDates(); rolloverNow() }
