@@ -39,8 +39,8 @@ class MotionTest {
             1f, Motion.drawerReveal(Motion.DrawerPhase.CLOSING, m), 0f
         )
         assertEquals(
-            "بعد ما يخرج، القصّ يرجع لبدايته للفتحة الجاية",
-            m.revealFrom, Motion.drawerReveal(Motion.DrawerPhase.CLOSED, m), 0f
+            "المقفول مابيرسمش حاجة — كان بيسيب ٣٠٪ من الشريط ظاهر بعد الإغلاق",
+            0f, Motion.drawerReveal(Motion.DrawerPhase.CLOSED, m), 0f
         )
         assertEquals(
             "وتسمياته ماتخفتش وهو بيقفل",

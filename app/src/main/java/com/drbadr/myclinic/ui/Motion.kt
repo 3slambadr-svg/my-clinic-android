@@ -206,7 +206,11 @@ object Motion {
     fun drawerReveal(phase: DrawerPhase, m: DrawerMotion = drawer()): Float = when (phase) {
         DrawerPhase.OPENING -> m.revealTo
         DrawerPhase.CLOSING -> 1f
-        DrawerPhase.CLOSED -> m.revealFrom
+        // الدرج المقفول مابيرسمش حاجة. كان بيرجّع `revealFrom` (٠٫٣٠)، فبعد الإغلاق
+        // كان بيفضل شريط بعرض ٣٠٪ ظاهر على الشاشة — اتقاس على الجهاز: ٢٧٨px من ٨٨٠
+        // بعد ٧٢٠ms من دوسة الإغلاق. الصفر هنا للراحة بس؛ مسار الفتح لسه بيبدأ من
+        // `revealFrom` زي ما هو.
+        DrawerPhase.CLOSED -> 0f
     }
 
     /** شفافية تسميات الدرج — نفس القاعدة: القفل مابيخفّضهاش، والتصفير بعد الخروج. */
