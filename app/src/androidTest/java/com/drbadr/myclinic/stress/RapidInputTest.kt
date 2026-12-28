@@ -1,11 +1,13 @@
 package com.drbadr.myclinic.stress
 
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -218,7 +220,16 @@ class RapidInputTest : ClinicStressBase() {
             1,
             forms
         )
+        // الكيبورد بياكل أول رجوع (زي backOutOfForm): بنقفله الأول عشان الدوسة الواحدة اللي
+        // بنقيسها توصل للتطبيق. ده مش تسهيل — الرجوع اللي بياكله الكيبورد مش رجوع للتطبيق،
+        // وظهور الكيبورد نفسه بيتأخر بعد طلب التركيز، فالدوسة كانت بتوصل أو تتاكل حسب سرعة
+        // الـ lane — وده تذبذب في القياس مش في التطبيق.
+        runCatching { rule.onAllNodes(hasSetTextAction()).onFirst().performImeAction() }
+        rule.waitForIdle()
         pressBack()
+        // القراءة في نفس لحظة الدوسة كانت بتسبق قفل الفورم: pressBack بتستنى الرسم يستقر،
+        // مش بتستنى الشاشة تتغيّر. بنستنى اختفاء الفورم نفسه وبعدين بنحكم.
+        awaitCondition(ACTION_SETTLE_MS) { !exists(hasTestTag("booking_patient_search")) }
         assertTrue(
             "رجوع واحد من الفورم مارجعش لليستة: الفورم لسه على الشاشة، يعني فيه شاشة تانية " +
                 "متكدسة تحته.",

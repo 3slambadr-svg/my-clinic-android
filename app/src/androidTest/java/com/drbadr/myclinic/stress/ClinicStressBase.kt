@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.stress
 
+import android.content.res.Configuration
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -74,6 +75,53 @@ open class ClinicStressBase {
 
     protected fun count(m: SemanticsMatcher): Int =
         runCatching { rule.onAllNodes(m).fetchSemanticsNodes().size }.getOrDefault(0)
+
+    // ---------------------------------------------------------------- waiting on the condition
+
+    /**
+     * قراءة صريحة للشجرة: true/false لو قريت، وnull لو **القراءة نفسها** فشلت.
+     *
+     * [exists] بترجّع false لما القراءة تفشل، فـ«مش موجودة» و«مقدرتش أقرا» بيبقوا نفس
+     * الحاجة. الانتظار على شرط لازم يفرّق بينهم: الفشل مش إجابة، فبنعيد القراءة بدل ما
+     * نحسبها «اختفت».
+     */
+    protected fun readable(m: SemanticsMatcher): Boolean? =
+        try {
+            rule.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
+        } catch (t: Throwable) {
+            semanticsReadFailures++
+            null
+        }
+
+    /**
+     * بيستنى لحد ما [condition] تبقى صح، وبيرجّع آخر نتيجة. **مابيرميش**: اللي بينادي هو
+     * اللي بيقرر إيه معنى الفشل، عشان الرسالة تبقى بتاعة التست مش بتاعة الـ framework.
+     *
+     * [pollMs] مش مدة انتظار — دي المسافة بين قراءتين. اللي بيحدد النجاح هو الشرط، واللي
+     * بيحدد الفشل هو [timeoutMs] لوحده. فالسقف مش بيبطّأ أي حاجة ناجحة: أول قراءة تحقق
+     * الشرط بترجّع على طول. وعلشان كده السقف هنا واسع — الفشل بس هو اللي بيدفع تمنه.
+     */
+    protected fun awaitCondition(timeoutMs: Long, pollMs: Long = POLL_MS, condition: () -> Boolean): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            if (condition()) return true
+            Thread.sleep(pollMs)
+        }
+        return condition()
+    }
+
+    /** العقدة ظهرت في الشجرة. لو ماظهرتش، رسالة التست هي اللي بتطلع. */
+    protected fun awaitShown(m: SemanticsMatcher, timeoutMs: Long = ACTION_SETTLE_MS, message: () -> String) {
+        if (!awaitCondition(timeoutMs) { readable(m) == true }) throw AssertionError(message())
+    }
+
+    /** العقدة اختفت من الشجرة. قراءة فاشلة مش «اختفت» — بنعيد لحد ما نقرا غيابها فعلاً. */
+    protected fun awaitGone(m: SemanticsMatcher, timeoutMs: Long = ACTION_SETTLE_MS, message: () -> String) {
+        if (!awaitCondition(timeoutMs) { readable(m) == false }) throw AssertionError(message())
+    }
+
+    /** حوار «فيه بيانات مش محفوظة» (`UnsavedChanges.kt:60`) — الشرط اللي تستات المقاطعة بتقيسه. */
+    protected fun unsavedDialog(): SemanticsMatcher = hasText(UNSAVED)
 
     /** عدّاد الشاشة: «3 محجوز» → 3. بيرمي لو العدّاد مش موجود، بدل ما يرجّع صفر كاذب. */
     protected fun counter(word: String): Int {
@@ -275,10 +323,15 @@ open class ClinicStressBase {
         while (presses < maxPresses && formOpen()) {
             pressBack()
             presses++
-            // بعد كل دوسة بنستنى لحد ١.٥ ثانية الفورم يقفل. من غير الانتظار ده،
-            // الدوسة اللي بعدها بتروح للشاشة اللي ورا الحوار لو الحوار قفل من
-            // الدوسة اللي فاتت — والحلقة بسقف ٤ تبقى بتدوس على حاجة تانية خالص.
-            if (waitFormClosed(1_500)) break
+            // بعد كل دوسة بنستنى **أثرها هي**: الفورم يقفل، أو الحارس يسأل. من غير كده
+            // الدوسة اللي بعدها بتروح للشاشة اللي ورا الحوار لو الحوار قفل من الدوسة اللي
+            // فاتت — والحلقة بسقف ٤ تبقى بتدوس على حاجة تانية خالص.
+            //
+            // المدة الثابتة (١.٥ ثانية) كانت بتعمل الحاجة دي بالظبط على lane سريع، وعلى
+            // lane بطيء كانت بتدوس تاني قبل ما الفورم يقفل — فالدوسة الزيادة بتوصل للليستة.
+            // الشرط هنا مش «وقت عدّى»: هو إن الدوسة إما أثرت أو بلعها الكيبورد.
+            val acted = awaitCondition(PRESS_SETTLE_MS) { exists(unsavedDialog()) || !formOpen() }
+            if (acted) break
         }
     }
 
@@ -361,22 +414,89 @@ open class ClinicStressBase {
         rule.waitForIdle()
     }
 
-    /** دوران حقيقي للشاشة: الحساس مقفول والاتجاه بيتغيّر، زي ما الإيد بتلف الموبايل. */
+    /**
+     * مقاس نافذة النشاط دلوقتي (عرض, طول)، أو null لو مقدرناش نقراه.
+     * بيتقرا على الـ UI thread لأن المقاس بيتغيّر فيه.
+     */
+    private fun windowSize(): Pair<Int, Int>? = runCatching {
+        var size: Pair<Int, Int>? = null
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val v = rule.activity.window?.decorView
+            if (v != null && v.width > 0 && v.height > 0) size = v.width to v.height
+        }
+        size
+    }.getOrNull()
+
+    /**
+     * الاتجاه اللي التطبيق شايفه دلوقتي، أو null لو الشاشة لسه في نص التغيير.
+     *
+     * بنقارن التنين: `configuration` بتتغيّر قبل ما الـ layout يتعمل بالمقاس الجديد، فلو
+     * ادّيناها لوحدها ممكن نقرا شجرة قديمة ونحسبها بعد الدوران. ولما المقاس مايتقراش
+     * أصلاً بنمشي على الـ configuration بدل ما نعلّق التست.
+     */
+    private fun orientationNow(): Int? {
+        val configured = runCatching { rule.activity.resources.configuration.orientation }.getOrNull()
+            ?: return null
+        val size = windowSize() ?: return configured
+        val measured =
+            if (size.first > size.second) Configuration.ORIENTATION_LANDSCAPE
+            else Configuration.ORIENTATION_PORTRAIT
+        return if (measured == configured) configured else null
+    }
+
+    /**
+     * دوران حقيقي للشاشة: الحساس مقفول والاتجاه بيتغيّر، زي ما الإيد بتلف الموبايل.
+     *
+     * `settings put system user_rotation` بيرجع فورًا؛ الاتجاه نفسه بيتغيّر بعدها لما
+     * النظام يوصّل التغيير للنشاط. الانتظار هنا على **الدوران نفسه** مش على وقت:
+     *   - `configuration` النشاط بقت الاتجاه المطلوب، و
+     *   - نافذة النشاط اتقاست بالمقاس الجديد (العرض أكبر من الطول في الأفقي والعكس)، و
+     *   - الشجرة اتقرت تاني وطلعت فيها نصوص (مش في نص إعادة الرسم).
+     * التلاتة دول حاجة واحدة اسمها «الدوران خلص»، وولا واحدة منهم بتقول إن الفورم عاش —
+     * ده اللي التست بيقيسه بعد كده، فالتأكيد بيفضل تأكيد.
+     *
+     * قبل كده كان `Thread.sleep(2_500)`: تخمين. على lane مشغول الدوران بياخد أكتر منه
+     * (`results/driver.log` فيه أول شاشة بتفتح في 27421 مللي ثانية)، فالتست كان بيقرا
+     * الشجرة القديمة — فورم مش موجود — ويقول «الدوران ضيّع الفورم». ده اللي كان بيطلّع
+     * `rotationMidFormKeepsTheFormAndItsText` أحمر مرة وأخضر مرة على نفس الشجرة.
+     */
     protected fun rotateTo(landscape: Boolean) {
+        val target =
+            if (landscape) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
         val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
         ui.executeShellCommand("settings put system accelerometer_rotation 0").close()
         ui.executeShellCommand("settings put system user_rotation ${if (landscape) 1 else 0}").close()
-        Thread.sleep(2_500)
+        val settled = awaitCondition(ROTATION_SETTLE_MS) {
+            orientationNow() == target && texts().isNotEmpty()
+        }
+        if (!settled) {
+            throw AssertionError(
+                "الشاشة مااتلفّتش على ${if (landscape) "الأفقي" else "الرأسي"} خلال " +
+                    "${ROTATION_SETTLE_MS / 1000} ثانية (النظام بيقول دلوقتي: ${orientationNow()}). " +
+                    "ده عيب في الـ lane مش حكم على التطبيق: الدوران ماحصلش أصلاً، فالفورم ماتقاسش."
+            )
+        }
         rule.waitForIdle()
     }
 
+    /**
+     * رجوع الشاشة للرأسي وتشغيل الحساس تاني. بيتنادى في `finally`، فمابيرميش ومابيسيبش
+     * خطوة تعتمد على اللي قبلها: لو الرجوع مااتأكدش، الحساس بيتشغّل برضه — وإلا التست
+     * اللي بعده يبدأ بشاشة أفقي ويفشل بسبب التست اللي قبله.
+     *
+     * الانتظار على الرجوع للرأسي نفسه مش على ثانية ثابتة: تشغيل الحساس قبل ما الشاشة
+     * ترجع ممكن يلفّها تاني حسب آخر قراءة للحساس.
+     */
     protected fun restoreRotation() {
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        runCatching { ui.executeShellCommand("settings put system user_rotation 0").close() }
         runCatching {
-            val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
-            ui.executeShellCommand("settings put system user_rotation 0").close()
-            Thread.sleep(1_000)
-            ui.executeShellCommand("settings put system accelerometer_rotation 1").close()
+            awaitCondition(RESTORE_SETTLE_MS) {
+                runCatching { rule.activity.resources.configuration.orientation }.getOrNull() ==
+                    Configuration.ORIENTATION_PORTRAIT
+            }
         }
+        runCatching { ui.executeShellCommand("settings put system accelerometer_rotation 1").close() }
     }
 
     /** التطبيق بيروح للخلفية ويرجع، من غير ما العملية تموت. */
@@ -401,5 +521,33 @@ open class ClinicStressBase {
     companion object {
         const val PATIENT = "أحمد محمود"
         const val PATIENT_PHONE = "01000000001"
+
+        /** نص حوار الحارس — `UnsavedChanges.kt:60`. اسم واحد لكل التستات. */
+        const val UNSAVED = "فيه بيانات مش محفوظة"
+
+        /**
+         * المسافة بين قراءتين في أي انتظار على شرط. **مش مدة انتظار**: دي بس كل قد إيه
+         * بنبص تاني. اللي بيحدد النجاح هو الشرط، واللي بيحدد الفشل هو السقف.
+         */
+        private const val POLL_MS = 100L
+
+        /**
+         * سقف «دوسة/ضغطة تاخد أثرها». سقف فشل مش انتظار: أول قراءة تحقق الشرط بترجّع
+         * على طول، فالسقف مش بيبطّأ التست الناجح.
+         */
+        const val ACTION_SETTLE_MS = 10_000L
+
+        /**
+         * سقف «دوسة رجوع واحدة تاخد أثرها» — أقل من [ACTION_SETTLE_MS] عن قصد: الدوسة اللي
+         * بياكلها الكيبورد مابتغيّرش حاجة، فانتظار طويل عليها بيعطّل الحلقة اللي بتعيد
+         * الدوسة. الأثر الحقيقي (حوار يظهر، فورم يقفل) تغيير حالة في التطبيق، مش شغل شبكة.
+         */
+        const val PRESS_SETTLE_MS = 3_000L
+
+        /** سقف «الدوران خلص». واسع لأن الـ lane نفسه بطيء (أول شاشة بتفتح في ٢٧ ثانية). */
+        const val ROTATION_SETTLE_MS = 30_000L
+
+        /** سقف رجوع الشاشة للرأسي في `restoreRotation`. تنظيف، فمش مستاهل يعلّق التست. */
+        private const val RESTORE_SETTLE_MS = 10_000L
     }
 }

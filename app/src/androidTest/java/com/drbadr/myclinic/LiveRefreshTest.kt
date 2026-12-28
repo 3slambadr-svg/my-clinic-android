@@ -151,6 +151,15 @@ class LiveRefreshTest {
         return db
     }
 
+    /**
+     * The tap's outcome has not landed yet: the row is still in the mirror, or the reason it left
+     * is not recorded. A failed read counts as "not in yet" and is retried — an unreadable mirror
+     * is not an answer.
+     */
+    private fun outcomeNotInYet(repo: FirestoreRepo): Boolean = runCatching {
+        repo.bookings().any { it.id == "bk-ghost" } || repo.lastError?.contains("bk-ghost") != true
+    }.getOrDefault(true)
+
     private fun FirestoreRepo.loadOrFail() {
         val latch = CountDownLatch(1)
         var loaded = false
@@ -331,9 +340,14 @@ class LiveRefreshTest {
 
         val receipt = repo.setBookingStatus("bk-ghost", BookingStatus.ARRIVED, "")
 
-        // the write is asynchronous: give the NOT_FOUND answer time to land before reading the mirror
+        // The write is asynchronous, so wait on the answer itself instead of on a stretch of
+        // time: the row leaves the mirror AND the reason it left is recorded. Those are the two
+        // things the assertions below read, and they are written by the same completion, so
+        // waiting for both means an assertion can only fail if the app never got there. The loop
+        // used to watch the mirror only, so a read could land between the mirror update and
+        // `lastError` and call it a lost reason.
         val deadline = System.currentTimeMillis() + 10_000
-        while (System.currentTimeMillis() < deadline && repo.bookings().any { it.id == "bk-ghost" }) {
+        while (System.currentTimeMillis() < deadline && outcomeNotInYet(repo)) {
             Thread.sleep(50)
         }
 
