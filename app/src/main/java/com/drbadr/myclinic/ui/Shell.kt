@@ -136,6 +136,12 @@ object AlertSignal {
  * بقى يقف فوق الشريط، الـ١٠٤dp دول بقوا فراغ ميت في آخر كل ليستة — فالرقم الكبير
  * اتنقل للمكان الصح: على صندوق المحتوى في App.kt، واللي فضل هنا تنفّس بسيط.
  */
+fun Modifier.overBarInset(): Modifier =
+    // ليستة بتترسم **فوق** الشريط العايم (الدرج) مش جوه صندوق المحتوى اللي App.kt
+    // بيحجز له BarHeight. المساحة هنا = ارتفاع الشريط + حافة النظام + تنفّس ٨dp،
+    // وكلها من [BarHeight] نفسه عشان الرقمين مايفترقوش لو الشريط اتغيّر.
+    navigationBarsPadding().padding(bottom = BarHeight + 8.dp)
+
 fun Modifier.screenBottomInset(): Modifier =
     // الاسم ده كان بيكدب: كان بيدي 8dp بس ويسمّي نفسه «حافة الشاشة». الحافة الحقيقية
     // هي شريط النظام، و`navigationBarsPadding` بتقراها من النظام. جوه الشل مابتتكررش
@@ -842,7 +848,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
     val p = LocalPalette.current
     // الدرج لازم يتسحب: على شاشة قصيرة أو خط كبير «اقفل الآن» و«خروج» كانوا بيقعوا بره
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).screenBottomInset()
+        Modifier.fillMaxWidth().verticalScroll(rememberKeptScroll("shell:1")).overBarInset()
             .statusBarsPadding()
             .padding(horizontal = 10.dp, vertical = 14.dp)
     ) {

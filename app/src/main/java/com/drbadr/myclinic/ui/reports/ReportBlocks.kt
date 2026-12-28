@@ -40,6 +40,7 @@ import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.TS
 import java.time.YearMonth
 import kotlin.math.max
+import com.drbadr.myclinic.ui.rememberKeptScroll
 
 /**
  * كتل شاشة التقارير: خلية إحصائية، الشارت اليومي، جدول آخر 10 شهور، وجداول الفترة
@@ -144,7 +145,7 @@ fun DailyChart(series: DailySeries) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val slot = maxOf(26.dp, maxWidth / series.days.size.toFloat())
         val contentWidth = slot * series.days.size
-        Column(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxWidth().horizontalScroll(rememberKeptScroll("reportblocks:1"))) {
             Canvas(Modifier.width(contentWidth).height(150.dp)) {
                 val n = series.days.size
                 val slotPx = size.width / n
@@ -255,10 +256,16 @@ fun MonthTable(rows: List<MonthMovement>, currentMonth: YearMonth) {
             )
             NumCell(Money.plainOf(m.collected), 1f)
             NumCell(Money.plainOf(m.expenses), 1f)
+            // بالكلام مش بإشارة: «ربح 300» / «خسارة 300» / «0» (SPEC 5.7 بعد التعديل).
             NumCell(
-                if (m.profit < 0L) "−" + Money.plainOf(-m.profit) else Money.plainOf(m.profit),
+                when {
+                    m.profit > 0L -> "ربح " + Money.plainOf(m.profit)
+                    m.profit < 0L -> "خسارة " + Money.plainOf(-m.profit)
+                    else -> "0"
+                },
                 1f,
-                color = profitColor
+                color = profitColor,
+                ltr = false
             )
             NumCell(m.patients.toString(), 0.6f)
         }
@@ -280,11 +287,22 @@ internal fun androidx.compose.foundation.layout.RowScope.HeadCell(text: String, 
 }
 
 @Composable
-internal fun androidx.compose.foundation.layout.RowScope.NumCell(text: String, weight: Float, color: Color? = null) {
+internal fun androidx.compose.foundation.layout.RowScope.NumCell(
+    text: String,
+    weight: Float,
+    color: Color? = null,
+    ltr: Boolean = true
+) {
     val p = LocalPalette.current
     Text(
+        // `ltr` للخانات الرقمية. الخانة اللي بتبدأ بكلمة عربية («خسارة 300»،
+        // «مردود 500») بتتقري من اليمين، فممنوع تتفرض LTR وإلا الكلمة والرقم يتقلبوا.
         text,
-        style = TextStyle(fontSize = TS.secondary, color = color ?: p.text, textDirection = TextDirection.Ltr),
+        style = TextStyle(
+            fontSize = TS.secondary,
+            color = color ?: p.text,
+            textDirection = if (ltr) TextDirection.Ltr else TextDirection.Rtl
+        ),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.weight(weight)
@@ -397,9 +415,13 @@ fun PeriodExpenseList(expenses: List<Expense>) {
             }
             val amount = Money.piastersOf(e.amount)
             Text(
-                // مبلغ سالب (سجل قديم مكتوب غلط) بيتعرض بإشارته — `textOf` بياخد abs.
-                if (amount < 0L) "−" + Money.textOf(-amount) else Money.textOf(amount),
-                style = TextStyle(fontSize = TS.secondary, color = p.text, textDirection = TextDirection.Ltr)
+                // مبلغ سالب (سجل قديم مكتوب غلط) بيتكتب «مردود X» مش «−X».
+                if (amount < 0L) "مردود " + Money.textOf(-amount) else Money.textOf(amount),
+                style = TextStyle(
+                    fontSize = TS.secondary,
+                    color = p.text,
+                    textDirection = if (amount < 0L) TextDirection.Rtl else TextDirection.Ltr
+                )
             )
         }
         // الخط الفاصل بين الصفوف: المدفوعات عندها واحد (`PaymentsScreen.kt:222`)

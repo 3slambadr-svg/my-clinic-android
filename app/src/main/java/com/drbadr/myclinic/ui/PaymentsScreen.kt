@@ -128,7 +128,7 @@ fun PaymentsScreen(state: AppState) {
 
     // علامة على الحاوية: الفحص بيسحب اللستة نفسها لحد الصف، مش الصف لوحده.
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()
+        Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("paymentsscreen:1")).screenBottomInset()
             .padding(bottom = 12.dp).testTag("payments_list")
     ) {
         if (message != null) {
@@ -458,7 +458,7 @@ internal fun PaymentDialog(
                 Column(
                     Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState()).screenBottomInset()
+                        .verticalScroll(rememberKeptScroll("paymentsscreen:2")).screenBottomInset()
                         .padding(horizontal = 16.dp, vertical = 12.dp)
                         .semantics { testTagsAsResourceId = true }
                 ) {

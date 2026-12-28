@@ -63,9 +63,7 @@ import com.drbadr.myclinic.core.SyncWorker
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
-import com.drbadr.myclinic.ui.BioMode
 import com.drbadr.myclinic.ui.ThemeMode
-import com.drbadr.myclinic.core.Diag
 import com.drbadr.myclinic.ui.bioProbe
 import com.drbadr.myclinic.ui.bioProbeText
 import com.drbadr.myclinic.ui.LocalPalette
@@ -77,6 +75,7 @@ import com.drbadr.myclinic.core.Drug
 import com.drbadr.myclinic.ui.RxStore
 import kotlinx.coroutines.launch
 import java.time.Instant
+import com.drbadr.myclinic.ui.rememberKeptScroll
 
 /**
  * شاشة «الإعدادات» — آخر تاب، والقاعدة الحاكمة من SPEC §4.12:
@@ -103,7 +102,7 @@ fun SettingsPage(state: AppState) {
     // دالة واحدة للرسائل السريعة. نوعها (String) -> Unit عشان تتبعت للكروت زي ما هي.
     val say: (String) -> Unit = { msg -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show() }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("settingspage:1")).screenBottomInset()) {
 
         // ---------- 1) حسابي ----------
         SettingsCard {
@@ -622,7 +621,7 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
             onDismissRequest = { permsFor = null },
             title = { Text("صلاحيات " + (m.name.ifBlank { m.email })) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(Modifier.verticalScroll(rememberKeptScroll("settingspage:2"))) {
                     SettingsStore.PERMS.forEach { (key, label) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(
@@ -716,6 +715,12 @@ private fun ServicesCard(
 
     val target = edit
     if (adding || target != null) {
+        // معرّف الخدمة الجديدة بيتولد مرة واحدة مع فتح الحوار، مش جوّه الضغطة.
+        // قبل كده `saveService("")` كان بياخد `System.currentTimeMillis()` وقت الكتابة،
+        // فضغطتين على «حفظ» قبل ما الحوار يتشال من الشجرة بيعملوا خدمتين بنفس الاسم،
+        // والفرق بينهم ميلي ثانية في المعرّف. الخدمة مش عملية ليها «محاولة» زي الدفعة،
+        // فمعرّف ثابت للحوار كفاية: نفس المعرّف = نفس المستند، والتانية بتكتب فوق الأولى.
+        val newServiceId = remember(target) { "sv-" + System.currentTimeMillis() }
         var name by remember(target) { mutableStateOf(target?.name ?: "") }
         var price by remember(target) { mutableStateOf(target?.let { Fmt.money(it.price) } ?: "") }
         var active by remember(target) { mutableStateOf(target?.active ?: true) }
@@ -738,7 +743,7 @@ private fun ServicesCard(
                     val value = com.drbadr.myclinic.core.Fmt.amount(price)
                     if (name.isBlank()) { note = "اكتب اسم الخدمة"; return@TextButton }
                     if (value == null) { note = "السعر مش رقم"; return@TextButton }
-                    val id = target?.id ?: ""
+                    val id = target?.id ?: newServiceId
                     adding = false; edit = null
                     SettingsStore.saveService(id, name, value, active) { r, e ->
                         note = if (r.state == WriteState.ACKED) "اتحفظت" else (e ?: "متحفظتش")
@@ -783,6 +788,8 @@ fun MedicinesCard(state: AppState, rev: Int, say: (String) -> Unit) {
     val store = RxStore.of(state)
     var edit by remember { mutableStateOf<Drug?>(null) }
     var adding by remember { mutableStateOf(false) }
+    // الدوا اللي مستني تأكيد المسح. المسح نفسه مابيحصلش غير بعد «حذف».
+    var askDelete by remember { mutableStateOf<Drug?>(null) }
     // تعديل من الكارت نفسه (إضافة/مسح) لازم يعيد القراية على طول قبل ما الشاشة تعيد الرسم.
     var localRev by remember { mutableStateOf(0) }
     // وهي بقت في السحابة (`drugs`) — نفس القايمة اللي في الروشتة، مش ليستة في الجلسة.
@@ -843,18 +850,37 @@ fun MedicinesCard(state: AppState, rev: Int, say: (String) -> Unit) {
             dismissButton = {
                 Row {
                     if (target != null) TextButton(onClick = {
-                        val r = store.deleteMedicine(state, target.id)
-                        say(
-                            if (r.state == com.drbadr.myclinic.core.WriteState.FAILED) "الدوا ماتمسحش — جرّب تاني"
-                            else "الدوا اتمسح"
-                        )
+                        // المسح بيسأل الأول، زي الصفحة («تحذف الدواء ده من القائمة؟»).
+                        // قبل كده الدوسة دي كانت بتمسح الدوا على طول — والقايمة دي نفسها
+                        // اللي في الروشتة وعلى كل الأجهزة، فمسحة بالغلط بتوصل للكل.
+                        askDelete = target
                         edit = null
-                        localRev++
-                        state.bumpRevision()
+                        adding = false
                     }) { Text("مسح", color = p.danger) }
                     TextButton(onClick = { adding = false; edit = null }) { Text("إلغاء") }
                 }
             }
+        )
+    }
+
+    askDelete?.let { d ->
+        AlertDialog(
+            onDismissRequest = { askDelete = null },
+            title = { Text("تحذف الدواء ده؟") },
+            text = { Text("«${d.name}» هيتشال من قائمة الأدوية، ومش هيرجع تاني.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val r = store.deleteMedicine(state, d.id)
+                    say(
+                        if (r.state == com.drbadr.myclinic.core.WriteState.FAILED) "الدوا ماتمسحش — جرّب تاني"
+                        else "الدوا اتمسح"
+                    )
+                    askDelete = null
+                    localRev++
+                    state.bumpRevision()
+                }) { Text("حذف", color = p.danger) }
+            },
+            dismissButton = { TextButton(onClick = { askDelete = null }) { Text("إلغاء") } }
         )
     }
 }

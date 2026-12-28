@@ -29,6 +29,21 @@ import kotlin.coroutines.resumeWithException
  */
 object Outbox {
 
+    /**
+     * بيتنادى لما الطابور يتغيّر: بند دخل، بند السحابة خدته، أو الطابور اتفضّى.
+     *
+     * الشاشة بتعرض عدّاد «فيه N سجل لسه ماطلعش»، والطابور مش observable — من غير
+     * التنبيه ده الشريط بيفضل على رقمه القديم بعد ما الشغل يطلع، أو مايظهرش أصلاً
+     * بعد ما الدكتور يسجّل والنت واقع.
+     */
+    @Volatile
+    var onChange: (() -> Unit)? = null
+
+    private fun changed() {
+        val cb = onChange ?: return
+        runCatching { cb() }
+    }
+
     private const val PREFS = "outbox"
     private const val KEY = "queue"
     private const val WORK = "outbox"
@@ -140,6 +155,7 @@ object Outbox {
         obj.put("fields", merged)
         out.put(obj)
         persist(p, out.toString(), sync = collection == MONEY)
+        changed()
     }
 
     /**
@@ -172,6 +188,7 @@ object Outbox {
         obj.put("fields", JSONObject())
         out.put(obj)
         persist(p, out.toString(), sync = collection == MONEY)
+        changed()
     }
 
     /** آخر الرفوضات: السيرفر رفض الكتابة، والبند اتشال من الطابور بدل ما يفضل للأبد. */
@@ -292,7 +309,11 @@ object Outbox {
             ) continue
             out.put(o)
         }
+        val before = old.length()
         p.edit().putString(KEY, out.toString()).apply()
+        // الشريط بيقفل لما آخر بند يطلع، فلازم يعرف. التنبيه على التغيير الفعلي بس:
+        // نداء من غير ما حاجة تتشال بيخلّي الشاشة تعيد الرسم على الفاضي.
+        if (out.length() != before) changed()
     }
 
     /**
@@ -393,7 +414,10 @@ object Outbox {
 
     @Synchronized
     fun clear() {
-        prefs()?.edit()?.remove(KEY)?.apply()
+        val p = prefs() ?: return
+        val had = JSONArray(p.getString(KEY, "[]")).length() > 0
+        p.edit().remove(KEY).apply()
+        if (had) changed()
     }
 
     /** بيطلب من النظام محاولة إرسال الطابور لما يبقى فيه نت. */

@@ -45,6 +45,7 @@ import com.drbadr.myclinic.ui.PrescriptionView
 import com.drbadr.myclinic.ui.RxPdf
 import com.drbadr.myclinic.ui.TS
 import kotlinx.coroutines.launch
+import com.drbadr.myclinic.ui.rememberKeptScroll
 
 /**
  * تابات ملف المريض الخمسة بترتيب القديم: الزيارات · المدفوعات · الخصومات · المتابعات ·
@@ -83,7 +84,7 @@ fun PatientTabs(
         // شرايط التابات بعرض كلامها وبتتزحلق أفقيًا: الوزن الثابت كان بيقص
         // «المدفوعات» و«الخصومات» من أول حرف.
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            Modifier.fillMaxWidth().horizontalScroll(rememberKeptScroll("patienttabs:1")),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             TabChip("visits", "الزيارات", visits.size, tab, onTab)

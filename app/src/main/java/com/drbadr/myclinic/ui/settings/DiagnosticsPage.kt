@@ -34,6 +34,7 @@ import com.drbadr.myclinic.ui.screenBottomInset
 import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.WeightBold
 import java.time.Instant
+import com.drbadr.myclinic.ui.rememberKeptScroll
 
 /**
  * شاشة «سجل الأخطاء» — التطبيق القديم (`SettingsPage.cardErrors` + `ErrLog`):
@@ -52,7 +53,7 @@ fun DiagnosticsPage(state: AppState) {
     var confirmClear by remember { mutableStateOf(false) }
     val entries = remember(state.revision) { state.diag.all() }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("diagnosticspage:1")).screenBottomInset()) {
 
         SettingsCard {
             HeadRow("سجل الأخطاء" + if (entries.isNotEmpty()) " (${entries.size})" else "")

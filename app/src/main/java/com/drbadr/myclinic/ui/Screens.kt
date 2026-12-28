@@ -210,7 +210,7 @@ fun HomeScreen(state: AppState) {
         ).show()
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("screens:1")).screenBottomInset()) {
         // ---- الإشعارات: لو مطفية على الجهاز، الكارت بيقولها ويفتح إعدادات التطبيق
         val notifOn = androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
         // الإذن نفسه كان بيتطلب من صفحة الإشعارات بس، والكارت ده بيفتح إعدادات
@@ -878,7 +878,7 @@ fun PatientsScreen(state: AppState) {
                 state.diag
             )
         }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("screens:2")).padding(16.dp)) {
             CardBox {
                 Text("مش مسموح", style = MaterialTheme.typography.titleMedium)
                 Text(refusal.cause, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge)
@@ -1074,7 +1074,7 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
 
 @Composable
 fun PrescriptionsScreen(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("screens:3")).screenBottomInset()) {
         state.repo.prescriptions().forEach { rx ->
             CardBox {
                 Text(rx.patientName, style = MaterialTheme.typography.titleMedium)
@@ -1112,7 +1112,7 @@ fun ReportsScreen(state: AppState) {
         return
     }
     if (!state.identity.can("accounts")) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("screens:4")).padding(16.dp)) {
             CardBox {
                 Text("أرقام التقارير محتاجة صلاحية الحسابات", style = MaterialTheme.typography.titleMedium)
                 Text(
@@ -1145,7 +1145,11 @@ fun ReportsScreen(state: AppState) {
     val range: Pair<java.time.LocalDate, java.time.LocalDate>? = when (period) {
         "النهاردة" -> today to today
         "أسبوع" -> today.minusDays(6) to today
-        "شهر" -> today.withDayOfMonth(1) to today
+        // «شهر» = الشهر الميلادي كامل، من أوله لآخره — نفس تعريف «إجمالي الشهر»
+        // في تبويب المصروفات. كان «من أول الشهر للنهاردة»، فمصروف بتاريخ لسه جاي في
+        // نفس الشهر كان بيظهر في المصروفات ومش في التقرير: رقمين لنفس الشهر في نفس
+        // اليوم، والالتباس في كلمة «شهر» هو اللي بيخلي الدكتور يقول «الأرقام مش مظبوطة».
+        "شهر" -> today.withDayOfMonth(1) to today.withDayOfMonth(today.lengthOfMonth())
         else -> if (customFrom != null && customTo != null && !customTo.isBefore(customFrom)) customFrom to customTo else null
     }
     // عنوان الفترة زي الصفحة بالحرف («آخر 7 أيام» مش «أسبوع»).
@@ -1215,7 +1219,7 @@ fun ReportsScreen(state: AppState) {
         if (dataOk && range != null) state.repo.expenses().filter { inRange(it.at) } else emptyList()
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("screens:5")).screenBottomInset()) {
         // الأزرار بحجم كلامها وبتنزل سطر جديد لما تخلص المساحة — «فترة مخصصة» ماينفعش
         // تتقسم نصين («فترة مخص» + «صة») في الشاشة اللي الدكتور بيفتحها كل يوم.
         FlowRow(
@@ -1335,7 +1339,7 @@ fun ReportsScreen(state: AppState) {
                 if (period == "شهر") CardBox {
                     PatientsCounterCard(
                         n.patients, n.visits, "في " + monthLabel(YearMonth.now()),
-                        extra = "من " + Fmt.date(r.first) + " لحد النهاردة"
+                        extra = "من " + Fmt.date(r.first) + " لـ " + Fmt.date(r.second)
                     )
                 }
                 if (period == "النهاردة") {
@@ -1424,7 +1428,7 @@ fun ReportsScreen(state: AppState) {
                     CardBox {
                         Text("الإيرادات والمصروفات شهريًا", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "آخر 10 شهور، آخرهم ${monthLabel(YearMonth.now())}. الإيراد = اللي اتحصّل فعلًا، والمصروف = المصروفات المسجلة.",
+                            "آخر 10 شهور، آخرهم ${monthLabel(YearMonth.now())}. الإيراد = اللي اتحصّل فعلًا، والمصروف = المصروفات المسجلة. كل الشهور كاملة — الشهر الحالي كمان، زي «إجمالي الشهر» في المصروفات.",
                             style = MaterialTheme.typography.bodyMedium
                         )
                         Spacer(Modifier.height(6.dp))
@@ -1488,7 +1492,7 @@ fun ReportsScreen(state: AppState) {
 // مهجور: الشاشة الحقيقية في ui/settings/SettingsPage.kt — المسار بيوصلها هي.
 // السطر ده بيتشال بعد ما الشاشة تبقى خضرا على الأجهزة، مش قبل كده.
 fun SettingsScreen(state: AppState) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("screens:6")).screenBottomInset()) {
         if (BuildConfig.READ_ONLY) CardBox {
             Text("نسخة قراءة فقط", style = MaterialTheme.typography.titleMedium)
             Text(
@@ -1543,7 +1547,7 @@ fun NotificationsScreen(state: AppState) {
 // مهجور: الشاشة الحقيقية في ui/settings/DiagnosticsPage.kt.
 fun DiagnosticsScreen(state: AppState) {
     val entries = state.diag.all()
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("screens:7")).screenBottomInset()) {
         CardBox {
             Text("سجل الأخطاء", style = MaterialTheme.typography.titleMedium)
             Text("مفيش أي بيانات مريض في السجل — الأسماء والمبالغ بتتشال قبل التسجيل.", style = MaterialTheme.typography.bodyMedium)

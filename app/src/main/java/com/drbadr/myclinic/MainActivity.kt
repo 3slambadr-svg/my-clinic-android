@@ -78,6 +78,14 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // edge-to-edge على **كل** النسخ، مش على أندرويد 15 بس.
+        //
+        // من targetSdk 35 النظام بيفرضه على 35، وقبل كده لأ: يعني نفس الكود كان
+        // بيدي هندسة مختلفة — `statusBarsPadding()` و`navigationBarsPadding()`
+        // بيرجّعوا 0 على 29–34 وأرقام حقيقية على 35، فالهيدر بيطول وكل ليستة بتاخد
+        // مسافة زيادة تحت على 35 بس. النداء ده بيوحّد السلوك، وبيخلي أرقام لينة
+        // api34 توصف api35.
+        androidx.activity.enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         // القنوات قبل أي push (SPEC 12.7) — التطبيق كمان بيعملها في Application.onCreate،
@@ -119,9 +127,10 @@ class MainActivity : FragmentActivity() {
         openFromNotification(intent)
 
         // شريط الحالة أسود في الوضعين مع أيقونات فاتحة، زي التطبيق القديم (Skin.statusBar).
-        window.statusBarColor = android.graphics.Color.BLACK
-        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
-            .isAppearanceLightStatusBars = false
+        //
+        // اتشال: مع edge-to-edge اللون ده بقى متجاهل على أندرويد 15، والثابت ده كان
+        // بيثبّت الأيقونات فاتحة على شاشة نهارية فاتحة. الأيقونات بقت تتبع وضع
+        // التطبيق في `SystemBarIcons` (ui/SystemBars.kt)، وبتتحدّث لما الوضع يتغيّر.
 
         setContent {
             LaunchedEffect(Unit) { state.start() }

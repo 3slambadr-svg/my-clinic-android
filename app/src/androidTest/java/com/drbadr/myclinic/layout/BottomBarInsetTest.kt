@@ -33,6 +33,22 @@ class BottomBarInsetTest : LayoutTestBase() {
     /** صفوف موجودة في الدرج بس — مش محتوى الشاشة اللي بيتقاس. */
     private val drawerOnly = listOf("اقفل الآن", "خروج", "الوضع الليلي", "الوضع النهاري")
 
+    /**
+     * كل صفوف الدرج، مش التلاتة اللي في آخره بس.
+     *
+     * العيب اللي الأرقام دي جابتها (رن #403): «آخر صف» اتقاس على إنه «الإعدادات» عند
+     * 579dp والشريط بيبدأ عند 524dp على شاشة 640dp. «الإعدادات» مش صف في شاشة
+     * الإعدادات، وهو الصف الـ11 في الدرج. يعني القياس كان على **الدرج** مش على الشاشة:
+     * الفحص القديم كان بيعرف إن الدرج مفتوح من «اقفل الآن» و«خروج» و«الوضع الليلي»،
+     * ودول آخر تلات صفوف وبيقعوا تحت الطية على الشاشة القصيرة — فالدرج كان مفتوح
+     * والفحص شايفه مقفول. القايمة الكاملة بتشيل الاعتماد على آخر تلاتة.
+     */
+    private val drawerRows = listOf(
+        "الرئيسية", "الحجوزات", "المرضى", "الحسابات", "المصروفات",
+        "مستلزمات العيادة", "الروشتات", "التقارير", "الإشعارات", "الإعدادات",
+        "سجل الأخطاء", "الوضع الليلي", "الوضع النهاري", "اقفل الآن", "خروج"
+    )
+
     /** أعلى نقطة في الشريط: أيقونة أو تسمية لأي تاب. */
     private fun pillTopPx(): Float? {
         val hits = flatten().filter { n ->
@@ -59,7 +75,7 @@ class BottomBarInsetTest : LayoutTestBase() {
         val win = (window() as? WindowRead.Measured) ?: return false
         val sheet = 270f * (config().densityDpi / 160f)
         return flatten().any { n ->
-            textOf(n) in drawerOnly && n.boundsInRoot.left >= win.w - sheet - 1f
+            textOf(n) in drawerRows && n.boundsInRoot.left >= win.w - sheet - 1f
         }
     }
 
@@ -96,7 +112,7 @@ class BottomBarInsetTest : LayoutTestBase() {
         }
     }
 
-    private fun lastRowAboveTheBar(screen: String, open: () -> Boolean) {
+    private fun lastRowAboveTheBar(screen: String, marker: String, open: () -> Boolean) {
         // اللي على الشاشة قبل ما نفتح حاجة. المقارنة بيه بعد الفتح بتقول إن الفتح
         // حصل فعلًا، بدل ما نفترضه.
         val before = visibleDigest()
@@ -114,6 +130,17 @@ class BottomBarInsetTest : LayoutTestBase() {
         // اتلقى بـbounds 0x0 على 1.0 و2.0، الدوسة مشيت في الهوا، والاختبار قاس
         // الشاشة اللي كانت قبلها وقال «there is no bottom bar» — حكم على شاشة
         // مافتحتش. السؤال بقى: الشاشة اتغيّرت فعلًا ولا لأ؟ وده اللي بيتقاس هنا.
+        // الشاشة اللي اتفتحت هي اللي فيها نصها، مش «الشجرة اتغيّرت».
+        // القياس على الدرج كان بيعدّي من هنا لأن الدرج بيفتح وبيتقفل فيغيّر الشجرة.
+        if (marker !in visibleDigest()) {
+            shot("inset-" + screen.replace(' ', '_') + "-wrong-screen")
+            skippedStep(
+                screen,
+                "«$marker» مش على الشاشة بعد فتح «$screen» — الصف اللي اتفتح " +
+                    "مادخلش الشاشة، ومفيش حاجة عن «$screen» اتقاست"
+            )
+            return
+        }
         if (visibleDigest() == before) {
             // صورة قبل الحكم: «الشاشة مافتحتش» من غير صورة بتخلّي اللي بعدها يبدأ من الصفر.
             shot("inset-" + screen.replace(' ', '_') + "-never-opened")
@@ -183,28 +210,28 @@ class BottomBarInsetTest : LayoutTestBase() {
     @Test
     fun settingsLastRowIsNotUnderTheBarAtFont1() {
         setFontScale(1.0f)
-        lastRowAboveTheBar("settings") { fromDrawer("الإعدادات") }
+        lastRowAboveTheBar("settings", "حسابي") { fromDrawer("الإعدادات") }
         finish("settings, font 1.0")
     }
 
     @Test
     fun settingsLastRowIsNotUnderTheBarAtFont2() {
         setFontScale(2.0f)
-        lastRowAboveTheBar("settings") { fromDrawer("الإعدادات") }
+        lastRowAboveTheBar("settings", "حسابي") { fromDrawer("الإعدادات") }
         finish("settings, font 2.0")
     }
 
     @Test
     fun notificationsLastRowIsNotUnderTheBarAtFont2() {
         setFontScale(2.0f)
-        lastRowAboveTheBar("notifications") { fromDrawer("الإشعارات") }
+        lastRowAboveTheBar("notifications", "حالة الإشعارات والإعدادات") { fromDrawer("الإشعارات") }
         finish("notifications, font 2.0")
     }
 
     @Test
     fun errorLogLastRowIsNotUnderTheBarAtFont2() {
         setFontScale(2.0f)
-        lastRowAboveTheBar("error log") { fromDrawer("سجل الأخطاء") }
+        lastRowAboveTheBar("error log", "سجل الأخطاء") { fromDrawer("سجل الأخطاء") }
         finish("error log, font 2.0")
     }
 }

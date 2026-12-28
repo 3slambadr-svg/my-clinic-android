@@ -290,6 +290,11 @@ fun AddFollowUpDialog(
     val presets = listOf(1 to "كل يوم", 2 to "يومين", 7 to "أسبوع", 15 to "15 يوم", 30 to "شهر")
     var days by remember { mutableStateOf(7) }
     var manual by remember { mutableStateOf("") }
+    // المتابعة سجل زيه زي أي سجل: معرّف واحد للمحاولة وحارس قبل الكتابة.
+    // قبل كده كان `newId("fu")` جوه الضغطة، فدوسة مزدوجة على «حفظ» كانت بتسجّل
+    // متابعتين، وكل واحدة بمعرّف مختلف — يعني الطابور كان بيشيل الاتنين كمان،
+    // والاتنين يتكتبوا لما النت يرجع.
+    val attempt = rememberWriteAttempt("fu")
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("متابعة") },
@@ -314,10 +319,11 @@ fun AddFollowUpDialog(
         },
         confirmButton = {
             TextButton(onClick = {
+                if (!attempt.begin()) return@TextButton
                 val due = parseDay(manual) ?: LocalDate.now().plusDays(days.toLong())
                 val r = repo.addFollowUp(
                     FollowUp(
-                        id = newId("fu"),
+                        id = attempt.id,
                         patientId = patient.id,
                         patientName = patient.name,
                         due = due,
@@ -325,6 +331,8 @@ fun AddFollowUpDialog(
                         everyDays = days
                     )
                 )
+                // مفيش كتابة: الباب يتفتح تاني للمحاولة، ومش بنقول «اتسجلت».
+                if (r.state == WriteState.FAILED) attempt.end()
                 onDone("المتابعة: " + receiptLine(r))
                 onClose()
             }) { Text("حفظ") }

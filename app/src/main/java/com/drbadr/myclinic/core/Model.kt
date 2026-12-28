@@ -345,6 +345,20 @@ data class Drug(
 )
 
 /**
+ * قايمة الأدوية **بالترتيب الأبجدي**، مش بترتيب المستندات.
+ *
+ * المستودع بيرجّعها بترتيب المعرّفات: `dr_dg1, dr_dg10, dr_dg11, dr_dg2…` — ترتيب
+ * مالهوش معنى للدكتور اللي بيدوّر على «Augmentin» في قايمة 60 دوا. الترتيب بيحصل هنا
+ * مرة واحدة، فالروشتة والإعدادات بيعرضوا نفس الترتيب.
+ *
+ * `sortedBy` مستقر، فالدواين اللي اسمهم واحد بيفضلوا بترتيبهم الأصلي (مفيش قفز عشوائي
+ * بين الرسمة واللي بعدها). و`lowercase()` مش متأثرة بلغة الجهاز، فـ«Brufen» و«brufen»
+ * بيتقارنوا زي بعض.
+ */
+fun drugsAlphabetical(list: List<Drug>): List<Drug> =
+    list.sortedBy { it.name.trim().lowercase() }
+
+/**
  * مصدر البيانات. النسخة الحقيقية بتتكلم مع Firestore، والنسخة التجريبية في الذاكرة
  * عشان البوابة الآلية تمشي المسارات من غير أي كتابة على السحابة الحقيقية.
  */
@@ -403,6 +417,12 @@ interface ClinicRepo {
      */
     fun deletePrescription(id: String): WriteReceipt =
         WriteReceipt("prescriptions", id, WriteState.FAILED)
+
+    /**
+     * إضافة خدمة لقايمة الأسعار. الافتراضي بيفشل، زي كل كتابة مش متعمولة في المستودع —
+     * والاسترجاع بيقول «اتخطى» بدل ما يدّعي إنه كتبها.
+     */
+    fun addService(sv: Service): WriteReceipt = WriteReceipt("services", sv.id, WriteState.FAILED)
 
     /** قايمة الأدوية المحفوظة (SPEC 4.12 بند 10) — مجموعة `drugs` في السحابة. */
     fun drugs(): List<Drug> = emptyList()
@@ -849,6 +869,13 @@ class DemoRepo(
         Drug("dr2", "Brufen 600", "قرص عند اللزوم", 0.0, true),
         Drug("dr3", "Flagyl 500", "", 0.0, false)
     )
+
+    override fun addService(sv: Service): WriteReceipt {
+        serviceList.removeAll { it.id == sv.id }
+        serviceList.add(sv)
+        queue("services", sv.id)
+        return WriteReceipt("services", sv.id, WriteState.QUEUED)
+    }
 
     override fun drugs(): List<Drug> = drugList.toList()
 

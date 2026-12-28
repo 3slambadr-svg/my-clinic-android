@@ -45,6 +45,7 @@ import com.drbadr.myclinic.ui.TS
 import com.drbadr.myclinic.ui.WeightBold
 import java.time.Instant
 import java.time.LocalDate
+import com.drbadr.myclinic.ui.rememberKeptScroll
 
 /**
  * شاشة «الإشعارات» — نسخة الشاشة القديمة (`NotificationsTab.java`) بالحرف:
@@ -68,7 +69,7 @@ fun NotificationsPage(state: AppState) {
     val overdue = remember(rev, state.revision) { overdueRows(state) }
     val total = unread.size + overdue.size
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("notificationspage:1")).screenBottomInset()) {
 
         SettingsCard {
             HeadRow("الإشعارات" + if (total > 0) " ($total)" else "") {

@@ -92,6 +92,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.delay
+import com.drbadr.myclinic.ui.rememberKeptScroll
 
 /**
  * تاب الحجوزات — مطابق للتطبيق القديم (BookingsTab.java وBookingFormActivity.java)
@@ -226,7 +227,7 @@ fun BookingsPage(state: AppState) {
 
     Box(Modifier.fillMaxSize()) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(bottom = 16.dp)
+        Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("bookingsscreen:1")).screenBottomInset().padding(bottom = 16.dp)
             .semantics { testTagsAsResourceId = true }
     ) {
 
@@ -917,7 +918,7 @@ internal fun CheckoutDialog(
         Surface(Modifier.fillMaxSize(), color = p.surface) {
             Column(Modifier.fillMaxSize().imePadding()) {
                 Column(
-                    Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)
+                    Modifier.weight(1f).verticalScroll(rememberKeptScroll("bookingsscreen:2")).padding(16.dp)
                         .semantics { testTagsAsResourceId = true }
                 ) {
                     Text("خلص — " + booking.patientName, style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text))
@@ -1230,7 +1231,7 @@ private fun BookingFormDialog(
         Surface(Modifier.fillMaxSize(), color = p.surface) {
             Column(Modifier.fillMaxSize().imePadding()) {
                 Column(
-                    Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)
+                    Modifier.weight(1f).verticalScroll(rememberKeptScroll("bookingsscreen:3")).padding(16.dp)
                         .semantics { testTagsAsResourceId = true }
                 ) {
                     Text(
@@ -1448,7 +1449,7 @@ private fun ServicePickerDialog(
         onDismissRequest = onClose,
         title = { Text("اختار الخدمة") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(Modifier.verticalScroll(rememberKeptScroll("bookingsscreen:4"))) {
                 services.forEach { s ->
                     OutlinedButton(
                         onClick = { onPick(s.id, s.name, s.price) },

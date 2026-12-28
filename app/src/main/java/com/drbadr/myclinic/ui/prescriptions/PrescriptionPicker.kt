@@ -46,7 +46,7 @@ fun RxPatientPicker(
         patientMatches(q, it.name, it.phone)
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("prescriptionpicker:1")).padding(14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "اختار المريض",

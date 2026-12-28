@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
@@ -60,11 +61,20 @@ fun RxDrugRow(number: Int, name: String, dose: String, modifier: Modifier = Modi
                 )
                 // مسافة صريحة بدل ما نعتمد على ترتيب العناصر
                 Column(Modifier.width(12.dp)) {}
-                // اليمين: الجرعة العربي، آخرها عند نفس النقطة في كل سطر
+                // اليمين: الجرعة العربي، آخرها عند نفس النقطة في كل سطر.
+                //
+                // **الاتجاه هنا مش تفصيلة.** الصف كله متفرض LTR عشان الاسم الإنجليزي
+                // يفضل على الشمال — والجرعة العربي جواه كانت بتاخد اتجاه الصف، يعني
+                // قاعدة LTR. الجملة العربي اللي كلها عربي بتترسم زي ما هي في الحالتين،
+                // لكن أول ما الجرعة تبدأ برقم — وده الشكل الغالب: «1 قرص كل 8 ساعات» —
+                // الرقم بيتقذف على أقصى الشمال، يعني آخر السطر بدل أوله، والقارئ
+                // بيقراها «ساعات 8 كل قرص 1». نفس الحكاية مع نقطة أو قوس في الآخر.
+                // الاتجاه بقى صريح Rtl على الجرعة بس: الصف بيفضل زي الورقة، والسطر
+                // بيتقري من اليمين زي الصفحة (`rx-canvas.js` بتحط direction='rtl').
                 Text(
                     text = dose,
                     modifier = Modifier.weight(0.42f),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Rtl),
                     textAlign = TextAlign.Right
                 )
             }

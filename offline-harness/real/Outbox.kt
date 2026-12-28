@@ -29,6 +29,21 @@ import kotlin.coroutines.resumeWithException
  */
 object Outbox {
 
+    /**
+     * بيتنادى لما الطابور يتغيّر: بند دخل، بند السحابة خدته، أو الطابور اتفضّى.
+     *
+     * الشاشة بتعرض عدّاد «فيه N سجل لسه ماطلعش»، والطابور مش observable — من غير
+     * التنبيه ده الشريط بيفضل على رقمه القديم بعد ما الشغل يطلع، أو مايظهرش أصلاً
+     * بعد ما الدكتور يسجّل والنت واقع.
+     */
+    @Volatile
+    var onChange: (() -> Unit)? = null
+
+    private fun changed() {
+        val cb = onChange ?: return
+        runCatching { cb() }
+    }
+
     private const val PREFS = "outbox"
     private const val KEY = "queue"
     private const val WORK = "outbox"
@@ -87,6 +102,9 @@ object Outbox {
         var carried = JSONObject()
         var hadPrior = false
         var carriedPatch = false
+        // أول لحظة دخل فيها المستند ده الطابور. بتفضل مع البند لو اتكتب تاني، وإلا
+        // «بقاله قد إيه مستني» بيبدأ من الصفر مع كل تعديل والإنذار مايجيش أبدًا.
+        var carriedAt = 0L
         for (i in 0 until old.length()) {
             val o = old.optJSONObject(i) ?: continue
             if (o.optString("collection") == collection && o.optString("id") == id) {
@@ -107,12 +125,14 @@ object Outbox {
                     // يرجع `set(merge)` — فسجل اتمسح على جهاز تاني كان بيتخلق من جديد
                     // بحقول ناقصة. الشبح اللي اتشال، رجع من الباب ده.
                     carriedPatch = o.optBoolean("patch")
+                    carriedAt = o.optLong("at", 0L)
                 } else {
                     // مسح في الطابور وبعده كتابة: الأحدث هو الكتابة، فالبند يتحول لإنشاء
                     // بالحقول الجديدة بدل ما يفضل تومبستون ويبلع الكتابة.
                     hadPrior = true
                     carried = JSONObject()
                     carriedPatch = false
+                    carriedAt = 0L
                 }
                 continue
             }
@@ -125,6 +145,7 @@ object Outbox {
         obj.put("id", id)
         obj.put("uid", uid)
         obj.put("rev", nextRev(p))
+        obj.put("at", if (carriedAt > 0L) carriedAt else System.currentTimeMillis())
         // «تعديل على سجل موجود» مش «إنشاء»: لما يتبعت لازم `update()` — `set(merge)`
         // بيعمل المستند لو اتمسح، فسجل اتمسح على الصفحة كان بيرجع من الطابور كسجل ناقص.
         // البند يفضل تعديل لو **كل** اللي اندمج كان تعديل. لو فيه إنشاء واحد في النص،
@@ -134,6 +155,7 @@ object Outbox {
         obj.put("fields", merged)
         out.put(obj)
         persist(p, out.toString(), sync = collection == MONEY)
+        changed()
     }
 
     /**
@@ -159,12 +181,14 @@ object Outbox {
         obj.put("id", id)
         obj.put("uid", uid)
         obj.put("rev", nextRev(p))
+        obj.put("at", System.currentTimeMillis())
         // العَلم على البند نفسه. التحقق اللي بيقرا البند لازم يشوف نفس المكان اللي
         // الكاتب كتب فيه — والا المسح يتحسب كتابة عادية.
         obj.put(DELETE, true)
         obj.put("fields", JSONObject())
         out.put(obj)
         persist(p, out.toString(), sync = collection == MONEY)
+        changed()
     }
 
     /** آخر الرفوضات: السيرفر رفض الكتابة، والبند اتشال من الطابور بدل ما يفضل للأبد. */
@@ -188,6 +212,31 @@ object Outbox {
             old.optJSONObject(i)?.let { out.put(it) }
         }
         p.edit().putString(K_REFUSED, out.toString()).apply()
+        // السيرفر رفض الكتابة: دي مش «مستنية الشبكة»، دي ضايعة. الشاشة بتقول
+        // «مستنية تتبعت» والمستند عمره ما هيوصل، فلازم تتبلّغ — والمدير بس.
+        val c = ctx ?: return
+        NotifyGate.once(
+            c, "refused", HOUR_MS,
+            "السيرفر رفض حفظ بيانات",
+            "كتابة في «" + arabic(collection) + "» اترفضت — افتح سجل الأخطاء",
+            "diagnostics"
+        )
+    }
+
+    /** ساعة: الرفض بيتكرر مع كل محاولة، والإشعار مرة في الساعة كفاية. */
+    private const val HOUR_MS = 60L * 60L * 1000L
+
+    /** اسم المجموعة بالعربي — الإشعار بيتكلم عربي، مش بأسماء المجموعات في الكود. */
+    private fun arabic(collection: String): String = when (collection) {
+        "patients" -> "المرضى"
+        "bookings" -> "الحجوزات"
+        "payments" -> "الدفعات"
+        "visits" -> "الزيارات"
+        "discounts" -> "الخصومات"
+        "prescriptions" -> "الروشتات"
+        "supplies" -> "المستلزمات"
+        "expenses" -> "المصروفات"
+        else -> "بيانات العيادة"
     }
 
     /** الرفوضات المسجّلة — بالحساب لو اتحدد، زي الطابور نفسه. */
@@ -260,7 +309,11 @@ object Outbox {
             ) continue
             out.put(o)
         }
+        val before = old.length()
         p.edit().putString(KEY, out.toString()).apply()
+        // الشريط بيقفل لما آخر بند يطلع، فلازم يعرف. التنبيه على التغيير الفعلي بس:
+        // نداء من غير ما حاجة تتشال بيخلّي الشاشة تعيد الرسم على الفاضي.
+        if (out.length() != before) changed()
     }
 
     /**
@@ -310,9 +363,61 @@ object Outbox {
 
     fun size(): Int = all().size
 
+    /**
+     * أقدم كتابة لسه في الطابور (مللي ثانية). البنود اللي اتكتبت قبل ما الحقل
+     * `at` يتولد مالهاش وقت، وبتتحسب «دلوقتي» — تخمين متأخر أهون من إنذار كدب.
+     */
+    fun oldestQueuedAt(): Long {
+        val now = System.currentTimeMillis()
+        var oldest = now
+        for (o in all()) {
+            val at = o.optLong("at", 0L)
+            if (at in 1L until now && at < oldest) oldest = at
+        }
+        return oldest
+    }
+
+    /** بعد كده بنقول للدكتور إن فيه بيانات مستنية: ربع ساعة. */
+    private const val STUCK_MS = 15L * 60L * 1000L
+
+    /** وإشعار واحد كل ساعة على الأكثر. */
+    private const val STUCK_GAP_MS = 60L * 60L * 1000L
+    private const val KEY_STUCK = "outbox"
+
+    /**
+     * فيه كتابات قاعدة على التليفون بقالها أطول من [STUCK_MS]؟ إشعار للمدير.
+     *
+     * الفحص مابيقراش من السحابة ولا محتاج شبكة: بيعدّ الطابور اللي على القرص. بيتنادى
+     * من [OutboxWorker] بعد كل جولة، ومن رجوع التطبيق للمقدمة — لأن السبب الغالب إن
+     * النت مقطوع، وساعتها العامل نفسه مابيشتغلش (شرطه إن فيه شبكة)، فالصمت هو اللي
+     * بيحصل بالظبط لما المشكلة تكون حقيقية.
+     */
+    fun checkStuck(ctx: Context) {
+        if (BuildConfig.READ_ONLY) return
+        val pending = pendingCount()
+        if (pending == 0) {
+            NotifyGate.clear(ctx, KEY_STUCK)
+            return
+        }
+        val age = System.currentTimeMillis() - oldestQueuedAt()
+        if (age < STUCK_MS) return
+        val minutes = age / 60_000L
+        NotifyGate.once(
+            ctx,
+            KEY_STUCK,
+            STUCK_GAP_MS,
+            "فيه بيانات لسه ماطلعتش للسحابة",
+            pending.toString() + " تسجيل لسه على التليفون — أقدمهم من " + minutes + " دقيقة",
+            "notifications"
+        )
+    }
+
     @Synchronized
     fun clear() {
-        prefs()?.edit()?.remove(KEY)?.apply()
+        val p = prefs() ?: return
+        val had = JSONArray(p.getString(KEY, "[]")).length() > 0
+        p.edit().remove(KEY).apply()
+        if (had) changed()
     }
 
     /** بيطلب من النظام محاولة إرسال الطابور لما يبقى فيه نت. */
@@ -404,6 +509,8 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         // بند دخل الطابور والشغل شغال: من غير المسحة دي بيفضل مستني حاجة تانية تصحّيه.
         // Outbox. صريحة: العامل كلاس لوحده، ودوال الـ object مش في نطاقه.
         if (failed == 0 && Outbox.pendingCount(uid) > 0) Outbox.schedule()
+        // اللي فضل مستني: الدكتور يعرف، مش الشاشة تقول «مستنية تتبعت» للأبد.
+        Outbox.checkStuck(applicationContext)
         return if (failed > 0) Result.retry() else Result.success()
     }
 }

@@ -1,8 +1,6 @@
 package com.drbadr.myclinic.ui.patients
 
 import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -31,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Patient
+import com.drbadr.myclinic.core.Wa
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Guards
@@ -39,7 +38,7 @@ import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.Route
-import com.drbadr.myclinic.ui.international
+import com.drbadr.myclinic.ui.rememberKeptScroll
 
 /**
  * ملف المريض — ترتيب التطبيق القديم (PatientActivity): صف الهيد، مربعات الفلوس التلاتة،
@@ -59,7 +58,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
             "روح للرئيسية",
             state.diag
         )
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("patientscreen:1")).padding(16.dp)) {
             ClinicCard {
                 Text("مش مسموح", style = MaterialTheme.typography.titleMedium)
                 Text(refusal.cause, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge)
@@ -75,7 +74,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         // كانت بتقول «المريض مش موجود» على مريض موجود. الجملة دي بتتقال بعد قراءة
         // ناجحة بس؛ وقبلها الشاشة بتقول إنها بتجيب، ولو القراءة فشلت بتقول السبب.
         val waiting = !state.loadedOnce && !state.readFailed
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("patientscreen:2")).padding(16.dp)) {
             ClinicCard {
                 Text(
                     if (waiting) "بنجيب ملف المريض…" else "المريض مش موجود",
@@ -119,7 +118,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
     var editPay by remember { mutableStateOf<com.drbadr.myclinic.core.Payment?>(null) }
     var editDisc by remember { mutableStateOf<com.drbadr.myclinic.core.Discount?>(null) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("patientscreen:3"))) {
         HeadRow(
             p = p,
             canMoney = canMoney,
@@ -127,12 +126,14 @@ fun PatientFileScreen(state: AppState, patientId: String) {
             // مش لـ«المرضى» على طول. قبل كده كان بيفقد الشاشة اللي جه منها.
             onBack = { state.back() },
             onWhatsapp = {
-                val intl = international(p.phone)
-                if (intl == null) {
+                // نفس دالة الروشتة بالظبط ([Wa.intent]): واتساب بزنس بس، والشات على
+                // المريض مباشرة. قبل كده كان `https://wa.me` + `setPackage`، وده بيرمي
+                // ActivityNotFoundException لو التطبيق مابيعرّفش فلتر VIEW على wa.me —
+                // فالزرار كان يقول «مش متسطب» على تليفون متسطب عليه.
+                val i = Wa.intent(p.phone, "")
+                if (i == null) {
                     notice = "المريض ملوش رقم مسجّل"
                 } else {
-                    val i = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$intl"))
-                        .setPackage("com.whatsapp.w4b")
                     try {
                         ctx.startActivity(i)
                     } catch (e: ActivityNotFoundException) {

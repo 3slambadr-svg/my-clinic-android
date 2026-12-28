@@ -503,10 +503,10 @@ class Money(private val repo: ClinicRepo) {
     }
 
     /**
-     * آخر [count] شهر، آخرهم الشهر الحالي (SPEC 5.7). الشهر الحالي بيتحسب من أوله
-     * للنهاردة زي فترة «شهر» في الشاشة، عشان رقم الشهر في الجدول يطابق رقم الملخص
-     * فوقه لو الدكتور اختار «شهر» — شهر كامل و«شهر لحد النهاردة» رقمين مختلفين
-     * في نفس اليوم. الشهور اللي فاتت كاملة.
+     * آخر [count] شهر، آخرهم الشهر الحالي (SPEC 5.7). **كل الشهور كاملة** — الشهر
+     * الحالي كمان، من أوله لآخره: نفس تعريف فترة «شهر» في الشاشة ونفس تعريف
+     * «إجمالي الشهر» في تبويب المصروفات. كان الشهر الحالي بيتحسب لحد النهاردة،
+     * فمصروف بتاريخ لسه جاي في نفس الشهر كان بيظهر في المصروفات ومش هنا.
      */
     fun monthSeries(count: Int = MONTHS_IN_TABLE, today: LocalDate = LocalDate.now()): List<MonthMovement> {
         if (count <= 0) return emptyList()
@@ -515,7 +515,7 @@ class Money(private val repo: ClinicRepo) {
         for (i in count - 1 downTo 0) {
             val ym = current.minusMonths(i.toLong())
             val start = ym.atDay(1)
-            val end = if (ym == current) today else ym.atEndOfMonth()
+            val end = ym.atEndOfMonth()
             val t = periodTotals(start, end)
             // عمود «مرضى» في جدول الصفحة = مرضى عندهم زيارة في الشهر، مش عدّاد
             // «مريض مختلف» (اللي بيزوّد الخصومات والمتابعات). الصفحة بتعرض الرقمين

@@ -448,6 +448,7 @@ private fun recordLine(counts: Map<String, Int>): String {
     val labels = listOf(
         "patients" to "مريض",
         "drugs" to "دوا",
+        "services" to "خدمة",
         "payments" to "دفعة",
         "visits" to "زيارة",
         "followups" to "متابعة"

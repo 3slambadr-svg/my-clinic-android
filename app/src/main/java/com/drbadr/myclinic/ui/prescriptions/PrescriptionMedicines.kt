@@ -105,7 +105,7 @@ fun MedicinePicker(
     askDelete?.let { m ->
         AlertDialog(
             onDismissRequest = { askDelete = null },
-            title = { Text("تحذف الدواء؟") },
+            title = { Text("تحذف الدواء ده؟") },
             text = { Text("تحذف «${m.name}» من قائمة الأدوية؟ مش هيرجع تاني.") },
             confirmButton = {
                 TextButton(onClick = {
@@ -116,7 +116,7 @@ fun MedicinePicker(
                     // وإلا الدوا يفضل معروض بعد ما الدكتور قال «مسح».
                     localRev++
                     state.bumpRevision()
-                }) { Text("مسح") }
+                }) { Text("حذف") }
             },
             dismissButton = { TextButton(onClick = { askDelete = null }) { Text("إلغاء") } }
         )

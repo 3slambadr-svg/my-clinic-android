@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Expense
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Guards
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.refuse
@@ -56,6 +57,7 @@ import com.drbadr.myclinic.ui.Route
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import com.drbadr.myclinic.ui.rememberKeptScroll
 
 /**
  * أنواع المصروفات الثمانية الثابتة — نفس الترتيب اللي في الصفحة (`EXPENSE_CATS`،
@@ -126,14 +128,16 @@ fun ExpensesTab(state: AppState) {
         all.filter { YearMonth.from(it.at.atZone(ZoneId.systemDefault())) == month }
             .sortedByDescending { it.at }
     }
-    val total = inMonth.sumOf { it.amount }
+    // المبالغ بتتجمع بالقروش زي أي رقم فلوس في التطبيق (SPEC 5.1): جمع الـDouble
+    // بيجمّع أخطاء التقريب، و«إجمالي الشهر» لازم يطابق مجموع اللي تحته بالظبط.
+    val total = inMonth.sumOf { Money.piastersOf(it.amount) }
     val byCat = remember(inMonth) {
         inMonth.groupBy { it.type.ifBlank { "أخرى" } }
-            .map { (k, v) -> k to v.sumOf { it.amount } }
+            .map { (k, v) -> k to v.sumOf { Money.piastersOf(it.amount) } }
             .sortedByDescending { it.second }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("expensestab:1")).padding(bottom = 16.dp)) {
         message?.let { line ->
             ExpenseCard {
                 Row(
@@ -192,7 +196,7 @@ fun ExpensesTab(state: AppState) {
                 Column(horizontalAlignment = Alignment.End) {
                     Text("إجمالي الشهر", style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        Fmt.money(total),
+                        Money.textOf(total),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -237,10 +241,10 @@ fun ExpensesTab(state: AppState) {
                 Text("مفيش مصروفات الشهر ده.", style = MaterialTheme.typography.bodyMedium)
             } else {
                 byCat.forEach { (cat, value) ->
-                    val pct = if (total > 0.0) Math.round(value / total * 100).toInt() else 0
+                    val pct = if (total > 0L) Math.round(value.toDouble() / total.toDouble() * 100).toInt() else 0
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(cat, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                        Text(Fmt.money(value), style = MaterialTheme.typography.bodyMedium)
+                        Text(Money.textOf(value), style = MaterialTheme.typography.bodyMedium)
                     }
                     Box(
                         Modifier.fillMaxWidth().padding(top = 4.dp).height(6.dp)
@@ -262,7 +266,9 @@ fun ExpensesTab(state: AppState) {
                 Spacer(Modifier.height(6.dp))
                 Text("مفيش مصروفات مسجلة.", style = MaterialTheme.typography.bodyMedium)
             } else {
-                inMonth.take(12).forEach { e ->
+                // الصفحة بتعرض مصروفات الشهر كلها؛ التطبيق كان بيقف عند 12 في صمت،
+                // فقايمة مش بتجمع لـ«إجمالي الشهر» اللي فوقها. الاتنين بيتقروا مع بعض.
+                inMonth.forEach { e ->
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -445,7 +451,7 @@ private fun ExpensesRefusal(state: AppState) {
             state.diag
         )
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("expensestab:2")).padding(16.dp)) {
         ExpenseCard {
             Text("مش مسموح", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
             Spacer(Modifier.height(8.dp))

@@ -51,6 +51,7 @@ import com.drbadr.myclinic.ui.settings.PrimaryBtn
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import com.drbadr.myclinic.ui.rememberKeptScroll
 
 /**
  * شاشة الدخول — نسخة `LoginActivity.java` بالحرف (الترتيب والنصوص من `cloudLoginHTML()`
@@ -101,7 +102,7 @@ fun SignInScreen(state: AppState) {
     // السطر ده اللي بيبان هو `windowBackground` (#0B0B0B) — وفي النهار العنوان وسطرين
     // الشرح كانوا حبر غامق على أسود (2.70:1).
     Column(
-        Modifier.fillMaxSize().background(p.bg).verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().background(p.bg).verticalScroll(rememberKeptScroll("signinscreen:1")).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {

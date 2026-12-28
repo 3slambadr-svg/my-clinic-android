@@ -83,6 +83,7 @@ import com.drbadr.myclinic.core.Refusal
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Session
 import com.drbadr.myclinic.core.unreadableDates
+import com.drbadr.myclinic.core.queueBanner
 import com.drbadr.myclinic.core.SyncSchedule
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
@@ -91,8 +92,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import com.drbadr.myclinic.core.AuthGate
 import com.drbadr.myclinic.core.Cloud
@@ -606,6 +605,22 @@ class AppState(
     var badDates by mutableStateOf(0)
 
     /**
+     * عدد السجلات اللي محفوظة على الجهاز ولسه ماطلعتش للسحابة، للحساب اللي فاتح دلوقتي.
+     *
+     * الطابور نفسه في `Outbox` (مش observable)، فالرقم بيتحسب هنا ويتخزّن في حالة
+     * Compose عشان الشريط يعيد الرسم. بيتحدّث مع كل كتابة (`bumpRevision`) ومع كل
+     * تغيير في الطابور (`Outbox.onChange`) — الأول بيغطي اللي بيسجّل، والتاني بيغطي
+     * اللحظة اللي الطابور فيها بيطلع للسحابة.
+     */
+    var pendingQueue by mutableStateOf(0)
+        private set
+
+    /** يحسب العدّاد من الطابور. حساب واحد في مكان واحد — الشريط مابيعدّش بنفسه. */
+    fun refreshQueue() {
+        pendingQueue = session.uid?.let { Outbox.pendingCount(it) } ?: 0
+    }
+
+    /**
      * آخر قراية من السحابة فشلت.
      *
      * ليه في الحالة مش في المستودع: قايمة فاضية من المستودع معناها حاجتين مختلفتين —
@@ -627,7 +642,12 @@ class AppState(
     /** تسجيل نتيجة قراية: الهيدر بيفرّق بيها بين «مفيش» و«مش قادر أقرا». */
     fun noteRead(ok: Boolean) { readFailed = !ok; if (ok) loadedOnce = true }
 
-    fun bumpRevision() { revision++; badDates = repo.unreadableDates() }
+    fun bumpRevision() {
+        revision++
+        badDates = repo.unreadableDates()
+        // كل كتابة بتعدّل الطابور، والعدّاد لازم يتحرّك معاها في نفس اللحظة.
+        refreshQueue()
+    }
 
     /**
      * التحويل التلقائي: الحجز اللي فضل «محجوز» ومحدش علّمه، والمتابعة اللي فضلت مفتوحة
@@ -884,6 +904,8 @@ class AppState(
         // حساب خارج مابيسيبش مسار رجوع لحساب تاني.
         trail.clear()
         prefs()?.edit()?.remove("last_route")?.apply()
+        // إزاحات الشاشات كمان: حساب خارج مابيسيبش مكان تمرير لحساب تاني.
+        ScrollMemory.clear()
         locked = false
     }
 }
@@ -931,6 +953,10 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     // الـComposition بتتبني تاني واللوحة بتتغيّر معاها — مش محتاج يقفله ويفتحه.
     val dark = state.darkFor(systemDark)
     SideEffect { state.systemDark = systemDark }
+    // أيقونات شريط الحالة والتنقل تتبع الوضع (نهار = غامقة، ليل = فاتحة) وبتتحدّث
+    // مع تغييره والتطبيق مفتوح — على أندرويد 15 دي الحاجة الوحيدة اللي بتحدد إذا
+    // كان الشريط مقروء، لأن ألوانه بقت متجاهلة.
+    SystemBarIcons(dark)
     // «تقليل الحركة» (SPEC 2.7): لو الحركة مقفولة على الجهاز — خيارات المطوّر أو
     // إعدادات إمكانية الوصول — كل حاجة فورية. بتتقري كل مرة التطبيق يرجع للشاشة،
     // لأن الإعداد بيتغيّر والتطبيق شغال.
@@ -949,6 +975,10 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             com.drbadr.myclinic.core.EventFeed.onChange = { name, change ->
                 state.onLiveChange(name, change)
             }
+            // الطابور بيتغيّر من غير كتابة من الشاشة كمان: العامل بيبعته والسحابة
+            // بتاخده. من غير الربط ده الشريط بيفضل بيقول «فيه ٥ سجلات» بعد ما اتبعتوا.
+            Outbox.onChange = { state.refreshQueue() }
+            state.refreshQueue()
             if (!state.demo) state.restoreSession()
         }
         // القفل التلقائي بيتقاس من دورة حياة الشاشة، مش من مؤقّت شغال في الخلفية:
@@ -1197,6 +1227,19 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                         style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.text)
                     )
                 }
+                // شغل لسه في الطابور: السطر اللي اتكتب بيقول حالته لوحده، والسطر ده
+                // بيعدّهم كلهم. اللي بيسجّل ١٥ مريض والنت واقع مابيعرفش من الشاشة إن
+                // ولا واحد طلع — ولو قفل التطبيق أو خرج من الحساب يفتكر إنه خلص.
+                // شريط مش نافذة: الدكتور بيكمّل شغله، والسطر بيفضل في وشه لحد ما يطلع.
+                queueBanner(state.pendingQueue)?.let { line ->
+                    if (!state.locked) Text(
+                        line,
+                        Modifier.fillMaxWidth()
+                            .background(LocalPalette.current.warnWeak)
+                            .padding(horizontal = 14.dp, vertical = 5.dp),
+                        style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.text)
+                    )
+                }
                 // سجلات تاريخها مش مفهوم: السطر بيتعرض بتاريخ ١٩٧٠ ومكتوب عليه إن
                 // تاريخه مش مفهوم، والشريط ده بيقول للدكتور إن فيه سجلات محتاجة تصحيح —
                 // بدل ما تاريخ النهاردة يتحط عليها بهدوء والسجل يبان كأنه جديد.
@@ -1277,7 +1320,7 @@ fun moreScreenRoutes(can: (String) -> Boolean): List<Route> = listOf(
 @Composable
 fun MoreScreen(state: AppState) {
     val all = moreScreenRoutes { state.identity.can(it) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("app:1")).screenBottomInset().padding(12.dp)) {
         // القفل وخروج فوق خالص، مش آخر القايمة: تحت 12 زرار كانوا بره الشاشة،
         // والقفل اللي مش على الشاشة مش موجود بالنسبة للي بيدوّر عليه.
         // نفس الاسم «اقفل الآن» هنا وجوه الإعدادات ← الأمان.
@@ -1439,7 +1482,7 @@ fun LoginScreen(state: AppState) {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("app:2")).screenBottomInset().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {

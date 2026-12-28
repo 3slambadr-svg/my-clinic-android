@@ -92,16 +92,21 @@ fun CashNetCard(net: Long) {
             .padding(14.dp)
     ) {
         Text("صافي الكاش", style = TextStyle(fontSize = TS.secondary, color = p.text))
+        // الفلوس بالكلام مش بإشارة سالب: «زيادة» / «عجز» / «متصفّي».
+        // كان «−500 ج.م»؛ الصفر «متصفّي» مش «زيادة 0».
         Text(
-            if (net < 0L) "−" + Money.textOf(-net) else Money.textOf(net),
+            when {
+                net > 0L -> "زيادة " + Money.textOf(net)
+                net < 0L -> "عجز " + Money.textOf(-net)
+                else -> "متصفّي"
+            },
             style = TextStyle(
                 fontSize = TS.bigMoney,
                 fontWeight = FontWeight.Bold,
-                color = if (positive) p.ok else p.danger,
-                textDirection = TextDirection.Ltr
+                color = if (positive) p.ok else p.danger
             )
         )
-        Text("المحصّل − المصروفات", style = TextStyle(fontSize = TS.meta, color = p.muted))
+        Text("المحصّل ناقص المصروفات", style = TextStyle(fontSize = TS.meta, color = p.muted))
     }
 }
 
@@ -453,7 +458,12 @@ fun PaymentsTable(rows: List<Payment>, patientName: (String) -> String, expanded
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1.6f)
             )
-            NumCell(if (amount < 0L) "−" + Money.textOf(-amount) else Money.textOf(amount), 1f)
+            // مبلغ سالب في سجل قديم: «مردود 500» مش «−500».
+            NumCell(
+                if (amount < 0L) "مردود " + Money.textOf(-amount) else Money.textOf(amount),
+                1f,
+                ltr = amount >= 0L
+            )
             NumCell(Fmt.date(pay.at), 1f, p.muted)
         }
     }

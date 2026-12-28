@@ -1,34 +1,22 @@
 package com.drbadr.myclinic.ui
 
 import android.content.Intent
-import android.net.Uri
 import com.drbadr.myclinic.core.Wa
 
 /**
- * إرسال الروشتة على واتساب بيزنس — بنفس شكل الرابط اللي الصفحة بتستعمله (`waLink`،
- * `app.js:186`)، لأنه هو اللي مُجرَّب على أندرويد:
+ * إرسال الروشتة على واتساب بيزنس.
  *
- * `intent://send?phone=…&text=…` بـ`scheme=whatsapp` و`package=com.whatsapp.w4b`.
+ * الشكل بقى في مكان واحد: [Wa.chatLink] / [Wa.intent] — `intent://send?phone=…&text=…`
+ * بـ`scheme=whatsapp` و`package=com.whatsapp.w4b` (نفس `waLink` في الصفحة، app.js:185).
+ * كل زرار واتساب في التطبيق بيمشي على نفس الدالة، فمفيش نسخة تانية تتصلّح لوحدها.
  *
  * قبل كده كان `https://wa.me/<رقم>` مع `setPackage(com.whatsapp.w4b)`. لو واتساب
  * بيزنس مابيعرّفش فلتر VIEW على `https://wa.me`، `startActivity` بيرمي
  * `ActivityNotFoundException` والتطبيق يقول «واتساب بيزنس مش متسطب» على تليفون
- * متسطب عليه وفيه شغل بيتبعت. الـ`intent://` بيخاطب سكيمة `whatsapp://` اللي
- * التطبيقين بيعرّفوها.
- *
- * و`S.browser_fallback_url` هو نفس احتياطي الصفحة: لو الحزمة مش موجودة، أندرويد
- * بيفتح الرابط العادي بدل ما يفشل. في التطبيق الحالة دي بترجع `null`/استثناء
- * والشاشة بتقول السبب، زي ما هي.
+ * متسطب عليه وفيه شغل بيتبعت.
  */
 object RxShare {
-    fun intent(phone: String, text: String): Intent? {
-        val n = international(phone) ?: return null
-        val web = "https://wa.me/$n" + if (text.isBlank()) "" else "?text=" + Uri.encode(text)
-        val q = "?phone=$n" + if (text.isBlank()) "" else "&text=" + Uri.encode(text)
-        val link = "intent://send$q#Intent;scheme=whatsapp;package=" + Wa.BUSINESS +
-            ";S.browser_fallback_url=" + Uri.encode(web) + ";end"
-        return runCatching { Intent.parseUri(link, Intent.URI_INTENT_SCHEME) }.getOrNull()
-    }
+    fun intent(phone: String, text: String): Intent? = Wa.intent(phone, text, business = true)
 }
 
 /**

@@ -241,15 +241,18 @@ class ReportsMoneyTest {
         assertEquals("إيراد الشهر الحالي", 50000L, rows.last().collected)
     }
 
+    /**
+     * «شهر» = الشهر الميلادي كامل في كل مكان: صف الشهر الحالي في الجدول بياخد
+     * دفعة/مصروف بتاريخ لسه جاي في نفس الشهر، زي «إجمالي الشهر» في المصروفات.
+     * قبل التوحيد كان بيقف عند النهاردة، فدفعة 24/12 تظهر في المصروفات ومش هنا.
+     */
     @Test
-    fun the_current_month_stops_today_like_the_month_period() {
+    fun the_current_month_is_the_whole_month_like_the_expenses_tab() {
         val r = repo("p1")
-        // دفعة بتاريخ لسه جاي في نفس الشهر — مابتظهرش في صف الشهر الحالي،
-        // لأن فترة «شهر» في الشاشة من أول الشهر للنهاردة (SPEC 4.10).
         r.pay("pay1", "p1", 500.0, 20)
         r.pay("pay2", "p1", 300.0, 24)
         val rows = Money(r).monthSeries(10, LocalDate.of(2026, 12, 23))
-        assertEquals(50000L, rows.last().collected)
+        assertEquals("الشهر كامل = 500 + 300", 80000L, rows.last().collected)
     }
 
     @Test

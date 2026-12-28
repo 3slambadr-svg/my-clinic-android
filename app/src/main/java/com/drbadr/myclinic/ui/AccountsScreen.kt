@@ -1,8 +1,6 @@
 package com.drbadr.myclinic.ui
 
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +46,7 @@ import com.drbadr.myclinic.core.AccountRow
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Money
+import com.drbadr.myclinic.core.Wa
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.isReady
 import com.drbadr.myclinic.core.loadError
@@ -105,7 +104,7 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
             .sortedByDescending { (_, pay) -> pay.at }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(bottom = 16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("accountsscreen:1")).screenBottomInset().padding(bottom = 16.dp)) {
         if (message != null) {
             AccountsCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -519,7 +518,7 @@ internal fun MoneyRefusal(state: AppState, screenName: String) {
             state.diag
         )
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("accountsscreen:2")).screenBottomInset().padding(16.dp)) {
         AccountsCard {
             Text("مش مسموح", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
             Spacer(Modifier.height(8.dp))
@@ -542,26 +541,14 @@ internal fun reminderText(name: String, amount: String): String =
  * الرجوع لواتساب الشخصي (SPEC 4.5). لو مش متسطب، بترجع false والشاشة بتقول السبب.
  */
 internal fun openClinicWhatsApp(context: Context, phone: String, text: String): Boolean {
-    val digits = phone.filter { it.isDigit() }
-    if (digits.isBlank()) return false
-    val normalized = when {
-        digits.startsWith("0020") -> digits.substring(2)
-        digits.startsWith("20") && digits.length >= 12 -> digits
-        digits.startsWith("0") -> "20" + digits.substring(1)
-        else -> "20" + digits
+    // دالة واحدة للتطبيع وللرابط ([Wa.intent]): كان هنا نسخة تانية بتطبّع لوحدها
+    // (`else -> "20" + digits` بتخرّب أي رقم جاي بصيغة دولية أصلاً)، وكانت بتجرب
+    // `whatsapp://` وبعده `https://wa.me`. الاتنين بقوا في `Wa`.
+    val i = Wa.intent(phone, text, business = true) ?: return false
+    return try {
+        context.startActivity(i)
+        true
+    } catch (e: android.content.ActivityNotFoundException) {
+        false
     }
-    val encoded = Uri.encode(text)
-    val links = listOf(
-        "whatsapp://send?phone=" + normalized + "&text=" + encoded,
-        "https://wa.me/" + normalized + "?text=" + encoded
-    )
-    for (link in links) {
-        try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage("com.whatsapp.w4b"))
-            return true
-        } catch (e: android.content.ActivityNotFoundException) {
-            // نجرب الشكل التاني، وبعدهم نقول للمستخدم إن بيزنس مش متسطب
-        }
-    }
-    return false
 }

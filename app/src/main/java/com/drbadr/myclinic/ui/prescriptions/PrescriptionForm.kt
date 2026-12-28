@@ -41,6 +41,7 @@ import com.drbadr.myclinic.core.RxLine
 import com.drbadr.myclinic.core.WriteReceipt
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.arabicKey
+import com.drbadr.myclinic.core.drugsAlphabetical
 import com.drbadr.myclinic.core.newId
 import com.drbadr.myclinic.ui.AppState
 import java.time.Instant
@@ -70,7 +71,7 @@ fun PrescriptionForm(
     var message by remember { mutableStateOf<String?>(null) }
     var active by remember { mutableStateOf(0) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("prescriptionform:1")).padding(14.dp)) {
         Text(patient.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(
             if (patient.phone.isBlank()) "المريض ملوش رقم مسجّل" else patient.phone,
@@ -93,21 +94,30 @@ fun PrescriptionForm(
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("${i + 1}.", Modifier.width(26.dp), style = MaterialTheme.typography.bodyLarge)
-                OutlinedTextField(
-                    value = d.name,
-                    onValueChange = { d.name = it; active = i },
-                    label = { Text("اسم الدواء") },
-                    singleLine = true,
-                    modifier = Modifier.weight(0.55f)
-                )
+                // الخانتين جوّه الصف الـLTR، فاتجاه الكتابة جواهم كان LTR كمان.
+                // الجرعة اللي بتبدأ برقم — «1 قرص كل 8 ساعات» — كان الرقم بيتقذف على
+                // أقصى الشمال (آخر السطر) وهي بتتكتب، والمؤشر بيقف في الناحية الغلط.
+                // اللف بالـRtl بيخص الخانة نفسها (النص والمؤشر والليبل) — مكانها في
+                // الصف لسه بيحدده الـRow، فالاسم فضل على الشمال والجرعة على اليمين.
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    OutlinedTextField(
+                        value = d.name,
+                        onValueChange = { d.name = it; active = i },
+                        label = { Text("اسم الدواء") },
+                        singleLine = true,
+                        modifier = Modifier.weight(0.55f)
+                    )
+                }
                 Spacer(Modifier.width(6.dp))
-                OutlinedTextField(
-                    value = d.dose,
-                    onValueChange = { d.dose = it },
-                    label = { Text("الجرعة (مثال: قرص كل 8 ساعات)") },
-                    singleLine = true,
-                    modifier = Modifier.weight(0.45f)
-                )
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    OutlinedTextField(
+                        value = d.dose,
+                        onValueChange = { d.dose = it },
+                        label = { Text("الجرعة (مثال: قرص كل 8 ساعات)") },
+                        singleLine = true,
+                        modifier = Modifier.weight(0.45f)
+                    )
+                }
                 // «مسح» بالكلمة والأيقونة (SPEC 4.9): آخر سطر بيفضى نفسه ومابيختفيش
                 TextButton(onClick = {
                     if (drafts.size == 1) { d.name = ""; d.dose = "" } else {
@@ -249,8 +259,11 @@ class RxStore private constructor() {
         }
     }
 
-    /** قايمة الأدوية المحفوظة اللي بتفتح في خانة الدوا (ومنها شاشة الإعدادات). */
-    fun medicines(state: AppState): List<Drug> = state.repo.drugs()
+    /**
+     * قايمة الأدوية المحفوظة اللي بتفتح في خانة الدوا (ومنها شاشة الإعدادات) —
+     * **بالترتيب الأبجدي** مش بترتيب المستندات ([drugsAlphabetical]).
+     */
+    fun medicines(state: AppState): List<Drug> = drugsAlphabetical(state.repo.drugs())
 
     /**
      * الدوا المحفوظ اللي اسمه زي ده — مطابقة عربية مش حرف بحرف، لأن «أوجمنتين»

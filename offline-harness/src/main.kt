@@ -506,6 +506,75 @@ fun main() {
     println("after reset: active listeners=${FakeServer.listeners.count { it.active }}")
     pcheck("live.listeners_closed_on_reset", FakeServer.listeners.count { it.active }.toString(), "0")
 
+    // الشريط اللي بيقول للدكتور «فيه N سجل لسه ماطلعش»: العدّاد من الطابور نفسه،
+    // والقافلة هي اللي بتخلّي الشاشة تعرف إنه اتغيّر — من غيرها الشريط بيفضل على
+    // رقمه القديم بعد ما الشغل يطلع، أو مايظهرش أصلاً والنت واقع.
+    Outbox.clear()
+    var queueNotices = 0
+    Outbox.onChange = { queueNotices++ }
+    Outbox.enqueue("payments", "pay-badge", mapOf("amount" to 100.0), "uid-doctor")
+    pcheck("queue.badge.counts_the_outbox", Outbox.pendingCount("uid-doctor").toString(), "1")
+    pcheck("queue.badge.screen_is_told_on_enqueue", if (queueNotices > 0) "told" else "silent", "told")
+    Outbox.removeIfUnchanged("payments", "pay-badge", Outbox.revOf("payments", "pay-badge"))
+    pcheck("queue.badge.clears_when_the_cloud_took_it", Outbox.pendingCount("uid-doctor").toString(), "0")
+    pcheck("queue.badge.screen_is_told_on_flush", if (queueNotices >= 2) "told" else "silent", "told")
+    pcheck("queue.badge.another_account_is_not_counted",
+        Outbox.pendingCount("uid-someone-else").toString(), "0")
+    Outbox.onChange = null
+    pcheck("queue.badge.text.one", queueBanner(1) ?: "null",
+        "سجل واحد لسه في الطابور — محفوظ على الجهاز ومستني يطلع للسحابة")
+    pcheck("queue.badge.text.two", queueBanner(2) ?: "null",
+        "سجلين لسه في الطابور — محفوظين على الجهاز ومستنيين يطلعوا للسحابة")
+    pcheck("queue.badge.text.many", queueBanner(7) ?: "null",
+        "7 سجلات لسه في الطابور — محفوظة على الجهاز ومستنية تطلع للسحابة")
+    pcheck("queue.badge.text.none", queueBanner(0) ?: "null", "null")
+
+
+    // ---------------------------------------------------------------- R
+    // نسخة الصفحة على درايف: base64 لجواه gzip، مش JSON. قبل الفك كانت بتترفض عند
+    // `JSONObject(json)` فمابترجعش خالص. الفحص ده بيبني نفس الشكل اللي
+    // `BackupCore.encodePayload` في backup.js بيبنيه، وبيرجّعه على الاسترجاع.
+    hdr("R", "the page's Drive envelope: base64(gzip(snapshot)) restores, and junk is refused before any write")
+    FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE
+    val rxEnv = FirestoreRepo("uid-doctor", readOnly = false, canBrowsePatients = true)
+    rxEnv.loadAll { _, _ -> }
+    val snapshot = JSONObject()
+        .put("patients", JSONArray().put(JSONObject().put("id", "p-env").put("name", "منى")
+            .put("phone", "0100").put("notes", "ملاحظة من الصفحة")))
+        .put("visits", JSONArray().put(JSONObject().put("id", "v-env").put("patientId", "p-env")
+            .put("date", "2026-12-26").put("serviceName", "حشو").put("price", 400.0)))
+        .put("payments", JSONArray().put(JSONObject().put("id", "pay-env").put("patientId", "p-env")
+            .put("amount", 300.0).put("method", "كاش").put("date", "2026-12-26")))
+        .put("discounts", JSONArray().put(JSONObject().put("id", "d-env").put("patientId", "p-env")
+            .put("amount", 50.0).put("date", "2026-12-26")))
+        .put("services", JSONArray().put(JSONObject().put("id", "sv-env").put("name", "حشو").put("price", 400.0)))
+        .put("drugs", JSONArray().put(JSONObject().put("id", "dr-env").put("name", "أوجمنتين")))
+        .put("bookings", JSONArray().put(JSONObject().put("id", "bk-env").put("patientId", "p-env")))
+    val raw = snapshot.toString().toByteArray(Charsets.UTF_8)
+    val gz = java.io.ByteArrayOutputStream().also { out ->
+        java.util.zip.GZIPOutputStream(out).use { it.write(raw) }
+    }.toByteArray()
+    val b64 = java.util.Base64.getEncoder().encodeToString(gz)
+    println("envelope starts with: " + b64.take(4) + " (H4sI = base64 gzip), bytes=" + b64.length)
+    val envReport = BackupRestore.apply(rxEnv, b64)
+    println("env: error=${envReport.error} written=${envReport.written} notRestorable=${envReport.notRestorable}")
+    pcheck("envelope.error", envReport.error ?: "none", "none")
+    pcheck("envelope.patients", rxEnv.patients().map { it.id }.toString(), "[p-env]")
+    pcheck("envelope.notes_field", rxEnv.patient("p-env")?.note ?: "", "ملاحظة من الصفحة")
+    pcheck("envelope.visit_line", rxEnv.visitsOf("p-env").firstOrNull()?.services?.map { it.name }?.toString() ?: "none", "[حشو]")
+    pcheck("envelope.payment", rxEnv.paymentsOf("p-env").map { it.id }.toString(), "[pay-env]")
+    pcheck("envelope.discount", rxEnv.discountsOf("p-env").map { it.id }.toString(), "[d-env]")
+    pcheck("envelope.service", rxEnv.services().map { it.id }.toString(), "[sv-env]")
+    pcheck("envelope.drug", rxEnv.drugs().map { it.id }.toString(), "[dr-env]")
+    pcheck("envelope.bookings_not_restorable", (envReport.notRestorable.keys.contains("حجوزات")).toString(), "true")
+    // ملف بايظ: مفيش أي كتابة، والسبب مكتوب
+    FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE
+    val rxJunk = FirestoreRepo("uid-doctor", readOnly = false, canBrowsePatients = true)
+    rxJunk.loadAll { _, _ -> }
+    val junkReport = BackupRestore.apply(rxJunk, "hello, not a backup")
+    pcheck("junk.refused_with_reason", if ((junkReport.error ?: "").isBlank()) "blank" else "reason", "reason")
+    pcheck("junk.wrote_nothing", "${rxJunk.patients().size}|${rxJunk.services().size}", "0|0")
+
     // ---------------------------------------------------------------- CROSS
     val crossFailures = crossFrontEnd()
 

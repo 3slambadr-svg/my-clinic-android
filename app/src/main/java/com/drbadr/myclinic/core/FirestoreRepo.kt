@@ -507,6 +507,17 @@ class FirestoreRepo(
 
     override fun drugs(): List<Drug> = drugList.toList()
 
+    override fun addService(sv: Service): WriteReceipt {
+        refuseWrite("حفظ خدمة")
+        serviceList.removeAll { it.id == sv.id }
+        serviceList.add(sv)
+        // نفس حقول `saveService` في SettingsStore — الاسم والسعر والحالة، والترتيب
+        // لو الخدمة لها واحد (الصفحة بتحفظه).
+        val fields = linkedMapOf<String, Any?>("name" to sv.name, "price" to sv.price, "active" to sv.active)
+        if (sv.order != null) fields["order"] = sv.order
+        return write("services", sv.id, fields)
+    }
+
     override fun addDrug(d: Drug): WriteReceipt {
         refuseWrite("حفظ دوا")
         drugList.removeAll { it.id == d.id }

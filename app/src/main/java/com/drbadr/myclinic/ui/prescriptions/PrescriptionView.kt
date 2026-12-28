@@ -116,7 +116,7 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
     // الأزرار قاعدة تحت الشاشة على طول، زي أزرار الشيت في القديم («الروشتة جاهزة»):
     // الورقة بتسكرول جوه، والأزرار مابتسكرولش معاها — مش تحت الطية.
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        Column(Modifier.weight(1f).verticalScroll(rememberKeptScroll("prescriptionview:1"))) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween

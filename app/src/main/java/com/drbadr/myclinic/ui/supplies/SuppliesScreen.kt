@@ -101,7 +101,7 @@ fun SuppliesTab(state: AppState) {
     val orphans = local.orphans(items)
     val orphanPays = local.orphanPays()
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("suppliesscreen:1")).padding(bottom = 16.dp)) {
         message?.let { line ->
             Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
                 Row(
