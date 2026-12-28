@@ -33,11 +33,40 @@ class BottomBarInsetTest : LayoutTestBase() {
     /** صفوف موجودة في الدرج بس — مش محتوى الشاشة اللي بيتقاس. */
     private val drawerOnly = listOf("اقفل الآن", "خروج", "الوضع الليلي", "الوضع النهاري")
 
-    /** أعلى نقطة في الشريط: أيقونة أو تسمية لأي تاب. */
+    /**
+     * أعلى نقطة في الشريط — من تاج التطبيق، مش من أول عقدة اسمها اسم تاب.
+     *
+     * الدرج المقفول بيرسم «الرئيسية/الحجوزات/…» برّه الشاشة في أعلى الشجرة، و`min` كان
+     * بياخد صف الدرج: تشغيل 398 طلّع «البار يبدأ عند 71.27dp» على شاشة 777dp، و«0.0dp» في
+     * settings (عقدة 0×0 عند 0,0). الرقم المستحيل ده كان بيبطّل الحكم كله.
+     */
+    private fun barTopFromTag(): Float? {
+        for (tag in listOf("bottom-bar-pill", "bottom-bar")) {
+            val n = runCatching {
+                rule.onAllNodes(androidx.compose.ui.test.hasTestTag(tag), useUnmergedTree = true)
+                    .fetchSemanticsNodes().firstOrNull { it.boundsInRoot.height >= 1f }
+            }.getOrNull()
+            if (n != null) {
+                log("INSET-TAG $tag at ${n.boundsInRoot.left.toInt()},${n.boundsInRoot.top.toInt()}" +
+                    "..${n.boundsInRoot.right.toInt()},${n.boundsInRoot.bottom.toInt()}px")
+                return n.boundsInRoot.top
+            }
+        }
+        log("INSET-TAG-ABSENT no bottom-bar-pill and no bottom-bar tag on this screen — " +
+            "falling back to the lowest labelled tab that is on the window")
+        return null
+    }
+
+    /** أعلى نقطة في الشريط: تاج التطبيق، وإلا أقل تسمية على الشاشة في النص السفلي. */
     private fun pillTopPx(): Float? {
+        barTopFromTag()?.let { return it }
+        val win = window() as? WindowRead.Measured
+        val band = win?.let { it.h * 0.80f } ?: 0f
         val hits = flatten().filter { n ->
-            textOf(n) in tabs ||
-                n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it in tabs } == true
+            val b = n.boundsInRoot
+            b.width >= 1f && b.height >= 1f && b.bottom >= band &&
+                (textOf(n) in tabs ||
+                    n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it in tabs } == true)
         }
         return hits.minOfOrNull { it.boundsInRoot.top }
     }
