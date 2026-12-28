@@ -1,0 +1,314 @@
+12-27 23:56:56.972  4944  4975 I TestRunner: started: settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-27 23:56:56.987  4944  4975 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@15436b2]
+12-27 23:56:57.023  4944  4975 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-27 23:56:57.076  5626  6253 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-27 23:56:57.109  5579  6226 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService started execution. cause:4 exec_start_elapsed_seconds: 176 [CONTEXT service_id=218 ]
+12-27 23:56:57.112  5579  5657 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 176 [CONTEXT service_id=218 ]
+12-27 23:56:57.116  5579  6226 V NFC     : this device does not have NFC support
+12-27 23:56:57.117  5579  6226 W TapAndPay: NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-27 23:56:57.117  5579  6226 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-27 23:56:57.117  5579  6226 W TapAndPay: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+12-27 23:56:57.117  5579  6226 W TapAndPay: 	at cdoy.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-27 23:56:57.117  5579  6226 W TapAndPay: 	at com.google.android.gms.tapandpay.hce.task.TapAndPayAidRegistrationTaskOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-27 23:56:57.117  5579  6226 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-27 23:56:57.117  5579  6226 W TapAndPay: 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-27 23:56:57.117  5579  6226 W TapAndPay: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-27 23:56:57.117  5579  6226 W TapAndPay: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-27 23:56:57.117  5579  6226 W TapAndPay: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-27 23:56:57.117  5579  6226 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 23:56:57.117  5579  6226 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 23:56:57.117  5579  6226 W TapAndPay: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-27 23:56:57.117  5579  6226 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-27 23:56:57.125  5579  6226 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 45 uptime_millis: 45 exec_start_elapsed_seconds: 176 [CONTEXT service_id=218 ]
+12-27 23:56:57.265   906   999 D EGL_emulation: app_time_stats: avg=83.42ms min=10.07ms max=548.74ms count=12
+12-27 23:56:57.409   906   906 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-27 23:56:57.446  5032  5032 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@61a6b16
+12-27 23:56:57.461  4944  4944 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a829cd6 in: PRE_ON_CREATE
+12-27 23:56:57.461  4944  4944 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-27 23:56:57.470  5626  6253 D SharedPreferencesImpl: Time required to fsync /data/user_de/0/com.google.android.gms/shared_prefs/ChimeraConfigService.xml: [<1: 3, <2: 12, <4: 12, <8: 5, <16: 1, <32: 0, <64: 0, <128: 0, <256: 0, <512: 1, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-27 23:56:57.483  4944  4944 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a829cd6 in: CREATED
+12-27 23:56:57.483  4944  4944 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@a829cd6
+12-27 23:56:57.484  4944  4944 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a829cd6 in: STARTED
+12-27 23:56:57.484  4944  4944 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@a829cd6
+12-27 23:56:57.488  5626  6253 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-27 23:56:57.494  5626  6253 I GmsDebugLogger: [73] 1801
+12-27 23:56:57.495  5626  6253 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-27 23:56:57.495  5626  6253 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-27 23:56:57.499  5626  6253 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-27 23:56:57.499  5626  6253 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-27 23:56:57.500  5626  6223 W Vision  : Request for optional module download of ocr failed. Request again.
+12-27 23:56:57.500  5626  6223 W Vision  : Would have logged:
+12-27 23:56:57.500  5626  6223 W Vision  : # dsae@37884fe7
+12-27 23:56:57.500  5626  6223 I Vision  : Schedule retrying download ocr at 176566 with backoff 40 seconds
+12-27 23:56:57.515  4944  4944 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a829cd6 in: RESUMED
+12-27 23:56:57.515  4944  4944 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@a829cd6
+12-27 23:56:57.524   906   983 D SplashScreenView: Build android.window.SplashScreenView{4a897d V.E...... ......ID 0,0-0,0}
+12-27 23:56:57.524   906   983 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-27 23:56:57.524   906   983 D SplashScreenView: Branding: view: android.view.View{94ed072 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-27 23:56:57.563   906   982 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b63cbae
+12-27 23:56:57.563   547  1948 W InputManager-JNI: Input channel object 'ec85115 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-27 23:56:57.607  5579  6226 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.checkin.CheckinService finished executing. cause:4 result: 1 elapsed_millis: 409 uptime_millis: 409 exec_start_elapsed_seconds: 176 [CONTEXT service_id=218 ]
+12-27 23:56:57.649   547  2450 W InputManager-JNI: Input channel object 'dbb5c1e com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-27 23:56:57.759   547   566 W ziparchive: Unable to open '/data/app/~~CTitiY0-03XfhLrtvvyeIA==/com.drbadr.myclinic.demo-agAJEJRJrX-S-hbkL5nuJQ==/base.dm': No such file or directory
+12-27 23:56:57.760   547   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +717ms
+12-27 23:56:57.787   906   999 D EGL_emulation: app_time_stats: avg=172.37ms min=15.43ms max=563.62ms count=7
+12-27 23:56:57.826  1180  2085 D EGL_emulation: app_time_stats: avg=140.45ms min=61.80ms max=216.50ms count=8
+12-27 23:56:57.877  1180  1198 W System  : A resource failed to call release.
+12-27 23:56:57.877  1180  1198 W System  : A resource failed to call release.
+12-27 23:56:57.877  1180  1198 W System  : A resource failed to call release.
+12-27 23:56:57.877  1180  1198 W System  : A resource failed to call release.
+12-27 23:56:57.877  1180  1198 W System  : A resource failed to call release.
+12-27 23:56:57.877  1180  1198 W System  : A resource failed to call release.
+12-27 23:56:57.877  1180  1198 W System  : A resource failed to call release.
+12-27 23:56:57.877  1180  1198 W System  : A resource failed to call release.
+12-27 23:56:57.877  1180  1198 W System  : A resource failed to call release.
+12-27 23:56:57.880   547  2458 I ImeTracker: com.drbadr.myclinic.demo:7dda8ac3: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 23:56:57.880   547  2458 I ImeTracker: com.drbadr.myclinic.demo:7dda8ac3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 23:56:57.882  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-27 23:56:57.882  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-27 23:56:57.883  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-27 23:56:57.883  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-27 23:56:57.883  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-27 23:56:57.909  5579  6226 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:5 exec_start_elapsed_seconds: 176 [CONTEXT service_id=218 ]
+12-27 23:56:57.976  5579  5639 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.chimera.container.ConfigService started execution. cause:5 exec_start_elapsed_seconds: 177 [CONTEXT service_id=218 ]
+12-27 23:56:58.009  5626  5720 I ChimeraConfigurator: Starting update, reason: 1 urgentFeatures:
+12-27 23:56:58.094  4944  4975 W SurfaceComposerClient: Sync transaction timed out waiting for commit callback.
+12-27 23:56:58.125  4944  4944 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-27 23:56:58.132  1111  1375 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 23:56:58.132  1111  1375 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 23:56:58.192  1180  2292 D OneSearchSuggestProvider: Shut down the binder channel
+12-27 23:56:58.193  1180  1210 I IPCThreadState: oneway function results for code 2 on binder at 0x7443958783a0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-27 23:56:58.202  1837  4779 I PBSessionCacheImpl: Deleted sessionId[8081009856571358] from persistence.
+12-27 23:56:58.203  5626  5720 I GmsDebugLogger: [73] 1801
+12-27 23:56:58.205  5626  5720 W ZappDownloader: No successful module downloads for requested features [].
+12-27 23:56:58.205  5626  5720 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[MapsCoreDynamite.integ:264320701100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-27 23:56:58.209  1837  2408 W SearchServiceCore: Abort, client detached.
+12-27 23:56:58.211  1180  1226 I ImeTracker: com.google.android.apps.nexuslauncher:1a318877: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-27 23:56:58.211  1180  1226 I ImeTracker: com.google.android.apps.nexuslauncher:1a318877: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-27 23:56:58.214  1837  2408 W SearchServiceCore: Abort, client detached.
+12-27 23:56:58.216  1837  2408 W SearchServiceCore: Abort, client detached.
+12-27 23:56:58.216  1837  2408 W SearchServiceCore: Abort, client detached.
+12-27 23:56:58.216  5626  5633 I gle.android.gms: Compiler allocated 4724KB to compile boolean zec.j(int, zdr, java.util.List, zeb)
+12-27 23:56:58.217  1837  2408 W SearchServiceCore: Abort, client detached.
+12-27 23:56:58.218  5626  5720 I ChimeraConfigService: Scheduling checkin for one-off execution between [3300,43201] seconds from now (1798415818218) [CONTEXT service_id=264 ]
+12-27 23:56:58.263  5626  5720 I ChimeraConfigService: Scheduling checkin every 43201 seconds, with flex of 21600 seconds [CONTEXT service_id=264 ]
+12-27 23:56:58.296   358  6271 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10128 0}
+12-27 23:56:58.298  3411  4307 D TrafficStats: tagSocket(115) with statsTag=0x1809, statsUid=-1
+12-27 23:56:58.315  5579  6226 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.chimera.container.ConfigService finished executing. cause:5 result: 2 elapsed_millis: 369 uptime_millis: 369 exec_start_elapsed_seconds: 177 [CONTEXT service_id=218 ]
+12-27 23:56:58.334  3411  4307 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-27 23:56:58.335  3411  4307 W libc    : Access denied finding property "service.adb.tls.port"
+12-27 23:56:58.311  3411  3411 W binder:3411_6: type=1400 audit(0.0:127): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-27 23:56:58.418   906   982 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@47b4079
+12-27 23:56:58.419   547  2582 W InputManager-JNI: Input channel object '2505789 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-27 23:56:58.442  1837  2380 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-27 23:56:58.443  1837  2200 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-27 23:56:58.331  3411  3411 W binder:3411_6: type=1400 audit(0.0:128): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-27 23:56:58.449  1837  1837 E A       : Task 255 failed or timed out. Client 8081009856571231 disconnecting from SearchService!
+12-27 23:56:58.449  1837  1837 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-27 23:56:58.449  1837  1837 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-27 23:56:58.449  1837  1837 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-27 23:56:58.449  1837  1837 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-27 23:56:58.449  1837  1837 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-27 23:56:58.449  1837  1837 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-27 23:56:58.449  1837  1837 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-27 23:56:58.449  1837  1837 E A       : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-27 23:56:58.449  1837  1837 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 23:56:58.449  1837  1837 E A       : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 23:56:58.449  1837  1837 E A       : 	at android.os.Looper.loop(Looper.java:294)
+12-27 23:56:58.449  1837  1837 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 23:56:58.449  1837  1837 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 23:56:58.449  1837  1837 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 23:56:58.449  1837  1837 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 23:56:58.449  1837  2408 W SearchServiceCore: Abort, client detached.
+12-27 23:56:58.464   906   999 D EGL_emulation: app_time_stats: avg=298.35ms min=36.73ms max=544.32ms count=4
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: PERIODIC background task MDD_CELLULAR_CHARGING_TASK was cancelled.
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-27 23:56:58.474  1837  2986 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-27 23:56:58.495  1837  2376 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-27 23:56:58.496  1837  1837 E A       : Task 255 failed or timed out. Client 8081009856571239 disconnecting from SearchService!
+12-27 23:56:58.496  1837  1837 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-27 23:56:58.496  1837  1837 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-27 23:56:58.496  1837  1837 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-27 23:56:58.496  1837  1837 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-27 23:56:58.496  1837  1837 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-27 23:56:58.496  1837  1837 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-27 23:56:58.496  1837  1837 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-27 23:56:58.496  1837  1837 E A       : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-27 23:56:58.496  1837  1837 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-27 23:56:58.496  1837  1837 E A       : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 23:56:58.496  1837  1837 E A       : 	at android.os.Looper.loop(Looper.java:294)
+12-27 23:56:58.496  1837  1837 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 23:56:58.496  1837  1837 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 23:56:58.496  1837  1837 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 23:56:58.496  1837  1837 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 23:56:58.496  1837  2408 W SearchServiceCore: Abort, client detached.
+12-27 23:56:58.512  5579  5692 W GmsUrlRequestImpl: Content-Type header is overwritten.
+12-27 23:56:58.520  1837  2287 I A       : Starting batch sync for corpora: [1014]
+12-27 23:56:58.524  4944  4953 I r.myclinic.demo: Background young concurrent copying GC freed 112261(4892KB) AllocSpace objects, 5(200KB) LOS objects, 27% free, 11MB/15MB, paused 58us,9us total 185.235ms
+12-27 23:56:58.528  1837  2297 W A       : Corpus: GDD_APA_LIGHTWEIGHT_TOKENS is disabled
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: PERIODIC background task MDD_WIFI_CHARGING_TASK was cancelled.
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-27 23:56:58.546  1837  2986 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-27 23:56:58.575   358  6273 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10128 0}
+12-27 23:56:58.576   358  6275 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-27 23:56:58.576   358  6275 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x763b1cb13090
+12-27 23:56:58.576   358  6275 I resolv  : doQuery: rcode=0, ancount=8, return value=168
+12-27 23:56:58.579   358  6274 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-27 23:56:58.579   358  6274 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x763c0cb167d0
+12-27 23:56:58.579   358  6274 I resolv  : doQuery: rcode=0, ancount=8, return value=264
+12-27 23:56:58.603  5579  5832 D TrafficStats: tagSocket(91) with statsTag=0x401, statsUid=10128
+12-27 23:56:58.637  5579  6226 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService started execution. cause:5 exec_start_elapsed_seconds: 177 [CONTEXT service_id=218 ]
+12-27 23:56:58.687  5579  5692 W GLSUser : [AppCertManager] Exception while requesting key:
+12-27 23:56:58.687  5579  5692 W GLSUser : java.util.concurrent.ExecutionException: avvw: Parse Proto Exception.
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at dlnv.s(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at dlnv.get(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at oub.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at otz.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at otu.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at otx.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at lzq.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at java.lang.Thread.run(Thread.java:1012)
+12-27 23:56:58.687  5579  5692 W GLSUser : Caused by: avvw: Parse Proto Exception.
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at avxk.onSucceeded(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at jf.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):0)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at ie.run(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):4)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	... 6 more
+12-27 23:56:58.687  5579  5692 W GLSUser : Caused by: dzfz: Protocol message contained an invalid tag (zero).
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at dzdb.k(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at dzha.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):47)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at dzha.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):45)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at dzfd.A(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at dzex.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at dzcx.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at dzcx.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at dzcx.n(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at avwn.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-27 23:56:58.687  5579  5692 W GLSUser : 	... 9 more
+12-27 23:56:58.704  1837  2331 I A       : Starting batch sync for corpora: [1015]
+12-27 23:56:58.705  1837  2295 I A       : Starting batch sync for corpora: [1004]
+12-27 23:56:58.720  1837  2331 I A       : Setting isLegacySQLite mode to false.
+12-27 23:56:58.735  5579  5639 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:5 result: 3 elapsed_millis: 1077 uptime_millis: 1077 exec_start_elapsed_seconds: 176 [CONTEXT service_id=218 ]
+12-27 23:56:58.786  4944  4944 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a829cd6 in: PAUSED
+12-27 23:56:58.786  4944  4944 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@a829cd6
+12-27 23:56:58.787   906   983 D SplashScreenView: Build android.window.SplashScreenView{3e8b71e V.E...... ......ID 0,0-0,0}
+12-27 23:56:58.787   906   983 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-27 23:56:58.787   906   983 D SplashScreenView: Branding: view: android.view.View{1154bff G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-27 23:56:58.819   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-27 23:56:58.865  5579  5639 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService started execution. cause:5 exec_start_elapsed_seconds: 177 [CONTEXT service_id=218 ]
+12-27 23:56:58.911  5032  5059 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-27 23:56:59.029  5579  6272 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService finished executing. cause:5 result: 1 elapsed_millis: 697 uptime_millis: 697 exec_start_elapsed_seconds: 177 [CONTEXT service_id=218 ]
+12-27 23:56:59.107   906   999 D EGL_emulation: app_time_stats: avg=182.22ms min=28.37ms max=492.70ms count=7
+12-27 23:56:59.224   547   566 W ziparchive: Unable to open '/data/app/~~D5PNIFgtCaxt-qBb7-rGFw==/com.drbadr.myclinic.demo.test-ZpzYbtBHxOpeoAKLA2FdtA==/base.dm': No such file or directory
+12-27 23:56:59.225   547   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +457ms
+12-27 23:56:59.229   906   906 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-27 23:56:59.241   547  1745 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-27 23:56:59.242  1180  2292 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=53, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@8a1c72a
+12-27 23:56:59.249  1111  1375 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 23:56:59.249  1111  1375 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-27 23:56:59.263  1837  2200 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-27 23:56:59.285  1743  2211 I AiAiEcho: Predicting[0]:
+12-27 23:56:59.285  1743  2211 I AiAiEcho: EchoTargets:
+12-27 23:56:59.285  1743  2211 I AiAiEcho: Filtered by AiAi flag check:
+12-27 23:56:59.285  1743  2211 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-27 23:56:59.285  1743  2211 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-27 23:56:59.320  1837  2551 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-27 23:56:59.338  1837  2551 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_HEAD_SUGGEST to true.
+12-27 23:56:59.339  1837  2376 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_HEAD_SUGGEST.
+12-27 23:56:59.339  1837  2376 I A       : There are 0 elements to delete from the server for corpus GDD_APA_HEAD_SUGGEST.
+12-27 23:56:59.344  1837  2200 I A       : No previous syncToken for corpus GDD_APA_HEAD_SUGGEST found.
+12-27 23:56:59.345  1837  2551 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_SMART_ACTION_MODELS to true.
+12-27 23:56:59.345  1837  2380 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-27 23:56:59.345  1837  2380 I A       : There are 0 elements to delete from the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-27 23:56:59.346  1837  2200 I A       : No previous syncToken for corpus GDD_APA_SMART_ACTION_MODELS found.
+12-27 23:56:59.372  1837  2986 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-27 23:56:59.395  1837  1837 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-27 23:56:59.458  1837  2551 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-27 23:56:59.459  1837  2380 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-27 23:56:59.459  1837  2380 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-27 23:56:59.460  1837  2376 I A       : group apa_head_suggest not present without account in *
+12-27 23:56:59.463  1837  2986 I A       : No previous syncToken for corpus GDD_APA_BISTO found.
+12-27 23:56:59.463   358  6294 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10131 0}
+12-27 23:56:59.463   358  6295 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-27 23:56:59.465   358  6296 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-27 23:56:59.470   358  6295 I resolv  : res_nsend: used send_dg 266 terrno: 0
+12-27 23:56:59.470   358  6296 I resolv  : res_nsend: used send_dg 170 terrno: 0
+12-27 23:56:59.470   358  6295 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-27 23:56:59.470   358  6296 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-27 23:56:59.473   358  6298 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10131 0}
+12-27 23:56:59.474   358  6299 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-27 23:56:59.474   358  6300 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-27 23:56:59.474   358  6300 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x763b1cb126f0
+12-27 23:56:59.474   358  6300 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-27 23:56:59.474   358  6299 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x763c0cb16610
+12-27 23:56:59.474   358  6299 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-27 23:56:59.478  1837  2551 D TrafficStats: tagSocket(201) with statsTag=0x0, statsUid=-1
+12-27 23:56:59.479  4944  4944 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a829cd6 in: STOPPED
+12-27 23:56:59.479  4944  4944 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@a829cd6
+12-27 23:56:59.484   906   999 D EGL_emulation: app_time_stats: avg=66.90ms min=1.58ms max=232.91ms count=13
+12-27 23:56:59.486  1837  2380 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.028S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT2M28.854S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT2M5.488S (ONE_TO_FIVE_MINUTES))
+12-27 23:56:59.491   358  6293 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10131 0}
+12-27 23:56:59.500   358  6303 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-27 23:56:59.500   358  6303 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x763b1cb126f0
+12-27 23:56:59.500   358  6303 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-27 23:56:59.505  1837  2380 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-27 23:56:59.508  1837  2408 I A       : Using proto config with mendel
+12-27 23:56:59.535   358  6304 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10128 0}
+12-27 23:56:59.535   358  6305 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-27 23:56:59.535   358  6302 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-27 23:56:59.535   358  6302 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x763c0cb16610
+12-27 23:56:59.536   358  6302 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-27 23:56:59.542   547  2450 I ImeTracker: com.google.android.apps.nexuslauncher:db9a951a: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 23:56:59.542   547  2450 I ImeTracker: com.google.android.apps.nexuslauncher:db9a951a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 23:56:59.544  1837  2986 D TrafficStats: tagSocket(192) with statsTag=0x0, statsUid=-1
+12-27 23:56:59.548   358  6305 I resolv  : res_nsend: used send_dg 261 terrno: 0
+12-27 23:56:59.548   358  6305 I resolv  : doQuery: rcode=0, ancount=8, return value=261
+12-27 23:56:59.549  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-27 23:56:59.549  1837  2200 D TrafficStats: tagSocket(220) with statsTag=0x0, statsUid=-1
+12-27 23:56:59.550   358  6306 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-27 23:56:59.550  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-27 23:56:59.551  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-27 23:56:59.551  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-27 23:56:59.553  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-27 23:56:59.598   358  6306 I resolv  : res_nsend: used send_dg 165 terrno: 0
+12-27 23:56:59.598   358  6306 I resolv  : doQuery: rcode=0, ancount=8, return value=165
+12-27 23:56:59.602  5579  5832 D TrafficStats: tagSocket(85) with statsTag=0x1065fff, statsUid=10131
+12-27 23:56:59.603   906   906 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-27 23:56:59.610  1837  2408 I A       : Using proto config with mendel
+12-27 23:56:59.634  4944  4944 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@a829cd6 in: DESTROYED
+12-27 23:56:59.635  4944  4944 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-27 23:56:59.638  4944  4944 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8b6e9ba
+12-27 23:56:59.641   547   985 W InputManager-JNI: Input channel object 'e6c0f51 com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-27 23:56:59.662  4944  4975 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@15436b2]
+12-27 23:56:59.662  4944  4975 I TestRunner: finished: settings_granted_without_patients_refuses_the_backup_instead_of_closing_the_app(com.drbadr.myclinic.AssistantBookCheckinTest)
