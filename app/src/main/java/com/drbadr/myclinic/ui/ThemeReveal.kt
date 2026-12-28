@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.hypot
 
@@ -54,16 +55,17 @@ class ThemeRevealState {
 
     private var seq by mutableStateOf(0)
 
-    /** مكان الزرار اللي بيبدّل. بيتنادى من `onGloballyPositioned`. */
-    fun aim(at: Offset) {
-        if (shot == null) center = at
-    }
-
     /**
-     * بيبدّل الوضع بحركة من [center]. بيرجع `false` لو ماعملش حاجة (حركة مقفولة أو
-     * مفيش صورة) — ساعتها اللي نادى لازم يبدّل بنفسه.
+     * بيبدّل الوضع بحركة من [at] — مكان الزرار اللي اتضغط، **بيتبعت مع الضغطة**.
+     *
+     * قبل كده المكان كان بيتسجل من `onGloballyPositioned` لكل زرار، والآخر اللي
+     * بيترسم هو اللي بيكسب: القمر في البار كان بياخد مكان المحفظة اللي جنبه
+     * (حوالي ٩٠dp يمين)، والدرج المقفول كان بياخد مكانه هو كمان.
+     *
+     * بيرجع `false` لو ماعملش حاجة (حركة مقفولة أو مفيش صورة) — ساعتها اللي نادى
+     * لازم يبدّل بنفسه.
      */
-    fun flip(view: View, state: AppState): Boolean {
+    fun flip(view: View, state: AppState, at: Offset): Boolean {
         if (shot != null) return false
         if (!android.animation.ValueAnimator.areAnimatorsEnabled()) return false
         val w = view.width
@@ -77,6 +79,7 @@ class ThemeRevealState {
             // ذاكرة مش كفاية (جهاز قديم) — الحركة تتفوّت، والتبديل مايتفوّتش.
             null
         } ?: return false
+        center = at
         // اللوحة بتتغيّر بعد السطر ده، فاللقطة لازم تكون قبله.
         state.toggleDark()
         progress = 0f
@@ -117,7 +120,20 @@ fun ThemeRevealOverlay(reveal: ThemeRevealState) {
             reveal.done()
         }
     }
-    Canvas(Modifier.fillMaxSize()) {
+    Canvas(
+        Modifier.fillMaxSize()
+            // **اللقطة القديمة بتبلع اللمس.** من غير السطر ده، ضغطة في أول ٤٣٠ مللي
+            // بتروح للتطبيق الجديد اللي هو لسه مش شايفه — في التطبيق ده ممكن تبقى
+            // ضغطة على «حذف» أو على صف فلوس.
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        event.changes.forEach { it.consume() }
+                    }
+                }
+            }
+    ) {
         val image = shot.asImageBitmap()
         val size = IntSize(this.size.width.toInt(), this.size.height.toInt())
         val maxRadius = hypot(this.size.width.toDouble(), this.size.height.toDouble()).toFloat()

@@ -420,19 +420,24 @@ fun ClinicHeader(state: AppState, onMenu: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         HEAD_ACTIONS.forEach { action ->
-                            // مكان القمر على الشاشة: الدايرة بتفتح من هنا.
+                            // مكان الزرار على الشاشة: الدايرة بتفتح من هنا. **مكان كل
+                            // زرار لوحده** — اللي بيتقاس هو اللي بيتضغط، مش آخر واحد
+                            // اترسم (القمر كان بياخد مكان المحفظة اللي جنبه).
                             val reveal = LocalThemeReveal.current
                             val view = androidx.compose.ui.platform.LocalView.current
+                            var at by androidx.compose.runtime.remember(action) {
+                                androidx.compose.runtime.mutableStateOf(Offset.Zero)
+                            }
                             // **مفيش `clip` على الصندوق اللي شايل الشارة.** القصّ الدايري
                             // على 40dp كان بيقطع ركن الشارة فوق يمين، فالرقم يبان ناقص
                             // (شكوى الدكتور 28/12 23:27: «الرقم مش بيبان كامل»). القصّ
                             // اتنقل جوه على زرار الأيقونة نفسه، والشارة بترسم على الصندوق.
                             Box(
                                 Modifier.size(44.dp)
-                                    .onGloballyPositioned { reveal.aim(it.boundsInRoot().center) }
+                                    .onGloballyPositioned { at = it.boundsInRoot().center }
                                     .clickable {
                                     when (action) {
-                                        HeadAction.MOON -> if (!reveal.flip(view, state)) state.toggleDark()
+                                        HeadAction.MOON -> if (!reveal.flip(view, state, at)) state.toggleDark()
                                         HeadAction.BELL -> state.open(Route.Notifications)
                                         HeadAction.WALLET -> state.open(Route.Accounts)
                                     }
@@ -1001,10 +1006,13 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         // الفيديو — نفس التبديل، بس في مكان بيبان ومش مزحوم.
         val drawerReveal = LocalThemeReveal.current
         val drawerView = androidx.compose.ui.platform.LocalView.current
+        var drawerAt by androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf(Offset.Zero)
+        }
         Row(
             Modifier.fillMaxWidth()
-                .onGloballyPositioned { drawerReveal.aim(it.boundsInRoot().center) }
-                .clickable { if (!drawerReveal.flip(drawerView, state)) state.toggleDark() }
+                .onGloballyPositioned { drawerAt = it.boundsInRoot().center }
+                .clickable { if (!drawerReveal.flip(drawerView, state, drawerAt)) state.toggleDark() }
                 .padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
