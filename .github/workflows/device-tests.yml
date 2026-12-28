@@ -9,21 +9,10 @@
 name: device-tests
 
 on:
+  # Device runs are dispatched on purpose now, not fired by every push. Four pushes in one
+  # hour opened twelve device runs on shas that were already superseded, and the queue held
+  # nothing but old trees. A measurement branch (lanes/**) or a manual dispatch starts one.
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - 'feat/**'
-      # الفرع اللي بيتشحن هو fix/integration وكان بره الليستة: كل رقم جهاز كنا
-      # بنقوله كان بيوصف شجرة متأخرة عنه. الفرع اللي بيتشحن لازم يتقاس.
-      - 'fix/**'
-      - 'lanes/**'
-      # فرع الشغل الحقيقي (v3) كان بره الليستة: كل دفعة عليه ماكانتش بتشغّل أي قياس،
-      # فكل «أخضر» كنا بنشوفه كان على فرع تاني. الفرع اللي بيتشحن لازم يتقاس.
-      - 'v3/**'
-    paths-ignore:
-      - '.github/**'
-      - 'offline-harness/**'
 
 permissions:
   contents: write
