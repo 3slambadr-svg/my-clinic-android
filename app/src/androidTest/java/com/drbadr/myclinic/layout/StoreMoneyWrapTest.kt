@@ -38,6 +38,9 @@ import java.io.FileOutputStream
  * `TextLayoutResult` بتاع كل نص — عدد السطور وتجاوز العرض — وبعدّ السطور لازم
  * تبقى ١ لكل رقم، وكل نص جوه الصندوق. ده مش اختبار وحدة: ده قياس على جهاز
  * بخط النظام الحقيقي.
+ *
+ * **الصورة بتتاخد قبل أول حكم** (كانت بعد الـassertions، فكانت عمرها ما اتكتبت)،
+ * وكل نص بيطبع أرقامه قبل ما يتحكم عليه، في `layout-report.log` كمان.
  */
 @RunWith(AndroidJUnit4::class)
 class StoreMoneyWrapTest {
@@ -56,23 +59,76 @@ class StoreMoneyWrapTest {
         out.firstOrNull()
     }.getOrNull()
 
+    /** الأرقام بتتطبع وب تتكتب في `layout-report.log` اللي اللينة بتقراه — قبل أي حكم. */
+    private fun emit(line: String) {
+        println(line)
+        runCatching {
+            val dir = File(
+                InstrumentationRegistry.getInstrumentation().targetContext.filesDir,
+                "layout-evidence"
+            )
+            dir.mkdirs()
+            File(dir, "layout-report.log").appendText(line + "\n")
+        }
+    }
+
+    private fun deviceFontScale(): Float =
+        runCatching {
+            InstrumentationRegistry.getInstrumentation().targetContext.resources.configuration.fontScale
+        }.getOrDefault(-1f)
+
     private fun assertWhole(text: String, maxWidthPx: Float) {
+        val fontScale = rule.density.fontScale
+        val deviceFont = deviceFontScale()
         val nodes = rule.onAllNodesWithText(text, substring = false).fetchSemanticsNodes()
-        assertTrue("«$text» مش على الشاشة أصلاً", nodes.isNotEmpty())
+        if (nodes.isEmpty()) {
+            emit("WRAP money text=«$text» NODES=0 fontScale=$fontScale deviceFontScale=$deviceFont maxWidthPx=$maxWidthPx")
+        }
+        nodes.forEachIndexed { i, n ->
+            val b = n.boundsInRoot
+            val l = layoutOf(n)
+            emit(
+                "WRAP money text=«$text» node=${i + 1}/${nodes.size} fontScale=$fontScale " +
+                    "deviceFontScale=$deviceFont maxWidthPx=$maxWidthPx " +
+                    "bounds=${b.left},${b.top}..${b.right},${b.bottom} (${b.width}x${b.height}) " +
+                    "lineCount=${l?.lineCount ?: -1} didOverflowWidth=${l?.didOverflowWidth} " +
+                    "didOverflowHeight=${l?.didOverflowHeight} " +
+                    "textW=${l?.size?.width ?: -1} textH=${l?.size?.height ?: -1} " +
+                    "constraintMaxW=${l?.layoutInput?.constraints?.maxWidth ?: -1}"
+            )
+        }
+        assertTrue("«$text» مش على الشاشة أصلاً (maxWidthPx=$maxWidthPx fontScale=$fontScale)", nodes.isNotEmpty())
         nodes.forEach { n ->
             val b = n.boundsInRoot
-            assertTrue("«$text» مساحته ${b.width}x${b.height} — مش مرسوم", b.width > 1f && b.height > 1f)
-            assertTrue("«$text» خارج صندوق الكارت: right=${b.right} > $maxWidthPx", b.right <= maxWidthPx + 1f)
+            assertTrue(
+                "«$text» مساحته ${b.width}x${b.height} — مش مرسوم " +
+                    "(bounds=${b.left},${b.top}..${b.right},${b.bottom} fontScale=$fontScale)",
+                b.width > 1f && b.height > 1f
+            )
+            assertTrue(
+                "«$text» خارج صندوق الكارت: right=${b.right} > $maxWidthPx " +
+                    "(bounds=${b.left},${b.top}..${b.right},${b.bottom} fontScale=$fontScale deviceFontScale=$deviceFont)",
+                b.right <= maxWidthPx + 1f
+            )
             val l = layoutOf(n)
             if (l == null) {
-                assertTrue("«$text» مفيش له text layout — مش مقيس", false)
+                assertTrue("«$text» مفيش له text layout — مش مقيس (bounds=${b.width}x${b.height})", false)
                 return@forEach
             }
             assertTrue(
-                "«$text» اتكتب في ${l.lineCount} سطر جوه خلية ضيقة — الرقم اتقصّ",
+                "«$text» اتكتب في ${l.lineCount} سطر جوه خلية ضيقة — الرقم اتقصّ " +
+                    "(fontScale=$fontScale deviceFontScale=$deviceFont, bounds=${b.left},${b.top}..${b.right},${b.bottom}, " +
+                    "maxWidthPx=$maxWidthPx, textW=${l.size.width}, constraintMaxW=${l.layoutInput.constraints.maxWidth}, " +
+                    "didOverflowWidth=${l.didOverflowWidth})",
                 l.lineCount == 1
             )
-            assertTrue("«$text» تجاوز عرض خليته", !l.didOverflowWidth)
+            assertTrue(
+                "«$text» تجاوز عرض خليته " +
+                    "(didOverflowWidth=${l.didOverflowWidth}, lineCount=${l.lineCount}, textW=${l.size.width}, " +
+                    "constraintMaxW=${l.layoutInput.constraints.maxWidth}, maxWidthPx=$maxWidthPx, " +
+                    "bounds=${b.left},${b.top}..${b.right},${b.bottom}, fontScale=$fontScale, deviceFontScale=$deviceFont)",
+                !l.didOverflowWidth
+            )
         }
     }
 
@@ -90,7 +146,8 @@ class StoreMoneyWrapTest {
             )
             dir.mkdirs()
             FileOutputStream(File(dir, name + ".png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        }
+            emit("SHOT money name=$name file=${File(dir, name + ".png").absolutePath}")
+        }.onFailure { emit("SHOT-FAILED money name=$name ${it.message}") }
     }
 
     @Test
@@ -108,9 +165,15 @@ class StoreMoneyWrapTest {
         rule.waitForIdle()
         val maxWidthPx = with(rule.density) { 330.dp.toPx() }
 
+        // **الصورة قبل أي حكم.** قبل كده كانت بعد الـassertions، والتست بيفشل في أول
+        // واحدة — فالصورة عمرها ما اتكتبت، والحكم الأحمر كان من غير دليل من الشاشة.
+        frame("supplies-money-f2.0-330dp")
+        emit(
+            "WRAP money scene=store-money fontScale=${rule.density.fontScale} " +
+                "deviceFontScale=${deviceFontScale()} density=${rule.density.density} maxWidthPx=$maxWidthPx"
+        )
+
         listOf("كان عليا", "دفعت", "يتبقى").forEach { assertWhole(it, maxWidthPx) }
         listOf(Fmt.money(opening), Fmt.money(paid), Fmt.money(left)).forEach { assertWhole(it, maxWidthPx) }
-
-        frame("supplies-money-f2.0-330dp")
     }
 }
