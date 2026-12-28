@@ -31,6 +31,7 @@ import com.drbadr.myclinic.core.Ar
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Discount
 import com.drbadr.myclinic.core.FirestoreRepo
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
