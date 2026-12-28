@@ -1,14 +1,14 @@
-# gate — af72e6248a2dc7f552e08a8caabd472c8aa1cebd
+# gate — 13f629a2f119cf0ef1d2f2e1460e961aa21c09c3
 
-RUN 52347681582  commit af72e6248a2d  written 2026-12-28T17:37:25Z
+RUN 52350656801  commit 13f629a2f119  written 2026-12-28T17:49:52Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: 534 tests, 0 failed, 0 skipped, 90 result files
+- unit tests: not measured — no result file in this run
 - device tests: not measured — no device lane ran in this run
-- static gates: 26 PASS, 1 FAIL, 0 not applicable
+- static gates: 25 PASS, 0 FAIL, 2 not applicable
 
 ## red
 
-- S15 no_locale_or_digit_traps — 1 trap(s) that break on an ar-EG phone: app/src/main/java/com/drbadr/myclinic/ui/ScrollMemory.kt:47 return raw.substringAfter('|', "").toIntOrNull()?.coerceAtLeast(0) ?: 0
+- none
