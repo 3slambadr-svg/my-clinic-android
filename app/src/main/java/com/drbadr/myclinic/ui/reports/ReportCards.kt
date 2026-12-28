@@ -163,10 +163,7 @@ fun PeriodPairCells(count: Int, visits: Int, registered: Int) {
 fun TodayPatientsCard(rows: List<PeriodPatientRow>, visits: Int, onOpen: (String) -> Unit) {
     val p = LocalPalette.current
     Text("مرضى النهاردة (${rows.size})", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
-    Text(
-        "اللي دخلوا الكرسي وخلصوا جلستهم النهاردة · " + visitsWord(visits),
-        style = TextStyle(fontSize = TS.meta, color = p.muted)
-    )
+    // جملة الشرح تحت العنوان اتشالت بأمره (28/12 23:26): العنوان وبعده الأسماء على طول.
     Spacer(Modifier.height(6.dp))
     if (rows.isEmpty()) {
         Text("محدش دخل النهاردة لسه.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
