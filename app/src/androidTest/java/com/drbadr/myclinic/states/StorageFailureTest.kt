@@ -61,12 +61,26 @@ class StorageFailureTest {
             // فالكتابة بتنجح والاختبار يعدّي وهو ماقاسش فشل. لازم الملف نفسه كمان.
             dir.setWritable(false, false)
             file.setWritable(false, false)
-            // (ب) الكتابة بترفض فعلًا — على مستوى الطابور نفسه، مش على مستوى ملف تجريبي.
-            Outbox.enqueue("payments", "pay-probe", mapOf("amount" to 1.0), UID)
-            if (QueueFile.has("payments")) {
+            // (ب) الكتابة بترفض فعلًا. أول حاجة: كتابة مباشرة على نفس الملف — لو دي
+            // نجحت، فالمنع نفسه مأخدش، ومفيش معنى لأي حكم بعد كده.
+            val direct = runCatching {
+                java.io.FileOutputStream(file, true).use { it.write("x".toByteArray()) }
+                true
+            }.getOrDefault(false)
+            if (direct) {
                 throw AssertionError(
-                    "LANE PROBLEM: الطابور لسه بيكتب على القرص بعد منع المجلد والملف، " +
-                        "فالفشل اللي الاختبار محتاجه ماحصلش — مفيش حكم على التطبيق من التشغيل ده."
+                    "LANE PROBLEM: الكتابة المباشرة على ملف الطابور نجحت بعد منع المجلد والملف " +
+                        "(canWrite=" + file.canWrite() + ") — المنع مأخدش على الجهاز ده، " +
+                        "فمفيش فشل كتابة يتقاس."
+                )
+            }
+            // وتاني: على مستوى الطابور نفسه، بمعرّف البند مش بوجود المجموعة.
+            Outbox.enqueue("payments", "pay-probe", mapOf("amount" to 1.0), UID)
+            if (QueueFile.text().contains("pay-probe")) {
+                throw AssertionError(
+                    "LANE PROBLEM: الطابور كتب بند «pay-probe» على القرص بعد المنع، " +
+                        "فالفشل اللي الاختبار محتاجه ماحصلش. الملف: «" +
+                        QueueFile.text().take(300) + "»"
                 )
             }
 
