@@ -17,9 +17,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -27,6 +29,7 @@ import com.drbadr.myclinic.core.ClinicRepo
 import com.drbadr.myclinic.core.Discount
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.FollowUp
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
@@ -371,7 +374,21 @@ fun AddFollowUpDialog(
     UnsavedChangesDialog(guard) { onClose() }
 }
 
-/** «تعديل الفلوس» على آخر زيارة: السعر والخصم، استبدال بالسجل مش إضافة. */
+/**
+ * «تعديل الفلوس»: الحساب كله زي صفحة الويب، والتعديل على الزيارة اللي هو شايفها.
+ *
+ * قبل كده الحوار كان بياخد `visitsOf(patient.id).maxByOrNull { it.at }` — آخر زيارة
+ * وبس — وبيملا حقلين بـ`remember` مرة واحدة. مريض عنده ٣٠٠ ج.م في الهيدر وآخر زيارة
+ * بصفر (زيارة اتسجلت من غير خدمة) كان الحوار بيقوله «0 ج.م» ومفيش رصيد ولا مدفوع
+ * ولا كشف حساب، والدكتور مايفهمش هو بيعدّل إيه. الصفحة بتعرض الرصيد والمستحق
+ * والمدفوع والخصومات ولكل زيارة صافيها (`patientBalance`/`patientCharges`/
+ * `patientPaid`/`patientDiscountTotal`، web-oracle.js:213-225)، وده اللي الحوار بيعرضه
+ * دلوقتي من نفس الدالتين اللي شاشة الملف بتستخدمهم.
+ *
+ * والخصم مابقاش يتبلع في صمت: زيارة من غير بنود `reprice` بيرجّع خصمها صفر مهما
+ * كتب (Model.kt:735)، فالحوار بيقولها قبل الحفظ وبيرفض يحفظ لو الرقم اللي مكتوب
+ * في الخصم هو اللي كان مقصود.
+ */
 @Composable
 fun EditMoneyDialog(
     repo: ClinicRepo,
@@ -384,33 +401,97 @@ fun EditMoneyDialog(
         MoneyRefusal(onClose)
         return
     }
-    val visit = repo.visitsOf(patient.id).maxByOrNull { it.at }
-    var price by remember { mutableStateOf(visit?.let { Fmt.money(it.priceOverride ?: it.total) } ?: "") }
-    var discount by remember { mutableStateOf(visit?.discount?.takeIf { it > 0.0 }?.toString() ?: "") }
+    val p = LocalPalette.current
+    val money = patientMoney(repo, patient.id)
+    val rows = statementRows(repo, patient.id)
+    val calc = Money(repo)
+    val visits = repo.visitsOf(patient.id).sortedByDescending { it.at }
+    var visitId by rememberSaveable { mutableStateOf(visits.firstOrNull()?.id ?: "") }
+    val visit = visits.firstOrNull { it.id == visitId } ?: visits.firstOrNull()
+    var price by rememberSaveable { mutableStateOf("") }
+    var discount by rememberSaveable { mutableStateOf("") }
+    // الحقول بتتحدّث لما الزيارة أو اللي متخزن فيها يتغيّر — مش `remember` مرة واحدة
+    // اللي كان بيسيب قيمة أول رسم للأبد حتى لو التحديث اللحظي غيّر الصف.
+    LaunchedEffect(visit?.id, visit?.total, visit?.discount, visit?.services) {
+        price = visit?.let { Fmt.money(it.priceOverride ?: it.total) } ?: ""
+        discount = visit?.discount?.takeIf { it > 0.0 }?.let { Fmt.money(it) } ?: ""
+    }
+    val hasItems = visit?.services?.isNotEmpty() == true
+    val typedDiscount = numberOf(discount) ?: 0.0
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("تعديل الفلوس") },
         text = {
-            Column {
-                if (visit == null) {
-                    Text("مفيش زيارة تتعدل — سجّل زيارة الأول.")
+            Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
+                Text("عليه: " + totalValueText(money), style = MaterialTheme.typography.titleSmall)
+                Text("اتحسب: " + Money.textOf(calc.charges(patient.id)), style = MaterialTheme.typography.bodyMedium)
+                Text("اتدفع: " + Money.textOf(calc.paid(patient.id)), style = MaterialTheme.typography.bodyMedium)
+                Text("خصومات: " + Money.textOf(calc.discountTotal(patient.id)), style = MaterialTheme.typography.bodyMedium)
+                if (rows.isNotEmpty()) {
+                    Text("آخر الحركة", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                    rows.takeLast(5).reversed().forEach { r ->
+                        Text(
+                            Fmt.date(r.at) + " · " + r.label + " · " + Fmt.money(r.amount),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+                if (visits.isEmpty()) {
+                    Text(
+                        "مفيش زيارات على الملف — الحساب اللي فوق زي ما هو، ومفيش حاجة تتعدل.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
                 } else {
-                    OutlinedTextField(price, { price = it }, label = { Text("السعر بعد الخصم") }, singleLine = true)
-                    OutlinedTextField(discount, { discount = it }, label = { Text("الخصم") }, singleLine = true)
+                    Text("اختار الزيارة", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        visits.forEach { v ->
+                            OutlinedButton(
+                                onClick = { visitId = v.id },
+                                modifier = Modifier.testTag("money_visit_" + v.id)
+                            ) {
+                                Text(
+                                    Fmt.date(v.at) + " · " + Fmt.money(v.priceOverride ?: v.total),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                    }
+                    OutlinedTextField(
+                        price, { price = it }, label = { Text("السعر بعد الخصم") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("money_price")
+                    )
+                    OutlinedTextField(
+                        discount, { discount = it }, label = { Text("الخصم") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("money_discount")
+                    )
+                    if (!hasItems && typedDiscount > 0.0) {
+                        Text(
+                            "الزيارة دي من غير بنود: الخصم مش بيتطبق عليها، السعر هو اللي بيتحفظ. " +
+                                "سجّل الخدمة الأول لو عايز خصم.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = p.warn
+                        )
+                    }
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                if (visit == null) {
-                    onDone("مفيش زيارة تتعدل")
-                } else {
-                    val p = numberOf(price)
-                    val d = numberOf(discount) ?: 0.0
-                    if (p == null || p < 0.0) {
-                        onDone("السعر لازم يبقى رقم")
-                    } else {
-                        val r = repo.setVisitPrice(visit.id, p, d)
+                val pr = numberOf(price)
+                when {
+                    visit == null -> onDone("مفيش زيارة تتعدل")
+                    pr == null || pr < 0.0 -> onDone("السعر لازم يبقى رقم")
+                    // مستحيل يكتب خصم ويتحفظ صفر من غير ما يعرف.
+                    !hasItems && typedDiscount > 0.0 -> onDone(
+                        "الزيارة دي من غير بنود — الخصم مش بيتطبق عليها. عدّل السعر، أو سجّل الخدمة الأول."
+                    )
+                    else -> {
+                        val r = repo.setVisitPrice(visit.id, pr, typedDiscount)
                         onDone("الفلوس: " + receiptLine(r))
                         onClose()
                     }
