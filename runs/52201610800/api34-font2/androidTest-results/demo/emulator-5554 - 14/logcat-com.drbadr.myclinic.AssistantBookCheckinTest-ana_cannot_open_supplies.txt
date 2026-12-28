@@ -1,0 +1,322 @@
+12-28 01:47:08.263  5443  5682 I TestRunner: started: ana_cannot_open_supplies(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-28 01:47:08.277  4982  5880 I RcsClientLib: Connecting RcsEngineLifecycleService
+12-28 01:47:08.280  4982  5880 W RcsClientLib: No CS.apk RCS service found. Is RCS running in Bugle?
+12-28 01:47:08.282  4982  5880 I RcsClientLib: shouldUseCarrierServicesJibeService: false, CarrierServices rcs service found: false
+12-28 01:47:08.285  5443  5682 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@f0c9ced]
+12-28 01:47:08.286  4982  5116 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of com.google.android.apps.messaging.shared.experiments.receiver.BuglePhenotypeBroadcastReceiver@262af29
+12-28 01:47:08.292  4982  5096 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386303
+12-28 01:47:08.304  4982  5887 I RcsClientLib: com.google.android.rcs.client.lifecycle.RcsEngineLifecycleService connected
+12-28 01:47:08.321  1931  2470 I A       : group apa_head_suggest not present without account in *
+12-28 01:47:08.325  1931  2470 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.004S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT1M55.031S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M28.081S (ONE_TO_FIVE_MINUTES))
+12-28 01:47:08.326  1931  2470 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-28 01:47:08.338   546   621 W system_server: Long monitor contention with owner android.anim (567) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1133) waiters=0 in void com.android.server.wm.ActivityClientController.activityDestroyed(android.os.IBinder) for 154ms
+12-28 01:47:08.340  5137  5150 I BugleRcsEngine: [37] RcsEngineImpl.triggerStopRcsStack: RcsEngineImpl[DUAL_REG]:[4263d013-4d62]: triggerStopRcsStack for msisdn:redacted-pii:phone_number[chars:0,last2:]
+12-28 01:47:08.344  4982  5882 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.internal.growth.growthkit#com.google.android.apps.messaging
+12-28 01:47:08.351  5443  5682 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 01:47:08.368  1931  2492 I A       : Using proto config with mendel
+12-28 01:47:08.368  1931  2492 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-28 01:47:08.375  1931  6312 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:47:08.376  1931  6312 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:47:08.378  4982  5880 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:47:08.404  1931  2492 I A       : Using proto config with mendel
+12-28 01:47:08.420  1931  1931 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-28 01:47:08.423  1182  1182 D SearchTargetUtil:  query= size=15
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=disney dvc policy updates,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=disney dvc policy updates searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: dfb08919-5210-48e5-b1ca-7d00841f34bf
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=dallas cowboys,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=Dallas Cowboys searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: bca8f7cd-1ad7-4035-a1b2-5b27a8fdde2f
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=tesla cybercab,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=tesla cybercab searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 43b5efb9-28d5-43a4-8afa-df77bf5fcdf4
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=erika kirk children,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=erika kirk children searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 80f007d1-d496-4241-ac11-85c0f6f18c34
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=rams cap hit stafford retirement,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=rams cap hit stafford retirement searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 4f778395-7c33-4096-a7b6-3dd268136ece
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=games coming to game pass january 2027,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=games coming to game pass january 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 85863c15-65ee-49f2-acbd-d8b147d2e310
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=equifax settlement,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=equifax settlement searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 248847ee-ad93-414e-ae15-42a8c7c5eab6
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=israel iran war,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=israel iran war searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 56ae417a-569b-4649-9ea2-a1ef42bfa450
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=your love came too late short drama,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=your love came too late short drama searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d70b5620-d297-4b35-bbf5-74ffdadc8fe4
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=german submarine moved across chicago,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=german submarine moved across chicago searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 4128f65c-de97-4f1a-ba99-5b8a89088ec8
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nfc playoff picture,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=nfc playoff picture searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ae7a4d0a-4000-469c-bae0-4f57cdcd2bf6
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=ilhan omar immigration probe subpoenas,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=ilhan omar immigration probe subpoenas searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: e87004a0-8d9d-4f77-8c22-eb5c3d8f68c7
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=pope leo dog,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=pope leo dog searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 843b2279-2ac2-4fc7-93e4-2c7d1db550e7
+12-28 01:47:08.424  1182  1182 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=meg ryan living room design,group_id=web45974,response_id=33e28873-4942-4f28-9b6e-6a0949b5c1dd,support_query_builder=false,} searchAction=meg ryan living room design searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: dcb25275-27de-4646-a7a4-04c0485fd05a
+12-28 01:47:08.434   901   953 D SplashScreenView: Build android.window.SplashScreenView{9f09666 V.E...... ......ID 0,0-0,0}
+12-28 01:47:08.434   901   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 01:47:08.434   901   953 D SplashScreenView: Branding: view: android.view.View{2274da7 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 01:47:08.473  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3ba3e21 in: PRE_ON_CREATE
+12-28 01:47:08.473  5443  5443 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-28 01:47:08.476  1673  1722 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:47:08.477  5137  5149 I BugleRcsEngine: [36] RcsEngineImpl.triggerStopRcsStack: RcsEngineImpl[DUAL_REG]:[4263d013-4d62]: triggerStopRcsStack for msisdn:redacted-pii:phone_number[chars:0,last2:]
+12-28 01:47:08.490  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3ba3e21 in: CREATED
+12-28 01:47:08.491  5443  5443 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@3ba3e21
+12-28 01:47:08.492  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3ba3e21 in: STARTED
+12-28 01:47:08.493  5443  5443 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@3ba3e21
+12-28 01:47:08.494  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3ba3e21 in: RESUMED
+12-28 01:47:08.494  5443  5443 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@3ba3e21
+12-28 01:47:08.499  4982  5116 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of com.google.android.apps.messaging.shared.experiments.receiver.BuglePhenotypeBroadcastReceiver@fe219c8
+12-28 01:47:08.504  4982  4982 I PhenotypeBackgroundRecv: Skipping com.google.lighter.android#com.google.android.apps.messaging which doesn't use ProcessStable flags.
+12-28 01:47:08.554  1931  1931 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-28 01:47:08.603  5413  6125 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:47:08.698   358   403 I netd    : tetherGetStats() -> {[]} <0.32ms>
+12-28 01:47:08.723   358   403 I netd    : bandwidthSetGlobalAlert(2097152) <0.11ms>
+12-28 01:47:08.727  5137  5203 I BugleRcsEngine: [67] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[4263d013-4d62]>Handler: handleMessage processing message:[STOP_RCS_STACK] with [non-null]:RcsEngineImpl reference
+12-28 01:47:08.727  5137  5203 I BugleRcsEngine: [67] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[4263d013-4d62]>Handler: RCS engine STOP RCS stack
+12-28 01:47:08.727  5137  5203 W BugleRcsEngine: [67] RcsEngineImpl.e: RcsEngineImpl[DUAL_REG]:[4263d013-4d62]: imsModule is null, shutdown not required
+12-28 01:47:08.727  5137  5203 I BugleRcsEngine: [67] RcsEngineImpl.stopRcsStackInternal: RcsEngineImpl[DUAL_REG]:[4263d013-4d62]: skipping imsModule.stop
+12-28 01:47:08.727  5137  5203 I BugleRcsEngine: [67] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[4263d013-4d62]>Handler: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference
+12-28 01:47:08.734  5413  5674 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.phenotype.service.sync.PhenotypeConfigurator finished executing. cause:3 result: 1 elapsed_millis: 48154 uptime_millis: 48154 exec_start_elapsed_seconds: 99 [CONTEXT service_id=218 ]
+12-28 01:47:08.778  4982  5116 I RcsClientLib: Disconnecting RcsEngineLifecycleService
+12-28 01:47:08.779  5413  6125 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:47:08.779  4982  5093 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of com.google.android.apps.messaging.shared.experiments.receiver.BuglePhenotypeBroadcastReceiver@c92fb9d
+12-28 01:47:08.780  5413  6125 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:47:08.780  5413  6125 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:47:08.781  5413  6125 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:47:08.781  5413  6125 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:47:08.781  5413  6125 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:47:08.781  5413  6125 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:47:08.783  5413  6125 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:47:08.784  5413  6125 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:47:08.784  5413  6125 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:47:08.784  5413  6125 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:47:08.785  5413  6125 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:47:08.785  5413  6125 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:47:08.785  5413  6125 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:47:08.786  5413  6125 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:47:08.809  4982  5116 I RcsClientLib: Disconnecting RcsEngineLifecycleService
+12-28 01:47:08.833   901   922 I ndroid.systemui: NativeAlloc concurrent copying GC freed 55802(3333KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 14MB/28MB, paused 46us,45us total 493.810ms
+12-28 01:47:08.889  1931  6312 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:47:08.896  5137  5203 I BugleRcsEngine: [67] brnl.h: RCS Configuration storage in Bugle is disabled by p/h flag, using ProvisioningEngineStateCacheUtil.getProvisioningConfigurationForGivenSimIfExist()
+12-28 01:47:08.896  1931  1931 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-28 01:47:08.896  5137  5203 I BugleRcsEngine: [67] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[4263d013-4d62]>Handler: handleMessage processing message:[STOP_RCS_STACK] with [non-null]:RcsEngineImpl reference
+12-28 01:47:08.900  5137  5203 I BugleRcsEngine: [67] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[4263d013-4d62]>Handler: RCS engine STOP RCS stack
+12-28 01:47:08.910   546   563 W ziparchive: Unable to open '/data/app/~~sp8udIqH-K_zOy7Mch6SZA==/com.drbadr.myclinic.demo-dOICMebO6Pgrx9Y_7VjN8Q==/base.dm': No such file or directory
+12-28 01:47:08.915  5137  5203 W BugleRcsEngine: [67] RcsEngineImpl.e: RcsEngineImpl[DUAL_REG]:[4263d013-4d62]: imsModule is null, shutdown not required
+12-28 01:47:08.915  5137  5203 I BugleRcsEngine: [67] RcsEngineImpl.stopRcsStackInternal: RcsEngineImpl[DUAL_REG]:[4263d013-4d62]: skipping imsModule.stop
+12-28 01:47:08.915  5137  5203 I BugleRcsEngine: [67] brqh.handleMessage: RcsEngineImpl[DUAL_REG]:[4263d013-4d62]>Handler: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference
+12-28 01:47:08.916  5137  5203 I BugleRcsEngine: [67] brnl.h: RCS Configuration storage in Bugle is disabled by p/h flag, using ProvisioningEngineStateCacheUtil.getProvisioningConfigurationForGivenSimIfExist()
+12-28 01:47:08.955   546   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +546ms
+12-28 01:47:08.996  5823  5823 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@be6969b
+12-28 01:47:09.004  4982  5882 D cevx    : Starting download: https://media.tenor.com/H1dJQhNZtI8AAAAk/feed-me-om-nom.gif
+12-28 01:47:09.004  4982  5882 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/H1dJQhNZtI8AAAAk/feed-me-om-nom.gif)
+12-28 01:47:09.043  1931  2723 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:47:09.067  1107  1383 D BtGatt.ScanManager: uid 10125 isForeground true scanMode -1
+12-28 01:47:09.067  1107  1383 D BtGatt.ScanManager: uid 10125 isForeground true scanMode -1
+12-28 01:47:09.074  4982  5098 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.apps.messaging/shared_prefs/gms_icing_mdd_shared_files.xml: [<1: 61, <2: 253, <4: 290, <8: 312, <16: 225, <32: 136, <64: 53, <128: 28, <256: 10, <512: 10, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-28 01:47:09.097  4982  5096 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.notifications.platform#com.google.android.apps.messaging
+12-28 01:47:09.104   546   560 W InputManager-JNI: Input channel object 'b380643 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-28 01:47:09.145  4982  5887 D cevx    : Starting download: https://media.tenor.com/wqOj61NglK4AAAAk/%E3%81%8A%E8%85%B9%E7%A9%BA%E3%81%84%E3%81%9F-%E6%97%A9%E3%81%8F.gif
+12-28 01:47:09.145  4982  5887 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/wqOj61NglK4AAAAk/%E3%81%8A%E8%85%B9%E7%A9%BA%E3%81%84%E3%81%9F-%E6%97%A9%E3%81%8F.gif)
+12-28 01:47:09.190  5443  5443 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-28 01:47:09.240  2174  2174 W JobService: onNetworkChanged() not implemented in com.android.providers.downloads.DownloadJobService. Must override in a subclass.
+12-28 01:47:09.240  2703  2703 W JobService: onNetworkChanged() not implemented in com.android.voicemail.impl.scheduling.TaskSchedulerJobService. Must override in a subclass.
+12-28 01:47:09.240  4982  4982 W JobService: onNetworkChanged() not implemented in androidx.work.impl.background.systemjob.SystemJobService. Must override in a subclass.
+12-28 01:47:09.251  1931  1931 W JobService: onNetworkChanged() not implemented in com.google.android.apps.gsa.tasks.BackgroundTasksJobService. Must override in a subclass.
+12-28 01:47:09.302   901   901 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 01:47:09.316  1182  1182 I ActivityThread: Schedule relaunch activity: com.google.android.apps.nexuslauncher.NexusLauncherActivity
+12-28 01:47:09.323  1182  2361 D OneSearchSuggestProvider: Shut down the binder channel
+12-28 01:47:09.334  1182  2466 I IPCThreadState: oneway function results for code 2 on binder at 0x7f1341977410 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-28 01:47:09.339  1931  2552 I PBSessionCacheImpl: Deleted sessionId[8494426235257670] from persistence.
+12-28 01:47:09.343  1931  2492 W SearchServiceCore: Abort, client detached.
+12-28 01:47:09.343  1931  2492 W SearchServiceCore: Abort, client detached.
+12-28 01:47:09.343  1931  2492 W SearchServiceCore: Abort, client detached.
+12-28 01:47:09.343  1931  2492 W SearchServiceCore: Abort, client detached.
+12-28 01:47:09.343  1931  2492 W SearchServiceCore: Abort, client detached.
+12-28 01:47:09.343  1931  2492 W SearchServiceCore: Abort, client detached.
+12-28 01:47:09.343  1931  2492 W SearchServiceCore: Abort, client detached.
+12-28 01:47:09.360  1182  1227 I ImeTracker: com.google.android.apps.nexuslauncher:b4a11c14: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 01:47:09.361   546   560 I ImeTracker: com.google.android.apps.nexuslauncher:b4a11c14: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 01:47:09.367  1182  1182 D b/254119092: clearActivity
+12-28 01:47:09.367  1182  1182 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 01:47:09.368  4982  5093 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of com.google.android.apps.messaging.shared.experiments.receiver.BuglePhenotypeBroadcastReceiver@9e1a76a
+12-28 01:47:09.375  5413  5433 I .gms.persistent: Background young concurrent copying GC freed 165511(7511KB) AllocSpace objects, 18(632KB) LOS objects, 21% free, 21MB/27MB, paused 7.791ms,21us total 741.489ms
+12-28 01:47:09.411  5413  6125 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:47:09.416  5413  6125 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:47:09.417  5413  6125 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:47:09.417  5413  6125 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:47:09.417  5413  6125 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:47:09.417  5413  6125 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:47:09.417  5413  6125 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:47:09.417  5413  6125 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:47:09.421  4982  5882 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386304
+12-28 01:47:09.425  4982  5887 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386305
+12-28 01:47:09.433  5413  6268 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.phenotype.service.sync.PhenotypeConfigurator started execution. cause:5 exec_start_elapsed_seconds: 148 [CONTEXT service_id=218 ]
+12-28 01:47:09.437   901   952 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@45fb2f2
+12-28 01:47:09.437   546   972 W InputManager-JNI: Input channel object '42558d Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-28 01:47:09.456  4408  4613 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.consentverifier#com.google.android.googlequicksearchbox
+12-28 01:47:09.460  4982  5880 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:47:09.481  1931  1931 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 358 seconds.
+12-28 01:47:09.494  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3ba3e21 in: PAUSED
+12-28 01:47:09.494  5443  5443 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@3ba3e21
+12-28 01:47:09.496   901   953 D SplashScreenView: Build android.window.SplashScreenView{87fe93c V.E...... ......ID 0,0-0,0}
+12-28 01:47:09.496   901   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 01:47:09.496   901   953 D SplashScreenView: Branding: view: android.view.View{7eec6c5 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 01:47:09.530   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 01:47:09.555  4982  5097 D cevx    : Starting download: https://media.tenor.com/F75I2eQRtsgAAAAk/hungry-mmm.gif
+12-28 01:47:09.555  4982  5097 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/F75I2eQRtsgAAAAk/hungry-mmm.gif)
+12-28 01:47:09.572  4982  5097 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386306
+12-28 01:47:09.605  4982  5882 D cevx    : Starting download: https://media.tenor.com/NyS3bV41OIsAAAAk/danger-hangry-peach-life.gif
+12-28 01:47:09.605  4982  5882 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/NyS3bV41OIsAAAAk/danger-hangry-peach-life.gif)
+12-28 01:47:09.622  4982  5882 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386307
+12-28 01:47:09.623  4982  5097 D cevx    : Starting download: https://media.tenor.com/vXPFFhsy-D4AAAAk/kstr-kochstrasse.gif
+12-28 01:47:09.623  4982  5097 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/vXPFFhsy-D4AAAAk/kstr-kochstrasse.gif)
+12-28 01:47:09.650  4982  5097 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386308
+12-28 01:47:09.655  4982  5882 D cevx    : Starting download: https://media.tenor.com/6h-mSv5CbPEAAAAk/tonton-tonton-friends.gif
+12-28 01:47:09.655  4982  5882 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/6h-mSv5CbPEAAAAk/tonton-tonton-friends.gif)
+12-28 01:47:09.668  4982  5882 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386309
+12-28 01:47:09.686  4982  5096 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.consentverifier#com.google.android.apps.messaging
+12-28 01:47:09.688  5413  6125 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:47:09.698  4982  5093 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of com.google.android.apps.messaging.shared.experiments.receiver.BuglePhenotypeBroadcastReceiver@93cd2d4
+12-28 01:47:09.699  4982  4982 I PhenotypeBackgroundRecv: Skipping com.google.android.apps.messaging.auto#com.google.android.apps.messaging which doesn't use ProcessStable flags.
+12-28 01:47:09.700  5413  6268 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.chimera.container.ConfigService started execution. cause:5 exec_start_elapsed_seconds: 148 [CONTEXT service_id=218 ]
+12-28 01:47:09.709  4982  5887 D cevx    : Starting download: https://media.tenor.com/g6Qs3CZC7gkAAAAk/eat-the-pet-collective.gif
+12-28 01:47:09.709  4982  5887 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/g6Qs3CZC7gkAAAAk/eat-the-pet-collective.gif)
+12-28 01:47:09.719  1931  1931 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 358 seconds.
+12-28 01:47:09.731  5516  5592 I ChimeraConfigurator: Starting update, reason: 1 urgentFeatures:
+12-28 01:47:09.742  5413  6125 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:47:09.751  4982  5887 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386311
+12-28 01:47:09.754  1182  1182 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e9b78bd
+12-28 01:47:09.757  4982  5880 D cevx    : Starting download: https://media.tenor.com/fMBMEN6dHt0AAAAk/yum-yummers.gif
+12-28 01:47:09.757  4982  5880 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/fMBMEN6dHt0AAAAk/yum-yummers.gif)
+12-28 01:47:09.770  4982  5880 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386310
+12-28 01:47:09.776  1931  1931 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 358 seconds.
+12-28 01:47:09.790  2703  2703 I PhenotypeBackgroundRecv: Skipping com.google.android.dialer.directboot#com.google.android.dialer which doesn't use ProcessStable flags.
+12-28 01:47:09.794  4982  5096 D cevx    : Starting download: https://media.tenor.com/EQ2_Y8LKgKEAAAAk/pancake-joypixels.gif
+12-28 01:47:09.795  4982  5096 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/EQ2_Y8LKgKEAAAAk/pancake-joypixels.gif)
+12-28 01:47:09.815  4982  5096 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386312
+12-28 01:47:09.832  1182  1182 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-28 01:47:09.832  1182  1182 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-28 01:47:09.834  4982  5880 D cevx    : Starting download: https://media.tenor.com/YZXxTDUIH9AAAAAk/decorating-cake-kimjoy.gif
+12-28 01:47:09.834  4982  5880 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/YZXxTDUIH9AAAAAk/decorating-cake-kimjoy.gif)
+12-28 01:47:09.844  5413  6125 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:47:09.855  5823  5845 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 01:47:09.865  4982  5887 D cevx    : Starting download: https://media.tenor.com/WoXYIyTOceYAAAAk/piffle-cat.gif
+12-28 01:47:09.865  4982  5887 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/WoXYIyTOceYAAAAk/piffle-cat.gif)
+12-28 01:47:09.874  5413  6125 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:47:09.908  4982  5880 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386313
+12-28 01:47:09.913  4982  5887 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386314
+12-28 01:47:09.923  5413  6125 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:47:09.923  5413  6125 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:47:09.923  5413  6125 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:47:09.923  5413  6125 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:47:09.944  4982  5096 D cevx    : Starting download: https://media.tenor.com/di1fAyCBPeMAAAAk/pizza-pizza-time.gif
+12-28 01:47:09.944  4982  5096 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/di1fAyCBPeMAAAAk/pizza-pizza-time.gif)
+12-28 01:47:09.957  4982  5096 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386315
+12-28 01:47:09.963  4982  5887 D cevx    : Starting download: https://media.tenor.com/k11wXOCj6HkAAAAk/%E3%82%AA%E3%83%A0%E3%83%A9%E3%82%A4%E3%82%B9-%E3%81%84%E3%81%9F%E3%81%A0%E3%81%8D%E3%81%BE%E3%81%99.gif
+12-28 01:47:09.963  4982  5887 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/k11wXOCj6HkAAAAk/%E3%82%AA%E3%83%A0%E3%83%A9%E3%82%A4%E3%82%B9-%E3%81%84%E3%81%9F%E3%81%A0%E3%81%8D%E3%81%BE%E3%81%99.gif)
+12-28 01:47:09.990  4982  5887 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386316
+12-28 01:47:10.031  1182  1227 I AiAiSuggestUi: Connecting to system intelligence module.
+12-28 01:47:10.055  4408  4614 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.gms.clearcut_client#com.google.android.googlequicksearchbox
+12-28 01:47:10.066  4408  4408 I PhenotypeBackgroundRecv: Skipping com.google.android.libraries.search.googleapp.user#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+12-28 01:47:10.070  4408  4408 I PhenotypeBackgroundRecv: Skipping com.google.android.apps.search.assistant.mobile.user#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+12-28 01:47:10.077  1182  1202 I AiAiSuggestUi: Successfully connected to system intelligence:
+12-28 01:47:10.078  4408  4408 I PhenotypeBackgroundRecv: Skipping com.google.android.libraries.search.googleapp.device#com.google.android.googlequicksearchbox which doesn't use ProcessStable flags.
+12-28 01:47:10.096  1673  1685 I .apps.wellbeing: Background young concurrent copying GC freed 116251(5575KB) AllocSpace objects, 0(0B) LOS objects, 38% free, 8448KB/13MB, paused 4.002ms,20us total 296.282ms
+12-28 01:47:10.100  1182  1182 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-28 01:47:10.112  1182  1182 D DeviceSearchAlg: search timeout = %d200
+12-28 01:47:10.114  1182  1182 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-28 01:47:10.114  1182  1182 W BcSmartspaceView: Current card is not present in the Adapter; cannot log.
+12-28 01:47:10.119  1182  1182 I OverviewComponentObserver: updateOverviewTargets: mIsHomeDisabled=false, isDefaultHomeNull=false, mIsDefaultHome=true
+12-28 01:47:10.127  5413  5674 W CCTFlatFileLogStore: Excessive logging: 128 events, 180595 bytes from log source PHENOTYPE last 51s
+12-28 01:47:10.183  4982  5882 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:47:10.200  4982  5116 I BuglePhenotype: onReceive for bugle package [CONTEXT package_name="com.google.android.apps.messaging#com.google.android.apps.messaging" ]
+12-28 01:47:10.211  4982  5093 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of com.google.android.apps.messaging.shared.experiments.receiver.BuglePhenotypeBroadcastReceiver@3f12259
+12-28 01:47:10.216  4982  4982 I PhenotypeBackgroundRecv: Skipping com.google.android.apps.messaging#com.google.android.apps.messaging which doesn't use ProcessStable flags.
+12-28 01:47:10.241  1756  1756 I AiAiEcho: SearchContextManagerImpl::setSearchContext resultTypes=[141151] extras=[Bundle[mParcelledData.dataSize=684]] sessionId=[com.google.android.apps.nexuslauncher:0e2189a0-ced9-400f-a240-be280526ecaf,0]
+12-28 01:47:10.371  4982  5882 D cevx    : Starting download: https://media.tenor.com/HALGiFUMzT8AAAAk/dinner-is-served-om-nom.gif
+12-28 01:47:10.371  4982  5882 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/HALGiFUMzT8AAAAk/dinner-is-served-om-nom.gif)
+12-28 01:47:10.382  4982  5880 D cevx    : Starting download: https://media.tenor.com/sqBO7Yvu4SkAAAAk/siamese-cat.gif
+12-28 01:47:10.382  4982  5880 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/sqBO7Yvu4SkAAAAk/siamese-cat.gif)
+12-28 01:47:10.404  4982  5882 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386317
+12-28 01:47:10.419  5413  6125 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:47:10.422  5413  6125 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:47:10.422  5413  6125 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:47:10.422  5413  6125 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:47:10.422  5413  6125 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:47:10.423  5413  6125 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:47:10.423  5413  6125 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:47:10.423  5413  6125 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:47:10.425  5413  6125 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:47:10.425  5413  6125 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:47:10.425  5413  6125 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:47:10.430  5413  6125 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:47:10.431  5413  6125 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:47:10.431  5413  6125 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:47:10.431  5413  6125 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:47:10.431  5413  6125 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:47:10.451  4982  5880 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386318
+12-28 01:47:10.453  5007  6355 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10139; state: ENABLED
+12-28 01:47:10.456  4982  5887 D cevx    : Starting download: https://media.tenor.com/6a_4Q6DHoWcAAAAk/chef-cooking.gif
+12-28 01:47:10.456  4982  5887 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/6a_4Q6DHoWcAAAAk/chef-cooking.gif)
+12-28 01:47:10.485  4982  5887 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386319
+12-28 01:47:10.496  1182  1182 I ContentCaptureHelper: Setting logging level to DEBUG
+12-28 01:47:10.496  1182  1182 D ContentCaptureManager: setFlushViewTreeAppearingEventDisabled(): setting to false
+12-28 01:47:10.496  1182  1182 D ContentCaptureManager: updateWindowAttributes(): window flags=-2137980672
+12-28 01:47:10.505   546   575 W system_server: Long monitor contention with owner binder:546_11 (1920) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int)(ActivityManagerService.java:13404) waiters=0 in boolean com.android.server.am.BroadcastQueueModernImpl.lambda$new$0(android.os.Message) for 188ms
+12-28 01:47:10.505   546   583 W system_server: Long monitor contention with owner binder:546_11 (1920) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int)(ActivityManagerService.java:13404) waiters=1 in boolean com.android.server.am.ActivityManagerService$LocalService.isProfileOwner(int) for 183ms
+12-28 01:47:10.505   546   566 W system_server: Long monitor contention with owner binder:546_11 (1920) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int)(ActivityManagerService.java:13404) waiters=2 in void com.android.server.am.ProcessRecord.setRunningRemoteAnimation(boolean) for 110ms
+12-28 01:47:10.509  1182  1182 D ContentCaptureManager: updateWindowAttributes(): window flags=-2137980672
+12-28 01:47:10.514  1182  1227 D SearchTargetUtil:  query= size=1
+12-28 01:47:10.514  1182  1227 D SearchTargetUtil: layoutType=icon_row resultType=4096 packageName= extras=Bundle{icon_container_enabled=true,zero_state_all_apps_web_suggest_count=3,rank=1.0,key_ipc_start=149337,hide_subtitle=true,zero_state_qsb_web_suggest_count=10,}ParentID: null targetID: SESSION_INFO:0::zero_state_flags
+12-28 01:47:10.547  4982  5880 D cevx    : Starting download: https://media.tenor.com/-0nrZ8IubicAAAAk/raf-rafs.gif
+12-28 01:47:10.547  4982  5880 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/-0nrZ8IubicAAAAk/raf-rafs.gif)
+12-28 01:47:10.565  4982  5880 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386320
+12-28 01:47:10.600  4982  5882 D cevx    : Starting download: https://media.tenor.com/ViBJL3aU4uoAAAAk/cooking-molang.gif
+12-28 01:47:10.600  4982  5882 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/ViBJL3aU4uoAAAAk/cooking-molang.gif)
+12-28 01:47:10.606  5823  5823 I Choreographer: Skipped 44 frames!  The application may be doing too much work on its main thread.
+12-28 01:47:10.621   546   563 W ziparchive: Unable to open '/data/app/~~Isp2TK6OEK_K9UxQWvAFgg==/com.drbadr.myclinic.demo.test-EOLTETJk6X2wTLPwY8rKtw==/base.dm': No such file or directory
+12-28 01:47:10.623  5823  5838 I OpenGLRenderer: Davey! duration=912ms; Flags=1, FrameTimelineVsyncId=25632, IntendedVsync=148716245849, Vsync=148832912511, InputEventId=0, HandleInputStart=148847026292, AnimationStart=148847030859, PerformTraversalsStart=148847032752, DrawStart=149241565776, FrameDeadline=148732912515, FrameInterval=148846878062, FrameStartTime=16666666, SyncQueued=149242617254, SyncStart=149242998179, IssueDrawCommandsStart=149244200812, SwapBuffers=149358757049, FrameCompleted=149628783411, DequeueBufferDuration=3395, QueueBufferDuration=146447, GpuCompleted=149628783411, SwapBuffersCompleted=149625605415, DisplayPresentTime=14224931687654, CommandSubmissionCompleted=149358757049,
+12-28 01:47:10.624  4982  5882 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386321
+12-28 01:47:10.652  1182  1227 I ImeTracker: com.google.android.apps.nexuslauncher:32faf528: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 01:47:10.723   546   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +1s135ms
+12-28 01:47:10.728  4982  5887 D cevx    : Starting download: https://media.tenor.com/G32yCkHMUSQAAAAk/%E3%83%91%E3%83%B3-%E3%81%8A%E3%82%84%E3%81%99%E3%81%BF.gif
+12-28 01:47:10.728  4982  5887 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/G32yCkHMUSQAAAAk/%E3%83%91%E3%83%B3-%E3%81%8A%E3%82%84%E3%81%99%E3%81%BF.gif)
+12-28 01:47:10.734  4982  5880 D cevx    : Starting download: https://media.tenor.com/uxnyAewyRoQAAAAk/shourimajo-bubble-kittea.gif
+12-28 01:47:10.734  4982  5880 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/uxnyAewyRoQAAAAk/shourimajo-bubble-kittea.gif)
+12-28 01:47:10.738   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 01:47:10.739   546  1920 I ImeTracker: com.google.android.apps.nexuslauncher:32faf528: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 01:47:10.739  1182  1182 I Choreographer: Skipped 83 frames!  The application may be doing too much work on its main thread.
+12-28 01:47:10.749  1756  2160 I AiAiStatsd: Successfully logged feature usage for VISUAL_CORTEX.
+12-28 01:47:10.755  4982  5880 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386323
+12-28 01:47:10.764  4982  5882 D cevx    : Starting download: https://media.tenor.com/b0hb7xUg4aMAAAAk/pumpkin-pumpkin-spice.gif
+12-28 01:47:10.765  4982  5882 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/b0hb7xUg4aMAAAAk/pumpkin-pumpkin-spice.gif)
+12-28 01:47:10.792  4982  5887 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386322
+12-28 01:47:10.808  4982  5882 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386324
+12-28 01:47:10.818  1107  1383 D BtGatt.ScanManager: uid 10125 isForeground true scanMode -1
+12-28 01:47:10.818  1107  1383 D BtGatt.ScanManager: uid 10125 isForeground true scanMode -1
+12-28 01:47:10.819  1182  1227 I ImeTracker: com.google.android.apps.nexuslauncher:87426c21: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 01:47:10.822   546  2024 I ImeTracker: com.google.android.apps.nexuslauncher:87426c21: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 01:47:10.832  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3ba3e21 in: STOPPED
+12-28 01:47:10.832  5443  5443 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@3ba3e21
+12-28 01:47:10.885  4982  5880 D cevx    : Starting download: https://media.tenor.com/gkh0rTd7dGMAAAAk/smile-kopi.gif
+12-28 01:47:10.885  4982  5880 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/gkh0rTd7dGMAAAAk/smile-kopi.gif)
+12-28 01:47:10.904  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3ba3e21 in: DESTROYED
+12-28 01:47:10.904  5443  5443 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-28 01:47:10.913  5443  5443 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@48bd915
+12-28 01:47:10.980  1931  1931 I ImeTracker: com.google.android.googlequicksearchbox:search:dd66605: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 01:47:10.981  1931  1931 I ImeTracker: com.google.android.googlequicksearchbox:search:dd66605: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 01:47:11.025   546  1920 W InputManager-JNI: Input channel object '235a18e com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-28 01:47:11.031  4982  4993 I .apps.messaging: Background concurrent copying GC freed 146687(6341KB) AllocSpace objects, 95(4800KB) LOS objects, 49% free, 10MB/21MB, paused 41us,24us total 451.093ms
+12-28 01:47:11.032  4982  5880 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386325
+12-28 01:47:11.089  4982  5887 D cevx    : Starting download: https://media.tenor.com/rLsTS3eQiyoAAAAk/tonton-friends-tobi.gif
+12-28 01:47:11.091  4982  5887 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/rLsTS3eQiyoAAAAk/tonton-friends-tobi.gif)
+12-28 01:47:11.099  1182  1182 W BcSmartspaceCard: No title view to update
+12-28 01:47:11.100  1182  1182 I BcSmartspaceCard: setFormattedContentDescription: text=null, iconDescription=null, contentDescription=null
+12-28 01:47:11.103  4408  4614 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.notifications.platform#com.google.android.googlequicksearchbox
+12-28 01:47:11.121  1182  1182 W TextView: onProvideContentCaptureStructure(): calling assumeLayout()
+12-28 01:47:11.128  4982  5887 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386326
+12-28 01:47:11.131  5443  5682 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@f0c9ced]
+12-28 01:47:11.132  4982  5882 D cevx    : Starting download: https://media.tenor.com/fw1tSaC3MvUAAAAk/danser-encourager.gif
+12-28 01:47:11.132  4982  5882 V cevx    : Is http uri, downloading (uri: https://media.tenor.com/fw1tSaC3MvUAAAAk/danser-encourager.gif)
+12-28 01:47:11.135  1182  1182 W TextView: onProvideContentCaptureStructure(): calling assumeLayout()
+12-28 01:47:11.135  1182  1182 W TextView: onProvideContentCaptureStructure(): calling assumeLayout()
+12-28 01:47:11.136  1182  1182 D MainContentCaptureSession: Destroying session (ctx=com.google.android.apps.nexuslauncher.NexusLauncherActivity@c8806fd, id=-460932644) with 0 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false]
+12-28 01:47:11.137  1182  1182 D TISBindHelper: TIS service connected
+12-28 01:47:11.137  1182  1182 D b/254119092: Set mActivity=com.google.android.apps.nexuslauncher.NexusLauncherActivity@145f06b
+12-28 01:47:11.137  1182  1182 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-28 01:47:11.149  1182  1197 I s.nexuslauncher: NativeAlloc concurrent copying GC freed 46211(3043KB) AllocSpace objects, 28(796KB) LOS objects, 49% free, 6651KB/12MB, paused 26us,11us total 104.233ms
+12-28 01:47:11.156  4982  5882 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798422386327
+12-28 01:47:11.159  1182  1199 W System  : A resource failed to call release.
+12-28 01:47:11.159  1182  1199 W System  : A resource failed to call release.
+12-28 01:47:11.159  1182  1199 W System  : A resource failed to call release.
+12-28 01:47:11.159  1182  1199 W System  : A resource failed to call release.
+12-28 01:47:11.159  1182  1199 W System  : A resource failed to call release.
+12-28 01:47:11.159  1182  1199 W System  : A resource failed to call release.
+12-28 01:47:11.177   901   952 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b005d28
+12-28 01:47:11.179   546   988 W InputManager-JNI: Input channel object '3392aa Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-28 01:47:11.224  5443  5682 I TestRunner: finished: ana_cannot_open_supplies(com.drbadr.myclinic.AssistantBookCheckinTest)

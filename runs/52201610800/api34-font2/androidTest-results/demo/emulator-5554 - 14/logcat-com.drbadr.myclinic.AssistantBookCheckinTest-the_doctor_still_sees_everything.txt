@@ -1,0 +1,924 @@
+12-28 01:46:19.006  5443  5682 I TestRunner: started: the_doctor_still_sees_everything(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-28 01:46:19.010  1136  1168 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-28 01:46:19.013  5516  5657 I GmsDebugLogger: [73] 1801
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: Get slice data from XML failed
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at java.lang.Class.classForName(Native Method)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:536)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:467)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:139)
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	... 19 more
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-28 01:46:19.016  1136  1168 W SliceDataConverter: 	... 23 more
+12-28 01:46:19.016  1136  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: Get slice data from XML failed
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.telephony.CallsDefaultSubscriptionController
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.telephony.CallsDefaultSubscriptionController.<init> [class android.content.Context, class java.lang.String]
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at java.lang.Class.getConstructor(Class.java:2485)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:141)
+12-28 01:46:19.019  1136  1168 W SliceDataConverter: 	... 19 more
+12-28 01:46:19.019  1136  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: No service published for: ethernet
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.content.Context.getSystemService(Context.java:4420)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at com.android.settings.network.EthernetTetherPreferenceController.<init>(EthernetTetherPreferenceController.java:48)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:143)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:46:19.028  1136  1168 E SystemServiceRegistry: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:46:19.035  5516  5657 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-28 01:46:19.035  5516  5657 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-28 01:46:19.039  5443  5682 W FileTestStorage: Output properties is not supported.
+12-28 01:46:19.040  5443  5682 I Tracing : Tracer added: class androidx.test.platform.tracing.AndroidXTracer
+12-28 01:46:19.043  5516  5593 W Icing   : No valid account for uploading user actions
+12-28 01:46:19.046  1136  1168 I ActiveUnlockStatusUtils: authority not set
+12-28 01:46:19.046  1136  1168 I ActiveUnlockStatusUtils: authority not set
+12-28 01:46:19.046  1136  1168 I ActiveUnlockStatusUtils: authority not set
+12-28 01:46:19.046  5443  5443 D EventInjectionStrategy: Creating injection strategy with input manager.
+12-28 01:46:19.047  1136  1168 D AssistGesture: mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-28 01:46:19.047  1136  1168 D AssistGesture: mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-28 01:46:19.047  1136  1168 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-28 01:46:19.048  5443  5443 W r.myclinic.demo: Accessing hidden method Landroid/hardware/input/InputManager;->getInstance()Landroid/hardware/input/InputManager; (unsupported, reflection, allowed)
+12-28 01:46:19.051  5443  5443 W r.myclinic.demo: Accessing hidden method Landroid/hardware/input/InputManager;->injectInputEvent(Landroid/view/InputEvent;I)Z (unsupported, reflection, allowed)
+12-28 01:46:19.051  5443  5443 W r.myclinic.demo: Accessing hidden field Landroid/hardware/input/InputManager;->INJECT_INPUT_EVENT_MODE_WAIT_FOR_FINISH:I (unsupported, reflection, allowed)
+12-28 01:46:19.054  5516  5657 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-28 01:46:19.054  5516  5657 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-28 01:46:19.058  5413  5541 I NearbyMessages: OfflineCache: old scanner cache is not enabled [CONTEXT service_id=62 ]
+12-28 01:46:19.060  5516  5657 E IPCThreadState: Binder transaction failure: 430614/29189/-22
+12-28 01:46:19.060  5516  5657 E ChimeraUPLUtils: Failed to invoke updateComplete: android.os.DeadObjectException
+12-28 01:46:19.064  5516  5642 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-28 01:46:19.064  1136  1168 D AssistGesture: mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-28 01:46:19.064  1136  1168 D AssistGesture: mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: Get slice data from XML failed
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.NetworkProviderSimsCategoryController
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.NetworkProviderSimsCategoryController.<init> [class android.content.Context, class java.lang.String]
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at java.lang.Class.getConstructor(Class.java:2485)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:141)
+12-28 01:46:19.066  1136  1168 W SliceDataConverter: 	... 19 more
+12-28 01:46:19.066  1136  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: Get slice data from XML failed
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.accessibility.VibrationMainSwitchPreferenceController
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: Caused by: java.lang.reflect.InvocationTargetException
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:143)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	... 19 more
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: Caused by: java.lang.RuntimeException: Can't create handler inside thread Thread[binder:1136_1,5,main] that has not called Looper.prepare()
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at android.os.Handler.<init>(Handler.java:227)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at android.os.Handler.<init>(Handler.java:194)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	at com.android.settings.accessibility.VibrationMainSwitchPreferenceController.<init>(VibrationMainSwitchPreferenceController.java:52)
+12-28 01:46:19.078  1136  1168 W SliceDataConverter: 	... 22 more
+12-28 01:46:19.078  1136  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-28 01:46:19.079  1136  1168 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-28 01:46:19.087  5443  5443 W r.myclinic.demo: Accessing hidden method Landroid/os/MessageQueue;->next()Landroid/os/Message; (unsupported, reflection, allowed)
+12-28 01:46:19.087  5443  5443 W r.myclinic.demo: Accessing hidden field Landroid/os/MessageQueue;->mMessages:Landroid/os/Message; (unsupported, reflection, allowed)
+12-28 01:46:19.087  5443  5443 W r.myclinic.demo: Accessing hidden method Landroid/os/Message;->recycleUnchecked()V (unsupported, reflection, allowed)
+12-28 01:46:19.089  5413  5483 W WearableService: onGetService: Wear is not available on this device.
+12-28 01:46:19.089  5443  5682 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@4eecd2b]
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: Get slice data from XML failed
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.credentials.CredentialManagerPreferenceController
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: Caused by: java.lang.reflect.InvocationTargetException
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:143)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	... 19 more
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: Caused by: java.lang.RuntimeException: Can't create handler inside thread Thread[binder:1136_1,5,main] that has not called Looper.prepare()
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at android.os.Handler.<init>(Handler.java:227)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at android.os.Handler.<init>(Handler.java:129)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	at com.android.settings.applications.credentials.CredentialManagerPreferenceController.<init>(CredentialManagerPreferenceController.java:105)
+12-28 01:46:19.091  1136  1168 W SliceDataConverter: 	... 22 more
+12-28 01:46:19.091  1136  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-28 01:46:19.093  5413  5735 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:46:19.094  5413  5735 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:46:19.095  5413  5735 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:46:19.095  5413  5735 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:46:19.095  5413  5735 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:46:19.095  5413  5735 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: Get slice data from XML failed
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController.<init> [class android.content.Context, class java.lang.String]
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at java.lang.Class.getConstructor(Class.java:2485)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:141)
+12-28 01:46:19.096  1136  1168 W SliceDataConverter: 	... 19 more
+12-28 01:46:19.096  1136  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-28 01:46:19.097  1136  1168 W LocalMediaManager: BluetoothAdapter is null or muting expected device not exist
+12-28 01:46:19.098  5413  5735 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:46:19.100  1136  1168 W SliceData: Highlight menu key res is empty: com.android.settings.deviceinfo.hardwareinfo.DeviceModelPreferenceController
+12-28 01:46:19.100  5413  5735 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: Could not parse manufactured year from serial.
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: java.lang.NumberFormatException: For input string: "E"
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at java.lang.Integer.parseInt(Integer.java:797)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at java.lang.Integer.valueOf(Integer.java:1128)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at com.google.android.settings.deviceinfo.hardwareinfo.HardwareInfoFeatureProviderGoogleImpl.getManufacturedYear(HardwareInfoFeatureProviderGoogleImpl.kt:22)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.deviceinfo.hardwareinfo.ManufacturedYearPreferenceController.<init>(ManufacturedYearPreferenceController.kt:26)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:143)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:46:19.101  1136  1168 E HardwareInfoFeatureProviderImpl: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:46:19.102  1136  1168 D RTTSettingsCtr: init controller
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: Get slice data from XML failed
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at java.lang.Class.classForName(Native Method)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:536)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:467)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:139)
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	... 19 more
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-28 01:46:19.104  1136  1168 W SliceDataConverter: 	... 23 more
+12-28 01:46:19.104  1136  1168 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-28 01:46:19.108  1136  1168 W SliceData: Highlight menu key res is empty: com.android.settings.accessibility.AccessibilitySlicePreferenceController
+12-28 01:46:19.108  1136  1168 W SliceData: Highlight menu key res is empty: com.android.settings.accessibility.AccessibilitySlicePreferenceController
+12-28 01:46:19.110  1136  1168 D SlicesIndexer: Indexing slices database took: 245
+12-28 01:46:19.113  5443  5682 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 01:46:19.121  5413  5744 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:46:19.125  5413  5744 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:46:19.129  1136  1168 D SettingsSliceProvider: Allowlisting 13 uris to 3 pkgs.
+12-28 01:46:19.134  5413  5486 W Nearby  : Failed to open content://com.android.contacts/profile because the Cursor was empty [CONTEXT service_id=49 ]
+12-28 01:46:19.135  5413  5744 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:46:19.136  5413  5744 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:46:19.137  5413  5744 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:46:19.140  1136  1168 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:46:19.141  1136  1168 D SettingsSliceProvider: Allowlisting 5 uris to 3 pkgs.
+12-28 01:46:19.145  5413  5744 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:46:19.147  5413  5744 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:46:19.149  1136  1168 D SettingsSliceProvider: onBindSlice start: content://com.android.settings.slices/action/os_firmware_version
+12-28 01:46:19.151  1136  4870 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:46:19.152  1136  4870 W SliceData: Highlight menu key res is empty: com.android.settings.deviceinfo.firmwareversion.FirmwareVersionDetailPreferenceController
+12-28 01:46:19.152  1136  1168 V SettingsSliceProvider: onBindSlice end
+12-28 01:46:19.158  1136  4900 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:46:19.159  1136  4870 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/os_firmware_version) in: 8
+12-28 01:46:19.161  1136  4900 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/gesture_double_tap_power) in: 3
+12-28 01:46:19.163  5413  5744 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:46:19.170  5413  5486 W NearbySharing: Cannot set visibility on DisabledNearbySharingProvider. [CONTEXT service_id=194 ]
+12-28 01:46:19.212  5413  5486 I NearbySharing: Broadcasting NearbySharing state change. [CONTEXT service_id=194 ]
+12-28 01:46:19.215  5413  5486 I NearbySharing: Screen is unlocked [CONTEXT service_id=194 ]
+12-28 01:46:19.225  5413  5486 I NearbySharing: Stopping scanning because Bluetooth is disabled. [CONTEXT service_id=194 ]
+12-28 01:46:19.225  5413  5486 I NearbySharing: Failed to stop scanning because we're not scanning. [CONTEXT service_id=194 ]
+12-28 01:46:19.226  5516  5642 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-28 01:46:19.241  1107  1107 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-28 01:46:19.241  1107  1107 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-28 01:46:19.244   546   651 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-28 01:46:19.250   546   640 I RoleService: Granting default roles...
+12-28 01:46:19.250  1136  3151 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:46:19.251   902   933 I PermissionControllerServiceImpl: Updating user sensitive for uid 10192
+12-28 01:46:19.252  1136  3151 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/screen_magnification_gestures_preference_screen) in: 2
+12-28 01:46:19.252  1136  1162 I ndroid.settings: CollectorTransition concurrent copying GC freed 25486(1681KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 5354KB/10MB, paused 21us,17us total 102.963ms
+12-28 01:46:19.254  5413  5486 I NearbySharing: Can't stop advertising FastInitiation. Not advertising. [CONTEXT service_id=194 ]
+12-28 01:46:19.254  5413  5486 I NearbySharing: Stopping Fast Init advertisement because Bluetooth is off. [CONTEXT service_id=194 ]
+12-28 01:46:19.254  5413  5486 I NearbySharing: Stopping advertising because Bluetooth is disabled. [CONTEXT service_id=194 ]
+12-28 01:46:19.261  1136  4920 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:46:19.261  1136  4920 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/media_volume
+12-28 01:46:19.261  1136  4920 D SliceBroadcastRelay: Registering Uri for broadcast relay: content://com.android.settings.slices/action/volume_slices
+12-28 01:46:19.266   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 01:46:19.271  1136  4920 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/media_volume) in: 10
+12-28 01:46:19.274  1136  1136 D SettingsSliceProvider: Starting background worker for: content://com.android.settings.slices/action/media_volume
+12-28 01:46:19.274  1136  1136 D SliceBackgroundWorker: create instance: class com.android.settings.media.MediaOutputIndicatorWorker
+12-28 01:46:19.282  1136  4900 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:46:19.282  1136  4900 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/call_volume
+12-28 01:46:19.283  5413  5742 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-28 01:46:19.288  1136  4870 W LocalMediaManager: BluetoothAdapter is null or muting expected device not exist
+12-28 01:46:19.289  1136  4900 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/call_volume) in: 7
+12-28 01:46:19.293  5413  5486 I NearbySharing: Can't stop scanning for FastInitiation. Not scanning. [CONTEXT service_id=194 ]
+12-28 01:46:19.293  5413  5486 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-28 01:46:19.294  5413  5486 I NearbySharing: Fast Initiation Scanning has stopped [CONTEXT service_id=194 ]
+12-28 01:46:19.294  5413  5486 I NearbySharing: Stopping FastInitiation scanning because Bluetooth is disabled. [CONTEXT service_id=194 ]
+12-28 01:46:19.294  5413  5486 I NearbySharing: Dismissing HUN as there's no device nearby. [CONTEXT service_id=194 ]
+12-28 01:46:19.294  5413  5486 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-28 01:46:19.297  5516  5642 I GmsDebugLogger: [73] 1801
+12-28 01:46:19.298  5413  5486 I NearbySharing: Location is enabled [CONTEXT service_id=194 ]
+12-28 01:46:19.299  5413  5486 I NearbySharing: Stopping scanning because Bluetooth is disabled. [CONTEXT service_id=194 ]
+12-28 01:46:19.299  5413  5486 I NearbySharing: Failed to stop scanning because we're not scanning. [CONTEXT service_id=194 ]
+12-28 01:46:19.300  1135  1135 D CarrierSvcBindHelper: onPackageModified: com.drbadr.myclinic.demo
+12-28 01:46:19.300  5413  5486 I NearbySharing: Can't stop advertising FastInitiation. Not advertising. [CONTEXT service_id=194 ]
+12-28 01:46:19.300  5413  5486 I NearbySharing: Stopping Fast Init advertisement because Bluetooth is off. [CONTEXT service_id=194 ]
+12-28 01:46:19.300  5413  5486 I NearbySharing: Stopping advertising because Bluetooth is disabled. [CONTEXT service_id=194 ]
+12-28 01:46:19.300  1135  1135 D CarrierSvcBindHelper: No carrier app for: 0
+12-28 01:46:19.301  5413  5486 I NearbySharing: Can't stop scanning for FastInitiation. Not scanning. [CONTEXT service_id=194 ]
+12-28 01:46:19.301  5413  5486 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-28 01:46:19.301  5413  5486 I NearbySharing: Fast Initiation Scanning has stopped [CONTEXT service_id=194 ]
+12-28 01:46:19.305  5413  5486 I NearbySharing: Stopping FastInitiation scanning because Bluetooth is disabled. [CONTEXT service_id=194 ]
+12-28 01:46:19.305  5413  5486 I NearbySharing: Dismissing HUN as there's no device nearby. [CONTEXT service_id=194 ]
+12-28 01:46:19.305  5413  5486 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-28 01:46:19.315  5413  5486 I NearbySharing: Bluetooth is enabled [CONTEXT service_id=194 ]
+12-28 01:46:19.316  5413  5486 I NearbySharing: Stopping scanning because Nearby Sharing is disabled. [CONTEXT service_id=194 ]
+12-28 01:46:19.316  5413  5486 I NearbySharing: Failed to stop scanning because we're not scanning. [CONTEXT service_id=194 ]
+12-28 01:46:19.318  5413  5486 I NearbySharing: Can't stop advertising FastInitiation. Not advertising. [CONTEXT service_id=194 ]
+12-28 01:46:19.318  1136  3151 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:46:19.318  5413  5486 I NearbySharing: Stopping Fast Init advertisement because we're not scanning in the foreground. [CONTEXT service_id=194 ]
+12-28 01:46:19.320  1136  3151 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/separate_ring_volume
+12-28 01:46:19.320   901   901 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-28 01:46:19.322  1136  3151 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/separate_ring_volume) in: 4
+12-28 01:46:19.327  1135  1469 D ImsResolver: maybeAddedImsService, packageName: com.drbadr.myclinic.demo
+12-28 01:46:19.334   901   953 D SplashScreenView: Build android.window.SplashScreenView{f1c0aad V.E...... ......ID 0,0-0,0}
+12-28 01:46:19.334   901   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 01:46:19.334   901   953 D SplashScreenView: Branding: view: android.view.View{8ff71e2 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 01:46:19.356  5413  5483 I NearbySharing: A new client has bound to the NearbySharingService ClientBridge for calling package com.google.android.gms [CONTEXT service_id=194 ]
+12-28 01:46:19.361  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9de80b8 in: PRE_ON_CREATE
+12-28 01:46:19.361  5443  5443 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-28 01:46:19.366  5413  5486 I NearbySharing: Stopping advertising because Nearby Sharing is disabled. [CONTEXT service_id=194 ]
+12-28 01:46:19.368   901   985 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-28 01:46:19.369   902  4735 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-28 01:46:19.370   901   985 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-28 01:46:19.371   901   985 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-28 01:46:19.372   901   985 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-28 01:46:19.372   901   985 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-28 01:46:19.376  5516  5642 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-28 01:46:19.377  5516  5642 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-28 01:46:19.378   902  4735 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-28 01:46:19.378   902  4735 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-28 01:46:19.379   902  4735 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-28 01:46:19.380   901   985 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-28 01:46:19.380   901   985 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-28 01:46:19.381   901   985 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-28 01:46:19.381   901   985 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-28 01:46:19.381   901   985 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-28 01:46:19.406  1136  4920 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:46:19.407  1136  4920 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/notification_volume
+12-28 01:46:19.412  1136  4900 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:46:19.415  1136  4900 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/alarm_volume
+12-28 01:46:19.422  1136  4900 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/alarm_volume) in: 10
+12-28 01:46:19.423  1136  4920 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/notification_volume) in: 17
+12-28 01:46:19.430  5443  5751 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-28 01:46:19.431  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9de80b8 in: CREATED
+12-28 01:46:19.431  5443  5443 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@9de80b8
+12-28 01:46:19.434  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9de80b8 in: STARTED
+12-28 01:46:19.435  5443  5443 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@9de80b8
+12-28 01:46:19.438  5443  5751 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-28 01:46:19.440  1756  1756 I AiAiEcho: AppFetcherImpl onPackageChanged com.drbadr.myclinic.demo.
+12-28 01:46:19.441  1756  3228 I AiAiEcho: AppIndexer Package:[com.drbadr.myclinic.demo] UserProfile:[0] Enabled:[true].
+12-28 01:46:19.441  1756  3228 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.drbadr.myclinic.demo], userId:[0], reason:[package is updated.].
+12-28 01:46:19.442  5443  5751 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-28 01:46:19.444  1136  3151 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:46:19.444  1136  3151 W SliceData: Highlight menu key res is empty: com.android.settings.deviceinfo.hardwareinfo.DeviceModelPreferenceController
+12-28 01:46:19.446  1136  3151 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/hardware_info_device_model) in: 2
+12-28 01:46:19.452  1136  1171 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-16749196 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-28 01:46:19.456  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9de80b8 in: RESUMED
+12-28 01:46:19.456  5443  5443 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@9de80b8
+12-28 01:46:19.460   901   985 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-28 01:46:19.479  5516  5642 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-28 01:46:19.480  5516  5642 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-28 01:46:19.483  5516  5658 W Vision  : Request for optional module download of ocr failed. Request again.
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: Failed to set whitelist for augmented autofill service.
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: java.lang.SecurityException: caller is not user's Augmented Autofill Service
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at android.view.autofill.AutofillManager.setAugmentedAutofillWhitelist(AutofillManager.java:2676)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at cjj.c(PG:7)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at cju.g(PG:8)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at ckd.c(PG:18)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at eoz.g(PG:3)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at fde.a(PG:3)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at jen.t(PG:18)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at jen.c(PG:35)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at gfo.run(PG:14)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:307)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at dgq.run(PG:67)
+12-28 01:46:19.487  1756  2657 W AiAiAutofill: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:46:19.518  5516  5658 W Vision  : Would have logged:
+12-28 01:46:19.518  5516  5658 W Vision  : # dsae@37884fe7
+12-28 01:46:19.533  5413  5486 I NearbySharing: Starting scanning for Fast Initiation. [CONTEXT service_id=194 ]
+12-28 01:46:19.538  5413  5486 D BluetoothAdapter: isLeEnabled(): ON
+12-28 01:46:19.539  5413  5666 W SystemServiceRegistry: No service published for: wifirtt
+12-28 01:46:19.626  5516  5658 I Vision  : Schedule retrying download ocr at 98646 with backoff 10 seconds
+12-28 01:46:19.641  5443  5443 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-28 01:46:19.645  5443  5443 W OpenGLRenderer: Unknown dataspace 0
+12-28 01:46:19.653  1136  1171 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-16749196 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-28 01:46:19.654  1136  1171 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-16749196 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-28 01:46:19.655  1136  1171 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-16749196 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-28 01:46:19.668   901   901 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 01:46:19.750  4982  5093 I Bugle   : BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@652b0df
+12-28 01:46:19.779  1107  1138 D BtGatt.GattService: registerScanner() - UUID=32718ee5-0541-4146-a3ea-b3c2a648fa79
+12-28 01:46:19.786  1107  1138 I bt_stack: [INFO:le_scanning_manager.cc(155)] RegisterScanner in shim layer
+12-28 01:46:19.786  1107  1329 D BtGatt.GattService: onScannerRegistered() - UUID=32718ee5-0541-4146-a3ea-b3c2a648fa79, scannerId=1, status=0
+12-28 01:46:19.787  5413  5441 D BluetoothLeScanner: onScannerRegistered() - status=0 scannerId=1 mScannerId=0
+12-28 01:46:19.797   425   441 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10192 pid=0
+12-28 01:46:19.798   425   441 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10192 => denied (603 us)
+12-28 01:46:19.798   425   441 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10192 pid=0
+12-28 01:46:19.798   425   441 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10192 => denied (297 us)
+12-28 01:46:19.802  1107  1138 D BtGatt.GattService: start scan with filters
+12-28 01:46:19.802  1107  1138 D BtGatt.GattService: enforcePrivilegedPermissionIfNeeded([BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=0000fe2c-0000-1000-8000-00805f9b34fb, mServiceData=[-4, 18, -114], mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null]])
+12-28 01:46:19.803   425   441 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10192 pid=0
+12-28 01:46:19.803   425   441 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10192 => denied (5535 us)
+12-28 01:46:19.809   901   986 D EGL_emulation: app_time_stats: avg=5015.41ms min=5015.41ms max=5015.41ms count=1
+12-28 01:46:19.814  1136  1171 D WifiCallingSliceHelper: Wifi calling is either not provisioned or not enabled by Platform
+12-28 01:46:19.827  1107  1138 D BtGatt.ScanManager: startScan()  [ScanClient scanModeApp -1 scanModeUsed -1 [appScanStats com.google.uid.shared:10125]]
+12-28 01:46:19.827  1107  1138 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+12-28 01:46:19.827  1107  1138 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-28 01:46:19.827  1107  1383 D BtGatt.ScanManager: handling starting scan
+12-28 01:46:19.876  1136  4900 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:46:19.878   425   645 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10192 pid=5443
+12-28 01:46:19.878   425   645 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10192 => denied (80403 us)
+12-28 01:46:19.835  5516  5646 W gle.android.gms: Long monitor contention with owner [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] idle (5656) at void hjm.run()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=0 in void hjm.run() for 1.071s
+12-28 01:46:19.879  5516  5612 W gle.android.gms: Long monitor contention with owner highpool[1] (5611) at arkh arkj.f(java.lang.String)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0) waiters=0 in bxy asbw.g(java.lang.String) for 610ms
+12-28 01:46:19.879  5516  5612 I Icing   : Query from package: com.google.android.gms, component: AppsCorpus, restrict package: com.google.android.gms, start: 0, num: 100
+12-28 01:46:19.882  5516  5611 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-28 01:46:19.927  5413  5486 I NearbySharing: Started scanning for FastInitiation with mode: SCAN_MODE_OPPORTUNISTIC [CONTEXT service_id=194 ]
+12-28 01:46:19.929  5516  5516 I NearbySharing: SharingTileService created. [CONTEXT service_id=194 ]
+12-28 01:46:19.936  5413  5735 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-28 01:46:19.989  5413  5694 I Nearby  : [MBleClient] Start ble scanning from NearbyDirect:BluetoothAdapterWrapper, context tag = nearby_messages [CONTEXT service_id=49 ]
+12-28 01:46:19.989  5413  5694 I Nearby  : [MBleClient] M hardware scan: 1 clients, scanMode= LOW_LATENCY, filters size = 5 [CONTEXT service_id=49 ]
+12-28 01:46:19.989  5413  5694 D BluetoothAdapter: isLeEnabled(): ON
+12-28 01:46:19.998  1107  1138 D BtGatt.GattService: registerScanner() - UUID=b03c5d3a-9132-4405-967d-65996c2ed24a
+12-28 01:46:19.998  1107  1138 I bt_stack: [INFO:le_scanning_manager.cc(155)] RegisterScanner in shim layer
+12-28 01:46:19.998  1107  1329 D BtGatt.GattService: onScannerRegistered() - UUID=b03c5d3a-9132-4405-967d-65996c2ed24a, scannerId=2, status=0
+12-28 01:46:19.998  5413  5728 D BluetoothLeScanner: onScannerRegistered() - status=0 scannerId=2 mScannerId=0
+12-28 01:46:20.002  1107  1138 D BtGatt.GattService: start scan with filters
+12-28 01:46:20.003  1107  1138 D BtGatt.GattService: enforcePrivilegedPermissionIfNeeded([BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=224, mManufacturerData=[0, 0, 0], mManufacturerDataMask=[0, 0, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fef3-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000feaa-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=0000fea0-0000-1000-8000-00805f9b34fb, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=-1, mManufacturerData=null, mManufacturerDataMask=null, mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null], BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitationUuid=null, mServiceSolicitationUuidMask=null, mServiceDataUuid=null, mServiceData=null, mServiceDataMask=null, mManufacturerId=76, mManufacturerData=[2, 21], mManufacturerDataMask=[-1, -1], mAdvertisingDataType=-1, mAdvertisingData=null, mAdvertisingDataMask=null, mTransportBlockFilter=null]])
+12-28 01:46:20.036  5516  5634 I LocationHistory: [IntentOperation] Module is disabled [CONTEXT service_id=314 ]
+12-28 01:46:20.038  1107  1138 D BtGatt.ScanManager: startScan()  [ScanClient scanModeApp 2 scanModeUsed 2 [appScanStats com.google.uid.shared:10125]]
+12-28 01:46:20.038  1107  1138 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+12-28 01:46:20.038  1107  1138 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-28 01:46:20.038  1107  1383 D BtGatt.ScanManager: handling starting scan
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(268)] ScanFilterEnable in shim layer
+12-28 01:46:20.039  1107  1329 D BtGatt.GattService: onScanFilterEnableDisabled() - clientIf=2, status=0, action=1
+12-28 01:46:20.039  1107  1329 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-28 01:46:20.039  1107  1329 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-28 01:46:20.039  1107  1329 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-28 01:46:20.039  1107  1383 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-28 01:46:20.039  1107  1329 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-28 01:46:20.039  1107  1329 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-28 01:46:20.039  1107  1329 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-28 01:46:20.039  1107  1329 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-28 01:46:20.039  1107  1383 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-28 01:46:20.039  1107  1329 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-28 01:46:20.039  1107  1329 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-28 01:46:20.039  1107  1329 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-28 01:46:20.039  1107  1329 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-28 01:46:20.039  1107  1383 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-28 01:46:20.039  1107  1329 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-28 01:46:20.039  1107  1329 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-28 01:46:20.039  1107  1329 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-28 01:46:20.039  1107  1329 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-28 01:46:20.039  1107  1383 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-28 01:46:20.039  1107  1329 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-28 01:46:20.039  1107  1329 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(243)] ScanFilterAdd in shim layer
+12-28 01:46:20.039  1107  1329 D BtGatt.GattService: onScanFilterConfig() - clientIf=2, action = 0 status = 0, filterType=0, availableSpace=0
+12-28 01:46:20.039  1107  1329 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-28 01:46:20.039  1107  1383 D BtGatt.ScanManager: configureFilterParamter 500 10000 1 0
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(204)] ScanFilterParamSetup in shim layer
+12-28 01:46:20.039  1107  1329 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=2, status=0, action=0, availableSpace=0
+12-28 01:46:20.039  1107  1329 D BtGatt.ScanManager: callback done for scannerId - 2 status - 0
+12-28 01:46:20.039  1107  1383 D BtGatt.ScanManager: start gattClientScanNative from startRegularScan()
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer started
+12-28 01:46:20.039  1107  1383 D BtGatt.ScanManager: configureRegularScanParams() - queue=2
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer stopped
+12-28 01:46:20.039  1107  1383 D BtGatt.ScanManager: Start gattClientScanNative with old scanMode -1 new scanMode 2 ( in MS: 100 / 100, in scan unit: 160 / 160 ) [ScanClient scanModeApp 2 scanModeUsed 2 [appScanStats com.google.uid.shared:10125]]
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(346)] SetScanParameters in shim layer
+12-28 01:46:20.039  1107  1383 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer started
+12-28 01:46:20.039  1107  1383 D BtGatt.ScanManager: apply scan timeout (600000)to scannerId 2
+12-28 01:46:20.043  5516  5593 E native  : E0000 00:00:1798422380.043723    5593 document-store.cc:1358] Failed to update per-doc-data with usage report
+12-28 01:46:20.050  5516  5593 I Icing   : Usage reports ok 0, Failed Usage reports 1, indexed 0, rejected 0
+12-28 01:46:20.061  1107  1285 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:588 stop_scan: Scanning already stopped, return!
+12-28 01:46:20.061  1107  1285 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:175 register_client: Scheduled address rotation for first client registered
+12-28 01:46:20.061  1107  1285 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:178 register_client: Client registered
+12-28 01:46:20.061  1107  1285 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:193 unregister_client: Client unregistered
+12-28 01:46:20.061  1107  1285 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:197 unregister_client: Cancelled address rotation alarm
+12-28 01:46:20.061  1107  1285 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:588 stop_scan: Scanning already stopped, return!
+12-28 01:46:20.061  1107  1285 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:175 register_client: Scheduled address rotation for first client registered
+12-28 01:46:20.061  1107  1285 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:178 register_client: Client registered
+12-28 01:46:20.061  1107  1329 D BtGatt.GattService: onScanParamSetupCompleted : 0
+12-28 01:46:20.072  5516  5611 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=36
+12-28 01:46:20.083  5516  5593 W Icing   : No valid account for uploading user actions
+12-28 01:46:20.088  5516  5593 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 01:46:20.090  5516  5593 W Icing   : No valid account for uploading user actions
+12-28 01:46:20.093  1136  4900 D SettingsSliceProvider: Built slice (content://android.settings.slices/action/airplane_mode) in: 217
+12-28 01:46:20.101   546   832 D ConnectivityService: reportNetworkConnectivity(100, false) by 10132
+12-28 01:46:20.102  1083  2156 D NetworkMonitor/100: Forcing reevaluation for UID 10132. Dns signal count: 0
+12-28 01:46:20.119  5443  5748 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 01:46:20.128  1182  2132 D EGL_emulation: app_time_stats: avg=2494.53ms min=2494.53ms max=2494.53ms count=1
+12-28 01:46:20.139  1107  1285 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-28 01:46:20.142  1083  5762 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-28 01:46:20.146  1083  5762 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-28 01:46:20.150   358  5764 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-28 01:46:20.150   358  5764 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x78649ba26e10
+12-28 01:46:20.158  1107  1285 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-28 01:46:20.159  5413  5413 I NearbyDiscovery: DiscoveryService created [CONTEXT service_id=265 ]
+12-28 01:46:20.159   358  5765 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-28 01:46:20.160   358  5765 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x78648ba2f5b0
+12-28 01:46:20.162  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.163  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.163  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.164  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.164  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.165  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.165  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.165  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.168  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.168  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.168  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.169  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.169  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.170  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.172  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.172  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.173  1083  5762 D NetworkMonitor/100: PROBE_DNS www.google.com 30ms OK 142.251.154.119,142.251.151.119,142.251.150.119,142.251.156.119,142.251.155.119,142.251.152.119,142.251.153.119,142.251.157.119,2001:4860:4826:7700::,2001:4860:4828:7700::,2001:4860:482a:7700::,2001:4860:482d:7700::,2001:4860:4829:7700::,2001:4860:482c:7700::,2001:4860:482b:7700::,2001:4860:4827:7700::
+12-28 01:46:20.174  1107  1285 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-28 01:46:20.180  5516  5593 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 01:46:20.181  5516  5593 W Icing   : No valid account for uploading user actions
+12-28 01:46:20.182   358  5766 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+12-28 01:46:20.183   358  5768 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 01:46:20.183   358  5768 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x78649ba26e10
+12-28 01:46:20.183   358  5768 I resolv  : doQuery: rcode=0, ancount=8, return value=256
+12-28 01:46:20.183   358  5769 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 01:46:20.183   358  5769 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x78648ba2f5b0
+12-28 01:46:20.183   358  5769 I resolv  : doQuery: rcode=0, ancount=8, return value=160
+12-28 01:46:20.185  1107  1285 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-28 01:46:20.197  1083  5762 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-28 01:46:20.198  5516  5593 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 01:46:20.203  1107  1285 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:1369 on_advertising_filter_complete: Got a Command complete LE_ADV_FILTER, status UNKNOWN_CONNECTION
+12-28 01:46:20.208  1136  4920 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:46:20.217  5516  5516 D CompatibilityChangeReporter: Compat change id reported: 263076149; UID 10125; state: DISABLED
+12-28 01:46:20.228  5516  5593 W Icing   : No valid account for uploading user actions
+12-28 01:46:20.232  1136  4920 D SettingsSliceProvider: Built slice (content://android.settings.slices/action/battery_saver) in: 24
+12-28 01:46:20.234  1083  5763 D TrafficStats: tagSocket(109) with statsTag=0xffffff81, statsUid=-1
+12-28 01:46:20.253  5413  5671 W .gms.persistent: Long monitor contention with owner lowpool[0] (5482) at void bytb.t(boolean, awbu)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):10) waiters=0 in int bytb.l(bysm, aphn) for 399ms
+12-28 01:46:20.258  5413  5413 W ChimeraUtils: Module com.google.android.gms.nearby missing resource null(0)
+12-28 01:46:20.264  1083  5762 D NetworkMonitor/100: PROBE_HTTPS https://www.google.com/generate_204 time=91ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Mon, 28 Dec 2026 01:46:20 GMT], X-Android-Received-Millis=[1798422380260], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798422380246]}
+12-28 01:46:20.265  5413  5413 W ChimeraUtils: Module com.google.android.gms.nearby missing resource null(0)
+12-28 01:46:20.267  1083  5763 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-28 01:46:20.268  1083  5761 D NetworkMonitor/100: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=135ms
+12-28 01:46:20.275   358  5772 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-28 01:46:20.275   358  5772 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x78645ba2d850
+12-28 01:46:20.277   546   832 D ConnectivityService: [100 WIFI] validation passed
+12-28 01:46:20.279   358  5773 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-28 01:46:20.279   358  5773 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x78645ba2cb30
+12-28 01:46:20.279  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.280  1083  1083 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-28 01:46:20.280  1083  5763 D NetworkMonitor/100: PROBE_DNS connectivitycheck.gstatic.com 46ms OK 142.251.150.120,2001:4860:4826:7800::
+12-28 01:46:20.282  5516  5593 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 01:46:20.287  5413  5441 I NearbySharing: A new client has bound to the NearbySharingService ClientBridge for calling package com.google.android.gms [CONTEXT service_id=194 ]
+12-28 01:46:20.287  5413  5486 I NearbySharing: Fast Initiation Scanning has started [CONTEXT service_id=194 ]
+12-28 01:46:20.287  5413  5486 I NearbySharing: Dismissing HUN as there's no device nearby. [CONTEXT service_id=194 ]
+12-28 01:46:20.287  5413  5486 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-28 01:46:20.288   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 01:46:20.290  5443  5748 I Gralloc4: mapper 4.x is not supported
+12-28 01:46:20.292   358  5774 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+12-28 01:46:20.297   358  5775 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 01:46:20.297   358  5775 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x78645ba2d850
+12-28 01:46:20.297   358  5775 I resolv  : doQuery: rcode=0, ancount=1, return value=75
+12-28 01:46:20.300  5413  5413 D BluetoothAdapter: registerBluetoothConnectionCallback()
+12-28 01:46:20.304  5413  5413 I NearbyShared: BTConnStateMgr: BluetoothConnectionCallback registered.
+12-28 01:46:20.306  5516  5516 D BoundBrokerSvc: onBind: Intent { act=com.google.android.mdh.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-28 01:46:20.309   358  5776 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 01:46:20.309   358  5776 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x78645ba2cb30
+12-28 01:46:20.310   358  5776 I resolv  : doQuery: rcode=0, ancount=1, return value=63
+12-28 01:46:20.310  5516  5516 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.mdh.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-28 01:46:20.312  1083  5763 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-28 01:46:20.336  5516  5516 D BoundBrokerSvc: onBind: Intent { act=com.google.android.mdh.service.listener.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-28 01:46:20.337  5413  5595 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-28 01:46:20.339  5516  5516 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.mdh.service.listener.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-28 01:46:20.344  1136  5731 D WifiSlice: calling uid name : com.google.android.settings.intelligence
+12-28 01:46:20.355  5516  5593 W Icing   : No valid account for uploading user actions
+12-28 01:46:20.364  5516  5516 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.findmydevice.spot.service.management.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-28 01:46:20.364  5516  5516 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.findmydevice.spot.service.management.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-28 01:46:20.365  5413  5486 I NearbySharing: Not allowed to auto turn on device settings. [CONTEXT service_id=194 ]
+12-28 01:46:20.365  5413  5486 I NearbySharing: A ReceiveSurface(BACKGROUND) has been registered [CONTEXT service_id=194 ]
+12-28 01:46:20.365  5413  5413 I NearbyFastPair: NearbyAppHelper: Check Mainline Tethering module version code. [CONTEXT service_id=265 ]
+12-28 01:46:20.368  5413  5486 I NearbySharing: Stopping advertising because Nearby Sharing is disabled. [CONTEXT service_id=194 ]
+12-28 01:46:20.370  5413  5413 I NearbyFastPair: NearbyAppHelper: Tethering package version code: 340818080 [CONTEXT service_id=265 ]
+12-28 01:46:20.371  5413  5486 I NearbySharing: Failed to scan for fast initiation because we're already scanning with isHighPowerAllowed=false. [CONTEXT service_id=194 ]
+12-28 01:46:20.371  5413  5486 I NearbySharing: Dismissing HUN as there's no device nearby. [CONTEXT service_id=194 ]
+12-28 01:46:20.371  5413  5486 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-28 01:46:20.375  5516  5516 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.findmydevice.spot.service.locationreport.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-28 01:46:20.375  5516  5516 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.findmydevice.spot.service.locationreport.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-28 01:46:20.377  5413  5483 W GmsClient: unable to connect to service: com.google.android.gms.home.service.START on com.google.android.gms
+12-28 01:46:20.379  5516  5516 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-28 01:46:20.380  5516  5516 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-28 01:46:20.384  5413  5756 I NearbyFastPair: DynamicSupportModule: onSupportStateUpdate start [CONTEXT service_id=265 ]
+12-28 01:46:20.385   546  1922 D WifiNl80211Manager: Scan result ready event
+12-28 01:46:20.385   546  1922 D WifiNative: Scan result ready event
+12-28 01:46:20.386  5413  5756 I NearbyFastPair: DynamicSupportModule: onSupportStateUpdate end [CONTEXT service_id=265 ]
+12-28 01:46:20.386  5413  5756 I NearbyFastPair: DynamicSupportModule: onSupportStateUpdate start [CONTEXT service_id=265 ]
+12-28 01:46:20.386  5413  5756 I NearbyFastPair: DynamicSupportModule: onSupportStateUpdate end [CONTEXT service_id=265 ]
+12-28 01:46:20.390  5516  5593 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 01:46:20.391  5413  5486 I NearbySharing: Broadcasting NearbySharing state change. [CONTEXT service_id=194 ]
+12-28 01:46:20.394  5413  5486 I NearbySharing: Not allowed to auto turn on device settings. [CONTEXT service_id=194 ]
+12-28 01:46:20.405  5516  5634 I LocationHistory: [IntentOperation] Module is disabled [CONTEXT service_id=314 ]
+12-28 01:46:20.412  5413  5486 W NearbySharing: Cannot get discovered share targets on DisabledNearbySharingProvider. [CONTEXT service_id=194 ]
+12-28 01:46:20.412  5413  5486 I NearbySharing: A SendSurface(BACKGROUND) has been registered [CONTEXT service_id=194 ]
+12-28 01:46:20.416  5413  5770 I NearbyDiscovery: FastPair: HeadsetPieceImage, grant permission files:0 [CONTEXT service_id=265 ]
+12-28 01:46:20.418  5413  5770 I NearbyDiscovery: FastPairController: Skip event stream initialization, fast pair is disabled [CONTEXT service_id=265 ]
+12-28 01:46:20.423  1083  5763 D NetworkMonitor/100: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=139ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Mon, 28 Dec 2026 01:46:20 GMT], X-Android-Received-Millis=[1798422380423], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798422380329]}
+12-28 01:46:20.434  5413  5506 I GmsCoreVoilaTileGrpc: grpc compression enabled: gzip
+12-28 01:46:20.434  5413  5673 I AlarmManager: set [name: SystemMemoryCache type: 2 triggerAtMillis: 315360099422 windowMillis: -1 intervalMillis: 0]
+12-28 01:46:20.434  5413  5738 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-28 01:46:20.434  5413  5486 I NearbySharing: Stopping scanning because Nearby Sharing is disabled. [CONTEXT service_id=194 ]
+12-28 01:46:20.434  5413  5486 I NearbySharing: Failed to stop scanning because we're not scanning. [CONTEXT service_id=194 ]
+12-28 01:46:20.434  5413  5505 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-28 01:46:20.436  5413  5486 I NearbySharing: Can't stop advertising FastInitiation. Not advertising. [CONTEXT service_id=194 ]
+12-28 01:46:20.446  5413  5486 I NearbySharing: Stopping Fast Init advertisement because we're not scanning in the foreground. [CONTEXT service_id=194 ]
+12-28 01:46:20.450  5413  5595 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-28 01:46:20.450  5413  5537 I GCoreUlr: WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction android.location.PROVIDERS_CHANGED
+12-28 01:46:20.463  5413  5486 I NearbySharing: Stopping advertising because Nearby Sharing is disabled. [CONTEXT service_id=194 ]
+12-28 01:46:20.469  5516  5593 W Icing   : No valid account for uploading user actions
+12-28 01:46:20.481  5413  5505 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-28 01:46:20.492  5413  5506 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10125; state: DISABLED
+12-28 01:46:20.493  5413  5595 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-28 01:46:20.498  5413  5486 I NearbySharing: Failed to scan for fast initiation because we're already scanning with isHighPowerAllowed=false. [CONTEXT service_id=194 ]
+12-28 01:46:20.501  5413  5486 I NearbySharing: Dismissing HUN as there's no device nearby. [CONTEXT service_id=194 ]
+12-28 01:46:20.502  5413  5486 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-28 01:46:20.514  5413  5486 I NearbySharing: Broadcasting NearbySharing state change. [CONTEXT service_id=194 ]
+12-28 01:46:20.525  5516  5593 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 01:46:20.527  5443  5443 I Choreographer: Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-28 01:46:20.528   546   993 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10192 pid=0
+12-28 01:46:20.529   546   993 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10192 => denied (95 us)
+12-28 01:46:20.529   546   993 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10192 pid=0
+12-28 01:46:20.529   546   993 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10192 => denied (40 us)
+12-28 01:46:20.529   546   993 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10192 pid=0
+12-28 01:46:20.529   546   993 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10192 => denied (45 us)
+12-28 01:46:20.552   546   563 W ziparchive: Unable to open '/data/app/~~sp8udIqH-K_zOy7Mch6SZA==/com.drbadr.myclinic.demo-dOICMebO6Pgrx9Y_7VjN8Q==/base.dm': No such file or directory
+12-28 01:46:20.559  5443  5470 I OpenGLRenderer: Davey! duration=765ms; Flags=1, FrameTimelineVsyncId=9795, IntendedVsync=98782914513, Vsync=98782914513, InputEventId=0, HandleInputStart=98792895282, AnimationStart=98792901160, PerformTraversalsStart=98792902873, DrawStart=99369918297, FrameDeadline=98799581179, FrameInterval=98792745149, FrameStartTime=16666666, SyncQueued=99375083244, SyncStart=99376220480, IssueDrawCommandsStart=99376855611, SwapBuffers=99400021054, FrameCompleted=99549703540, DequeueBufferDuration=3706, QueueBufferDuration=257832, GpuCompleted=99549703540, SwapBuffersCompleted=99542282800, DisplayPresentTime=0, CommandSubmissionCompleted=99400021054,
+12-28 01:46:20.560  5413  5770 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-28 01:46:20.560  5413  5770 I NearbyDiscovery: DiscoveryController, showNotification, itemSize=0 [CONTEXT service_id=265 ]
+12-28 01:46:20.560  5413  5770 I NearbyDiscovery: Show notifications: 0 total, no changes since last shown, no-op. [CONTEXT service_id=265 ]
+12-28 01:46:20.564  5413  5674 I NearbyShared: FastPairSlice: enableBindServiceForDiscoveryItem called, isBind = false
+12-28 01:46:20.585  5413  5537 I GCoreUlr: WorldUpdater:android.location.PROVIDERS_CHANGED: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-28 01:46:20.586   546   563 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +1s407ms
+12-28 01:46:20.593  5413  5537 I GCoreUlr: Unbound from all signal providers.
+12-28 01:46:20.595  1182  1227 I ImeTracker: com.google.android.apps.nexuslauncher:3dabe722: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 01:46:20.599   546  1920 I ImeTracker: com.google.android.apps.nexuslauncher:3dabe722: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 01:46:20.605  1182  2361 D OneSearchSuggestProvider: Shut down the binder channel
+12-28 01:46:20.608  5413  5482 W .gms.persistent: Long monitor contention with owner netscheduler-queue-handler (5671) at void bytb.o(int)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4) waiters=0 in void bytb.u(byps, int) for 356ms
+12-28 01:46:20.658  1931  2529 I PBSessionCacheImpl: Deleted sessionId[8494426235257403] from persistence.
+12-28 01:46:20.700  1182  2466 I IPCThreadState: oneway function results for code 2 on binder at 0x7f134197eeb0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-28 01:46:20.790  1931  2492 I A       : Using proto config with mendel
+12-28 01:46:20.793  1931  2492 I A       : Using proto config with mendel
+12-28 01:46:20.793  1931  2492 W SearchServiceCore: Abort, client detached.
+12-28 01:46:20.798   546  2256 W system_server: Long monitor contention with owner appscheduling.default (631) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int)(ActivityManagerService.java:13404) waiters=1 in int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int) for 200ms
+12-28 01:46:20.845  5413  5482 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.phenotype.service.sync.PhenotypeConfigurator started execution. cause:3 exec_start_elapsed_seconds: 99 [CONTEXT service_id=218 ]
+12-28 01:46:20.850  5516  5627 I NearbyDiscovery: FastPairSlice: Created under nearby module. [CONTEXT service_id=265 ]
+12-28 01:46:20.882  5413  5441 I FontLog : Updating from directory version 0 to 25 from disk [CONTEXT service_id=132 ]
+12-28 01:46:20.901  5443  5443 W r.myclinic.demo: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-28 01:46:20.901  5443  5443 W r.myclinic.demo: Common causes for lock verification issues are non-optimized dex code
+12-28 01:46:20.901  5443  5443 W r.myclinic.demo: and incorrect proguard optimizations.
+12-28 01:46:20.901  5443  5443 W r.myclinic.demo: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-28 01:46:20.901  5443  5443 W r.myclinic.demo: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-28 01:46:20.901  5443  5443 W r.myclinic.demo: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-28 01:46:20.903  5443  5443 W r.myclinic.demo: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-28 01:46:20.942   546  1920 D ConnectivityService: requestNetwork for uid/pid:10156/1871 activeRequest: null callbackRequest: 139 [NetworkRequest [ REQUEST id=140, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-28 01:46:20.945   546   832 D ConnectivityService: NetReassign [140 : null → 100] [c 0] [a 1] [i 0]
+12-28 01:46:20.952  1756  1756 D AugmentedAutofillService: handleOnConnected(): debug=true, verbose=false
+12-28 01:46:20.959   546   825 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=140, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+12-28 01:46:20.959   546   825 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=140, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+12-28 01:46:20.959   546   825 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=140, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+12-28 01:46:20.959   546   825 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=140, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 10156 RequestorPkg: com.google.android.apps.youtube.music UnderlyingNetworks: Null] ]
+12-28 01:46:20.961  5413  5486 I FontLog : Using directory in FlatBuffer format [CONTEXT service_id=132 ]
+12-28 01:46:20.962  5413  5441 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-28 01:46:20.963  5413  5441 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-28 01:46:20.967  1756  2646 I AiAiAutofill: Connected AiAiAugmentedAutofillService.
+12-28 01:46:20.986  5516  5627 D CompatibilityChangeReporter: Compat change id reported: 3400644; UID 10125; state: DISABLED
+12-28 01:46:20.996  5413  5441 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-28 01:46:21.015  5413  5441 I FontLog : Pulling font file for id = 1, cache size = 1 [CONTEXT service_id=132 ]
+12-28 01:46:21.019  5413  5506 W GLSUser : [DeviceKeyStore] Cannot load key: Device key file not found.
+12-28 01:46:21.031  5413  5783 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService started execution. cause:3 exec_start_elapsed_seconds: 99 [CONTEXT service_id=218 ]
+12-28 01:46:21.042  5413  5441 I FontLog : Pulling font file for id = 1, cache size = 1 [CONTEXT service_id=132 ]
+12-28 01:46:21.050  5413  5537 I GCoreUlr: WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction android.location.PROVIDERS_CHANGED
+12-28 01:46:21.051  5516  5627 I FastPair: ServiceBindHelper.onSlicePinned, pin slice, uri = content://com.google.android.gms.nearby.fastpair/method_bind_service_for_discovery_item?is_bind=false
+12-28 01:46:21.060  5413  5537 I GCoreUlr: WorldUpdater:android.location.PROVIDERS_CHANGED: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-28 01:46:21.065  5413  5537 I GCoreUlr: Unbound from all signal providers.
+12-28 01:46:21.072  5516  5593 I GCM-GMS : Registering GMS for direct boot.
+12-28 01:46:21.123  5413  5413 I GCoreUlr: Unbound from all signal providers.
+12-28 01:46:21.123  5413  5413 I GCoreUlr: Stopping handler for UlrDispSvcFast
+12-28 01:46:21.187  5443  5443 I Choreographer: Skipped 36 frames!  The application may be doing too much work on its main thread.
+12-28 01:46:21.283   901   952 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@69ba4a9
+12-28 01:46:21.290   546  1922 W InputManager-JNI: Input channel object '495389a Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-28 01:46:21.295  5516  5626 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-28 01:46:21.332  2751  5797 W DG      : [flow devicekey] DroidGuardRunner.newVmProcessForFastSignalCollection(): Fast program not found [CONTEXT service_id=25 ]
+12-28 01:46:21.405   358  5806 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10125 0}
+12-28 01:46:21.405   358  5807 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 01:46:21.405   358  5807 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x78648ba35550
+12-28 01:46:21.405   358  5807 I resolv  : doQuery: rcode=0, ancount=2, return value=93
+12-28 01:46:21.411   358  5808 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 01:46:21.411   358  5808 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x78645ba2c0b0
+12-28 01:46:21.411   358  5808 I resolv  : doQuery: rcode=0, ancount=2, return value=81
+12-28 01:46:21.414  5413  5537 D TrafficStats: tagSocket(171) with statsTag=0x30000407, statsUid=-1
+12-28 01:46:21.433  5516  5516 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.constellation.service.START pkg=com.google.android.gms }
+12-28 01:46:21.438  5413  5413 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.semanticlocation.service.START_ODLH pkg=com.google.android.gms }
+12-28 01:46:21.453  5413  5413 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.auth.account.data.service.START pkg=com.google.android.gms }
+12-28 01:46:21.488  5516  5516 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.asterism.service.START pkg=com.google.android.gms }
+12-28 01:46:21.489  5516  5516 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.wallet.service.BIND pkg=com.google.android.gms }
+12-28 01:46:21.489  5516  5516 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.pay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-28 01:46:21.526  5413  5537 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-28 01:46:21.526  5413  5537 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-28 01:46:21.526  5413  5537 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-28 01:46:21.572  1673  1673 W .apps.wellbeing: Long monitor contention with owner GoogleApiHandler (1712) at boolean hiv.d(hiu, android.content.ServiceConnection)(PG:13) waiters=0 in void hiw.onServiceConnected(android.content.ComponentName, android.os.IBinder) for 126ms
+12-28 01:46:21.594  5413  5413 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.bootcount.service.START pkg=com.google.android.gms }
+12-28 01:46:21.622  1871  2803 W YouTubeMusic: Invalid playback type; streaming data is not playable
+12-28 01:46:21.637  5413  5413 D BoundBrokerSvc: onRebind: Intent { act=com.google.android.gms.clearcut.bootcount.service.START pkg=com.google.android.gms }
+12-28 01:46:21.670  1931  1931 W earchbox:search: Long monitor contention with owner GoogleApiHandler (2287) at boolean com.google.android.gms.common.internal.aj.b(com.google.android.gms.common.internal.af, android.content.ServiceConnection, java.lang.String, java.util.concurrent.Executor)(PG:13) waiters=0 in void com.google.android.gms.common.internal.ah.onServiceConnected(android.content.ComponentName, android.os.IBinder) for 150ms
+12-28 01:46:21.688  5516  5626 I Icing   : Indexing done com.google.android.gms-apps
+12-28 01:46:21.689  1871  1871 E Widget.RecentlyPlayed: Filling bundle but recently played items are EMPTY.
+12-28 01:46:21.693  5307  5307 W ogle.android.gm: Long monitor contention with owner GoogleApiHandler (5353) at boolean rid.b(ric, android.content.ServiceConnection, java.lang.String)(PG:10) waiters=0 in void rie.onServiceConnected(android.content.ComponentName, android.os.IBinder) for 246ms
+12-28 01:46:21.697  2751  5797 W id.gms.unstable: Long monitor contention with owner GoogleApiHandler (3167) at java.util.Map cvdh.c()(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6) waiters=0 in java.util.Map cvdh.c() for 354ms
+12-28 01:46:21.705  1931  3366 W A       : [Download] response code: 400
+12-28 01:46:21.723  5413  5537 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-28 01:46:21.724  5413  5537 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-28 01:46:21.724  5413  5537 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-28 01:46:21.736  5137  5145 I s.messaging:rcs: Background concurrent copying GC freed 50045(3173KB) AllocSpace objects, 22(868KB) LOS objects, 49% free, 4087KB/8175KB, paused 29us,10us total 272.096ms
+12-28 01:46:21.740  5516  5516 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.wallet.service.BIND pkg=com.google.android.gms }
+12-28 01:46:21.740  5516  5516 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.wallet.service.BIND pkg=com.google.android.gms }
+12-28 01:46:21.787  5516  5611 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=AMBIENT_ASSISTANT serviceId=32
+12-28 01:46:21.806  5516  5626 W Icing   : No valid account for uploading user actions
+12-28 01:46:21.813  5516  5626 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 01:46:21.859   546  2425 I RemoteProvisionSysSvc: getRegistration(android.hardware.security.keymint.IRemotelyProvisionedComponent/default)
+12-28 01:46:21.872   546   546 I RegistrationProxy: onServiceConnected: com.android.rkpdapp.service.RemoteProvisioningService
+12-28 01:46:21.890   546  2425 I RegistrationProxy: IGetRegistrationCallback.onSuccess
+12-28 01:46:21.892   546  2252 I RemoteProvisionSysSvc: Fetching key 10125 for client 243908113
+12-28 01:46:21.892   546  2252 I RegistrationProxy: getKeyAsync operation started with callback 179653494
+12-28 01:46:21.892  3821  3882 I RkpdRegistrationBinder: Key requested for : android.hardware.security.keymint.IRemotelyProvisionedComponent/default, clientUid: 1017, keyId: 10125, callback: 11777002
+12-28 01:46:21.906  3821  3882 I RkpdRegistrationBinder: Key successfully assigned to client
+12-28 01:46:21.911   546   546 I RemoteProvisionSysSvc: Successfully fetched key for client 243908113
+12-28 01:46:21.926  5413  5433 I .gms.persistent: Background concurrent copying GC freed 748437(35MB) AllocSpace objects, 71(1956KB) LOS objects, 49% free, 13MB/26MB, paused 1.982ms,21us total 594.743ms
+12-28 01:46:21.992  5516  5593 I GCM-GMS : Got GMS direct boot token.
+12-28 01:46:21.992  2751  5797 W SystemServiceRegistry: No service published for: persistent_data_block
+12-28 01:46:22.014  5413  5770 I Nearby  : is blocked device type false, isAuto=false, isIot=false, isLatchsky=false, isChinaWearable=false, isTv=false, isWearable=false (supportWearOs=false), isChromeOsDevice=false (supportChromeOs=false) [CONTEXT service_id=49 ]
+12-28 01:46:22.015  5413  5770 I NearbyDiscovery: DiscoveryController, showNotification, itemSize=0 [CONTEXT service_id=265 ]
+12-28 01:46:22.015  5413  5770 I NearbyDiscovery: Show notifications: 0 total, no changes since last shown, no-op. [CONTEXT service_id=265 ]
+12-28 01:46:22.015  5413  5482 I NearbyShared: FastPairSlice: enableBindServiceForDiscoveryItem called, isBind = false
+12-28 01:46:22.022  5516  5815 I FastPair: ServiceBindHelper.onSlicePinned, slice already pinned, uri = content://com.google.android.gms.nearby.fastpair/method_bind_service_for_discovery_item?is_bind=false
+12-28 01:46:22.054  2751  5797 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-28 01:46:22.055  2751  5797 W libc    : Access denied finding property "service.adb.tls.port"
+12-28 01:46:22.049  2751  2751 W binder:2751_9: type=1400 audit(0.0:117): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-28 01:46:22.068  5413  5435 W System  : A resource failed to call close.
+12-28 01:46:22.053  2751  2751 W binder:2751_9: type=1400 audit(0.0:118): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-28 01:46:22.106  5413  5537 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.gcm.gmsproc.GcmInGmsTaskService finished executing. cause:3 result: 1 elapsed_millis: 1579 uptime_millis: 1579 exec_start_elapsed_seconds: 99 [CONTEXT service_id=218 ]
+12-28 01:46:22.173  5413  5674 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:5 exec_start_elapsed_seconds: 101 [CONTEXT service_id=218 ]
+12-28 01:46:22.263  5443  5471 I OpenGLRenderer: Davey! duration=1670ms; Flags=0, FrameTimelineVsyncId=10032, IntendedVsync=99599581147, Vsync=100199581123, InputEventId=0, HandleInputStart=100215712159, AnimationStart=100215716896, PerformTraversalsStart=100215719080, DrawStart=100807049207, FrameDeadline=99616247813, FrameInterval=100207826540, FrameStartTime=16666666, SyncQueued=100832765887, SyncStart=100832821726, IssueDrawCommandsStart=100832887463, SwapBuffers=101137537854, FrameCompleted=101269729923, DequeueBufferDuration=3195, QueueBufferDuration=171935, GpuCompleted=101269729923, SwapBuffersCompleted=101265721356, DisplayPresentTime=0, CommandSubmissionCompleted=101137537854,
+12-28 01:46:22.343  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9de80b8 in: PAUSED
+12-28 01:46:22.343  5443  5443 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@9de80b8
+12-28 01:46:22.350   425   425 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 01:46:22.361   901   953 D SplashScreenView: Build android.window.SplashScreenView{f3f0bbc V.E...... ......ID 0,0-0,0}
+12-28 01:46:22.361   901   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 01:46:22.361   901   953 D SplashScreenView: Branding: view: android.view.View{2d37745 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 01:46:22.380  5413  5739 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-28 01:46:22.385   359   359 D Zygote  : Forked child process 5823
+12-28 01:46:22.390  5823  5823 I linic.demo.test: Late-enabling -Xcheck:jni
+12-28 01:46:22.435  5823  5823 I linic.demo.test: Using CollectorTypeCC GC.
+12-28 01:46:22.438  5823  5823 W linic.demo.test: Unexpected CPU variant for x86: x86_64.
+12-28 01:46:22.438  5823  5823 W linic.demo.test: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 01:46:22.467   435   450 I adbd    : jdwp connection from 5823
+12-28 01:46:22.627   546  1920 W system_server: Long monitor contention with owner android.anim (567) at void com.android.server.wm.WindowSurfacePlacer$Traverser.run()(WindowSurfacePlacer.java:58) waiters=1 in android.app.ActivityTaskManager$RootTaskInfo com.android.server.wm.ActivityTaskManagerService.getRootTaskInfo(int, int) for 177ms
+12-28 01:46:22.661  5413  5735 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-28 01:46:22.663  5413  5735 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-28 01:46:22.677  5823  5823 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10193; state: ENABLED
+12-28 01:46:22.677  5823  5823 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10193; state: ENABLED
+12-28 01:46:22.706  5413  5735 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-28 01:46:22.711  5823  5823 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-28 01:46:22.716  5413  5742 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-28 01:46:22.742  5413  5739 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-28 01:46:22.752  5823  5823 D nativeloader: Configuring clns-6 for other apk /system/framework/android.test.mock.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/data/app/~~Isp2TK6OEK_K9UxQWvAFgg==/com.drbadr.myclinic.demo.test-EOLTETJk6X2wTLPwY8rKtw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.drbadr.myclinic.demo.test
+12-28 01:46:22.752  5823  5823 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-28 01:46:22.816  5823  5823 D nativeloader: Configuring clns-7 for other apk /system/framework/android.test.runner.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/data/app/~~Isp2TK6OEK_K9UxQWvAFgg==/com.drbadr.myclinic.demo.test-EOLTETJk6X2wTLPwY8rKtw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.drbadr.myclinic.demo.test
+12-28 01:46:22.817  5823  5823 W ziparchive: Unable to open '/data/app/~~Isp2TK6OEK_K9UxQWvAFgg==/com.drbadr.myclinic.demo.test-EOLTETJk6X2wTLPwY8rKtw==/base.dm': No such file or directory
+12-28 01:46:22.817  5823  5823 W ziparchive: Unable to open '/data/app/~~Isp2TK6OEK_K9UxQWvAFgg==/com.drbadr.myclinic.demo.test-EOLTETJk6X2wTLPwY8rKtw==/base.dm': No such file or directory
+12-28 01:46:22.881  5823  5823 D nativeloader: Configuring clns-8 for other apk /data/app/~~Isp2TK6OEK_K9UxQWvAFgg==/com.drbadr.myclinic.demo.test-EOLTETJk6X2wTLPwY8rKtw==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~Isp2TK6OEK_K9UxQWvAFgg==/com.drbadr.myclinic.demo.test-EOLTETJk6X2wTLPwY8rKtw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.drbadr.myclinic.demo.test
+12-28 01:46:22.999  5413  5673 E bwel    : Phenotype registration failed [CONTEXT service_id=51 ]
+12-28 01:46:22.999  5413  5673 E bwel    : java.util.concurrent.TimeoutException: Timed out waiting for Task
+12-28 01:46:22.999  5413  5673 E bwel    : 	at cfsz.o(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-28 01:46:22.999  5413  5673 E bwel    : 	at bwel.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
+12-28 01:46:22.999  5413  5673 E bwel    : 	at com.google.android.gms.phenotype.sync.HeterodyneSyncTaskChimeraService.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-28 01:46:22.999  5413  5673 E bwel    : 	at com.google.android.gms.phenotype.sync.HeterodyneSyncTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):10)
+12-28 01:46:22.999  5413  5673 E bwel    : 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-28 01:46:22.999  5413  5673 E bwel    : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-28 01:46:22.999  5413  5673 E bwel    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-28 01:46:22.999  5413  5673 E bwel    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-28 01:46:22.999  5413  5673 E bwel    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:46:22.999  5413  5673 E bwel    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:46:22.999  5413  5673 E bwel    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-28 01:46:22.999  5413  5673 E bwel    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:46:23.014  5823  5823 V GraphicsEnvironment: Currently set values for:
+12-28 01:46:23.014  5823  5823 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-28 01:46:23.014  5823  5823 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-28 01:46:23.014  5823  5823 V GraphicsEnvironment: ANGLE GameManagerService for com.drbadr.myclinic.demo.test: false
+12-28 01:46:23.014  5823  5823 V GraphicsEnvironment: com.drbadr.myclinic.demo.test is not listed in per-application setting
+12-28 01:46:23.014  5823  5823 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-28 01:46:23.126  5823  5823 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10193; state: DISABLED
+12-28 01:46:23.130  5823  5847 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-28 01:46:23.131  5823  5847 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-28 01:46:23.132  5823  5847 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-28 01:46:23.135  5413  5433 I .gms.persistent: Background young concurrent copying GC freed 239265(13MB) AllocSpace objects, 2(40KB) LOS objects, 50% free, 13MB/26MB, paused 1.412ms,20us total 219.415ms
+12-28 01:46:23.149  5823  5823 W OpenGLRenderer: Unknown dataspace 0
+12-28 01:46:23.214   425   441 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10193 pid=0
+12-28 01:46:23.214   425  1174 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10193 pid=5823
+12-28 01:46:23.214   425   441 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10193 => denied (205 us)
+12-28 01:46:23.214   425  1174 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10193 => denied (186 us)
+12-28 01:46:23.214   425   441 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10193 pid=0
+12-28 01:46:23.214   425   441 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10193 => denied (70 us)
+12-28 01:46:23.214   425   441 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10193 pid=0
+12-28 01:46:23.214   425   441 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10193 => denied (71 us)
+12-28 01:46:23.221   425  1174 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10193 pid=5823
+12-28 01:46:23.221   425  1174 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10193 => denied (7026 us)
+12-28 01:46:23.274  1107  1383 D BtGatt.ScanManager: uid 10125 isForeground true scanMode -1
+12-28 01:46:23.274  1107  1383 D BtGatt.ScanManager: uid 10125 isForeground true scanMode 2
+12-28 01:46:23.274  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9de80b8 in: STOPPED
+12-28 01:46:23.274  5443  5443 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@9de80b8
+12-28 01:46:23.282  5823  5845 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 01:46:23.313  5443  5443 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@9de80b8 in: DESTROYED
+12-28 01:46:23.313  5443  5443 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-28 01:46:23.314  5443  5443 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@cd5e365
+12-28 01:46:23.317   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 01:46:23.318  5823  5845 I Gralloc4: mapper 4.x is not supported
+12-28 01:46:23.321   546   620 W InputManager-JNI: Input channel object '577450b com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-28 01:46:23.446   358  5853 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10125 0}
+12-28 01:46:23.449  2751  5797 D TrafficStats: tagSocket(117) with statsTag=0x1809, statsUid=-1
+12-28 01:46:23.457  5443  5682 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@4eecd2b]
+12-28 01:46:23.498  2751  5797 D TrafficStats: tagSocket(117) with statsTag=0x1809, statsUid=-1
+12-28 01:46:23.499  5443  5682 I TestRunner: finished: the_doctor_still_sees_everything(com.drbadr.myclinic.AssistantBookCheckinTest)
