@@ -94,9 +94,29 @@ abstract class LayoutTestBase {
 
     private fun shotsDir(): File = File(evidenceDir(), "layout-shots")
 
+    /**
+     * ملف التشخيص اللي بيتسحب مع الـartifact: `results/layout/layout-evidence/bookings-dump.txt`
+     * (gate/device-lane.sh بيسحب `files/layout-evidence` كلها من الجهاز).
+     *
+     * ليه ملف مش `println`: `testLogging.showStandardStreams` مش مفتوح في اللين، فأي طباعة
+     * على stdout بتضيع قبل ما حد يقراها — وتشخيص بيضيع أسوأ من مفيش تشخيص، لأنه بيسيب
+     * الشك شك.
+     */
+    private fun dumpFile(): File = File(evidenceDir(), "bookings-dump.txt")
+
+    /** سطر في ملف التشخيص، بيتكتب على الجهاز وبيفضل في الـartifact. */
+    protected fun dump(text: String) {
+        runCatching {
+            dumpFile().parentFile?.mkdirs()
+            dumpFile().appendText(text.trimEnd() + "\n")
+        }
+    }
+
     protected fun problem(what: String) {
         problems += what
         log("LAYOUTCHECK FAIL $what")
+        // نفس السبب في ملف الـartifact: اللوج بيتقرا من ملف تاني، والاتنين لازم يقولوا نفس الحكاية.
+        dump("PROBLEM $what")
     }
 
     /**

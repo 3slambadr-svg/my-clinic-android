@@ -20,6 +20,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.MainActivity
 import org.junit.Rule
+import java.io.File
 
 /**
  * القاعدة المشتركة لاختبارات «المقاطعة والضغط السريع».
@@ -134,20 +135,59 @@ open class ClinicStressBase {
         rule.waitForIdle()
     }
 
-    protected fun openBookings() {
-        openHome()
-        tapTab("الحجوزات")
-        // تشخيص: «الحجوزات» بتوصل فين فعلًا. النصوص والتاجات على الشاشة **قبل** الانتظار.
-        // التاج `bookings_new` في BookingsScreen.kt:262 من غير أي شرط صلاحية، فغيابه بعد
-        // الدوسة معناه واحد من تلاتة: المسار مش Bookings، أو شاشة فشل (App.kt:948)،
-        // أو الدوسة ماضاعتش للتاب — والطباعة دي هي اللي بتفرّق بينهم في اللوج.
-        val onScreen = texts()
+    /**
+     * ملف التشخيص في `files/layout-evidence` — نفس المجلد اللي `gate/device-lane.sh` بيسحبه
+     * من الجهاز، فبيوصل الـartifact زي `results/layout/layout-evidence/bookings-dump.txt`.
+     *
+     * ليه ملف مش `println`: `testLogging.showStandardStreams` مش مفتوح في اللين، فالسطر
+     * اللي على stdout بيضيع — والتشخيص اللي بيضيع بيسيب السؤال مفتوح زي ما هو.
+     */
+    private fun dump(text: String) {
+        runCatching {
+            val dir = File(
+                InstrumentationRegistry.getInstrumentation().targetContext.filesDir,
+                "layout-evidence"
+            )
+            dir.mkdirs()
+            File(dir, "bookings-dump.txt").appendText(text.trimEnd() + "\n")
+        }
+    }
+
+    /**
+     * اللي على الشاشة دلوقتي، بالحرف: النصوص، التاجات، وآخر مسار اتسجّل.
+     *
+     * المسار بيتقري من الـprefs (`clinic` ← `last_route` = "uid|route")، اللي
+     * `AppState.open()` بيكتبه مع كل انتقال — `MainActivity.appState` خاص مش بيتقري
+     * من التست، والـprefs هي الطريق اللي مش محتاج لمس كود التطبيق. (كتابة `apply()`
+     * غير متزامنة، فالسطر ده دليل مش إثبات.)
+     */
+    private fun screenDump(): String {
         val tags = runCatching {
             rule.onAllNodes(anything(), useUnmergedTree = true).fetchSemanticsNodes()
                 .mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }
         }.getOrDefault(emptyList())
-        println("BOOKINGS-DUMP texts=$onScreen tags=$tags")
-        rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("bookings_new")) }
+        val route = runCatching {
+            InstrumentationRegistry.getInstrumentation().targetContext
+                .getSharedPreferences("clinic", android.content.Context.MODE_PRIVATE)
+                .getString("last_route", null) ?: "—"
+        }.getOrDefault("—")
+        return "last_route=$route texts=${texts()} tags=$tags"
+    }
+
+    protected fun openBookings() {
+        openHome()
+        tapTab("الحجوزات")
+        // الحكاية في ملف، قبل الانتظار وبعده: `bookings_new` في BookingsScreen.kt:262 على
+        // الزرار نفسه، وهو عقدة `clickable` (حدود دمج) وشايل تاجها — فالبحث في الشجرة
+        // المدموجة سايبه زي ما هو. الملف هو اللي هيقول: إحنا على الحجوزات والتاج موجود
+        // (يبقى توقيت)، ولا على شاشة تانية (يبقى تنقّل)، ولا شاشة فشل (App.kt:948).
+        dump("BOOKINGS before wait: " + screenDump())
+        try {
+            rule.waitUntil(timeoutMillis = 15_000) { exists(hasTestTag("bookings_new")) }
+        } catch (t: Throwable) {
+            dump("BOOKINGS after 15s: " + screenDump())
+            throw t
+        }
     }
 
     /** «المزيد» تاب بيفتح شاشة فيها كل الشاشات، وبعدها اسم الشاشة (paths.json: money.navPayments). */
