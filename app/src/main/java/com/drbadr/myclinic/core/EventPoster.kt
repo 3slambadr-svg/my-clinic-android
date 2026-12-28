@@ -35,6 +35,16 @@ object EventPoster {
                 NotificationCenter.event(ctx, NotifyText.KIND_BOOKING, by, details, "bookings")
             }
             "payments" -> {
+                // **اللي سجّل الدفعة مابيتنبّهش على دفعة نفسه.** قبل كده مفيش أي مقارنة
+                // هنا خالص، فالدكتور كان بيوصله إشعار على كل دفعة بيسجلها بنفسه كأن
+                // حد تاني عملها. المقارنة **بالـuid** (`updatedBy` اللي `FirestoreRepo`
+                // بيكتبه مع كل دفعة) مش بالاسم: الاسم ممكن يتكرر أو يتغيّر، والاسم في
+                // `by` هو اسم اللي سجّل مش معرّفه.
+                //
+                // و`updatedBy` فاضي = الدفعة جاية من الصفحة ومش عارفين كاتبها — بنبعت
+                // بدل ما نبلع إشعار حقيقي. غياب الدليل مش دليل.
+                val authorUid = text(doc, "updatedBy")
+                if (authorUid.isNotBlank() && authorUid == me()) return
                 val by = text(doc, "by").ifBlank { text(doc, "recordedBy") }
                 val name = patientName(ctx, text(doc, "patientId"))
                 val details = EventDetails.payment(
