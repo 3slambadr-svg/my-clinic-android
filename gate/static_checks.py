@@ -11,8 +11,10 @@ Usage:
     python3 gate/static_checks.py [--root .] [--apk path/to/app-demo.apk]
 """
 
+import hashlib
 import os
 import re
+import struct
 import sys
 import zipfile
 
@@ -860,6 +862,91 @@ def main():
     check("S27", "dialogs_and_error_log_take_the_palette", "PASS" if not bare else "FAIL",
           ("%d custom dialog(s) open onto a Surface, and the error log reads the palette"
            % dialogs) if not bare else "; ".join(bare[:6]))
+
+    # S28 the pin on the shipping branch actually guards the APK
+    #
+    # `.github/signing-pin.txt` was written on main and nothing read it, so it guarded nothing:
+    # a build signed with another key would have passed every check. The pin is the certificate
+    # the doctor's Drive client is registered against, so a silent key change breaks Drive for
+    # him and then looks like an app bug. This reads the certificate out of the APK's v2
+    # signature block and compares it with the pin: a missing pin fails, a different
+    # certificate fails, and with no APK there is nothing to compare.
+    def cert_sha256_from_apk(path):
+        """SHA-256 of the DER of the first certificate in the APK Signature Scheme v2 block."""
+        with open(path, "rb") as f:
+            data = f.read()
+        with zipfile.ZipFile(path) as z:
+            cd = z.start_dir
+        if data[cd - 16:cd] != b"APK Sig Block 42":
+            raise ValueError("no APK Signing Block before the central directory, so the APK is not v2-signed")
+        size = struct.unpack("<Q", data[cd - 24:cd - 16])[0]
+        pos, end, v2 = cd - 8 - size + 8, cd - 24, None
+        while pos + 12 <= end:
+            ln = struct.unpack("<Q", data[pos:pos + 8])[0]
+            if struct.unpack("<I", data[pos + 8:pos + 12])[0] == 0x7109871a:
+                v2 = data[pos + 12:pos + 8 + ln]
+                break
+            pos += 8 + ln
+        if v2 is None:
+            raise ValueError("the APK carries no v2 signature block")
+
+        def lp(buf, off):
+            n = struct.unpack("<I", buf[off:off + 4])[0]
+            return buf[off + 4:off + 4 + n], off + 4 + n
+
+        signers, _ = lp(v2, 0)
+        signer, _ = lp(signers, 0)
+        signed, off = lp(signer, 0)
+        _, off = lp(signed, 0)          # digests
+        certs, _ = lp(signed, off)
+        cert, _ = lp(certs, 0)
+        return hashlib.sha256(cert).hexdigest()
+
+    def pin_problem(pin_text, cert_sha):
+        """None when the pin names the certificate that signed the APK, else why it does not."""
+        m = re.search(r"^\s*SHA256:\s*([0-9A-Fa-f:]+)\s*$", pin_text, re.M)
+        if not m:
+            return "the pin file has no SHA256: line, so nothing can be compared against it"
+        want = m.group(1).replace(":", "").lower()
+        if want != cert_sha:
+            return "the APK is signed by %s, and the pin says %s" % (cert_sha, want)
+        return None
+
+    # (c) the comparison first: one that cannot tell a different certificate from the pinned
+    # one would print a green S28 over a silent key change.
+    pinned = "5885dbc0939070fff998d2ffca6ffb380c130d58fe765cba91d6996c8fb45f16"
+    blind = []
+    if pin_problem("SHA256: %s\n" % pinned, pinned) is not None:
+        blind.append("it rejects the pinned certificate")
+    if pin_problem("SHA256: 5885dbc0939070fff998d2ffca6ffb380c130d58fe765cba91d6996c8fb45f17\n", pinned) is None:
+        blind.append("it accepts a certificate one digit off")
+    if pin_problem("SHA1: f6b3d76e0cfdf59d39a9fba7c1b4ba4ebc80f0c4\n", pinned) is None:
+        blind.append("it accepts a pin with no SHA256 line")
+    if pin_problem("SHA256: 58:85:DB:C0:93:90:70:FF:F9:98:D2:FF:CA:6F:FB:38:0C:13:0D:58:FE:76:5C:BA:91:D6:99:6C:8F:B4:5F:16\n", pinned) is not None:
+        blind.append("it cannot read a colon-separated fingerprint")
+    pin_path = os.path.join(root, ".github/signing-pin.txt")
+    if blind:
+        check("S28", "signing_pin_guards_the_apk", "FAIL",
+              "the comparison cannot tell the pinned certificate from another, so a green S28 "
+              "would prove nothing: " + "; ".join(blind))
+    elif not os.path.exists(pin_path):
+        check("S28", "signing_pin_guards_the_apk", "FAIL",
+              ".github/signing-pin.txt is not on this branch, so nothing checks which key signs "
+              "the build, and a silent key change would reach the doctor's phone")
+    elif not (apk and os.path.exists(apk)):
+        check("S28", "signing_pin_guards_the_apk", "NOT-APPLICABLE",
+              "no --apk given, so the signing certificate was not read")
+    else:
+        try:
+            got = cert_sha256_from_apk(apk)
+        except Exception as e:
+            check("S28", "signing_pin_guards_the_apk", "FAIL",
+                  "could not read the signing certificate: %s" % e)
+        else:
+            why = pin_problem(read(pin_path), got)
+            check("S28", "signing_pin_guards_the_apk", "PASS" if why is None else "FAIL",
+                  ("the APK is signed by the pinned certificate (%s…)" % got[:16])
+                  if why is None else why)
 
     # Three outcomes, and they mean different things:
     #   FAIL            the code is wrong, the build is red
