@@ -10,7 +10,26 @@ import android.content.Context
  * كل دالة بترجّع «ماحصلش» — يعني الهارنس مايدّعيش إن إشعار خرج.
  */
 object NotifyGate {
-    fun isManager(ctx: Context): Boolean = false
+    /**
+     * كل نداء بيتسجّل: (المفتاح، العنوان، النص).
+     *
+     * قبل كده الستب كان بيرجّع false وما بيسجّلش حاجة، فأي فحص لـ«فيه إشعار قال للدكتور
+     * إن في شغل مستني» ماكانش يقدر يشوف النداء أصلاً — الستب كان بيبلعه. اللي بيتقاس
+     * هنا إن التطبيق **طلب** الإشعار بالكلام الصح؛ عرضه في شريط النظام حاجة تانية
+     * (اختبارات `androidTest/notify`).
+     */
+    val calls = mutableListOf<Triple<String, String, String>>()
+    val cleared = mutableListOf<String>()
+    /**
+     * افتراضي «مش مدير» — نفس اللي كان، عشان مسارات تانية في الهارنس (EventFeed,
+     * SyncWorker, Diag) ماتتغيّرش من تحت رجليها. الفحص اللي بيقيس إشعار بيقول إنه
+     * على جهاز مدير بنفسه، وبيرجّعه زي ما كان.
+     */
+    @Volatile
+    var manager = false
+
+    fun isManager(ctx: Context): Boolean = manager
+
     fun once(
         ctx: Context,
         key: String,
@@ -19,8 +38,15 @@ object NotifyGate {
         body: String,
         route: String,
         details: List<Pair<String, String>> = emptyList()
-    ): Boolean = false
-    fun clear(ctx: Context, key: String) {}
+    ): Boolean {
+        if (!manager) return false
+        calls += Triple(key, title, body)
+        return true
+    }
+
+    fun clear(ctx: Context, key: String) { cleared += key }
+
+    fun reset() { calls.clear(); cleared.clear(); manager = false }
 }
 
 /**

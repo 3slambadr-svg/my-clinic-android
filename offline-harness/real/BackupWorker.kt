@@ -56,6 +56,13 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 }
                 if (!loaded) {
                     diag.record("BACKUP", "قراية السحابة فشلت", "مفيش نسخة احتياطية — الباكب بيحاول تاني")
+                    // النسخة نفسها مش بتتعمل: الدكتور لازم يعرف إن آخر نسخة عنده قديمة.
+                    NotifyGate.once(
+                        applicationContext, DriveAuth.KEY_DRIVE, DriveAuth.DRIVE_GAP_MS,
+                        "النسخة الاحتياطية مش بتتعمل",
+                        "قراية السحابة فشلت — مفيش نسخة جديدة على درايف",
+                        "settings"
+                    )
                     return Result.retry()
                 }
                 fs
@@ -79,6 +86,12 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     else -> "درايف مش متوصل"
                 }
                 diag.record("BACKUP", why, "مفيش نسخة احتياطية — النسخ التلقائي بيستنى الربط")
+                NotifyGate.once(
+                    applicationContext, DriveAuth.KEY_DRIVE, DriveAuth.DRIVE_GAP_MS,
+                    "النسخة الاحتياطية مش بتترفع",
+                    why,
+                    "settings"
+                )
                 return Result.success()
             }
         }
@@ -89,10 +102,18 @@ class BackupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         return when (val r = DriveBackup(tokens, applicationContext).backupNow(json, "clinic-backup-$stamp.json")) {
             is DriveBackup.Result.Ok<BackupFile> -> {
                 diag.record("BACKUP", "تم", "نسخة احتياطية: ${r.value.name} (${r.value.size} بايت)")
+                // نجحت: أول فشل بعدها يبلّغ من جديد بدل ما يفضل صامت لآخر اليوم.
+                NotifyGate.clear(applicationContext, DriveAuth.KEY_DRIVE)
                 Result.success()
             }
             is DriveBackup.Result.Err -> {
                 diag.record("BACKUP", r.cause, "مفيش نسخة احتياطية — الباكب بيحاول تاني")
+                NotifyGate.once(
+                    applicationContext, DriveAuth.KEY_DRIVE, DriveAuth.DRIVE_GAP_MS,
+                    "النسخة الاحتياطية مش بتترفع",
+                    r.cause,
+                    "settings"
+                )
                 Result.retry()
             }
         }

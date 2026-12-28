@@ -45,6 +45,34 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
             "supplies", "followups", "discounts", "prescriptions"
         )
         private const val PREFS = "sync"
+
+        /** مفتاح إشعار «السحابة مش متزامنة»، وفاصله: مرة في الساعة. */
+        internal const val KEY_CLOUD = "cloud"
+        private const val CLOUD_GAP_MS = 60L * 60L * 1000L
+
+        /**
+         * اسم المجموعة اللي بيتقال في سجل الأخطاء لتعديلات المرضى — مش مجموعة في
+         * السحابة، ده استعلام تاني على نفس المجموعة بحقل تاني.
+         */
+        private const val PATIENTS_EDITED = "patients.updatedAt"
+
+        /**
+         * علامة تعديلات المرضى — مفتاح لوحده، مش `created:`.
+         *
+         * العلامتين مالهمش نفس المعنى: `created:` بتقول «آخر ملف اتعمل»، ودي بتقول
+         * «آخر تعديل شفناه». خلطهم معناه إما تعديل يعدي أو كل التاريخ القديم ينبّه مرة.
+         */
+        private const val KEY_EDITED = "edited:"
+
+        fun lastPatientEdit(ctx: Context, uid: String): String? =
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_EDITED + uid, null)
+
+        fun setPatientEdit(ctx: Context, uid: String, at: String) {
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString(KEY_EDITED + uid, at).apply()
+        }
+
         // المفتاح بيتغيّر مع الحقل: علامة قديمة اتحسبت على `updatedAt` مالهاش معنى
         // على `createdAt`، وخلطهم معناه إما حدث يعدي أو كل التاريخ القديم ينبّه مرة واحدة.
         private const val KEY = "created:"
@@ -87,6 +115,8 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         val read = mutableListOf<String>()
         // عدد المجموعات اللي كان ليها علامة، يعني اللي اتقرت فعلاً. صفر = أول جولة.
         var attempted = 0
+        // المجموعات اللي قرايتها فشلت في الجولة دي — أساس إشعار «السحابة مش متزامنة».
+        val failed = mutableListOf<String>()
 
         for (name in COLLECTIONS) {
             val mark = lastSync(applicationContext, signedIn.uid, name)
@@ -111,27 +141,115 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                 // الجولة دي، والجولة اللي بعدها من نفس النقطة — يعني صمت دايم ومفيش
                 // سبب ظاهر. بنسجّل ونكمل، وعلامتها هي بس اللي مابتتقدمش.
                 Diag.record("SYNC", "قراءة $name فشلت", e.message.orEmpty())
+                failed.add(name)
                 continue
             }
             if (snap.size() > 0) found[name] = snap.documents
             read.add(name)
         }
 
+        // تعديلات ملفات المرضى — الاستعلام التاني اللي بيقفل الفجوة.
+        //
+        // `patients` فوق بتتقرا بـ`createdAt`: ملف مريض قديم اتعدّل مايجيش في القراية دي
+        // خالص. والمستمع اللحظي بيغطي التعديل والتطبيق مفتوح بس (أو في الربع ساعة اللي
+        // بعد آخر مزامنة). يعني مساعد عدّل ملف من الصفحة والمدير مش فاتح التطبيق كان
+        // الإشعار يضيع — وده بالظبط اللي الدكتور طلبه.
+        //
+        // فاستعلام تاني على `updatedAt`، بنفس شكل الباقي (من العلامة ناقص الهامش،
+        // `limit(50)`): قراية واحدة كل ربع ساعة، والمدير بس.
+        val patientEdits = mutableListOf<DocumentSnapshot>()
+        // العلامة تتحرك (أول جولة أو قراية نجحت) — و`editOk` معناها «قراية نجحت فعلًا»،
+        // عشان جولة كل مجموعاتها وقعت وقراية المرضى نجحت ماتتحسبش جولة فاشلة.
+        var editedRead = false
+        var editOk = false
+        if (NotifyGate.isManager(applicationContext)) {
+            val editMark = lastPatientEdit(applicationContext, signedIn.uid)
+            if (editMark == null) {
+                // أول جولة: العلامة تتثبت بس، مفيش قراية ومفيش حدث.
+                editedRead = true
+            } else {
+                attempted++
+                val snap = try {
+                    clinic.collection("patients")
+                        .whereGreaterThan(EventFeed.CHANGE_FIELD, EventFeed.sinceFrom(editMark))
+                        .orderBy(EventFeed.CHANGE_FIELD, Query.Direction.ASCENDING)
+                        .limit(50)
+                        .get()
+                        .await()
+                } catch (e: Exception) {
+                    Diag.record("SYNC", "قراءة تعديلات المرضى فشلت", e.message.orEmpty())
+                    failed.add(PATIENTS_EDITED)
+                    null
+                }
+                if (snap != null) {
+                    if (snap.size() > 0) patientEdits.addAll(snap.documents)
+                    editedRead = true
+                    editOk = true
+                }
+            }
+        }
+
+        // «السحابة مش متزامنة»: الجولة دي فيها قراية فشلت، فالأرقام اللي على التليفون
+        // ممكن تكون أقدم من السحابة. قبل كده كان الفشل بيتسجل في سجل الأخطاء وبس —
+        // الدكتور شايف التطبيق شغال ومحدش بيقوله إنه مش متزامن.
+        //
+        // والمرة: مفتاح واحد، مرة في الساعة، وبيرجع يبلّغ أول ما الجولة تنجح وتفشل
+        // تاني ([NotifyGate.clear]). من غير كده كان يوم شبكة وحشة = ٩٦ إشعار.
+        if (failed.isNotEmpty()) {
+            NotifyGate.once(
+                applicationContext,
+                KEY_CLOUD,
+                CLOUD_GAP_MS,
+                "السحابة مش متزامنة",
+                "قراية " + failed.size + " مجموعة فشلت — الأرقام اللي على التليفون ممكن تكون قديمة",
+                "diagnostics"
+            )
+        } else {
+            NotifyGate.clear(applicationContext, KEY_CLOUD)
+        }
+
         // كل الاستعلامات اللي اتحاولت وقعت = جولة فاشلة، إعادة محاولة.
         // جزء ناجح = بنكمّل بيه، والعلامات بتتقدم للمجموعات اللي قريت بس.
-        if (attempted > 0 && read.isEmpty()) return Result.retry()
+        if (attempted > 0 && read.isEmpty() && !editOk) return Result.retry()
 
         // العلامة بتتقدم للمجموعات اللي قريت، وبعد القراية مش قبلها.
         for (name in read) setLastSync(applicationContext, signedIn.uid, name, runAt)
+        if (editedRead) setPatientEdit(applicationContext, signedIn.uid, runAt)
 
         // قراءة كاملة نجحت: دي الحقيقة اللي الشاشة بتعرضها.
         NotifyHealth.check(applicationContext, "المزامنة")
 
-        val events = found.filterKeys { it == "bookings" || it == "payments" }
+        // تعديلات المرضى بتتبعت الأول: مسارها مختلف عن الحجوزات والدفعات (حدث لكل
+        // تعديل، مش لكل سجل جديد).
+        postPatientEdits(patientEdits, signedIn.uid)
+
+        // الخصم كمان: `discounts` في [EventFeed.WATCHED] ومستمع التطبيق المفتوح
+        // بيبلّغ عنه، فلو المزامنة مابلّغتش عنه كان بيضيع لما التطبيق مقفول.
+        val events = found.filterKeys { it == "bookings" || it == "payments" || it == "discounts" }
         if (events.isEmpty()) return Result.success()   // مفيش جديد: مفيش إشعار
 
         postEvents(events)
         return Result.success()
+    }
+
+    /**
+     * تعديل ملف مريض — من نفس مسار المستمع اللحظي ([EventPoster])، وبنفس مفتاح
+     * [EventLog] بالحرف: `patients:<id>:<updatedAt>`. يعني التعديل اللي اتقال والتطبيق
+     * مفتوح مايتقالش تاني من هنا، والعكس.
+     *
+     * واللي عدّله صاحب الجهاز ده مايتقالش، واللي مالوش `updatedBy` (سجل قديم أو تعديل
+     * من صفحة قديمة) مايتخمّنش صاحبه — فمفيش إشعار بدل إشعار غلط.
+     */
+    private suspend fun postPatientEdits(docs: List<DocumentSnapshot>, uid: String) {
+        val ctx = applicationContext
+        for (doc in docs) {
+            val by = doc.getString("updatedBy").orEmpty()
+            if (by.isBlank() || by == uid) continue
+            val key = EventLog.key("patients", doc.id, doc.getString(EventFeed.CHANGE_FIELD).orEmpty())
+            if (EventLog.wasSeen(ctx, key)) continue
+            EventLog.markSeen(ctx, key)
+            EventPoster.post(ctx, "patients", doc)
+        }
     }
 
     /**

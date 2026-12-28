@@ -43,8 +43,12 @@ object EventFeed {
      */
     const val EVENT_FIELD = "createdAt"
 
-    /** مستمع التعديلات: الشاشة بس، من غير تنبيه. */
-    private const val CHANGE_FIELD = "updatedAt"
+    /**
+     * حقل التعديل. المستمع اللي على البُعد ده بيغذّي الشاشة بس من غير تنبيه، لكن
+     * [SyncWorker] بيسأل على **نفس الحقل** للمرضى في الخلفية (تعديل المساعد لازم يوصل
+     * والمدير مش فاتح التطبيق) — فالحقل هنا واحد للاتنين.
+     */
+    internal const val CHANGE_FIELD = "updatedAt"
 
     /**
      * هامش أمان على العلامة. الطوابع الزمنية بتيجي من ساعتين مختلفتين (التليفون والصفحة)
@@ -81,6 +85,19 @@ object EventFeed {
      * مقابل سقف ٥٠ ألف.
      */
     private val WATCHED = listOf("bookings", "payments", "visits", "discounts")
+
+    /**
+     * اللي بنتابع **تعديلاته** كحدث: ملف المريض.
+     *
+     * ده كان بره القايمة عن قصد (التكلفة)، والدكتور طلبه صريح ٢٨/١٢: «لو المساعد عدّل
+     * ملف مريض أعرف». الاستعلام بنفس شكل الباقي (من آخر مزامنة، `limit(50)`)، والمرضى
+     * بيتعدلوا قليل، فالتكلفة قراية لكل تعديل — مش سحب كامل.
+     *
+     * والتعديل مابيتسجّلش بمفتاح `createdAt` زي الحجز: المريض الواحد بيتعدّل عشر مرات،
+     * والمفتاح لازم يتغيّر مع كل تعديل، فهو `updatedAt`.
+     */
+    private const val EDITED = "patients"
+
     private val registrations = mutableListOf<ListenerRegistration>()
 
     @Volatile
@@ -119,6 +136,13 @@ object EventFeed {
                 attach(app, uid, name, EVENT_FIELD, notify = true)
                 attach(app, uid, name, CHANGE_FIELD, notify = false)
             }
+            // تعديلات ملفات المرضى + سجل الأحداث (مسح ملف، انتقال بين الشاشات):
+            // للمدير بس. جهاز المساعد مالوش لازمة يقرا حاجة عشان يبلّغ عنها المدير —
+            // الإشعار بيطلع على جهاز المدير نفسه.
+            if (NotifyGate.isManager(app)) {
+                attach(app, uid, EDITED, CHANGE_FIELD, notify = true, edits = true)
+                AuditFeed.start(app, uid)
+            }
         }
     }
 
@@ -148,6 +172,7 @@ object EventFeed {
     fun stop() {
         for (r in registrations) r.remove()
         registrations.clear()
+        AuditFeed.stop()
         running = false
     }
 
@@ -162,7 +187,18 @@ object EventFeed {
         return at.minusSeconds(LOOKBACK_SECONDS).toString()
     }
 
-    private fun attach(ctx: Context, uid: String, collection: String, field: String, notify: Boolean) {
+    /**
+     * [edits] = الحدث هو **التعديل** نفسه، مش السجل الجديد: أي تغيير على المستند بيتحوّل
+     * لتنبيه (إلا اللي عمله صاحب الجهاز ده)، والمفتاح بيشيل وقت التعديل.
+     */
+    private fun attach(
+        ctx: Context,
+        uid: String,
+        collection: String,
+        field: String,
+        notify: Boolean,
+        edits: Boolean = false
+    ) {
         // نفس علامة المزامنة: المستمع بيمشي من نفس النقطة، فمفيش حدث بيعدي مرتين.
         val since = sinceFrom(SyncWorker.lastSync(ctx, uid, collection))
         var first = true
@@ -186,7 +222,26 @@ object EventFeed {
                 }
                 for (change in snap.documentChanges) {
                     onChange?.invoke(collection, change)
-                    if (!notify || baseline) continue
+                    if (!notify) continue
+                    if (edits) {
+                        // المستند اللي اتمسح مابيتحسبش هنا: المسح ليه سجله هو
+                        // ([Audit])، لأن المستند الممسوح مابيتشافش من نفسه.
+                        if (change.type == DocumentChange.Type.REMOVED) continue
+                        val doc = change.document
+                        // اللي عدّل بنفسه مابيتنبّهش على نفسه، واللي مالوش `updatedBy`
+                        // (الصفحة مابتكتبهوش) مابنخمّنش مين عمله — فمفيش إشعار.
+                        // تخمين هنا معناه إشعار للدكتور عن تعديله هو من الصفحة.
+                        val by = doc.getString("updatedBy").orEmpty()
+                        if (by.isBlank() || by == uid) continue
+                        val key = EventLog.key(collection, doc.id, doc.getString("updatedAt").orEmpty())
+                        if (EventLog.wasSeen(ctx, key)) continue
+                        EventLog.markSeen(ctx, key)
+                        CoroutineScope(Dispatchers.IO).launch { EventPoster.post(ctx, collection, doc) }
+                        continue
+                    }
+                    // أول لقطة = اللي موجود خلاص. مفيش إشعار عليها، وإلا كل فتحة تطبيق
+                    // كانت هتفجّر كل حجوزات النهاردة.
+                    if (baseline) continue
                     // حجز جديد بس. تعديل مبلغ بعد كده مش حدث جديد (SPEC 12.1).
                     if (change.type != DocumentChange.Type.ADDED) continue
                     val doc = change.document

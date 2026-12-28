@@ -11,8 +11,47 @@ package com.drbadr.myclinic.core
  * من غير Compose هنا عن قصد: الخدمات بتوصل للسجل ده من غير واجهة.
  */
 object Diag {
+
+    /** نفس الخطأ مابيتقالش تاني قبل ٦ ساعات: عطل واحد مش خمسين إشعار. */
+    private const val ALERT_GAP_MS = 6L * 60L * 60L * 1000L
+
     val instance = Diagnostics()
 
-    fun record(guard: String, cause: String, action: String, account: String = "—") =
+    /** السياق اللي الإشعار بيطلع منه — بيتحدد مرة عند الإقلاع ([com.drbadr.myclinic.MyClinicApp]). */
+    @Volatile
+    private var app: android.content.Context? = null
+
+    fun attach(context: android.content.Context) {
+        app = context.applicationContext ?: context
+    }
+
+    /**
+     * سطر في سجل الأخطاء، و— لما [alert] — إشعار للمدير كمان.
+     *
+     * ليه [alert] اختياري مش لكل سطر: السجل بيشيل أحداث عادية (قفل تلقائي، بصمة
+     * اتشغلت، «مفيش حساب مسجّل»). اللي يستاهل إشعار هو **عطل**: قراية فشلت، كتابة
+     * اترفضت، الشاشة وقعت. اللي بيقول إنه عطل هو اللي بيكتب `alert = true`، مش
+     * تخمين من نص الرسالة.
+     *
+     * والمفتاح بالبوابة مش بالنص: عشر رسائل من نفس البوابة = إشعار واحد.
+     */
+    fun record(
+        guard: String,
+        cause: String,
+        action: String,
+        account: String = "—",
+        alert: Boolean = false
+    ) {
         instance.record(guard, cause, action, account)
+        if (!alert) return
+        val ctx = app ?: return
+        NotifyGate.once(
+            ctx,
+            "err:" + guard,
+            ALERT_GAP_MS,
+            "خطأ في التطبيق",
+            "حصل خطأ في " + Guards.label(guard) + " — افتح سجل الأخطاء",
+            "diagnostics"
+        )
+    }
 }

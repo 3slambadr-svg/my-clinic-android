@@ -1,6 +1,7 @@
 package harness
 
 import android.content.Context
+import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.drbadr.myclinic.core.*
 import com.google.firebase.firestore.FakeServer
@@ -505,6 +506,54 @@ fun main() {
     rq.reset()
     println("after reset: active listeners=${FakeServer.listeners.count { it.active }}")
     pcheck("live.listeners_closed_on_reset", FakeServer.listeners.count { it.active }.toString(), "0")
+
+    // ---------------------------------------------------------------- الأوفلاين من أوله لآخره
+    // اللي بيتقاس هنا: إن التطبيق **طلب** الإشعار بالكلام الصح، وإنه **طلب** من النظام
+    // يبعت الطابور لما الشبكة ترجع. تسليم الإشعار لشريط النظام، وتشغيل العامل والتطبيق
+    // مقفول، حاجتين مابيتقاسوش على JVM — دول في `androidTest`.
+    Outbox.clear(); NotifyGate.reset()
+    val stuckKey = "outbox"
+    val sixteenMinAgo = System.currentTimeMillis() - 16L * 60L * 1000L
+    val aged = org.json.JSONArray().put(
+        org.json.JSONObject().apply {
+            put("collection", "payments"); put("id", "pay-stuck"); put("uid", "uid-doctor")
+            put("rev", 1L); put("at", sixteenMinAgo)
+            put("fields", org.json.JSONObject().put("amount", 100.0))
+        }
+    )
+    ctx.getSharedPreferences("outbox", 0).edit().putString("queue", aged.toString()).apply()
+    NotifyGate.manager = true
+    Outbox.checkStuck(ctx)
+    pcheck("offline.notice_for_a_stuck_queue",
+        NotifyGate.calls.lastOrNull()?.let { it.second } ?: "none",
+        "فيه بيانات لسه ماطلعتش للسحابة")
+
+    // بند لسه جديد: مفيش إشعار. الشريط بيقول، والإشعار لسه بدري عليه.
+    NotifyGate.reset()
+    Outbox.clear()
+    Outbox.enqueue("payments", "pay-fresh", mapOf("amount" to 50.0), "uid-doctor")
+    Outbox.checkStuck(ctx)
+    NotifyGate.manager = false
+    pcheck("offline.no_notice_before_a_quarter_of_an_hour",
+        if (NotifyGate.calls.isEmpty()) "silent" else "told:${NotifyGate.calls}", "silent")
+
+    // والطابور اتفضّى: الإشعار اللي فات لازم يتشال.
+    NotifyGate.reset()
+    Outbox.clear()
+    Outbox.checkStuck(ctx)
+    pcheck("offline.notice_cleared_when_the_queue_empties",
+        if (NotifyGate.cleared.contains(stuckKey)) "cleared" else "still-there", "cleared")
+
+    // الطابور بيتطلب من النظام يتبعت أول ما الشبكة ترجع — الشرط ده هو اللي بيخلي
+    // الإرسال يحصل والتطبيق مقفول.
+    WorkManager.getInstance(ctx).enqueued.clear()
+    Outbox.enqueue("payments", "pay-sched", mapOf("amount" to 25.0), "uid-doctor")
+    // نفس اللي مسار الكتابة بيعمله بعد الحفظ: بيطلب من النظام محاولة إرسال لما الشبكة ترجع.
+    Outbox.schedule()
+    pcheck("offline.upload_is_scheduled_for_when_the_network_returns",
+        WorkManager.getInstance(ctx).enqueued.lastOrNull() ?: "none",
+        "outbox/APPEND_OR_REPLACE/CONNECTED")
+    Outbox.clear()
 
     // الشريط اللي بيقول للدكتور «فيه N سجل لسه ماطلعش»: العدّاد من الطابور نفسه،
     // والقافلة هي اللي بتخلّي الشاشة تعرف إنه اتغيّر — من غيرها الشريط بيفضل على

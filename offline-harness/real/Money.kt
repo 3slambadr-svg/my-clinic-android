@@ -503,10 +503,10 @@ class Money(private val repo: ClinicRepo) {
     }
 
     /**
-     * آخر [count] شهر، آخرهم الشهر الحالي (SPEC 5.7). الشهر الحالي بيتحسب من أوله
-     * للنهاردة زي فترة «شهر» في الشاشة، عشان رقم الشهر في الجدول يطابق رقم الملخص
-     * فوقه لو الدكتور اختار «شهر» — شهر كامل و«شهر لحد النهاردة» رقمين مختلفين
-     * في نفس اليوم. الشهور اللي فاتت كاملة.
+     * آخر [count] شهر، آخرهم الشهر الحالي (SPEC 5.7). **كل الشهور كاملة** — الشهر
+     * الحالي كمان، من أوله لآخره: نفس تعريف فترة «شهر» في الشاشة ونفس تعريف
+     * «إجمالي الشهر» في تبويب المصروفات. كان الشهر الحالي بيتحسب لحد النهاردة،
+     * فمصروف بتاريخ لسه جاي في نفس الشهر كان بيظهر في المصروفات ومش هنا.
      */
     fun monthSeries(count: Int = MONTHS_IN_TABLE, today: LocalDate = LocalDate.now()): List<MonthMovement> {
         if (count <= 0) return emptyList()
@@ -515,7 +515,7 @@ class Money(private val repo: ClinicRepo) {
         for (i in count - 1 downTo 0) {
             val ym = current.minusMonths(i.toLong())
             val start = ym.atDay(1)
-            val end = if (ym == current) today else ym.atEndOfMonth()
+            val end = ym.atEndOfMonth()
             val t = periodTotals(start, end)
             // عمود «مرضى» في جدول الصفحة = مرضى عندهم زيارة في الشهر، مش عدّاد
             // «مريض مختلف» (اللي بيزوّد الخصومات والمتابعات). الصفحة بتعرض الرقمين
@@ -898,6 +898,36 @@ class Money(private val repo: ClinicRepo) {
             piasters < 0L -> "له " + textOf(-piasters)
             else -> "مسدد"
         }
+
+        /**
+         * «زيادة X» / «عجز X» / «متصفّي» — صافي الفلوس بالكلام، من غير إشارة سالب.
+         * نفس صياغة التقارير، والقاعدة: الفلوس بتتكتب بالكلام مش بالإشارة.
+         *
+         * ليه: `textOf` بياخد abs، فالصافي السالب كان بيتكتب «800 ج.م» من غير إشارة —
+         * تذكير الأسبوع والشهر كانوا بيقولوا «الصافي 800 ج.م» والشهر خسران 800. الكلمة
+         * هي اللي بتشيل المعنى، مش الإشارة.
+         */
+        fun netText(piasters: Long): String = when {
+            piasters > 0L -> "زيادة " + textOf(piasters)
+            piasters < 0L -> "عجز " + textOf(-piasters)
+            else -> "متصفّي"
+        }
+
+        /**
+         * صافي زيارة للعرض: السالب مش سعر — ده سطر خصم قديم (زيارة بسعر سالب)،
+         * وبيتكتب «خصم 1,000 ج.م». من غير الكلمة دي كان بيطلع «1,000 ج.م» كأنه خدمة.
+         */
+        fun visitNetText(piasters: Long): String =
+            if (piasters < 0L) "خصم " + textOf(-piasters) else textOf(piasters)
+
+        /**
+         * حساب الاستور: «يتبقى X» أو «دفعت زيادة X» — **العنوان** بيتغيّر مع الرقم.
+         * قبل كده كان العنوان «يتبقى» والرقم موجب والملاحظة الصغيرة «دفعت زيادة»،
+         * فالخلية كانت بتقول حاجتين متضادتين.
+         */
+        fun storeLeftText(piasters: Long): Pair<String, String> =
+            if (piasters < 0L) "دفعت زيادة" to textOf(-piasters)
+            else "يتبقى" to textOf(piasters)
 
         /** نفس المبلغ من غير «ج.م» — للحقول اللي بتتكتب. */
         fun plainOf(piasters: Long): String {

@@ -36,10 +36,29 @@ class FirestoreRepo(
     private val readOnly: Boolean = BuildConfig.READ_ONLY,
     // «عرض المرضى»: الليستة والبحث. من غيرها `patients()` بترجع فاضية، وشاشة
     // المرضى بتقول السبب. الاختيار (حجز/روشتة) بيفضل شغّال من `patientsForLookup`.
-    override val canBrowsePatients: Boolean = false
+    override val canBrowsePatients: Boolean = false,
+    /**
+     * قاعدة البيانات اللي المستودع بيقرا ويكتب فيها. الافتراضي هو الافتراضي
+     * (`Cloud.db()`) وده اللي التطبيق بيشتغل عليه.
+     *
+     * الاختبارات بتديها مثيل من تطبيق فايربيز **باسمه**
+     * (`FirebaseApp.initializeApp(ctx, options, name)`): الافتراضي في نفس اللين ممكن
+     * يكون اتفتح على المشروع الحقيقي من `MainActivity` أو من تست تاني قبله، وساعتها
+     * `FirebaseFirestore.getInstance()` بترجع المشروع الحقيقي — والتست بيقيس حاجة
+     * تانية خالص وهو فاكر إنه بيقيس الطابور.
+     */
+    private val injectedDb: FirebaseFirestore? = null,
+    /**
+     * صاحب الجلسة اللي بيكتب — للتنبيهات اللي بتخص المدير بس ([Audit]).
+     *
+     * المستودع بيعرف الـ`uid` وبس، ومستند السجل محتاج **اسم** اللي عمل الحاجة عشان
+     * الدكتور يقرا «مين»، والاسم ده موجود في الهوية. مستودع بيتعمل في الشغل الخلفي
+     * (نسخة/تذكير) بيتبني من غير هوية، ومالوش مسح ملفات مريض أصلاً.
+     */
+    private val actor: IdentityState.Ready? = null
 ) : ClinicRepo, ClinicInfo {
 
-    private val db: FirebaseFirestore get() = Cloud.db()
+    private val db: FirebaseFirestore get() = injectedDb ?: Cloud.db()
 
     companion object {
         /** تصنيف مصروف دفعة الاستور — نفس تصنيف الصفحة `SUPPLY_EXPENSE_CAT`. */
@@ -106,11 +125,19 @@ class FirestoreRepo(
     private val cloudDocs = mutableMapOf<String, Map<String, DocumentSnapshot>>()
 
     /**
-     * المستمعين المفتوحين على مسارات التحميل. المرآة كانت بتتقري مرة واحدة عند الدخول،
+     * المستمعين المفتوحين على نوافذ القراءة. المرآة كانت بتتقري مرة واحدة عند الدخول،
      * فحجز اتشال على الصفحة كان يفضل في الطابور، والدفعة تتأخر لحد «زامن» — والاتنين
      * بيوصلوا دلوقتي مع كل تغيير.
      */
     private val liveRegistrations = mutableListOf<ListenerRegistration>()
+
+    /**
+     * التطبيق في الخلفية؟ (`SPEC 6`: التطبيق في الخلفية = صفر مستمعين، صفر قراءات.)
+     *
+     * المرآة بتفضل زي ما هي — اللي في الطابور عليها، والشاشات بتقرا منها وهي أوفلاين.
+     * اللي بيتقفل هو الشبكة، مش البيانات.
+     */
+    private var livePaused = false
 
     /**
      * بيتنادى لما المرآة تتغير من برّه — الشاشة بتعيد الرسم بـ `bumpRevision`.
@@ -119,24 +146,117 @@ class FirestoreRepo(
     var onLiveChange: (() -> Unit)? = null
         set(value) { field = value; attachLive() }
 
-    /** مستمع لحظي على نفس مسارات `loadAll` (١١ مجموعة): نفس `fill` بتاع التحميل، بس مع كل تغيير. */
+    /** التطبيق رجع للمقدمة: المستمعين بيتفتحوا تاني على نفس النوافذ. */
+    fun resumeLive() {
+        livePaused = false
+        attachLive()
+    }
+
+    /**
+     * التطبيق رايح للخلفية: المستمعين بيتقفلوا، والقراءات بتقف.
+     *
+     * أول ما يرجع، أول لقطة في كل نافذة هي اللي بتصلّح الشاشة: اللي اتضاف واللي
+     * اتغيّر واللي اتمسح وهو بره (شوف [pruneWindow]) — من غير قراية كاملة.
+     */
+    fun pauseLive() {
+        livePaused = true
+        stopLive()
+    }
+
+    /** المستمعين مفتوحين دلوقتي؟ الشاشة بتقرر: تعتمد عليهم ولا تعمل قراية كاملة. */
+    fun liveAttached(): Boolean = liveRegistrations.isNotEmpty()
+
+    /**
+     * مستمع لحظي على **نوافذ** القراءة، مش على المجموعات كاملة.
+     *
+     * الفرق مش تجميل. مستمع على مجموعة كاملة بيدفع قراية لكل مستند في نتيجته عند
+     * كل فتحة: ١١ مجموعة × سقف ٢٠٠٠ = لحد ٢٢٠٠٠ قراءة في الفتحة الواحدة، والسقف
+     * المجاني ٥٠٠٠٠ في اليوم للتطبيق والصفحة مع بعض. النافذة بتحصر النتيجة في اللي
+     * الشاشات بتشتغل عليه فعلاً (يوم/شهر)، فالثمن مابيكبرش مع تاريخ العيادة.
+     */
     private fun attachLive() {
         if (readOnly) return
         if (onLiveChange == null) return
+        if (livePaused) return
         if (liveRegistrations.isNotEmpty()) return
         // مفيش مرآة بعد: `loadAll` هتنادي تاني لما تخلص بنجاح.
         if (!loaded) return
-        for (name in LIVE_COLLECTIONS) {
-            val reg = clinic.collection(name).limit(2000).addSnapshotListener { snap, error ->
+        for (w in LIVE_WINDOWS) {
+            val reg = liveQuery(w).addSnapshotListener { snap, error ->
                 if (error != null || snap == null) return@addSnapshotListener
-                // نفس مسار التحميل بالحرف: السحابة الأول وبعدها اللي في الطابور فوقها.
-                fill(name, snap.documents)
+                applyLiveWindow(w, snap)
                 // السحابة ردّت فعلًا: «القراية من الكاش بس» مابقتش صحيحة، وسطر
                 // «مش قادر أقرا» (`Money.couldNotRead`) لازم يقفل وهو شايف صفوف حقيقية.
                 if (!snap.metadata.isFromCache) fromCacheOnly = false
                 onLiveChange?.invoke()
             }
             liveRegistrations.add(reg)
+        }
+    }
+
+    /** الاستعلام اللي بيتفتح للمجموعة: النافذة لو لها تاريخ، وكله لو المجموعة صغيرة. */
+    private fun liveQuery(w: LiveWindow): Query {
+        val from = w.days?.let { LocalDate.now().minusDays(it).toString() }
+        return if (w.field != null && from != null) {
+            clinic.collection(w.name).whereGreaterThanOrEqualTo(w.field, from).limit(2000)
+        } else {
+            clinic.collection(w.name).limit(2000)
+        }
+    }
+
+    /**
+     * لقطة من مستمع نافذة: بتحط اللي في السحابة، وبتشيل اللي السحابة مابقاش فيها.
+     *
+     * **الشيل هو نص الشغل.** أول لقطة بعد الرجوع من الخلفية مابتجيبش «حذف» — بتحط
+     * الحاضر بس. فحجز اتمسح على الصفحة والتطبيق في الخلفية كان يفضل على الشاشة،
+     * والدكتور يدوس عليه ويكتبه تاني من غير مريض. عشان كده أي صف في المرآة جوه
+     * النافذة ومش موجود في اللقطة بيتشال — والنافذة هي اللي بتحدد المدى، فتاريخ
+     * العيادة بره النافذة مابيتلمسش.
+     */
+    private fun applyLiveWindow(w: LiveWindow, snap: com.google.firebase.firestore.QuerySnapshot) {
+        val docs = snap.documents
+        // لقطة من الكاش المحلي ممكن تكون ناقصة: الشيل بيتأجل لحد ما السحابة ترد،
+        // وإلا صف حقيقي يختفي من الشاشة ثانية ويرجع — واللي بيشوفه الدكتور غلط.
+        if (!snap.metadata.isFromCache) pruneWindow(w, docs.map { it.id }.toHashSet())
+        val queued = Outbox.pendingIds(w.name)
+        if (queued.isNotEmpty()) {
+            // أساس الدمج للي في الطابور: أحدث مستند شافته السحابة، عشان بند الطابور
+            // يتحط فوقه هو مش فوق مستند من تحميل فات.
+            cloudDocs[w.name] = cloudDocs[w.name].orEmpty() +
+                docs.filter { it.id in queued }.associateBy { it.id }
+        }
+        docs.forEach { d ->
+            val key = "${w.name}/${d.id}"
+            cloudPending[key] = d.metadata.hasPendingWrites()
+            rowOf(w.name, d.id, DocFields(d), onUnreadableDate = { unreadableDates++ })
+                ?.let { mergeRow(w.name, it) }
+            loadedIds[w.name]?.add(d.id)
+        }
+        overlayPending(w.name)
+    }
+
+    /**
+     * اللي جوه النافذة ومش في اللقطة بيتشال من المرآة.
+     *
+     * الشرط على **تاريخ الصف نفسه** مش على المجموعة: صف بره النافذة مابيتشالش أبداً،
+     * لأن السحابة مااتسألتش عنه أصلاً. و`localDate` بتقرا ISO بس، فأي صف داخل
+     * النافذة هنا ليه نفس شكل الحقل اللي الاستعلام سأل عليه — يعني الشيل مابيوقعش
+     * على صف تاريخه بصيغة تانية (ده بيتقرا ١٩٧٠ ويفضل بره النافذة، ومابيتلمسش).
+     */
+    private fun pruneWindow(w: LiveWindow, ids: Set<String>) {
+        val from = w.days?.let { LocalDate.now().minusDays(it) } ?: return
+        val fromInstant = from.atStartOfDay(ZoneId.systemDefault()).toInstant()
+        when (w.name) {
+            "bookings" -> bookingList.removeAll { it.id !in ids && it.date >= from }
+            "followups" -> followUpList.removeAll { it.id !in ids && it.due >= from }
+            "visits" -> visitList.removeAll { it.id !in ids && it.at >= fromInstant }
+            "payments" -> paymentList.removeAll { it.id !in ids && it.at >= fromInstant }
+            "discounts" -> discountList.removeAll {
+                it.id !in ids && (localDate(it.date) ?: unknownDay) >= from
+            }
+            "prescriptions" -> rxList.removeAll { it.id !in ids && it.at >= fromInstant }
+            "expenses" -> expenseList.removeAll { it.id !in ids && it.at >= fromInstant }
+            "patients" -> patientList.removeAll { it.id !in ids && it.createdAt >= fromInstant }
         }
     }
 
@@ -199,30 +319,48 @@ class FirestoreRepo(
     var readRows: Int = 0
         private set
 
+    /** مستند العيادة: مستمع لحظي واحد لكل مستودع. */
+    private var clinicWatch: ListenerRegistration? = null
+
+    /**
+     * إعدادات العيادة بتتحدّث **لحظياً** من مستند العيادة — مش عند فتح التطبيق بس.
+     *
+     * اللي كان بيحصل: `loadAll` بيقرا المستند مرة واحدة، فالدكتور يضيف نوع مصروف أو
+     * يشيله على تليفونه، وتليفون المساعد (أو التليفون التاني) يفضل شايف القايمة القديمة
+     * لحد ما التطبيق يتقفل ويتفتح. المجموعات كلها ليها مستمع لحظي ([watchLive])،
+     * والمستند نفسه ماكانش ليه. ده نفس عائلة عيب «الدوا بيتمسح ومابيوصلش».
+     *
+     * التكلفة: مستند واحد — قراية واحدة عند الربط، وقراية لكل تغيير على المستند.
+     * والربط مرة واحدة لكل مستودع، فالنداء التاني مابيعملش مستمع تاني.
+     */
+    fun watchClinic(onChanged: () -> Unit) {
+        if (clinicWatch != null) return
+        clinicWatch = clinic.addSnapshotListener { d, error ->
+            // مستند مش موجود أو قراية فاشلة = مفيش تغيير: ممنوع نمسح إعدادات شغالة.
+            if (error != null || d == null || !d.exists()) return@addSnapshotListener
+            applyClinic(ClinicSettings.from(d.getData()))
+            onChanged()
+        }
+    }
+
+    /** نفس اللي `loadAll` بيعمله بالمستند: الإعدادات بس، والهوية مالهاش دعوة هنا. */
+    private fun applyClinic(v: ClinicSettings) {
+        clinicNameCache = v.name
+        clinicSubtitleCache = v.subtitle
+        clinicPhoneCache = v.phone
+        clinicAddressCache = v.address
+        clinicHoursCache = v.hours
+        if (v.overdueDays != null) overdueDaysCache = v.overdueDays
+        expenseCatsCache = v.expenseCats
+        supplyTemplateCache = v.supplyTemplate
+    }
+
     /** تحميل كل المجموعات. بترجع عدد اللي اتحمّل، أو -1 لو فشلت. */
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
         unreadableDates = 0
         val collections = PENDING_COLLECTIONS
-        // مستند العيادة: إعداد واحد بنحتاجه (overdueDays). قراءة مستند واحد، مرة عند الفتح.
-        clinic.get()
-            .addOnSuccessListener { d ->
-                clinicNameCache = str(d, "name")
-                clinicSubtitleCache = str(d, "subtitle")
-                clinicPhoneCache = str(d, "phone")
-                clinicAddressCache = str(d, "address")
-                clinicHoursCache = str(d, "hours")
-                // `overdueDays` جوه `settings` في مستند العيادة، مش على المستوى الأول.
-                val settings = d.get("settings") as? Map<*, *>
-                val v = (settings?.get("overdueDays") as? Number)?.toLong()
-                    ?: (d.get("overdueDays") as? Number)?.toLong()
-                if (v != null && v > 0L) overdueDaysCache = v
-                val cats = d.get("expenseCats") as? List<*>
-                expenseCatsCache = cats?.mapNotNull { it as? String }?.filter { it.isNotBlank() }
-                    ?: emptyList()
-                supplyTemplateCache = str(d, "supplyTemplate").ifBlank {
-                    (settings?.get("supplyTemplate") as? String) ?: ""
-                }
-            }
+        // مستند العيادة: إعداداته بتتقري مرة عند الفتح، وبتتحدّث لحظياً من `watchClinic`.
+        clinic.get().addOnSuccessListener { d -> applyClinic(ClinicSettings.from(d.getData())) }
         var remaining = collections.size
         var failed: String? = null
         // السؤال اللي الشاشات محتاجاه مش «فيه استثناء؟» بس: «القراية دي ممكن تكون ناقصة؟»
@@ -487,6 +625,17 @@ class FirestoreRepo(
     override fun prescriptions(): List<Prescription> = rxList.toList()
 
     override fun drugs(): List<Drug> = drugList.toList()
+
+    override fun addService(sv: Service): WriteReceipt {
+        refuseWrite("حفظ خدمة")
+        serviceList.removeAll { it.id == sv.id }
+        serviceList.add(sv)
+        // نفس حقول `saveService` في SettingsStore — الاسم والسعر والحالة، والترتيب
+        // لو الخدمة لها واحد (الصفحة بتحفظه).
+        val fields = linkedMapOf<String, Any?>("name" to sv.name, "price" to sv.price, "active" to sv.active)
+        if (sv.order != null) fields["order"] = sv.order
+        return write("services", sv.id, fields)
+    }
 
     override fun addDrug(d: Drug): WriteReceipt {
         refuseWrite("حفظ دوا")
@@ -1083,10 +1232,11 @@ class FirestoreRepo(
      */
     override fun addFollowUp(f: FollowUp): WriteReceipt {
         refuseWrite("تسجيل متابعة")
-        // الصفحة بتقرا التكرار بـ `Number(f.everyDays) || 2`، فالصفر عندها = «كل يومين».
-        // التطبيق مابيعملش متابعة «مرة واحدة» من أي شاشة، فبنكتب نفس الافتراضي بدل ما
-        // نكتب صفر يبقى له معنى تاني على الطرف التاني.
-        val repeated = if (f.everyDays > 0) f else f.copy(everyDays = 2)
+        // التكرار بقى مالوش وجود من ٢٨/١٢: «الميعاد الجاي هو اللي يحدده بإيده كل مرة»،
+        // والصفحة بعد باتشها مابقتش تقرا `everyDays` ولا بتكتبه. فالصفر بيتكتب زي ما هو.
+        // (التحويل القديم لـ٢ كان عشان `Number(f.everyDays) || 2` في الصفحة اللايف؛ الصفحة
+        // اللي فيها `|| 2` لسه هي اللايف لحد ما تنشر، فمينفعش التطبيق يطلع قبلها.)
+        val repeated = f
         // وقت القفل بيتكتب مع القفل: من غيره عدّاد التأخير مابيعرفش يبدأ من يوم القفل (SPEC 5.6).
         val stamped = if ((repeated.done || repeated.cancelled) && repeated.closedAt.isBlank()) repeated.copy(closedAt = Instant.now().toString()) else repeated
         // موجود قبل كده = تعديل على مستند قايم (تمرير متابعة، قفل) → `update()`.
@@ -1376,6 +1526,17 @@ class FirestoreRepo(
 
     override fun deletePatient(id: String) {
         refuseWrite("مسح ملف مريض")
+        // سجل المسح **قبل** المسح. المريض لما يتمسح مابيسيبش مستند يتشاف، فده المكان
+        // الوحيد اللي المدير يعرف منه مين مسح وأنهي ملف. بيتكتب قبل أي حاجة تتحرك،
+        // ولو المسح نفسه فشل السجل بيفضل — إشعار عن مسح ماحصلش أهون من مسح بلا إشعار.
+        if (actor?.role == Role.ASSISTANT) {
+            Audit.write(
+                Audit.KIND_DELETE,
+                actor,
+                targetId = id,
+                targetName = patientList.firstOrNull { it.id == id }?.name.orEmpty()
+            )
+        }
         // الـ ids من المرآة **قبل** ما تتشال: لو القراءة من السحابة فشلت (ومن غير نت
         // بتفشل دايمًا)، دي الوسيلة الوحيدة اللي نعرف بيها دفعاته وحجوزاته عشان
         // تتسجل في الطابور. قبل كده المسح كان بيقول FAILED ومايدخلش الطابور خالص:
@@ -1551,11 +1712,40 @@ class FirestoreRepo(
  * الطابور. مصدر واحد للاتنين: قايمة `loadAll` وقايمة الشغل المعلّق.
  */
 /**
- * اللي بيتابع لحظياً والتطبيق مفتوح: **نفس المسارات اللي `loadAll` بيقراها**،
- * مش الحجوزات والدفعات بس. حجز أو دفعة أو مريض أو خصم بيتكتب من الصفحة لازم يوصل
- * للشاشة وهو مفتوح — «زامن» مش بديل، لأن اللي بيشوف رقم قديم بيسجّل على أساسه.
+ * نافذة مستمع: مجموعة، وحقل التاريخ اللي بتتقاس بيه، وقد إيه لورا.
+ *
+ * `field = null` معناها المجموعة كلها — للمجموعات الصغيرة اللي بتتعدل نادراً
+ * (خدمات، أدوية، مستلزمات).
  */
-internal val LIVE_COLLECTIONS: List<String> get() = PENDING_COLLECTIONS
+internal data class LiveWindow(val name: String, val field: String?, val days: Long?)
+
+/**
+ * اللي بيتابع لحظياً والتطبيق في المقدمة — **بنوافذ، مش مجموعات كاملة**.
+ *
+ * ليه نوافذ: مستمع المجموعة كاملة بيدفع قراية لكل مستند في نتيجته في كل فتحة،
+ * والـ١١ مجموعة مع بعض توصل ٢٢٠٠٠ قراءة في الفتحة الواحدة (السقف المجاني كله
+ * ٥٠٠٠٠ في اليوم، والصفحة بتقرا من نفس المشروع). النافذة بتخلي الثمن على قد
+ * الشغل الحاصل مش على قد تاريخ العيادة.
+ *
+ * المقاسات: الشاشات اللي بتتحرك لحظياً هي قايمة النهاردة والفلوس والملفات —
+ * أسبوع للحجوزات والزيارات والدفعات والخصومات والروشتات (تقارير الشهر بتتقري
+ * كاملة عند الفتح)، شهرين للمتابعات (المتأخرة بتفضل باينة)، ١٤ يوم للمرضى الجدد،
+ * و٤٠ يوم للمصروفات. اللي بره النافذة بيتحدّث في القراية الكاملة (الإقلاع + كل
+ * ٦ ساعات) — ومكتوب في `docs/LIVE-REFRESH.md` بالحرف.
+ */
+internal val LIVE_WINDOWS = listOf(
+    LiveWindow("bookings", "date", 7),
+    LiveWindow("followups", "date", 60),
+    LiveWindow("visits", "date", 7),
+    LiveWindow("payments", "date", 7),
+    LiveWindow("discounts", "date", 7),
+    LiveWindow("prescriptions", "date", 7),
+    LiveWindow("expenses", "date", 40),
+    LiveWindow("patients", "createdAt", 14),
+    LiveWindow("services", null, null),
+    LiveWindow("drugs", null, null),
+    LiveWindow("supplies", null, null)
+)
 
 internal val PENDING_COLLECTIONS = listOf(
     "patients", "bookings", "visits", "payments", "followups", "discounts",
@@ -1683,6 +1873,17 @@ internal fun rowOf(
         phone = f.str("phone"),
         address = f.str("address"),
         note = f.str("notes").ifBlank { f.str("note") },
+        // `createdAt` الغايب معناه «مش عارف»، مش «دلوقتي». ده مش تجميل: مستمع المرضى
+        // بيسأل على نافذة (`createdAt >= النهاردة-14`)، و`pruneWindow` بتشيل من المرآة
+        // كل صف «جوه النافذة» ومش في اللقطة. القيمة الافتراضية في الموديل
+        // (`Patient.createdAt = Instant.now()`) كانت بتحط كل مريض مستنده مالوش
+        // `createdAt` **جوه** النافذة ، والاستعلام مابيرجّعهوش أصلاً (فايرستور
+        // مابيرجّعش مستند مالوش الحقل في استعلام مدى)، فاللقطة الأولى كانت بتمسحه من
+        // المرآة، و`patients()` تبقى فاضية، وكل رقم فلوس في الرئيسية يبقى صفر.
+        // ده بالحرف اللي وقع في رن 52315439310: «the home still shows 0 ج.م».
+        // `unknownTime` (١٩٧٠) بيسيبه بره النافذة: بيتحدّث في القراية الكاملة، زي أي
+        // سجل أقدم من النافذة.
+        createdAt = instant(f.str("createdAt")) ?: unknownTime,
         // السن من المستند لو موجود (نص أو رقم)، وإلا فاضي — والورقة بتسيب خانته فاضية.
         age = f.str("age").ifBlank {
             if (f.has("age")) f.num("age").toLong().takeIf { it > 0L }?.toString() ?: "" else ""
