@@ -3,6 +3,7 @@ package com.drbadr.myclinic
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.fragment.app.FragmentActivity
 import com.drbadr.myclinic.core.Cloud
@@ -85,7 +86,7 @@ class MainActivity : FragmentActivity() {
         // بيرجّعوا 0 على 29–34 وأرقام حقيقية على 35، فالهيدر بيطول وكل ليستة بتاخد
         // مسافة زيادة تحت على 35 بس. النداء ده بيوحّد السلوك، وبيخلي أرقام لينة
         // api34 توصف api35.
-        androidx.activity.enableEdgeToEdge()
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         // القنوات قبل أي push (SPEC 12.7) — التطبيق كمان بيعملها في Application.onCreate،

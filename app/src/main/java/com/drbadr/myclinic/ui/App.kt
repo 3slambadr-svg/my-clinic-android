@@ -52,6 +52,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -1188,13 +1190,13 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             // الخلفية الناعمة بتحت الأعمدة كلها: من غيرها الشفافية بتقرا لون مسطح،
             // والألواح الزجاجية مش هتلاقي حاجة تبان من وراها.
             Box(
-                Modifier.fillMaxSize().androidx.compose.ui.input.pointer.pointerInput(Unit) {
+                Modifier.fillMaxSize().pointerInput(Unit) {
                     // **اللمس بيتقرا في مرحلة Initial**، قبل ما أي `clickable` يستهلكه.
                     // النقطة دي هي أصل حركة «الكارت فتح على الملف» — من غيرها الشاشة
                     // بتكبر من نصها والحركة مالهاش علاقة بالكارت اللي اتلمس.
                     awaitPointerEventScope {
                         while (true) {
-                            val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                            val e = awaitPointerEvent(PointerEventPass.Initial)
                             val ch = e.changes.firstOrNull() ?: continue
                             if (ch.pressed) {
                                 state.noteTap(
