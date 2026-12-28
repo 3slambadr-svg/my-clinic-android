@@ -522,6 +522,9 @@ fun HomeScreen(state: AppState) {
                                 if (f.note.isNotBlank()) add(f.note)
                                 val bal = Money(state.repo).balance(f.patientId)
                                 if (canSeeMoney && bal > 0L) add("عليه " + Money(state.repo).text(bal))
+                                // الميعاد مابقاش يتنقل لوحده (قراره 28/12)، فالمتابعة اللي
+                                // فات يومها بتفضل في القايمة — لازم يبان فات عليها قد إيه.
+                                if (f.due.isBefore(today)) add(Fmt.relativeDay(f.due, today))
                                 if (f.everyDays > 0) add(Ar.every(f.everyDays))
                                 if (f.missedCount > 0) add("غاب " + Ar.times(f.missedCount))
                                 if (f.rollCount > 0) add(
@@ -537,20 +540,18 @@ fun HomeScreen(state: AppState) {
                                 Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                // «حضر»: الميعاد الجاي بعد المدة المتكررة. «لم يحضر»: الميعاد ينقل
-                                // لبكره. «إلغاء المتابعة»: خلاص. نفس التلات أفعال في الصفحة
-                                // (app.js:1726-1729، 5002-5034).
+                                // «حضر»: المريض يدخل الطابور والمتابعة بتقفل. «لم يحضر»: غياب
+                                // من غير نقل. «إلغاء المتابعة»: خلاص. (قراره 28/12: الميعاد
+                                // الجاي بيتحدد بإيده كل مرة، مفيش تقديم تلقائي.)
                                 ActionChip(
                                     text = "حضر",
                                     ink = p.onFill, fill = p.ok, line = p.ok,
                                     modifier = Modifier.padding(vertical = 3.dp),
                                     onClick = {
-                                    // «حضر» زي الصفحة (`app.js:5002-5034`): المريض يدخل طابور
-                                    // النهاردة على طول بحجز «وصل» جاي من المتابعة، **ونفس** مستند
-                                    // المتابعة بيتقدّم للميعاد الجاي (تاريخ + المدة، والغياب بيتصفّر).
-                                    // التطبيق كان بيقفل المتابعة ويكتب مستند جديد، فالمريض ماكانش
-                                    // بيوصل الطابور أصلًا، وقايمة المتابعات كانت بتزيد سطر «خلصت»
-                                    // مع كل زيارة.
+                                    // «حضر»: المريض يدخل طابور النهاردة على طول بحجز «وصل» جاي
+                                    // من المتابعة (زي `app.js:5002-5034`)، والمتابعة **بتقفل**
+                                    // — مابيتقدّمش ميعادها ومابيتعملش لها واحدة جديدة، لأن الميعاد
+                                    // الجاي بيحدده هو بإيده (قراره 28/12).
                                     val repo = state.repo
                                     val live = repo.bookingsOn(today).firstOrNull {
                                         it.patientId == f.patientId &&
@@ -579,23 +580,13 @@ fun HomeScreen(state: AppState) {
                                     } else if (live.status == com.drbadr.myclinic.core.BookingStatus.BOOKED) {
                                         repo.setBookingStatus(live.id, com.drbadr.myclinic.core.BookingStatus.ARRIVED)
                                     }
-                                    val every = if (f.everyDays > 0) f.everyDays else 0
+                                    // القفل بيتكتب على **نفس** مستند المتابعة (upsert
+                                    // بالمعرّف)، مش مستند جديد: `done` مع `lastAction`
+                                    // و`lastActionAt` زي الصفحة بالحرف (`app.js:5213`) — من
+                                    // غيرهم التقرير مابيعرفش إن المريض حضر (SPEC 5.7 / M9).
+                                    // الحكم نفسه في `followUpAfterAttend` عشان يتفحص.
                                     repo.addFollowUp(
-                                        f.copy(
-                                            due = today.plusDays(every.toLong()),
-                                            everyDays = every,
-                                            missedCount = 0,
-                                            // الحضور بيتسجل زي الصفحة بالحرف (`app.js:5213`):
-                                            // `lastAction` و`lastActionAt`. من غيرهم التقرير
-                                            // مابيعرفش إن المريض حضر (SPEC 5.7 / M9)،
-                                            // والعدّاد بيبقى ناقص.
-                                            lastAction = FollowUp.ATTENDED,
-                                            lastActionAt = Instant.now(),
-                                            // «المتابعة ترجع زي ما كانت» لازم يكون فيه حاجة
-                                            // متسجلة تقول كانت إمتى: بنحفظ تاريخها الأصلي مرة
-                                            // واحدة قبل أول تقديم، ومسح الحجز بيرجّعها عليه.
-                                            origDate = f.origDate ?: f.due
-                                        )
+                                        com.drbadr.myclinic.core.followUpAfterAttend(f, Instant.now())
                                     )
                                     state.bumpRevision()
                                     }
@@ -607,11 +598,11 @@ fun HomeScreen(state: AppState) {
                                     ink = p.danger, fill = p.dangerWeak, line = p.danger,
                                     modifier = Modifier.padding(vertical = 3.dp),
                                     onClick = {
-                                    // «لم يحضر»: الميعاد ينقل لبكره، وعدّاد الغياب بيزيد — نفس
-                                    // fuMissed في الصفحة (app.js:5046-5056). وقبل الميعاد ممنوع:
-                                    // الصفحة بترفض (app.js:5158)، والتطبيق كان بينقل ميعاد لسه
-                                    // جاي لبكره ويسجّله غايب. الحكم في `followupMissAllowed`
-                                    // والمقارنة على تاريخ مش نص.
+                                    // «لم يحضر»: الغياب بيتسجل والميعاد **مابيتنقلش** (قراره
+                                    // 28/12) — المتابعة تفضل في القايمة «متأخرة» لحد ما هو يحدد
+                                    // ميعاد جديد أو يشيلها. وقبل الميعاد ممنوع: الصفحة بترفض
+                                    // (app.js:5158)، والحكم في `followupMissAllowed` والمقارنة
+                                    // على تاريخ مش نص.
                                     if (!com.drbadr.myclinic.core.followupMissAllowed(f.due, today)) {
                                         android.widget.Toast.makeText(
                                             ctx,
@@ -619,15 +610,14 @@ fun HomeScreen(state: AppState) {
                                             android.widget.Toast.LENGTH_SHORT
                                         ).show()
                                     } else {
+                                        // `missedOn` = يوم ما الغياب اتسجل، والصفحة بتقراها
+                                        // عشان «رجّعه النهاردة» (`fuUndoable`، `app.js:1831`).
+                                        // `prevDate` مابتتكتبش: الصفحة بتحطها «التاريخ اللي كان
+                                        // قبل النقل» (`app.js:5253`)، ومفيش نقل هنا.
                                         state.repo.addFollowUp(
                                             f.copy(
-                                                due = today.plusDays(1),
                                                 missedCount = f.missedCount + 1,
-                                                // نفس حقلين الصفحة (`app.js:5245`): يوم الغياب
-                                                // والتاريخ اللي كان قبله — بيهم بتظهر
-                                                // «رجّعه النهاردة» عندها.
                                                 missedOn = today,
-                                                prevDate = f.due,
                                                 // «لم يحضر» كمان بتتسجل بنفس الحقلين زي الصفحة
                                                 // (`app.js:5242`) — الغياب إجراء على المتابعة.
                                                 lastAction = FollowUp.MISSED,

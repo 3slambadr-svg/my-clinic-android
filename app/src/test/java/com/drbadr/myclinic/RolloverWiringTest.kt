@@ -127,9 +127,13 @@ class RolloverWiringTest {
         val src = flat(source(rollover))
         val apply = bodyOf(src, "fun applyRollover(repo: ClinicRepo, roll: Rollover): Rollover")
         assertTrue("بينادي rollBooking", apply.contains("repo.rollBooking("))
-        assertTrue("وبينادي rollFollowUp", apply.contains("repo.rollFollowUp("))
         assertFalse("مش بيكتب الحجز كامل", apply.contains("repo.addBooking("))
         assertFalse("ولا المتابعة كاملة", apply.contains("repo.addFollowUp("))
+        // المتابعات مالهاش ترحيل (قراره 28/12): مسار الترحيل مايلمسهاش ولا بقراية.
+        assertFalse("ومفيش ترحيل للمتابعات", apply.contains("rollFollowUp("))
+        val due = bodyOf(src, "fun rolloverDue(")
+        assertFalse("ولا في rolloverDue نفسها", due.contains("due = today"))
+        assertTrue("والمتابعة مش بتترجع في النتيجة", due.contains("Rollover(movedBookings)"))
     }
 
     @Test
