@@ -316,7 +316,11 @@ object BackupPayload {
 
     /** بيفك النسخة ويقول كام سجل فيها — التطبيق بيطبّقها بعد تأكيد. */
     fun inspect(json: String): Map<String, Int> {
-        val root = JSONObject(json)
+        // القايمة دي بتقرا نفس ملف درايف اللي الاسترجاع بيقراه. من غير الفك هنا،
+        // ملف الصفحة (base64 لجواه gzip) بيرمي في JSONObject، و`runCatching` في
+        // BackupPage بترجع null — فالليستة تطلع من غير عدد ولا زرار استرجاع،
+        // وده بالظبط العرض اللي كان بيقول «مفيش نسخة».
+        val root = JSONObject(BackupEnvelope.unwrap(json))
         return listOf("patients", "payments", "visits", "followups", "drugs", "services")
             .associateWith { root.optJSONArray(it)?.length() ?: 0 }
     }
