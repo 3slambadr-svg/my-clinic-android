@@ -26,8 +26,14 @@ class ExtremeDataLayoutTest : LayoutTestBase() {
      */
     private fun checkQueueRows(screen: String) {
         listOf(Extreme.LONG_AR, Extreme.MIXED).forEach { name ->
-            if (flatten().none { textOf(it) == name }) {
-                problem("$screen at font ${config().fontScale}: «$name» is nowhere on the screen — the row was not created, or the screen does not draw it")
+            // **السحب قبل الحكم.** ليستة المرضى `LazyColumn`: الصف اللي تحت الطية
+            // مابيتكوّنش خالص، فـ«النص مش في الشجرة» كان معناه «الصف مش على الشاشة»،
+            // مش «التطبيق مش بيرسمه». المقيس (رن 52251680244، api34-font2، خط 2.0):
+            // الليستة بتوقف عند «هدى فتحي» y=1874..1951 والشريط عند 2155، والصفوف
+            // المتطرفة تحتها — ونفس الاسم على نفس الشاشة اترسم كامل بعد السحب
+            // (patients-row-f2.0: الاسم الطويل 591,1638..997,1848 في سطرين).
+            if (!scrollToText(name) && flatten().none { textOf(it) == name }) {
+                problem("$screen at font ${config().fontScale}: «$name» is nowhere on the screen even after scrolling every list to it — the row was not created, or the screen does not draw it")
                 return@forEach
             }
             if (!revealText(name)) {

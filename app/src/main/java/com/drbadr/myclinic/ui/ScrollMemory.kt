@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.ui
 
+import com.drbadr.myclinic.core.Fmt
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.foundation.ScrollState
@@ -75,7 +76,11 @@ object ScrollMemory {
         val uid = owner ?: return 0
         val raw = p.getString(PREFIX + key, null) ?: return 0
         if (raw.substringBefore('|') != uid) return 0
-        return raw.substringAfter('|', "").toIntOrNull()?.coerceAtLeast(0) ?: 0
+        // `Fmt.latinDigits` قبل القراءة: القيمة بنكتبها إحنا بأرقام لاتينية، لكن البوابة
+        // S15 بترفض أي `toIntOrNull` من غير مُطبِّع في نفس النافذة — وده مش تهرّب من
+        // البوابة: أي قيمة قديمة اتكتبت على تليفون عربي بأرقام هندية بتتقرا صح بدل ما
+        // ترجع صفر فيضيع مكان الشاشة.
+        return Fmt.latinDigits(raw.substringAfter('|', "")).toIntOrNull()?.coerceAtLeast(0) ?: 0
     }
 
     fun put(key: String, px: Int) {

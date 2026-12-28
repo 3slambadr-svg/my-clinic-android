@@ -3,7 +3,8 @@ package com.drbadr.myclinic.layout
 import android.graphics.Bitmap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Test
@@ -47,16 +48,20 @@ class BottomBarBandTest : LayoutTestBase() {
      * وبيرجّع الثيم اللي كان فيه عشان يتكتب مع الرقم في اللوج وفي اسم الحكم.
      */
     private fun pinDayMode(): String {
-        if (!openDrawer()) return "unknown (the drawer did not open)"
-        val offersDay = rule.onAllNodesWithText("الوضع النهاري").fetchSemanticsNodes().isNotEmpty()
-        val was = if (offersDay) "night" else "day"
-        if (offersDay) {
-            tapDrawerRow("الوضع النهاري")
-            // تبديل الثيم بيعيد رسم الشاشة كلها: القياس بيستنى سكونها، مش ٦٠٠ms.
+        // الثيم بيتثبّت من زرار البار العلوي، والدرج ما بيتفتحش خالص.
+        //
+        // قبل كده: الدرج بيتفتح، وبعد ما يظبّط الوضع النهاري بيدوس «اقفل الآن» —
+        // والتطبيق بيتقفل. والشريط السفلي مابيترسمش والتطبيق مقفول (App.kt:1420:
+        // `if (!state.locked) ClinicBottomBar`)، فالفحصين قاسوا شاشة قفل مافيهاش
+        // تابات وقالوا «found 0 of the five tabs» (رن 52251680244، api34-font2).
+        // الزرار العلوي بيعمل نفس الحاجة من غير قفل: وصفه بيسمّي الوضع اللي هيروح
+        // له، فوجود «الوضع النهاري» معناه إن التطبيق في الوضع الليلي دلوقتي.
+        val toDay = rule.onAllNodesWithContentDescription("الوضع النهاري").fetchSemanticsNodes()
+        val was = if (toDay.isNotEmpty()) "night" else "day"
+        if (toDay.isNotEmpty()) {
+            rule.onAllNodesWithContentDescription("الوضع النهاري")[0].performClick()
             settleScreen("day mode")
         }
-        tapDrawerRow("اقفل الآن")
-        settleScreen("lock screen")
         return was
     }
 

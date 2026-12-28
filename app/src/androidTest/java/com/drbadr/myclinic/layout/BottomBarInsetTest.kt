@@ -74,8 +74,12 @@ class BottomBarInsetTest : LayoutTestBase() {
     private fun drawerIsOpen(): Boolean {
         val win = (window() as? WindowRead.Measured) ?: return false
         val sheet = 270f * (config().densityDpi / 160f)
+        // **وعلى الشاشة كمان.** الدرج المقفول بيسيب صفوفه في الشجرة برّه النافذة على
+        // اليمين — مقيس على 1.0 في رن 52251680244: «الرئيسية» 1108..1932 على نافذة
+        // 1080px، يعني `left >= حد الشيت` وحدها بتقرا الدرج المقفول «مفتوح».
         return flatten().any { n ->
-            textOf(n) in drawerRows && n.boundsInRoot.left >= win.w - sheet - 1f
+            val b = n.boundsInRoot
+            textOf(n) in drawerRows && b.left >= win.w - sheet - 1f && b.left < win.w - 1f
         }
     }
 
@@ -121,10 +125,21 @@ class BottomBarInsetTest : LayoutTestBase() {
             return
         }
         rule.waitForIdle()
-        closeDrawerIfOpen()
-        if (drawerIsOpen()) {
-            skippedStep(screen, "the drawer stayed open, so the screen under it was not measured")
-            return
+        // **«رجوع» بتقفل الشاشة اللي الدوسة فتحتها.** قبل كده `closeDrawerIfOpen`
+        // كانت بتشتغل قبل ما نسأل «الشاشة فتحت ولا لأ»: الشاشة بتفتح، والشاشة نفسها
+        // فيها «خروج» و«اقفل الآن» (SettingsPage.kt:419، Screens.kt:979/996) وحدود
+        // النص ده على حرف الشاشة اليمين — فالحكم كان يقول «الدرج مفتوح» ويضرب «رجوع»:
+        // الشاشة بتتقفل، وبعدها صفوف الدرج المقفول (حدودها 1108..1932 على نافذة
+        // 1080px) بتتقري هي كمان «درج مفتوح». النتيجة: أربع فحوص حمرا على شاشات
+        // سليمة (رن 52251680244، api34-font2).
+        // السؤال بقى: النص اللي بيميّز الشاشة موجود؟ لو أيوه، الشاشة مفتوحة ومفيش
+        // حاجة تتقفل. لو لأ، ساعتها بس بنشوف الدرج.
+        if (marker !in visibleDigest()) {
+            closeDrawerIfOpen()
+            if (drawerIsOpen()) {
+                skippedStep(screen, "the drawer stayed open, so the screen under it was not measured")
+                return
+            }
         }
         // الدوسة على صف درج تحت الشاشة بتضيع بصمت: في #258 (55abb884) صف «الإعدادات»
         // اتلقى بـbounds 0x0 على 1.0 و2.0، الدوسة مشيت في الهوا، والاختبار قاس
