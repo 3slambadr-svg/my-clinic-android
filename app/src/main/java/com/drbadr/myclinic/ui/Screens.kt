@@ -271,6 +271,8 @@ fun HomeScreen(state: AppState) {
     var newPatientOpen by remember { mutableStateOf(false) }
     // المتابعة اللي على وشك تتلغي — الصفحة بتسأل قبل ما تلغي (`app.js:5264`).
     var cancelFollowUp by remember { mutableStateOf<com.drbadr.myclinic.core.FollowUp?>(null) }
+    // «تعديل الميعاد»: نفس مودال الصفحة (`followupModal`) — تاريخ وملاحظات.
+    var editFollowUp by remember { mutableStateOf<com.drbadr.myclinic.core.FollowUp?>(null) }
     // «خلص» من الطابور بيمشي على نفس مسار شاشة الحجوزات: بيفتح شاشة الحساب، مش بيحوّل
     // الحالة لـ`done` وخلاص. التحويل المباشر كان بيسيب الزيارة والفلوس مش مسجّلة —
     // نفس العيب اللي اتصلح في BookingsScreen:602.
@@ -764,6 +766,30 @@ fun HomeScreen(state: AppState) {
                                 )
                                 // الإلغاء بيسأل الأول زي الصفحة: دوسة غلط على كلمة جنب
                                 // «حضر» كانت بتشيل متابعة المريض من غير رجعة.
+                                // «رجّعه النهاردة»: نفس شرط الصفحة (`fuUndoable`) — غياب
+                                // اتسجل النهاردة والميعاد اتنقل لبكره. بترجّع التاريخ
+                                // للنهاردة وتنقّص عدّاد الغياب.
+                                val undoable = !f.done && !f.cancelled &&
+                                    f.lastAction == com.drbadr.myclinic.core.FollowUp.MISSED &&
+                                    f.missedOn == today && f.due.isAfter(today)
+                                if (undoable) ActionChip(
+                                    text = "رجّعه النهاردة",
+                                    ink = p.primaryDark, fill = p.primaryWeak, line = p.line,
+                                    modifier = Modifier.padding(vertical = 3.dp),
+                                    onClick = {
+                                        state.repo.addFollowUp(
+                                            f.copy(
+                                                due = today,
+                                                missedCount = maxOf(0, f.missedCount - 1),
+                                                lastAction = com.drbadr.myclinic.core.FollowUp.RESTORED,
+                                                lastActionAt = Instant.now(),
+                                                missedOn = null,
+                                                prevDate = null
+                                            )
+                                        )
+                                        state.bumpRevision()
+                                    }
+                                )
                                 ActionChip(
                                     text = "إلغاء المتابعة",
                                     ink = p.text, fill = p.surface2, line = p.line,
@@ -775,6 +801,14 @@ fun HomeScreen(state: AppState) {
                                     ink = p.primaryDark, fill = p.primaryWeak, line = p.line,
                                     modifier = Modifier.padding(vertical = 3.dp),
                                     onClick = { state.open(Route.PatientFile(f.patientId)) }
+                                )
+                                // «تعديل الميعاد»: الزرار اللي الصفحة بتديه للغياب اللي لسه
+                                // جاي — من غيره الميعاد مابيتغيّرش غير من الصفحة.
+                                ActionChip(
+                                    text = "تعديل الميعاد",
+                                    ink = p.text, fill = p.surface2, line = p.line,
+                                    modifier = Modifier.padding(vertical = 3.dp),
+                                    onClick = { editFollowUp = f }
                                 )
                             }
                         }
@@ -856,6 +890,58 @@ fun HomeScreen(state: AppState) {
             },
             dismissButton = {
                 TextButton(onClick = { cancelFollowUp = null }) { Text("رجوع") }
+            }
+        )
+    }
+
+    // ---- «تعديل الميعاد»: نفس مودال الصفحة (`followupModal`): تاريخ بإيده + ملاحظات.
+    // ده الزرار اللي بيحل حالة «ميعاد لسه جاي» من غير ما نلمس قاعدة الغياب.
+    val editingFu = editFollowUp
+    if (editingFu != null) {
+        var fuDate by remember(editingFu.id) { mutableStateOf(Fmt.date(editingFu.due)) }
+        var fuNote by remember(editingFu.id) { mutableStateOf(editingFu.note) }
+        var fuError by remember(editingFu.id) { mutableStateOf<String?>(null) }
+        AlertDialog(
+            onDismissRequest = { editFollowUp = null },
+            title = { Text("تعديل الميعاد — " + editingFu.patientName) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = fuDate,
+                        onValueChange = { fuDate = it; fuError = null },
+                        singleLine = true,
+                        label = { Text("الميعاد الجاي (بتحدده بإيدك)") },
+                        placeholder = { Text("يوم/شهر/سنة مثال 16/12/2026", style = TextStyle(fontSize = TS.secondary)) },
+                        modifier = Modifier.fillMaxWidth().testTag("fu_date")
+                    )
+                    OutlinedTextField(
+                        value = fuNote,
+                        onValueChange = { fuNote = it },
+                        singleLine = true,
+                        label = { Text("ملاحظات") },
+                        modifier = Modifier.fillMaxWidth().testTag("fu_note")
+                    )
+                    Text(
+                        "الميعاد ده هو الميعاد الجاي بس — مفيش تكرار تلقائي.",
+                        style = TextStyle(fontSize = TS.meta, color = p.muted)
+                    )
+                    fuError?.let { Text(it, style = TextStyle(fontSize = TS.meta, color = p.danger)) }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val d = Fmt.day(fuDate)
+                    if (d == null) {
+                        fuError = "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026"
+                    } else {
+                        state.repo.addFollowUp(editingFu.copy(due = d, note = fuNote.trim()))
+                        editFollowUp = null
+                        state.bumpRevision()
+                    }
+                }) { Text("حفظ") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editFollowUp = null }) { Text("إلغاء") }
             }
         )
     }
