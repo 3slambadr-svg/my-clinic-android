@@ -1,0 +1,145 @@
+12-28 01:17:50.770  4758  4906 I TestRunner: started: aQueryBeforeIdentityIsReadySaysItCannotReadPatients(com.drbadr.myclinic.HeaderSearchTest)
+12-28 01:17:50.777  4758  4906 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@2854a66]
+12-28 01:17:50.788  4758  4906 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 01:17:50.897   903   922 I ndroid.systemui: NativeAlloc concurrent copying GC freed 140282(7590KB) AllocSpace objects, 3(60KB) LOS objects, 49% free, 18MB/36MB, paused 129us,51us total 282.820ms
+12-28 01:17:50.920  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@575224a in: PRE_ON_CREATE
+12-28 01:17:50.920  4758  4758 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-28 01:17:50.945  1993  2008 D StrictMode: StrictMode policy violation: android.os.strictmode.SqliteObjectLeakedViolation: Finalizing a Cursor that has not been deactivated or closed. database = /data/user/0/com.android.providers.contacts/databases/contacts2.db, table = raw_contacts, query = SELECT contacts_view._id AS _id, contacts_view.display_name AS display_name, contacts_view.photo_thumb_uri AS photo_thumb_uri, data1 AS number, data2 AS type, data3 AS label, contacts_view.lookup AS lookup FROM raw_contacts JOIN view_contacts as contacts_view ON (contacts_view._id = raw_contacts.contact_id) JOIN (SELECT data_id,normalized_number FROM phone_lookup WHERE (phone_lookup.min_match = '7654321')) AS lookup ON lookup.data_id=data._id JOIN data ON data.raw_contact_id=raw_contacts._id WHERE (PHONE_NUMBERS_EQUAL(data.data1, '+15551234567', 0, 7)) ORDER BY  length(lookup.normalized_number) DESC
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.os.StrictMode.onSqliteObjectLeaked(StrictMode.java:2222)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:282)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:17:50.945  1993  2008 D StrictMode: StrictMode policy violation: android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1994)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.database.AbstractCursor.finalize(AbstractCursor.java:531)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:291)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:17:50.945  1993  2008 D StrictMode: Caused by: java.lang.Throwable: Explicit termination method 'AbstractCursor.close' not called
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.database.AbstractCursor.<init>(AbstractCursor.java:227)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.database.AbstractWindowedCursor.<init>(AbstractWindowedCursor.java:39)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.database.sqlite.SQLiteCursor.<init>(SQLiteCursor.java:98)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:52)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1714)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:592)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.doQuery(ContactsProvider2.java:7543)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7249)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryCorpLookupIfNecessary(ContactsProvider2.java:7728)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLookupEnterprise(ContactsProvider2.java:7867)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryPhoneLookupEnterprise(ContactsProvider2.java:7838)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7172)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryDirectoryIfNecessary(ContactsProvider2.java:5883)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryInternal(ContactsProvider2.java:5728)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.query(ContactsProvider2.java:5673)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.content.ContentProvider.query(ContentProvider.java:1692)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.content.ContentProvider$Transport.query(ContentProvider.java:292)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:107)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:17:50.945  1993  2008 D StrictMode: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:17:50.946  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@575224a in: CREATED
+12-28 01:17:50.946  4758  4758 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@575224a
+12-28 01:17:50.952  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@575224a in: STARTED
+12-28 01:17:50.953  4758  4758 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@575224a
+12-28 01:17:50.962   903   953 D SplashScreenView: Build android.window.SplashScreenView{e3c3dc5 V.E...... ......ID 0,0-0,0}
+12-28 01:17:50.962   903   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 01:17:50.962   903   953 D SplashScreenView: Branding: view: android.view.View{5d6831a G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 01:17:51.052  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@575224a in: RESUMED
+12-28 01:17:51.052  4758  4758 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@575224a
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.073  1172  1191 W System  : A resource failed to call release.
+12-28 01:17:51.126   903   951 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@5df412d
+12-28 01:17:51.127   542   967 W InputManager-JNI: Input channel object '91fbf84 Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-28 01:17:51.208   542   559 W ziparchive: Unable to open '/data/app/~~O5PzedQEtyJ9vy2EgIsQHA==/com.drbadr.myclinic.demo-6kLrDjRzAYT8Y2EEH1Q8VA==/base.dm': No such file or directory
+12-28 01:17:51.216   542   559 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +399ms
+12-28 01:17:51.230  5138  5138 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@9e7de7e
+12-28 01:17:51.242   542   967 W InputManager-JNI: Input channel object '9da9520 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-28 01:17:51.449  4758  4758 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-28 01:17:51.481  1099  1376 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 01:17:51.482  1099  1376 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 01:17:51.560  1172  2303 D OneSearchSuggestProvider: Shut down the binder channel
+12-28 01:17:51.561  1172  7046 I IPCThreadState: oneway function results for code 2 on binder at 0x764d1aace840 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-28 01:17:51.568  1172  1222 I ImeTracker: com.google.android.apps.nexuslauncher:9f89a9dd: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 01:17:51.568  1172  1222 I ImeTracker: com.google.android.apps.nexuslauncher:9f89a9dd: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 01:17:51.586   903   951 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@3a7f141
+12-28 01:17:51.587   542  2495 W InputManager-JNI: Input channel object 'bcf2803 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-28 01:17:51.598  4758  4769 I r.myclinic.demo: Background young concurrent copying GC freed 250970(10235KB) AllocSpace objects, 0(0B) LOS objects, 43% free, 13MB/23MB, paused 56us,121us total 135.153ms
+12-28 01:17:51.634  1866  2471 W SearchServiceCore: Abort, client detached.
+12-28 01:17:51.647  1866  3016 I PBSessionCacheImpl: Deleted sessionId[8208553210173959] from persistence.
+12-28 01:17:52.369  4758  4758 I ImeTracker: com.drbadr.myclinic.demo:a98b232f: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-28 01:17:52.369  4758  4758 D InsetsController: show(ime(), fromIme=false)
+12-28 01:17:52.369  4758  4758 I ImeTracker: com.drbadr.myclinic.demo:a98b232f: onFailed at PHASE_CLIENT_REQUEST_IME_SHOW
+12-28 01:17:52.398  5852  5852 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-28 01:17:52.398  5852  5852 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentDirectBootAwareApiService }
+12-28 01:17:52.533   903   953 D SplashScreenView: Build android.window.SplashScreenView{1221890 V.E...... ......ID 0,0-0,0}
+12-28 01:17:52.533   903   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 01:17:52.533   903   953 D SplashScreenView: Branding: view: android.view.View{e608589 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 01:17:52.538  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@575224a in: PAUSED
+12-28 01:17:52.538  4758  4758 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@575224a
+12-28 01:17:52.574   420   420 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 01:17:52.714  5138  5161 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 01:17:52.935   542  1718 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-28 01:17:52.948  1099  1376 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 01:17:52.948  1099  1376 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 01:17:52.958  1172  2303 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=205, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@57508be
+12-28 01:17:52.960  1744  2070 I AiAiEcho: Predicting[0]:
+12-28 01:17:52.960  1744  2070 I AiAiEcho: EchoTargets:
+12-28 01:17:52.960  1744  2070 I AiAiEcho: Filtered by AiAi flag check:
+12-28 01:17:52.960  1744  2070 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-28 01:17:52.963  1744  2070 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 01:17:52.993  5852  5852 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.service.START pkg=com.google.android.gms }
+12-28 01:17:52.999  1099  1376 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 01:17:52.999  1099  1376 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 01:17:53.101  1866  1866 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-28 01:17:53.109  1866  2471 I A       : Using proto config with mendel
+12-28 01:17:53.141  1866  2471 I A       : Using proto config with mendel
+12-28 01:17:53.170  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@575224a in: STOPPED
+12-28 01:17:53.170  4758  4758 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@575224a
+12-28 01:17:53.221  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@575224a in: DESTROYED
+12-28 01:17:53.221  4758  4758 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-28 01:17:53.221  4758  4758 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@6525c25
+12-28 01:17:53.229  1172  1172 D SearchTargetUtil:  query= size=15
+12-28 01:17:53.229  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=ukraine ballistic missiles,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=ukraine ballistic missiles searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 60a04f54-e3ca-4a73-8dba-c1bb97f8fcda
+12-28 01:17:53.229  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=german submarine moved across chicago,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=german submarine moved across chicago searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 686eebf2-92d9-425c-b8fa-99fdc77c6e62
+12-28 01:17:53.229  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=amd ryzen 9 with rtx 5080 gaming pc,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=amd ryzen 9 with rtx 5080 gaming pc searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d7c65423-0bcd-431e-af54-4d76246262fd
+12-28 01:17:53.229  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=chainsaw man ps5 ssd,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=chainsaw man ps5 ssd searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d472b8b9-c1b4-4a1f-8b79-d6bc2c984f1f
+12-28 01:17:53.229  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=new england patriots playoffs,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=new england patriots playoffs searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 02281585-f786-46eb-a7cc-1cb1f7f98d87
+12-28 01:17:53.235  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=springer nature cybersecurity incident,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=springer nature cybersecurity incident searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 28ea030a-722f-41dc-a67d-f1ff786de4cf
+12-28 01:17:53.235  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=moon jupiter mars,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=moon jupiter mars searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 2f138d80-70c1-4694-b432-ba2f5895d41a
+12-28 01:17:53.236  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=short lived cbs television shows,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=short lived cbs television shows searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a36f578e-bad8-4479-b104-e1675cadd9c8
+12-28 01:17:53.236  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nor easter weather forecast,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=nor easter weather forecast searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 56f5bf12-49b7-4dd6-bf48-12a695468c91
+12-28 01:17:53.236  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nyc teacher,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=nyc teacher searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 57a30da6-55dc-4c59-96c7-d570bf3ca3bd
+12-28 01:17:53.236  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=air france boeing 777,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=air france boeing 777 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c6c05d98-3ccd-4001-bcaa-92dbcaa9e8db
+12-28 01:17:53.236  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=world junior hockey championships,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=world junior hockey championships searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c8c6d253-03e7-4aba-847d-64f2237ad006
+12-28 01:17:53.236  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=longines hydroconquest redesign,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=longines hydroconquest redesign searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 21524d2e-76cc-4155-845f-945dd5b03d1c
+12-28 01:17:53.237  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=apple iphone,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=apple iphone searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d0691fe1-1a47-438e-8372-5d5f1257a773
+12-28 01:17:53.237  1172  1172 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=ferrari hypercar design leak,group_id=web110596,response_id=8204c352-e9fd-4852-9019-87de9a4ce036,support_query_builder=false,} searchAction=ferrari hypercar design leak searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 466af7a7-749c-465d-9d65-1846bc861627
+12-28 01:17:53.261   542  1070 W InputManager-JNI: Input channel object 'c2af7ac com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-28 01:17:53.279  4758  4758 I ImeTracker: com.drbadr.myclinic.demo:5b5ae6b2: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 01:17:53.279  4758  4758 I ImeTracker: com.drbadr.myclinic.demo:5b5ae6b2: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 01:17:53.293  4758  4906 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@2854a66]
+12-28 01:17:53.294  4758  4906 I TestRunner: finished: aQueryBeforeIdentityIsReadySaysItCannotReadPatients(com.drbadr.myclinic.HeaderSearchTest)

@@ -1,0 +1,1206 @@
+12-28 01:15:22.684  4758  4906 I TestRunner: started: ana_cannot_restore_or_export_a_backup(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: Get slice data from XML failed
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.NetworkProviderSimsCategoryController
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.NetworkProviderSimsCategoryController.<init> [class android.content.Context, class java.lang.String]
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at java.lang.Class.getConstructor(Class.java:2485)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:141)
+12-28 01:15:22.686  1128  5354 W SliceDataConverter: 	... 19 more
+12-28 01:15:22.686  1128  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-28 01:15:22.698  4758  4906 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@6c260a1]
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: Get slice data from XML failed
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at java.lang.Class.classForName(Native Method)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:536)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:467)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:139)
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	... 19 more
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-28 01:15:22.710  1128  5354 W SliceDataConverter: 	... 23 more
+12-28 01:15:22.710  1128  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-28 01:15:22.711  1128  5354 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-28 01:15:22.718  1128  5354 E ScreenResolutionController: No support
+12-28 01:15:22.718  1128  5354 D RefreshRatePrefCtr: DEFAULT_REFRESH_RATE : 60.0 mPeakRefreshRate : 60.0
+12-28 01:15:22.724  4758  4906 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 01:15:22.725  1128  5354 W SliceData: Highlight menu key res is empty: com.android.settings.deviceinfo.hardwareinfo.DeviceModelPreferenceController
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: Could not parse manufactured year from serial.
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: java.lang.NumberFormatException: For input string: "E"
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at java.lang.Integer.parseInt(Integer.java:797)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at java.lang.Integer.valueOf(Integer.java:1128)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at com.google.android.settings.deviceinfo.hardwareinfo.HardwareInfoFeatureProviderGoogleImpl.getManufacturedYear(HardwareInfoFeatureProviderGoogleImpl.kt:22)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.deviceinfo.hardwareinfo.ManufacturedYearPreferenceController.<init>(ManufacturedYearPreferenceController.kt:26)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:143)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:15:22.727  1128  5354 E HardwareInfoFeatureProviderImpl: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:15:22.729  1128  5354 D AssistGesture: mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-28 01:15:22.729  1128  5354 D AssistGesture: mAssistOnly:false, isSupported:false, isSensorAvailable:false
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: Get slice data from XML failed
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at java.lang.Class.classForName(Native Method)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:536)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at java.lang.Class.forName(Class.java:467)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:139)
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	... 19 more
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-28 01:15:22.739  1128  5354 W SliceDataConverter: 	... 23 more
+12-28 01:15:22.740  1128  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-28 01:15:22.743  1128  5354 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: Get slice data from XML failed
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.network.telephony.CallsDefaultSubscriptionController
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.telephony.CallsDefaultSubscriptionController.<init> [class android.content.Context, class java.lang.String]
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at java.lang.Class.getConstructor(Class.java:2485)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:141)
+12-28 01:15:22.744  1128  5354 W SliceDataConverter: 	... 19 more
+12-28 01:15:22.744  1128  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-28 01:15:22.753  1510  1574 W BpBinder: Large outgoing transaction of 323852 bytes, interface descriptor , code 4
+12-28 01:15:22.754   903   953 D SplashScreenView: Build android.window.SplashScreenView{b2b5fab V.E...... ......ID 0,0-0,0}
+12-28 01:15:22.754   903   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 01:15:22.754   903   953 D SplashScreenView: Branding: view: android.view.View{1e00608 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 01:15:22.758  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_birthdaydoodle_jar__name to integer.
+12-28 01:15:22.758  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_call_jar__name to integer.
+12-28 01:15:22.758  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_canvas_jar__name to integer.
+12-28 01:15:22.758  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_chkpkg_jar__name to integer.
+12-28 01:15:22.758  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-28 01:15:22.758  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_dining_jar__name to integer.
+12-28 01:15:22.758  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_doodle_notifications_jar__name to integer.
+12-28 01:15:22.758  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_imageviewer_jar__name to integer.
+12-28 01:15:22.758  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_ipa_jar__name to integer.
+12-28 01:15:22.758  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_jslocation_jar__name to integer.
+12-28 01:15:22.758  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_localintent_jar__name to integer.
+12-28 01:15:22.758  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_messaging_jar__name to integer.
+12-28 01:15:22.758  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_activity_jar__name to integer.
+12-28 01:15:22.759  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_presenter_jar__name to integer.
+12-28 01:15:22.759  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_nowcontent_jar__name to integer.
+12-28 01:15:22.759  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_recents_activity_jar__name to integer.
+12-28 01:15:22.759  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_save_jar__name to integer.
+12-28 01:15:22.759  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_searchresults_activity_jar__name to integer.
+12-28 01:15:22.759  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_test_jar__name to integer.
+12-28 01:15:22.759  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_weather_jar__name to integer.
+12-28 01:15:22.759  1866  2383 W A       : Can't format flag bindle_flags__bloblobber_blob to integer.
+12-28 01:15:22.759  1866  2383 W A       : Can't format flag bindle_flags__velour_jar to integer.
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: Get slice data from XML failed
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: java.lang.IllegalStateException: Invalid preference controller: com.android.settings.applications.credentials.CredentialManagerPreferenceController
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:146)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceBuilderUtils.getPreferenceController(SliceBuilderUtils.java:354)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromXML(SliceDataConverter.java:204)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceDataFromProvider(SliceDataConverter.java:149)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SliceDataConverter.getSliceData(SliceDataConverter.java:119)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.getSliceData(SlicesIndexer.java:94)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesIndexer.indexSliceData(SlicesIndexer.java:75)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesFeatureProviderImpl.indexSliceData(SlicesFeatureProviderImpl.java:63)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.verifyIndexing(SlicesDatabaseAccessor.java:194)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SlicesDatabaseAccessor.getSliceUris(SlicesDatabaseAccessor.java:96)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at com.android.settings.slices.SettingsSliceProvider.onGetSliceDescendants(SettingsSliceProvider.java:337)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.onGetSliceDescendants(SliceProviderWrapperContainer.java:166)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.handleGetDescendants(SliceProvider.java:425)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at android.app.slice.SliceProvider.call(SliceProvider.java:406)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at androidx.slice.compat.SliceProviderWrapperContainer$SliceProviderWrapper.call(SliceProviderWrapperContainer.java:123)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at android.content.ContentProvider.call(ContentProvider.java:2679)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at android.content.ContentProvider$Transport.call(ContentProvider.java:628)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:307)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: Caused by: java.lang.reflect.InvocationTargetException
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at java.lang.reflect.Constructor.newInstance0(Native Method)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at java.lang.reflect.Constructor.newInstance(Constructor.java:343)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at com.android.settings.core.BasePreferenceController.createInstance(BasePreferenceController.java:143)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	... 19 more
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: Caused by: java.lang.RuntimeException: Can't create handler inside thread Thread[binder:1128_7,5,main] that has not called Looper.prepare()
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at android.os.Handler.<init>(Handler.java:227)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at android.os.Handler.<init>(Handler.java:129)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	at com.android.settings.applications.credentials.CredentialManagerPreferenceController.<init>(CredentialManagerPreferenceController.java:105)
+12-28 01:15:22.773  1128  5354 W SliceDataConverter: 	... 22 more
+12-28 01:15:22.773  1128  5354 W ElapsedTimeUtils: getElapsedTime: sSuwFinishedTimeStamp is null
+12-28 01:15:22.777  1866  2288 I A       : Refusing EXCLUSIVE task 24, it is already pending. Try again in 337 seconds.
+12-28 01:15:22.780  1866  2323 I FedAssExpListener: Fed-ass not supported for signed out users.
+12-28 01:15:22.780  1866  2323 I FedAssExpListener: Successfully processed experiments changed.
+12-28 01:15:22.781  1866  2288 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+12-28 01:15:22.787  1866  2323 I A       : NGA enabled in interactor.
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.j.a(Unknown Source:2)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.i.r.run(PG:5)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.h.run(PG:2)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-28 01:15:22.789  1866  2288 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:22.799  1128  5354 W SliceData: Highlight menu key res is empty: com.android.settings.accessibility.AccessibilitySlicePreferenceController
+12-28 01:15:22.799  1128  5354 W SliceData: Highlight menu key res is empty: com.android.settings.accessibility.AccessibilitySlicePreferenceController
+12-28 01:15:22.813   420   420 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 01:15:22.837  1545  2850 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33
+12-28 01:15:22.839  1545  3672 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32
+12-28 01:15:22.839  1128  5354 D SlicesIndexer: Indexing slices database took: 290
+12-28 01:15:22.843  1545  2848 W Icing   : No valid account for uploading user actions
+12-28 01:15:22.900  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f127395 in: PRE_ON_CREATE
+12-28 01:15:22.902  4758  4758 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-28 01:15:22.916  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f127395 in: CREATED
+12-28 01:15:22.916  1545  2848 E native  : E0000 00:00:1798420522.916601    2848 document-store.cc:1358] Failed to update per-doc-data with usage report
+12-28 01:15:22.916  1545  2848 I Icing   : Usage reports ok 0, Failed Usage reports 1, indexed 0, rejected 0
+12-28 01:15:22.918  4758  4758 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@f127395
+12-28 01:15:22.920  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f127395 in: STARTED
+12-28 01:15:22.920  4758  4758 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@f127395
+12-28 01:15:22.922  1128  5354 D SettingsSliceProvider: Allowlisting 13 uris to 3 pkgs.
+12-28 01:15:22.922  2674  3090 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:15:22.925  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f127395 in: RESUMED
+12-28 01:15:22.925  2674  2674 I PhenotypeBackgroundRecv: Skipping com.google.android.dialer.directboot#com.google.android.dialer which doesn't use ProcessStable flags.
+12-28 01:15:22.925  4758  4758 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@f127395
+12-28 01:15:22.925  1866  2471 W SearchServiceCore: Abort, client detached.
+12-28 01:15:22.927  1866  2264 I BgTaskExecutorImpl: Starting EXCLUSIVE background task FETCH_CONFIGS_FROM_PHENOTYPE.
+12-28 01:15:22.935  1545  2848 W Icing   : No valid account for uploading user actions
+12-28 01:15:22.951  1510  3750 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:15:22.951  1510  3750 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:15:22.951  1510  3750 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:22.952  1510  3750 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:15:22.952  1510  3750 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:15:22.952  1510  3750 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:15:22.952  1510  3750 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:22.952  1510  3750 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:15:22.997  1128  5354 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:15:22.997  1128  5354 D SettingsSliceProvider: Allowlisting 5 uris to 3 pkgs.
+12-28 01:15:23.026   542   559 W ziparchive: Unable to open '/data/app/~~O5PzedQEtyJ9vy2EgIsQHA==/com.drbadr.myclinic.demo-6kLrDjRzAYT8Y2EEH1Q8VA==/base.dm': No such file or directory
+12-28 01:15:23.034   542   559 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +288ms
+12-28 01:15:23.083  1866  2693 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:15:23.097  1545  2848 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 01:15:23.104  1510  1521 I .gms.persistent: Background concurrent copying GC freed 402673(15MB) AllocSpace objects, 11(464KB) LOS objects, 50% free, 17MB/35MB, paused 49us,53us total 442.663ms
+12-28 01:15:23.172  1128  5354 D SettingsSliceProvider: onBindSlice start: content://com.android.settings.slices/action/os_firmware_version
+12-28 01:15:23.208  1128  4920 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:15:23.209  1128  4920 W SliceData: Highlight menu key res is empty: com.android.settings.deviceinfo.firmwareversion.FirmwareVersionDetailPreferenceController
+12-28 01:15:23.214  1128  5354 V SettingsSliceProvider: onBindSlice end
+12-28 01:15:23.225  1128  4920 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/os_firmware_version) in: 17
+12-28 01:15:23.272  1128  4954 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:15:23.276  1128  4955 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:15:23.277  1128  4955 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/media_volume
+12-28 01:15:23.277  1128  4955 D SliceBroadcastRelay: Registering Uri for broadcast relay: content://com.android.settings.slices/action/volume_slices
+12-28 01:15:23.277  1128  1128 D SettingsSliceProvider: Starting background worker for: content://com.android.settings.slices/action/media_volume
+12-28 01:15:23.277  1128  1128 D SliceBackgroundWorker: create instance: class com.android.settings.media.MediaOutputIndicatorWorker
+12-28 01:15:23.278  1128  4955 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/media_volume) in: 2
+12-28 01:15:23.279  1128  4955 W LocalMediaManager: BluetoothAdapter is null or muting expected device not exist
+12-28 01:15:23.287  1128  4954 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/gesture_double_tap_power) in: 15
+12-28 01:15:23.297  1128  4920 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:15:23.326  1128  3104 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:15:23.326  1128  3104 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/separate_ring_volume
+12-28 01:15:23.326  1128  3104 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/separate_ring_volume) in: 0
+12-28 01:15:23.335  1128  4955 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:15:23.335  1128  4955 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/notification_volume
+12-28 01:15:23.335  1128  4955 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/notification_volume) in: 0
+12-28 01:15:23.341  1128  4954 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:15:23.341  1128  4954 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/alarm_volume
+12-28 01:15:23.341  1128  4954 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/alarm_volume) in: 0
+12-28 01:15:23.368  1128  3104 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:15:23.368  1128  3104 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/screen_magnification_gestures_preference_screen) in: 0
+12-28 01:15:23.373  1510  3134 W BpBinder: Large outgoing transaction of 323852 bytes, interface descriptor , code 4
+12-28 01:15:23.376  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_birthdaydoodle_jar__name to integer.
+12-28 01:15:23.376  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_call_jar__name to integer.
+12-28 01:15:23.376  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_canvas_jar__name to integer.
+12-28 01:15:23.376  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_chkpkg_jar__name to integer.
+12-28 01:15:23.376  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-28 01:15:23.378  1128  4920 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/call_volume
+12-28 01:15:23.392  1128  4920 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/call_volume) in: 97
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_dining_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_doodle_notifications_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_imageviewer_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_ipa_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_jslocation_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_localintent_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_messaging_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_activity_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_presenter_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_nowcontent_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_recents_activity_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_save_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_searchresults_activity_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_test_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag AndroidGsaVelourJars__velour_weather_jar__name to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag bindle_flags__bloblobber_blob to integer.
+12-28 01:15:23.451  1866  2323 W A       : Can't format flag bindle_flags__velour_jar to integer.
+12-28 01:15:23.467  4758  4758 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-28 01:15:23.510  1866  2383 I A       : Refusing EXCLUSIVE task 24, it is already pending. Try again in 337 seconds.
+12-28 01:15:23.523  1510  4737 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:15:23.523  1510  4737 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:15:23.524  1510  4737 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:23.524  1510  4737 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:15:23.524  1510  4737 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:15:23.524  1510  4737 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:15:23.524  1510  4737 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:23.524  1510  4737 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:15:23.531   903   951 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@df1b252
+12-28 01:15:23.531   542  2338 W InputManager-JNI: Input channel object '125c61a Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-28 01:15:23.558  1128  4955 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:15:23.559  1128  4955 W SliceData: Highlight menu key res is empty: com.android.settings.deviceinfo.hardwareinfo.DeviceModelPreferenceController
+12-28 01:15:23.561  1866  2356 I FedAssExpListener: Fed-ass not supported for signed out users.
+12-28 01:15:23.561  1866  2356 I FedAssExpListener: Successfully processed experiments changed.
+12-28 01:15:23.566  1866  2356 I A       : NGA enabled in interactor.
+12-28 01:15:23.579  1866  2383 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+12-28 01:15:23.585  1510  4737 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:15:23.585   903   951 W FrameTracker: Missed App frame:UNKNOWN: 10, 14223, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missed SF frame:UNKNOWN: 10, 14223, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missing HWUI jank callback for vsyncId: 14223, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missed App frame:UNKNOWN: 74, 14245, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missed SF frame:UNKNOWN: 74, 14245, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missing HWUI jank callback for vsyncId: 14245, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missed App frame:UNKNOWN: 74, 14267, 151933745, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missed SF frame:UNKNOWN: 74, 14267, 151933745, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missed App frame:UNKNOWN: 74, 14281, 161580799, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missed SF frame:UNKNOWN: 74, 14281, 161580799, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missed App frame:UNKNOWN: 74, 14318, 145232353, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missed SF frame:UNKNOWN: 74, 14318, 145232353, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missed App frame:UNKNOWN: 74, 14340, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missed SF frame:UNKNOWN: 74, 14340, 0, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missing HWUI jank callback for vsyncId: 14340, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585   903   951 W FrameTracker: Missing SF jank callback for vsyncId: 14378, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-28 01:15:23.585  1510  4737 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:15:23.586  1510  4737 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:23.586  1510  4737 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:15:23.586  1510  4737 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:15:23.586  1510  4737 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:15:23.586  1510  4737 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:23.586  1510  4737 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.j.a(Unknown Source:2)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.i.r.run(PG:5)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.h.run(PG:2)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-28 01:15:23.587  1866  2383 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:23.602   903   947 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-39 - not enough time since last trigger
+12-28 01:15:23.613  1128  4955 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/hardware_info_device_model) in: 55
+12-28 01:15:23.677  5138  5138 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@fe5d184
+12-28 01:15:23.700  1545  2850 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33
+12-28 01:15:23.717  1128  4962 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-16749196 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-28 01:15:23.729  1128  4962 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-16749196 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-28 01:15:23.729  1128  4962 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-16749196 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-28 01:15:23.730  1128  4962 D SubscriptionUtil: getSelectableSubscriptionInfoList: [[SubscriptionInfo: id=1 iccId=89860318640220133897 simSlotIndex=0 portIndex=0 isEmbedded=false carrierId=1 displayName=T-Mobile carrierName=T-Mobile isOpportunistic=false groupUuid=null groupOwner= isGroupDisabled=false displayNameSource=CARRIER iconTint=-16749196 number=+15551234567 dataRoaming=0 mcc=310 mnc=260 ehplmns=[] hplmns=[] cardString=89860318640220133897 cardId=0 nativeAccessRules=null carrierConfigAccessRules=[cert: 92B5F8117FBD9BD5738FF168A4FA12CBE284BE834EDE1A7BB44DD8455BA15920 pkg: null access: 0, cert: 3D1A4BEF6EE7AF7D34D120E7B1AAC0DD245585DE6237CF100F68333AFACFF562 pkg: null access: 0, cert: 6892793FC413019D2DF609DFED7AF622D0F2D8FCF96EFA7E3FB87EEA34E10B93 pkg: null access: 0, cert: 7B68FD9D4E7610C9CB35FC0C6CC06EA04C6906E3DFA9F48F9A05460AF36BFFFC pkg: null access: 0] countryIso=us profileClass=-1 mType=LOCAL_SIM areUiccApplicationsEnabled=true usageSetting=DEFAULT]]
+12-28 01:15:23.765  1545  2850 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32
+12-28 01:15:23.790  1545  2848 W Icing   : No valid account for uploading user actions
+12-28 01:15:23.806   542  2338 W InputManager-JNI: Input channel object '406202 com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-28 01:15:23.811  2674  3010 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:15:23.845  1545  2848 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 01:15:23.859  1866  2693 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:15:23.880  1510  3750 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:15:23.881  1510  3750 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:15:23.884  1510  3750 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:23.896  1545  2848 W Icing   : No valid account for uploading user actions
+12-28 01:15:23.896  1510  3750 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:15:23.896  1510  3750 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:15:23.896  1510  3750 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:15:23.896  1510  3750 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:23.896  1510  3750 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:15:23.907  1128  4962 D WifiCallingSliceHelper: Wifi calling is either not provisioned or not enabled by Platform
+12-28 01:15:23.912  1866  1866 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-28 01:15:23.913  1545  2848 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 01:15:23.929  1128  4954 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:15:23.930  2674  3010 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.gms.clearcut_client#com.google.android.dialer
+12-28 01:15:23.931  1128  3104 D SlicesIndexer: Slices already indexed - returning.
+12-28 01:15:23.933  1128  3104 D SettingsSliceProvider: Built slice (content://android.settings.slices/action/airplane_mode) in: 2
+12-28 01:15:23.936  1128  4954 D SettingsSliceProvider: Built slice (content://android.settings.slices/action/battery_saver) in: 7
+12-28 01:15:23.941  1128  4962 D WifiSlice: calling uid name : com.google.android.settings.intelligence
+12-28 01:15:23.951  1510  4866 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:15:23.951  1510  4866 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:15:23.960  1510  4866 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:23.960  1510  4866 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:15:23.962  1510  4866 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:15:23.962  1510  4866 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:15:23.963  1866  2471 W SearchServiceCore: Abort, client detached.
+12-28 01:15:23.968  1510  4866 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:23.968  1510  4866 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:15:23.969  1866  2719 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:15:23.973  1662  1732 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:15:23.981  1510  4866 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:15:23.981  1510  4866 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:15:23.981  1510  4866 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:23.981  1866  1866 I BgTaskExecutorImpl: Starting EXCLUSIVE background task FETCH_CONFIGS_FROM_PHENOTYPE.
+12-28 01:15:23.981  1510  4866 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:15:23.982  1510  4866 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:15:23.982  1510  4866 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:15:23.982  1510  4866 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:23.982  1510  4866 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:15:23.993  4758  4758 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-28 01:15:24.000  1866  2693 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:15:24.015  1510  4737 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:15:24.016  1510  4737 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:15:24.016  1510  4737 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:24.016  1510  4737 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:15:24.016  1510  4737 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:15:24.016  1510  4737 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:15:24.016  1510  4737 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:24.016  1510  4737 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:15:24.028  1662  1731 I PhenotypeBackgroundRecv: Successfully updated snapshot for com.google.android.libraries.consentverifier#com.google.android.apps.wellbeing
+12-28 01:15:24.028  1866  1866 I A       : Refusing EXCLUSIVE task 21, it is already pending. Try again in 359 seconds.
+12-28 01:15:24.030  1761  2648 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:15:24.060  1662  1662 I PhenotypeBackgroundRecv: Skipping com.google.android.apps.wellbeing.device#com.google.android.apps.wellbeing which doesn't use ProcessStable flags.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_birthdaydoodle_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_call_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_canvas_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_chkpkg_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_dining_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_doodle_notifications_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_imageviewer_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_ipa_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_jslocation_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_localintent_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_messaging_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_activity_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_nativesrp_presenter_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_nowcontent_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_recents_activity_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_save_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_searchresults_activity_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_test_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag AndroidGsaVelourJars__velour_weather_jar__name to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag bindle_flags__bloblobber_blob to integer.
+12-28 01:15:24.079  1866  2383 W A       : Can't format flag bindle_flags__velour_jar to integer.
+12-28 01:15:24.081  1510  1574 W BpBinder: Large outgoing transaction of 323852 bytes, interface descriptor , code 4
+12-28 01:15:24.087  1866  2356 I A       : Refusing EXCLUSIVE task 24, it is already pending. Try again in 336 seconds.
+12-28 01:15:24.097  1866  2323 I FedAssExpListener: Fed-ass not supported for signed out users.
+12-28 01:15:24.097  1866  2323 I FedAssExpListener: Successfully processed experiments changed.
+12-28 01:15:24.097  1866  2323 I A       : NGA enabled in interactor.
+12-28 01:15:24.098  1866  2356 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.j.a(Unknown Source:2)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.i.r.run(PG:5)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.h.run(PG:2)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-28 01:15:24.109  1866  2356 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:24.118  1545  2850 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33
+12-28 01:15:24.119  1545  3672 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32
+12-28 01:15:24.123  1545  2848 W Icing   : No valid account for uploading user actions
+12-28 01:15:24.126  1545  2848 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 01:15:24.127  1545  2848 W Icing   : No valid account for uploading user actions
+12-28 01:15:24.133  1545  2848 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-28 01:15:24.149   542   551 I system_server: Background concurrent copying GC freed 816910(28MB) AllocSpace objects, 21(472KB) LOS objects, 47% free, 26MB/50MB, paused 400us,56us total 170.765ms
+12-28 01:15:24.223  5024  5125 I Bugle   : BugleStartup: Registering SIM change receiver...
+12-28 01:15:24.223  5024  5125 I Bugle   : BugleStartup: Updating app config...
+12-28 01:15:24.238  5024  5125 I Bugle   : BugleStartup: Done with SIM change receiver & app config.
+12-28 01:15:24.238  5024  5125 I Bugle   : BugleStartup: Handling shared prefs upgrade & Load MMS Configuration...
+12-28 01:15:24.241  5024  5117 D CompatibilityChangeReporter: Compat change id reported: 147600208; UID 10131; state: ENABLED
+12-28 01:15:24.259  5024  5132 W Bugle   : BuglePhoneNumberUtils: canonicalizeMccMnc: invalid mccmnc. mcc: null, mnc: null
+12-28 01:15:24.259  5024  5117 I Bugle   : Upgrading shared prefs from -1 to 2
+12-28 01:15:24.261  5024  5374 I BugleRcsEngine: [74] bscg.c: do not delay first event
+12-28 01:15:24.264  5024  5104 I BugleRcsEngine: [42] bscg.c: SIM delay is not enabled
+12-28 01:15:24.264  5024  5104 W BugleRcsEngine: [42] bscd.a: (Sim): process intent: android.intent.action.SIM_STATE_CHANGED
+12-28 01:15:24.266  5024  5374 I BugleRcsEngine: [74] bscd.o: (Sim): Processing an intent
+12-28 01:15:24.266  5024  5374 I BugleRcsEngine: [74] bscd.z: (Sim): SIM state LOADED
+12-28 01:15:24.273  5024  5117 W Bugle   : BuglePhoneNumberUtils: canonicalizeMccMnc: invalid mccmnc. mcc: null, mnc: null
+12-28 01:15:24.283  5024  5374 I BugleRcsEngine: [74] bsgz.b: EngineBroadcaster: Broadcasting provisioning intent rcs.intent.action.rcsSimSwap to Bugle with extras redacted-pii:[chars:86] from source SIM_STATE_TRACKER
+12-28 01:15:24.288  5024  5374 I BugleRcsEngine: [74] bscd.z: (Sim): SIM changed: true. current id: redacted-pii:sim_id[chars:20,last3:897]; stored id: redacted-pii:sim_id[chars:0,last3:]; isFiDevice: false; subId: 1; slotIndex: 0
+12-28 01:15:24.288  5024  5113 I Bugle   : BugleStartup: Initializing RCS availability...
+12-28 01:15:24.289  5024  5113 I Bugle   : RcsAvailabilityUtilForProvisioningEngineV2: updateAvailabilityAsync, hint: NO_HINT
+12-28 01:15:24.289  5024  5113 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: updateAvailabilityAsync: scheduling updateRcsAvailability call, hint: NO_HINT, enableWelcomePopupWithoutGoogleTos: false, reshowSuccessPopup: false
+12-28 01:15:24.289  5024  5113 I Bugle   : BugleStartup: Done with RCS availability.
+12-28 01:15:24.289  5024  5113 I Bugle   : BugleStartup: Done initializing with enabled individual init failures.
+12-28 01:15:24.303  4758  4773 I OpenGLRenderer: Davey! duration=813ms; Flags=0, FrameTimelineVsyncId=14468, IntendedVsync=106783280102, Vsync=107299946748, InputEventId=0, HandleInputStart=107308671717, AnimationStart=107308676490, PerformTraversalsStart=107308678993, DrawStart=107513279924, FrameDeadline=106799946768, FrameInterval=107305024525, FrameStartTime=16666666, SyncQueued=107565315700, SyncStart=107565339840, IssueDrawCommandsStart=107565555077, SwapBuffers=107582312259, FrameCompleted=107596881212, DequeueBufferDuration=4457, QueueBufferDuration=861326, GpuCompleted=107596808981, SwapBuffersCompleted=107596881212, DisplayPresentTime=0, CommandSubmissionCompleted=107582312259,
+12-28 01:15:24.308  5024  5125 W BugleRcsEngine: [56] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-28 01:15:24.312  5024  5125 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: RcsAvailability configuration availability and enabled status: simId: redacted-pii:sim_id[chars:20,last3:897], SipConnectionType: DUAL_REG, isConfigurationAvailableAndEnabled: false
+12-28 01:15:24.340  5024  5139 I GnpSdk  : GrowthKit is disabled by Phenotype flag.
+12-28 01:15:24.341  5024  5105 I GnpSdk  : GrowthKit is disabled by Phenotype flag.
+12-28 01:15:24.347  5024  5374 I BugleRcsEngine: [74] bscd.z: (Sim): Skipping writing subId because this is main bugle process.
+12-28 01:15:24.348  5024  5374 I BugleRcsEngine: [74] bscd.z: (Sim): Updated SIM info: currentSimId: redacted-pii:sim_id[chars:20,last3:897]; imsi: redacted-pii:imsi[chars:15]; rawMsisdn: redacted-pii:phone_number[chars:12,last2:67]; formattedMsisdn: redacted-pii:phone_number[chars:0,last2:]; mccmnc: redacted-pii:sim_operator[chars:6]; gid1: redacted-pii:sim_gid[chars:0]; isFiDevice: false; subId: 1; slotIndex: 0
+12-28 01:15:24.348  5024  5374 I BugleRcsEngine: [74] bscd.z: (Sim): First update of the SIM info.
+12-28 01:15:24.350  5024  5374 I BugleRcsEngine: [74] bscd.I: (Sim): Broadcasting Intent { act=com.google.android.ims.SIM_LOADED (has extras) }
+12-28 01:15:24.350  5024  5024 I Bugle   : SimChangeReceiver: action: com.google.android.ims.SIM_LOADED
+12-28 01:15:24.351  5024  5374 I BugleRcsEngine: [74] bscd.o: (Sim): Processing an intent
+12-28 01:15:24.351  5024  5113 I Bugle   : RcsAvailabilityUtilForProvisioningEngineV2: updateAvailabilityAsync, hint: NO_HINT
+12-28 01:15:24.351  5024  5113 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: updateAvailabilityAsync: scheduling updateRcsAvailability call, hint: NO_HINT, enableWelcomePopupWithoutGoogleTos: false, reshowSuccessPopup: false
+12-28 01:15:24.351  5024  5374 I BugleRcsEngine: [74] bscd.z: (Sim): Ignoring duplicate SIM state: LOADED
+12-28 01:15:24.355  5024  5125 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: updateRcsAvailability, currentAvailability: 1, newAvailability: 2, hint: NO_HINT
+12-28 01:15:24.359  5024  5185 W BugleRcsEngine: [67] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-28 01:15:24.359  5024  5185 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: RcsAvailability configuration availability and enabled status: simId: redacted-pii:sim_id[chars:20,last3:897], SipConnectionType: DUAL_REG, isConfigurationAvailableAndEnabled: false
+12-28 01:15:24.359  5024  5185 I BugleRcsProvisioning: RcsAvailabilityUpdaterLocal: updateRcsAvailability, currentAvailability: 1, newAvailability: 2, hint: NO_HINT
+12-28 01:15:24.362  5024  5139 I BugleJobs: Starts to observe table change.
+12-28 01:15:24.365   903   953 D SplashScreenView: Build android.window.SplashScreenView{f17615a V.E...... ......ID 0,0-0,0}
+12-28 01:15:24.365   903   953 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 01:15:24.365   903   953 D SplashScreenView: Branding: view: android.view.View{23a0f8b G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 01:15:24.366  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f127395 in: PAUSED
+12-28 01:15:24.367  4758  4758 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@f127395
+12-28 01:15:24.372   420   420 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 01:15:24.374  5024  5105 I BugleJobs: Scheduling IcingRecurringWorker. [CONTEXT class_name="IcingMonitoringUtils" ]
+12-28 01:15:24.430  5024  5140 I Forking : Starting analysis.
+12-28 01:15:24.430  5024  5140 I Misthreading: Starting analysis.
+12-28 01:15:24.483  5024  5127 W BugleAction: Null config in BugleSharedPrefs
+12-28 01:15:24.483  5024  5127 W BugleAction: Failed to get msisdn from Bugle
+12-28 01:15:24.483  5024  5127 W BugleAction: Failed to get msisdn from RcsProfileService
+12-28 01:15:24.483  5024  5127 W BugleAction: cksi: Jibe SDK Service not available. Is the Jibe SDK service running? Did you call connect() and wait for the notification before calling an API function?
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at cksa.b(PG:2)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at com.google.android.rcs.client.profile.RcsProfileService.g(PG:1)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at com.google.android.rcs.client.profile.RcsProfileService.getMsisdn(PG:3)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at awsw.aj(PG:17)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at awsw.u(PG:1)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at aule.g(PG:1)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at aule.d(PG:1)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at aops.e(PG:2)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at aopo.run(PG:4)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at cnpl.run(PG:1)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at ctfw.a(PG:1)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at ctet.run(PG:4)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at ctfx.run(PG:1)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at bxfd.run(PG:1)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at bxef.run(PG:2)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:24.483  5024  5127 W BugleAction: 	at bxfj.run(PG:5)
+12-28 01:15:24.484  5024  5127 W BugleAction: No default number, returning empty msisdn
+12-28 01:15:24.484  5024  5127 W BugleEtouffee: E2eeStartupTask: Skip prekey checking because MSISDN is empty.
+12-28 01:15:24.512  5024  5104 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+12-28 01:15:24.516  5024  5127 I BugleNetwork: FirebaseRegistrationStartupTask: Enabling Firebase component
+12-28 01:15:24.531  5138  5161 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 01:15:24.611  5024  5122 I BugleWearable: Wear Companion app is not installed on phone. Skipping sync to wear devices. [CONTEXT class_name="SyncDataToWearableAppHandler" ]
+12-28 01:15:24.707  1510  1510 I Wear_Controller: Wearable module requires a companion app to be installed.
+12-28 01:15:24.707  1510  1510 I WearableService: onCreate: Wearable Services not starting. Wear is not available on this device.
+12-28 01:15:24.712   355  5392 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10131 0}
+12-28 01:15:24.715   355  5393 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 01:15:24.718   355  5394 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 01:15:24.735  1510  2555 W WearableService: onGetService: Wear is not available on this device.
+12-28 01:15:24.788   542   559 W ziparchive: Unable to open '/data/app/~~e_bY6ZxLerJKlz8OtFqczQ==/com.drbadr.myclinic.demo.test-Bpc4ugXtBMrHTP_ZH3nhkA==/base.dm': No such file or directory
+12-28 01:15:24.789   542   559 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +422ms
+12-28 01:15:24.791   355  5393 I resolv  : res_nsend: used send_dg 278 terrno: 0
+12-28 01:15:24.791   355  5393 I resolv  : doQuery: rcode=0, ancount=8, return value=278
+12-28 01:15:24.791   355  5394 I resolv  : res_nsend: used send_dg 182 terrno: 0
+12-28 01:15:24.791   355  5394 I resolv  : doQuery: rcode=0, ancount=8, return value=182
+12-28 01:15:24.794  5024  5390 D TrafficStats: tagSocket(88) with statsTag=0x8001, statsUid=-1
+12-28 01:15:24.815  5024  5390 W DynamiteModule: Local module descriptor class for com.google.android.gms.providerinstaller.dynamite not found.
+12-28 01:15:24.830  1510  2555 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-28 01:15:24.838  5024  5390 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:0 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-28 01:15:24.839  5024  5390 W ProviderInstaller: Failed to load providerinstaller module: No acceptable module com.google.android.gms.providerinstaller.dynamite found. Local version is 0 and remote version is 0.
+12-28 01:15:24.857  5024  5127 I BugleRcsProvisioning: RcsProvisioningTrigger: Schedule provisioning on app startup
+12-28 01:15:24.869  5024  5390 D nativeloader: Configuring clns-8 for other apk /system/framework/com.android.media.remotedisplay.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-28 01:15:24.871  5024  5390 D nativeloader: Configuring clns-9 for other apk /system/framework/com.android.location.provider.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-28 01:15:24.871  5024  5390 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-28 01:15:24.871  5024  5390 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-28 01:15:24.872  5024  5127 I BugleRcsProvisioning: scheduleProvisioning using legacy code path
+12-28 01:15:24.874  5024  5127 W BugleRcsEngine: [57] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-28 01:15:24.896  5024  5185 I BugleMDD: MddBackgroundStartupTask: Scheduled MDD periodic tasks.
+12-28 01:15:24.898  5024  5127 I BugleRcsProvisioning: RcsProvisioningTrigger: DR is active, initializing DR provisioning. DUAL_REG
+12-28 01:15:24.899  5024  5125 W BugleRcsEngine: [56] brcu.d: [SR]: Single Registration is disabled. Skipping Single Registration capability check for subId: 1, OS.isAtLeastS:[true], enableSingleRegistrationProvisioning:[false]
+12-28 01:15:24.899  5024  5112 I BugleNetwork: Startup: registering tachyon.
+12-28 01:15:24.900  5024  5125 I BugleRcsEngine: [56] zzm.run: Skipping provisioning scheduling since RCS is disabled
+12-28 01:15:24.903  5024  5112 I BugleNetwork: Startup: registering tachyon for phone.
+12-28 01:15:24.903  5024  5112 I BugleNetwork: Profile service is not connected at startup task.
+12-28 01:15:24.928  5024  5113 I BugleNetwork: RegistrationProvider: Getting Tachyon registration
+12-28 01:15:24.941  5024  5390 D nativeloader: Configuring product-clns-10 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib64:/system/product/lib64
+12-28 01:15:24.967  5024  5390 V NativeCrypto: Registering com/google/android/gms/org/conscrypt/NativeCrypto's 295 native methods...
+12-28 01:15:25.066  5024  5390 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
+12-28 01:15:25.081   903   903 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-28 01:15:25.149  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f127395 in: STOPPED
+12-28 01:15:25.150  4758  4758 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@f127395
+12-28 01:15:25.167   903   951 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@45a3926
+12-28 01:15:25.168   542  1800 W InputManager-JNI: Input channel object '3457e1b Splash Screen com.drbadr.myclinic.demo.test (client)' was disposed without first being removed with the input manager!
+12-28 01:15:25.218  1510  1510 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.instantapps.START pkg=com.google.android.gms }
+12-28 01:15:25.269  5024  5185 W MDD     : MDDManager Clearing MDD since FilesMetadata failed or needs migration.
+12-28 01:15:25.321  5024  5113 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-28 01:15:25.322  5024  5024 D MddPeriodicWorker: PeriodicWorker: startWork
+12-28 01:15:25.332  5024  5113 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-28 01:15:25.333  5024  5024 D MddPeriodicWorker: PeriodicWorker: startWork
+12-28 01:15:25.333  5024  5139 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-28 01:15:25.334  5024  5024 D MddPeriodicWorker: PeriodicWorker: startWork
+12-28 01:15:25.354   542  1800 D ConnectivityService: requestNetwork for uid/pid:10131/5024 activeRequest: null callbackRequest: 130 [NetworkRequest [ REQUEST id=131, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-28 01:15:25.374   542   822 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=131, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]
+12-28 01:15:25.375   542   822 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=131, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]
+12-28 01:15:25.375   542   822 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=131, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]
+12-28 01:15:25.375   542   822 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=131, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10131 RequestorUid: 10131 RequestorPkg: com.google.android.apps.messaging UnderlyingNetworks: Null] ]
+12-28 01:15:25.375   542   829 D ConnectivityService: NetReassign [131 : null → 101] [c 0] [a 10] [i 11]
+12-28 01:15:25.393  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.398  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.407  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.411  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.413  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.414  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.414  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.414  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.414  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.414  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.414  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.414  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.414  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.414  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.414  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.414  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.420  5024  5125 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@f324b58} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.420  5024  5125 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at cbeo.g(PG:1)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.420  5024  5125 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.425  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.425  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.433  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.433  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.433  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.433  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.433  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.436  5024  5125 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@ee00d17} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.436  5024  5125 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cbeo.g(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.436  5024  5125 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@9454d22} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.436  5024  5125 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cbeo.g(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.436  5024  5125 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@5332d70} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.436  5024  5125 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cbeo.g(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.436  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.436  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.436  5024  5125 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@f196e} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.436  5024  5125 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cbeo.g(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.436  5024  5125 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.436  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.437  5024  5125 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@2f5b09c} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.437  5024  5125 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cbeo.g(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.437  5024  5125 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@1975e7a} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.437  5024  5125 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cbeo.g(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.437  5024  5125 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@6fb3a88} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.437  5024  5125 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cbeo.g(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.437  5024  5125 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.437  5024  5125 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.445  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.445  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.445  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.445  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.445  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.445  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.445  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.446  5024  5113 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@a086a07} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.446  5024  5113 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cbeo.g(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.446  5024  5113 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@785c95d} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.446  5024  5113 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cbeo.g(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.446  5024  5113 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@bb79fa3} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.446  5024  5113 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cbeo.g(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.446  5024  5113 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@35a9e59} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.446  5024  5113 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cbeo.g(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.446  5024  5113 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.446  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.446  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.451  5024  5113 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@d9a92ff} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.451  5024  5113 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at cbeo.g(PG:2)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.451  5024  5113 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.451  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.452  5024  5113 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@80dc715} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.452  5024  5113 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cbeo.g(PG:2)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.452  5024  5113 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@8f601b} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.452  5024  5113 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cbeo.g(PG:2)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.452  5024  5113 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.453  5024  5113 E ctbc    : RuntimeException while executing runnable ctdz{cnpz@590bf91} with executor MoreExecutors.directExecutor()
+12-28 01:15:25.453  5024  5113 E ctbc    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String cayk.b' on a null object reference in method 'void ccdw.b(java.lang.Object)'
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at ccdw.b(PG:2)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at cnpz.b(PG:3)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at ctdz.run(PG:6)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at ctdd.execute(PG:1)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at ctbc.o(PG:1)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at ctbc.b(PG:5)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at cteg.r(PG:2)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at cnsl.k(PG:1)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at ccdy.a(PG:15)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at atyv.a(PG:2)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at cbeo.o(PG:3)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at cbeo.s(PG:1)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at cbeo.g(PG:2)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at ccfb.a(PG:1)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at cnpm.a(PG:3)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at ctfv.a(PG:1)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at ctet.run(PG:4)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at ctfx.run(PG:1)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at bxfd.run(PG:1)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at bxef.run(PG:2)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.453  5024  5113 E ctbc    : 	at bxfj.run(PG:5)
+12-28 01:15:25.455  5024  5113 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.473   355  5407 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10131 0}
+12-28 01:15:25.473   355  5408 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-28 01:15:25.474   355  5409 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-28 01:15:25.474   355  5408 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x6fffe1273ed0
+12-28 01:15:25.474   355  5408 I resolv  : doQuery: rcode=0, ancount=8, return value=257
+12-28 01:15:25.474   355  5409 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7000b126ea30
+12-28 01:15:25.474   355  5409 I resolv  : doQuery: rcode=0, ancount=8, return value=161
+12-28 01:15:25.477  5024  5406 D TrafficStats: tagSocket(96) with statsTag=0xffffffff, statsUid=-1
+12-28 01:15:25.549  1510  3134 E bwfc    : Phenotype API error. Event # edax@fc7c6e91, EventCode: 5 [CONTEXT service_id=51 ]
+12-28 01:15:25.549  1510  3134 E bwfc    : bwdx: 29501: Stale snapshot for com.google.android.libraries.notifications.platform#com.google.android.youtube(change count changed - expected 4  but was 3)
+12-28 01:15:25.549  1510  3134 E bwfc    : 	at bwfg.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):16)
+12-28 01:15:25.549  1510  3134 E bwfc    : 	at bwff.g(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-28 01:15:25.549  1510  3134 E bwfc    : 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-28 01:15:25.549  1510  3134 E bwfc    : 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-28 01:15:25.549  1510  3134 E bwfc    : 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-28 01:15:25.549  1510  3134 E bwfc    : 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-28 01:15:25.549  1510  3134 E bwfc    : 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-28 01:15:25.549  1510  3134 E bwfc    : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-28 01:15:25.549  1510  3134 E bwfc    : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-28 01:15:25.549  1510  3134 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.549  1510  3134 E bwfc    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.549  1510  3134 E bwfc    : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-28 01:15:25.549  1510  3134 E bwfc    : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.550  1510  3134 W AsyncOperation: operation=CommitToConfigurationOperationCall, opStatusCode=29501 [CONTEXT service_id=51 ]
+12-28 01:15:25.550  1510  3134 W AsyncOperation: OperationException[Status{statusCode=Stale snapshot for com.google.android.libraries.notifications.platform#com.google.android.youtube(change count changed - expected 4  but was 3), resolution=null}]
+12-28 01:15:25.550  1510  3134 W AsyncOperation: 	at bwfc.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-28 01:15:25.550  1510  3134 W AsyncOperation: 	at bwfc.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-28 01:15:25.550  1510  3134 W AsyncOperation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-28 01:15:25.550  1510  3134 W AsyncOperation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-28 01:15:25.550  1510  3134 W AsyncOperation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-28 01:15:25.550  1510  3134 W AsyncOperation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-28 01:15:25.550  1510  3134 W AsyncOperation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-28 01:15:25.550  1510  3134 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.550  1510  3134 W AsyncOperation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.550  1510  3134 W AsyncOperation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-28 01:15:25.550  1510  3134 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.562  5024  5127 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=6938fa14-014d-4ad4-ac69-7cb836e05d7d, tags={ com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker, MDD.MAINTENANCE.PERIODIC.GCM.TASK } ]
+12-28 01:15:25.565  5024  5185 E MDD     : FileGroupManager: Trying to add expired group webref-model-local-index.
+12-28 01:15:25.565  5024  5185 W MDD     : MDDManager class cbkc
+12-28 01:15:25.565  5024  5185 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.565  5024  5185 E PhFileGroupPop: cbkc
+12-28 01:15:25.565  5024  5185 E PhFileGroupPop: 	at cbqx.a(PG:90)
+12-28 01:15:25.565  5024  5185 E PhFileGroupPop: 	at cnpq.a(PG:3)
+12-28 01:15:25.565  5024  5185 E PhFileGroupPop: 	at ctbg.d(PG:2)
+12-28 01:15:25.565  5024  5185 E PhFileGroupPop: 	at ctbi.run(PG:9)
+12-28 01:15:25.565  5024  5185 E PhFileGroupPop: 	at ctfm.run(PG:4)
+12-28 01:15:25.565  5024  5185 E PhFileGroupPop: 	at bxfd.run(PG:1)
+12-28 01:15:25.565  5024  5185 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.565  5024  5185 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.565  5024  5185 E PhFileGroupPop: 	at bxef.run(PG:2)
+12-28 01:15:25.565  5024  5185 E PhFileGroupPop: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.565  5024  5185 E PhFileGroupPop: 	at bxfj.run(PG:5)
+12-28 01:15:25.566  5024  5185 E MDD     : FileGroupManager: Trying to add expired group webref-model-local-index.
+12-28 01:15:25.566  5024  5185 W MDD     : MDDManager class cbkc
+12-28 01:15:25.566  5024  5185 E PhFileGroupPop: Failed to add file group
+12-28 01:15:25.566  5024  5185 E PhFileGroupPop: cbkc
+12-28 01:15:25.566  5024  5185 E PhFileGroupPop: 	at cbqx.a(PG:90)
+12-28 01:15:25.566  5024  5185 E PhFileGroupPop: 	at cnpq.a(PG:3)
+12-28 01:15:25.566  5024  5185 E PhFileGroupPop: 	at ctbg.d(PG:2)
+12-28 01:15:25.566  5024  5185 E PhFileGroupPop: 	at ctbi.run(PG:9)
+12-28 01:15:25.566  5024  5185 E PhFileGroupPop: 	at ctfm.run(PG:4)
+12-28 01:15:25.566  5024  5185 E PhFileGroupPop: 	at bxfd.run(PG:1)
+12-28 01:15:25.566  5024  5185 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 01:15:25.566  5024  5185 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 01:15:25.566  5024  5185 E PhFileGroupPop: 	at bxef.run(PG:2)
+12-28 01:15:25.566  5024  5185 E PhFileGroupPop: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 01:15:25.566  5024  5185 E PhFileGroupPop: 	at bxfj.run(PG:5)
+12-28 01:15:25.577  1510  4737 I NamespaceManager: Package com.android.refreshratecontrol name not found! Using module version.
+12-28 01:15:25.579  1510  4737 I NamespaceManager: Package com.google.oslo name not found! Using module version.
+12-28 01:15:25.585  5024  5113 D cevx    : Starting download: https://www.gstatic.com/compose/manifest_configs/manifest_20230622.pb
+12-28 01:15:25.585  5024  5113 V cevx    : Is http uri, downloading (uri: https://www.gstatic.com/compose/manifest_configs/manifest_20230622.pb)
+12-28 01:15:25.590   542   647 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-28 01:15:25.590  1510  4737 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:25.592  1662  1732 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-28 01:15:25.593  5024  5412 D TrafficStats: tagSocket(104) with statsTag=0xffffffff, statsUid=-1
+12-28 01:15:25.597   903   957 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-28 01:15:25.600   906  5230 I PermissionControllerServiceImpl: Updating user sensitive for uid 10131
+12-28 01:15:25.601   542   636 I RoleService: Granting default roles...
+12-28 01:15:25.602  1127  1127 D CarrierSvcBindHelper: onPackageModified: com.google.android.apps.messaging
+12-28 01:15:25.603  1127  1127 D CarrierSvcBindHelper: No carrier app for: 0
+12-28 01:15:25.606  1510  4737 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-28 01:15:25.606  1510  4737 I NamespaceManager: Package com.android.appsearch name not found! Using module version.
+12-28 01:15:25.607  1510  4737 I NamespaceManager: Package com.android.neuralnetworks name not found! Using module version.
+12-28 01:15:25.607  1510  4737 I NamespaceManager: Package com.android.media name not found! Using module version.
+12-28 01:15:25.608  5024  5024 W BugleRcsEngine: [2] bpxk.i: Unable to send RCS extension log
+12-28 01:15:25.608  1510  4737 I NamespaceManager: Package 1 name not found! Using module version.
+12-28 01:15:25.610   903   957 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-28 01:15:25.611   903   957 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-28 01:15:25.611   903   957 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-28 01:15:25.612   903   957 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-28 01:15:25.612   903   957 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-28 01:15:25.612   903   957 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-28 01:15:25.629  1127  1438 D ImsResolver: maybeAddedImsService, packageName: com.google.android.apps.messaging
+12-28 01:15:25.645   542  1718 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-28 01:15:25.653  1172  2303 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=17, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@9b8d56d
+12-28 01:15:25.656  1099  1376 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 01:15:25.656  1099  1376 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-28 01:15:25.656   420   420 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 01:15:25.660  4758  4758 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@f127395 in: DESTROYED
+12-28 01:15:25.661  4758  4758 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-28 01:15:25.661  4758  4758 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8fd449
+12-28 01:15:25.666  1744  2070 I AiAiEcho: Predicting[0]:
+12-28 01:15:25.666  1744  2070 I AiAiEcho: EchoTargets:
+12-28 01:15:25.666  1744  2070 I AiAiEcho: Filtered by AiAi flag check:
+12-28 01:15:25.666  1744  2070 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-28 01:15:25.667  1744  2070 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 01:15:25.668   542  2438 W InputManager-JNI: Input channel object '308646e com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-28 01:15:25.720   903   957 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-28 01:15:25.731  4758  4906 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@6c260a1]
+12-28 01:15:25.734   903   957 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-28 01:15:25.739  4758  4906 I TestRunner: finished: ana_cannot_restore_or_export_a_backup(com.drbadr.myclinic.AssistantBookCheckinTest)
