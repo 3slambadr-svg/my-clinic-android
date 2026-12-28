@@ -370,19 +370,62 @@ jobs:
         continue-on-error: true
         run: |
           set -e
-          [ -f results/summary.md ] || exit 0
-          rm -rf /tmp/evidence && mkdir -p /tmp/evidence/results
+          if [ ! -f results/summary.md ]; then
+            echo "::warning::GATE-EVIDENCE-SKIPPED no results/summary.md — nothing to publish for ${{ github.sha }}"
+            exit 0
+          fi
+          REMOTE="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          SHA="${{ github.sha }}"
+          # الفرع تراكمي: كل شجرة ليها ملفها، ومفيش --force ولا rewrite.
+          # قبل كده كان `git init` + `push --force` كل تشغيل، فملخص كل شجرة كان بيمسح
+          # اللي قبله — والدليل اللي بيتمسح مش دليل، ومفيش مقارنة بين شجرات.
+          rm -rf /tmp/evidence
+          # `ls-remote` يقول إن كان الفرع موجود؛ لو موجود و`clone` فشل، الشغل يفشل بصوت
+          # عالي بدل ما يعمل جذر جديد ويدفع نفسه بره التاريخ.
+          if git ls-remote --exit-code "$REMOTE" refs/heads/gate-evidence >/dev/null 2>&1; then
+            echo "gate-evidence exists: adding to it"
+            git clone -q --depth 1 -b gate-evidence "$REMOTE" /tmp/evidence
+          else
+            echo "gate-evidence does not exist yet: creating it"
+            mkdir -p /tmp/evidence && git -C /tmp/evidence init -q -b gate-evidence
+          fi
+          mkdir -p /tmp/evidence/results
+          # ملف الشجرة: يتكتب مرة واحدة، وميتكتبش تاني لنفس الـsha.
+          if [ -f "/tmp/evidence/results/summary-$SHA.md" ]; then
+            echo "summary-$SHA.md is already on the branch — leaving it untouched"
+          else
+            cp results/summary.md "/tmp/evidence/results/summary-$SHA.md"
+            echo "added summary-$SHA.md"
+          fi
           cp results/summary.md /tmp/evidence/results/summary.md
-          cp "results/summary-${{ github.sha }}.md" /tmp/evidence/results/ 2>/dev/null || true
-          cp results/latest.md /tmp/evidence/results/latest.md 2>/dev/null || true
+          # `latest.md` هو الملف الوحيد اللي بيتغيّر — الواجهة بتقراه. لو التشغيل مكتبهوش،
+          # نكتب نسخة منه بدل ما نسيب الواجهة من غير ملف.
+          if [ -f results/latest.md ]; then
+            cp results/latest.md /tmp/evidence/results/latest.md
+          else
+            cp results/summary.md /tmp/evidence/results/latest.md
+          fi
           cd /tmp/evidence
-          git init -q -b gate-evidence
           git config user.name "ci"
           git config user.email "ci@users.noreply.github.com"
-          git add results/summary.md results/latest.md 2>/dev/null || git add results/summary.md
-          git add "results/summary-${{ github.sha }}.md" 2>/dev/null || true
-          git commit -q -m "gate: run summary for ${{ github.sha }} (${{ github.run_id }})"
-          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:gate-evidence
+          git add -A results
+          if git diff --cached --quiet; then
+            echo "nothing new to publish for $SHA"
+            exit 0
+          fi
+          git commit -q -m "gate: run summary for $SHA (${{ github.run_id }})"
+          # مفيش force: لو الفرع اتحرك من تشغيل تاني، rebase وبعدها push — تلات محاولات.
+          n=0
+          until git push "$REMOTE" HEAD:gate-evidence; do
+            n=$((n+1))
+            if [ "$n" -ge 3 ]; then
+              echo "::error::GATE-EVIDENCE-PUSH-FAILED after $n attempts; this run's summary-$SHA.md is only in the artifacts"
+              exit 1
+            fi
+            echo "push rejected (attempt $n) — rebasing onto the branch and retrying"
+            git pull -q --rebase origin gate-evidence || true
+          done
+          echo "GATE-EVIDENCE pushed summary-$SHA.md; the branch now carries $(ls results/summary-*.md 2>/dev/null | wc -l) per-sha summaries, $(du -sk results | cut -f1) KB"
 
       # A green suite that ran zero tests proves nothing, so this check is red at zero.
       # It sits last on purpose: a red count must not stop the APK from being located and
