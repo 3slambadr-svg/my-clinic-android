@@ -7,8 +7,13 @@
 
 Everything here is taken from the device: the screenshot at the moment of the
 claim, the accessibility tree beside it, and the app's own stored state where it
-can be read. Nothing is asserted that a picture does not show; the pictures and
-the texts are written to results/evidence and the reader looks at them.
+can be read. The frames and the texts go to results/evidence; the reader looks
+at them.
+
+Two rules learned on run 52399683515, where a starving emulator ate the whole
+job: every phase runs under one deadline and a watchdog writes what it has
+before the job is killed, and a control is located once and then pressed at its
+own coordinates instead of dumping the tree for every press.
 
 Exit code 0 only if all three produced a frame. A frame that does not show the
 thing is not a pass — that is the reader's call, not this script's.
@@ -17,6 +22,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,8 +33,11 @@ OUT = os.environ.get("EVIDENCE_OUT") or os.path.join(drive.ROOT, "results", "evi
 os.makedirs(OUT, exist_ok=True)
 
 PKG = os.environ.get("GATE_PKG") or drive.PKG
+BUDGET = int(os.environ.get("EVIDENCE_BUDGET_SECONDS") or 1500)
+T0 = time.time()
 LOG = []
 FAILED = []
+FACTS = {}
 
 
 def say(s):
@@ -36,11 +45,44 @@ def say(s):
     LOG.append(s)
 
 
+def left():
+    return BUDGET - (time.time() - T0)
+
+
+def write_out(final=False):
+    try:
+        with open(os.path.join(OUT, "report.md"), "w", encoding="utf-8") as f:
+            f.write("# Evidence — three claims on the device\n\n")
+            f.write("- device API %s, package %s\n" % (FACTS.get("api", "?"), PKG))
+            f.write("- finished: %s\n" % ("yes" if final else "NO — the watchdog wrote this"))
+            f.write("\n" + "\n".join("- %s" % x for x in LOG) + "\n")
+            pngs = sorted(f for f in os.listdir(OUT) if f.endswith(".png"))
+            f.write("\n## Frames\n\n" + "\n".join("- %s" % p for p in pngs) + "\n")
+            if FAILED:
+                f.write("\n## Frames that failed to capture\n\n" +
+                        "\n".join("- %s" % p for p in FAILED) + "\n")
+        with open(os.path.join(OUT, "facts.json"), "w", encoding="utf-8") as f:
+            json.dump(dict(FACTS, log=LOG, failed=FAILED), f, ensure_ascii=False, indent=1)
+    except Exception as e:
+        print("EVIDENCE|could not write the report: %s" % e, flush=True)
+
+
+def watchdog():
+    def stop():
+        say("WATCHDOG: %.0fs budget spent — writing what exists and stopping" % BUDGET)
+        write_out(final=False)
+        os._exit(9)
+    t = threading.Timer(BUDGET, stop)
+    t.daemon = True
+    t.start()
+    return t
+
+
 def snap(name):
     p = os.path.join(OUT, name)
     ok = drive.shot(p)
     size = os.path.getsize(p) if os.path.exists(p) else 0
-    say("shot %s %s bytes=%d" % (name, "ok" if ok else "FAILED", size))
+    say("shot %s %s bytes=%d (t=%.0fs)" % (name, "ok" if ok else "FAILED", size, time.time() - T0))
     if not ok:
         FAILED.append(name)
         return None
@@ -53,7 +95,7 @@ def texts():
 
 def dump(name):
     t = texts()
-    say("%s texts: %s" % (name, " | ".join(t)[:500]))
+    say("%s texts: %s" % (name, " | ".join(t)[:400]))
     try:
         with open(os.path.join(OUT, name + "-texts.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(t))
@@ -62,171 +104,181 @@ def dump(name):
     return t
 
 
-def tap_label(label, field="any", why=""):
-    hits = drive.tappable(drive.find(drive.ui(), label, field))
-    if not hits:
-        say("MISS label «%s» on screen: %s" % (label, " | ".join(texts())[:300]))
-        return False
-    drive.tap_center(hits[0]["bounds"], why or label)
+def clear_anr():
+    """A launcher ANR dialog is the device, not the app. Press «Wait» and go on."""
+    for _ in range(3):
+        t = texts()
+        if not any(any(w in x for w in drive.ANR_WORDS) for x in t):
+            return True
+        say("ANR dialog: %s" % " | ".join(t[:3]))
+        hits = drive.tappable(drive.find(drive.ui(), "Wait")) or \
+            drive.tappable(drive.find(drive.ui(), "انتظار"))
+        if hits:
+            drive.tap_center(hits[0]["bounds"], "Wait")
+        else:
+            drive.sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(2.0)
+    return False
+
+
+def open_app(anchor):
+    """Straight to the app, with a short budget — ensure_home has no deadline and
+    on a starving emulator it waited 26 minutes for a launcher that never came up."""
+    drive.sh("input", "keyevent", "KEYCODE_WAKEUP")
+    drive.dev_sh("wm dismiss-keyguard")
+    out = drive.sh("cmd", "package", "resolve-activity", "--brief", "-a",
+                   "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", PKG)
+    comp = [l.strip() for l in (out or "").splitlines() if "/" in l]
+    drive.sh("am", "force-stop", PKG)
     time.sleep(1.0)
-    return True
+    if comp:
+        drive.sh("am", "start", "-n", comp[-1])
+    else:
+        drive.sh("monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    end = time.time() + 120
+    while time.time() < end:
+        t = texts()
+        if any(anchor in x for x in t):
+            return True
+        if any(any(m in x for m in drive.SIGNIN_MARKERS) for x in t):
+            say("sign-in screen — typing the demo password")
+            try:
+                drive.sign_in_if_needed()
+            except Exception as e:
+                say("sign-in failed: %s" % e)
+        clear_anr()
+        time.sleep(2.0)
+    return False
+
+
+def tap_once(label, field="any", scroll=False):
+    """Find a control once and press it. Returns the point it was pressed at."""
+    if scroll:
+        hits, swipes = drive.find_scroll(label, field=field, max_swipes=3)
+        say("find_scroll «%s» swipes=%d hits=%d" % (label, swipes, len(hits)))
+    else:
+        hits = drive.find(drive.ui(), label, field=field)
+    hits = drive.tappable(hits)
+    if not hits:
+        say("MISS «%s» on screen: %s" % (label, " | ".join(texts())[:300]))
+        return None
+    c = hits[0]["tap"]
+    drive.tap_center(hits[0]["bounds"], label)
+    time.sleep(1.2)
+    return tuple(c)
+
+
+def press_at(pt, times=1, gap=0.45, why=""):
+    for _ in range(times):
+        drive.tap(pt[0], pt[1], why)
+        time.sleep(gap)
 
 
 def unread_from_prefs():
-    """The bell's number comes from AlertLog (prefs clinic_alerts, key list).
-
-    Read straight off the device so the badge on the screenshot can be compared
-    with the number the app itself stored, instead of trusting the picture alone.
-    """
     raw = drive.dev_sh("run-as %s cat shared_prefs/clinic_alerts.xml" % PKG) or ""
     try:
         with open(os.path.join(OUT, "clinic_alerts.xml"), "w", encoding="utf-8") as f:
             f.write(raw)
     except OSError:
         pass
-    total = len(re.findall(r"&quot;id&quot;", raw))
-    unread = len(re.findall(r"&quot;read&quot;:false", raw))
-    return total, unread
+    return len(re.findall(r"&quot;id&quot;", raw)), len(re.findall(r"&quot;read&quot;:false", raw))
 
 
 def digit_nodes():
-    """Every number on the screen with where it sits, plus where the bell sits.
-
-    The badge is a number drawn inside the bell button. This does not decide
-    which number is the badge — it prints the candidates and their positions so
-    the screenshot and the tree can be read together.
-    """
     xml = drive.ui()
     nodes, _ = drive.parse(xml)
     bell = [n for n in nodes if "الإشعارات" in (n["content-desc"] or "")]
     bell_bounds = bell[0]["bounds"] if bell else None
-    nums = []
-    for n in nodes:
-        t = (n["text"] or "").strip()
-        if t and re.fullmatch(r"\d+", t):
-            nums.append({"text": t, "bounds": n["bounds"]})
-    say("badge candidates bell=%s numbers=%s" % (bell_bounds, json.dumps(nums, ensure_ascii=False)))
+    nums = [{"text": (n["text"] or "").strip(), "bounds": n["bounds"]}
+            for n in nodes if re.fullmatch(r"\d+", (n["text"] or "").strip())]
+    say("bell=%s numbers=%s" % (bell_bounds, json.dumps(nums, ensure_ascii=False)))
     return bell_bounds, nums
-
-
-def notification_dumpsys():
-    d = drive.dev_sh("dumpsys notification --noredact | grep -c 'NotificationRecord'") or ""
-    say("dumpsys notification records=%s" % d.strip()[:80])
-    return d
 
 
 def active_network():
     d = drive.dev_sh(
-        "dumpsys connectivity | grep -E 'Active default network|NetworkAgentInfo' | head -4") or ""
-    say("connectivity: %s" % " / ".join(x.strip() for x in d.splitlines() if x.strip())[:400])
+        "dumpsys connectivity | grep -E 'Active default network|NetworkAgentInfo' | head -3") or ""
+    say("connectivity: %s" % " / ".join(x.strip() for x in d.splitlines() if x.strip())[:300])
     return d
 
 
 def banner_present(t=None):
     t = t if t is not None else texts()
-    hit = [x for x in t if "مفيش نت" in x]
-    return hit
+    return [x for x in t if "مفيش نت" in x]
 
 
 def main():
-    say("device=%s pkg=%s" % (drive.dev_sh("getprop ro.build.version.sdk").strip(), PKG))
-    drive.dismiss_system_dialogs()
+    watchdog()
+    FACTS["api"] = drive.dev_sh("getprop ro.build.version.sdk").strip()
+    say("device=%s pkg=%s budget=%ds" % (FACTS["api"], PKG, BUDGET))
     drive.grant_runtime_permissions()
-    home = drive.ensure_home()
-    say("home reached=%s" % home)
+    clear_anr()
+    home = open_app("حجوزات النهاردة")
+    FACTS["home"] = home
+    say("home reached=%s after %.0fs" % (home, time.time() - T0))
     dump("00-home")
     snap("00-home.png")
 
     # ---------------------------------------------------------------- A + B
-    # «جرّب إشعار» on the notifications page posts through the real builder
-    # (AlertLog.postTest -> NotificationCompat with NotificationCenter.largeIconBitmap),
-    # and each one lands in AlertLog, which is the bell's only source.
-    say("--- A/B: notifications")
-    opened = tap_label("الإشعارات", field="contentDesc", why="bell in the header")
-    if not opened:
-        # the drawer row says the same word
-        tap_label("القائمة", why="drawer")
-        opened = tap_label("الإشعارات")
-    time.sleep(1.5)
+    say("--- A/B: notifications (t=%.0fs left=%.0fs)" % (time.time() - T0, left()))
+    tap_once("الإشعارات", field="contentDesc")     # the bell in the header
+    time.sleep(1.0)
     dump("01-notifications-page")
     snap("01-notifications-page.png")
 
-    before_total, before_unread = unread_from_prefs()
-    say("before: alerts=%d unread=%d" % (before_total, before_unread))
-
-    # «جرّب إشعار» sits inside the status card, which is folded away by default:
-    # the page shows a toggle «حالة الإشعارات والإعدادات ‹» and the card only
-    # exists once it is pressed.
+    # the status card is folded away behind a toggle; «جرّب إشعار» lives inside it
     for label in ("حالة الإشعارات والإعدادات", "إخفاء حالة الإشعارات"):
         hits = drive.tappable(drive.find(drive.ui(), label))
-        # the toggle carries «‹»; the card's own section title does not — tap the toggle
         hits = [h for h in hits if "‹" in h.get("label", "")] or hits
         if hits:
             drive.tap_center(hits[0]["bounds"], label)
-            say("tapped «%s» to open the status card" % label)
+            say("opened the status card with «%s»" % label)
             time.sleep(1.2)
             break
     dump("01b-status-card")
     snap("01b-status-card.png")
 
-    def post_one():
-        """«جرّب إشعار» can sit below the fold — scroll to it, then tap it."""
-        hits, swipes = drive.find_scroll("جرّب إشعار", max_swipes=4)
-        hits = drive.tappable(hits)
-        if not hits:
-            say("MISS «جرّب إشعار» after %d swipes: %s" % (swipes, " | ".join(texts())[:300]))
-            return False
-        drive.tap_center(hits[0]["bounds"], "جرّب إشعار")
-        time.sleep(0.6)
-        return True
-
+    before_total, before_unread = unread_from_prefs()
+    say("before: alerts=%d unread=%d" % (before_total, before_unread))
+    pt = tap_once("جرّب إشعار", scroll=True)
     posted = 0
-    for i in range(15):
-        if not post_one():
-            break
-        posted += 1
-        time.sleep(0.4)
+    if pt:
+        posted = 1
+        press_at(pt, times=11, gap=0.45, why="جرّب إشعار")
+        posted += 11
     time.sleep(1.0)
     total, unread = unread_from_prefs()
+    FACTS.update({"alerts": total, "unread": unread, "posted": posted})
     say("posted=%d alerts=%d unread=%d" % (posted, total, unread))
     dump("02-notifications-after-posting")
     snap("02-notifications-after-posting.png")
 
     # back to the header, where the bell and its number are
-    try:
-        drive.go_tab("الرئيسية")
-    except Exception as e:
-        say("go_tab failed (%s), falling back to BACK" % e)
-        drive.sh("input", "keyevent", "KEYCODE_BACK")
+    drive.go_tab("الرئيسية")
     time.sleep(1.5)
     if not any("حجوزات النهاردة" in x for x in texts()):
         drive.sh("input", "keyevent", "KEYCODE_BACK")
         time.sleep(1.5)
-    t = dump("03-home-with-badge")
+    dump("03-home-with-badge")
     snap("03-home-with-badge.png")
     bell_bounds, nums = digit_nodes()
-    snap("03b-header-closeup.png")
+    FACTS.update({"bell_bounds": bell_bounds, "numbers": nums})
 
-    # the shade: the large icon is what the notification card shows on its right
+    # the shade: the large icon is what the notification card shows on its edge
     drive.sh("cmd", "statusbar", "expand-notifications")
     time.sleep(2.5)
-    notification_dumpsys()
     appnots = drive.dev_sh(
         "dumpsys notification --noredact | grep -c 'pkg=com.drbadr.myclinic.demo'") or ""
+    FACTS["app_notifications_in_shade"] = appnots.strip()
     say("app notifications in the shade=%s" % appnots.strip()[:40])
     snap("04-shade-large-icon.png")
     drive.sh("cmd", "statusbar", "collapse")
     time.sleep(1.0)
 
     # ---------------------------------------------------------------- C
-    # The claim is that the app reads the network instead of asserting it is
-    # connected. The screen that carries that state on this build is the thin
-    # banner under the header, driven by NetWatch through AppState.offline.
-    say("--- C: network state")
+    say("--- C: network state (t=%.0fs left=%.0fs)" % (time.time() - T0, left()))
     snap("05-network-on-before.png")
-    on_before = banner_present()
-    say("banner before disabling: %s" % (on_before or "none"))
-
+    say("banner before disabling: %s" % (banner_present() or "none"))
     drive.dev_sh("svc wifi disable")
     drive.dev_sh("svc data disable")
     time.sleep(8)
@@ -234,6 +286,7 @@ def main():
     t_off = dump("06-network-off")
     snap("06-network-off.png")
     banner = banner_present(t_off)
+    FACTS["banner_off"] = banner
     say("banner with network off: %s" % (banner or "none"))
     if not banner:
         say("no banner after radios off — trying airplane mode")
@@ -243,41 +296,26 @@ def main():
         t_off2 = dump("06b-network-off-airplane")
         snap("06b-network-off-airplane.png")
         banner = banner_present(t_off2)
+        FACTS["banner_off"] = banner
         say("banner with airplane mode: %s" % (banner or "none"))
 
     drive.dev_sh("cmd connectivity airplane-mode disable")
     drive.dev_sh("svc wifi enable")
     drive.dev_sh("svc data enable")
     back = False
-    for i in range(12):
+    for _ in range(12):
         time.sleep(3)
-        t_on = texts()
-        if not banner_present(t_on):
+        if not banner_present(texts()):
             back = True
             break
+    FACTS["banner_gone_after"] = back
     active_network()
     dump("07-network-back-on")
     snap("07-network-back-on.png")
     say("banner gone after the network returned: %s" % back)
 
-    # ---------------------------------------------------------------- report
-    lines = ["# Evidence — three claims on the device", ""]
-    lines += ["- %s" % x for x in LOG]
-    lines += ["", "## Frames", ""]
-    for f in sorted(os.listdir(OUT)):
-        if f.endswith(".png"):
-            lines.append("- %s" % f)
-    if FAILED:
-        lines += ["", "## Frames that failed to capture", ""]
-        lines += ["- %s" % x for x in FAILED]
-    with open(os.path.join(OUT, "report.md"), "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
-    with open(os.path.join(OUT, "facts.json"), "w", encoding="utf-8") as f:
-        json.dump({"unread": unread, "alerts": total, "posted": posted,
-                   "bell_bounds": bell_bounds, "numbers": nums,
-                   "banner_off": banner, "banner_gone_after": back,
-                   "log": LOG}, f, ensure_ascii=False, indent=1)
-    say("done failed_frames=%s" % (FAILED or "none"))
+    write_out(final=True)
+    say("done failed_frames=%s total=%.0fs" % (FAILED or "none", time.time() - T0))
     return 1 if FAILED else 0
 
 
