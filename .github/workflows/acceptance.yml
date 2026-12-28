@@ -755,16 +755,16 @@ jobs:
     # جهاز واحد وشريحة واحدة: `TRACE_ONLY=C30` بتخلي كل `want(...)` ترجع False،
     # و`check_eye_shots()` بتتنادى في drive.py من غير شرط — فالوظيفة دي بتصوّر الست
     # صور وخلاص، من غير الـ44 فحص.
-    name: C30 · the six eye shots
+    name: C31 · the six eye shots
     needs: build
     if: ${{ (github.ref == 'refs/heads/fix/all-in-one' || startsWith(github.ref, 'refs/heads/lanes/')) && !contains(github.event.head_commit.message, 'ci:') }}
     concurrency:
-      group: acceptance-c30-${{ github.sha }}
+      group: acceptance-c31-${{ github.sha }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      TRACE_ONLY: C30
+      TRACE_ONLY: C31
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space
@@ -807,24 +807,24 @@ jobs:
             python3 gate/drive.py > results/driver.log 2>&1
             rc=$?
             tail -n 40 results/driver.log
-            ls -l results/C30 || true
+            ls -l results/C31 || true
             exit $rc
       - name: Keep the six as an artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: c30-${{ github.sha }}
-          path: results/C30
+          name: c31-${{ github.sha }}
+          path: results/C31
           if-no-files-found: warn
           retention-days: 14
       - name: Publish the six to the evidence branch
         if: always()
         run: |
           set -euo pipefail
-          if [ ! -d results/C30 ]; then echo "no results/C30 was produced; nothing to publish"; exit 0; fi
+          if [ ! -d results/C31 ]; then echo "no results/C31 was produced; nothing to publish"; exit 0; fi
           # الصور بتتنقل بره شجرة الـgit قبل أي checkout: فرع الأدلة بيتعمل منه
           # `git clean -fdx` في حالة الـorphan، وده بيمسح results/ كلها.
-          rm -rf /tmp/c30 && mkdir -p /tmp/c30 && cp -a results/C30/. /tmp/c30/
+          rm -rf /tmp/c31 && mkdir -p /tmp/c31 && cp -a results/C31/. /tmp/c31/
           git config user.name "device-tests"
           git config user.email "device-tests@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin evidence-layout; then
@@ -835,15 +835,15 @@ jobs:
             git rm -rf --cached .
             git clean -fdx
           fi
-          mkdir -p "runs/$GITHUB_RUN_ID/C30"
-          cp -a /tmp/c30/. "runs/$GITHUB_RUN_ID/C30/"
-          printf 'run_id=%s\nsource_branch=%s\nsource_sha=%s\n' "$GITHUB_RUN_ID" "$GITHUB_REF_NAME" "$GITHUB_SHA" > "runs/$GITHUB_RUN_ID/C30/RUN.txt"
-          git add -f "runs/$GITHUB_RUN_ID/C30"
+          mkdir -p "runs/$GITHUB_RUN_ID/C31"
+          cp -a /tmp/c31/. "runs/$GITHUB_RUN_ID/C31/"
+          printf 'run_id=%s\nsource_branch=%s\nsource_sha=%s\n' "$GITHUB_RUN_ID" "$GITHUB_REF_NAME" "$GITHUB_SHA" > "runs/$GITHUB_RUN_ID/C31/RUN.txt"
+          git add -f "runs/$GITHUB_RUN_ID/C31"
           if git diff --cached --quiet; then
             echo "the six for run $GITHUB_RUN_ID are already on the branch"
             exit 0
           fi
-          git commit -m "ci: C30 eye shots run ${GITHUB_RUN_ID} ${GITHUB_SHA}"
+          git commit -m "ci: C31 eye shots run ${GITHUB_RUN_ID} ${GITHUB_SHA}"
           for attempt in 1 2 3 4 5; do
             if git push origin HEAD:evidence-layout; then exit 0; fi
             git fetch origin evidence-layout && git merge --no-edit --allow-unrelated-histories FETCH_HEAD || true
