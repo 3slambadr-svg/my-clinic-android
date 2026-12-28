@@ -567,9 +567,17 @@ fun main() {
     NotifyGate.manager = true
     val watchResult = runBlocking { QueueWatchWorker(ctx, WorkerParameters()).doWork() }
     NotifyGate.manager = false
+    // **العدّ بيتحسب على مسار السجل المستني، مش على السحابة كلها** (٢٩/١٢):
+    // الحارس اللي هنا هو «المسار ده مابيرفعش اللي مستني»، مش «مابيلمسش أي مستند».
+    // الكتابة الوحيدة اللي بتحصل من هنا هي حدث `upload_pending` في
+    // `clinics/main2/audit` — ده إشعار للسحابة، مش رفع للسجل المستني، وبيتكتب مرة
+    // واحدة لكل حلقة بقرار الدكتور. استثناؤه بقصد: **لو المسار ده حاول يرفع
+    // `pay-watch` نفسه، العدّ بيرجع أكبر من صفر والتست يبقى أحمر** — وده اللي
+    // بيحمي الفلوس.
+    val queueCloudOps = FakeServer.log.count { it.contains("pay-watch") }
     pcheck("offline.queue_watch_only_notifies",
         "notice=" + (NotifyGate.calls.lastOrNull()?.second ?: "none") +
-            "|cloud=" + FakeServer.log.size +
+            "|cloud=" + queueCloudOps +
             "|queue=" + Outbox.pendingCount("uid-doctor") +
             "|retry=" + watchResult.wantsRetry,
         "notice=فيه بيانات لسه ماطلعتش للسحابة|cloud=0|queue=1|retry=false")
