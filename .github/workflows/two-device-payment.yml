@@ -115,6 +115,21 @@ jobs:
       - name: Compare the two queues
         run: PHASE=verdict bash gate/two-device-payment.sh
 
+      - name: Say what happened even when it failed
+        if: always()
+        run: |
+          set -u
+          find results/twodevice -type f -print 2>/dev/null || true
+          for f in results/twodevice/phase-A.txt results/twodevice/phase-B.txt \
+                   results/twodevice/install-A-app.txt results/twodevice/install-A-test.txt \
+                   results/twodevice/A/A.txt results/twodevice/B/B.txt; do
+            [ -f "$f" ] || continue
+            {
+              echo "===== $f ====="
+              tail -80 "$f"
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
+
       - name: Put the verdict on the run page
         if: always()
         run: |
