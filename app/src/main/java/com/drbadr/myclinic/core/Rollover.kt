@@ -64,7 +64,14 @@ fun rolloverDue(
 }
 
 /** بيكتب نتيجة [rolloverDue] في المستودع، وبيرجّع عدد اللي اتحوّل. */
+private var lastAppliedAt = 0L
+
 fun applyRollover(repo: ClinicRepo, roll: Rollover): Rollover {
+    // **مرة واحدة في اللحظة.** `rolloverNow` (الشاشة) و`ReminderWorker.tickWith`
+    // (الخلفية) ممكن يشتغلوا في نفس الثانية، فيتكتب سطرين في السجل لحدث واحد.
+    val now = System.currentTimeMillis()
+    if (now - lastAppliedAt < 5_000L) return Rollover()
+    lastAppliedAt = now
     // اللي السحابة رفضته مش بيتحسب في الإشعار: الإشعار بيقول اللي اتحوّل فعلًا.
     // والمتابعات مش داخلة هنا خالص (قراره 28/12): الترحيل حجوزات بس.
     val movedBookings = roll.bookings.filter { repo.rollBooking(it).state != WriteState.FAILED }

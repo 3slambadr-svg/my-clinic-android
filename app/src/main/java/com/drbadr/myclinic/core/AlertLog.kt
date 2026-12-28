@@ -145,7 +145,9 @@ object AlertLog {
             .setContentIntent(open)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .build()
-        NotificationManagerCompat.from(ctx).notify((System.currentTimeMillis() % 100000).toInt(), n)
+        // **معرّف في نطاق لوحده.** `currentTimeMillis() % 100000` كان بيقع جوه نطاق
+        // `nextId()` (1000..101000)، فإشعار «جرّب» كان ممكن يمسح بانر حقيقي.
+        NotificationManagerCompat.from(ctx).notify(900000 + (System.currentTimeMillis() % 90000).toInt(), n)
         record(ctx, title, body)
         return true
     }

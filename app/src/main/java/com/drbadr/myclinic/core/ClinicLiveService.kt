@@ -52,7 +52,15 @@ class ClinicLiveService : Service() {
         fun line(ctx: Context): String {
             val at = NotifyHealth.lastCheckAt(ctx)
             val whenText = if (at <= 0L) "لسه ما زامنش" else Fmt.time(Instant.ofEpochMilli(at))
-            return "متصل · آخر مزامنة " + whenText + " · بيستقبل حجوزات ودفعات"
+            // **الحقيقة مش الشعار.** «متصل بالسحابة» كانت بتتقال والنت واقف؛
+            // `NetWatch.online` عارف الشبكة، و`NotifyHealth.stale` عارف لو آخر
+            // مزامنة بقالها كتير.
+            val state = when {
+                !NetWatch.online(ctx) -> "مفيش نت"
+                NotifyHealth.stale(ctx) -> "آخر مزامنة قديمة"
+                else -> "متصل"
+            }
+            return state + " · آخر مزامنة " + whenText + " · بيستقبل حجوزات ودفعات"
         }
 
         /** المفتاح في صفحة الإشعارات. مفتوح افتراضياً لأنه هو اللي وافق عليه. */

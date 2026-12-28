@@ -266,9 +266,13 @@ def main():
     #   what the builder is allowed to interpolate into the visible text.
     # Audit.kt بيبني نص إشعار المسح من غير ما يلمس NotificationCompat، فكان خارج
     # الفحص وهو بيبعت نص عام — بقى داخل.
+    # **كل ملف بيبني نص إشعار**، مش اللي بيلامس NotificationCompat بس: النص بيتولد
+    # في EventDetails/NotifyText/EventPoster/RolloverNotify، وكانوا كلهم بره الفحص.
+    TEXT_BUILDERS = ("EventDetails.kt", "NotifyText.kt", "EventPoster.kt",
+                     "RolloverNotify.kt", "Audit.kt")
     notif = [p for p in src
              if ("FirebaseMessagingService" in read(p)) or ("NotificationCompat" in read(p))
-             or p.endswith("Audit.kt")]
+             or os.path.basename(p) in TEXT_BUILDERS]
     if not notif:
         check("S12", "notification_text_has_no_patient_data", "NOT-APPLICABLE",
               "no FirebaseMessagingService and no NotificationCompat in this build, so there is "
@@ -336,6 +340,12 @@ def main():
             if os.path.basename(p) == "NotifyText.kt":
                 continue
             code = strip_comments(read(p))
+            # **رقم الموبايل ممنوع بأي طريقة**: `$name` أو `+ name` أو جمع نصي —
+            # الفحص القديم كان بيمسك الـ`$` بس، فـ`"ت: " + phone` كان بيعدّي.
+            for m in re.finditer(r"[A-Za-z_][A-Za-z0-9_]*", code):
+                if re.search(r"(phone|mobile)", m.group(0), re.I):
+                    bad.append("%s uses %r in notification code" % (rel, m.group(0)))
+                    break
             for lit in ("افتح التطبيق للتفاصيل", "افتح التنبيهات للتفاصيل"):
                 if lit in code:
                     bad.append("%s still sends the generic line %r" % (rel, lit))
