@@ -74,3 +74,30 @@ class DriveBackup(private val auth: DriveAuth, private val ctx: Context? = null)
         return Result.Ok(BackupFile(name, json.length))
     }
 }
+
+/**
+ * بديل [HealthState] في الهارنس: علامات في الذاكرة بدل SharedPreferences.
+ *
+ * [HealthWorker] نفسه (WorkManager) مش بيتكمبايل هنا؛ اللي بيتكمبايل هو النداءات من
+ * الباكب (`backupOk`) والدياج (`noteError`) — من غيرهم الهارنس مايتكمبايلش أصلاً.
+ */
+object HealthState {
+    var backupOkAt: Long = 0L
+    var errorAt: Long = 0L
+    var errorLabel: String = ""
+    var seenAt: Long = 0L
+
+    fun lastBackupOkAt(ctx: Context): Long = backupOkAt
+    fun backupOk(ctx: Context) { backupOkAt = System.currentTimeMillis() }
+    fun lastErrorAt(ctx: Context): Long = errorAt
+    fun lastErrorLabel(ctx: Context): String = errorLabel
+    fun noteError(ctx: Context, label: String) {
+        errorAt = System.currentTimeMillis()
+        errorLabel = label
+    }
+    fun errorSeenAt(ctx: Context): Long = seenAt
+    fun markErrorSeen(ctx: Context, at: Long) { seenAt = at }
+    fun clear(ctx: Context) { backupOkAt = 0L; errorAt = 0L; errorLabel = ""; seenAt = 0L }
+    fun ensure(ctx: Context) {}
+    fun cancel(ctx: Context) {}
+}

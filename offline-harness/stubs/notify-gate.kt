@@ -59,13 +59,18 @@ object Audit {
     const val COLLECTION = "audit"
     const val KIND_SCREEN = "screen"
     const val KIND_DELETE = "patient_delete"
+    const val KIND_BOOKING_DELETE = "booking_delete"
+    const val KIND_PAYMENT_DELETE = "payment_delete"
+    private var seq = 0
     fun sessionId(): String = "harness"
+    fun nextSeq(): Int = ++seq
     fun write(
         kind: String,
         who: IdentityState.Ready?,
         targetId: String = "",
         targetName: String = "",
-        screen: String = ""
+        screen: String = "",
+        note: String = ""
     ): String? = null
 }
 
