@@ -381,10 +381,23 @@ abstract class LayoutTestBase {
                 "applied=${gotW}x${gotH}dp density=${config().densityDpi} " +
                 "font=${config().fontScale} window=${window()}"
         )
-        if (gotW != widthDp || gotH != heightDp) {
+        // 384×640 مقابل 384×642 مش فرق يستاهل «مفيش حكم على الشاشة»: شريط النظام بيتقاس
+        // بكسور وبيرجع 2dp فرق. التسامح ±4dp على أي بُعد، وبرّه التسامح بس الشاشة مش
+        // متطبقة. (#399: الشاشة كلها اتلغت عشان فرق 2dp.)
+        val sizeTol = 4
+        val deltaW = Math.abs(gotW - widthDp)
+        val deltaH = Math.abs(gotH - heightDp)
+        if (deltaW <= sizeTol && deltaH <= sizeTol && (deltaW > 0 || deltaH > 0)) {
+            log(
+                "SCREEN-TOLERANCE requested=${widthDp}x${heightDp}dp applied=${gotW}x${gotH}dp " +
+                    "delta=${deltaW}x${deltaH}dp tol=+-${sizeTol}dp — the size is taken as applied"
+            )
+        }
+        if (deltaW > sizeTol || deltaH > sizeTol) {
             skippedStep(
                 "screen ${widthDp}x${heightDp}dp",
-                "the size was never applied: the device reports ${gotW}x${gotH}dp of app area for a " +
+                "the size was never applied (off by ${deltaW}x${deltaH}dp, tolerance is " +
+                    "+-${sizeTol}dp): the device reports ${gotW}x${gotH}dp of app area for a " +
                     "${wantWpx}x${wantHpx}px display at $densityDpi dpi (${barsPx}px of system bars " +
                     "measured as physical ${physicalH}px minus app area), so nothing on this screen has a verdict"
             )
