@@ -137,7 +137,8 @@ fun PrescriptionsTab(state: AppState) {
                     modifier = Modifier.padding(horizontal = 14.dp)
                 ) { Text("جرّب تاني") }
             } else if (all.isEmpty()) {
-                RxEmpty("مفيش روشتات لسه.\nدوس «+ روشتة» واكتب أول روشتة.")
+                // مفيش روشتات: العدّاد اللي فوق («مفيش روشتات») وزرار «+ روشتة» كفاية.
+                // الشاشة بتفضل فاضية، من غير سطر تعليمات في النص.
             } else {
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(all, key = { it.id }) { rx ->

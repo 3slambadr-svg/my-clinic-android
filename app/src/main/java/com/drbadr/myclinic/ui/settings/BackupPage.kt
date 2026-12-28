@@ -212,7 +212,6 @@ fun BackupCard(state: AppState) {
                 if (connected && !expired) p.okWeak else p.warnWeak,
                 if (connected && !expired) p.ok else p.warn)
         }
-        CardHint("درايف كل 12 ساعة · آخر 15 نسخة · الاسترجاع بيعرض آخر 3.")
         Line("حالة الربط", status)
         // السبب بيفضل مكتوب تحت الحالة، مش بيختفي مع أول تنقّل: قبل كده كان
         // الفشل بيطلع سطر «10: » من جوجل، وده اللي كان بيخلي الزرار يبان مابيعملش حاجة.
@@ -348,7 +347,6 @@ fun BackupCard(state: AppState) {
             }
         }
 
-        CardHint("النسخة فيها المرضى والحجوزات والزيارات والمدفوعات والمصروفات والمستلزمات والروشتات وقايمة الأدوية — ومفيش فيها المستخدمين ولا الصلاحيات.")
     }
 
     val target = pending

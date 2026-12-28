@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +27,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Supply
+
+/**
+ * فاصل رفيع بين بنود الكارت — نفس فاصل صفوف تاب التقارير بالحرف
+ * (`HorizontalDivider(color = p.line, thickness = 1.dp)`). من غيره البنود كانت
+ * ملزوقة في بعضها والصنفين بيقروا كسطر واحد طويل.
+ */
+@Composable
+fun SupplyDivider() {
+    HorizontalDivider(
+        Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        color = LocalPalette.current.line,
+        thickness = 1.dp
+    )
+}
 
 /** حالة الصنف كـ«pill» ملوّن — نفس `pill danger/warn/ok` في الصفحة. */
 @Composable
