@@ -72,6 +72,13 @@ object Audit {
         screen: String = "",
         note: String = ""
     ): String? = null
+
+    /**
+     * حدث «خطأ في التطبيق» (باتش ٢٩/١٢). الستب بيرجّع معرّف ثابت بدل ما يكتب:
+     * الهارنس بيقيس إن النداء بيحصل، مش إن المستند اتكتب على سيرفر حقيقي.
+     */
+    fun writeError(uid: String, by: String, guard: String, label: String): String? =
+        if (uid.isBlank()) null else "harness-error-" + nextSeq()
 }
 
 /** بديل قارئ السجل ([AuditFeed]) في الهارنس: مابيربطش مستمع. */
