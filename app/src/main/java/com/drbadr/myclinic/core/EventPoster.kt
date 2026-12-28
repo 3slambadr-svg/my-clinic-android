@@ -30,7 +30,8 @@ object EventPoster {
                     day = day(text(doc, "date")),
                     time = text(doc, "time"),
                     service = text(doc, "serviceName"),
-                    by = by
+                    by = by,
+                    price = money(doc.get("price"))
                 )
                 NotificationCenter.event(ctx, NotifyText.KIND_BOOKING, by, details, "bookings")
             }

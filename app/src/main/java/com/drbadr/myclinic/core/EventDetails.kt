@@ -13,7 +13,14 @@ package com.drbadr.myclinic.core
  */
 object EventDetails {
 
-    fun booking(name: String, day: String, time: String, service: String, by: String): Pair<String, String> {
+    fun booking(
+        name: String,
+        day: String,
+        time: String,
+        service: String,
+        by: String,
+        price: String = ""
+    ): Pair<String, String> {
         val title = "حجز جديد — " + (name.ifBlank { "حجز من غير اسم" })
         val parts = mutableListOf<String>()
         if (day.isNotBlank()) parts.add(day)
@@ -21,6 +28,9 @@ object EventDetails {
         // من غير التحويل كان بيقرا «16:30» في تطبيق كله بيقول «4:30 م».
         if (time.isNotBlank()) parts.add(Fmt.timeInText(time))
         if (service.isNotBlank()) parts.add(service)
+        // **السعر في إشعار الحجز** (طلبه 28/12 23:34). كان ممنوع بحكم S12 القديم،
+        // والفحص اتعدّل بقراره — التفاصيل بقت في الإشعار زي ما هي في السجل.
+        if (price.isNotBlank()) parts.add(price)
         if (by.isNotBlank()) parts.add("سجّله " + by)
         return title to parts.joinToString(" · ")
     }

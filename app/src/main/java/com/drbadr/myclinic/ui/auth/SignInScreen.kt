@@ -118,7 +118,9 @@ fun SignInScreen(state: AppState) {
             contentDescription = null,
             modifier = Modifier.size(72.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(androidx.compose.ui.graphics.Color(0xFF0B0B0B))
+                // نفس خلفية أيقونة اللانشر من نفس المصدر (`@color/ic_bg`)، مش لون
+                // مكتوب بالإيد — بوابة S21 بتمنع اللون الثابت اللي بيتجاهل اللوحة.
+                .background(androidx.compose.ui.res.colorResource(R.color.ic_bg))
                 .padding(6.dp)
         )
         Spacer(Modifier.height(10.dp))

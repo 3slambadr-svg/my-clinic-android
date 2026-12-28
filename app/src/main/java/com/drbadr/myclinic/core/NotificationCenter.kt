@@ -77,7 +77,12 @@ object NotificationCenter {
      * بيتسجل نفس النص المسموح.
      */
     fun event(ctx: Context, kind: String, by: String, log: Pair<String, String>? = null, route: String = "") {
-        val (title, body) = NotifyText.forKind(kind, by)
+        // **الإشعار بيقول إيه اللي حصل ومين ومتى** (قرار الدكتور 28/12 23:34:
+        // «كل الاشعارات عوزها تتعرف»). قبل كده كان `NotifyText.forKind` بيبعت
+        // «افتح التطبيق للتفاصيل» والاسم والمبلغ محبوسين في السجل المحلي بس.
+        // النص التفصيلي هو نفسه اللي `EventDetails` بتبنيه للسجل — مصدر واحد،
+        // فالإشعار والسجل مابيفترقوش.
+        val (title, body) = log ?: NotifyText.forKind(kind, by)
         AlertLog.record(ctx, log?.first ?: title, log?.second ?: body)
         deliver(ctx, channelFor(kind), title, body, route.ifBlank { routeFor(kind) }, nextId(ctx))
     }
@@ -105,6 +110,9 @@ object NotificationCenter {
         )
         val n = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat_tooth)
+            // أيقونة التطبيق الكبيرة (SPEC 12.4، وطلبه 28/12 23:32): نفس الأصل اللي
+            // على اللانشر — السنة الدهبي على الأسود — مش مربع أبيض.
+            .setLargeIcon(largeIcon(ctx))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -126,6 +134,7 @@ object NotificationCenter {
         val group = groupFor(channel)
         val s = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat_tooth)
+            .setLargeIcon(largeIcon(ctx))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.InboxStyle().addLine(body))
@@ -136,6 +145,18 @@ object NotificationCenter {
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
             .build()
         NotificationManagerCompat.from(ctx).notify(stableId("summary:" + group), s)
+    }
+
+    /** أيقونة اللانشر نفسها كصورة كبيرة — مرة واحدة وبتتحفظ. */
+    private var iconCache: android.graphics.Bitmap? = null
+
+    private fun largeIcon(ctx: Context): android.graphics.Bitmap? {
+        iconCache?.let { return it }
+        val bmp = runCatching {
+            android.graphics.BitmapFactory.decodeResource(ctx.resources, R.mipmap.ic_fg)
+        }.getOrNull() ?: return null
+        iconCache = bmp
+        return bmp
     }
 
     private fun groupFor(channel: String): String =

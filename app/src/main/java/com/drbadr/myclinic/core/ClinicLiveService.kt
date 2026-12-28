@@ -30,7 +30,9 @@ class ClinicLiveService : Service() {
     companion object {
         const val CHANNEL = "clinic-live"
         const val NOTIF_ID = 7001
-        private const val TEXT = "العيادة شغالة"
+        // **نص مفيد، مش وصف عام** (طلبه 28/12 23:32: «نصّه لازم يقول حاجة مفيدة»).
+        // الشريط بيفضل في مكانه، والسطر بيقول هو بيعمل إيه فعلًا دلوقتي.
+        private const val TEXT = "متصل بالسحابة · بيستقبل حجوزات ودفعات"
 
         private const val PREFS = "clinic_live"
         private const val K_ON = "enabled"

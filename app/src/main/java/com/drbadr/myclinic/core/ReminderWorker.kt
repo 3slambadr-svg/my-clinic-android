@@ -112,6 +112,13 @@ object ReminderSchedule {
 
     /** جولة على مستودع جاهز — التطبيق بيستخدمها وهو مفتوح، من غير قراية زيادة. */
     suspend fun tickWith(ctx: Context, repo: ClinicRepo, now: ZonedDateTime): Boolean = try {
+        // **الترحيل من غير ما التطبيق يتفتح** (طلبه 28/12 23:32). قبل كده كان بيتنادى
+        // من `App.kt:731` بس — يعني موعد فايت مايتحوّلش غير لما الدكتور يفتح التطبيق،
+        // والإشعار بيوصله بعدين. القاعدة نفسها (`rolloverDue`) هي هي، والحجوزات بس.
+        runCatching {
+            val roll = rolloverDue(repo.bookings(), repo.followUps(), now.toLocalDate(), now.toInstant())
+            if (!roll.isEmpty) RolloverNotify.show(ctx, applyRollover(repo, roll))
+        }
         for (r in dueReminders(ctx, repo, now)) {
             if (ReminderLog.wasSent(ctx, r.key)) continue
             NotificationCenter.reminder(ctx, r.key, r.title, r.body, r.route, r.details)
@@ -157,12 +164,17 @@ object ReminderSchedule {
             period(money, money.monthStart(last), last)
         } else null
 
+        // السنة: أول يناير، عن السنة اللي خلصت.
+        val year = if (today.monthValue == 1 && today.dayOfMonth == 1) {
+            period(money, LocalDate.of(today.year - 1, 1, 1), today.minusDays(1))
+        } else null
+
         val followUps = repo.followUps()
             .filter { !it.done && !it.cancelled && it.due == today }
             .map { it.patientName to ("مستحقة " + Fmt.date(it.due) + if (it.note.isBlank()) "" else " · " + it.note) }
 
         return Reminders.morning(now, followUps) +
-            Reminders.evening(now, supplies, overdue, accounts, day, week, month)
+            Reminders.evening(now, supplies, overdue, accounts, day, week, month, year)
     }
 
     private fun period(money: Money, from: LocalDate, to: LocalDate): PeriodNumbers {

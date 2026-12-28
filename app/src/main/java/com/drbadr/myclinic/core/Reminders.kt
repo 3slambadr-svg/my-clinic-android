@@ -124,7 +124,8 @@ object Reminders {
         accountsAllowed: Boolean,
         day: DayNumbers?,
         week: PeriodNumbers?,
-        month: PeriodNumbers?
+        month: PeriodNumbers?,
+        year: PeriodNumbers? = null
     ): List<Reminder> {
         if (now.hour < EVENING_HOUR) return emptyList()
         val today = now.toLocalDate()
@@ -139,6 +140,8 @@ object Reminders {
             if (day != null) out.add(dayReminder(today, day))
             if (week != null && now.dayOfWeek == DayOfWeek.SATURDAY) out.add(weekReminder(week))
             if (month != null && now.dayOfMonth == 1) out.add(monthReminder(month))
+            // التقرير السنوي زي الشهري بالحرف (طلبه 28/12 23:32): أول يوم في السنة.
+            if (year != null && now.dayOfMonth == 1 && now.monthValue == 1) out.add(yearReminder(year))
         }
         return out
     }
@@ -162,10 +165,15 @@ object Reminders {
             .map { it.id + ":" + debtMark(it.days) + ":" + (it.lastActivity ?: "") }
             .sorted()
             .joinToString("|")
+        // **بالأسماء والمبلغ في الإشعار نفسه** (قراره 28/12 23:34: «مديونية ← الاسم +
+        // المبلغ + كام يوم»). قبل كده كان «عندك N مريض متأخر — افتح الحسابات» والأسماء
+        // في السجل بس. أول [NAMES_SHOWN] بالاسم والمبلغ، والباقي بيتعدّ.
+        val shownDebt = due.take(NAMES_SHOWN).joinToString("، ") { it.name + " " + it.owed }
+        val moreDebt = if (due.size > NAMES_SHOWN) " وكمان " + (due.size - NAMES_SHOWN) + " تاني" else ""
         return Reminder(
             key = key,
             title = "تذكير مديونية",
-            body = "عندك " + due.size + " مريض متأخر — افتح الحسابات",
+            body = shownDebt + moreDebt + " · متأخرين",
             route = "accounts",
             details = due.map { it.name to (it.owed + " · متأخر " + it.days + " يوم") }
         )
@@ -184,6 +192,14 @@ object Reminders {
         title = "تقرير الأسبوع",
         body = "من " + Fmt.date(week.from) + " لـ " + Fmt.date(week.to) + ": محصّل " +
             week.collected + " · مصروفات " + week.spent + " · الصافي " + week.net,
+        route = "reports"
+    )
+
+    private fun yearReminder(year: PeriodNumbers): Reminder = Reminder(
+        key = "year-" + year.from.year,
+        title = "تقرير السنة",
+        body = "من " + Fmt.date(year.from) + " لـ " + Fmt.date(year.to) + ": محصّل " +
+            year.collected + " · مصروفات " + year.spent + " · الصافي " + year.net,
         route = "reports"
     )
 
