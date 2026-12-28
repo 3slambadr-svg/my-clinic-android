@@ -261,7 +261,7 @@ private fun SyncCard(
         }
         Line("آخر مزامنة", when {
             lastMine > 0 -> Fmt.dateTime(Instant.ofEpochMilli(lastMine))
-            !lastWorker.isNullOrBlank() -> lastWorker ?: ""
+            !lastWorker.isNullOrBlank() -> Fmt.stamp(lastWorker).ifBlank { "لسه ما اتزامنتش" }
             else -> "لسه ما اتزامنتش"
         })
         Line("تعديلات مستنية", if (pending == 0) "مفيش" else "$pending")
