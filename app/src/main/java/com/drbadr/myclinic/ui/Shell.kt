@@ -657,16 +657,30 @@ fun ClinicBottomBar(
                 // الحد مش زينة: كلمة أطول من 40% بتتقص بنقط، مش بتزقّ الأربع أيقونات
                 // بره الشريط. من غير الحد ده، كلمة واحدة طويلة بتفضّي البار.
                 val activeW = minOf(activeNeedsDp, cap)
-                val restW = if (items.size > 1) (maxWidth - activeW) / (items.size - 1) else maxWidth
+                // **هامش حرف الحباية للتسمية النشطة.** الحباية حرفها مدوّر 26dp، والقوس
+                // بيسحب من العرض كل ما الكلمة تنزل تحت. الكلمة النشطة كانت بتاخد عرضها
+                // بالظبط وخلاص، فكانت بتقعد ملزوقة في حرف الحباية والقوس بيعدّي على آخر
+                // حرف فيها: على api34-font2 (تشغيل ٥٢٢٥١٦٨٠٢٤٤) آخر حبر في «الرئيسية»
+                // كان على ٣٫٧px من حد الحباية، وعلى 1.0 على ٤٤٫٧px — يعني الحرف بيلتقي
+                // في خط الحافة. الهامش ده بيدّي الكلمة مسافة من الحرف على الناحيتين،
+                // فالتاب النشط أي كان مكانه (الرئيسية على اليمين أو المزيد على الشمال)
+                // مايلزقش في القوس.
+                // 12dp مش رقم مزاج: قوس 26dp على حباية 60dp بيسحب ~10dp من العرض عند
+                // آخر سطر من الكلمة على 2.0.
+                val edge = 12.dp
+                val activeColW = minOf(activeW + edge * 2, maxWidth)
+                val restW = if (items.size > 1) (maxWidth - activeColW) / (items.size - 1) else maxWidth
                 val widths = items.indices.map { i ->
-                    if (!degraded || activeIdx < 0) cell else if (i == activeIdx) activeW else restW
+                    if (!degraded || activeIdx < 0) cell else if (i == activeIdx) activeColW else restW
                 }
                 val xOf: (Int) -> androidx.compose.ui.unit.Dp = { i ->
                     widths.take(i.coerceIn(0, widths.size)).fold(0.dp) { a, b -> a + b }
                 }
                 if (activeIdx >= 0 && slide >= 0f) {
                     val ai = activeIdx.coerceIn(0, widths.size - 1)
-                    val indW = (if (degraded) widths[ai] else cell) * 0.86f
+                    // المؤشر بيفضل على عرض الكلمة نفسها، مش على عرض عمودها الواسع
+                    // بالهامش: المؤشر الأوسع من الكلمة بيبان إطار فاضي حواليها.
+                    val indW = (if (degraded) activeW else cell) * 0.86f
                     val x0 = if (degraded) xOf(ai) + (widths[ai] - indW) / 2f
                     else cell * slide + (cell - indW) / 2f
                     Box(
@@ -757,6 +771,10 @@ fun ClinicBottomBar(
                             )
                             if (!degraded || active) Text(
                                 label,
+                                // في الوضع المصغّر العمود أوسع من الكلمة بـ2×edge، والنص
+                                // مسقوف على عرض كلمته فبيتوسّط والهامش بيطلع من الناحيتين
+                                // (شرحه عند `edge`).
+                                modifier = if (degraded) Modifier.widthIn(max = activeW) else Modifier,
                                 style = TextStyle(
                                     // 11sp بدل 10.2: القراية على 3.7:1 كانت متعبة في
                                     // آخر الشيفت. (TextUnit + TextUnit مالهاش جمع،
