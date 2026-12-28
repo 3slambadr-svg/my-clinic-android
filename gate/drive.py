@@ -355,10 +355,15 @@ def center(b):
     # كله جوّه الباند، فالحماية القديمة ما اتشالتش.
     bar_px = _VISIBLE.get("bar_px") or max(1, vy2 - (bar_top if bar_top is not None else vy2))
     inside_band = (bar_top is not None and y1 >= bar_top - _tol and y2 <= vy2
-                   and (y2 - y1) <= bar_px // 4)
+                   and (y2 - y1) <= bar_px // 2)
     if (bar_top is not None and y1 >= bar_top - _tol and (y2 >= vy2 - _edge or inside_band)):
         bx = (x1 + x2) // 2
-        by = min((y1 + y2) // 2, vy2 - 1)
+        # الشجرة بتقصّ عنصر التاب عند حد النافذة على api 29/30: «المرضى» اتقرأ
+        # [2038..2072] ومركزه 2055، والمحتوى الحقيقي في الصورة 2070..2140 — الدوسة كانت
+        # تقع في الفراغ فوق الأيقونة والفحص يقول «silent click». الطول الحقيقي 48dp،
+        # فالمركز من [y1 .. y1+48dp] مش من المستطيل المقطوع.
+        _item = int(round(48 * _density_dpi() / 160.0))
+        by = min((y1 + max(y2, y1 + _item)) // 2, vy2 - 1)
         RUN_STATE.setdefault("bar_taps", []).append(
             {"node": b, "tapped": [bx, by], "band": [bar_top, vy2]})
         print("TAP-IN-BAR node=%s at=(%d,%d) band=%d..%d" % (b, bx, by, bar_top, vy2), flush=True)
