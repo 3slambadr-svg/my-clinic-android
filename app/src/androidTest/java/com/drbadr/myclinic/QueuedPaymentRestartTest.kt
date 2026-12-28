@@ -339,7 +339,22 @@ class QueuedPaymentRestartTest {
         rule.onNode(hasText("مفيش نت ومفيش حاجة محفوظة", substring = true)).assertIsDisplayed()
         // وبعدين الصف: بيتسحب ليه، وبيتقاس **حجمه من التخطيط** وبعده **ظهوره**.
         try {
-            rule.onNodeWithTag("payments_list").performScrollToNode(hasTestTag("queued_row"))
+            // التاج شرطي (`writeStateOf(...) != ACKED`)، فلو الحالة بقت ACKED في نص التست
+            // الصف بيختفي من الشجرة، و`performScrollToNode` بيرمي «node not found» — واللي
+            // بيتقري «الصف مش مرسوم» وهو في الحقيقة «الصف اتبعت فمابقاش مستني». الرسالة
+            // بتقول الحالة بنفسها، فالفرق بين الحالتين يبقى في اللوج مش في تخمين اللي بيقرا.
+            val writeStateNow = repo.writeState("payments", PAY_ID)
+            val scrolled = runCatching {
+                rule.onNodeWithTag("payments_list").performScrollToNode(hasTestTag("queued_row"))
+            }
+            if (scrolled.isFailure) {
+                org.junit.Assert.fail(
+                    "الصف المستني مش في الشجرة. حالة الكتابة دلوقتي $writeStateNow — " +
+                        "التاج بيتحط بس لما الحالة تبقى غير ACKED، فلو الحالة اتغيّرت في نص " +
+                        "التست فالفشل ده معناه «الصف اتبعت» مش «الصف مش مرسوم». " +
+                        "الخطأ الأصلي: ${scrolled.exceptionOrNull()?.message}"
+                )
+            }
             rule.waitForIdle()
             val row = rule.onNodeWithTag("queued_row").fetchSemanticsNode()
             // `size` هو مقاس التخطيط، مش `boundsInRoot`: الاتنين مش حاجة واحدة.
@@ -354,6 +369,13 @@ class QueuedPaymentRestartTest {
             stage(
                 ctx, "queued-row.txt",
                 "size=${rowSize.width}x${rowSize.height}px visible=${rowVisible.width}x${rowVisible.height}px"
+            )
+            // `stage` بتلف الكتابة في runCatching، فملف مرحلة فاشل بيسيب التست يعدّي وهو
+            // فاكر إنه سجّل دليل. اللانة بتقرا الملف ده كدليل، فغيابه لازم يبان هنا بالاسم
+            // مش هناك كـ«الصف ماتقاسش».
+            assertTrue(
+                "ملف المرحلة queued-row.txt ماتكتبش — التست مش ساجّل دليل، واللانة بتقرا الملف ده",
+                java.io.File(java.io.File(ctx.filesDir, "queued"), "queued-row.txt").isFile
             )
             println("QUEUED-ROW: size=${rowSize.width}x${rowSize.height}px")
             assertTrue(
