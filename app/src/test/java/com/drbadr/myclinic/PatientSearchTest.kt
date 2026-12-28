@@ -109,4 +109,39 @@ class PatientSearchTest {
         assertEquals(6, PatientSearch.patients(many, "مريض").size)
         assertEquals(3, PatientSearch.patients(many, "مريض", limit = 3).size)
     }
+
+    /**
+     * الحالات التلاتة اللي الدكتور طلبها بالنص، في اختبار واحد بأسماء عربية:
+     * «احمد» يلاقي «أحمد»، و«عياده» تلاقي «عيادة»، و«المريض» تلاقي «مريض».
+     */
+    @Test
+    fun `the three cases - hamza, teh marbuta, and the definite article`() {
+        val hamza = Patient(id = "p10", name = "أحمد محمود", phone = "01000000010")
+        val marbuta = Patient(id = "p11", name = "عيادة النور", phone = "01000000011")
+        val article = Patient(id = "p12", name = "مريض تجريبي", phone = "01000000012")
+        val list = listOf(hamza, marbuta, article)
+
+        assertEquals("«احمد» لازم تلاقي «أحمد»", listOf(hamza), PatientSearch.patients(list, "احمد"))
+        assertEquals("«عياده» لازم تلاقي «عيادة»", listOf(marbuta), PatientSearch.patients(list, "عياده"))
+        assertEquals("«المريض» لازم تلاقي «مريض»", listOf(article), PatientSearch.patients(list, "المريض"))
+
+        // والعكس كمان: اللي متسجل بالهمزة بيتلاقى بالهمزة، واللي متسجل من غير «ال»
+        // بيتلاقى بـ«ال» — الاتجاهين، مش اتجاه واحد.
+        assertEquals(listOf(hamza), PatientSearch.patients(list, "أحمد"))
+        assertEquals(listOf(marbuta), PatientSearch.patients(list, "عيادة"))
+        assertEquals(listOf(article), PatientSearch.patients(list, "مريض"))
+    }
+
+    /**
+     * البحث بيرجّع مرضى بس. دوا/خدمة/حجز/مصروف — ولا واحد فيهم بيطلع نتيجة، ولا حتى
+     * لو الاسم المكتوب هو نفسه اسم حاجة تانية في العيادة.
+     */
+    @Test
+    fun `a medicine, a service, a booking and an expense return nothing`() {
+        val list = listOf(ahmed, mostafa, fatma)
+        listOf("باراسيتامول", "أوجمنتين", "كشف", "حشو عصب", "حجز", "متابعة", "مصروف", "مستلزمات")
+            .forEach { word ->
+                assertTrue("«$word» مش اسم مريض — المفروض مفيش نتيجة", PatientSearch.patients(list, word).isEmpty())
+            }
+    }
 }
