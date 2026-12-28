@@ -12,6 +12,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -646,7 +647,7 @@ internal fun NewPatientDialog(
                     // العلامة دي مش تزيين: صفحة المرضى فيها خانة بحث فوق الفورم، والتست كان
                     // بيكتب في «أول خانة نص في الشجرة» = البحث، فخانة الاسم تفضل فاضية والحفظ
                     // يترفض — والتست يقول «المريض ماتسجلش» وهو اللي غلط.
-                    modifier = Modifier.fillMaxWidth().androidx.compose.ui.platform.testTag("new_patient_name")
+                    modifier = Modifier.fillMaxWidth().testTag("new_patient_name")
                 )
                 OutlinedTextField(
                     value = phone,
