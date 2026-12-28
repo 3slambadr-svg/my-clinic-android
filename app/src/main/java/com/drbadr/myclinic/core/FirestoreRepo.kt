@@ -2,6 +2,7 @@ package com.drbadr.myclinic.core
 
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.WriteBatch
@@ -98,6 +99,14 @@ class FirestoreRepo(
      */
     var unreadableDates: Int = 0
         private set
+
+    /**
+     * المجموعات اللي السحابة رفضتها (`permission-denied`) في آخر قراية.
+     *
+     * مش فشل: دي مجموعات مش من حق الحساب ده، والقراية الباقية سليمة. بتتسجل عشان
+     * التشخيص يقول «إيه اللي مش ليك» بدل ما الشاشة تقول «القراية ناقصة» على الكل.
+     */
+    val deniedCollections = mutableSetOf<String>()
 
     private val patientList = mutableListOf<Patient>()
     private val bookingList = mutableListOf<Booking>()
@@ -356,9 +365,32 @@ class FirestoreRepo(
     }
 
     /** تحميل كل المجموعات. بترجع عدد اللي اتحمّل، أو -1 لو فشلت. */
+    /**
+     * المجموعات اللي الحساب ده مسموح يقراها.
+     *
+     * الشاشات كانت بتخفي الرقم، والقراية كانت بتنزّل كل حاجة: تليفون المساعد كان فيه
+     * المدفوعات والمصروفات والخصومات في الكاش، ومستمع شغال عليها — فإخفاء الرقم في
+     * الـUI ماكانش حدّ أمني. الحد هو اللي بيتقرا.
+     *
+     * `visits` مش هنا **بالقصد**: قايمة زيارات النهاردة والطابور شغل المساعد نفسه.
+     * و`actor == null` معناها شغل خلفي (نسخة احتياطية أو تذكيرات)، والاتنين للمدير
+     * أصلًا، فبياخدوا القايمة كلها.
+     */
+    private fun readableCollections(): List<String> {
+        val who = actor ?: return PENDING_COLLECTIONS
+        val canMoney = who.canSeeMoney()
+        return PENDING_COLLECTIONS.filter {
+            when (it) {
+                "payments", "discounts", "expenses" -> canMoney
+                else -> true
+            }
+        }
+    }
+
     fun loadAll(onDone: (Boolean, String?) -> Unit) {
         unreadableDates = 0
-        val collections = PENDING_COLLECTIONS
+        deniedCollections.clear()
+        val collections = readableCollections()
         // مستند العيادة: إعداداته بتتقري مرة عند الفتح، وبتتحدّث لحظياً من `watchClinic`.
         clinic.get().addOnSuccessListener { d -> applyClinic(ClinicSettings.from(d.getData())) }
         var remaining = collections.size
@@ -373,7 +405,19 @@ class FirestoreRepo(
                     rows += snap.documents.size
                     fill(name, snap.documents)
                 }
-                .addOnFailureListener { e -> if (failed == null) failed = "$name: ${e.message}" }
+                .addOnFailureListener { e ->
+                    // «مرفوض» مش «فشل». قبل كده أي `permission-denied` على مجموعة واحدة
+                    // كان بيعلّم القراية كلها فاشلة، فالتطبيق يعرض «القراية ناقصة» في كل
+                    // شاشة — والمساعد مايفرقش بين «النت واقع» و«إنت مش مسموح». المجموعة
+                    // اللي مش من حقه بتتخطى وتتسجل في اللوج، والباقي بيكمل عادي.
+                    val denied = (e as? FirebaseFirestoreException)?.code ==
+                        FirebaseFirestoreException.Code.PERMISSION_DENIED
+                    if (denied) {
+                        deniedCollections.add(name)
+                    } else if (failed == null) {
+                        failed = "$name: ${e.message}"
+                    }
+                }
                 .addOnCompleteListener {
                     remaining--
                     if (remaining == 0) {

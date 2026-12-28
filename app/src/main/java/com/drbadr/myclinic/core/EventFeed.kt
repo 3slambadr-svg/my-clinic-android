@@ -132,7 +132,12 @@ object EventFeed {
             }
             if (running) return@launch
             running = true
+            // المدفوعات والخصومات مابيتعلّقوش لحساب مش من حقه يقراهم. المستمع بيسحب
+            // المستندات نفسها — مش بيعرض رقم — فإخفاء الرقم في الشاشة ماكانش بيمنع
+            // إن الدفعات تبقى على تليفون المساعد. `visits` بتفضل: الطابور شغله.
+            val canMoney = MembershipGate.canSeeMoney(uid)
             for (name in WATCHED) {
+                if (!canMoney && (name == "payments" || name == "discounts")) continue
                 attach(app, uid, name, EVENT_FIELD, notify = true)
                 attach(app, uid, name, CHANGE_FIELD, notify = false)
             }
