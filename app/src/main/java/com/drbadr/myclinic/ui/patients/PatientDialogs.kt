@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -48,6 +47,8 @@ import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.visitWriteRefusal
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.ui.AppState
+import com.drbadr.myclinic.ui.GlassAlertDialog
+import com.drbadr.myclinic.ui.GlassBackdrop
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.rememberWriteAttempt
 import java.time.Instant
@@ -63,7 +64,7 @@ private fun newId(prefix: String): String = com.drbadr.myclinic.core.newId(prefi
  */
 @Composable
 private fun MoneyRefusal(onClose: () -> Unit) {
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("محتاج حاجة كمان") },
         text = { Text("الفلوس دي صلاحية المدير — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات") },
@@ -111,7 +112,7 @@ fun AddVisitDialog(
         emptySet<String>() to picked.value,
         "" to discText,
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text("زيارة / خدمة") },
         text = {
@@ -209,7 +210,7 @@ fun AddPaymentDialog(
         "" to amount,
         PayMethod.CASH to method,
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text("دفعة") },
         text = {
@@ -266,7 +267,7 @@ fun AddDiscountDialog(
         "" to amount,
         "" to note,
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text("خصم") },
         text = {
@@ -328,7 +329,7 @@ fun AddFollowUpDialog(
         "" to manual,
         7 to days,
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text("متابعة") },
         text = {
@@ -500,202 +501,204 @@ fun EditMoneyDialog(
     }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "تعديل الفلوس — " + patient.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextButton(onClick = onClose) { Text("✕") }
-                }
-                Text(
-                    "غيّر أي مبلغ من هنا — سعر الزيارة أو قيمة الدفعة — والرصيد بيتحسب من " +
-                        "جديد لوحده. الرصيد دلوقتي: " + totalValueText(money) + ".",
-                    style = MaterialTheme.typography.bodySmall
-                )
-                error?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = p.danger)
-                }
-
-                // ---- التلات كروت، زي الصفحة بالحرف
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        Text("خدمات الزيارة الحالية", style = MaterialTheme.typography.bodySmall)
+        Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Transparent) {
+            GlassBackdrop {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            Fmt.money(money.currentVisitNet) +
-                                (money.currentVisitDate?.let { " · " + Fmt.date(it) } ?: ""),
-                            style = MaterialTheme.typography.titleSmall
+                            "تعديل الفلوس — " + patient.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f)
                         )
+                        TextButton(onClick = onClose) { Text("✕") }
                     }
-                    Column(Modifier.weight(1f)) {
-                        Text("متأخر من قبل", style = MaterialTheme.typography.bodySmall)
-                        Text(
-                            if (money.carriedPiasters > 0L) Fmt.money(money.carried) else "مفيش",
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text("المتبقي عليه", style = MaterialTheme.typography.bodySmall)
-                        Text(totalValueText(money), style = MaterialTheme.typography.titleSmall)
-                    }
-                }
-
-                // ---- كشف الحساب، جوه الشاشة
-                Text("كشف الحساب", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
-                if (rows.isEmpty()) {
-                    Text("مفيش حركة لسه.", style = MaterialTheme.typography.bodySmall)
-                }
-                rows.takeLast(6).reversed().forEach { r ->
                     Text(
-                        Fmt.date(r.at) + " · " + r.label + " · " + Fmt.money(r.amount) +
-                            " · الرصيد بعدها " + Fmt.money(r.after),
+                        "غيّر أي مبلغ من هنا — سعر الزيارة أو قيمة الدفعة — والرصيد بيتحسب من " +
+                            "جديد لوحده. الرصيد دلوقتي: " + totalValueText(money) + ".",
                         style = MaterialTheme.typography.bodySmall
                     )
-                }
+                    error?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = p.danger)
+                    }
 
-                // ---- الزيارات
-                Text("الزيارات (" + visits.size + ")", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
-                visits.forEach { v ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    // ---- التلات كروت، زي الصفحة بالحرف
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Column(Modifier.weight(1f)) {
-                            // **«خدمة» مش «خصم»** لزيارة من غير بنود: كانت بتتسمى خصم
-                            // والزيارة مالهاش علاقة بالخصم (عيب من المراجعة).
+                            Text("خدمات الزيارة الحالية", style = MaterialTheme.typography.bodySmall)
                             Text(
-                                v.services.joinToString(" + ") { it.name }.ifBlank { "خدمة" },
-                                style = MaterialTheme.typography.bodyMedium
+                                Fmt.money(money.currentVisitNet) +
+                                    (money.currentVisitDate?.let { " · " + Fmt.date(it) } ?: ""),
+                                style = MaterialTheme.typography.titleSmall
                             )
-                            Text(Fmt.date(v.at), style = MaterialTheme.typography.bodySmall)
                         }
-                        OutlinedTextField(
-                            value = visitText[v.id] ?: plain(v.priceOverride ?: v.total),
-                            onValueChange = { visitText = visitText + (v.id to it); error = null },
-                            singleLine = true,
-                            modifier = Modifier.width(120.dp).testTag("money_visit_" + v.id)
-                        )
-                    }
-                }
-
-                // ---- الخصومات
-                Text("الخصومات (" + discounts.count { it.id !in gone } + ")", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
-                if (discounts.none { it.id !in gone }) {
-                    Text("مفيش خصومات", style = MaterialTheme.typography.bodySmall)
-                }
-                discounts.filter { it.id !in gone }.forEach { d ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(d.note.ifBlank { "خصم" }, style = MaterialTheme.typography.bodyMedium)
-                            Text(d.date.ifBlank { "" }, style = MaterialTheme.typography.bodySmall)
+                            Text("متأخر من قبل", style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                if (money.carriedPiasters > 0L) Fmt.money(money.carried) else "مفيش",
+                                style = MaterialTheme.typography.titleSmall
+                            )
                         }
-                        OutlinedTextField(
-                            value = discText[d.id] ?: plain(d.amount),
-                            onValueChange = { discText = discText + (d.id to it); error = null },
-                            singleLine = true,
-                            modifier = Modifier.width(120.dp).testTag("money_discount_" + d.id)
-                        )
-                        TextButton(onClick = { gone = gone + d.id }) { Text("✕") }
+                        Column(Modifier.weight(1f)) {
+                            Text("المتبقي عليه", style = MaterialTheme.typography.bodySmall)
+                            Text(totalValueText(money), style = MaterialTheme.typography.titleSmall)
+                        }
                     }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedTextField(
-                        value = newDiscount,
-                        onValueChange = { newDiscount = it; error = null },
-                        singleLine = true,
-                        label = { Text("خصم جديد") },
-                        modifier = Modifier.weight(1f).testTag("money_new_discount")
-                    )
-                    OutlinedTextField(
-                        value = newDiscDate,
-                        onValueChange = { newDiscDate = it },
-                        singleLine = true,
-                        label = { Text("التاريخ") },
-                        modifier = Modifier.weight(1f).testTag("money_new_discount_date")
-                    )
-                }
-                OutlinedTextField(
-                    value = newDiscNote,
-                    onValueChange = { newDiscNote = it },
-                    singleLine = true,
-                    label = { Text("سبب الخصم") },
-                    modifier = Modifier.fillMaxWidth().testTag("money_new_discount_note")
-                )
 
-                // ---- المدفوعات
-                Text("المدفوعات (" + payments.count { it.id !in gone } + ")", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
-                if (payments.none { it.id !in gone }) {
-                    Text("مفيش مدفوعات لسه.", style = MaterialTheme.typography.bodySmall)
-                }
-                payments.filter { it.id !in gone }.forEach { x ->
-                    val m = payMethodEdit[x.id] ?: x.method
-                    Column(Modifier.fillMaxWidth()) {
+                    // ---- كشف الحساب، جوه الشاشة
+                    Text("كشف الحساب", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+                    if (rows.isEmpty()) {
+                        Text("مفيش حركة لسه.", style = MaterialTheme.typography.bodySmall)
+                    }
+                    rows.takeLast(6).reversed().forEach { r ->
+                        Text(
+                            Fmt.date(r.at) + " · " + r.label + " · " + Fmt.money(r.amount) +
+                                " · الرصيد بعدها " + Fmt.money(r.after),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    // ---- الزيارات
+                    Text("الزيارات (" + visits.size + ")", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+                    visits.forEach { v ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("دفعة", style = MaterialTheme.typography.bodyMedium)
-                                Text(Fmt.date(x.at), style = MaterialTheme.typography.bodySmall)
+                                // **«خدمة» مش «خصم»** لزيارة من غير بنود: كانت بتتسمى خصم
+                                // والزيارة مالهاش علاقة بالخصم (عيب من المراجعة).
+                                Text(
+                                    v.services.joinToString(" + ") { it.name }.ifBlank { "خدمة" },
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Text(Fmt.date(v.at), style = MaterialTheme.typography.bodySmall)
                             }
                             OutlinedTextField(
-                                value = payText[x.id] ?: plain(x.amount),
-                                onValueChange = { payText = payText + (x.id to it); error = null },
+                                value = visitText[v.id] ?: plain(v.priceOverride ?: v.total),
+                                onValueChange = { visitText = visitText + (v.id to it); error = null },
                                 singleLine = true,
-                                modifier = Modifier.width(120.dp).testTag("money_payment_" + x.id)
+                                modifier = Modifier.width(120.dp).testTag("money_visit_" + v.id)
                             )
-                            TextButton(onClick = { gone = gone + x.id }) { Text("✕") }
-                        }
-                        // **طريقة الدفع لكل سطر** (الصفحة عندها القايمة كاملة، مش نص ثابت).
-                        OutlinedButton(
-                            onClick = { methodOpenFor = if (methodOpenFor == x.id) null else x.id },
-                            modifier = Modifier.testTag("money_payment_method_" + x.id)
-                        ) { Text("الطريقة: " + m.label, style = MaterialTheme.typography.bodySmall) }
-                        if (methodOpenFor == x.id) {
-                            PayMethodList(m) { picked -> payMethodEdit = payMethodEdit + (x.id to picked); methodOpenFor = null }
                         }
                     }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedTextField(
-                        value = newPayment,
-                        onValueChange = { newPayment = it; error = null },
-                        singleLine = true,
-                        label = { Text("دفعة جديدة") },
-                        modifier = Modifier.weight(1f).testTag("money_new_payment")
-                    )
-                    OutlinedTextField(
-                        value = newPayDate,
-                        onValueChange = { newPayDate = it },
-                        singleLine = true,
-                        label = { Text("التاريخ") },
-                        modifier = Modifier.weight(1f).testTag("money_new_payment_date")
-                    )
-                }
-                OutlinedButton(onClick = { methodOpenFor = if (methodOpenFor == "new") null else "new" }) {
-                    Text("طريقة الدفعة الجديدة: " + newPayMethod.label, style = MaterialTheme.typography.bodySmall)
-                }
-                if (methodOpenFor == "new") {
-                    PayMethodList(newPayMethod) { picked -> newPayMethod = picked; methodOpenFor = null }
-                }
 
-                // ---- سطر الجُمَل، وفيه الخصم
-                Text(
-                    "الخدمات " + Fmt.money(servicesTotal) + " — المدفوع " + Fmt.money(paidTotal) +
-                        " — الخصم " + Fmt.money(discTotal) + " — " +
-                        (if (balanceNow > 0) "عليه " else if (balanceNow < 0) "له " else "") +
-                        Fmt.money(Math.abs(balanceNow)),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(top = 14.dp)
-                )
-                Text(
-                    "لو مختار تغيير الخدمة نفسها، امسح الزيارة من جدول الزيارات في الملف، وضيفها " +
-                        "من جديد — ها يتعدل المبلغ بس، علامة ✕ على الدفعات والخصومات بتشيل السطر، " +
-                        "والحفظ بيطبق كل اللي في الشاشة.",
-                    style = MaterialTheme.typography.bodySmall
-                )
+                    // ---- الخصومات
+                    Text("الخصومات (" + discounts.count { it.id !in gone } + ")", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+                    if (discounts.none { it.id !in gone }) {
+                        Text("مفيش خصومات", style = MaterialTheme.typography.bodySmall)
+                    }
+                    discounts.filter { it.id !in gone }.forEach { d ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(d.note.ifBlank { "خصم" }, style = MaterialTheme.typography.bodyMedium)
+                                Text(d.date.ifBlank { "" }, style = MaterialTheme.typography.bodySmall)
+                            }
+                            OutlinedTextField(
+                                value = discText[d.id] ?: plain(d.amount),
+                                onValueChange = { discText = discText + (d.id to it); error = null },
+                                singleLine = true,
+                                modifier = Modifier.width(120.dp).testTag("money_discount_" + d.id)
+                            )
+                            TextButton(onClick = { gone = gone + d.id }) { Text("✕") }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedTextField(
+                            value = newDiscount,
+                            onValueChange = { newDiscount = it; error = null },
+                            singleLine = true,
+                            label = { Text("خصم جديد") },
+                            modifier = Modifier.weight(1f).testTag("money_new_discount")
+                        )
+                        OutlinedTextField(
+                            value = newDiscDate,
+                            onValueChange = { newDiscDate = it },
+                            singleLine = true,
+                            label = { Text("التاريخ") },
+                            modifier = Modifier.weight(1f).testTag("money_new_discount_date")
+                        )
+                    }
+                    OutlinedTextField(
+                        value = newDiscNote,
+                        onValueChange = { newDiscNote = it },
+                        singleLine = true,
+                        label = { Text("سبب الخصم") },
+                        modifier = Modifier.fillMaxWidth().testTag("money_new_discount_note")
+                    )
 
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = onClose, modifier = Modifier.weight(1f)) { Text("إلغاء") }
-                    Button(onClick = { save() }, modifier = Modifier.weight(1f).testTag("money_save")) {
-                        Text("حفظ التعديلات")
+                    // ---- المدفوعات
+                    Text("المدفوعات (" + payments.count { it.id !in gone } + ")", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+                    if (payments.none { it.id !in gone }) {
+                        Text("مفيش مدفوعات لسه.", style = MaterialTheme.typography.bodySmall)
+                    }
+                    payments.filter { it.id !in gone }.forEach { x ->
+                        val m = payMethodEdit[x.id] ?: x.method
+                        Column(Modifier.fillMaxWidth()) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("دفعة", style = MaterialTheme.typography.bodyMedium)
+                                    Text(Fmt.date(x.at), style = MaterialTheme.typography.bodySmall)
+                                }
+                                OutlinedTextField(
+                                    value = payText[x.id] ?: plain(x.amount),
+                                    onValueChange = { payText = payText + (x.id to it); error = null },
+                                    singleLine = true,
+                                    modifier = Modifier.width(120.dp).testTag("money_payment_" + x.id)
+                                )
+                                TextButton(onClick = { gone = gone + x.id }) { Text("✕") }
+                            }
+                            // **طريقة الدفع لكل سطر** (الصفحة عندها القايمة كاملة، مش نص ثابت).
+                            OutlinedButton(
+                                onClick = { methodOpenFor = if (methodOpenFor == x.id) null else x.id },
+                                modifier = Modifier.testTag("money_payment_method_" + x.id)
+                            ) { Text("الطريقة: " + m.label, style = MaterialTheme.typography.bodySmall) }
+                            if (methodOpenFor == x.id) {
+                                PayMethodList(m) { picked -> payMethodEdit = payMethodEdit + (x.id to picked); methodOpenFor = null }
+                            }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedTextField(
+                            value = newPayment,
+                            onValueChange = { newPayment = it; error = null },
+                            singleLine = true,
+                            label = { Text("دفعة جديدة") },
+                            modifier = Modifier.weight(1f).testTag("money_new_payment")
+                        )
+                        OutlinedTextField(
+                            value = newPayDate,
+                            onValueChange = { newPayDate = it },
+                            singleLine = true,
+                            label = { Text("التاريخ") },
+                            modifier = Modifier.weight(1f).testTag("money_new_payment_date")
+                        )
+                    }
+                    OutlinedButton(onClick = { methodOpenFor = if (methodOpenFor == "new") null else "new" }) {
+                        Text("طريقة الدفعة الجديدة: " + newPayMethod.label, style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (methodOpenFor == "new") {
+                        PayMethodList(newPayMethod) { picked -> newPayMethod = picked; methodOpenFor = null }
+                    }
+
+                    // ---- سطر الجُمَل، وفيه الخصم
+                    Text(
+                        "الخدمات " + Fmt.money(servicesTotal) + " — المدفوع " + Fmt.money(paidTotal) +
+                            " — الخصم " + Fmt.money(discTotal) + " — " +
+                            (if (balanceNow > 0) "عليه " else if (balanceNow < 0) "له " else "") +
+                            Fmt.money(Math.abs(balanceNow)),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(top = 14.dp)
+                    )
+                    Text(
+                        "لو مختار تغيير الخدمة نفسها، امسح الزيارة من جدول الزيارات في الملف، وضيفها " +
+                            "من جديد — ها يتعدل المبلغ بس، علامة ✕ على الدفعات والخصومات بتشيل السطر، " +
+                            "والحفظ بيطبق كل اللي في الشاشة.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = onClose, modifier = Modifier.weight(1f)) { Text("إلغاء") }
+                        Button(onClick = { save() }, modifier = Modifier.weight(1f).testTag("money_save")) {
+                            Text("حفظ التعديلات")
+                        }
                     }
                 }
             }
@@ -735,7 +738,7 @@ fun EditPaymentDialog(
             payment.amount to numberOf(amountText),
             payment.method to method,
         )
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { guard.close(onClose) },
             title = { Text("تعديل دفعة") },
             text = {
@@ -764,7 +767,7 @@ fun EditPaymentDialog(
     val moneyLine = "المبلغ: من " + Fmt.money(payment.amount) + " لـ " + Fmt.money(newAmount ?: payment.amount)
     val methodLine = if (method == payment.method) "الطريقة: " + method.label
         else "الطريقة: من " + payment.method.label + " لـ " + method.label
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { asking = false },
         title = { Text("تأكيد تعديل الدفعة") },
         text = { Column { Text(moneyLine); Text(methodLine) } },
@@ -806,7 +809,7 @@ fun EditDiscountDialog(
         val guard = rememberDirtyGuard(
             discount.amount to numberOf(amountText),
         )
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { guard.close(onClose) },
             title = { Text("تعديل خصم") },
             text = {
@@ -830,7 +833,7 @@ fun EditDiscountDialog(
         return
     }
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { asking = false },
         title = { Text("تأكيد تعديل الخصم") },
         text = { Text("المبلغ: من " + Fmt.money(discount.amount) + " لـ " + Fmt.money(newAmount ?: discount.amount)) },
@@ -869,7 +872,7 @@ fun EditPatientDialog(
         patient.address to address,
         patient.note to note,
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text("تعديل البيانات") },
         text = {
@@ -928,7 +931,7 @@ internal fun NewPatientDialog(
     // ما تعمل ملف تاني — نفس الدرس اللي في `rememberWriteAttemptFor`.
     val id = remember { newId("pat") }
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("مريض جديد") },
         text = {
