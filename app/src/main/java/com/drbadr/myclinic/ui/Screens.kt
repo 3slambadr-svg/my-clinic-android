@@ -1291,10 +1291,6 @@ fun ReportsScreen(state: AppState) {
                 customProblem,
                 style = MaterialTheme.typography.bodyMedium
             )
-            Text(
-                "التاريخ بالشكل: يوم/شهر/سنة — أو اختار من فوق على طول",
-                style = TextStyle(fontSize = TS.meta, color = LocalPalette.current.muted)
-            )
         } else if (range != null) {
             PeriodLine(periodLabel, range.first, range.second)
         }
@@ -1427,10 +1423,6 @@ fun ReportsScreen(state: AppState) {
                 if (period == "شهر") {
                     CardBox {
                         Text("الإيرادات والمصروفات شهريًا", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            "آخر 10 شهور، آخرهم ${monthLabel(YearMonth.now())}. الإيراد = اللي اتحصّل فعلًا، والمصروف = المصروفات المسجلة. كل الشهور كاملة — الشهر الحالي كمان، زي «إجمالي الشهر» في المصروفات.",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
                         Spacer(Modifier.height(6.dp))
                         MonthChart(months, YearMonth.now())
                         Spacer(Modifier.height(6.dp))
@@ -1445,10 +1437,6 @@ fun ReportsScreen(state: AppState) {
                                 else -> "حركة الفترة يوم بيوم"
                             },
                             style = MaterialTheme.typography.titleMedium
-                        )
-                        if (period != "النهاردة") Text(
-                            "تحصيل ومصروفات كل يوم من ${Fmt.date(r.first)} لحد ${Fmt.date(r.second)}.",
-                            style = MaterialTheme.typography.bodyMedium
                         )
                         Spacer(Modifier.height(6.dp))
                         DailyChart(daily)

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
@@ -40,6 +41,7 @@ class ScrollMemoryTest {
     @get:Rule
     val rule = createComposeRule()
 
+    @Composable
     private fun list(key: String) {
         MaterialTheme {
             Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll(key))) {

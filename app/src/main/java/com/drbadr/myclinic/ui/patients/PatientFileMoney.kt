@@ -42,34 +42,16 @@ class PatientMoney(
      * قبل — ناقص اللي اتحصّل واتخصم. صفر لما يبقى ماعليهوش حاجة أو ليه رصيد.
      */
     val totalDuePiasters: Long get() = if (balancePiasters > 0L) balancePiasters else 0L
-
-    /**
-     * اللي اتغطّى من الحساب (دفعات على الحساب وخصومات ملف) = (الجديدة + القديم) −
-     * الإجمالي. بالقروش زي كل فلوس الملف، والشاشة بتعرضه زي ما هو.
-     */
-    val coveredPiasters: Long
-        get() = (currentVisitNetPiasters + carriedPiasters - balancePiasters).coerceAtLeast(0L)
 }
 
 /**
- * السطر اللي تحت خانة الإجمالي: بيفكّك الرقم لأجزائه — الزيارة الحالية، واللي متأخر
- * من قبل، واللي اتحصّل أو اتخصم — عشان الأرقام اللي فوق تتقري مع بعضها.
- *
- * السطر بيقول الأجزاء بس لما تكون هي هي الحقيقة: الجزء «مدفوع وخصم» بيظهر بس لما
- * يكون فيه فرق فعلاً، ومابيخترعش رقم من عنده.
+ * نص خانة الإجمالي: الرقم اللي عليه، أو رصيده لو دافع زيادة، و«مفيش» لو ماعليهوش
+ * حاجة — «مفيش» مش «0». الخانة اسم ورقم بس، من غير سطر تفكيك تحتها.
  */
-fun totalHint(money: PatientMoney): String {
-    if (money.balancePiasters < 0L) return "دفع زيادة"
-    if (money.balancePiasters == 0L) return "مفيش حاجة عليه"
-    val parts = StringBuilder("الحالية ").append(Money.textOf(money.currentVisitNetPiasters))
-    parts.append(
-        if (money.carriedPiasters > 0L) " + القديم " + Money.textOf(money.carriedPiasters)
-        else " + القديم مفيش"
-    )
-    if (money.coveredPiasters > 0L) {
-        parts.append(" − مدفوع وخصم ").append(Money.textOf(money.coveredPiasters))
-    }
-    return parts.toString()
+fun totalValueText(money: PatientMoney): String = when {
+    money.totalDuePiasters > 0L -> Money.textOf(money.totalDuePiasters)
+    money.balancePiasters < 0L -> Money.textOf(-money.balancePiasters)
+    else -> "مفيش"
 }
 
 /**

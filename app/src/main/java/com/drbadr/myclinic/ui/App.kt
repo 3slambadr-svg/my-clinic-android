@@ -294,10 +294,28 @@ class AppState(
     var route by mutableStateOf<Route>(Route.Home)
     var locked by mutableStateOf(false)
     /**
-     * التطبيق فاتح على آخر هوية محفوظة لأن الشبكة وقعت. الشاشة بتقولها بصراحة بدل ما
-     * الدكتور يفتكر إن اللي شايفه هو آخر حاجة على السيرفر.
+     * مفيش شبكة دلوقتي — من النظام، وبتتحدّث مع كل تغيير في الاتصال.
+     *
+     * قبل كده كانت بتتحط **مرة واحدة** جوه `restoreSession` (لما الهوية تتقري من
+     * الكاش لأن الشبكة وقعت)، ومفيش حاجة بترجّعها: النت يرجع والشريط اللي فوق كل
+     * الشاشات يفضل بيقول «مفيش نت — بتبص على آخر نسخة محفوظة» وهو غلط. الحقل بقى
+     * مصدره `NetWatch`، والشريط ده وشارة المزامنة في الإعدادات بيقروا منه الاتنين —
+     * مصدر واحد للحقيقة، مش نسختين.
      */
     var offline by mutableStateOf(false)
+        private set
+
+    /**
+     * يبدأ متابعة الشبكة للتطبيق كله، وبيرجّع دالة بتوقّفها.
+     *
+     * المتابعة واحدة على مستوى التطبيق مش على مستوى الشاشة: الشريط فوق ظاهر في كل
+     * الشاشات، ولو كل واحدة سجّلت مستمعها يبقى فيه عشر مستمعين بيقولوا نفس الحاجة.
+     */
+    fun watchNetwork(ctx: android.content.Context): () -> Unit {
+        offline = !com.drbadr.myclinic.core.NetWatch.online(ctx)
+        return com.drbadr.myclinic.core.NetWatch.watch(ctx) { online -> offline = !online }
+    }
+
     var pendingAfterUnlock by mutableStateOf<Route?>(null)
     /**
      * المظهر: نهار / ليل / **حسب النظام** — التالت ده اللي الدكتور طلبه.
@@ -388,6 +406,7 @@ class AppState(
     var bioFinger: Boolean
         get() = fingerState
         set(value) {
+            if (fingerState == value) return
             fingerState = value
             prefs()?.edit()?.putBoolean("bio_finger", value)?.apply()
             diag.record(Guards.LOCK, if (value) "اتشغّل الفتح ببصمة الصباع" else "اتقفل الفتح ببصمة الصباع",
@@ -398,6 +417,7 @@ class AppState(
     var bioFace: Boolean
         get() = faceState
         set(value) {
+            if (faceState == value) return
             faceState = value
             prefs()?.edit()?.putBoolean("bio_face", value)?.apply()
             diag.record(Guards.LOCK, if (value) "اتشغّل الفتح ببصمة الوش" else "اتقفل الفتح ببصمة الوش",
@@ -447,8 +467,7 @@ class AppState(
         val minutes = (System.currentTimeMillis() - since) / 60000.0
         if (minutes >= after && identity is IdentityState.Ready && !locked) {
             locked = true
-            diag.record(Guards.LOCK, "قفل تلقائي بعد %.1f دقيقة في الخلفية (الحد %d)"
-                .format(minutes, after), "اتقفل")
+            diag.recordAutoLockTiming(minutes, after)
         }
     }
 
@@ -718,14 +737,12 @@ class AppState(
         var id = live
         if (live is IdentityState.Ready) {
             appContext?.let { IdentityCache.save(it, live) }
-            offline = false
         } else if (live is IdentityState.Failed && IdentityCache.looksLikeNetwork(live.cause)) {
             // الشبكة وقعت: بنفتح بآخر هوية معروفة بدل ما نقف بره العيادة. الرفض الحقيقي
             // (حساب مش متفعّل، أو مش عضو) مابيستخدمش الكاش — ده لازم يتقفل.
             val cached = appContext?.let { IdentityCache.load(it, a.uid) }
             if (cached != null) {
                 id = cached
-                offline = true
                 diag.record(Guards.IDENTITY, "مفيش نت: فتحنا بآخر هوية محفوظة", "شغال على آخر نسخة")
             }
         }
@@ -971,6 +988,13 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         mutableStateOf(android.animation.ValueAnimator.areAnimatorsEnabled())
     }
     MyClinicTheme(dark = dark) {
+        // حالة الشبكة: مستمع واحد للتطبيق كله، والشريط اللي فوق وشارة المزامنة بيقروا
+        // منها الاتنين. بيتشال لما الشاشة تقفل، ومايتسجّلش تاني مع كل رسم.
+        val netCtx = androidx.compose.ui.platform.LocalContext.current
+        DisposableEffect(netCtx) {
+            val stop = state.watchNetwork(netCtx)
+            onDispose { stop() }
+        }
         // جلسة محفوظة: التوكن بيفتح التطبيق من غير باسورد، والهوية بتتقرا بقراءتين.
         LaunchedEffect(Unit) {
             // سجل التنبيهات بيتكتب من خدمة الإشعارات كمان؛ الشارة في الدرج بتتعلّم

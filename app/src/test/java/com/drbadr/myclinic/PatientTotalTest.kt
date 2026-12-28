@@ -16,8 +16,9 @@ import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.core.VisitLine
 import com.drbadr.myclinic.core.WriteReceipt
 import com.drbadr.myclinic.core.WriteState
+import com.drbadr.myclinic.ui.patients.hintText
 import com.drbadr.myclinic.ui.patients.patientMoney
-import com.drbadr.myclinic.ui.patients.totalHint
+import com.drbadr.myclinic.ui.patients.totalValueText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,7 +27,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * خانة «إجمالي المبلغ على المريض» في ملف المريض.
+ * خانة «إجمالي المبلغ على المريض» في ملف المريض: الاسم والرقم بس، من غير سطر تحته.
  *
  * الرقم اللي الدكتور طلبه هو اللي على المريض من **الزيارة الحالية والقديمة مع بعض** —
  * يعني رصيد الملف كله، مش الزيارة الحالية لوحدها. الاختبارات دي بتقيس الرقم ده على
@@ -80,7 +81,7 @@ class PatientTotalTest {
         return r
     }
 
-    /** زيارة ٨٠٠ ودفعة ١٠٠ على الحساب: الإجمالي ٧٠٠، والسطر بيقول الـ١٠٠ راحوا فين. */
+    /** زيارة ٨٠٠ ودفعة ١٠٠ على الحساب: الإجمالي ٧٠٠. */
     @Test
     fun visitAndPayment_theTotalIsWhatIsLeft() {
         val r = repo("p1")
@@ -88,8 +89,7 @@ class PatientTotalTest {
         r.addPayment(Payment(id = "pay1", patientId = "p1", amount = 100.0, method = PayMethod.CASH, at = at("2026-12-27"), recordedBy = "dr"))
         val m = patientMoney(r, "p1")
         assertEquals(70000L, m.totalDuePiasters)
-        assertEquals(10000L, m.coveredPiasters)
-        assertEquals("الحالية 800 ج.م + القديم مفيش − مدفوع وخصم 100 ج.م", totalHint(m))
+        assertEquals("700 ج.م", totalValueText(m))
     }
 
     /** زيارة قديمة ٥٠٠ وجديدة ٨٠٠: الإجمالي ١٣٠٠ — القديم داخل مع الجديد. */
@@ -101,17 +101,16 @@ class PatientTotalTest {
         val m = patientMoney(r, "p2")
         assertEquals(50000L, m.carriedPiasters)
         assertEquals(130000L, m.totalDuePiasters)
-        assertEquals("الحالية 800 ج.م + القديم 500 ج.م", totalHint(m))
+        assertEquals("1,300 ج.م", totalValueText(m))
     }
 
-    /** مريض من غير أي حساب: الخانة بتقول «مفيش» — السطر بيقولها بالكلام كمان. */
+    /** مريض من غير أي حساب: الخانة بتقول «مفيش» مش «0». */
     @Test
     fun nothingOwed_saysNothing() {
         val r = repo("p3")
         val m = patientMoney(r, "p3")
         assertEquals(0L, m.totalDuePiasters)
-        assertEquals("مفيش حاجة عليه", totalHint(m))
-        assertEquals("مفيش", if (m.totalDuePiasters > 0L) Money.textOf(m.totalDuePiasters) else "مفيش")
+        assertEquals("مفيش", totalValueText(m))
     }
 
     /** مريض دفع زيادة: ماعليهوش حاجة، والفرق يبقى «رصيد له» زي ما كان. */
@@ -123,7 +122,20 @@ class PatientTotalTest {
         val m = patientMoney(r, "p4")
         assertEquals(0L, m.totalDuePiasters)
         assertTrue(m.balancePiasters < 0L)
-        assertEquals("دفع زيادة", totalHint(m))
+        assertEquals("300 ج.م", totalValueText(m))
+    }
+
+    /**
+     * القاعدة الواحدة في `MoneyTile`: القيمة «مفيش» مابيتكتبش تحتها كلام، والرقم
+     * بيفضل سطره اللي بيشرحه. نفس الدالة بتخدم التلات كروت، فمافيش كارت بيتنسى.
+     */
+    @Test
+    fun nothingValueHidesTheHint() {
+        assertEquals("", hintText("مفيش", "مفيش زيارة"))
+        assertEquals("", hintText("مفيش", "القديم كله متسدد"))
+        assertEquals("", hintText("مفيش", ""))
+        assertEquals("27/12/2026", hintText("800 ج.م", "27/12/2026"))
+        assertEquals("باقي من زيارات قديمة", hintText("500 ج.م", "باقي من زيارات قديمة"))
     }
 
     /** الإجمالي هو رصيد الملف نفسه — مش جمع تاني في الشاشة (SPEC 5.1). */

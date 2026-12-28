@@ -59,8 +59,10 @@ import com.drbadr.myclinic.core.PresenceText
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Service
 import com.drbadr.myclinic.core.SettingsStore
+import com.drbadr.myclinic.core.SyncTone
 import com.drbadr.myclinic.core.SyncWorker
 import com.drbadr.myclinic.core.WriteState
+import com.drbadr.myclinic.core.syncBadge
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ThemeMode
@@ -227,7 +229,14 @@ private fun SyncCard(
     val p = LocalPalette.current
     var busy by remember { mutableStateOf(false) }
     val enabled = remember(rev) { SettingsStore.syncEnabled(ctx, uid) }
-    val pending = remember(rev) { Outbox.size() }
+    // «تعديلات مستنية» من نفس العدّاد اللي الشريط بيقراه (`state.pendingQueue`)، مش
+    // حساب تاني من `Outbox` بيتحسب مرة واحدة عند فتح الشاشة: الكارت كان بيفضل على
+    // رقمه القديم بعد ما الطابور يتفضّى، وكان بيعدّ بنود حسابات تانية مع حساب الدكتور.
+    val pending = state.pendingQueue
+    // حالة الشبكة من النظام، ومصدرها واحد للتطبيق كله (`state.offline` بيتحدّث من
+    // مستمع واحد في `MyClinicApp`) — مش من آخر مزامنة ناجحة ولا من فتحة التطبيق.
+    val online = !state.offline
+    val badge = syncBadge(Cloud.isReady(), enabled, online, pending)
     val lastMine = remember(rev) { SettingsStore.lastSyncAt(ctx, uid) }
     val lastWorker = remember(rev) {
         uid?.let { u ->
@@ -239,19 +248,17 @@ private fun SyncCard(
 
     SettingsCard {
         HeadRow("المزامنة السحابية") {
-            when {
-                !Cloud.isReady() -> Pill("📱 محلي", p.surface2, p.muted)
-                !enabled -> Pill("موقوف", p.warnWeak, p.warn)
-                else -> Pill("☁️ متزامن", p.okWeak, p.ok)
+            // اللون والنص من `syncBadge` — نفس الحالة اللي بتتشرح في السطر اللي تحتها.
+            val tone = when (badge.tone) {
+                SyncTone.LOCAL -> Pair(p.surface2, p.muted)
+                SyncTone.OFF -> Pair(p.warnWeak, p.warn)
+                SyncTone.OFFLINE -> Pair(p.warnWeak, p.warn)
+                SyncTone.BUSY -> Pair(p.primaryWeak, p.primaryDark)
+                SyncTone.OK -> Pair(p.okWeak, p.ok)
             }
+            Pill(badge.label, tone.first, tone.second)
         }
-        when {
-            !Cloud.isReady() ->
-                CardBody("مش قادر أوصل: السحابة مش مربوطة في النسخة دي. التطبيق شغال على البيانات اللي على الجهاز.")
-            !enabled ->
-                CardBody("المزامنة موقوفة، شغال على الجهاز. مفيش قراءة ولا كتابة على السحابة لحد ما ترجّعها.")
-            else -> CardBody("التعديلات بتوصل السحابة لوحدها، وأول ما ترجع الشبكة الطابور بيتبعت.")
-        }
+        CardBody(badge.body)
         Line("آخر مزامنة", when {
             lastMine > 0 -> Fmt.dateTime(Instant.ofEpochMilli(lastMine))
             !lastWorker.isNullOrBlank() -> lastWorker ?: ""

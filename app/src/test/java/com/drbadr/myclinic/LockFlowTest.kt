@@ -94,4 +94,22 @@ class LockFlowTest {
         s.onUnlocked()
         assertEquals(Route.Notifications, s.route)
     }
+
+    @Test
+    fun assigningAnAlreadyEnabledFaceSettingDoesNotDuplicateItsLog() {
+        val context = ctx()
+        context.getSharedPreferences("clinic", Context.MODE_PRIVATE).edit()
+            .putBoolean("bio_face", false)
+            .commit()
+        val s = AppState(demo = true, appContext = context)
+        s.start()
+        s.diag.clear()
+
+        s.bioFace = true
+        s.bioFace = true
+        s.bioFace = true
+
+        val enableEntries = s.diag.all().filter { it.cause == "اتشغّل الفتح ببصمة الوش" }
+        assertEquals(1, enableEntries.size)
+    }
 }

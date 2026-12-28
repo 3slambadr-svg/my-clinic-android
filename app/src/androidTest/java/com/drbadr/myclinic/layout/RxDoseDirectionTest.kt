@@ -12,7 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.drbadr.myclinic.ui.prescriptions.RxDrugRow
+import com.drbadr.myclinic.ui.RxDrugRow
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test

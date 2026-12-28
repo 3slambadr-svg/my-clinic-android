@@ -35,7 +35,7 @@ internal fun measureText(node: SemanticsNode, tag: String, fontScale: Float): Te
     val b = node.boundsInRoot
     println(
         "MEASURE|$tag|fontScale=$fontScale" +
-            "|constraintMinW=${l.constraints.minWidth}|constraintMaxW=${l.constraints.maxWidth}" +
+            "|constraintMinW=${l.layoutInput.constraints.minWidth}|constraintMaxW=${l.layoutInput.constraints.maxWidth}" +
             "|textW=${l.multiParagraph.width}|layoutW=${l.size.width}" +
             "|lineCount=${l.lineCount}" +
             "|bounds=(${b.left},${b.top},${b.right},${b.bottom})|boundsW=${b.width}" +

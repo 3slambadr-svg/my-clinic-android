@@ -291,17 +291,13 @@ fun MethodBucketsCard(totals: MethodTotals) {
 
 /**
  * «الفلوس اللي دخلت العيادة» (SPEC 4.10، في المخصص بس): كل طريقة في سطر بعدد
- * دفعاتها ومبلغها، وصف «الإجمالي»، وتحته السطر اللي بيقول إن ده اللي اتحصّل فعلًا
- * والمديونيات اللي ما اتدفعتش مش محسوبة.
+ * دفعاتها ومبلغها، وصف «الإجمالي». سطر الشرح اللي كان تحت العنوان اتشال بقرار
+ * إسلام (28/12).
  */
 @Composable
 fun MoneyInCard(totals: MethodTotals) {
     val p = LocalPalette.current
     Text("الفلوس اللي دخلت العيادة", style = TextStyle(fontSize = TS.cardHeading, fontWeight = FontWeight.Bold, color = p.text))
-    Text(
-        "كل طريقة دفع في سطر لوحدها. ده اللي اتحصّل فعلًا في الفترة — المديونيات اللي لسه ما اتدفعتش مش محسوبة هنا.",
-        style = TextStyle(fontSize = TS.meta, color = p.muted)
-    )
     Spacer(Modifier.height(6.dp))
     totals.rows.forEach { row ->
         Row(
@@ -408,7 +404,6 @@ fun MonthChart(rows: List<MonthMovement>, currentMonth: YearMonth) {
         LegendSquare("إيراد", p.primary)
         LegendSquare("مصروف", p.accent)
     }
-    Text("الأرقام تحت الأعمدة = رقم الشهر", style = TextStyle(fontSize = TS.meta, color = p.muted))
 }
 
 @Composable

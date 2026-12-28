@@ -19,7 +19,13 @@ import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.TS
 
-/** المبلغ والوحدة: الوحدة أصغر وبـ muted، زي كروت الحسابات. */
+/**
+ * المبلغ والوحدة: الوحدة أصغر وبـ muted، زي كروت الحسابات.
+ *
+ * **مفيش + ولا − قبل المبلغ** (قاعدة الفلوس بالكلام): نوع السطر هو اللي بيقول
+ * الاتجاه — زيارة بتحمّل، دفعة وخصم بينزلوا — واللون بيأكد. الشكل ده هو اللي
+ * الصفحة بتعرضه، والاتنين لازم يقروا نفس الحاجة.
+ */
 @Composable
 fun AmountText(amount: Double, charge: Boolean, bold: Boolean = false) {
     val p = LocalPalette.current
@@ -28,7 +34,7 @@ fun AmountText(amount: Double, charge: Boolean, bold: Boolean = false) {
     val number = if (text.endsWith(unit)) text.dropLast(unit.length) else text
     Row(verticalAlignment = Alignment.Bottom) {
         Text(
-            text = (if (charge) "+" else "−") + number,
+            text = number,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
             color = if (charge) p.text else p.ok
@@ -57,12 +63,6 @@ fun PatientStatementCard(rows: List<StatementRow>, balance: Double) {
                 color = if (balance > 0.001) p.danger else p.ok
             )
         }
-        Text(
-            "بيوريك فاضل كام بعد كل سطر",
-            Modifier.padding(top = 4.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = p.muted
-        )
         if (shown.isEmpty()) {
             Text(
                 "مفيش حركة على الحساب لسه",

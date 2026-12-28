@@ -313,8 +313,8 @@ internal fun androidx.compose.foundation.layout.RowScope.NumCell(
 
 /**
  * «كل المرضى في الفترة» (SPEC 4.10): المريض / زيارات / قيمة الخدمات / دفع / الباقي،
- * والإجمالي في آخر صف. عمود «الباقي» رصيد الملف مش حساب الفترة، والسطر اللي تحت
- * الجدول بيقول كده بالحرف.
+ * والإجمالي في آخر صف. عمود «الباقي» رصيد الملف مش حساب الفترة — كان مكتوب في سطر
+ * تحت الجدول، واتشال بقرار إسلام (28/12).
  */
 @Composable
 fun PatientsTable(table: PeriodPatientTable) {
@@ -373,10 +373,6 @@ fun PatientsTable(table: PeriodPatientTable) {
         NumCell(Money.plainOf(table.paid), 1f, color = p.text)
         NumCell(Money.plainOf(table.balance), 1f, color = p.text)
     }
-    Text(
-        "عمود «الباقي» هو رصيد المريض الحالي على ملفه — نفس رقم صفحة الحسابات، مش حساب الفترة.",
-        style = TextStyle(fontSize = TS.meta, color = p.muted)
-    )
 }
 
 // ---------- مصروفات ومدفوعات الفترة ----------

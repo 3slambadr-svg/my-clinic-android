@@ -415,19 +415,45 @@ class Diagnostics(private val max: Int = 200) {
         val guard: String,
         val cause: String,
         val action: String,
-        val account: String
+        val account: String,
+        val preserveCauseNumbers: Boolean = false
     )
 
     private val entries = ArrayDeque<Entry>()
 
     fun record(guard: String, cause: String, action: String, account: String = "—") {
+        recordInternal(guard, cause, action, account, preserveCauseNumbers = false)
+    }
+
+    /** الرقمين هنا بيانات توقيت آمنة، مش مبلغ أو معرّف مريض. */
+    fun recordAutoLockTiming(elapsedMinutes: Double, thresholdMinutes: Int) {
+        val elapsed = String.format(java.util.Locale.US, "%.1f", elapsedMinutes)
+        recordInternal(
+            Guards.LOCK,
+            "قفل تلقائي بعد $elapsed دقيقة في الخلفية (الحد $thresholdMinutes)",
+            "اتقفل",
+            "—",
+            preserveCauseNumbers = true
+        )
+    }
+
+    private fun recordInternal(
+        guard: String,
+        cause: String,
+        action: String,
+        account: String,
+        preserveCauseNumbers: Boolean
+    ) {
         entries.addFirst(
             Entry(
                 at = System.currentTimeMillis(),
                 guard = guard,
-                cause = sanitize(arabicCause(cause)),
+                cause = sanitizeInternal(
+                    arabicCause(cause), emptyList(), redactNumbers = !preserveCauseNumbers
+                ),
                 action = sanitize(action),
-                account = account
+                account = account,
+                preserveCauseNumbers = preserveCauseNumbers
             )
         )
         while (entries.size > max) entries.removeLast()
@@ -442,17 +468,27 @@ class Diagnostics(private val max: Int = 200) {
         if (entries.isEmpty()) return "مفيش أخطاء مسجلة"
         return entries.joinToString("\n") { e ->
             val when_ = Fmt.dateTime(java.time.Instant.ofEpochMilli(e.at))
-            "$when_ | ${e.guard} | ${sanitize(e.cause, patientNames)} | ${sanitize(e.action, patientNames)} | ${e.account}"
+            val cause = sanitizeInternal(
+                e.cause, patientNames, redactNumbers = !e.preserveCauseNumbers
+            )
+            "$when_ | ${e.guard} | $cause | ${sanitize(e.action, patientNames)} | ${e.account}"
         }
     }
 
     /** شيل أسماء المرضى وأي مبلغ قبل ما السطر يتكتب أو يتبعت. */
-    fun sanitize(text: String, patientNames: List<String> = emptyList()): String {
+    fun sanitize(text: String, patientNames: List<String> = emptyList()): String =
+        sanitizeInternal(text, patientNames, redactNumbers = true)
+
+    private fun sanitizeInternal(
+        text: String,
+        patientNames: List<String>,
+        redactNumbers: Boolean
+    ): String {
         var out = text
         for (name in patientNames) {
             if (name.length >= 2) out = out.replace(name, "[اسم]")
         }
-        out = Regex("\\d+(\\.\\d+)?").replace(out, "[رقم]")
+        if (redactNumbers) out = Regex("\\d+(\\.\\d+)?").replace(out, "[رقم]")
         return out
     }
 }
