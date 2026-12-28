@@ -86,18 +86,30 @@ fun PatientTabs(
             Modifier.fillMaxWidth().horizontalScroll(rememberKeptScroll("patienttabs:1")),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            TabChip("visits", "الزيارات", visits.size, tab, onTab)
-            TabChip("payments", "المدفوعات", pays.size, tab, onTab)
-            TabChip("discounts", "الخصومات", discs.size, tab, onTab)
-            TabChip("followups", "المتابعات", fus.size, tab, onTab)
-            TabChip("rx", "الروشتات", rxs.size, tab, onTab)
+            // العدّاد على تاب مقفول بيقول «—» مش «0»: الصفر معناه «مفيش»، والشرطة
+            // معناها «مش من حقك». الفرق ده هو اللي بيمنع المساعد يقول لمريض إنه
+            // ماعندوش تاريخ وهو عنده خمس زيارات.
+            TabChip("visits", "الزيارات", if (canSeeMoney) visits.size.toString() else "—", tab, onTab)
+            TabChip("payments", "المدفوعات", if (canMoney) pays.size.toString() else "—", tab, onTab)
+            TabChip("discounts", "الخصومات", if (canMoney) discs.size.toString() else "—", tab, onTab)
+            TabChip("followups", "المتابعات", fus.size.toString(), tab, onTab)
+            TabChip("rx", "الروشتات", rxs.size.toString(), tab, onTab)
         }
 
         when (tab) {
             // الزيارة زي جدول الزيارات في الصفحة (app.js:2251): بنودها بسعر كل واحد
             // (`recItemsHTML`)، وبعدها سطر الخصم لو فيه، والسعر في الآخر — مش رقم واحد
             // مكان اللي اتعمل.
-            "visits" -> {
+            "visits" -> if (!canSeeMoney) {
+                // الزيارات مابتنزلش أصلًا لحساب من غير صلاحية فلوس (السعر جوه المستند)،
+                // فقايمة فاضية هنا كانت هتقول «مفيش تاريخ» وده غلط.
+                Text(
+                    "— الزيارات مش متاحة لحسابك — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات",
+                    Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = pal.muted
+                )
+            } else {
                 visits.forEach { v -> VisitRow(v, canSeeMoney) }
             }
             "payments" -> if (!canMoney) {
@@ -228,7 +240,10 @@ fun PatientTabs(
                 }
             }
         }
-        if (empty(tab, visits.size, pays.size, discs.size, fus.size, rxs.size) && !(tab == "rx" && !rxsLoaded)) {
+        // تاب مقفول على الحساب ده مش تاب فاضي: رسالة الصلاحية كفاية.
+        val locked = (tab == "visits" && !canSeeMoney) ||
+            ((tab == "payments" || tab == "discounts") && !canMoney)
+        if (!locked && empty(tab, visits.size, pays.size, discs.size, fus.size, rxs.size) && !(tab == "rx" && !rxsLoaded)) {
             Text(
                 "مفيش حاجة في التاب ده لسه",
                 Modifier.padding(top = 8.dp),
@@ -251,7 +266,7 @@ private fun empty(tab: String, v: Int, p: Int, d: Int, f: Int, r: Int): Boolean 
 private fun TabChip(
     id: String,
     label: String,
-    count: Int,
+    count: String,
     current: String,
     onTab: (String) -> Unit
 ) {
