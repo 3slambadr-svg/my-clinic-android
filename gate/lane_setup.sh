@@ -18,24 +18,6 @@ REBOOT_SECONDS=0
 
 warn() { echo "::warning::$*"; echo "lane_setup: $*"; }
 
-# ---- the device has to answer before anything else is worth doing ----------
-# 51958096214: the pixel5 emulator's launcher ANR'd, every adb call hung for seconds, and the
-# lane burned four minutes before reporting «2 failed» as if it had measured the app. The
-# dialog is also suppressed at the source, because an ANR dialog over the app is the device
-# talking, never the app.
-adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
-adb shell settings put secure anr_show_background 0 >/dev/null 2>&1 || true
-live=0
-for i in 1 2 3 4 5 6; do
-  if timeout 20 adb shell echo ok 2>/dev/null | grep -q ok; then live=1; break; fi
-  sleep 5
-done
-if [ "$live" != "1" ]; then
-  echo "lane_setup: the device never became usable (adb shell did not answer in 2 minutes)" >&2
-  echo "{\"device_never_usable\": true, \"why\": \"adb shell echo ok did not answer\"}" > "$OUT/device.json"
-  warn "the device never became usable: adb shell did not answer"
-fi
-
 adb wait-for-device || warn "adb never came up"
 
 # ---- locale -----------------------------------------------------------------
@@ -73,25 +55,38 @@ fi
 adb shell settings put system font_scale "$FONT" >/dev/null 2>&1 || warn "font_scale could not be set"
 applied_font=$(adb shell settings get system font_scale 2>/dev/null | tr -d '\r\n')
 
+# ---- notifications permission -------------------------------------------------
+# #198: the system dialog «Allow My clinic to send you notifications?» covered the first
+# screen and every label search read the dialog instead of the app. The permission is granted
+# here (and again in drive.py right after install, which is where it can actually land: the
+# package may not exist yet when this script runs). POST_NOTIFICATIONS exists from API 33.
+SDK=$(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r\n' | grep -E '^[0-9]+$' || echo 0)
+# لينة الكارت (LANE_NOTIF=card): الإذن بيتساب مرفوض بالقصد عشان كارت «فعّل الإشعارات» يبقى
+# واقف على أول شاشة. من غير اللينة دي مفيش لينة بتقيس إن الكارت بيتشال — كل اللينز بتدي
+# الإذن قبل ما التطبيق يفتح، فالرن بيمر والكارت عمره ما ظهر.
+if [ "${LANE_NOTIF:-}" = "card" ]; then
+  adb shell pm revoke com.drbadr.myclinic.demo android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+  echo "lane_setup: LANE_NOTIF=card — POST_NOTIFICATIONS left denied on purpose (the notifications card stays up for the dismissal check)"
+elif [ "${SDK:-0}" -ge 33 ]; then
+  adb shell pm grant com.drbadr.myclinic.demo android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 \
+    && echo "lane_setup: POST_NOTIFICATIONS granted" \
+    || echo "lane_setup: pm grant POST_NOTIFICATIONS did not land yet (package may not be installed); drive.py grants it after install"
+else
+  echo "lane_setup: sdk=$SDK has no POST_NOTIFICATIONS, nothing to grant"
+fi
+
 # keep the screen awake for the walk
 adb shell settings put system screen_off_timeout 1800000 >/dev/null 2>&1 || true
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
 adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
 
-# ---- screen shape ------------------------------------------------------------
-# A lane can name a screen the AVD does not have. His phone is a vivo V19: 1080x2400 at
-# 420 dpi, which is 411x914 dp. No AVD profile is that phone, so the shape is set here and
-# read back, and setup.json carries the numbers the device really reported afterwards.
-SIZE="${LANE_WM_SIZE:-}"
-DENS="${LANE_WM_DENSITY:-}"
-if [ -n "$SIZE" ]; then
-  adb shell wm size "$SIZE" >/dev/null 2>&1 || warn "wm size $SIZE did not take"
-  echo "lane_setup: wm size -> $(adb shell wm size 2>/dev/null | tr -d '\r\n')"
-fi
-if [ -n "$DENS" ]; then
-  adb shell wm density "$DENS" >/dev/null 2>&1 || warn "wm density $DENS did not take"
-  echo "lane_setup: wm density -> $(adb shell wm density 2>/dev/null | tr -d '\r\n')"
-fi
+# ---- what the screen and the keyguard were doing when the walk started ---------
+# A dimmed screen or a keyguard makes every tap silent and every screenshot identical, which
+# reads exactly like a dead button. Printed in the lane header so nobody has to guess.
+wakefulness=$(adb shell dumpsys power 2>/dev/null | grep -m1 'mWakefulness=' | tr -d '\r' | sed 's/^ *//')
+# the keyguard's own flags are named differently on every Android version, so take the first
+# line that says anything: a keyguard that is up owns the focus, which is the fact that matters
+keyguard=$(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mDreamingLockscreen=|mKeyguardShowing=|isStatusBarKeyguard=|mCurrentFocus=' | tr -d '\r' | sed 's/^ *//')
 
 cat > "$OUT/setup.json" <<JSON
 {
@@ -107,9 +102,8 @@ cat > "$OUT/setup.json" <<JSON
  "model": "$(adb shell getprop ro.product.model 2>/dev/null | tr -d '\r\n')",
  "size": "$(adb shell wm size 2>/dev/null | tr -d '\r\n')",
  "density": "$(adb shell wm density 2>/dev/null | tr -d '\r\n')",
- "wm_size_requested": "$SIZE",
- "wm_density_requested": "$DENS",
- "dp": "$(adb shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1 | awk -F x -v d="${DENS:-0}" '{ if (d>0) printf "%dx%d", $1*160/d, $2*160/d }')"
+ "wakefulness": "${wakefulness:-unknown}",
+ "keyguard": "${keyguard:-unknown}"
 }
 JSON
 echo "lane_setup: $(cat "$OUT/setup.json" | tr '\n' ' ')"
