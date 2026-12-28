@@ -3,11 +3,12 @@ package com.drbadr.myclinic
 import com.drbadr.myclinic.ui.Route
 import com.drbadr.myclinic.ui.moreScreenRoutes
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * ترتيب ليستة «المزيد» (اللي بتفتح من ☰ ومن تاب «المزيد») للدكتور.
+ * ترتيب شاشة «المزيد» للدكتور.
  *
  * القاعدة اللي اتقالت ٢٧/١٢: «الإعدادات آخر حاجة». و«سجل الأخطاء» قبلها، مش بعدها.
  * الاختبار بيقيس [moreScreenRoutes] نفسها — الدالة اللي الشاشة بترسم منها.
@@ -26,9 +27,11 @@ class MenuListOrderTest {
     }
 
     @Test
-    fun homeIsFirstAndNoRouteIsListedTwice() {
+    fun theFourBottomBarRoutesAreAbsentAndNoRouteIsListedTwice() {
         val all = moreScreenRoutes { true }
-        assertEquals(Route.Home, all.first())
+        listOf(Route.Home, Route.Bookings, Route.Patients, Route.Reports).forEach {
+            assertFalse("${it.title} موجودة في شاشة المزيد", all.contains(it))
+        }
         val ids = all.map { it.id }
         assertEquals("مسار مكرر في الليستة: $ids", ids.size, ids.distinct().size)
     }

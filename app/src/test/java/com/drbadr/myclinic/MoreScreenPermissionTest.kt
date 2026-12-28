@@ -26,35 +26,39 @@ class MoreScreenPermissionTest {
     @Test
     fun assistantSeesOnlyWhatHeCanOpen() {
         val list = shown(assistant)
-        assertTrue("الحجوزات معاه", list.contains(Route.Bookings))
-        assertTrue("المرضى معاه", list.contains(Route.Patients))
         assertTrue("الروشتات معاه", list.contains(Route.Prescriptions))
+        assertTrue("الإشعارات مفتوحة", list.contains(Route.Notifications))
         listOf(
+            Route.Home, Route.Bookings, Route.Patients, Route.Reports,
             Route.Accounts, Route.AccountsToday, Route.Payments, Route.Expenses,
-            Route.Supplies, Route.Reports, Route.Settings, Route.DiagnosticsScreen
+            Route.Supplies, Route.Settings, Route.DiagnosticsScreen
         ).forEach { r ->
-            assertFalse("«${r.title}» مش من صلاحياته ومش المفروض تظهر", list.contains(r))
+            assertFalse("«${r.title}» مش المفروض تظهر في شاشة المزيد", list.contains(r))
         }
     }
 
     @Test
     fun assistantKeepsTheOpenScreens() {
-        assertEquals(listOf(Route.Home, Route.Notifications), shown(assistant).filter { it.perm == null })
+        assertEquals(listOf(Route.Notifications), shown(assistant).filter { it.perm == null })
     }
 
-    /** الدكتور مدير: كل حاجة، بنفس الترتيب، والإعدادات آخر واحدة (SPEC 130). */
+    /** الدكتور مدير: الباقي في نفس الترتيب، من غير الأربع المتكررة. */
     @Test
-    fun adminSeesEveryScreenInOrder() {
-        val all = moreScreenRoutes { true }
-        assertEquals(13, all.size)
-        assertEquals(Route.Home, all.first())
-        assertEquals(Route.Settings, all.last())
+    fun adminSeesOnlyRemainingScreensInOrder() {
+        assertEquals(
+            listOf(
+                Route.Accounts, Route.AccountsToday, Route.Payments,
+                Route.Expenses, Route.Supplies, Route.Prescriptions,
+                Route.Notifications, Route.DiagnosticsScreen, Route.Settings
+            ),
+            moreScreenRoutes { true }
+        )
     }
 
-    /** حساب مالوش أي مفتاح: الرئيسية والإشعارات بس، مش ليستة فاضية. */
+    /** حساب مالوش أي مفتاح: الإشعارات بس لأنها مفتوحة للجميع. */
     @Test
-    fun anAccountWithNoKeysStillHasHomeAndNotifications() {
-        assertEquals(listOf(Route.Home, Route.Notifications), shown(emptySet()))
+    fun anAccountWithNoKeysStillHasNotifications() {
+        assertEquals(listOf(Route.Notifications), shown(emptySet()))
     }
 
     /**
@@ -63,8 +67,8 @@ class MoreScreenPermissionTest {
      * الحالة التانية: مسار بيحتاج صلاحية واتكتب `null` بالغلط.
      */
     @Test
-    fun onlyHomeAndNotificationsAreOpenToEveryone() {
+    fun onlyNotificationsAreOpenToEveryone() {
         val open = moreScreenRoutes { true }.filter { it.perm == null }
-        assertEquals(listOf(Route.Home, Route.Notifications), open)
+        assertEquals(listOf(Route.Notifications), open)
     }
 }

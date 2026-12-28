@@ -1344,15 +1344,15 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
 }
 
 /**
- * ليستة «المزيد» بصلاحيات الحساب اللي فاتحها — نفس اللي الدرج بيعرضه (Shell.kt).
+ * قائمة شاشة «المزيد» بصلاحيات الحساب اللي فاتحها.
  *
  * دالة عادية مش جوه الـ composable عشان تتقاس من غير جهاز: القايمة كانت بتتعرض
  * كاملة لأي حساب، فالمساعد كان بيدوس «الحسابات» و«التقارير» و«الإعدادات» ويلاقي
  * شاشة رفض. الفلتر في مكان واحد، والاختبار بيقيسه (MoreScreenPermissionTest).
  */
 fun moreScreenRoutes(can: (String) -> Boolean): List<Route> = listOf(
-    Route.Home, Route.Bookings, Route.Patients, Route.Accounts, Route.AccountsToday, Route.Payments,
-    Route.Expenses, Route.Supplies, Route.Prescriptions, Route.Reports,
+    Route.Accounts, Route.AccountsToday, Route.Payments,
+    Route.Expenses, Route.Supplies, Route.Prescriptions,
     Route.Notifications, Route.DiagnosticsScreen, Route.Settings
 ).filter { r -> r.perm?.let(can) ?: true }
 
