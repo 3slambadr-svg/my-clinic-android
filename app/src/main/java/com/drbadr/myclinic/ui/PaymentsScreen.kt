@@ -332,10 +332,18 @@ internal fun PaymentWriteLine(state: AppState, paymentId: String, onRetry: () ->
         .all(androidx.compose.ui.platform.LocalContext.current)
         .any { it.paymentId == paymentId }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // **القرص رفض الكتابة**: ممنوع الصف يقول «مستني يتبعت» والطابور مش على الجهاز.
+        // ده كان أسوأ حالة في التطبيق: الدكتور يقفل ويحسب الدفعة محفوظة وهي مش موجودة.
+        val diskFailed = com.drbadr.myclinic.core.Outbox.lastPersistFailed &&
+            write != WriteState.ACKED
         Text(
-            if (conflicted) "متعارضة — راجع" else writeLabel(write),
+            when {
+                conflicted -> "متعارضة — راجع"
+                diskFailed -> "الكتابة على التليفون فشلت — راجع مساحة الجهاز"
+                else -> writeLabel(write)
+            },
             style = MaterialTheme.typography.bodyMedium,
-            color = if (conflicted) MaterialTheme.colorScheme.error else when (write) {
+            color = if (conflicted || diskFailed) MaterialTheme.colorScheme.error else when (write) {
                 WriteState.ACKED -> MaterialTheme.colorScheme.onSurface
                 WriteState.QUEUED -> MaterialTheme.colorScheme.primary
                 WriteState.FAILED -> MaterialTheme.colorScheme.error

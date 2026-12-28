@@ -177,12 +177,17 @@ object Outbox {
     internal var lastPersistSync: Boolean = false
         private set
 
+    /** آخر كتابة للطابور رفضها القرص — الشاشة بتقراها عشان تقول الحقيقة. */
+    @Volatile
+    var lastPersistFailed: Boolean = false
+        private set
+
     /** بيضيف كتابة، وبيشيل أي نسخة قديمة لنفس السجل — سجل واحد في الطابور لكل مستند. */
     @Synchronized
-    fun enqueue(collection: String, id: String, fields: Map<String, Any?>, uid: String, patch: Boolean = false) {
+    fun enqueue(collection: String, id: String, fields: Map<String, Any?>, uid: String, patch: Boolean = false): Boolean {
         // نسخة القراءة فقط: مفيش طابور ومفيش إرسال، حتى لو حد نادى هنا.
-        if (BuildConfig.READ_ONLY) return
-        val p = prefs() ?: return
+        if (BuildConfig.READ_ONLY) return false
+        val p = prefs() ?: return false
         val old = JSONArray(p.getString(KEY, "[]"))
         val out = JSONArray()
         // بند موجود لنفس المستند: الحقول الجديدة بتتضم فوق القديمة، مش بتحلّ محلها.
@@ -243,8 +248,12 @@ object Outbox {
         if (isPatch) obj.put("patch", true)
         obj.put("fields", merged)
         out.put(obj)
-        persist(p, out.toString(), sync = collection == MONEY)
+        val ok = persist(p, out.toString(), sync = collection == MONEY)
         changed()
+        // القرص رفض: البند مش على الجهاز، واللي نادى لازم يقولها للدكتور بدل ما
+        // الشاشة تقول «مستني يتبعت» وهو مش مستني حاجة.
+        if (!ok) lastPersistFailed = true
+        return ok
     }
 
     /**
@@ -276,7 +285,7 @@ object Outbox {
         obj.put(DELETE, true)
         obj.put("fields", JSONObject())
         out.put(obj)
-        persist(p, out.toString(), sync = collection == MONEY)
+        if (!persist(p, out.toString(), sync = collection == MONEY)) lastPersistFailed = true
         changed()
     }
 
