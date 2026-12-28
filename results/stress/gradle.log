@@ -86,27 +86,26 @@ emulator-5554 - 14 Tests 0/7 completed. (0 skipped) (0 failed)
 > Task :app:connectedDemoAndroidTest
 
 com.drbadr.myclinic.states.AirplaneTest > theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk[emulator-5554 - 14] [31mFAILED [0m
-	java.lang.AssertionError: شاشة المدفوعات مافتحتش بالمريض قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة]
-	at org.junit.Assert.fail(Assert.java:89)
+	java.lang.AssertionError: الدفعة اتاخدت والراديو مقفول وهي **مش** على القرص. ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+	<map>
 
 emulator-5554 - 14 Tests 1/7 completed. (0 skipped) (1 failed)
 emulator-5554 - 14 Tests 2/7 completed. (0 skipped) (1 failed)
 emulator-5554 - 14 Tests 3/7 completed. (0 skipped) (1 failed)
 emulator-5554 - 14 Tests 4/7 completed. (0 skipped) (1 failed)
 emulator-5554 - 14 Tests 5/7 completed. (0 skipped) (1 failed)
-emulator-5554 - 14 Tests 6/7 completed. (0 skipped) (1 failed)
 
 > Task :app:connectedDemoAndroidTest
 
 com.drbadr.myclinic.states.StorageFailureTest > aPaymentThatCannotReachTheDiskIsNeverSilent[emulator-5554 - 14] [31mFAILED [0m
-	java.lang.IllegalStateException: FirebaseApp name [DEFAULT] already exists!
-	at com.google.android.gms.common.internal.Preconditions.checkState(com.google.android.gms:play-services-basement@@18.3.0:2)
+	java.lang.AssertionError: LANE PROBLEM: الطابور ماكتبش بند على القرص أصلًا (ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+	<map>
 Tests on emulator-5554 - 14 failed: There was 2 failure(s).
 
 Finished 7 tests on emulator-5554 - 14
 
 > Task :app:connectedDemoAndroidTest FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798498277611.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798498991761.json
 
 FAILURE: Build failed with an exception.
 
@@ -120,5 +119,5 @@ Execution failed for task ':app:connectedDemoAndroidTest'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 2m 6s
+BUILD FAILED in 2m 46s
 67 actionable tasks: 1 executed, 66 up-to-date

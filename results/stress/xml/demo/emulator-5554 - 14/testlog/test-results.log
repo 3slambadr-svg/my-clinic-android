@@ -6,21 +6,28 @@ INSTRUMENTATION_STATUS: stream=
 com.drbadr.myclinic.states.AirplaneTest:
 INSTRUMENTATION_STATUS: test=theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk
 INSTRUMENTATION_STATUS_CODE: 1
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
 INSTRUMENTATION_STATUS: class=com.drbadr.myclinic.states.AirplaneTest
 INSTRUMENTATION_STATUS: current=1
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
 INSTRUMENTATION_STATUS: numtests=7
-INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: شاشة المدفوعات مافتحتش بالمريض قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة]
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: الدفعة اتاخدت والراديو مقفول وهي **مش** على القرص. ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+<string name="queue">[{&quot;collection&quot;:&quot;patients&quot;,&quot;id&quot;:&quot;p-airplane&quot;,&quot;uid&quot;:&quot;uid-airplane&quot;,&quot;rev&quot;:1,&quot;at&quot;:1798499035032,&quot;fields&quot;:{&quot;name&quot;:&qu». اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة, دفعة جديدة, اختار المريض, الدفعة بتتسجل على الحساب من غير خدمة., ابحث بالاسم أو الموبايل, المبلغ, طريقة الدفع, كاش, إنستاباي, محفظة, تحويل بنكي, فودافون كاش, اتصالات كاش, أورنج كاش, WE Pay]
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:164)
+at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:213)
 
 INSTRUMENTATION_STATUS: stream=
 Error in theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(com.drbadr.myclinic.states.AirplaneTest):
-java.lang.AssertionError: شاشة المدفوعات مافتحتش بالمريض قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة]
+java.lang.AssertionError: الدفعة اتاخدت والراديو مقفول وهي **مش** على القرص. ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+<string name="queue">[{&quot;collection&quot;:&quot;patients&quot;,&quot;id&quot;:&quot;p-airplane&quot;,&quot;uid&quot;:&quot;uid-airplane&quot;,&quot;rev&quot;:1,&quot;at&quot;:1798499035032,&quot;fields&quot;:{&quot;name&quot;:&qu». اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة, دفعة جديدة, اختار المريض, الدفعة بتتسجل على الحساب من غير خدمة., ابحث بالاسم أو الموبايل, المبلغ, طريقة الدفع, كاش, إنستاباي, محفظة, تحويل بنكي, فودافون كاش, اتصالات كاش, أورنج كاش, WE Pay]
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:164)
+at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:213)
 
 INSTRUMENTATION_STATUS: test=theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk
 INSTRUMENTATION_STATUS_CODE: -2
@@ -32,9 +39,6 @@ INSTRUMENTATION_STATUS: stream=
 com.drbadr.myclinic.states.AnimationsOffTest:
 INSTRUMENTATION_STATUS: test=everyScreenStillOpensWithAnimatorsDisabled
 INSTRUMENTATION_STATUS_CODE: 1
-s_glBindAttribLocation: bind attrib 0 name position
-s_glBindAttribLocation: bind attrib 1 name color
-s_glBindAttribLocation: bind attrib 2 name localCoord
 INSTRUMENTATION_STATUS: class=com.drbadr.myclinic.states.AnimationsOffTest
 INSTRUMENTATION_STATUS: current=2
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
@@ -113,37 +117,36 @@ INSTRUMENTATION_STATUS: class=com.drbadr.myclinic.states.StorageFailureTest
 INSTRUMENTATION_STATUS: current=7
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
 INSTRUMENTATION_STATUS: numtests=7
-INSTRUMENTATION_STATUS: stack=java.lang.IllegalStateException: FirebaseApp name [DEFAULT] already exists!
-at com.google.android.gms.common.internal.Preconditions.checkState(com.google.android.gms:play-services-basement@@18.3.0:2)
-at com.google.firebase.FirebaseApp.initializeApp(FirebaseApp.java:291)
-at com.google.firebase.FirebaseApp.initializeApp(FirebaseApp.java:264)
-at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:78)
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: LANE PROBLEM: الطابور ماكتبش بند على القرص أصلًا (ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+<string name="queue">[{&quot;collection&quot;:&quot;patients&quot;,&quot;id&quot;:&quot;p-storage&quot;,&quot;uid&quot;:&quot;uid-sto»)، فمفيش فشل كتابة يتقاس هنا.
+at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:121)
 
 INSTRUMENTATION_STATUS: stream=
 Error in aPaymentThatCannotReachTheDiskIsNeverSilent(com.drbadr.myclinic.states.StorageFailureTest):
-java.lang.IllegalStateException: FirebaseApp name [DEFAULT] already exists!
-at com.google.android.gms.common.internal.Preconditions.checkState(com.google.android.gms:play-services-basement@@18.3.0:2)
-at com.google.firebase.FirebaseApp.initializeApp(FirebaseApp.java:291)
-at com.google.firebase.FirebaseApp.initializeApp(FirebaseApp.java:264)
-at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:78)
+java.lang.AssertionError: LANE PROBLEM: الطابور ماكتبش بند على القرص أصلًا (ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+<string name="queue">[{&quot;collection&quot;:&quot;patients&quot;,&quot;id&quot;:&quot;p-storage&quot;,&quot;uid&quot;:&quot;uid-sto»)، فمفيش فشل كتابة يتقاس هنا.
+at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:121)
 
 INSTRUMENTATION_STATUS: test=aPaymentThatCannotReachTheDiskIsNeverSilent
 INSTRUMENTATION_STATUS_CODE: -2
 INSTRUMENTATION_RESULT: stream=
 
-Time: 90.285
+Time: 113.86
 There were 2 failures:
 1) theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(com.drbadr.myclinic.states.AirplaneTest)
-java.lang.AssertionError: شاشة المدفوعات مافتحتش بالمريض قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة]
+java.lang.AssertionError: الدفعة اتاخدت والراديو مقفول وهي **مش** على القرص. ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+<string name="queue">[{&quot;collection&quot;:&quot;patients&quot;,&quot;id&quot;:&quot;p-airplane&quot;,&quot;uid&quot;:&quot;uid-airplane&quot;,&quot;rev&quot;:1,&quot;at&quot;:1798499035032,&quot;fields&quot;:{&quot;name&quot;:&qu». اللي على الشاشة: [+ دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 0 ج.م, مفيش دفعات, مفيش دفعات مسجلة, مفيش دفعات مسجلة, دفعة جديدة, اختار المريض, الدفعة بتتسجل على الحساب من غير خدمة., ابحث بالاسم أو الموبايل, المبلغ, طريقة الدفع, كاش, إنستاباي, محفظة, تحويل بنكي, فودافون كاش, اتصالات كاش, أورنج كاش, WE Pay]
 at org.junit.Assert.fail(Assert.java:89)
 at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:164)
+at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:213)
 2) aPaymentThatCannotReachTheDiskIsNeverSilent(com.drbadr.myclinic.states.StorageFailureTest)
-java.lang.IllegalStateException: FirebaseApp name [DEFAULT] already exists!
-at com.google.android.gms.common.internal.Preconditions.checkState(com.google.android.gms:play-services-basement@@18.3.0:2)
-at com.google.firebase.FirebaseApp.initializeApp(FirebaseApp.java:291)
-at com.google.firebase.FirebaseApp.initializeApp(FirebaseApp.java:264)
-at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:78)
+java.lang.AssertionError: LANE PROBLEM: الطابور ماكتبش بند على القرص أصلًا (ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+<string name="queue">[{&quot;collection&quot;:&quot;patients&quot;,&quot;id&quot;:&quot;p-storage&quot;,&quot;uid&quot;:&quot;uid-sto»)، فمفيش فشل كتابة يتقاس هنا.
+at com.drbadr.myclinic.states.StorageFailureTest.aPaymentThatCannotReachTheDiskIsNeverSilent(StorageFailureTest.kt:121)
 
 FAILURES!!!
 Tests run: 7,  Failures: 2
