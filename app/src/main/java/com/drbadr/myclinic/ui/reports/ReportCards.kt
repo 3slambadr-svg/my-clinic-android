@@ -93,13 +93,10 @@ fun CashNetCard(net: Long) {
     ) {
         Text("صافي الكاش", style = TextStyle(fontSize = TS.secondary, color = p.text))
         // الفلوس بالكلام مش بإشارة سالب: «زيادة» / «عجز» / «متصفّي».
-        // كان «−500 ج.م»؛ الصفر «متصفّي» مش «زيادة 0».
+        // التعريف الواحد في `Money.netText` — نفس الدالة اللي تذكير الأسبوع والشهر
+        // بيستخدمها، عشان الشاشة والإشعار ما يبقوش صيغتين لنفس الكلام.
         Text(
-            when {
-                net > 0L -> "زيادة " + Money.textOf(net)
-                net < 0L -> "عجز " + Money.textOf(-net)
-                else -> "متصفّي"
-            },
+            Money.netText(net),
             style = TextStyle(
                 fontSize = TS.bigMoney,
                 fontWeight = FontWeight.Bold,
