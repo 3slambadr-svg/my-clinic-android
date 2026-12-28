@@ -371,7 +371,8 @@ fun PeriodExpenseList(expenses: List<Expense>) {
         Text("مفيش مصروفات في الفترة دي.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
         return
     }
-    expenses.sortedByDescending { it.at }.forEach { e ->
+    val rows = expenses.sortedByDescending { it.at }
+    rows.forEachIndexed { i, e ->
         Row(
             Modifier.fillMaxWidth().padding(vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -401,5 +402,8 @@ fun PeriodExpenseList(expenses: List<Expense>) {
                 style = TextStyle(fontSize = TS.secondary, color = p.text, textDirection = TextDirection.Ltr)
             )
         }
+        // الخط الفاصل بين الصفوف: المدفوعات عندها واحد (`PaymentsScreen.kt:222`)
+        // والمصروفات كانت من غيره، فالصفوف بتلزق في بعضها. مفيش خط تحت آخر صف.
+        if (i != rows.lastIndex) HorizontalDivider(color = p.line, thickness = 1.dp)
     }
 }
