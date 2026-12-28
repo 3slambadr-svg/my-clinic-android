@@ -98,10 +98,6 @@ fun PatientStatement(state: AppState, patientId: String, modifier: Modifier = Mo
                 Text("الرصيد", style = MaterialTheme.typography.titleMedium)
                 Text(money.owed(balance), style = MaterialTheme.typography.titleMedium)
             }
-            Text(
-                "آخر 15 حركة. مجموع الحركات = الرصيد اللي فوق.",
-                style = MaterialTheme.typography.bodyMedium
-            )
         }
     }
 }
