@@ -228,6 +228,61 @@ def animations_off():
         sh("settings", "put", "global", k, "0")
 
 
+def animations_on():
+    """عكس [animations_off] — للفيديو اللي بيصوّر الحركة بس.
+
+    تبديل الوضع بيفتح دايرة، والدايرة دي **بتحترم «تقليل الحركة»**: لو
+    `animator_duration_scale` صفر، التطبيق بيبدّل فوري (وده الصح). السكربت ده بيطفي
+    الحركة قبل كل الصور، فلازم ترجع قبل تصوير الحركة — وإلا الفيديو بيورّي تبديل
+    فوري والحركة تبان مش موجودة وهي موجودة.
+    """
+    for k in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        sh("settings", "put", "global", k, "1")
+
+
+def theme_clip():
+    """فيديو قصير للحركة لوحدها: القمر اللي في البار، وبعدين صف الوضع في الدرج.
+
+    الدكتور بيحكم على الحركة من الفيديو، فلازم يبان إن الدايرة بتفتح **من الزرار
+    اللي اتضغط** — مش لقطة قبل ولقطة بعد.
+    """
+    animations_on()
+    time.sleep(0.8)
+    if not ensure_app():
+        print("theme_clip: the app is not in front")
+        return
+    if theme_is_dark() and not set_theme(False):
+        print("theme_clip: could not start from light")
+        return
+    tap_label("الرئيسية")
+    time.sleep(1.2)
+    rec = subprocess.Popen(
+        ["adb", "shell", "screenrecord", "--bit-rate", "12000000",
+         "--time-limit", "18", "/sdcard/theme_reveal.mp4"]
+    )
+    time.sleep(2.0)
+    # (١) القمر اللي في البار: نهار ← ليل. الدايرة بتفتح من الزرار ده.
+    if not tap_label("الوضع الليلي"):
+        print("theme_clip: the moon in the bar was not found")
+    time.sleep(3.5)
+    # (٢) صف الوضع في الدرج: ليل ← نهار. الدايرة بتفتح من الصف.
+    if open_drawer():
+        if not tap_label("الوضع النهاري"):
+            print("theme_clip: the drawer row was not found")
+        time.sleep(3.0)
+        close_drawer()
+    else:
+        print("theme_clip: the drawer did not open")
+    try:
+        rec.wait(timeout=30)
+    except Exception:
+        rec.kill()
+    out = os.path.join(OUT, "theme_reveal.mp4")
+    adb("pull", "/sdcard/theme_reveal.mp4", out)
+    print("theme clip bytes", os.path.getsize(out) if os.path.exists(out) else 0)
+    animations_off()
+
+
 def size():
     out = sh("wm", "size")
     m = re.search(r"(\d+)x(\d+)", out or "")
@@ -522,6 +577,12 @@ def main():
         rec.wait(timeout=40)
     except Exception:
         rec.kill()
+    # الفيديو الطويل بيغطي أول ٢٠ ثانية بس، وتبديل الوضع بيحصل بعديها في الغالب.
+    # الفيديو القصير ده بيصوّر الحركة لوحدها من الزرارين.
+    try:
+        theme_clip()
+    except Exception as e:
+        print("theme clip skipped: %s" % e)
     # اللوج كامل مع الصور: الصورة بتقول "الشاشة اتغيرت"، واللوج بيقول ليه.
     logs = adb("logcat", "-d", "-v", "threadtime") or ""
     with open(os.path.join(OUT, "logcat.txt"), "w", encoding="utf-8") as f:
