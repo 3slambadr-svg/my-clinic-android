@@ -211,15 +211,26 @@ fun HomeScreen(state: AppState) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()) {
         // ---- الإشعارات: لو مطفية على الجهاز، الكارت بيقولها ويفتح إعدادات التطبيق
-        val notifOn = remember {
-            androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
-        }
+        val notifOn = androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled()
+        // الإذن نفسه كان بيتطلب من صفحة الإشعارات بس، والكارت ده بيفتح إعدادات
+        // النظام على طول: على أندرويد 13 اللي لسه ماتطلبش الإذن، الإعدادات مابتوريهوش
+        // إنه محتاج يسمح، فالكارت بيبقى طريق مسدود. بنطلب هنا الأول، وبنفتح
+        // الإعدادات لما الطلب يترفض.
+        val askNotif = rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { state.bumpRevision() }
         if (!notifOn) ClinicCard(color = p.accentWeak, borderColor = p.accentLine) {
             Text("فعّل الإشعارات على الجهاز ده", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text))
             Text("من غيرها مش هيوصلك تنبيه بحجز جديد ولا بمتابعة مستحقة.", style = TextStyle(fontSize = TS.secondary, color = p.muted))
             Spacer(Modifier.height(6.dp))
             Button(onClick = {
-                runCatching {
+                val needsRuntime = android.os.Build.VERSION.SDK_INT >= 33 &&
+                    androidx.core.content.ContextCompat.checkSelfPermission(
+                        ctx, android.Manifest.permission.POST_NOTIFICATIONS
+                    ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                if (needsRuntime) {
+                    askNotif.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                } else runCatching {
                     ctx.startActivity(
                         android.content.Intent(
                             android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
