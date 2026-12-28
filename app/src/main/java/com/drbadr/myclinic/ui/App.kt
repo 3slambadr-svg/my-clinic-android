@@ -85,6 +85,7 @@ import com.drbadr.myclinic.core.Refusal
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.Session
 import com.drbadr.myclinic.core.unreadableDates
+import com.drbadr.myclinic.core.QueueWatch
 import com.drbadr.myclinic.core.queueBanner
 import com.drbadr.myclinic.core.SyncSchedule
 import androidx.compose.foundation.text.KeyboardOptions
@@ -859,6 +860,10 @@ class AppState(
         SyncSchedule.ensure(ctx)
         ReminderSchedule.ensure(ctx)
         BackupSchedule.ensure(ctx)
+        // صحوة محلية من غير شرط شبكة: بتقول إن فيه شغل مستني حتى والتطبيق مقفول
+        // والنت واقف. باقي الشغل كله بشرط `CONNECTED`، يعني في الحالة دي مفيش حاجة
+        // بتشتغل والإشعار مايجيش غير لما يفتح التطبيق.
+        QueueWatch.ensure(ctx)
         // المستمع اللحظي كمان: `DeviceRegistry` بقى بيسجّل الجهاز بس، والبدء هنا
         // عشان مايبدأش من جلسة من غير عضوية.
         EventFeed.start(ctx, uid)

@@ -546,6 +546,35 @@ fun main() {
 
     // الطابور بيتطلب من النظام يتبعت أول ما الشبكة ترجع — الشرط ده هو اللي بيخلي
     // الإرسال يحصل والتطبيق مقفول.
+    // الصحوة المحلية: بتتسجّل **من غير** شرط شبكة، وبتعمل الإشعار بس — مفيش رفع،
+    // ومفيش قراية من السحابة، والطابور ما بيتلمسش. باقي الشغل كله بشرط CONNECTED،
+    // فلولاها الدكتور مابيعرفش إن فيه شغل مستني وهو مقفول والنت واقف.
+    WorkManager.getInstance(ctx).periodic.clear()
+    QueueWatch.ensure(ctx)
+    pcheck("offline.queue_watch_is_registered_without_the_network",
+        WorkManager.getInstance(ctx).periodic.lastOrNull() ?: "none",
+        "clinic-queue-watch-15m/KEEP/NOT_REQUIRED/15m")
+
+    FakeServer.log.clear(); NotifyGate.reset()
+    val watchAged = org.json.JSONArray().put(
+        org.json.JSONObject().apply {
+            put("collection", "payments"); put("id", "pay-watch"); put("uid", "uid-doctor")
+            put("rev", 1L); put("at", System.currentTimeMillis() - 16L * 60L * 1000L)
+            put("fields", org.json.JSONObject().put("amount", 100.0))
+        }
+    )
+    ctx.getSharedPreferences("outbox", 0).edit().putString("queue", watchAged.toString()).apply()
+    NotifyGate.manager = true
+    val watchResult = runBlocking { QueueWatchWorker(ctx, WorkerParameters()).doWork() }
+    NotifyGate.manager = false
+    pcheck("offline.queue_watch_only_notifies",
+        "notice=" + (NotifyGate.calls.lastOrNull()?.second ?: "none") +
+            "|cloud=" + FakeServer.log.size +
+            "|queue=" + Outbox.pendingCount("uid-doctor") +
+            "|retry=" + watchResult.wantsRetry,
+        "notice=فيه بيانات لسه ماطلعتش للسحابة|cloud=0|queue=1|retry=false")
+    Outbox.clear()
+
     WorkManager.getInstance(ctx).enqueued.clear()
     Outbox.enqueue("payments", "pay-sched", mapOf("amount" to 25.0), "uid-doctor")
     // نفس اللي مسار الكتابة بيعمله بعد الحفظ: بيطلب من النظام محاولة إرسال لما الشبكة ترجع.
