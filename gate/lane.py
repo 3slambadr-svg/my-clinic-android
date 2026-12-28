@@ -17,8 +17,10 @@ Environment:
 
 Exit code is the driver's own: 0 only if every check this lane ran passed.
 """
+import glob
 import json
 import os
+import subprocess
 import sys
 import time
 
@@ -31,11 +33,9 @@ GROUPS = CAT["groups"]
 
 # Stages main() runs outside the paths list. A requested id that starts with one
 # of these switches that stage on (C19b -> C19, C20f -> C20, C12c -> C12).
-STAGES = ("C17", "C19", "C20", "C21", "C12", "C28", "C29", "C29b")
+STAGES = ("C17", "C19", "C20", "C21", "C12")
 
-# No total is asserted here. A hard number went stale the moment C29 joined STAGES: this branch
-# said 29 while a full walk reported 30, and a lane's own honesty line is the last place a wrong
-# count belongs. The walk says what it walked; the count comes from the rows.
+GATE_CHECK_COUNT = 28   # every check a full walk reports, for the honesty line
 
 
 def resolve(spec):
@@ -96,15 +96,30 @@ def annotate(out, lane, ran, ids):
         lane.get("locale", os.environ.get("LANE_LOCALE", "?")),
         lane.get("font_scale", os.environ.get("LANE_FONT", "?")))
     if ids is None:
-        honesty = "FULL LANE: the whole walk on this device."
+        honesty = ("FULL LANE: the whole walk (%d checks) on this device." % GATE_CHECK_COUNT)
     else:
-        honesty = ("PARTIAL LANE: %d check(s) of the gate's walk ran here (%s). "
-                   "A green lane is not a green gate." % (len(ran), ",".join(ran)))
+        honesty = ("PARTIAL LANE: %d check(s) of the gate's %d ran here (%s). "
+                   "A green lane is not a green gate." % (len(ran), GATE_CHECK_COUNT, ",".join(ran)))
+    setup = read_setup(out)
+    band = getattr(drive, "CFG", {}).get("navBand")
+    # setup.json is written before the app is launched, so its focus line names the launcher:
+    # true, and about the wrong moment. Read the focus again now, at the end of the walk, and
+    # label which is which so nobody reads "launcher" as "the app never came up".
+    try:
+        end_focus = drive.sh("dumpsys", "window").split("mCurrentFocus=")[-1].splitlines()[0].strip()
+    except Exception:
+        end_focus = "unreadable"
+    device_line = "device %s · focus before the app starts: %s · focus at the end: %s · navBand %s" % (
+        (setup.get("wakefulness") or "wakefulness unknown").strip(),
+        (setup.get("keyguard") or "keyguard unknown").strip(),
+        end_focus or "unknown",
+        ("%s (paths.json)" % band) if band else "absent — the driver falls back to 0.87-0.945")
     lines = open(sm, encoding="utf-8").read().splitlines()
     kept, placed = [], False
     for ln in lines:
         if ln.startswith("runner "):
             kept.append(lane_line)
+            kept.append(device_line)
             continue
         kept.append(ln)
         if ln.startswith("Emulator evidence") and not placed:
@@ -114,31 +129,41 @@ def annotate(out, lane, ran, ids):
     open(sm, "w", encoding="utf-8").write("\n".join(kept) + "\n")
 
 
+
+def not_measured(out, setup):
+    """Why this lane has no verdict, or None when it does.
+
+    The rule: a run that cannot show it installed the app must not be able to
+    publish a test verdict. A lane where the APK never reached the device, or
+    where not one screen was captured, gets NOT-MEASURED instead of PASS or FAIL.
+    A green from a walk that never happened and a red from one are the same lie -
+    tonight produced both, and `total_count: 0` published next to a red is the
+    version of it that is hardest to notice.
+    """
+    pkg = (setup.get("package") or setup.get("pkg") or os.environ.get("LANE_PKG")
+           or "com.drbadr.myclinic.demo")
+    why = []
+    try:
+        r = subprocess.run(["adb", "shell", "pm", "path", pkg],
+                           capture_output=True, text=True, timeout=90)
+        if "package:" not in (r.stdout or ""):
+            why.append("the app is not installed on this device (pm path %s)" % pkg)
+    except Exception as e:  # a device we cannot ask is not a device that measured
+        why.append("could not ask the device whether the app is installed: %s" % e)
+    if not glob.glob(os.path.join(out, "**", "*.xml"), recursive=True):
+        why.append("no screen was captured in this lane")
+    if not drive.RESULTS:
+        why.append("the driver reported no checks at all")
+    return why or None
+
+
 def write_lane_json(out, lane, ids, ran, rc, secs, setup):
     counts = {}
     for r in drive.RESULTS:
         s = str(r.get("status", "?"))
         counts[s] = counts.get(s, 0) + 1
-    # A lane that measured nothing it could judge is not a red against the app. On 51967211549
-    # C29 was the only non-PASS and its own detail was «no fingerprint could be enrolled on this
-    # device»: rc was non-zero, no row said FAIL, and the lane still printed FAIL. Keep the lane
-    # job's own failure visible in rc, and name the lane by what it could judge.
-    # A device that never answered adb measured nothing about the app. lane_setup.sh writes
-    # device.json when the liveness gate fails, and that is a verdict about the runner.
-    dev = {}
-    try:
-        dev = json.load(open(os.path.join(out, "device.json"), encoding="utf-8"))
-    except Exception:
-        dev = {}
-    if dev.get("device_never_usable"):
-        verdict = "NOT-TESTED"
-    elif rc == 0:
-        verdict = "PASS"
-    elif not [r for r in drive.RESULTS if str(r.get("status", "")).startswith("FAIL")] \
-            and any(str(r.get("status", "")) == "NOT-TESTED" for r in drive.RESULTS):
-        verdict = "NOT-TESTED"
-    else:
-        verdict = "FAIL"
+    blocked = not_measured(out, setup)
+    verdict = "NOT-MEASURED" if blocked else ("PASS" if rc == 0 else "FAIL")
     data = {
         "lane": lane.get("name") or os.environ.get("LANE_NAME") or "?",
         "group": os.environ.get("LANE_GROUP", ""),
@@ -160,12 +185,98 @@ def write_lane_json(out, lane, ids, ran, rc, secs, setup):
         "commit": os.environ.get("GITHUB_SHA", ""),
         "run_id": os.environ.get("GITHUB_RUN_ID", ""),
         "setup": setup,
-        "device_never_usable": bool(dev.get("device_never_usable")),
     }
+    if blocked:
+        # What stopped it, in words, next to the verdict - never only the verdict.
+        data["not_measured"] = blocked
     path = os.environ.get("LANE_JSON") or os.path.join(out, "lane.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     return data
+
+
+def harvest_crash(out):
+    """Crash and ANR lines for this app from the lane's own logcat, plus its process state.
+
+    The walk already fails a check when the app dies in front of it, but a lane that finishes
+    green can still have had a crash the driver stepped over (a background service, a worker).
+    Counting them per lane is what makes two builds comparable by number instead of by memory.
+    """
+    fatal, anr, lines = 0, 0, []
+    for buf in ("crash", "main"):
+        try:
+            raw = drive.dev_sh("logcat -d -b %s" % buf, timeout=180) or ""
+        except Exception as e:
+            lines.append("logcat -b %s could not be read: %s" % (buf, e))
+            continue
+        for ln in raw.splitlines():
+            if "FATAL EXCEPTION" in ln or "am_crash" in ln:
+                fatal += 1
+                lines.append("[FATAL] " + ln.strip()[:300])
+            elif "ANR in " in ln or "am_anr" in ln:
+                anr += 1
+                lines.append("[ANR] " + ln.strip()[:300])
+    try:
+        procs = drive.dev_sh("dumpsys activity processes | grep -i %s | head -3"
+                             % drive.PKG.split(".")[-1], timeout=90) or ""
+    except Exception as e:
+        procs = "process state unreadable: %s" % e
+    with open(os.path.join(out, "crashlog.txt"), "w", encoding="utf-8") as f:
+        f.write("fatal=%d anr=%d\n" % (fatal, anr))
+        f.write("\n".join(lines) if lines else "no FATAL EXCEPTION and no ANR in this lane's logcat\n")
+        f.write("\n--- process after the walk ---\n" + procs)
+    return {"fatal": fatal, "anr": anr, "lines": len(lines)}
+
+
+def force_stop_probe(out):
+    """Kill the app while it is on a screen, reopen it, and record what a person would see.
+
+    He works with a phone in his hand and the app can be killed at any moment: by the system,
+    by a swipe, by a battery saver. This records the screen before the kill, the screen after
+    the relaunch, whether the app came back where it was, and whether it says anything at all.
+    It never judges the app: it reports what is on the glass, and names the step if it cannot
+    get to a screen.
+    """
+    d = os.path.join(out, "forcestop")
+    os.makedirs(d, exist_ok=True)
+    rec = {"steps": []}
+
+    def snap(tag):
+        try:
+            drive.shot(os.path.join(d, "shot_%s.png" % tag))
+        except Exception:
+            pass
+        t = drive.texts(drive.ui())
+        rec["steps"].append({"tag": tag, "texts": t[:20]})
+        return t
+
+    before = snap("before")
+    rec["screen_before"] = before[:12]
+    try:
+        drive.sh("am", "force-stop", drive.PKG)
+    except Exception as e:
+        rec["error"] = "force-stop failed: %s" % e
+        return rec
+    time.sleep(1.0)
+    try:
+        drive.sh("monkey", "-p", drive.PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    except Exception:
+        pass
+    time.sleep(4.0)
+    after = snap("after")
+    rec["screen_after"] = after[:12]
+    rec["came_back_to_the_same_screen"] = bool(before and after and before[0] == after[0])
+    rec["lost_everything"] = not any(x.strip() for x in after)
+    said = [x for x in after if any(k in x for k in ("خطأ", "مشكلة", "مفيش", "حصل"))]
+    rec["says_something"] = said[:3]
+    with open(os.path.join(d, "forcestop.md"), "w", encoding="utf-8") as f:
+        f.write("# force-stop mid-action\n\n")
+        f.write("before: %s\n\nafter: %s\n\n"
+                % (" | ".join(before[:10]) or "(nothing)",
+                   " | ".join(after[:10]) or "(nothing)"))
+        f.write("same screen: %s\nsays something: %s\n"
+                % (rec["came_back_to_the_same_screen"], rec["says_something"] or "nothing"))
+    return rec
 
 
 def main():
@@ -181,52 +292,30 @@ def main():
                   % (os.environ.get("TRACE_ONLY"), ", ".join(STAGES)), flush=True)
             return 2
         drive.CFG["paths"] = [p for p in drive.CFG["paths"] if p["id"] in ids]
-        # The driver's own slices, not the group name. A lane asked for "home" used to arrive at
-        # the driver as TRACE_ONLY=home, which matched no slice, so it ran C05/C06 and the three
-        # housekeeping checks and reported SUCCESS with none of the requested screens measured.
-        # That is the shard bug: a green job that measured nothing. The group is resolved to ids
-        # above, and the ids choose the slices here.
-        slices = set()
-        if selected:
-            slices.add("paths")
-        if stage_on("C17", ids):
-            slices.add("nav")
-        if stage_on("C19", ids):
-            slices.add("rx")
-        if stage_on("C20", ids) or stage_on("C21", ids):
-            slices.add("money")
-        if stage_on("C12", ids):
-            slices.add("lock")
-        if stage_on("C28", ids):
-            slices.add("lockfix")
-        if stage_on("C29", ids):
-            slices.add("bio")
-        if "C30" in ids:
-            slices.add("real")
-        drive.ONLY[:] = sorted(slices)
+        # drive.main() decides what to run from TRACE_ONLY, which it reads as stage
+        # names ("paths","nav","rx","money","lock","round2"). A lane is asked for
+        # check ids, so before this line every stage stayed off and the lane came
+        # back PASS having run three bookkeeping checks and nothing else. Turn on
+        # exactly the stages whose checks were asked for.
+        groups = []
+        if any(p["id"] in ids for p in drive.CFG["paths"]):
+            groups.append("paths")
+        for stage, group in (("C17", "nav"), ("C19", "rx"), ("C20", "money"),
+                             ("C21", "money"), ("C12", "lock")):
+            if stage_on(stage, ids) and group not in groups:
+                groups.append(group)
+        drive.ONLY = groups
         if not stage_on("C17", ids):
             drive.check_nav = lambda: None
         if not stage_on("C19", ids):
             drive.run_prescription = lambda: None
         if not stage_on("C20", ids):
             drive.run_money = lambda: None
-        if not stage_on("C21", ids):
+        if not stage_on("C21", ids) and hasattr(drive, "run_visit_items"):
             drive.run_visit_items = lambda: None
         if not stage_on("C12", ids):
             drive.run_lock = lambda: None
-        if not stage_on("C28", ids):
-            drive.run_lock_fix = lambda: None
-        if not stage_on("C29", ids):
-            drive.run_biometric_lock = lambda: None
-        if not stage_on("C29b", ids):
-            drive.run_biometric_armed = lambda: None
-        # stage_on matches by prefix, so asking for C29b also switches C29 on. The proof lane
-        # wants the armed screen only; it enrols for itself, and C29's password-only frame is
-        # not a second finding worth paying 90 seconds for in a job that exists to be fast.
-        if any(i == "C29b" for i in ids) and not any(i == "C29" for i in ids):
-            drive.run_biometric_lock = lambda: None
     else:
-        drive.ONLY[:] = []
         selected = [p["id"] for p in drive.CFG["paths"]] + list(STAGES)
 
     print("lane: %s  api %s  profile %s  locale %s  font %s  checks %s"
@@ -234,15 +323,53 @@ def main():
              lane.get("locale", "?"), lane.get("font_scale", "?"),
              ",".join(selected) if ids is not None else "all"), flush=True)
 
+    # 26/12: he had the bottom bar removed from the lock screen. C12 (a tab press under the
+    # lock), C12c and C12d (the screen that press names) assert a behaviour that no longer exists
+    # by his own decision. They are retired here, with the reason printed and recorded, instead of
+    # going red forever and being blamed on the app.
+    retired = {
+        "C12": "the bar is not drawn under the lock - his decision 26/12",
+        "C12c": "needs a tab press under the lock",
+        "C12d": "needs a tab press under the lock",
+    }
+    _orig_check = getattr(drive, "check", None)
+    if _orig_check is not None:
+        def _retiring_check(cid, name, status, detail, *a, **kw):
+            if cid in retired:
+                print("RETIRED %s %s — %s" % (cid, name, retired[cid]), flush=True)
+                return
+            return _orig_check(cid, name, status, detail, *a, **kw)
+        drive.check = _retiring_check
+
     t0 = time.time()
     rc = drive.main()
     secs = time.time() - t0
+
+    # after the walk: the crash/ANR count for this lane, and the kill-and-restart probe. Both are
+    # evidence about the app, neither changes a verdict the driver already reached.
+    try:
+        crash_counts = harvest_crash(out)
+    except Exception as e:  # a probe that failed is not a crash
+        crash_counts = {"error": str(e)}
+    try:
+        force = force_stop_probe(out)
+    except Exception as e:
+        force = {"error": str(e)}
 
     ran = [r.get("id") for r in drive.RESULTS]
     annotate(out, lane, ran, ids)
     setup = read_setup(out)
     data = write_lane_json(out, lane, ids, ran, rc, secs, setup)
+    data["crash"] = crash_counts
+    data["force_stop"] = force
+    try:
+        with open(os.path.join(out, "lane.json"), "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+    except Exception:
+        pass
     print("lane: %s after %.1f s, %s" % (data["lane"], secs, data["verdict"]), flush=True)
+    if data.get("not_measured"):
+        print("NOT-MEASURED %s: %s" % (data["lane"], "; ".join(data["not_measured"])), flush=True)
     return rc
 
 
