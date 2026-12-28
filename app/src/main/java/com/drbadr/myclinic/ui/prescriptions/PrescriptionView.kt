@@ -173,8 +173,8 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                 Card(Modifier.fillMaxWidth().padding(14.dp)) {
                     Column(Modifier.padding(14.dp)) {
                         Text(
-                            "مفيش واتساب على التليفون — التطبيق بيفتح واتساب بيزنس الأول، " +
-                                "وبعده واتساب العادي، ومفيش صورة اتبعتت",
+                            "واتساب بيزنس مش متسطب على التليفون — التطبيق بيفتح شات المريض " +
+                                "عن طريق واتساب بيزنس بس، ومفيش أي رسالة اتبعتت",
                             style = MaterialTheme.typography.bodyLarge
                         )
                         Spacer(Modifier.height(8.dp))
@@ -222,16 +222,15 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                     modifier = Modifier.weight(1f),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                     onClick = {
-                        // **الروشتة بتتبعت صورة، مش نص** (قراره 28/12 23:38). الصورة هي
-                        // نفس الورقة اللي على الشاشة (`RxPaper.pages`)، والواتساب بيفتح
-                        // جاهز — الإرسال بإيده، لأن واتساب مابيسمحش بإرسال أوتوماتيك.
-                        val intent = RxShare.imageIntent(ctx, pages)
+                        // **يفتح شات المريض وبس** (قراره 28/12 23:40). مفيش صورة،
+                        // مفيش نص في الشات، مفيش نسخ تلقائي — «انسخ الروشتة» جنبه
+                        // وهو بينسخ بإيده قبل ما يدخل.
+                        val intent = RxShare.chatIntent(patient?.phone ?: "")
                         if (intent == null) {
-                            missingBiz = true
+                            line = "رقم المريض مش صالح للإرسال — صحّحه من ملفه"
                         } else {
                             try {
                                 ctx.startActivity(intent)
-                                line = "الروشتة جاهزة في واتساب — اختار المريض واضغط إرسال"
                             } catch (e: ActivityNotFoundException) {
                                 missingBiz = true
                             } catch (e: Exception) {
