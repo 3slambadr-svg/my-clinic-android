@@ -50,7 +50,8 @@ class DrugsOrderTest {
     @Test
     fun theSameNameKeepsItsOrder() {
         // ترتيب مستقر: الدواين اللي اسمهم واحد مايتبادلوش بين رسمة ورسمة.
+        // Brufen الأول لأنه أبجديًا قبل flagyl، وبعديه a قبل b لأن الترتيب مستقر.
         val stored = listOf(d("a", "Flagyl"), d("b", "flagyl"), d("c", "Brufen"))
-        assertEquals(listOf("a", "b", "c"), drugsAlphabetical(stored).map { it.id })
+        assertEquals(listOf("c", "a", "b"), drugsAlphabetical(stored).map { it.id })
     }
 }

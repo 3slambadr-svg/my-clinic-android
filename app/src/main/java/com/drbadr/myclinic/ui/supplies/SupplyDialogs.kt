@@ -210,12 +210,9 @@ fun SupplyTemplateDialog(
         title = { Text("نص رسالة الطلب") },
         text = {
             Column {
-                Text(
-                    "ده النص اللي بيتفتح في واتساب لكل استور. «{items}» بيتبدل بأصناف " +
-                        "الاستور اللي حالتها «مطلوب»، سطر لكل صنف.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(Modifier.height(8.dp))
+                // العنوان + خانة النص + زرارين، من غير فقرة شرح. «{items}» لسه بيتبدل
+                // بأصناف الاستور اللي حالتها «مطلوب» (`orderText`)، والرسالة لسه بتتفتح
+                // في واتساب على رقم الاستور — ده كله في المنطق مش في الشاشة.
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },

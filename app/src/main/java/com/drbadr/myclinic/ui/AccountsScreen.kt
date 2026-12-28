@@ -59,7 +59,7 @@ import java.time.LocalDate
  *
  * الترتيب من فوق لتحت: «+ تسجيل دفعة» · كارت «مدفوعات النهاردة» بـ«عرض الكل» و«إجمالي
  * النهاردة» · التلات أرقام في صف واحد (مديونيات / متأخرين / محصّل الشهر) · بلوك
- * «تنبيه المتأخرين» بإطار أحمر وجملة القاعدة · فلاتر · «كل الأرصدة».
+ * «تنبيه المتأخرين» بإطار أحمر وسطر لكل مديون · فلاتر · «كل الأرصدة».
  *
  * كل رقم بيتحسب من `Money`، ومفيش جمع مبالغ هنا. والألوان من الثيم، مش مكتوبة في الشاشة.
  */
@@ -213,7 +213,7 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
             AccountsCard { Text("بيتم التحميل…", style = MaterialTheme.typography.bodyLarge) }
         }
 
-        // تنبيه المتأخرين: إطار أحمر، جملة القاعدة، وسطر لكل مديون.
+        // تنبيه المتأخرين: إطار أحمر، وسطر لكل مديون.
         if (ready && overdue.isNotEmpty()) {
             Surface(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
@@ -223,11 +223,9 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
             ) {
                 Column(Modifier.padding(14.dp)) {
                     Text("تنبيه المتأخرين", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
-                    Text(
-                        "دي مديونيات عدّى عليها ${Ar.days(money.overdueThreshold().toInt())} من غير سداد. " +
-                            "التنبيه بيتكرر كل ${Ar.days(money.overdueThreshold().toInt())} لحد السداد.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    // العنوان والقايمة وبس: سطر القاعدة («عدّى عليها ٧ أيام… بيتكرر كل ٧ أيام»)
+                    // اتشال. القاعدة نفسها في `Money.overdueThreshold` والتذكير في
+                    // `Reminders` — اللي اتشال هو السطر اللي بيعرضها.
                     Spacer(Modifier.height(6.dp))
                     overdue.forEach { row ->
                         Row(

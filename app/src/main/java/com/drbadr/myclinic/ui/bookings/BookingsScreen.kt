@@ -1043,7 +1043,8 @@ private val CheckoutMethods = listOf(
  * فورم الحجز — نفس شاشة BookingFormActivity: مريض موجود أو جديد، خدمة اختيارية بسعرها
  * (وسعر خاص للمريض ده)، خصم، التاريخ والوقت، وملاحظات.
  *
- * «الحجز مش محتاج خدمة»: الفورم بيفتح من غير أي خدمة، ومكتوب مكانها إن من غير خدمة = كشف.
+ * «الحجز مش محتاج خدمة»: الفورم بيفتح من غير أي خدمة، والخدمة اللي مش متحددة معناها كشف
+ * (المنطق مش في الشاشة، والسطر اللي كان بيقولها اتشال).
  * ولو اتحفظ من غير مريض ومن غير اسم، الرسالة «اختار مريض أو اكتب اسم مريض جديد» والفورم
  * بيفضل مكانه. زرار الحفظ بيتقفل أول ما يتضغط، فضغطتين ورا بعض مش بيعملوا حجزين.
  */
@@ -1329,12 +1330,9 @@ private fun BookingFormDialog(
                     // ---------- الخدمات
                     Spacer(Modifier.height(12.dp))
                     Text("الخدمات (اختياري)", style = TextStyle(fontSize = TS.fieldLabel, color = p.muted))
-                    if (serviceName.isBlank()) {
-                        Text(
-                            "من غير خدمة = كشف. الخدمات بتتضاف وقت الدفع.",
-                            style = TextStyle(fontSize = TS.meta, color = p.muted)
-                        )
-                    } else {
+                    // العنوان وبس: السطر اللي كان بيشرح «من غير خدمة = كشف» اتشال.
+                    // الحجز من غير خدمة لسه معناه كشف — القاعدة في الحساب مش في الشاشة.
+                    if (serviceName.isNotBlank()) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(serviceName, style = TextStyle(fontSize = TS.body, color = p.text), modifier = Modifier.weight(1f))
                             if (canMoney) OutlinedTextField(
