@@ -284,8 +284,39 @@ class AppState(
 
     init {
         // المستودع اللي بيتحقن في الاختبارات (واللي بيتبنى قبل الشاشة) بيمشي من نفس الباب.
-        (initialRepo as? FirestoreRepo)?.onLiveChange = { bumpRevision() }
+        (initialRepo as? FirestoreRepo)?.onLiveChange = { onLiveChangeBump() }
     }
+
+    /**
+     * النداء اللحظي ممكن يوصل قبل ما الكائن يخلص بناء ، والنداء ده بيمسك حالة لسه مش موجودة.
+     *
+     * `onLiveChange` بيتحط في الـ`init` اللي فوق، و`FirestoreRepo` بياخده ويفتح المستمعين
+     * على طول (الـsetter بينادي `attachLive`). المستمع بيرد على الخيط الرئيسي، و`AppState`
+     * في الاختبارات بيتبنى على خيط التست ، فالرد ممكن يوصل والكائن لسه نصّه مبني.
+     * و`badDates` و`pendingQueue` بيتعملوا بعد الـ`init` ده، فالنداء وقتها بيمسك
+     * `MutableState` فاضي: `FATAL EXCEPTION: main`، NullPointerException في
+     * `AppState.setBadDates` من `bumpRevision` (device-tests 52175895675 و 52190551479
+     * و 52201757409 ، اللوج في فرع `evidence-layout`).
+     *
+     * فالتغيير اللي بيوصل بدري بيتسجل هنا ويتنفّذ مرة واحدة بعد آخر `init` في الكلاس،
+     * بدل ما التطبيق يموت أو التغيير يضيع. القفل بين الخيطين عشان الحالة تبان للاتنين.
+     */
+    private val liveBumpLock = Any()
+    private var constructed = false
+    private var liveBumpPending = false
+
+    private fun onLiveChangeBump() {
+        val runNow = synchronized(liveBumpLock) {
+            if (constructed) {
+                true
+            } else {
+                liveBumpPending = true
+                false
+            }
+        }
+        if (runNow) bumpRevision()
+    }
+
     // نفس السجل اللي الخدمات بتكتب فيه، مش نسخة الواجهة لوحدها.
     val diag = com.drbadr.myclinic.core.Diag.instance
     val session = Session()
@@ -934,6 +965,17 @@ class AppState(
         // إزاحات الشاشات كمان: حساب خارج مابيسيبش مكان تمرير لحساب تاني.
         ScrollMemory.clear()
         locked = false
+    }
+
+    // **آخر عضو في الكلاس، ومقصود.** الـ`init` بيتنفّذ بترتيب ظهوره بين الحقول، فده
+    // بيشتغل بعد ما كل `mutableStateOf` فوقه اتعمل ، أول لحظة يبقى فيها نداء المستمع
+    // اللحظي على `bumpRevision` آمن. أي حقل جديد لازم يتكتب **قبل** السطر ده.
+    init {
+        val pending = synchronized(liveBumpLock) {
+            constructed = true
+            liveBumpPending.also { liveBumpPending = false }
+        }
+        if (pending) bumpRevision()
     }
 }
 
