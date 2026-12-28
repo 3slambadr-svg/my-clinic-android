@@ -36,13 +36,6 @@ class StorageFailureTest {
         "shared_prefs"
     )
 
-    private fun probeStillWritable(dir: File): Boolean {
-        val probe = File(dir, "stress-probe.txt")
-        val wrote = runCatching { probe.writeText("x"); true }.getOrDefault(false)
-        runCatching { probe.delete() }
-        return wrote
-    }
-
     @Test
     fun aPaymentThatCannotReachTheDiskIsNeverSilent() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
@@ -60,14 +53,20 @@ class StorageFailureTest {
         Outbox.clear()
 
         val dir = queueDir()
+        val file = QueueFile.file()
         val wasWritable = dir.canWrite()
+        val fileWasWritable = file.canWrite()
         try {
+            // منع المجلد لوحده **مش كفاية**: الملف اللي موجود أصلًا بيفضل قابل للكتابة،
+            // فالكتابة بتنجح والاختبار يعدّي وهو ماقاسش فشل. لازم الملف نفسه كمان.
             dir.setWritable(false, false)
-            // (ب) الكتابة بترفض فعلًا.
-            if (probeStillWritable(dir)) {
+            file.setWritable(false, false)
+            // (ب) الكتابة بترفض فعلًا — على مستوى الطابور نفسه، مش على مستوى ملف تجريبي.
+            Outbox.enqueue("payments", "pay-probe", mapOf("amount" to 1.0), UID)
+            if (QueueFile.has("payments")) {
                 throw AssertionError(
-                    "LANE PROBLEM: مجلد shared_prefs لسه بيقبل الكتابة بعد منعها، فالفشل اللي " +
-                        "الاختبار محتاجه ماحصلش — مفيش حكم على التطبيق من التشغيل ده."
+                    "LANE PROBLEM: الطابور لسه بيكتب على القرص بعد منع المجلد والملف، " +
+                        "فالفشل اللي الاختبار محتاجه ماحصلش — مفيش حكم على التطبيق من التشغيل ده."
                 )
             }
 
@@ -85,6 +84,7 @@ class StorageFailureTest {
                 onDisk
             )
         } finally {
+            file.setWritable(fileWasWritable, false)
             dir.setWritable(wasWritable, false)
         }
     }
