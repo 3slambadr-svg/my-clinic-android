@@ -58,8 +58,15 @@ fun SupplyItemDialog(
     // معرّف الصنف الجديد + حارس الحفظ: دوسة تانية على «حفظ» مش صنف تاني.
     val attempt = rememberWriteAttempt("sup")
 
+    val guard = rememberDirtyGuard(
+        (existing?.name ?: "") to name,
+        ((existing?.qty ?: 1).toString()) to qty,
+        ((existing?.minQty ?: 0).toString()) to minQty,
+        (existing?.note ?: "") to note,
+        (existing?.storeId ?: defaultStoreId.ifBlank { local.stores.firstOrNull()?.id ?: "" }) to storeId,
+    )
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { guard.close(onClose) },
         title = { Text(if (existing == null) "نقص جديد" else "تعديل الصنف") },
         text = {
             Column {
@@ -187,8 +194,9 @@ fun SupplyItemDialog(
                 }
             }) { Text("حفظ") }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }
     )
+    UnsavedChangesDialog(guard) { onClose() }
 }
 
 /**
@@ -205,8 +213,11 @@ fun SupplyTemplateDialog(
     var text by remember { mutableStateOf(local.template()) }
     var line by remember { mutableStateOf<String?>(null) }
 
+    val guard = rememberDirtyGuard(
+        local.template() to text,
+    )
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { guard.close(onClose) },
         title = { Text("نص رسالة الطلب") },
         text = {
             Column {
@@ -234,8 +245,9 @@ fun SupplyTemplateDialog(
                 }
             }) { Text("حفظ") }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }
     )
+    UnsavedChangesDialog(guard) { onClose() }
 }
 
 /**
@@ -262,8 +274,13 @@ fun StoreDialog(
     // معرّف الاستور الجديد + حارس الحفظ، نفس قاعدة الصنف.
     val attempt = rememberWriteAttempt("store")
 
+    val guard = rememberDirtyGuard(
+        (existing?.name ?: "") to name,
+        (existing?.whatsapp ?: "") to phone,
+        (if (existing == null) "" else com.drbadr.myclinic.ui.expenses.plainAmount(existing.opening)) to opening,
+    )
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { guard.close(onClose) },
         title = { Text(if (existing == null) "استور جديد" else "تعديل الاستور") },
         text = {
             Column {
@@ -341,6 +358,7 @@ fun StoreDialog(
                 }
             }) { Text("حفظ") }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }
     )
+    UnsavedChangesDialog(guard) { onClose() }
 }

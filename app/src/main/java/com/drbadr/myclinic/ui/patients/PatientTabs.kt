@@ -319,7 +319,8 @@ private fun VisitRow(v: Visit, showPrices: Boolean = true) {
             )
             if (showPrices) Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    Fmt.money(net),
+                    // زيارة صافيها سالب = سطر خصم قديم: «خصم 1,000 ج.م» مش «1,000 ج.م».
+                    Money.visitNetText(Money.piastersOf(net)),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -353,7 +354,7 @@ private fun VisitRow(v: Visit, showPrices: Boolean = true) {
         // وسطر الخصم آخر حاجة، بلون الأكسنت زي `.svc-disc` في الصفحة
         if (showPrices && disc > 0.0) {
             Text(
-                "خصم − " + Fmt.money(disc),
+                "خصم " + Fmt.money(disc),
                 Modifier.padding(top = 3.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,

@@ -449,10 +449,22 @@ internal fun PaymentDialog(
         .filter { p -> patientMatches(query, p.name, p.phone) }
         .take(5)
 
+    // «فيه بيانات مش محفوظة»: الشاشة دي بتقفل بمفتاح الرجوع وبـ«إلغاء» وترمي المبلغ
+    // والمريض والملاحظة. الدكتور بياخد فلوس من مريض وبيتصل تليفون — الدوسة الغلط
+    // مش المفروض ترجّع الصفحة فاضية.
+    val guard = rememberDirtyGuard(
+        (presetPatientId ?: "") to (patientId ?: ""),
+        "" to query,
+        "" to amountText,
+        Fmt.date(LocalDate.now()) to dateText,
+        PayMethod.CASH to method,
+        "" to note,
+    )
+
     // شاشة كاملة بدل كارت قصير: المحتوى بيتسحب، وزرار «احفظ» مثبت تحت فوق الكيبورد.
     // الكارت القديم كان أطول من المساحة فوق الكيبورد، فالكيبورد أو لوحة الحافظة بتغطي
     // «احفظ» — واللي مش شايف الزرار بيدوس عليه مرتين ومفيش حاجة بتحصل.
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = { guard.close(onDismiss) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxSize().imePadding()) {
                 Column(
@@ -607,7 +619,10 @@ internal fun PaymentDialog(
                 }
                 // زرارين الحفظ والإلغاء مثبتين تحت، و`imePadding` بترفعهم فوق الكيبورد.
                 Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("إلغاء") }
+                    TextButton(
+                        onClick = { guard.close(onDismiss) },
+                        modifier = Modifier.weight(1f).testTag("payment_cancel")
+                    ) { Text("إلغاء") }
                     Button(
                         onClick = { save() },
                         enabled = !saving,
@@ -617,6 +632,9 @@ internal fun PaymentDialog(
             }
         }
     }
+
+    // بعد الشاشة في الشجرة، فبيظهر فوقها.
+    UnsavedChangesDialog(guard) { onDismiss() }
 }
 
 /** نتيجة تسجيل دفعة: اتسجلت بحالتها، أو مرفوضة بسبب حقيقي. */

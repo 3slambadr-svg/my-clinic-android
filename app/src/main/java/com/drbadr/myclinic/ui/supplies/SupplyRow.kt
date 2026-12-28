@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.Supply
 
 /** حالة الصنف كـ«pill» ملوّن — نفس `pill danger/warn/ok` في الصفحة. */
@@ -222,7 +223,7 @@ fun StoreMoneyBlock(opening: Double, paid: Double, left: Double) {
         ) {
             StoreMoneyCell("كان عليا", Fmt.money(opening), null, Modifier.fillMaxWidth())
             StoreMoneyCell("دفعت", Fmt.money(paid), null, Modifier.fillMaxWidth())
-            StoreMoneyCell("يتبقى", Fmt.money(left), if (left < -0.001) "دفعت زيادة" else null, Modifier.fillMaxWidth())
+            StoreLeftCell(left, Modifier.fillMaxWidth())
         }
     } else {
         FlowRow(
@@ -232,9 +233,20 @@ fun StoreMoneyBlock(opening: Double, paid: Double, left: Double) {
         ) {
             StoreMoneyCell("كان عليا", Fmt.money(opening), null)
             StoreMoneyCell("دفعت", Fmt.money(paid), null)
-            StoreMoneyCell("يتبقى", Fmt.money(left), if (left < -0.001) "دفعت زيادة" else null)
+            StoreLeftCell(left)
         }
     }
+}
+
+/**
+ * خلية الحساب الأخيرة: «يتبقى 500» لما عليه، و«دفعت زيادة 500» لما دفع أكتر.
+ * العنوان هو اللي بيتغيّر مع الرقم — قبل كده كان العنوان «يتبقى» والرقم موجب
+ * والملاحظة «دفعت زيادة»، فالخلية كانت بتقول حاجتين متضادتين في سطرين.
+ */
+@Composable
+private fun StoreLeftCell(left: Double, modifier: Modifier = Modifier) {
+    val cell = Money.storeLeftText(Money.piastersOf(left))
+    StoreMoneyCell(cell.first, cell.second, null, modifier)
 }
 
 @Composable

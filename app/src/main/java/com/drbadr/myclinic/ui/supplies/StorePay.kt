@@ -59,6 +59,7 @@ fun StorePayDialog(
     // و"بتتجدّد": الحوار بيفضل مفتوح بعد الحفظ، فالدفعة اللي بعده سجل جديد — مش نفس
     // المعرّف بمحاولة اتقفلت.
     val attempt = rememberRenewableWriteAttempt("sp")
+    var saving by remember { mutableStateOf(false) }
     // عدّاد بيتزوّد مع كل كتابة في الحوار نفسه — دفعة جديدة أو مسح دفعة. الأرقام
     // في `text` بتقراه، فأي كتابة بتعيد تركيبها. من غيره: تمسح دفعة من نفس
     // الحوار، الصف بيفضل معروض والرصيد زي ما هو — نفس غلطة الدفع بالظبط.
@@ -71,8 +72,12 @@ fun StorePayDialog(
     // بيفضل يقول «دفعت: 0» و«مفيش دفعات» وهو لسه مكتوب فيه «الدفعة اتسجلت في
     // المصروفات». الدكتور يشوف الدفعة اتدفعت والرصيد زي ما هو، ويدفع تاني.
     // الفحص P22 شافها على الجهاز في لانز 51941695327.
+    val guard = rememberDirtyGuard(
+        "" to amount,
+        "" to note,
+    )
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { guard.close(onClose) },
         title = { Text(store.name) },
         text = {
             val pays = remember(rev) {
@@ -118,16 +123,17 @@ fun StorePayDialog(
                         // دفعة الاستور فلوس خارجة ومصروفها معاها: معرّف واحد للمحاولة + حارس.
                         val a = attempt.value
                         if (!a.begin()) return@TextButton
+                        saving = true
                         val v = Fmt.amount(amount)
                         if (v == null || v <= 0.0) {
-                            a.end()
+                            a.end(); saving = false
                             line = "المبلغ لازم يبقى رقم أكبر من صفر"
                             return@TextButton
                         }
                         val r = local.addPay(store.id, v, java.time.Instant.now(), note, a.id)
                         if (r.state == WriteState.FAILED) {
                             // مفيش كتابة: الباب بيتفتح تاني عشان يصلّح ويجرّب، ومش بنقول «اتسجلت».
-                            a.end()
+                            a.end(); saving = false
                             line = "الدفعة ماتسجلتش — الحفظ مرفوض في النسخة دي"
                             return@TextButton
                         }
@@ -137,11 +143,12 @@ fun StorePayDialog(
                         // «سجّل دفعة» كانت بتتبلع في صمت، وسطر «الدفعة اتسجلت» بتاع
                         // الأولى بيفضل على الشاشة — الرقم التاني يضيع ومحدش يعرف.
                         attempt.value = WriteAttempt.fresh("sp")
+                        saving = false
                         line = "الدفعة اتسجلت في المصروفات"
                         amount = ""
                         note = ""
                         rev++
-                    }) { Text("سجّل دفعة") }
+                    }, enabled = !saving) { Text("سجّل دفعة") }
                     line?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -166,7 +173,7 @@ fun StorePayDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text("إغلاق") } }
+        confirmButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إغلاق") } }
     )
 
     confirmDelete?.let { p ->

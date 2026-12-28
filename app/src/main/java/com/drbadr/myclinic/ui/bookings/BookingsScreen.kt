@@ -93,6 +93,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.delay
 import com.drbadr.myclinic.ui.rememberKeptScroll
+import com.drbadr.myclinic.ui.UnsavedChangesDialog
+import com.drbadr.myclinic.ui.rememberDirtyGuard
 
 /**
  * تاب الحجوزات — مطابق للتطبيق القديم (BookingsTab.java وBookingFormActivity.java)
@@ -1079,27 +1081,55 @@ private fun BookingFormDialog(
     androidx.activity.compose.BackHandler(enabled = true) { onClose() }
 
     // الحقول بتفضل مع الدوران: الفورم ده اللي بيتكتب فيه اسم مريض جديد قدامه.
-    var patientId by rememberSaveable { mutableStateOf(editing?.patientId) }
+    // القيم اللي الفورم فتح عليها. الرجوع بيسأل بس لو الدكتور غيّر حاجة عنها —
+    // فورم تعديل مفتوح ومش متلمس مش «بيانات مش محفوظة».
+    val wasPatient = editing?.patientId
+    val wasAddress = editing?.let { state.repo.patient(it.patientId)?.address } ?: ""
+    val wasNotes = editing?.note ?: ""
+    val wasService = editing?.serviceName ?: ""
+    val wasPrice = editing?.let { if (it.price > 0) it.price.toLong().toString() else "" } ?: ""
+    val wasDiscount = editing?.let { if (it.discount > 0) it.discount.toLong().toString() else "" } ?: ""
+    val wasDate = editing?.date ?: day
+    val wasHour = editing?.at?.atZone(zone())?.hour ?: 16
+    val wasMinute = editing?.at?.atZone(zone())?.minute ?: 0
+    var patientId by rememberSaveable { mutableStateOf(wasPatient) }
     var query by remember { mutableStateOf("") }
     var newName by rememberSaveable { mutableStateOf("") }
     var newPhone by rememberSaveable { mutableStateOf("") }
-    var address by rememberSaveable { mutableStateOf(editing?.let { state.repo.patient(it.patientId)?.address } ?: "") }
-    var notes by rememberSaveable { mutableStateOf(editing?.note ?: "") }
-    var serviceName by rememberSaveable { mutableStateOf(editing?.serviceName ?: "") }
+    var address by rememberSaveable { mutableStateOf(wasAddress) }
+    var notes by rememberSaveable { mutableStateOf(wasNotes) }
+    var serviceName by rememberSaveable { mutableStateOf(wasService) }
     var serviceId by rememberSaveable { mutableStateOf(editing?.serviceId ?: "") }
-    var servicePrice by rememberSaveable { mutableStateOf(editing?.let { if (it.price > 0) it.price.toLong().toString() else "" } ?: "") }
-    var discountText by rememberSaveable {
-        mutableStateOf(editing?.let { if (it.discount > 0) it.discount.toLong().toString() else "" } ?: "")
-    }
+    var servicePrice by rememberSaveable { mutableStateOf(wasPrice) }
+    var discountText by rememberSaveable { mutableStateOf(wasDiscount) }
     // التاريخ بيتحفظ مع الدوران برضه: الدكتور بيختار يوم، والشاشة تتدوّر، فيرجع
     // «النهاردة» من غير ما حاجة تقول إنه اتغير — ويأكد حجز في يوم تاني.
-    var date by rememberSaveable(stateSaver = LocalDateSaver) { mutableStateOf(editing?.date ?: day) }
-    var hour by rememberSaveable { mutableStateOf(editing?.at?.atZone(zone())?.hour ?: 16) }
-    var minute by rememberSaveable { mutableStateOf(editing?.at?.atZone(zone())?.minute ?: 0) }
+    var date by rememberSaveable(stateSaver = LocalDateSaver) { mutableStateOf(wasDate) }
+    var hour by rememberSaveable { mutableStateOf(wasHour) }
+    var minute by rememberSaveable { mutableStateOf(wasMinute) }
     var error by remember { mutableStateOf<String?>(null) }
     // المحاولة: معرّف السجل + الحارس. الاتنين بيتحفظوا مع الدوران، فدوسة تانية بعد
     // الدوران بتكتب نفس المستند بدل ما تعمل حجز تاني (المعرّف كان `newId` جوه الضغطة).
     val attempt = rememberWriteAttemptFor(editing?.id, "bk")
+
+    // «فيه بيانات مش محفوظة»: مفتاح الرجوع و«إلغاء» مايرموش شغل الدكتور.
+    // فورم فاضي بيقفل على طول، وفورم فيه أي إدخال بيسأل الأول: «قفل» ولا «كمّل».
+    // قبل كده الرجوع كان بيمسح الفورم وكل اللي فيه من غير سؤال — مريض واقف
+    // قدام الدكتور ومكتوب اسمه ورقمه، والدوسة الغلط بترجّع الصفحة.
+    val guard = rememberDirtyGuard(
+        wasPatient to patientId,
+        "" to query,
+        "" to newName,
+        "" to newPhone,
+        wasAddress to address,
+        wasNotes to notes,
+        wasService to serviceName,
+        wasPrice to servicePrice,
+        wasDiscount to discountText,
+        wasDate to date,
+        wasHour to hour,
+        wasMinute to minute,
+    )
     var saving by rememberSaveable { mutableStateOf(false) }
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
     // منتقي التاريخ والوقت بتوعنا: منتقي أندرويد بيرسم اسم الشهر بلغة الجهاز
@@ -1227,7 +1257,7 @@ private fun BookingFormDialog(
         }
     }
 
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = { guard.close(onClose) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = p.surface) {
             Column(Modifier.fillMaxSize().imePadding()) {
                 Column(
@@ -1389,7 +1419,9 @@ private fun BookingFormDialog(
                     )
                 }
                 Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = onClose, modifier = Modifier.weight(1f)) { Text("إلغاء") }
+                    // «إلغاء» جنب «حفظ» بتتضرب بالغلط، واللي هيضيع اسم ورقم وموعد مريض
+                    // واقف قدام الدكتور. نفس السؤال بتاع الرجوع.
+                    TextButton(onClick = { guard.close(onClose) }, modifier = Modifier.weight(1f)) { Text("إلغاء") }
                     Button(onClick = { save() }, modifier = Modifier.weight(2f), enabled = !saving) {
                         Text(if (editing != null) "حفظ التعديل" else "حفظ الحجز")
                     }
@@ -1413,6 +1445,9 @@ private fun BookingFormDialog(
             onPick = { h, mm -> hour = h; minute = mm; timeOpen = false }
         )
     }
+
+    // الحوار ده بعد الفورم في الشجرة، فبيظهر فوقه — مش تحته.
+    UnsavedChangesDialog(guard) { onClose() }
 
     if (pickerOpen) {
         ServicePickerDialog(

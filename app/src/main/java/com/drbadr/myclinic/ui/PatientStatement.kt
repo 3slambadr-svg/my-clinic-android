@@ -80,7 +80,9 @@ fun PatientStatement(state: AppState, patientId: String, modifier: Modifier = Mo
                         Text(Fmt.date(line.at), Modifier.weight(1.1f), style = MaterialTheme.typography.bodyMedium)
                         Text(line.text, Modifier.weight(2.4f), style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            (if (line.charge) "+" else "−") + money.text(line.amount),
+                            // نوع السطر هو اللي بيقول الاتجاه (زيارة بتحمّل، دفعة/خصم بينزلوا)
+                            // واللون بيأكد — مفيش «+» ولا «−» قبل المبلغ.
+                            money.text(line.amount),
                             Modifier.weight(1.2f),
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (line.charge) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary

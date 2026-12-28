@@ -40,6 +40,8 @@ import com.drbadr.myclinic.ui.rememberWriteAttemptFor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import com.drbadr.myclinic.ui.UnsavedChangesDialog
+import com.drbadr.myclinic.ui.rememberDirtyGuard
 
 /** رقم المبلغ زي ما بيتكتب في الخانة: 350 مش «350 ج.م» و350.5 مش «350.50». */
 internal fun plainAmount(v: Double): String =
@@ -100,9 +102,16 @@ internal fun ExpenseDialog(
     var line by remember { mutableStateOf<String?>(null) }
     // المصروف فلوس خارجة: معرّف واحد للمحاولة + حارس، بيتحفظوا مع الدوران.
     val attempt = rememberWriteAttemptFor(editing?.id, "ex")
+    var saving by remember { mutableStateOf(false) }
 
+    val guard = rememberDirtyGuard(
+        (editing?.type?.takeIf { it.isNotBlank() } ?: cats.firstOrNull() ?: "أخرى") to cat,
+        (editing?.let { plainAmount(it.amount) } ?: "") to amount,
+        Fmt.date(editing?.at ?: Instant.now()) to dateText,
+        (editing?.note ?: "") to note,
+    )
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { guard.close(onClose) },
         title = { Text(if (editing == null) "مصروف جديد" else "تعديل المصروف") },
         text = {
             Column {
@@ -192,11 +201,12 @@ internal fun ExpenseDialog(
             TextButton(onClick = {
                 // المصروف فلوس خارجة: معرّف واحد للمحاولة، ودوسة مزدوجة مش مصروفين.
                 if (!attempt.begin()) return@TextButton
+                saving = true
                 val v = Fmt.amount(amount)
                 val day = parseDayText(dateText)
                 when {
-                    v == null || v <= 0.0 -> { attempt.end(); line = "المبلغ لازم يبقى رقم أكبر من صفر" }
-                    day == null -> { attempt.end(); line = "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026" }
+                    v == null || v <= 0.0 -> { attempt.end(); saving = false; line = "المبلغ لازم يبقى رقم أكبر من صفر" }
+                    day == null -> { attempt.end(); saving = false; line = "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026" }
                     else -> {
                         val at = day.atStartOfDay(ZoneId.systemDefault()).toInstant()
                         val rec = Expense(
@@ -217,10 +227,11 @@ internal fun ExpenseDialog(
                         if (ok) onSaved(if (editing == null) "المصروف اتسجل" else "المصروف اتعدّل")
                     }
                 }
-            }) { Text(if (editing == null) "حفظ" else "حفظ التعديل") }
+            }, enabled = !saving) { Text(if (editing == null) "حفظ" else "حفظ التعديل") }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }
     )
+    UnsavedChangesDialog(guard) { onClose() }
 }
 
 /**

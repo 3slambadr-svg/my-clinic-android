@@ -913,6 +913,22 @@ class Money(private val repo: ClinicRepo) {
             else -> "متصفّي"
         }
 
+        /**
+         * صافي زيارة للعرض: السالب مش سعر — ده سطر خصم قديم (زيارة بسعر سالب)،
+         * وبيتكتب «خصم 1,000 ج.م». من غير الكلمة دي كان بيطلع «1,000 ج.م» كأنه خدمة.
+         */
+        fun visitNetText(piasters: Long): String =
+            if (piasters < 0L) "خصم " + textOf(-piasters) else textOf(piasters)
+
+        /**
+         * حساب الاستور: «يتبقى X» أو «دفعت زيادة X» — **العنوان** بيتغيّر مع الرقم.
+         * قبل كده كان العنوان «يتبقى» والرقم موجب والملاحظة الصغيرة «دفعت زيادة»،
+         * فالخلية كانت بتقول حاجتين متضادتين.
+         */
+        fun storeLeftText(piasters: Long): Pair<String, String> =
+            if (piasters < 0L) "دفعت زيادة" to textOf(-piasters)
+            else "يتبقى" to textOf(piasters)
+
         /** نفس المبلغ من غير «ج.م» — للحقول اللي بتتكتب. */
         fun plainOf(piasters: Long): String {
             val abs = if (piasters < 0L) -piasters else piasters

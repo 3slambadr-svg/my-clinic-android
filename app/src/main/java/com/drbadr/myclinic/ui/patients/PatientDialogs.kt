@@ -38,6 +38,8 @@ import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.rememberWriteAttempt
 import java.time.Instant
 import java.time.LocalDate
+import com.drbadr.myclinic.ui.UnsavedChangesDialog
+import com.drbadr.myclinic.ui.rememberDirtyGuard
 
 private fun newId(prefix: String): String = com.drbadr.myclinic.core.newId(prefix)
 
@@ -88,8 +90,13 @@ fun AddVisitDialog(
     val net = Math.round(Math.max(0.0, gross - disc) * 100.0) / 100.0
     // الزيارة بتتحسب على حساب المريض: معرّف واحد للمحاولة، ودوسة تانية مش زيارة تانية.
     val attempt = rememberWriteAttempt("v")
+    var saving by remember { mutableStateOf(false) }
+    val guard = rememberDirtyGuard(
+        emptySet<String>() to picked.value,
+        "" to discText,
+    )
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { guard.close(onClose) },
         title = { Text("زيارة / خدمة") },
         text = {
             Column {
@@ -121,7 +128,7 @@ fun AddVisitDialog(
                                 " على الزيارة و" + Fmt.money(Math.round((disc - gross) * 100.0) / 100.0) +
                                 " هتتخصم من حساب المريض القديم."
                         else
-                            "الخدمات " + Fmt.money(gross) + " − خصم " + Fmt.money(disc) +
+                            "الخدمات " + Fmt.money(gross) + " بعد خصم " + Fmt.money(disc) +
                                 " = " + Fmt.money(net),
                         Modifier.padding(top = 4.dp),
                         style = MaterialTheme.typography.bodyMedium,
@@ -135,6 +142,7 @@ fun AddVisitDialog(
                 // معرّف الزيارة + حارس: الزيارة بتتحسب على المريض، فدوسة مزدوجة كانت
                 // بتسجّل زيارتين وتضاعف اللي عليه.
                 if (!attempt.begin()) return@TextButton
+                saving = true
                 val lines = services.filter { it.id in picked.value }
                     .map { VisitLine(it.id, it.name, it.price) }
                 // الحارس المحلي: بيقول أي سبب بالاسم (بنود أكتر من الحد، كمية مش 1،
@@ -143,7 +151,7 @@ fun AddVisitDialog(
                 val draft = Visit(newId("v"), patient.id, Instant.now(), lines, discount = disc, priceOverride = net)
                 val refusal = visitWriteRefusal(draft, services, allowed)
                 if (lines.isEmpty()) {
-                    attempt.end()
+                    attempt.end(); saving = false
                     onDone("اختار خدمة واحدة على الأقل")
                 } else if (refusal != null) {
                     onDone(refusal)
@@ -154,10 +162,11 @@ fun AddVisitDialog(
                     onDone("الزيارة اتسجلت")
                     onClose()
                 }
-            }) { Text("حفظ") }
+            }, enabled = !saving) { Text("حفظ") }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }
     )
+    UnsavedChangesDialog(guard) { onClose() }
 }
 
 /** «+ دفعة»: مبلغ وطريقة دفع، ومين سجّلها من الحساب الداخل. */
@@ -179,8 +188,13 @@ fun AddPaymentDialog(
     // معرّف الدفعة + حارس: الحوار ده كان بيولّد `newId("pay")` جوه الضغطة ومن غير أي
     // حارس — دوسة مزدوجة على «حفظ» كانت بتسجّل دفعتين.
     val attempt = rememberWriteAttempt("pay")
+    var saving by remember { mutableStateOf(false) }
+    val guard = rememberDirtyGuard(
+        "" to amount,
+        PayMethod.CASH to method,
+    )
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { guard.close(onClose) },
         title = { Text("دفعة") },
         text = {
             Column {
@@ -197,19 +211,21 @@ fun AddPaymentDialog(
         confirmButton = {
             TextButton(onClick = {
                 if (!attempt.begin()) return@TextButton
+                saving = true
                 val v = Fmt.amount(amount)
                 if (v == null || v <= 0.0) {
-                    attempt.end()
+                    attempt.end(); saving = false
                     onDone("المبلغ لازم يبقى أكبر من صفر")
                 } else {
                     val r = repo.addPayment(Payment(attempt.id, patient.id, v, method, Instant.now(), recordedBy))
                     onDone("الدفعة: " + receiptLine(r))
                     onClose()
                 }
-            }) { Text("حفظ") }
+            }, enabled = !saving) { Text("حفظ") }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }
     )
+    UnsavedChangesDialog(guard) { onClose() }
 }
 
 /** «+ خصم»: مبلغ وملاحظة، والتاريخ يوم النهاردة زي الصفحة. */
@@ -229,8 +245,13 @@ fun AddDiscountDialog(
     var note by remember { mutableStateOf("") }
     // نفس القاعدة على الخصم: معرّف واحد للمحاولة، ودوسة تانية مش خصم تاني.
     val attempt = rememberWriteAttempt("disc")
+    var saving by remember { mutableStateOf(false) }
+    val guard = rememberDirtyGuard(
+        "" to amount,
+        "" to note,
+    )
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { guard.close(onClose) },
         title = { Text("خصم") },
         text = {
             Column {
@@ -241,9 +262,10 @@ fun AddDiscountDialog(
         confirmButton = {
             TextButton(onClick = {
                 if (!attempt.begin()) return@TextButton
+                saving = true
                 val v = Fmt.amount(amount)
                 if (v == null || v <= 0.0) {
-                    attempt.end()
+                    attempt.end(); saving = false
                     onDone("المبلغ لازم يبقى أكبر من صفر")
                 } else {
                     val now = Instant.now()
@@ -260,10 +282,11 @@ fun AddDiscountDialog(
                     onDone("الخصم: " + receiptLine(r))
                     onClose()
                 }
-            }) { Text("حفظ") }
+            }, enabled = !saving) { Text("حفظ") }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }
     )
+    UnsavedChangesDialog(guard) { onClose() }
 }
 
 /** «+ متابعة»: فترات القديم + تاريخ بإيدك، و everyDays عشان التكرار يفضل زي ما هو. */
@@ -282,8 +305,14 @@ fun AddFollowUpDialog(
     // متابعتين، وكل واحدة بمعرّف مختلف — يعني الطابور كان بيشيل الاتنين كمان،
     // والاتنين يتكتبوا لما النت يرجع.
     val attempt = rememberWriteAttempt("fu")
+    // والقفل: من أول ما الكتابة تبدأ لحد ما تخلص، الزرار مش بيتداس تاني.
+    var saving by remember { mutableStateOf(false) }
+    val guard = rememberDirtyGuard(
+        "" to manual,
+        7 to days,
+    )
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { guard.close(onClose) },
         title = { Text("متابعة") },
         text = {
             Column {
@@ -307,6 +336,7 @@ fun AddFollowUpDialog(
         confirmButton = {
             TextButton(onClick = {
                 if (!attempt.begin()) return@TextButton
+                saving = true
                 val due = parseDay(manual) ?: LocalDate.now().plusDays(days.toLong())
                 val r = repo.addFollowUp(
                     FollowUp(
@@ -318,14 +348,14 @@ fun AddFollowUpDialog(
                         everyDays = days
                     )
                 )
-                // مفيش كتابة: الباب يتفتح تاني للمحاولة، ومش بنقول «اتسجلت».
-                if (r.state == WriteState.FAILED) attempt.end()
+                if (r.state == WriteState.FAILED) { attempt.end(); saving = false }
                 onDone("المتابعة: " + receiptLine(r))
                 onClose()
-            }) { Text("حفظ") }
+            }, enabled = !saving) { Text("حفظ") }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }
     )
+    UnsavedChangesDialog(guard) { onClose() }
 }
 
 /** «تعديل الفلوس» على آخر زيارة: السعر والخصم، استبدال بالسجل مش إضافة. */
@@ -406,8 +436,12 @@ fun EditPaymentDialog(
     val newAmount = numberOf(amountText)
 
     if (!asking) {
+        val guard = rememberDirtyGuard(
+            payment.amount to numberOf(amountText),
+            payment.method to method,
+        )
         AlertDialog(
-            onDismissRequest = onClose,
+            onDismissRequest = { guard.close(onClose) },
             title = { Text("تعديل دفعة") },
             text = {
                 Column {
@@ -425,8 +459,9 @@ fun EditPaymentDialog(
                     }
                 }) { Text("كمّل") }
             },
-            dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }
         )
+        UnsavedChangesDialog(guard) { onClose() }
         return
     }
 
@@ -473,8 +508,11 @@ fun EditDiscountDialog(
     val newAmount = numberOf(amountText)
 
     if (!asking) {
+        val guard = rememberDirtyGuard(
+            discount.amount to numberOf(amountText),
+        )
         AlertDialog(
-            onDismissRequest = onClose,
+            onDismissRequest = { guard.close(onClose) },
             title = { Text("تعديل خصم") },
             text = {
                 Column {
@@ -491,8 +529,9 @@ fun EditDiscountDialog(
                     }
                 }) { Text("كمّل") }
             },
-            dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }
         )
+        UnsavedChangesDialog(guard) { onClose() }
         return
     }
 
@@ -529,8 +568,14 @@ fun EditPatientDialog(
     var phone by remember { mutableStateOf(patient.phone) }
     var address by remember { mutableStateOf(patient.address) }
     var note by remember { mutableStateOf(patient.note) }
+    val guard = rememberDirtyGuard(
+        patient.name to name,
+        patient.phone to phone,
+        patient.address to address,
+        patient.note to note,
+    )
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { guard.close(onClose) },
         title = { Text("تعديل البيانات") },
         text = {
             Column {
@@ -558,8 +603,9 @@ fun EditPatientDialog(
                 }
             }) { Text("حفظ") }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }
     )
+    UnsavedChangesDialog(guard) { onClose() }
 }
 
 /**

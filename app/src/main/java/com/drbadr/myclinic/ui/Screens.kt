@@ -1042,8 +1042,14 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
     var line by remember { mutableStateOf<String?>(null) }
     // معرّف المصروف + حارس: نفس قاعدة حوار المصروف في شاشة المصروفات.
     val attempt = rememberWriteAttempt("ex")
+    var saving by remember { mutableStateOf(false) }
+    val guard = rememberDirtyGuard(
+        "" to category,
+        "" to amount,
+        "" to note,
+    )
     AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { guard.close(onClose) },
         title = { Text("مصروف جديد") },
         text = {
             Column {
@@ -1064,10 +1070,11 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
             TextButton(onClick = {
                 // نفس القاعدة: معرّف واحد للمحاولة، ودوسة مزدوجة مش مصروفين.
                 if (!attempt.begin()) return@TextButton
+                saving = true
                 val v = Fmt.amount(amount)
                 when {
-                    category.isBlank() -> { attempt.end(); line = "اكتب التصنيف — المصروف من غير تصنيف مابينفعش" }
-                    v == null || v <= 0.0 -> { attempt.end(); line = "المبلغ لازم يبقى رقم أكبر من صفر" }
+                    category.isBlank() -> { attempt.end(); saving = false; line = "اكتب التصنيف — المصروف من غير تصنيف مابينفعش" }
+                    v == null || v <= 0.0 -> { attempt.end(); saving = false; line = "المبلغ لازم يبقى رقم أكبر من صفر" }
                     else -> {
                         val now = java.time.Instant.now()
                         val r = state.repo.addExpense(
@@ -1083,10 +1090,11 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
                         }
                     }
                 }
-            }) { Text("احفظ") }
+            }, enabled = !saving) { Text("احفظ") }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = { guard.close(onClose) }) { Text("إلغاء") } }
     )
+    UnsavedChangesDialog(guard) { onClose() }
 }
 
 @Composable

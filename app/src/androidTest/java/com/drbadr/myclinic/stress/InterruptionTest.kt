@@ -24,16 +24,24 @@ import org.junit.Test
  */
 class InterruptionTest : ClinicStressBase() {
 
+    /** دوسات رجوع ورا بعض لحد ما حوار «فيه بيانات مش محفوظة» يظهر (الكيبورد بياكل الأولى). */
+    private fun backUntilConfirm(maxPresses: Int = 3): Boolean {
+        var presses = 0
+        while (presses < maxPresses) {
+            pressBack()
+            presses++
+            rule.waitForIdle()
+            if (exists(hasText("فيه بيانات مش محفوظة"))) return true
+        }
+        return false
+    }
+
     @Test
-    fun backOnHalfFilledFormLeavesNoGhost() {
+    fun backOnEmptyFormClosesItAtOnce() {
         openBookings()
         val before = counter("محجوز")
 
         openBookingForm()
-        pickPatient()
-        rule.onAllNodes(hasTestTag("booking_new_name")).onFirst().performTextInput("777")
-        rule.waitForIdle()
-
         // الفورم لازم يكون مفتوح قبل ما ندوس رجوع. لو مافتحش، الدوسة بتقيس حاجة
         // تانية خالص وwaitFormClosed بترجع true على فورم مقفول أصلاً — يعني
         // الاختبار يعدّي وهو ماقاسش حاجة.
@@ -41,21 +49,69 @@ class InterruptionTest : ClinicStressBase() {
             "فورم الحجز مافتحش، فالرجوع ده ماقاسش الفورم. الاختبار بيقيس الفورم مش نفسه.",
             formOpen()
         )
-        // الكيبورد بياكل أول رجوع (أو أول اتنين) — اللوج من #185.
+
+        // فورم فاضي: الرجوع يقفل على طول، من غير سؤال. السؤال على فورم فاضي
+        // إزعاج — الدكتور ماعنده حاجة يخاف عليها.
         backOutOfForm()
-        val closed = waitFormClosed(10_000)
         assertTrue(
-            "مفتاح الرجوع ماقفلش فورم الحجز — الفورم لسه على الشاشة، والوحيد اللي بيقفله " +
-                "هو زرار «إلغاء» بتاع التطبيق.",
-            closed
+            "مفتاح الرجوع على فورم فاضي ماقفلهوش، أو سأل سؤال مالوش لازمة. الفورم لسه " +
+                "على الشاشة بعد دوسات الرجوع.",
+            waitFormClosed(10_000)
+        )
+        assertEquals(
+            "الرجوع على فورم فاضي سجل حجز: «محجوز» $before → ${counter("محجوز")}.",
+            before,
+            counter("محجوز")
+        )
+    }
+
+    @Test
+    fun backOnHalfFilledFormAsksAndContinueKeepsTheText() {
+        openBookings()
+        val before = counter("محجوز")
+
+        openBookingForm()
+        pickPatient()
+        rule.onAllNodes(hasTestTag("booking_new_name")).onFirst().performTextInput("777")
+        rule.waitForIdle()
+        assertTrue(
+            "فورم الحجز مافتحش، فالرجوع ده ماقاسش الفورم. الاختبار بيقيس الفورم مش نفسه.",
+            formOpen()
         )
 
-        val after = counter("محجوز")
+        // نصّه متكتب: الرجوع بيسأل. قبل الإصلاح كان بيقفل ويرمي الاسم والرقم
+        // اللي الدكتور كتبهم قدام المريض.
+        assertTrue(
+            "الرجوع على فورم فيه اسم ورقم ماسألش: مفيش «فيه بيانات مش محفوظة» بعد ٣ دوسات " +
+                "رجوع، والفورم " + (if (formOpen()) "لسه مفتوح (اتقفل من غير سؤال برضه؟)" else "اتقفل"),
+            backUntilConfirm()
+        )
+
+        // «كمّل»: الفورم يفضل مفتوح، والنص مكانه.
+        rule.onAllNodes(hasText("كمّل") and hasClickAction()).onFirst().performClick()
+        rule.waitForIdle()
+        assertTrue("«كمّل» قفل الفورم — المفروض يرجّع الدكتور للفورم زي ما هو.", formOpen())
         assertEquals(
-            "الرجوع على فورم نصّه مكتوب سجل حجز برضه: «محجوز» $before → $after. " +
+            "«كمّل» رجّع الفورم بس ضيّع اللي مكتوب: خانة الاسم فيها «${textOfTag("booking_new_name")}» مش «777».",
+            "777",
+            textOfTag("booking_new_name")
+        )
+
+        // «قفل»: يقفل ومفيش حجز شبح.
+        assertTrue(
+            "بعد «كمّل»، الرجوع التاني ماسألش تاني — يعني السؤال مرة واحدة بس.",
+            backUntilConfirm()
+        )
+        rule.onAllNodes(hasText("قفل") and hasClickAction()).onFirst().performClick()
+        assertTrue(
+            "«قفل» في حوار البيانات المش محفوظة ماقفلش الفورم.",
+            waitFormClosed(10_000)
+        )
+        assertEquals(
+            "القفل بعد السؤال سجل حجز برضه: «محجوز» $before → ${counter("محجوز")}. " +
                 "ده سجل شبح — المستخدم مادوسش حفظ.",
             before,
-            after
+            counter("محجوز")
         )
 
         // والفورم لما يتفتح تاني لازم يفتح فاضي: نص المحاولة اللي اتلغت مش ملك الحجز الجاي.
@@ -66,6 +122,93 @@ class InterruptionTest : ClinicStressBase() {
             "الفورم اتفتح تاني وفيه نص المحاولة القديمة (الاسم: «$name»، البحث: «$search»). " +
                 "الحجز الجاي ممكن يتسجل على مريض المستخدم ماختارهوش المرة دي.",
             name.isNullOrBlank() && search.isNullOrBlank()
+        )
+    }
+
+    @Test
+    fun cancelOnHalfFilledFormAsksAndContinueKeepsTheText() {
+        openBookings()
+        val before = counter("محجوز")
+
+        openBookingForm()
+        pickPatient()
+        rule.onAllNodes(hasTestTag("booking_new_name")).onFirst().performTextInput("888")
+        rule.waitForIdle()
+        assertTrue(
+            "فورم الحجز مافتحش، فدوسة «إلغاء» دي ماقاستش الفورم.",
+            formOpen()
+        )
+
+        // «إلغاء» جنب «حفظ» — دوسة غلط واحدة على فورم فيه اسم ورقم مريض.
+        rule.onAllNodes(hasText("إلغاء") and hasClickAction()).onFirst().performClick()
+        rule.waitForIdle()
+        assertTrue(
+            "«إلغاء» على فورم فيه اسم ورقم قفل من غير سؤال: مفيش «فيه بيانات مش محفوظة»، " +
+                "والفورم " + (if (formOpen()) "لسه مفتوح" else "اتقفل والاسم ضاع"),
+            exists(hasText("فيه بيانات مش محفوظة"))
+        )
+
+        rule.onAllNodes(hasText("كمّل") and hasClickAction()).onFirst().performClick()
+        rule.waitForIdle()
+        assertTrue("«كمّل» بعد «إلغاء» قفل الفورم.", formOpen())
+        assertEquals(
+            "«كمّل» بعد «إلغاء» رجّع الفورم وضيّع النص: «${textOfTag("booking_new_name")}» مش «888».",
+            "888",
+            textOfTag("booking_new_name")
+        )
+
+        // وبعدين «إلغاء» تاني و«قفل»: يقفل ومفيش حجز شبح.
+        rule.onAllNodes(hasText("إلغاء") and hasClickAction()).onFirst().performClick()
+        rule.waitForIdle()
+        assertTrue(
+            "«إلغاء» التاني ماسألش — يعني السؤال مرة واحدة بس.",
+            exists(hasText("فيه بيانات مش محفوظة"))
+        )
+        rule.onAllNodes(hasText("قفل") and hasClickAction()).onFirst().performClick()
+        assertTrue("«قفل» بعد «إلغاء» ماقفلش الفورم.", waitFormClosed(10_000))
+        assertEquals(
+            "الإلغاء بعد السؤال سجل حجز: «محجوز» $before → ${counter("محجوز")}.",
+            before,
+            counter("محجوز")
+        )
+    }
+
+    @Test
+    fun cancelOnHalfFilledPaymentAsksAndKeepsTheAmount() {
+        openPayments()
+        openPaymentDialog()
+        rule.onAllNodes(hasTestTag("payment_amount")).onFirst().performTextReplacement("64")
+        rule.waitForIdle()
+
+        // «إلغاء» على دفعة فيها مبلغ: الدكتور بياخد فلوس من مريض وبيتصل تليفون.
+        rule.onAllNodes(hasTestTag("payment_cancel")).onFirst().performClick()
+        rule.waitForIdle()
+        assertTrue(
+            "«إلغاء» على شاشة دفعة فيها مبلغ قفل من غير سؤال: مفيش «فيه بيانات مش محفوظة»، " +
+                "والمبلغ " + (if (exists(hasTestTag("payment_amount"))) "لسه على الشاشة" else "ضاع"),
+            exists(hasText("فيه بيانات مش محفوظة"))
+        )
+
+        rule.onAllNodes(hasText("كمّل") and hasClickAction()).onFirst().performClick()
+        rule.waitForIdle()
+        assertTrue("«كمّل» قفل شاشة الدفعة.", exists(hasTestTag("payment_amount")))
+        assertEquals(
+            "«كمّل» رجّع الشاشة وضيّع المبلغ: «${textOfTag("payment_amount")}» مش «64».",
+            "64",
+            textOfTag("payment_amount")
+        )
+
+        rule.onAllNodes(hasTestTag("payment_cancel")).onFirst().performClick()
+        rule.waitForIdle()
+        assertTrue(
+            "«إلغاء» التاني ماسألش — يعني السؤال مرة واحدة بس.",
+            exists(hasText("فيه بيانات مش محفوظة"))
+        )
+        rule.onAllNodes(hasText("قفل") and hasClickAction()).onFirst().performClick()
+        rule.waitForIdle()
+        assertTrue(
+            "«قفل» ماقفلش شاشة الدفعة.",
+            !exists(hasTestTag("payment_amount"))
         )
     }
 

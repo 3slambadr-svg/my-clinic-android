@@ -101,7 +101,7 @@ fun PatientStatementCard(rows: List<StatementRow>, balance: Double) {
                     // سطر الخصم تحت البيان زي الصفحة: البنود إجماليها كام، والخصم كام
                     if (r.discount > 0.0) {
                         Text(
-                            "الخدمات " + Fmt.money(r.gross) + " − خصم " + Fmt.money(r.discount),
+                            "الخدمات " + Fmt.money(r.gross) + " بعد خصم " + Fmt.money(r.discount),
                             style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
                             color = p.muted
                         )
