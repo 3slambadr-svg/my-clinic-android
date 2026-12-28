@@ -25,6 +25,13 @@ def strip(src: str) -> str:
             j = src.find('"""', i + 3)
             i = n if j < 0 else j + 3
             out.append('""')
+        elif c == '`':
+            # أسماء الدوال بين backticks في كوتلن (اسم التست) ممكن تحتوي ' أو " أو { —
+            # والسكانر كان بيقرا اللي جوه على إنه char literal أو نص، فيختل التوازن
+            # ويفشل على كود سليم. الاسم كله بيتشال.
+            j = src.find('`', i + 1)
+            i = n if j < 0 else j + 1
+            out.append('``')
         elif c == '"':
             i += 1
             while i < n:
