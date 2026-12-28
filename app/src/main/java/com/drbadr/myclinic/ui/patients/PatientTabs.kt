@@ -115,7 +115,9 @@ fun PatientTabs(
                 // **الزيادة المدفوعة سطر باسمها** (قراره ٢٩/١٢): كانت بتتحسب وتختفي في
                 // الرصيد كـcredit، والدفعتين اللي عملوها ماكانوش بيتقالوا. دلوقتي بتتعرض
                 // كبند مستقل، ومابتتخصمش من مديونية زيارة تانية — القرار قراره.
-                Money.visitCreditLines(patient.id).forEach { c ->
+                // `visitCreditLines` على نسخة المستودع (زي `Money(repo)`)، مش على الـcompanion:
+                // الدالة بتقرا الدفعات والزيارات، فمحتاجة المستودع.
+                com.drbadr.myclinic.core.Money(state.repo).visitCreditLines(patient.id).forEach { c ->
                     Line(
                         left = Fmt.date(c.at),
                         mid = "زيادة مدفوعة على زيارة",

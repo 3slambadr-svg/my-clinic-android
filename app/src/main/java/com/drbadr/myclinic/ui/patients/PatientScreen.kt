@@ -159,7 +159,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
                 // **الزيادة المدفوعة ليها سطر** (قراره ٢٩/١٢): الرصيد كان بيمتصّها،
                 // وصفر صامت هو اللي خلّى الدفعة المضاعفة تفضل مستخبية. الرقم بيتعرض
                 // باسمه لحد ما يتفضّ، ومابيتخصمش من مديونية زيارة تانية.
-                val credits = com.drbadr.myclinic.core.Money(state.repo).visitCreditLines(patient.id)
+                val credits = com.drbadr.myclinic.core.Money(state.repo).visitCreditLines(patientId)
                 if (credits.isNotEmpty()) {
                     val total = credits.sumOf { it.excess }
                     Text(
