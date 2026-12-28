@@ -61,8 +61,6 @@ import java.util.concurrent.TimeUnit
 class TwoDevicePaymentTest {
 
     companion object {
-        private const val APP_NAME = "two-device-payment"
-
         @BeforeClass
         @JvmStatic
         fun offlineOnly() {
@@ -72,11 +70,15 @@ class TwoDevicePaymentTest {
                 .setProjectId("demo-clinic")
                 .setApiKey("offline-only")
                 .build()
-            val app = FirebaseApp.getApps(ctx).firstOrNull { it.name == APP_NAME }
-                ?: FirebaseApp.initializeApp(ctx, options, APP_NAME)
+            // The DEFAULT app, not a named one: FirestoreRepo without an injected db goes
+            // through Cloud.db(), which is FirebaseFirestore.getInstance() — the default app.
+            // A named app leaves the default uninitialised in the demo build (Cloud.configured
+            // is false there), so every write throws instead of queueing. That is exactly how
+            // the first run of this job died: the test failed and wrote no evidence at all.
+            if (FirebaseApp.getApps(ctx).isEmpty()) FirebaseApp.initializeApp(ctx, options)
             // The network is off before anything is written: this test is the street, not the lab.
             runCatching {
-                Tasks.await(FirebaseFirestore.getInstance(app).disableNetwork(), 30, TimeUnit.SECONDS)
+                Tasks.await(FirebaseFirestore.getInstance().disableNetwork(), 30, TimeUnit.SECONDS)
             }
         }
 
