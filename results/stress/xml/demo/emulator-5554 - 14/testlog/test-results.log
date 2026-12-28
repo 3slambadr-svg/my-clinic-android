@@ -13,24 +13,9 @@ INSTRUMENTATION_STATUS: class=com.drbadr.myclinic.states.AirplaneTest
 INSTRUMENTATION_STATUS: current=1
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
 INSTRUMENTATION_STATUS: numtests=7
-INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: الدفعة اتاخدت والراديو مقفول وهي **مش** على القرص. ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-<string name="queue">[{"collection":"patients","id":"p-airplane","uid":"uid-airplane","rev":1,"at":1798499925504,"fields":{"name":"منى","phone":"01000000000","address":"","notes":""}},{"collection":"visits","id":"v-airplane","uid":"u». اللي على الشاشة: [‹ رجوع, ملف المريض, تعديل البيانات, منى, 01000000000, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 300 ج.م, 28/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 100 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, كشف الحساب, عليه 100 ج.م, التاريخ, البيان]
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:213)
-
-INSTRUMENTATION_STATUS: stream=
-Error in theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(com.drbadr.myclinic.states.AirplaneTest):
-java.lang.AssertionError: الدفعة اتاخدت والراديو مقفول وهي **مش** على القرص. ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-<string name="queue">[{"collection":"patients","id":"p-airplane","uid":"uid-airplane","rev":1,"at":1798499925504,"fields":{"name":"منى","phone":"01000000000","address":"","notes":""}},{"collection":"visits","id":"v-airplane","uid":"u». اللي على الشاشة: [‹ رجوع, ملف المريض, تعديل البيانات, منى, 01000000000, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 300 ج.م, 28/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 100 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, كشف الحساب, عليه 100 ج.م, التاريخ, البيان]
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:213)
-
+INSTRUMENTATION_STATUS: stream=.
 INSTRUMENTATION_STATUS: test=theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk
-INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_STATUS: class=com.drbadr.myclinic.states.AnimationsOffTest
 INSTRUMENTATION_STATUS: current=2
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
@@ -122,18 +107,9 @@ INSTRUMENTATION_STATUS: test=aPaymentThatCannotReachTheDiskIsNeverSilent
 INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_RESULT: stream=
 
-Time: 108.719
-There was 1 failure:
-1) theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(com.drbadr.myclinic.states.AirplaneTest)
-java.lang.AssertionError: الدفعة اتاخدت والراديو مقفول وهي **مش** على القرص. ملف الطابور: «<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-<string name="queue">[{"collection":"patients","id":"p-airplane","uid":"uid-airplane","rev":1,"at":1798499925504,"fields":{"name":"منى","phone":"01000000000","address":"","notes":""}},{"collection":"visits","id":"v-airplane","uid":"u». اللي على الشاشة: [‹ رجوع, ملف المريض, تعديل البيانات, منى, 01000000000, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 300 ج.م, 28/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 100 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, كشف الحساب, عليه 100 ج.م, التاريخ, البيان]
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk(AirplaneTest.kt:213)
+Time: 75.269
 
-FAILURES!!!
-Tests run: 7,  Failures: 1
+OK (7 tests)
 
 
 INSTRUMENTATION_CODE: -1
