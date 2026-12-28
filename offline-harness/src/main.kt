@@ -625,6 +625,61 @@ fun main() {
     pcheck("clinic.missing_doc_keeps_the_list", rw.expenseCats().toString(), "[سفر]")
 
 
+    // ---------------------------------------------------------------- L
+    // التحديث اللحظي: الشاشة المفتوحة بتمشي على السحابة، والمستمع بيتقفل في الخلفية.
+    //
+    // اللي بيتقاس هنا حاجة واحدة بعينها: **الحجز الممسوح على الصفحة** — أخطر حالة في
+    // التطبيق كله، لأن الصف اللي بيفضل على الشاشة بيتكتب تاني بضغطة واحدة من غير مريض.
+    // واللي بيتقاس كمان: الدفعة اللي في الطابور مابتهربش من الشاشة لما السحابة ترد،
+    // والمستمعين بيتقفلوا فعلاً في الخلفية (مش بيتنادى عليهم وخلاص).
+    // ---------------------------------------------------------------- Y
+    // اللي مفيش في Q: النافذة (اللي بره النافذة مابيتشالشش)، والخلفية (المستمعين
+    // بيتشالوا فعلاً)، والرجوع (أول لقطة بتشيل اللي اتمسح وهو بره).
+    hdr("Y", "background closes the listeners, and the return reconciles the window")
+    FakeServer.reset(); Outbox.clear()
+    val yToday = LocalDate.now()
+    seed("patients/p1", "name" to "سارة", "phone" to "0100", "createdAt" to at.toString())
+    seed("bookings/bk-today", "patientId" to "p1", "patientName" to "سارة",
+        "date" to yToday.toString(), "time" to "17:30", "status" to "booked", "price" to 300.0)
+    seed("bookings/bk-old", "patientId" to "p1", "patientName" to "سارة",
+        "date" to yToday.minusDays(30).toString(), "time" to "17:30", "status" to "done", "price" to 300.0)
+    val ry = FirestoreRepo("uid-doctor", readOnly = false)
+    var yBumps = 0
+    ry.onLiveChange = { yBumps++ }
+    ry.loadAll { _, _ -> }
+    pcheck("bg.one_listener_per_window", FakeServer.listeners.count { it.active }.toString(), LIVE_WINDOWS.size.toString())
+    pcheck("bg.windowed_listeners", FakeServer.listeners.count { it.active && it.field != null }.toString(),
+        LIVE_WINDOWS.count { it.field != null }.toString())
+    pcheck("bg.history_is_in_the_mirror", ry.bookings().size.toString(), "2")
+
+    // التطبيق رايح للخلفية: كل مستمع بيتشال فعلاً (مش نداء وخلاص)، ومفيش قراءة.
+    ry.pauseLive()
+    pcheck("bg.every_listener_is_removed", FakeServer.listeners.count { it.active }.toString(), "0")
+    val yBefore = yBumps
+    seed("bookings/bk-away", "patientId" to "p1", "patientName" to "سارة",
+        "date" to yToday.toString(), "time" to "18:00", "status" to "booked", "price" to 0.0)
+    FakeServer.notify("$CLINIC/bookings")
+    pcheck("bg.no_redraw_while_paused", if (yBumps == yBefore) "silent" else "bumped", "silent")
+    pcheck("bg.mirror_untouched_while_paused", ry.bookings().any { it.id == "bk-away" }.toString(), "false")
+
+    // الرجوع: المستمعين بيفتحوا تاني، وأول لقطة بتحط اللي وصل وهو بره.
+    ry.resumeLive()
+    pcheck("fg.every_listener_reopens", FakeServer.listeners.count { it.active }.toString(), LIVE_WINDOWS.size.toString())
+    pcheck("fg.arrived_while_away_arrives_on_return", ry.bookings().any { it.id == "bk-away" }.toString(), "true")
+
+    // واتمسح وهو في الخلفية: أول لقطة مابتجيبش حدث حذف — بتحط الحاضر بس. الشيل هو
+    // اللي بيشيله، وإلا الصف يفضل على الشاشة ويتكتب تاني بضغطة.
+    ry.pauseLive()
+    FakeServer.docs.remove("$CLINIC/bookings/bk-away")
+    ry.resumeLive()
+    pcheck("fg.deleted_while_away_leaves_on_return", ry.bookings().any { it.id == "bk-away" }.toString(), "false")
+
+    // والنافذة حد: الحجز القديم مش في نتيجة المستمع، فمابيتشالشش من الشاشة بالغلط.
+    // (ده اللي بيمنع النافذة إنها تبقى مسح جماعي لتاريخ العيادة.)
+    pcheck("fg.history_outside_the_window_is_kept", ry.bookings().any { it.id == "bk-old" }.toString(), "true")
+    pcheck("fg.todays_booking_is_still_there", ry.bookings().any { it.id == "bk-today" }.toString(), "true")
+    ry.reset()
+
     // ---------------------------------------------------------------- CROSS
     val crossFailures = crossFrontEnd()
 

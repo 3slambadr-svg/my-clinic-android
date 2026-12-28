@@ -35,6 +35,11 @@ K  booking deleted on the web + offline status change -> ghost doc {status,doneA
 L  queued payment + loadAll online                    -> record disappears from the screen, queue keeps it
 M  replay order + second replay                       -> order kept, no duplicates
 N  readonly build                                     -> every write throws ReadOnlyWriteRefused, queue 0
+Q  a change from another client reaches the open screen -> listener opens, payment arrives,
+   a booking deleted on the page leaves, queued work survives the snapshot, no duplicates
+Y  background closes the listeners and the return reconciles the window -> every
+   registration inactive while paused, nothing redraws, the row deleted while away is
+   gone on return, and a booking outside the window is never pruned from the screen
 
 Not covered (needs a device): screens, lock screen, boot UI.
 

@@ -41,7 +41,7 @@ object FakeServer {
         val cb = reg.cb ?: return
         when (mode) {
             Mode.ERROR -> cb(null, FirebaseFirestoreException("UNAVAILABLE: Unable to resolve host"))
-            else -> cb(snapshot(reg.path), null)
+            else -> cb(snapshot(reg.path, reg.field, reg.min), null)
         }
     }
 
@@ -57,10 +57,22 @@ object FakeServer {
         listeners.filter { it.active && it.path == prefix }.forEach { fire(it) }
     }
 
-    fun snapshot(prefix: String): QuerySnapshot = QuerySnapshot(
+    fun snapshot(prefix: String, field: String? = null, min: Any? = null): QuerySnapshot = QuerySnapshot(
         docs.filterKeys { it.startsWith("$prefix/") }
+            .filter { (_, d) -> inRange(d, field, min) }
             .map { (p, d) -> DocumentSnapshot(p.substringAfterLast('/'), d, DocumentReference(p)) }
     )
+
+    /**
+     * نافذة الاستعلام: نفس اللي فايرستور بيعمله على حقل نصي — مقارنة نصية.
+     * من غير السطر ده، المستمع على نافذة بيرجع المجموعة كلها في الهارنس، والفحص
+     * بيقول «النافذة شغالة» وهو ماقاسهاش.
+     */
+    private fun inRange(d: Map<String, Any?>, field: String?, min: Any?): Boolean {
+        if (field == null || min == null) return true
+        val v = d[field] ?: return false
+        return v.toString() >= min.toString()
+    }
 
     private fun check(v: Any?) {
         when (v) {
@@ -134,16 +146,14 @@ object FakeServer {
         return t
     }
 
-    fun query(prefix: String): Task<QuerySnapshot> {
+    fun query(prefix: String, field: String? = null, min: Any? = null): Task<QuerySnapshot> {
         val t = Task<QuerySnapshot>()
         when (mode) {
             Mode.PENDING -> {}
             Mode.ERROR -> t.fail(FirebaseFirestoreException("UNAVAILABLE: Unable to resolve host"))
             Mode.ONLINE -> {
-                val docsOut = docs.filterKeys { it.startsWith("$prefix/") }
-                    .map { (p, d) -> DocumentSnapshot(p.substringAfterLast('/'), d, DocumentReference(p)) }
-                log.add("Q $prefix")
-                t.succeed(QuerySnapshot(docsOut))
+                log.add("Q $prefix" + if (field != null && min != null) " where $field >= $min" else "")
+                t.succeed(snapshot(prefix, field, min))
             }
         }
         return t
@@ -182,7 +192,8 @@ class DocumentReference(val path: String) {
 }
 
 class CollectionReference(val path: String) {
-    fun whereGreaterThan(field: String, value: Any?): Query = Query(path, field)
+    fun whereGreaterThan(field: String, value: Any?): Query = Query(path, field, value)
+    fun whereGreaterThanOrEqualTo(field: String, value: Any?): Query = Query(path, field, value)
     fun orderBy(field: String, direction: Query.Direction): Query = Query(path, field)
     fun document(id: String): DocumentReference = DocumentReference("$path/$id")
     fun limit(n: Long): Query = Query(path)
@@ -190,19 +201,20 @@ class CollectionReference(val path: String) {
     fun whereEqualTo(field: String, value: Any?): Query = Query(path, field)
 }
 
-class Query(val path: String, val field: String? = null) {
+class Query(val path: String, val field: String? = null, val min: Any? = null) {
     enum class Direction { ASCENDING, DESCENDING }
-    fun whereGreaterThan(field: String, value: Any?): Query = this
+    fun whereGreaterThan(field: String, value: Any?): Query = Query(path, field, value)
+    fun whereGreaterThanOrEqualTo(field: String, value: Any?): Query = Query(path, field, value)
     fun orderBy(field: String, direction: Direction): Query = this
-    fun limit(n: Long): Query = Query(path, field)
-    fun get(): Task<QuerySnapshot> = FakeServer.query(path)
+    fun limit(n: Long): Query = Query(path, field, min)
+    fun get(): Task<QuerySnapshot> = FakeServer.query(path, field, min)
     /**
      * زي الـ SDK بالحرف: بيسجّل، **وبيبعت الحالة الحالية على طول** (مش يستنى تغيير)،
      * وبعدها كل تغيير بيوصل بـ `FakeServer.notify`. النسخة القديمة كانت بتسجّل بس
      * ومابتندهش خالص — فمستمع مكسور كان بيعدّي.
      */
     fun addSnapshotListener(l: (QuerySnapshot?, Exception?) -> Unit): ListenerRegistration {
-        val reg = ListenerRegistration(path, l)
+        val reg = ListenerRegistration(path, l, field = field, min = min)
         FakeServer.listeners.add(reg)
         FakeServer.fire(reg)
         return reg
@@ -212,7 +224,10 @@ class Query(val path: String, val field: String? = null) {
 class ListenerRegistration(
     val path: String,
     val cb: ((QuerySnapshot?, Exception?) -> Unit)? = null,
-    val docCb: ((DocumentSnapshot?, Exception?) -> Unit)? = null
+    val docCb: ((DocumentSnapshot?, Exception?) -> Unit)? = null,
+    /** نافذة المستمع — الفحص بيحتاج يعرف إن المستمع اللي اتفتح بيقرا نافذة مش المجموعة. */
+    val field: String? = null,
+    val min: Any? = null
 ) {
     @Volatile var active = true
     fun remove() { active = false }
