@@ -49,6 +49,7 @@ import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Money
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Payment
+import com.drbadr.myclinic.core.patientMatches
 import com.drbadr.myclinic.core.newId
 import com.drbadr.myclinic.core.paymentRefusal
 import com.drbadr.myclinic.core.Role
@@ -441,8 +442,11 @@ internal fun PaymentDialog(
         }
     }
 
+    // نفس مطابقة بحث المرضى (`patientMatches`) — الهمزة والتاء المربوطة و«ال» التعريف
+    // والأرقام العربية. كان `contains` بالحرف، فاللي بيكتب «احمد» مش بيلاقي «أحمد»
+    // وهو بيسجل دفعة.
     val matches = if (query.isBlank()) emptyList() else state.repo.patients()
-        .filter { p -> p.name.contains(query.trim()) || payDigitsOf(p.phone).contains(payDigitsOf(query)) }
+        .filter { p -> patientMatches(query, p.name, p.phone) }
         .take(5)
 
     // شاشة كاملة بدل كارت قصير: المحتوى بيتسحب، وزرار «احفظ» مثبت تحت فوق الكيبورد.
@@ -676,8 +680,6 @@ internal fun recordPayment(
     val receipt: WriteReceipt = state.repo.addPayment(payment)
     return PaymentResult.Recorded(payment.id, receipt.state)
 }
-
-private fun payDigitsOf(value: String): String = value.filter { it.isDigit() }
 
 private fun payAmountOf(text: String): Double {
     val cleaned = text.trim()

@@ -71,6 +71,7 @@ import com.drbadr.myclinic.core.loadError
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Patient
+import com.drbadr.myclinic.core.patientMatches
 import com.drbadr.myclinic.core.PayBucket
 import com.drbadr.myclinic.core.Payment
 import com.drbadr.myclinic.core.Guards
@@ -898,9 +899,11 @@ fun PatientsScreen(state: AppState) {
     // الصفحة القديمة بتدور بالاسم أو بالرقم (app.js:2113): الدكتور على المكتب
     // بيلاقي المريض برقم الموبايل اللي في الواتساب، مش بالاسم بالظبط.
     val patients = remember(rev, query) {
-        state.repo.patients().filter {
-            query.isBlank() || it.name.contains(query, ignoreCase = true) || it.phone.contains(query)
-        }
+        // نفس مطابقة الهيدر بالحرف (`patientMatches`): الهمزة والتاء المربوطة و«ال»
+        // التعريف والأرقام العربية. كان هنا `contains` بالحرف، فخانة البحث في شاشة
+        // المرضى كانت بتقول «مفيش حد» على مريض موجود — نفس العطل اللي اتصلح في
+        // التوب بار، وفضل هنا.
+        state.repo.patients().filter { query.isBlank() || patientMatches(query, it.name, it.phone) }
     }
 
     Column(Modifier.fillMaxSize()) {
