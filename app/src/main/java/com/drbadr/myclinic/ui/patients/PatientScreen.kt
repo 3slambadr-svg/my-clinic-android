@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -40,6 +39,7 @@ import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.canSeeMoney
 import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.refuse
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ClinicCard
 import com.drbadr.myclinic.ui.LocalPalette
@@ -230,7 +230,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         "fu" -> AddFollowUpDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
         "money" -> EditMoneyDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null }, allowed = canMoney)
         "data" -> EditPatientDialog(state.repo, p, onDone = { notice = it; state.bumpRevision() }, onClose = { dialog = null })
-        "delete" -> AlertDialog(
+        "delete" -> GlassAlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text("مسح الملف بالكامل؟") },
             text = { Text("ملف ${p.name} وكل زياراته ومدفوعاته هيتشالوا. مش هينفع يرجعوا.") },
@@ -247,7 +247,7 @@ fun PatientFileScreen(state: AppState, patientId: String) {
 
     // رفض الفعل: بيظهر جوه الملف نفسه، بسبب وزرار — مش زرار بيختفي في صمت.
     state.refusal?.let { r ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { state.refusal = null },
             title = { Text("محتاج حاجة كمان") },
             text = { Text(r.cause, style = MaterialTheme.typography.bodyMedium) },

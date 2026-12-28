@@ -25,7 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -475,7 +475,7 @@ fun BookingsPage(state: AppState) {
     }
 
     state.refusal?.let { r ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { state.refusal = null },
             title = { Text("محتاج حاجة كمان") },
             text = { Text(r.cause, style = TextStyle(fontSize = TS.body)) },
@@ -712,7 +712,7 @@ private fun CancelBookingDialog(
     onClose: () -> Unit,
     onConfirm: (String, String) -> Unit
 ) {
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("إلغاء الحجز") },
         text = {
@@ -757,7 +757,7 @@ private fun DeleteBookingDialog(
 ) {
     val visits = state.repo.visitsOf(booking.patientId).filter { it.bookingId == booking.id }
     val fromFollowUp = booking.isFollowUp || state.repo.followUps().any { it.bookingId == booking.id }
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("حذف الحجز") },
         text = {
@@ -982,7 +982,7 @@ internal fun CheckoutDialog(
     }
 
     if (!canMoney) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = onClose,
             title = { Text("خلص الحجز") },
             text = { Text("هيتسجل زيارة بالخدمات. الفلوس والحساب عند المدير.", style = TextStyle(fontSize = TS.body)) },
@@ -1629,7 +1629,7 @@ private fun ServicePickerDialog(
     var customName by remember { mutableStateOf("") }
     var customPrice by remember { mutableStateOf("") }
     val services = state.repo.services().filter { it.active }
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("اختار الخدمة") },
         text = {
@@ -1690,7 +1690,7 @@ private fun NumericDateDialog(
     var m by remember { mutableStateOf(Fmt.two(initial.monthValue)) }
     var y by remember { mutableStateOf(initial.year.toString()) }
     val parsed = Fmt.day(d + "/" + m + "/" + y)
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("التاريخ", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)) },
         text = {
@@ -1767,7 +1767,7 @@ private fun TwelveHourTimeDialog(
     val preview = if (ok) Fmt.time(
         LocalDate.now().atTime(out24, mi!!).atZone(java.time.ZoneId.systemDefault()).toInstant()
     ) else ""
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("الوقت", style = TextStyle(fontSize = TS.h2, fontWeight = FontWeight.Bold, color = p.text)) },
         text = {

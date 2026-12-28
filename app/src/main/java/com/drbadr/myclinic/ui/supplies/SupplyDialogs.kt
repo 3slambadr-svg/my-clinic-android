@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -65,7 +64,7 @@ fun SupplyItemDialog(
         (existing?.note ?: "") to note,
         (existing?.storeId ?: defaultStoreId.ifBlank { local.stores.firstOrNull()?.id ?: "" }) to storeId,
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text(if (existing == null) "نقص جديد" else "تعديل الصنف") },
         text = {
@@ -216,7 +215,7 @@ fun SupplyTemplateDialog(
     val guard = rememberDirtyGuard(
         local.template() to text,
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text("نص رسالة الطلب") },
         text = {
@@ -279,7 +278,7 @@ fun StoreDialog(
         (existing?.whatsapp ?: "") to phone,
         (if (existing == null) "" else com.drbadr.myclinic.ui.expenses.plainAmount(existing.opening)) to opening,
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text(if (existing == null) "استور جديد" else "تعديل الاستور") },
         text = {

@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -244,7 +244,7 @@ private fun ResetDialog(initialEmail: String, onDismiss: () -> Unit, onSent: (St
     var err by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("استرجاع كلمة السر") },
         text = {
@@ -288,7 +288,7 @@ private fun SignupDialog(onDismiss: () -> Unit, onDone: (String) -> Unit) {
     var err by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("مساعد جديد؟ اعمل حساب") },
         text = {

@@ -40,6 +40,7 @@ import com.drbadr.myclinic.core.Prescription
 import com.drbadr.myclinic.core.Visit
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.ClinicCard
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.PrescriptionView
 import com.drbadr.myclinic.ui.RxPdf
@@ -149,7 +150,7 @@ fun PatientTabs(
                     )
                 }
                 askDelete?.let { id ->
-                    androidx.compose.material3.AlertDialog(
+                    GlassAlertDialog(
                         onDismissRequest = { askDelete = null },
                         title = { Text("تحذف الخصم؟") },
                         text = { Text("الخصم هيتشال من كشف الحساب والرصيد هيرجع زي ما كان.") },

@@ -16,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -422,7 +421,7 @@ fun SuppliesTab(state: AppState) {
     }
 
     deleteItem?.let { item ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { deleteItem = null },
             title = { Text("حذف الصنف") },
             text = { Text("تشيل «${item.name}» من النواقص؟") },
@@ -441,7 +440,7 @@ fun SuppliesTab(state: AppState) {
     deleteStore?.let { s ->
         val its = local.itemsOf(items, s.id)
         val other = local.stores.firstOrNull { it.id != s.id }
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { deleteStore = null },
             title = { Text("مسح الاستور") },
             confirmButton = {
@@ -466,7 +465,7 @@ fun SuppliesTab(state: AppState) {
 
     arriveAllAt?.let { s ->
         val list = local.itemsOf(items, s.id).filter { SupplyState.of(it.status) != SupplyState.ARRIVED }
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { arriveAllAt = null },
             title = { Text("الكل وصل") },
             text = { Text("تعلّم ${Ar.items(list.size)} عند ${s.name} إنهم وصلوا؟") },
@@ -483,7 +482,7 @@ fun SuppliesTab(state: AppState) {
     }
 
     if (clearArrived) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { clearArrived = false },
             title = { Text("شيل اللي وصل") },
             text = { Text(if (arrivedAll.size == 1) "تشيل صنف واحد وصل من القايمة؟" else "تشيل ${Ar.items(arrivedAll.size)} وصلوا من القايمة؟") },

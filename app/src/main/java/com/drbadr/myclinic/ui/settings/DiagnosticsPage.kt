@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Guards
 import com.drbadr.myclinic.core.Fmt
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.screenBottomInset
@@ -108,7 +108,7 @@ fun DiagnosticsPage(state: AppState) {
         }
     }
 
-    if (confirmClear) AlertDialog(
+    if (confirmClear) GlassAlertDialog(
         onDismissRequest = { confirmClear = false },
         title = { Text("مسح السجل") },
         text = { Text("تمسح كل سطور السجل من الجهاز ده؟ مفيش حاجة على السحابة بتتأثر.") },

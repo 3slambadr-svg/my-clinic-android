@@ -1098,7 +1098,12 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     // حاوية واحدة فوق التطبيق كله: اللقطة القديمة بتترسم فوقه طول حركة تبديل الوضع.
     val themeReveal = androidx.compose.runtime.remember { ThemeRevealState() }
     androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
-    androidx.compose.runtime.CompositionLocalProvider(LocalThemeReveal provides themeReveal) {
+    // «تقليل الحركة» بيوصل للحوارات من هنا كمان: الحوار بيترسم في نافذة تانية بس
+    // الـCompositionLocal بيعدي معاه، فمفيش حوار بيقرا الإعداد بنفسه.
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalThemeReveal provides themeReveal,
+        LocalMotionOn provides motionOn
+    ) {
     MyClinicTheme(dark = dark) {
         // حالة الشبكة: مستمع واحد للتطبيق كله، والشريط اللي فوق وشارة المزامنة بيقروا
         // منها الاتنين. بيتشال لما الشاشة تقفل، ومايتسجّلش تاني مع كل رسم.

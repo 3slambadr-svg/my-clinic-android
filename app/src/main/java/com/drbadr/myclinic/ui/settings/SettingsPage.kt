@@ -22,7 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.biometric.BiometricManager
@@ -609,7 +609,7 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
         }
     }
 
-    if (showAdd) AlertDialog(
+    if (showAdd) GlassAlertDialog(
         onDismissRequest = { showAdd = false },
         title = { Text("إضافة مساعد") },
         text = {
@@ -627,7 +627,7 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
         var checked by remember(m.uid) {
             mutableStateOf(SettingsStore.PERMS.associate { it.first to (m.perms[it.first] == true) })
         }
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { permsFor = null },
             title = { Text("صلاحيات " + (m.name.ifBlank { m.email })) },
             text = {
@@ -654,7 +654,7 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
     }
 
     removeFor?.let { m ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { removeFor = null },
             title = { Text("مسح المستخدم") },
             text = { Text("تمسح ${m.name.ifBlank { m.email }} من العيادة؟ مش هيشوف بياناتها، ولو دخل تاني هيطلب انضمام من جديد.") },
@@ -733,7 +733,7 @@ private fun ServicesCard(
         var name by remember(target) { mutableStateOf(target?.name ?: "") }
         var price by remember(target) { mutableStateOf(target?.let { Fmt.money(it.price) } ?: "") }
         var active by remember(target) { mutableStateOf(target?.active ?: true) }
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { adding = false; edit = null },
             title = { Text(if (target == null) "خدمة جديدة" else "تعديل الخدمة") },
             text = {
@@ -829,7 +829,7 @@ fun MedicinesCard(state: AppState, rev: Int, say: (String) -> Unit) {
     if (adding || target != null) {
         var name by remember(target) { mutableStateOf(target?.name ?: "") }
         var dose by remember(target) { mutableStateOf(target?.dose ?: "") }
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { adding = false; edit = null },
             title = { Text(if (target == null) "دوا جديد" else "تعديل الدوا") },
             text = {
@@ -873,7 +873,7 @@ fun MedicinesCard(state: AppState, rev: Int, say: (String) -> Unit) {
     }
 
     askDelete?.let { d ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { askDelete = null },
             title = { Text("تحذف الدواء ده؟") },
             text = { Text("«${d.name}» هيتشال من قائمة الأدوية، ومش هيرجع تاني.") },
@@ -936,7 +936,7 @@ private fun DangerCard(state: AppState, ctx: Context, say: (String) -> Unit) {
         DangerBtn("مسح البيانات من الجهاز ده") { step = 1 }
     }
 
-    if (step == 1) AlertDialog(
+    if (step == 1) GlassAlertDialog(
         onDismissRequest = { step = 0 },
         title = { Text("مسح البيانات من الجهاز") },
         text = { Text("ده هيمسح بيانات العيادة من الجهاز ده بس. البيانات على السحابة مش هتتمسح. متأكد؟") },
@@ -944,7 +944,7 @@ private fun DangerCard(state: AppState, ctx: Context, say: (String) -> Unit) {
         dismissButton = { TextButton(onClick = { step = 0 }) { Text("إلغاء") } }
     )
 
-    if (step == 2) AlertDialog(
+    if (step == 2) GlassAlertDialog(
         onDismissRequest = { step = 0 },
         title = { Text("آخر تأكيد") },
         text = { Text("مسح نهائي من الجهاز؟") },

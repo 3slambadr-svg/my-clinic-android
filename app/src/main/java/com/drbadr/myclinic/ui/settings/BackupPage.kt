@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,6 +37,7 @@ import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.SettingsStore
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.ui.TS
@@ -352,7 +352,7 @@ fun BackupCard(state: AppState) {
     val target = pending
     if (target != null) {
         val counts = target.records ?: emptyMap()
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { pending = null },
             title = { Text("استرجاع نسخة " + Fmt.stamp(target.modifiedTime).ifBlank { "من درايف" }) },
             text = {
@@ -395,7 +395,7 @@ fun BackupCard(state: AppState) {
     val imported = pendingImport
     if (imported != null) {
         val counts = runCatching { BackupPayload.inspect(imported) }.getOrNull() ?: emptyMap()
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { pendingImport = null },
             title = { Text("استيراد نسخة") },
             text = {

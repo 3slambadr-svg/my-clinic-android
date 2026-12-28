@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -110,7 +110,7 @@ internal fun ExpenseDialog(
         Fmt.date(editing?.at ?: Instant.now()) to dateText,
         (editing?.note ?: "") to note,
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text(if (editing == null) "مصروف جديد" else "تعديل المصروف") },
         text = {
@@ -248,7 +248,7 @@ internal fun ExpenseCatDialog(
 ) {
     var name by remember { mutableStateOf("") }
     var line by remember { mutableStateOf<String?>(null) }
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onClose,
         title = { Text("نوع مصروف جديد") },
         text = {

@@ -184,9 +184,10 @@ fun FrostedPanel(
  * «أسود مصمت» وسط تطبيق زجاجي. ده بيستخدم [FrostedPanel] نفسه اللي الشريط السفلي
  * والقوائم شغالين بيه.
  *
- * **الحوارات اللي فيها خطر** (مسح ملف، حذف، تأكيد مبلغ) مابتستخدمهوش: الزجاج
- * بيقلل التباين، والقرار الغلط في الحوارات دي بيكلّف. اللي بيستخدمه هو حوارات
- * الاختيار العادية (فتح ملف، إغلاق، بنود الشيت).
+ * **القاعدة القديمة:** حوارات الخطر (مسح ملف، حذف، تأكيد مبلغ) كانت تفضل مصمتة،
+ * لأن الزجاج بيقلل التباين والقرار الغلط فيها بيكلّف. الدكتور طلب الزجاج في الحوارات
+ * كلها (29/12)، فبقت كلها عليه — والنص والأزرار والتحقق ما اتغيرش فيهم حرف. لو التباين
+ * طلع قليل على الجهاز في حوار مسح، الرجوع سطر واحد: `AlertDialog` المصمتة في المكان ده.
  */
 @Composable
 fun GlassDialog(
@@ -196,6 +197,19 @@ fun GlassDialog(
     confirm: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // «تقليل الحركة» (SPEC 2.7): لو الحركة مقفولة على الجهاز، الحوار بيرجع لسطح مصمت
+    // كامل بدل زجاج شفاف. الزجاج بيدخل بحركة، والقرار هنا واحد للكل — مش كل حوار
+    // بيقرا الإعداد بنفسه.
+    if (!LocalMotionOn.current) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = onDismiss,
+            modifier = modifier,
+            title = title,
+            text = { Column { body() } },
+            confirmButton = confirm
+        )
+        return
+    }
     Dialog(onDismissRequest = onDismiss) {
         // `Surface` شفاف بره الزجاج: بوابة S27 بتتأكد إن كل حوار بيفتح على `Surface`
         // بلون اللوحة، والزجاج نفسه هو اللي بيرسم.
@@ -215,4 +229,48 @@ fun GlassDialog(
         }
         }
     }
+}
+
+/**
+ * «تقليل الحركة» على الجهاز، من `MyClinicApp` — نفس القيمة اللي بتبني انتقالات الشاشات.
+ *
+ * الحوارات بتقراها من هنا بدل ما تقرا إعداد النظام بنفسها: مصدر واحد، والاختبار
+ * بيقدر يقلبها من غير جهاز. القيمة الافتراضية هي إعداد النظام، عشان حوار بيرسم برّه
+ * `MyClinicApp` (شاشة الدخول) مايبقاش زجاج على جهاز قافل الحركة.
+ */
+val LocalMotionOn = androidx.compose.runtime.compositionLocalOf {
+    android.animation.ValueAnimator.areAnimatorsEnabled()
+}
+
+/**
+ * نفس `AlertDialog` بالظبط في المعاملات، بس على الزجاج.
+ *
+ * ليه مش تحويل كل حوار لـ[GlassDialog] بإيده: كل حوار في التطبيق مكتوب على شكل
+ * `title` / `text` / `confirmButton` / `dismissButton`، وده اللي بيتقرا في كل ملف.
+ * لو كل موقع اتعاد كتابته بالمعاملات التانية، كل موقع بيبقى فرصة إن زرار «إلغاء»
+ * يضيع أو يتنقل — والحوارات دي فيها مسح ودفع. الشكل واحد هنا ([GlassDialog] هو
+ * اللي بيرسم)، واللي بيتغيّر في الموقع سطر واحد: اسم الدالة.
+ *
+ * `dismissButton` و`confirmButton` بيقعدوا في نفس الصف زي ما ماتيريال بتحطهم:
+ * الإلغاء الأول وبعده الفعل.
+ */
+@Composable
+fun GlassAlertDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissButton: (@Composable () -> Unit)? = null,
+    title: (@Composable () -> Unit)? = null,
+    text: (@Composable () -> Unit)? = null
+) {
+    GlassDialog(
+        onDismiss = onDismissRequest,
+        title = { title?.invoke() },
+        body = { text?.invoke() },
+        confirm = {
+            dismissButton?.invoke()
+            confirmButton()
+        },
+        modifier = modifier
+    )
 }

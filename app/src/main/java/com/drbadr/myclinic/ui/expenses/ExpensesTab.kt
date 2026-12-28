@@ -21,7 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
+import com.drbadr.myclinic.ui.GlassAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -334,7 +334,7 @@ fun ExpensesTab(state: AppState) {
     }
 
     confirmDelete?.let { rec ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { confirmDelete = null },
             title = { Text("حذف المصروف") },
             text = { Text("تحذف المصروف ده؟") },
@@ -355,7 +355,7 @@ fun ExpensesTab(state: AppState) {
     }
 
     confirmDeleteCat?.let { name ->
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { confirmDeleteCat = null },
             title = { Text("شيل النوع") },
             text = { Text("تشيل نوع «$name» من القايمة؟ المصروفات المسجلة بيه مش هتتأثر.") },

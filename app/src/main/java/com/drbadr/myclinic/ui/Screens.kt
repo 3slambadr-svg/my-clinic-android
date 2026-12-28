@@ -31,7 +31,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Surface
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -872,7 +871,7 @@ fun HomeScreen(state: AppState) {
     // ---- تأكيد إلغاء المتابعة: نفس سؤال الصفحة بالحرف (`app.js:5264`).
     val doomedFollowUp = cancelFollowUp
     if (doomedFollowUp != null) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { cancelFollowUp = null },
             title = { Text("إلغاء المتابعة") },
             text = {
@@ -901,7 +900,7 @@ fun HomeScreen(state: AppState) {
         var fuDate by remember(editingFu.id) { mutableStateOf(Fmt.date(editingFu.due)) }
         var fuNote by remember(editingFu.id) { mutableStateOf(editingFu.note) }
         var fuError by remember(editingFu.id) { mutableStateOf<String?>(null) }
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { editFollowUp = null },
             title = { Text("تعديل الميعاد — " + editingFu.patientName) },
             text = {
@@ -981,7 +980,7 @@ fun HomeScreen(state: AppState) {
         val fromFollowUp = pointing.firstOrNull()
         val visitsFromIt = state.repo.visitsOf(doomed.patientId).filter { it.bookingId == doomed.id }
         val paysOnThem = state.repo.paymentsOf(doomed.patientId).count { pay -> visitsFromIt.any { it.id == pay.visitId } }
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { bookingToDelete = null },
             title = { Text("حذف الحجز") },
             text = {
@@ -1265,7 +1264,7 @@ fun AddExpenseDialog(state: AppState, onClose: () -> Unit) {
         "" to amount,
         "" to note,
     )
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { guard.close(onClose) },
         title = { Text("مصروف جديد") },
         text = {
