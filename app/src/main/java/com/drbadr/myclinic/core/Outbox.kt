@@ -166,10 +166,16 @@ object Outbox {
      * الحجز والمريض والتعديلات بيفضلوا `apply()`: أسرع، واللي يضيع منهم بيتكتب تاني.
      * المفتاح هنا هو **المجموعة**: دفعات بس.
      */
-    private fun persist(p: android.content.SharedPreferences, json: String, sync: Boolean) {
+    private fun persist(p: android.content.SharedPreferences, json: String, sync: Boolean): Boolean {
         val e = p.edit().putString(KEY, json)
-        if (sync) e.commit() else e.apply()
+        // **النتيجة مش بتترمي** (٢٩/١٢): commit() بيرجّع false لما القرص يرفض (ذاكرة
+        // مليانة). قبل كده النتيجة كانت بتتشال، فاللي بينادي مايعرفش إن الكتابة
+        // ماحصلتش، والشاشة تقول «مستني يتبعت» والدنيا فاضية.
         lastPersistSync = sync
+        return if (sync) e.commit() else {
+            e.apply()
+            true
+        }
     }
 
     /** آخر كتابة للطابور: متزامنة ولا لأ. للتست بس — الحقل نفسه مش بيأثر على حاجة. */
