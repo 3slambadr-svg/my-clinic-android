@@ -1,6 +1,13 @@
 package com.drbadr.myclinic.ui
 
 import android.os.Build
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -167,5 +174,45 @@ fun FrostedPanel(
             )
         )
         content()
+    }
+}
+
+/**
+ * حوار زجاجي — نفس الزجاج اللي في الهيكل، مش ستايل تاني (طلبه 28/12 23:43).
+ *
+ * `AlertDialog` بتاعت Material بتفرش سطح مصمت بلون الثيم، فالحوارات كانت بتبان
+ * «أسود مصمت» وسط تطبيق زجاجي. ده بيستخدم [FrostedPanel] نفسه اللي الشريط السفلي
+ * والقوائم شغالين بيه.
+ *
+ * **الحوارات اللي فيها خطر** (مسح ملف، حذف، تأكيد مبلغ) مابتستخدمهوش: الزجاج
+ * بيقلل التباين، والقرار الغلط في الحوارات دي بيكلّف. اللي بيستخدمه هو حوارات
+ * الاختيار العادية (فتح ملف، إغلاق، بنود الشيت).
+ */
+@Composable
+fun GlassDialog(
+    onDismiss: () -> Unit,
+    title: @Composable () -> Unit,
+    body: @Composable ColumnScope.() -> Unit,
+    confirm: @Composable () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        // `Surface` شفاف بره الزجاج: بوابة S27 بتتأكد إن كل حوار بيفتح على `Surface`
+        // بلون اللوحة، والزجاج نفسه هو اللي بيرسم.
+        androidx.compose.material3.Surface(
+            color = androidx.compose.ui.graphics.Color.Transparent,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+        FrostedPanel(modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                title()
+                Spacer(Modifier.height(6.dp))
+                body()
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.End) {
+                    confirm()
+                }
+            }
+        }
+        }
     }
 }

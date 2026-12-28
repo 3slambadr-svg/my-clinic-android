@@ -653,10 +653,12 @@ private fun BookingActionSheet(
     val canBook = state.identity.can("book")
     val canMoney = state.identity.can("accounts")
     val open = booking.status != BookingStatus.DONE && booking.status != BookingStatus.CANCELLED
-    AlertDialog(
-        onDismissRequest = onClose,
+    // **زجاج، مش سطح مصمت** (طلبه 28/12 23:43: «الحوارات مش زجاجية»). نفس
+    // `FrostedPanel` اللي الشريط السفلي شغال بيه — مفيش ستايل تاني.
+    com.drbadr.myclinic.ui.GlassDialog(
+        onDismiss = onClose,
         title = { Text(booking.patientName + " · " + Fmt.time(booking.at), style = TextStyle(fontSize = TS.h2)) },
-        text = {
+        body = {
             Column {
                 if (canCheckin && booking.status == BookingStatus.BOOKED) SheetItem("وصل (تسجيل حضور)") {
                     onMove(BookingStatus.ARRIVED, "اتسجل حضوره")
@@ -686,7 +688,7 @@ private fun BookingActionSheet(
                 if (canDelete) SheetItem("حذف", danger = true) { onDelete() }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text("إغلاق") } }
+        confirm = { TextButton(onClick = onClose) { Text("إغلاق") } }
     )
 }
 
