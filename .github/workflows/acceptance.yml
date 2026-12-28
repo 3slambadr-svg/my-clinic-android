@@ -277,16 +277,20 @@ jobs:
 
       - name: Locate the APK
         id: apk
-        # الـAPK اللي بيتقاس هنا هو اللي بيتسلّم، مش الـdemo. الـdemo بيتوقّع بمفتاح
-        # debug اللي بيتولد على الرَنَر نفسه (شهادة CN=Android Debug بتاريخ البناء)،
-        # فبصمته مختلفة كل رن وS28 كانت بتقارن شهادة debug بالبين — يعني كانت حمرا
-        # دايمًا لأسباب مش بتاعة المفتاح. الـclinic APK هو اللي بيتوقّع بـclinicKey
-        # من الأسرار، وبصمته هي اللي في .github/signing-pin.txt.
+        # مسارين، لأن السؤالين مختلفين:
+        #   path    الـdemo APK — بيسأل S11 «هل نسخة العرض معزولة عن مشروع الإنتاج؟»
+        #   signing الـclinic APK — بيسأل S28 «مين وقّع النسخة اللي هتتركب؟»
+        # الـdemo بيتوقّع بمفتاح debug بيتولد على الرَنَر نفسه (شهادة CN=Android Debug
+        # بتاريخ البناء)، فبصمته مختلفة كل رن؛ والـclinic هو اللي بيتوقّع بـclinicKey
+        # من الأسرار. قبل كده الاتنين كانوا بياخدوا نفس الملف، فكان واحد منهم غلط دايمًا.
         run: |
           set -euo pipefail
-          APK=$(find app/build/outputs/apk/clinic -name '*.apk' | head -n 1)
+          APK=$(find app/build/outputs/apk/demo -name '*.apk' | head -n 1)
+          SIGNING=$(find app/build/outputs/apk/clinic -name '*.apk' | head -n 1)
           test -n "$APK"
+          test -n "$SIGNING"
           echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "signing=$SIGNING" >> "$GITHUB_OUTPUT"
           echo "GATE C01 compile PASS  $APK $(md5sum "$APK" | cut -d' ' -f1)"
 
       - name: Static acceptance checks
@@ -294,7 +298,7 @@ jobs:
         run: |
           mkdir -p results
           set +e
-          python3 gate/static_checks.py --root . --apk "${{ steps.apk.outputs.path }}" 2>&1 | tee results/static.md
+          python3 gate/static_checks.py --root . --apk "${{ steps.apk.outputs.path }}" --signing-apk "${{ steps.apk.outputs.signing }}" 2>&1 | tee results/static.md
           rc=${PIPESTATUS[0]}
           echo "" >> results/static.md
           echo "static checks exit $rc" >> results/static.md

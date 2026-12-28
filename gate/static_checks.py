@@ -96,12 +96,19 @@ def read(p):
 def main():
     root = "."
     apk = ""
+    # الـAPK اللي بيتسلّم، لما يبقى مختلف عن الـAPK اللي بيتفحص للعزل.
+    # S11 بتسأل «هل نسخة العرض معزولة عن الإنتاج؟» فبتقرا الـdemo.
+    # S28 بتسأل «مين وقّع النسخة اللي هتتركب؟» فبتقرا الـclinic.
+    # قبل كده كانوا الاتنين بياخدوا نفس الملف، فأي واحد فيهم يبقى غلط.
+    signing_apk = ""
     args = sys.argv[1:]
     for i, a in enumerate(args):
         if a == "--root" and i + 1 < len(args):
             root = args[i + 1]
         if a == "--apk" and i + 1 < len(args):
             apk = args[i + 1]
+        if a == "--signing-apk" and i + 1 < len(args):
+            signing_apk = args[i + 1]
 
     src = [p for p in walk(root) if "/app/src/" in p.replace("\\", "/")]
     scanned = len(src)
@@ -933,12 +940,12 @@ def main():
         check("S28", "signing_pin_guards_the_apk", "FAIL",
               ".github/signing-pin.txt is not on this branch, so nothing checks which key signs "
               "the build, and a silent key change would reach the doctor's phone")
-    elif not (apk and os.path.exists(apk)):
+    elif not ((signing_apk or apk) and os.path.exists(signing_apk or apk)):
         check("S28", "signing_pin_guards_the_apk", "NOT-APPLICABLE",
               "no --apk given, so the signing certificate was not read")
     else:
         try:
-            got = cert_sha256_from_apk(apk)
+            got = cert_sha256_from_apk(signing_apk or apk)
         except Exception as e:
             check("S28", "signing_pin_guards_the_apk", "FAIL",
                   "could not read the signing certificate: %s" % e)
