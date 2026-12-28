@@ -37,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -157,6 +158,20 @@ fun BookingsPage(state: AppState) {
     // للقائمة، والدكتور بيدوّر تليفونه وهو بيكتب موعد. ده اللي اتقاس على الجهاز:
     // «مفتوح في الأفقي=false، ورجع في الرأسي=false».
     var formOpen by rememberSaveable { mutableStateOf(false) }
+    /**
+     * رقم الفتحة. كل مرة الفورم بيتفتح بياخد رقم جديد، والفورم نفسه بيتلف في
+     * `key(formSession)` — فحقول `rememberSaveable` بتتبني من أول وجديد في كل فتحة.
+     *
+     * ليه: `rememberSaveable` مصمم يفضل مع الدوران، بس نفس الخاصية بتخلي الفورم
+     * اللي بيتقفل ويفتح تاني يستعيد نص المحاولة اللي اتلغت — «777» اللي اتكتب في
+     * محاولة واتلغت بالرجوع كانت بترجع في الحجز اللي بعده، والحجز يتسجل على مريض
+     * المستخدم ماختارهوش. وأسوأ من كده في التعديل: تفتح تعديل حجز، تقفله، تفتح تعديل
+     * حجز تاني — الحقول بترجع نص الأول.
+     *
+     * والرقم نفسه `rememberSaveable` عشان الدوران في نص الكتابة يفضل نفس الفتحة،
+     * والنص يفضل معاه (اختبار `rotationMidFormKeepsTheFormAndItsText`).
+     */
+    var formSession by rememberSaveable { mutableStateOf(0) }
     var editing by remember { mutableStateOf<Booking?>(null) }
     var actionsFor by remember { mutableStateOf<Booking?>(null) }
     var cancelFor by remember { mutableStateOf<Booking?>(null) }
@@ -169,6 +184,7 @@ fun BookingsPage(state: AppState) {
     LaunchedEffect(state.newBooking) {
         if (state.consumeNewBooking()) {
             editing = null
+            formSession++
             formOpen = true
         }
     }
@@ -232,6 +248,7 @@ fun BookingsPage(state: AppState) {
                         )
                     } else {
                         editing = null
+                        formSession++
                         formOpen = true
                     }
                 },
@@ -362,6 +379,9 @@ fun BookingsPage(state: AppState) {
     }
 
     if (formOpen) {
+        // مفتاح الفتحة: فورم جديد = حالة جديدة. من غيره الحقول بترجع نص المحاولة
+        // اللي قبلها (شبح)، وتعديل حجز بيرجع نص الحجز اللي اتعدل قبله.
+        key(formSession) {
         BookingFormDialog(
             state = state,
             day = day,
@@ -373,6 +393,7 @@ fun BookingsPage(state: AppState) {
                 afterWrite(text)
             }
         )
+        }
     }
 
     actionsFor?.let { b ->
@@ -388,7 +409,7 @@ fun BookingsPage(state: AppState) {
                 afterWrite(if (receipt.state == WriteState.FAILED) "الحجز ماتحركش — جرّب تاني" else text)
             },
             onCheckout = { actionsFor = null; checkoutFor = b },
-            onEdit = { actionsFor = null; editing = b; formOpen = true },
+            onEdit = { actionsFor = null; editing = b; formSession++; formOpen = true },
             onCancel = { actionsFor = null; cancelFor = b },
             onDelete = { actionsFor = null; deleteFor = b }
         )
@@ -1039,6 +1060,22 @@ private fun BookingFormDialog(
     val canMoney = state.identity.can("accounts")
     val canBook = state.identity.can("book")
     val money = Money(state.repo)
+
+    /**
+     * الرجوع من الفورم بيقفل الفورم، وخلاص.
+     *
+     * قبل كده الفورم كان معتمد على `onDismissRequest` بتاع الحوار لوحده، والتطبيق
+     * كله فيه `BackHandler` واحد في `App.kt` بيتفعّل لما `canGoBack` تبقى true —
+     * وهي true على شاشة الحجوزات (مش الرئيسية). الرجوع كان بيترمي بين الاتنين:
+     * حوار في نافذة تانية ومعالج في نافذة النشاط. النتيجة اللي الدكتور شافها إن
+     * الرجوع على فورم نصّه مكتوب كان بيقفل حاجة تانية غير الفورم، أو بيقفل الفورم
+     * ويسيب نصه وراه.
+     *
+     * الحارس هنا بيرجّع الرجوع للفورم بالظبط: نداء واحد، يقفل الفورم، من غير ما
+     * يلمس مسار التنقل. و`onDismissRequest` بتاع الحوار لسه شغال لو الرجوع جه من
+     * نافذة الحوار — الاتنين بينادوا نفس `onClose`، فمفيش أثر مزدوج.
+     */
+    androidx.activity.compose.BackHandler(enabled = true) { onClose() }
 
     // الحقول بتفضل مع الدوران: الفورم ده اللي بيتكتب فيه اسم مريض جديد قدامه.
     var patientId by rememberSaveable { mutableStateOf(editing?.patientId) }
