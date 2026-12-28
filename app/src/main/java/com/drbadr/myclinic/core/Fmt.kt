@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.core
 
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -18,6 +19,39 @@ object Fmt {
     fun date(d: LocalDate): String = d.format(dateFormatter)
 
     fun date(t: Instant): String = t.atZone(zone).toLocalDate().format(dateFormatter)
+
+    /**
+     * اسم اليوم بالعربي: «الأحد».
+     *
+     * من غير `getDisplayName` و`Locale("ar")`: النتيجة بتتغيّر مع نسخة الـICU على
+     * الجهاز («الإثنين» و«الاثنين» الاتنين طالعين من نسخ مختلفة)، والتطبيق كله بيكتب
+     * التواريخ أرقام على طول. الجدول هنا ثابت ويتقرا في اختبار واحد.
+     */
+    fun weekday(d: LocalDate): String = when (d.dayOfWeek) {
+        DayOfWeek.SATURDAY -> "السبت"
+        DayOfWeek.SUNDAY -> "الأحد"
+        DayOfWeek.MONDAY -> "الاثنين"
+        DayOfWeek.TUESDAY -> "الثلاثاء"
+        DayOfWeek.WEDNESDAY -> "الأربعاء"
+        DayOfWeek.THURSDAY -> "الخميس"
+        DayOfWeek.FRIDAY -> "الجمعة"
+    }
+
+    /**
+     * «بكره 29/12/2026» / «الاثنين 04/01/2027» — كلمة اليوم وتاريخه الرقمي جانب بعض.
+     *
+     * كلمة اليوم بتتحدد من [today] اللي الشاشة عارفاها (نفس `rememberToday` في كل
+     * الشاشات)، مش من `LocalDate.now()` هنا، عشان نص الليل مايخليش حاجة تتحسب على
+     * يوم وحاجة على يوم تاني في نفس الرسم.
+     */
+    fun dayAndDate(d: LocalDate, today: LocalDate): String {
+        val word = when {
+            d == today -> "النهاردة"
+            d == today.plusDays(1) -> "بكره"
+            else -> weekday(d)
+        }
+        return word + " " + date(d)
+    }
 
     fun dateTime(t: Instant): String = date(t) + " " + time(t)
 
