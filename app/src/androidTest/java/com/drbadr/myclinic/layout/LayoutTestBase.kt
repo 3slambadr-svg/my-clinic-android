@@ -819,6 +819,41 @@ abstract class LayoutTestBase {
      * مفيش قياس.
      */
     protected fun pillBounds(labels: List<String>): androidx.compose.ui.geometry.Rect? {
+        // الحباية من التاج: صف التابات مالوش عقدة semantics، فالمشي لفوق بيوصل للجذر
+        // ويرجع النافذة. التاج بيحوّل «جوّه الحباية» من مش-قابل-للقياس لقياس — بشرط إنه
+        // يكون على الحباية نفسها، مش على البلاطة اللي بتتحرك جواها.
+        fun tagged(name: String): androidx.compose.ui.semantics.SemanticsNode? = runCatching {
+            rule.onAllNodes(androidx.compose.ui.test.hasTestTag(name), useUnmergedTree = true)
+                .fetchSemanticsNodes().firstOrNull { it.boundsInRoot.width >= 1f }
+        }.getOrNull()
+
+        fun box(n: androidx.compose.ui.semantics.SemanticsNode) = n.boundsInRoot
+
+        val bar = tagged("bottom-bar")
+        val pill = tagged("bottom-bar-pill")
+        if (bar != null) {
+            val bb = box(bar)
+            log("PILL-TAG bottom-bar at ${bb.left.toInt()},${bb.top.toInt()}..${bb.right.toInt()}," +
+                "${bb.bottom.toInt()} (${bb.width.toInt()}x${bb.height.toInt()}px)")
+        }
+        if (pill != null) {
+            val pb = box(pill)
+            log("PILL-TAG bottom-bar-pill at ${pb.left.toInt()},${pb.top.toInt()}..${pb.right.toInt()}," +
+                "${pb.bottom.toInt()} (${pb.width.toInt()}x${pb.height.toInt()}px)")
+            val barW = bar?.let { box(it).width } ?: 0f
+            // البلاطة أضيق من الحباية بكثير: أقل من 60% من عرض الصف معناها إن التاج على
+            // المؤشر مش على الحباية. القياس عليها بيقلب الحكم، فبنقولها ومابنحكمش.
+            if (barW > 0f && pb.width < barW * 0.60f) {
+                log("PILL-TAG-ON-INDICATOR bottom-bar-pill is ${pb.width.toInt()}px wide and " +
+                    "bottom-bar is ${barW.toInt()}px — the pill tag is on the moving indicator, " +
+                    "so pill containment is NOT measured on this build")
+            } else {
+                return pb
+            }
+        } else {
+            log("PILL-TAG-ABSENT no node with testTag(\"bottom-bar-pill\") on this screen — " +
+                "the pill cannot be measured from the tree and the walk below will say so")
+        }
         val icons = labels.mapNotNull { l ->
             runCatching {
                 rule.onAllNodesWithContentDescription(l, useUnmergedTree = true)
