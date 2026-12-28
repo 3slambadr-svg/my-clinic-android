@@ -333,6 +333,19 @@ class Transaction {
     internal fun commit() { pending.forEach { it() } }
 }
 
+/**
+ * `FieldValue.serverTimestamp()` — في الفيك علامة فاضية. الهارنس مابيمثّلش طوابع
+ * وقت من السيرفر، وأي كود بيقراها بيقرا `null`.
+ *
+ * مكانها هنا مش في `firebase.kt`: الكود بينادي عليها بالاسم الكامل
+ * `com.google.firebase.firestore.FieldValue`، والملف التاني في باكدج تاني.
+ */
+class FieldValue private constructor() {
+    companion object {
+        fun serverTimestamp(): FieldValue = FieldValue()
+    }
+}
+
 class SetOptions private constructor() {
     companion object { fun merge(): SetOptions = SetOptions() }
 }

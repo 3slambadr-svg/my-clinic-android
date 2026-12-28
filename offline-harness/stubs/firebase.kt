@@ -22,13 +22,3 @@ class Task<T> {
     }
 }
 
-
-/**
- * `FieldValue.serverTimestamp()` — في الفيك علامة فاضية. الهارنس مابيمثّلش طوابع
- * وقت من السيرفر، وأي كود بيقراها بيقرا `null` زي مستند لسه ماتكتبش.
- */
-class FieldValue private constructor() {
-    companion object {
-        fun serverTimestamp(): FieldValue = FieldValue()
-    }
-}
