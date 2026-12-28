@@ -1,17 +1,14 @@
-# gate — bf74d4c7a42b1d7b56eae7b6c22e7e8b7b139070
+# gate — 4959f57bc668b17c29d57ca95db72c181e4420e5
 
-RUN 52313407270  commit bf74d4c7a42b  written 2026-12-28T14:26:00Z
+RUN 52314182926  commit 4959f57bc668  written 2026-12-28T14:31:13Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: 484 tests, 4 failed, 0 skipped, 78 result files
+- unit tests: 484 tests, 0 failed, 0 skipped, 78 result files
 - device tests: not measured — no device lane ran in this run
-- static gates: 25 PASS, 0 FAIL, 2 not applicable
+- static gates: 27 PASS, 0 FAIL, 0 not applicable
 
 ## red
 
-- unit com.drbadr.myclinic.BookingDocOracleTest.a booking whose gross was not stored still settles right
-- unit com.drbadr.myclinic.BookingDocOracleTest.a discounted booking is settled at 500 gross and 400 net by the page
-- unit com.drbadr.myclinic.BookingDocOracleTest.a booking without a discount is unchanged
-- unit com.drbadr.myclinic.BookingDocOracleTest.a follow-up booking with no price does not invent money
+- none
