@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 // بيمنع لين الجهاز كله من إنه يبدأ (مش اختبار أحمر، كومبايل إيرور).
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -17,8 +18,9 @@ import org.junit.runner.RunWith
  * فآخر سطر في الإعدادات والإشعارات وسجل الأخطاء بيقعد تحت الحباية.
  *
  * الاختبار ده بينزل لآخر الليستة وينادي: آخر سطر لازم يخلص **فوق** أول حرف في الشريط.
- * الحباية نفسها مش في شجرة الواجهة (خلفية مرسومة)، فالمقاس هنا هو أعلى حرف/أيقونة
- * من الخمس تابات — أقل من حدّها الأعلى بشوية، يعني الحكم متسامح في اتجاه واحد بس.
+ * الشريط بيتقاس من حدود الحباية نفسها (`bottom-bar-pill`، Shell.kt:608) — مرجع حقيقي
+ * بدل ما كان بياخد أقل `top` من أي عقدة نصها اسم تاب، وده كان بيلمّ صفوف الدرج المقفول
+ * (برّه النافذة يمين) ويرجّع ٠، فأي صف كان بيفشل مهما كان مظبوط.
  *
  * أول تشغيل على الجهاز (run 51728856154) فشل في الأربعة، والسبب كان في الاختبار نفسه:
  * الدرج بيفضل مفتوح بعد ما تختار شاشة منه، فرووس الدرج («اقفل الآن»، «خروج») هي اللي
@@ -53,13 +55,22 @@ class BottomBarInsetTest : LayoutTestBase() {
         "سجل الأخطاء", "الوضع الليلي", "الوضع النهاري", "اقفل الآن", "خروج"
     )
 
-    /** أعلى نقطة في الشريط: أيقونة أو تسمية لأي تاب. */
+    /**
+     * أعلى نقطة في الشريط — من حدود الحباية نفسها (`bottom-bar-pill`، Shell.kt:608).
+     *
+     * **قبل كده كان بيرجّع ٠.** كان بياخد أقل `top` من أي عقدة نصها (أو وصفها) اسم تاب،
+     * وصفوف الدرج المقفول شايلة نفس الكلمات وقاعدة فوق خالص (برّه النافذة يمين، و
+     * `boundsInRoot` مش مقصوصة) — فأي صف منهم كان بيتقرا «أعلى نقطة في الشريط»، والرسالة
+     * بقت «the bar starts at 0.0dp» وكل صف بيفشل مهما كان مظبوط. الحباية ليها تاج،
+     * فبتتقري من التاج: مرجع حقيقي، مش صفر ومش ثابت مكتوب في التست.
+     *
+     * لو التاج مش موجود بترجّع null، والكولر بيسجّل `problem` صريح — مفيش صفر كاذب.
+     */
     private fun pillTopPx(): Float? {
-        val hits = flatten().filter { n ->
-            textOf(n) in tabs ||
-                n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it in tabs } == true
-        }
-        return hits.minOfOrNull { it.boundsInRoot.top }
+        val nodes = runCatching {
+            rule.onAllNodesWithTag("bottom-bar-pill", useUnmergedTree = true).fetchSemanticsNodes()
+        }.getOrDefault(emptyList())
+        return nodes.minByOrNull { it.boundsInRoot.top }?.boundsInRoot?.top
     }
 
     /**
@@ -185,8 +196,9 @@ class BottomBarInsetTest : LayoutTestBase() {
                 return
             }
             problem(
-                "$screen: there is no bottom bar on the screen that is open, and the bar is " +
-                    "drawn on every unlocked route (App.kt:737) — this is the app, not the check. " +
+                "$screen: the bottom bar's pill (`bottom-bar-pill`, Shell.kt:608) is not on the " +
+                    "screen that is open, so its top edge was never read and nothing about the " +
+                    "inset was measured. The bar is drawn on every unlocked route (App.kt:737). " +
                     "Texts on screen: " + onScreen.take(8).joinToString(" | ") +
                     " (frame: " + (frame ?: "NOT TAKEN") + ")"
             )
@@ -235,7 +247,12 @@ class BottomBarInsetTest : LayoutTestBase() {
     @Test
     fun notificationsLastRowIsNotUnderTheBarAtFont2() {
         setFontScale(2.0f)
-        lastRowAboveTheBar("notifications", "حالة الإشعارات والإعدادات") { fromDrawer("الإشعارات") }
+        // الماركر لازم يطابق نص على الشاشة **بالحرف**: `visibleDigest()` بيقارن نصوص كاملة،
+        // ومفيش على الصفحة نص بالظبط «حالة الإشعارات والإعدادات». اللي موجود زرار مطوي
+        // نصه «حالة الإشعارات والإعدادات ‹» (NotificationsPage.kt:134)، والـ`SectionTitle` بنفس الاسم
+        // مابيتعرضش غير لما الكارت يتفتح (:173). فالماركر القديم كان بيقول «مش على الشاشة»
+        // والصفحة مفتوحة.
+        lastRowAboveTheBar("notifications", "حالة الإشعارات والإعدادات ‹") { fromDrawer("الإشعارات") }
         finish("notifications, font 2.0")
     }
 
