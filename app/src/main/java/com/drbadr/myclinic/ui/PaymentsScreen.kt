@@ -92,6 +92,23 @@ fun PaymentsScreen(state: AppState) {
         return
     }
 
+    // مساعد عنده «الحسابات» بس من غير «عرض المرضى»: الشاشة كانت بتفتح والقايمة فاضية،
+    // والدفعة اللي في الطابور مش باينة — يعني الدكتور يقراها «مفيش دفعات» وهي موجودة.
+    // مش بنوسّع الصلاحية هنا (`patientsForLookup` قرار إسلام مش قراري)، بنقول السبب.
+    if (!state.repo.canBrowsePatients) {
+        Column(Modifier.fillMaxSize().padding(12.dp)) {
+            PaymentBox {
+                Text("المرضى مش مسموحين", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "المرضى مش مسموحين — مش هتقدر تشوف المدفوعات من غيرهم.",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
+        return
+    }
+
     val money = Money(state.repo)
     val today = LocalDate.now()
     // فتح الحوار بيتحفظ مع الدوران: remember عادي كان بيقفل الحوار عند
@@ -202,18 +219,20 @@ fun PaymentsScreen(state: AppState) {
                             modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
                         )
                     }
-                    // **الصف لازم يبقى له حجم على أي شاشة.** على 384x592dp كان بيتعمل
-                    // بمساحة صفر، و`performScrollTo` مابيسحبش عقدة صفرية — يعني الفحص
-                    // مش قادر يقيسه أصلاً. الحد الأدنى 48dp بيخلّي الصف بأبعاد حقيقية
-                    // على أصغر شاشة (ونفس مقاس أي سطر بيتداس)، والعلامة بتخلي الفحص
-                    // يلاقيه بالسحب على اللستة بدل ما يخمّن.
+                    // **الصف لازم يبقى له حجم على أي شاشة.** الحد الأدنى 48dp بيخلّي
+                    // الصف بأبعاد حقيقية على أصغر شاشة (ونفس مقاس أي سطر بيتداس).
+                    // والعلامة جوه نفس بلوك الـsemantics: `Modifier.testTag` بلوك
+                    // semantics لوحده على نفس الـlayout، و`onNodeWithTag` بيقرا الشجرة
+                    // المدمجة — ففصلهم بيسيب سؤال «العلامة على العقدة اللي بتتقاس ولا
+                    // على عقدة تانية». بلوك واحد بيقفل السؤال من غير أي تغيير في الرسم.
                     val queuedNow = writeStateOf(state.repo, "payments", pay.id) != WriteState.ACKED
                     Column(
                         Modifier.fillMaxWidth()
                             .defaultMinSize(minHeight = 48.dp)
                             .padding(vertical = 5.dp)
-                            .then(if (queuedNow) Modifier.testTag("queued_row") else Modifier)
-                            .semantics(mergeDescendants = true) {}
+                            .semantics(mergeDescendants = true) {
+                                if (queuedNow) testTag = "queued_row"
+                            }
                     ) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(patient.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)

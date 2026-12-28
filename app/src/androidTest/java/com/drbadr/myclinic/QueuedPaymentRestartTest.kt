@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -298,7 +297,14 @@ class QueuedPaymentRestartTest {
             Outbox.pendingIds("payments").contains(PAY_ID)
         )
 
-        val repo = FirestoreRepo(UID, readOnly = false, injectedDb = testDb())
+        // نفس اللي `App.kt:760` بيعمله: `canBrowsePatients = ready.can("patients")`.
+        // من غيرها `patients()` بترجع **فاضية** (FirestoreRepo.kt:496) والشاشة بتبني
+        // سطورها من `patients()` (PaymentsScreen.kt:111) — فالصف مابيتعملش خالص،
+        // و`performScrollTo` بتقول «مفيش عقدة» وتتقري «صف بمساحة صفر». ده كان سبب
+        // الفشل الحقيقي، مش التخطيط.
+        val repo = FirestoreRepo(
+            UID, readOnly = false, canBrowsePatients = true, injectedDb = testDb()
+        )
         // الشبكة مقفولة، وفايرستور بيرد على `get()` من الكاش المحلي **بنجاح**. يعني
         // `loaded` بيبقى true والقراية ناقصة — والفحص القديم هنا كان بيعتبر ده فشل
         // (`assertFalse(loadOffline(repo))`)، وده كان بيوصف تطبيق سحابي مش تطبيق
@@ -328,21 +334,28 @@ class QueuedPaymentRestartTest {
         // والشاشة: الصف مرسوم، وعلامته بتقول إنه مستني — مش صف مسدد. والصف ده
         // موجود **رغم** إن القراية ناقصة، لأن اللي في الطابور بيتحط فوق القايمة.
         renderPayments(repo)
-        // الصف بيتقاس «مرسوم وبيوصل»، مش «فوق الطية»: على لينة 384x592dp سطر
-        // «مفيش نت» فوق القايمة بيزق أول صف تحت الشاشة، والصف موجود في الشجرة
-        // ومش معروض — `assertIsDisplayed` لوحدها فشلت على ده في 52031017980.
+        // سطر «مفيش نت» بيتقاس **قبل** السحب: هو فوق القايمة، والسحب لتحت بيطلعه من
+        // الشاشة على 384x592dp — فطلبه بعد السحب كان بيتناقض مع طلب إن الصف يبان.
+        rule.onNode(hasText("مفيش نت ومفيش حاجة محفوظة", substring = true)).assertIsDisplayed()
+        // وبعدين الصف: بيتسحب ليه، وبيتقاس **حجمه من التخطيط** وبعده **ظهوره**.
         try {
-            // السحب على **الحاوية** مش على الصف: على 384x592dp الصف بيقع تحت الطية،
-            // وعقدته كانت بتتقاس صفرية — و`performScrollTo` على عقدة صفرية مابيسحبش
-            // حاجة. `performScrollToNode` بتسحب اللستة لحد ما الصف يبان، وبعدها بنقيس
-            // **حجمه**: صفر يعني لسه مش متحطّ، مش «ظاهر».
             rule.onNodeWithTag("payments_list").performScrollToNode(hasTestTag("queued_row"))
             rule.waitForIdle()
-            val rowBounds = rule.onNodeWithTag("queued_row").fetchSemanticsNode().boundsInRoot
+            val row = rule.onNodeWithTag("queued_row").fetchSemanticsNode()
+            // `size` هو مقاس التخطيط، مش `boundsInRoot`: الاتنين مش حاجة واحدة.
+            // `boundsInRoot` **مقصوصة على الجذر**، فالصف اللي تحت الطية بيرجع 0x0
+            // وهو متحطّ بمقاسه الكامل — وده اللي خلّى «مساحة صفر» تتكتب عن صف سليم.
+            println("QUEUED-ROW: size=${row.size.width}x${row.size.height}px")
             assertTrue(
-                "الصف في الشجرة بمساحة ${rowBounds.width}x${rowBounds.height} — " +
-                    "بعد السحب لازم يبقى له عرض وارتفاع حقيقيين، مش عقدة صفرية",
-                rowBounds.width > 0f && rowBounds.height > 0f
+                "الصف متحطّ بمساحة ${row.size.width}x${row.size.height}px — لازم يبقى له عرض وارتفاع",
+                row.size.width > 0 && row.size.height > 0
+            )
+            // وبعد السحب لازم يبقى **ظاهر**: الجزء المقصوص منه على الشاشة مش فاضي.
+            val visible = row.boundsInRoot
+            println("QUEUED-ROW: visible=${visible.width}x${visible.height}px")
+            assertTrue(
+                "بعد السحب الصف لسه مش ظاهر — الظاهر منه ${visible.width}x${visible.height}px",
+                visible.width > 0f && visible.height > 0f
             )
             rule.onNode(hasText("منى", substring = true)).assertIsDisplayed()
             rule.onNodeWithText("هيتبعت لما النت يرجع").assertIsDisplayed()
@@ -352,7 +365,6 @@ class QueuedPaymentRestartTest {
             captureScreen(ctx, "payments")
             throw e
         }
-        rule.onNode(hasText("مفيش نت ومفيش حاجة محفوظة", substring = true)).assertIsDisplayed()
     }
 
     /**
@@ -368,7 +380,11 @@ class QueuedPaymentRestartTest {
         // الشغل اتبعت: الطابور فضي، والسجل مش على الشاشة كحاجة مستنية.
         Outbox.clear()
 
-        val repo = FirestoreRepo(UID, readOnly = false, injectedDb = testDb())
+        // نفس مستودع المرحلة اللي فوق بالحرف، بما فيه `canBrowsePatients` — الضابط
+        // مالوش معنى لو المستودع مش نفس المستودع.
+        val repo = FirestoreRepo(
+            UID, readOnly = false, canBrowsePatients = true, injectedDb = testDb()
+        )
         // نفس قراية المرحلة اللي فوق بالحرف — والفرق الوحيد إن الطابور فضي.
         loadOffline(repo)
         assertTrue(
