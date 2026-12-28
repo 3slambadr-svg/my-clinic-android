@@ -1,0 +1,363 @@
+12-28 00:38:09.169  5254  5327 I TestRunner: started: ana_can_still_work_the_queue(com.drbadr.myclinic.AssistantBookCheckinTest)
+12-28 00:38:09.181  5254  5327 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@4dce7d5]
+12-28 00:38:09.183  1926  2257 W GmsClient: IGmsServiceBroker.getService failed
+12-28 00:38:09.183  1926  2257 W GmsClient: android.os.DeadObjectException
+12-28 00:38:09.183  1926  2257 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 00:38:09.183  1926  2257 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-28 00:38:09.183  1926  2257 W GmsClient: 	at com.google.android.gms.common.internal.n.J(PG:15)
+12-28 00:38:09.183  1926  2257 W GmsClient: 	at com.google.android.gms.common.api.internal.bm.run(PG:5)
+12-28 00:38:09.183  1926  2257 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-28 00:38:09.183  1926  2257 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-28 00:38:09.183  1926  2257 W GmsClient: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-28 00:38:09.183  1926  2257 W GmsClient: 	at android.os.Looper.loop(Looper.java:294)
+12-28 00:38:09.183  1926  2257 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-28 00:38:09.195   908   997 D EGL_emulation: app_time_stats: avg=98.71ms min=4.35ms max=359.35ms count=11
+12-28 00:38:09.202   548   581 I libprocessgroup: Successfully killed process cgroup uid 10127 pid 1530 in 0ms
+12-28 00:38:09.215   548   567 I ServiceWatcher: [network] disconnected from 10127/com.google.android.gms/com.google.android.location.network.NetworkLocationService@2
+12-28 00:38:09.215   548   567 I ServiceWatcher: [fused] disconnected from 10127/com.google.android.gms/com.google.android.location.fused.FusedLocationService@1
+12-28 00:38:09.215   548   567 I ServiceWatcher: [GeocoderProxy] disconnected from 10127/com.google.android.gms/.location.geocode.GeocodeService@2
+12-28 00:38:09.215   548   567 I ServiceWatcher: [HardwareActivityRecognitionProxy] disconnected from 10127/com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService@1
+12-28 00:38:09.215   548   567 I ServiceWatcher: [RealLocationTimeZoneProviderProxy] disconnected from 10127/com.google.android.gms/.geotimezone.GeoTimeZoneService@1
+12-28 00:38:09.215  5254  5327 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 00:38:09.222  1118  1150 D BtGatt.GattService: Binder is dead - unregistering scanner (1)!
+12-28 00:38:09.226  1118  1143 D BtGatt.GattService: Binder is dead - unregistering scanner (2)!
+12-28 00:38:09.227  1118  1150 D BtGatt.GattService: stopScan() - queue size =2
+12-28 00:38:09.227   908   961 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@de3f0a0
+12-28 00:38:09.227  1118  1143 D BtGatt.GattService: stopScan() - queue size =2
+12-28 00:38:09.228  1118  1150 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+12-28 00:38:09.228  1118  1150 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-28 00:38:09.228  1118  1435 D BtGatt.ScanManager: handling stopping scan  [ScanClient scanModeApp -1 scanModeUsed -1 [appScanStats com.google.uid.shared:10127]]
+12-28 00:38:09.228  1118  1435 D BtGatt.ScanManager: stop gattClientScanNative
+12-28 00:38:09.228  1118  1435 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer stopped
+12-28 00:38:09.228  1118  1435 W bt_shim_scanner: packages/modules/Bluetooth/system/main/shim/le_scanning_manager.cc:190 Scan: Invalid state: start:0, current scan state: 0
+12-28 00:38:09.228   548   567 I ServiceWatcher: [GeofenceProxy] disconnected from 10127/com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService@1
+12-28 00:38:09.229  1118  1435 W BtGatt.ScanManager: There is no scan radio to stop
+12-28 00:38:09.229  1118  1435 D BtGatt.ScanManager: app died, unregister scanner - 1
+12-28 00:38:09.229  1118  1347 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:588 stop_scan: Scanning already stopped, return!
+12-28 00:38:09.229  1118  1435 D BtGatt.GattService: unregisterScanner() - scannerId=1
+12-28 00:38:09.229  1118  1435 I bt_stack: [INFO:le_scanning_manager.cc(162)] Unregister in shim layer, scanner_id:1
+12-28 00:38:09.241  1118  1143 D ActivityAttributionService: notifyActivityAttributionInfo UID=1002 packageName=com.google.android.bluetooth deviceAddress=no_active_device_address
+12-28 00:38:09.241  1118  1143 I bt_btif : packages/modules/Bluetooth/system/btif/src/bluetooth.cc:829 get_profile_interface: get_profile_interface: id = activity_attribution
+12-28 00:38:09.241  1118  1435 D BtGatt.ScanManager: handling stopping scan  [ScanClient scanModeApp -1 scanModeUsed -1 [appScanStats com.google.uid.shared:10127]]
+12-28 00:38:09.241  1118  1435 D BtGatt.ScanManager: stop gattClientScanNative
+12-28 00:38:09.241  1118  1435 I bt_stack: [INFO:le_scanning_manager.cc(168)] Scan in shim layer stopped
+12-28 00:38:09.241  1118  1435 W bt_shim_scanner: packages/modules/Bluetooth/system/main/shim/le_scanning_manager.cc:190 Scan: Invalid state: start:0, current scan state: 0
+12-28 00:38:09.241  1118  1435 W BtGatt.ScanManager: There is no scan radio to stop
+12-28 00:38:09.241  1118  1435 D BtGatt.ScanManager: app died, unregister scanner - 2
+12-28 00:38:09.241  1118  1347 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:588 stop_scan: Scanning already stopped, return!
+12-28 00:38:09.242  1118  1435 D BtGatt.GattService: unregisterScanner() - scannerId=2
+12-28 00:38:09.242  1118  1435 I bt_stack: [INFO:le_scanning_manager.cc(162)] Unregister in shim layer, scanner_id:2
+12-28 00:38:09.247   548   896 E IPCThreadState: Binder transaction failure: 458548/29189/-3
+12-28 00:38:09.264   359   359 I Zygote  : Process 1584 exited due to signal 9 (Killed)
+12-28 00:38:09.316   548   581 I libprocessgroup: Successfully killed process cgroup uid 10127 pid 1584 in 0ms
+12-28 00:38:09.317   548   838 D ConnectivityService: releasing NetworkRequest [ REQUEST id=94, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10127 RequestorUid: 10127 RequestorPkg: com.google.android.gms UnderlyingNetworks: Null] ] (release request)
+12-28 00:38:09.324   359   359 D Zygote  : Forked child process 5547
+12-28 00:38:09.327   908   962 D SplashScreenView: Build android.window.SplashScreenView{250b22e V.E...... ......ID 0,0-0,0}
+12-28 00:38:09.327   908   962 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 00:38:09.327   908   962 D SplashScreenView: Branding: view: android.view.View{3a11cf G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 00:38:09.328   548   835 W WificondScannerImpl: stopBatchedScan() is not supported
+12-28 00:38:09.340  5254  5254 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@adc1489 in: PRE_ON_CREATE
+12-28 00:38:09.340  5254  5254 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-28 00:38:09.342   908   997 D EGL_emulation: app_time_stats: avg=55.83ms min=2.90ms max=344.81ms count=17
+12-28 00:38:09.352   415   415 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 00:38:09.353  5254  5254 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@adc1489 in: CREATED
+12-28 00:38:09.353  5254  5254 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@adc1489
+12-28 00:38:09.355  5254  5254 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@adc1489 in: STARTED
+12-28 00:38:09.355  5254  5254 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@adc1489
+12-28 00:38:09.357  5254  5254 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@adc1489 in: RESUMED
+12-28 00:38:09.357  5254  5254 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@adc1489
+12-28 00:38:09.364  5547  5547 I .gms.persistent: Using CollectorTypeCC GC.
+12-28 00:38:09.377  5547  5547 W .gms.persistent: Unexpected CPU variant for x86: x86_64.
+12-28 00:38:09.377  5547  5547 W .gms.persistent: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 00:38:09.383  5547  5547 E .gms.persistent: Not starting debugger since process cannot load the jdwp agent.
+12-28 00:38:09.433   548   567 W ziparchive: Unable to open '/data/app/~~MHXwGpRVdv8-ok_Ksh4VuA==/com.drbadr.myclinic.demo-vJDiMbOv808LZ58EfrULHQ==/base.dm': No such file or directory
+12-28 00:38:09.449  5547  5547 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10127; state: ENABLED
+12-28 00:38:09.449  5547  5547 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10127; state: DISABLED
+12-28 00:38:09.455   548   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +111ms
+12-28 00:38:09.490  5547  5547 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-28 00:38:09.494  5547  5547 D nativeloader: Configuring clns-7 for other apk /system/framework/com.android.media.remotedisplay.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-28 00:38:09.501  5547  5547 D nativeloader: Configuring clns-8 for other apk /system/framework/com.android.location.provider.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-28 00:38:09.501  5547  5547 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-28 00:38:09.501  5547  5547 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-28 00:38:09.514   548   983 I ImeTracker: com.drbadr.myclinic.demo:9abee0a9: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-28 00:38:09.514   548   983 I ImeTracker: com.drbadr.myclinic.demo:9abee0a9: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 00:38:09.572  1675  1675 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-28 00:38:09.590  1675  1675 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-28 00:38:09.594  1675  1675 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-28 00:38:09.594  1675  1675 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 00:38:09.595  1675  1675 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 00:38:09.632   548  5568 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 00:38:09.645  5547  5547 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-28 00:38:09.645  5547  5547 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib64:/system/product/lib64
+12-28 00:38:09.657  5547  5547 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-28 00:38:09.692  5547  5547 V GraphicsEnvironment: Currently set values for:
+12-28 00:38:09.692  5547  5547 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-28 00:38:09.692  5547  5547 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-28 00:38:09.697  5547  5547 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.gms: false
+12-28 00:38:09.697  5547  5547 V GraphicsEnvironment: com.google.android.gms is not listed in per-application setting
+12-28 00:38:09.697  5547  5547 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: Exception in upload method
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: com.google.android.apps.gsa.shared.r.d: Error code: 262182
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bu.cancel(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:17)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.c(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.r.a(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.cd.g.a.f.e(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at java.lang.Thread.run(Thread.java:1012)
+12-28 00:38:09.738  1926  2526 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-28 00:38:09.758  1926  3351 I NetworkRecognitionRnr: Using pair HTTP connection
+12-28 00:38:09.762  1926  3346 I A       : [Upload] Connected
+12-28 00:38:09.774  5254  5254 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-28 00:38:09.799  1926  1926 E A       : onError
+12-28 00:38:09.799  1926  1926 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-28 00:38:09.799  1926  1926 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-28 00:38:09.799  1926  1926 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-28 00:38:09.799  1926  1926 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-28 00:38:09.799  1926  1926 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-28 00:38:09.799  1926  1926 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-28 00:38:09.799  1926  1926 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-28 00:38:09.799  1926  1926 E A       : 	... 15 more
+12-28 00:38:09.799  1926  1926 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-28 00:38:09.799  1926  1926 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-28 00:38:09.799  1926  1926 E A       : 	... 12 more
+12-28 00:38:09.799  1926  1926 W A       : Failed to sync device settings.
+12-28 00:38:09.821  1926  1926 I A       : Retrying to sync device settings.
+12-28 00:38:09.829   908   961 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@739c33a
+12-28 00:38:09.829   548   980 W InputManager-JNI: Input channel object 'b75ce3 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-28 00:38:09.848  1188  2485 D OneSearchSuggestProvider: Shut down the binder channel
+12-28 00:38:09.854  1188  1503 I IPCThreadState: oneway function results for code 2 on binder at 0x75ae9a453bc0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-28 00:38:09.856  5547  5547 I Safeboot: Checking safeboot...
+12-28 00:38:09.874  1188  1233 I ImeTracker: com.google.android.apps.nexuslauncher:f4ed770: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-28 00:38:09.874  1188  1233 I ImeTracker: com.google.android.apps.nexuslauncher:f4ed770: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-28 00:38:09.878  1926  2627 W SearchServiceCore: Abort, client detached.
+12-28 00:38:09.899  1926  3351 I PBSessionCacheImpl: Deleted sessionId[8472435998610940] from persistence.
+12-28 00:38:09.912  5547  5547 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10127; state: ENABLED
+12-28 00:38:09.928  5547  5547 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-28 00:38:09.930  5547  5547 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-28 00:38:09.930  5547  5547 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-28 00:38:09.941  5547  5547 V NativeCrypto: Registering com/google/android/gms/org/conscrypt/NativeCrypto's 295 native methods...
+12-28 00:38:09.957  5547  5547 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
+12-28 00:38:09.974  5547  5578 I DynamiteModule: Considering local module com.google.android.gms.googlecertificates:7 and remote module com.google.android.gms.googlecertificates:7
+12-28 00:38:09.975  5547  5578 I DynamiteModule: Selected local version of com.google.android.gms.googlecertificates
+12-28 00:38:10.012  5547  5547 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10127; state: ENABLED
+12-28 00:38:10.012  5547  5547 I GmsApplication: [gms_startup_benchmark] Static start time (ms): 99767, Startup latency (ms): 297, Is system user: true
+12-28 00:38:10.012  5547  5547 I cuir    : Primes not initialized, returning default (no-op) Primes instance which will ignore all calls. Please call Primes.initialize(...) before using any Primes API.
+12-28 00:38:10.019  5547  5583 I GmsApplication: Registering the BackgroundBroadcastReceiverSupport receiver.
+12-28 00:38:10.039  5547  5583 I GmsReceiverSupport: Registered Receiver for 15+1 IntentFilters
+12-28 00:38:10.045  5547  5583 I Watchcat: Started
+12-28 00:38:10.046  5547  5583 I GMS_MM_Logger: Start time: 205671
+12-28 00:38:10.046  5547  5583 I GMS_MM_Logger: Started.
+12-28 00:38:10.051  5254  5254 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10192; state: ENABLED
+12-28 00:38:10.059  5547  5588 I SnapshotHandler: Unable to retrieve flag snapshot for com.google.android.gms.phenotype, using defaults.
+12-28 00:38:10.091  5547  5593 I ProcessStableCheckInFix: Running fixer!
+12-28 00:38:10.094  5547  5593 I SnapshotHandler: Unable to retrieve flag snapshot for com.google.android.gms.test_process_stable, using defaults.
+12-28 00:38:10.137  5547  5565 W .gms.persistent: Long monitor contention with owner binder:5547_5 (5566) at void hfr.j(java.lang.Object, hhf)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3) waiters=1 in hfq hfr.a() for 211ms
+12-28 00:38:10.158  5547  5547 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.auth.account.data.service.START pkg=com.google.android.gms }
+12-28 00:38:10.158  5547  5547 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.auth.account.data.service.START pkg=com.google.android.gms }
+12-28 00:38:10.163  5547  5547 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.gmscompliance.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-28 00:38:10.163  5547  5547 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.gmscompliance.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-28 00:38:10.164  5547  5547 D BoundBrokerSvc: onBind: Intent { act=android.intent.action.RESOLVE_INSTANT_APP_PACKAGE cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-28 00:38:10.164  5547  5547 D BoundBrokerSvc: Loading bound service for intent: Intent { act=android.intent.action.RESOLVE_INSTANT_APP_PACKAGE cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-28 00:38:10.166  5547  5547 D BoundBrokerSvc: onBind: Intent { act=android.net.action.RECOMMEND_NETWORKS cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-28 00:38:10.166  5547  5547 D BoundBrokerSvc: Loading bound service for intent: Intent { act=android.net.action.RECOMMEND_NETWORKS cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-28 00:38:10.171  5547  5547 I ChimeraSrvcProxy: com.google.android.gms.chimera.PersistentBoundBrokerService returning NullBinder for action android.net.action.RECOMMEND_NETWORKS
+12-28 00:38:10.181  5547  5547 W .gms.persistent: Accessing hidden method Landroid/net/ConnectivityManager;->isNetworkTypeMobile(I)Z (max-target-p, reflection, denied)
+12-28 00:38:10.181  5547  5547 W .gms.persistent: Accessing hidden method Landroid/os/PowerManager;->isLightDeviceIdleMode()Z (max-target-s, reflection, denied)
+12-28 00:38:10.230  5547  5547 I NetworkScheduler: Using standalone scheduling engine [CONTEXT service_id=218 ]
+12-28 00:38:10.262  5547  5611 D CompatibilityChangeReporter: Compat change id reported: 263076149; UID 10127; state: DISABLED
+12-28 00:38:10.268  5547  5547 I AlarmManager: set [name: SystemMemoryCache type: 2 triggerAtMillis: 315360100320 windowMillis: -1 intervalMillis: 0]
+12-28 00:38:10.282   548   567 I ServiceWatcher: [RealLocationTimeZoneProviderProxy] connected to {com.google.android.gms/com.google.android.gms.geotimezone.GeoTimeZoneService}
+12-28 00:38:10.322   359   359 D Zygote  : Forked child process 5615
+12-28 00:38:10.326   548   567 I ServiceWatcher: [HardwareActivityRecognitionProxy] connected to {com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService}
+12-28 00:38:10.339  5615  5615 I gle.android.gms: Using CollectorTypeCC GC.
+12-28 00:38:10.340  5615  5615 W gle.android.gms: Unexpected CPU variant for x86: x86_64.
+12-28 00:38:10.340  5615  5615 W gle.android.gms: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 00:38:10.348   908   997 D EGL_emulation: app_time_stats: avg=22.75ms min=1.70ms max=180.33ms count=32
+12-28 00:38:10.356  5615  5615 E gle.android.gms: Not starting debugger since process cannot load the jdwp agent.
+12-28 00:38:10.357  5547  5608 W NetworkScheduler.Filter: Ignored malformed rule:
+12-28 00:38:10.376  5547  5547 W ctxmgr  : [ContextManagerPersistentService]Received null intent [CONTEXT service_id=47 ]
+12-28 00:38:10.398  5615  5615 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10127; state: ENABLED
+12-28 00:38:10.399   548   567 I ServiceWatcher: [GeocoderProxy] connected to {com.google.android.gms/com.google.android.gms.location.geocode.GeocodeService}
+12-28 00:38:10.399  5615  5615 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10127; state: DISABLED
+12-28 00:38:10.404  5615  5615 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-28 00:38:10.405  5615  5615 D nativeloader: Configuring clns-7 for other apk /system/framework/com.android.media.remotedisplay.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-28 00:38:10.406  5615  5615 D nativeloader: Configuring clns-8 for other apk /system/framework/com.android.location.provider.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-28 00:38:10.407  5615  5615 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-28 00:38:10.407  5615  5615 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-28 00:38:10.414   548   567 I ServiceWatcher: [network] connected to {com.google.android.gms/com.google.android.location.network.NetworkLocationService}
+12-28 00:38:10.415   548   983 I LocationManagerService: network provider loaded extra attribution tags: [activity_recognition_provider, awareness_provider, current_semantic_location, fused_location_provider, geofencer_provider, network_location_calibration, network_location_provider, wearable_flp_shim]
+12-28 00:38:10.415  5547  5547 I AlarmManager: set [name: SystemMemoryCache type: 2 triggerAtMillis: 315360100468 windowMillis: -1 intervalMillis: 0]
+12-28 00:38:10.416  5547  5547 I AlarmManager: set [name: SystemMemoryCache type: 2 triggerAtMillis: 315360100469 windowMillis: -1 intervalMillis: 0]
+12-28 00:38:10.417  5547  5547 I AlarmManager: set [name: SystemMemoryCache type: 2 triggerAtMillis: 315360100470 windowMillis: -1 intervalMillis: 0]
+12-28 00:38:10.420  5615  5615 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-28 00:38:10.420  5615  5615 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib64:/system/product/lib64
+12-28 00:38:10.420  5615  5615 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-28 00:38:10.425  5547  5547 W SystemServiceRegistry: No service published for: contexthub
+12-28 00:38:10.430  5615  5615 V GraphicsEnvironment: Currently set values for:
+12-28 00:38:10.430  5615  5615 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-28 00:38:10.431  5615  5615 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-28 00:38:10.432  5615  5615 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.gms: false
+12-28 00:38:10.432  5615  5615 V GraphicsEnvironment: com.google.android.gms is not listed in per-application setting
+12-28 00:38:10.432  5615  5615 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-28 00:38:10.454  5615  5615 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10127; state: ENABLED
+12-28 00:38:10.533  5254  5486 I OpenGLRenderer: Davey! duration=740ms; Flags=0, FrameTimelineVsyncId=13258, IntendedVsync=99819395483, Vsync=100236062133, InputEventId=0, HandleInputStart=100250506029, AnimationStart=100250510997, PerformTraversalsStart=100250513551, DrawStart=100340031882, FrameDeadline=99836062149, FrameInterval=100249945508, FrameStartTime=16666666, SyncQueued=100364561070, SyncStart=100365040241, IssueDrawCommandsStart=100365107130, SwapBuffers=100411403151, FrameCompleted=100559879792, DequeueBufferDuration=2694, QueueBufferDuration=169111, GpuCompleted=100559879792, SwapBuffersCompleted=100547943481, DisplayPresentTime=0, CommandSubmissionCompleted=100411403151,
+12-28 00:38:10.540  5547  5607 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10127; state: DISABLED
+12-28 00:38:10.541  5547  5547 I Thunderbird: starting outgoing sms listener [CONTEXT service_id=226 ]
+12-28 00:38:10.543  5547  5547 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.usagereporting.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentDirectBootAwareApiService }
+12-28 00:38:10.544  5547  5547 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.usagereporting.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentDirectBootAwareApiService }
+12-28 00:38:10.546   908   962 D SplashScreenView: Build android.window.SplashScreenView{f01cbcb V.E...... ......ID 0,0-0,0}
+12-28 00:38:10.546   908   962 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-28 00:38:10.546   908   962 D SplashScreenView: Branding: view: android.view.View{9ddcfa8 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-28 00:38:10.548  5547  5547 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.usagereporting.service.START pkg=com.google.android.gms }
+12-28 00:38:10.548  5547  5547 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.usagereporting.service.START pkg=com.google.android.gms }
+12-28 00:38:10.549  5547  5547 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.clearcut.service.START pkg=com.google.android.gms }
+12-28 00:38:10.549  5547  5547 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.clearcut.service.START pkg=com.google.android.gms }
+12-28 00:38:10.550  5254  5254 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@adc1489 in: PAUSED
+12-28 00:38:10.551  5254  5254 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@adc1489
+12-28 00:38:10.563  5547  5547 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-28 00:38:10.563  5547  5547 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-28 00:38:10.564  5547  5547 D BoundBrokerSvc: onBind: Intent { act=com.google.android.contextmanager.service.ContextManagerService.START pkg=com.google.android.gms }
+12-28 00:38:10.564  5547  5547 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.contextmanager.service.ContextManagerService.START pkg=com.google.android.gms }
+12-28 00:38:10.566   415   415 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-28 00:38:10.575  5547  5547 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.phenotype.service.START pkg=com.google.android.gms }
+12-28 00:38:10.575  5547  5547 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.phenotype.service.START pkg=com.google.android.gms }
+12-28 00:38:10.576  5547  5607 D CompatibilityChangeReporter: Compat change id reported: 289878283; UID 10127; state: DISABLED
+12-28 00:38:10.585  5615  5615 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-28 00:38:10.585  5615  5615 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-28 00:38:10.585  5615  5615 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-28 00:38:10.591  5615  5615 V NativeCrypto: Registering com/google/android/gms/org/conscrypt/NativeCrypto's 295 native methods...
+12-28 00:38:10.605  5547  5547 W ChimeraUtils: Module com.google.android.gms.nearby missing resource null(0)
+12-28 00:38:10.605  5547  5547 W ChimeraUtils: Module com.google.android.gms.nearby missing resource null(0)
+12-28 00:38:10.617  5615  5615 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
+12-28 00:38:10.623  5547  5607 I AlarmManager: set [name: SystemMemoryCache type: 2 triggerAtMillis: 315360100677 windowMillis: -1 intervalMillis: 0]
+12-28 00:38:10.632  5450  5466 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 00:38:10.635  5615  5615 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10127; state: ENABLED
+12-28 00:38:10.635  5615  5615 I GmsApplication: [gms_startup_benchmark] Static start time (ms): 100487, Startup latency (ms): 201, Is system user: true
+12-28 00:38:10.635  5547  5547 I NearbySharing: ReceiveSurfaceService created [CONTEXT service_id=194 ]
+12-28 00:38:10.635  5615  5615 I cuir    : Primes not initialized, returning default (no-op) Primes instance which will ignore all calls. Please call Primes.initialize(...) before using any Primes API.
+12-28 00:38:10.638  5547  5547 I NearbySharing: ReceiveSurfaceService started [CONTEXT service_id=194 ]
+12-28 00:38:10.639  5547  5634 D CompatibilityChangeReporter: Compat change id reported: 150935354; UID 10127; state: ENABLED
+12-28 00:38:10.700  5615  5654 I Watchcat: Started
+12-28 00:38:10.700  5615  5654 I GMS_MM_Logger: Start time: 64070
+12-28 00:38:10.700  5615  5654 I GMS_MM_Logger: Started.
+12-28 00:38:10.822  5547  5634 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 00:38:10.844  5547  5634 W SystemServiceRegistry: No service published for: wifirtt
+12-28 00:38:10.850   548   567 W ziparchive: Unable to open '/data/app/~~jYv6x-IG5T8PuDflGCoRUg==/com.drbadr.myclinic.demo.test-fwyti3QIr0giAa4c4DPF9w==/base.dm': No such file or directory
+12-28 00:38:10.850  5547  5547 I AlarmManager: set [name: SystemMemoryCache type: 2 triggerAtMillis: 315360100903 windowMillis: -1 intervalMillis: 0]
+12-28 00:38:10.853   548   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +308ms
+12-28 00:38:10.859  5547  5547 W SystemServiceRegistry: No service published for: contexthub
+12-28 00:38:10.885  5547  5547 I AlarmManager: set [name: SystemMemoryCache type: 2 triggerAtMillis: 315360100938 windowMillis: -1 intervalMillis: 0]
+12-28 00:38:10.911   908   997 D EGL_emulation: app_time_stats: avg=244.03ms min=39.10ms max=1020.63ms count=7
+12-28 00:38:10.918   548  1820 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-28 00:38:10.922  1188  2485 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=13, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@48bd5c1
+12-28 00:38:10.947  5547  5547 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 00:38:10.960   548   567 I ServiceWatcher: [GeofenceProxy] connected to {com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService}
+12-28 00:38:10.962  1829  2050 I AiAiEcho: Predicting[0]:
+12-28 00:38:10.962  1829  2050 I AiAiEcho: EchoTargets:
+12-28 00:38:10.962  1829  2050 I AiAiEcho: Filtered by AiAi flag check:
+12-28 00:38:10.962  5547  5634 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-28 00:38:10.962  1829  2050 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-28 00:38:10.963  1829  2050 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-28 00:38:10.971  5547  5547 W SystemServiceRegistry: No service published for: persistent_data_block
+12-28 00:38:10.997  1926  1926 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-28 00:38:11.003   548  2539 I ImeTracker: com.google.android.apps.nexuslauncher:c2f2f58: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-28 00:38:11.003   548  2539 I ImeTracker: com.google.android.apps.nexuslauncher:c2f2f58: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 00:38:11.006  1675  1675 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-28 00:38:11.007  1675  1675 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-28 00:38:11.007  1675  1675 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-28 00:38:11.007  1675  1675 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-28 00:38:11.007  5254  5254 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@adc1489 in: STOPPED
+12-28 00:38:11.007  5615  5615 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.checkin.START pkg=com.google.android.gms }
+12-28 00:38:11.007  5615  5615 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.checkin.START pkg=com.google.android.gms }
+12-28 00:38:11.007  5254  5254 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@adc1489
+12-28 00:38:11.008  1926  2514 I A       : group apa_head_suggest not present without account in *
+12-28 00:38:11.008  1675  1675 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-28 00:38:11.017  1926  2526 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.01S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT1M8.791S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT28.402S (TEN_SECONDS_TO_THIRTY_SECONDS))
+12-28 00:38:11.026  5547  5634 W SystemServiceRegistry: No service published for: wifirtt
+12-28 00:38:11.033  1926  2627 I A       : Using proto config with mendel
+12-28 00:38:11.034  1926  2627 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-28 00:38:11.047  5254  5254 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@adc1489 in: DESTROYED
+12-28 00:38:11.047  5254  5254 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-28 00:38:11.048  5254  5254 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@df85f9f
+12-28 00:38:11.078   548  2604 W InputManager-JNI: Input channel object 'f8e43f com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-28 00:38:11.080  4466  4466 I ChimeraModuleLdr: Module config changed, forcing restart due to module com.google.android.gms.core_download
+12-28 00:38:11.081  4466  4466 I Process : Sending signal. PID: 4466 SIG: 9
+12-28 00:38:11.108  1926  2514 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-28 00:38:11.144   359   359 I Zygote  : Process 4466 exited due to signal 9 (Killed)
+12-28 00:38:11.144   548   581 I libprocessgroup: Successfully killed process cgroup uid 10127 pid 4466 in 0ms
+12-28 00:38:11.149  1926  2627 I A       : Using proto config with mendel
+12-28 00:38:11.208  5254  5327 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@4dce7d5]
+12-28 00:38:11.212  5254  5327 I TestRunner: finished: ana_can_still_work_the_queue(com.drbadr.myclinic.AssistantBookCheckinTest)
