@@ -154,6 +154,21 @@ def main():
     before_total, before_unread = unread_from_prefs()
     say("before: alerts=%d unread=%d" % (before_total, before_unread))
 
+    # «جرّب إشعار» sits inside the status card, which is folded away by default:
+    # the page shows a toggle «حالة الإشعارات والإعدادات ‹» and the card only
+    # exists once it is pressed.
+    for label in ("حالة الإشعارات والإعدادات", "إخفاء حالة الإشعارات"):
+        hits = drive.tappable(drive.find(drive.ui(), label))
+        # the toggle carries «‹»; the card's own section title does not — tap the toggle
+        hits = [h for h in hits if "‹" in h.get("label", "")] or hits
+        if hits:
+            drive.tap_center(hits[0]["bounds"], label)
+            say("tapped «%s» to open the status card" % label)
+            time.sleep(1.2)
+            break
+    dump("01b-status-card")
+    snap("01b-status-card.png")
+
     def post_one():
         """«جرّب إشعار» can sit below the fold — scroll to it, then tap it."""
         hits, swipes = drive.find_scroll("جرّب إشعار", max_swipes=4)
@@ -196,6 +211,9 @@ def main():
     drive.sh("cmd", "statusbar", "expand-notifications")
     time.sleep(2.5)
     notification_dumpsys()
+    appnots = drive.dev_sh(
+        "dumpsys notification --noredact | grep -c 'pkg=com.drbadr.myclinic.demo'") or ""
+    say("app notifications in the shade=%s" % appnots.strip()[:40])
     snap("04-shade-large-icon.png")
     drive.sh("cmd", "statusbar", "collapse")
     time.sleep(1.0)
