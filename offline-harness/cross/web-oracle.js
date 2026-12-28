@@ -214,7 +214,12 @@ async function main() {
   }
   for (const f of (c.followups || [])) {
     if (f.patientId !== pid) continue;
-    out('followup.' + f.id + '.everyDays', String(x.fuEveryOf(f)));
+    // The page stopped having a repeat at 3401a36: `fuEveryOf` and every read and write of
+    // everyDays are gone from app.js. Calling it now would throw and take the whole oracle
+    // down, so the value is the stored field itself, and a page that writes no field means
+    // no repeat (0). This is not a loosening: if the page ever writes a repeat again, the
+    // number is read and compared, and the app has to agree with it.
+    out('followup.' + f.id + '.everyDays', String(f.everyDays ?? 0));
     out('followup.' + f.id + '.name', x.patientName(f.patientId));
   }
   for (const p of (c.payments || [])) {
