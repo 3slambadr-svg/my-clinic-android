@@ -588,7 +588,7 @@ fun ClinicBottomBar(
         // الحباية: زجاج سائل — تلوين خفيف من ألوان التطبيق، حد لامع (سبيكولار) بيلمع
         // من فوق وأطرافه، وظل داخلي تحت. الأيقونات بيضاء عشان تبان على أي لون وراها.
         Box(
-            modifier = Modifier.width(pillW).height(60.dp)
+            modifier = Modifier.width(pillW).height(60.dp).testTag("bottom-bar-pill")
                 .shadow(12.dp, RoundedCornerShape(26.dp), clip = false)
                 .clip(RoundedCornerShape(26.dp))
                 // الزجاج غامق ملوّن مش أبيض: الأيقونات البيضاء لازم تلاقي حاجة تغمق وراها،
@@ -653,7 +653,7 @@ fun ClinicBottomBar(
                     val x0 = if (degraded) xOf(ai) + (widths[ai] - indW) / 2f
                     else cell * slide + (cell - indW) / 2f
                     Box(
-                        Modifier.testTag("bottom-bar-pill")
+                        Modifier.testTag("bottom-bar-indicator")
                             .graphicsLayer {
                             // translationX على طبقة الرسم: البلاطة بتتحرك من غير ما
                             // الخمس أيقونات تتعاد قياسها كل فريم
