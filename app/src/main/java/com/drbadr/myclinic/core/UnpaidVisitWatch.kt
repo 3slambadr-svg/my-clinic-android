@@ -1,0 +1,270 @@
+package com.drbadr.myclinic.core
+
+import android.content.Context
+import androidx.work.BackoffPolicy
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import com.drbadr.myclinic.BuildConfig
+import kotlinx.coroutines.tasks.await
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.concurrent.TimeUnit
+
+/**
+ * زيارة خلصت من غير دفع ومن غير متابعة — إشعار للمدير.
+ *
+ * الطلب (الدكتور، ٢٨/١٢): مريض حضر، الزيارة اتسجلت، مفيش دفعة، ومفيش متابعة. الفلوس
+ * بتضيع من غير ما حد ياخد باله، لأن الشاشة قالت «تم».
+ *
+ * **ومين بيسجّل مش شرط.** الحالة اللي بتخسّر فلوس كل يوم هي المساعد: مسار المساعد
+ * بيسجّل الزيارة بصفر فلوس (هو مش شايف الفلوس أصلاً)، فمفيش «دفعة» ومفيش حد بيسأل.
+ * فالإشعار **مابيتبعتش من الشاشة اللي سجّلت** — بيتبعت من جهاز المدير، من فحص على
+ * بيانات السحابة، عشان يوصل مهما كان اللي سجّل ومهما كان التطبيق مقفول.
+ *
+ * والفحص نفسه في [SweepWorker] كل نص ساعة، ومعاه فحص أسعار الخدمات.
+ */
+object UnpaidVisit {
+
+    /** المهلة قبل الإشعار: الحساب ممكن يتكتب على مرحلتين (زيارة ثم دفعة). */
+    const val GRACE_MINUTES = 30L
+
+    /** زيارة النهاردة اللي محتاجة تنبيه. */
+    data class Row(
+        val id: String,
+        val patientId: String,
+        val at: Instant,
+        val isFollowUp: Boolean
+    )
+
+    /**
+     * الزيارات اللي لسه محتاجة إشعار.
+     *
+     * [paidVisitIds] = الزيارات اللي عليها دفعة (من `payments.visitId`).
+     * [patientsInFollowUp] = المرضى اللي ليهم متابعة مفتوحة مستحقة النهاردة أو بعدها.
+     *
+     * وشرط المتابعة **شرط مش تحسين**: مريض في متابعة مش مدين (قرار الدكتور ٢١/١٢).
+     * والزيارة اللي هي نفسها متابعة (`isFollowUp`) مش «فلوس ضايعة».
+     */
+    fun due(
+        visits: List<Row>,
+        paidVisitIds: Set<String>,
+        patientsInFollowUp: Set<String>,
+        now: Instant,
+        graceMinutes: Long = GRACE_MINUTES
+    ): List<Row> = visits.filter { v ->
+        !v.isFollowUp &&
+            v.id !in paidVisitIds &&
+            v.patientId !in patientsInFollowUp &&
+            Duration.between(v.at, now).toMinutes() >= graceMinutes
+    }
+
+    fun title(): String = "زيارة من غير دفع"
+
+    /** اللي بيبان على الشاشة: مفيش اسم ولا مبلغ. */
+    fun body(): String = "مفيش دفعة اتسجلت ومفيش متابعة — افتح الحسابات"
+
+    /** سطر السجل المحلي على جهاز المدير: الاسم واليوم. */
+    fun detail(patientName: String, at: Instant): Pair<String, String> {
+        val name = patientName.ifBlank { "من غير اسم" }
+        val day = Fmt.date(at.atZone(ZoneId.systemDefault()).toLocalDate())
+        return ("زيارة من غير دفع: " + name) to ("يوم " + day)
+    }
+}
+
+/**
+ * أسعار الخدمات: الفحص بيقارن السعر اللي في السحابة بآخر سعر شافه جهاز المدير.
+ *
+ * ليه مقارنة مش «updatedAt»: **الصفحة مابتكتبش `updatedBy`** (ومش مضمون إنها بتكتب
+ * `updatedAt`) في مستند الخدمة، فمستمع على `updatedAt` كان بيعدّي تعديلات الصفحة —
+ * والدكتور بيعدّل الأسعار من الصفحة. السعر نفسه هو الحقيقة اللي تهم، فبنقارنه.
+ *
+ * أول فحص = خط أساس بس (مفيش إشعار): الجهاز الجديد مايعرفش الأسعار القديمة، والتنبيه
+ * على كل خدمة موجودة أول مرة بيبقى ضوضاء مش خبر.
+ */
+object ServicePrices {
+
+    private const val PREFS = "clinic_service_prices"
+    private const val K_PRICES = "prices"
+
+    /**
+     * JSON مش نص مفصول: كل قراءة نص لرقم في التطبيق ده لازم تعدّي على مُطبّع أرقام
+     * (تليفون مصري بيكتب ٠-٩)، و`JSONObject` بيقرا الرقم زي ما اتكتب — والسعر هنا
+     * بيتكتب بواحد، مش بإيد حد.
+     */
+    fun load(ctx: Context): Map<String, Double> {
+        val raw = prefs(ctx).getString(K_PRICES, "{}").orEmpty()
+        val obj = runCatching { org.json.JSONObject(raw) }.getOrNull() ?: return emptyMap()
+        val out = mutableMapOf<String, Double>()
+        for (key in obj.keys()) {
+            val price = obj.optDouble(key, -1.0)
+            if (price >= 0.0) out[key] = price
+        }
+        return out
+    }
+
+    fun save(ctx: Context, prices: Map<String, Double>) {
+        val obj = org.json.JSONObject()
+        for ((id, price) in prices) runCatching { obj.put(id, price) }
+        prefs(ctx).edit().putString(K_PRICES, obj.toString()).apply()
+    }
+
+    /** الخدمات اللي سعرها اتغيّر فعلاً. [previous] فاضي = أول فحص، مفيش مقارنة. */
+    fun changed(previous: Map<String, Double>, current: Map<String, Double>): List<String> {
+        if (previous.isEmpty()) return emptyList()
+        return current.keys.filter { id ->
+            val before = previous[id] ?: return@filter false
+            before != current[id]
+        }
+    }
+
+    fun title(): String = "سعر خدمة اتغيّر"
+
+    /** مفيش مبلغ في النص: المبلغ في سطر السجل على جهاز المدير. */
+    fun body(by: String): String =
+        if (by.isBlank()) "اتغيّر من الصفحة أو من جهاز تاني — افتح الأسعار"
+        else "غيّرها: " + by + " — افتح الأسعار"
+
+    fun detail(name: String, price: Double, by: String): Pair<String, String> {
+        val who = if (by.isBlank()) "مش معروف مين" else by
+        return ("خدمة: " + name.ifBlank { "من غير اسم" }) to ("السعر دلوقتي " + Fmt.money(price) + " · " + who)
+    }
+
+    fun clear(ctx: Context) {
+        prefs(ctx).edit().remove(K_PRICES).apply()
+    }
+
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+}
+
+/**
+ * الفحص الدوري على جهاز المدير: الزيارات اللي من غير دفع، وأسعار الخدمات.
+ *
+ * كل نص ساعة، وأربع استعلامات بس، وعلى جهاز المدير وحده:
+ *  - زيارات النهاردة (`date == today`) — الحقل اللي الصفحة والتطبيق بيكتبوه.
+ *  - دفعات النهاردة → معرّفات الزيارات اللي عليها فلوس.
+ *  - متابعات مستحقة النهاردة أو بعدها، مفتوحة → المرضى اللي مش مدينين.
+ *  - الخدمات كلها (كوليكشن صغير) → مقارنة بالسعر المخزّن.
+ *
+ * **مابيقراش `createdAt`** زي المستمع: تاريخ الزيارة ممكن يكون النهاردة الساعة ١٢
+ * واتسجلت ٢، فالاستعلام على `createdAt` كان بيعدّيها. وبيشتغل والتطبيق مقفول،
+ * وبيشوف شغل المساعد والصفحة زي شغل الدكتور.
+ */
+class SweepWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+
+    override suspend fun doWork(): Result {
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return Result.success()
+        val app = applicationContext
+        if (!NotifyGate.isManager(app)) return Result.success()
+        if (!Cloud.init(app)) return Result.success()
+        if (AuthGate.current() !is CloudAuth.SignedIn) return Result.success()
+
+        return try {
+            val clinic = Cloud.db().document(Cloud.CLINIC_PATH)
+            val today = LocalDate.now()
+            val todayText = today.toString()
+
+            val visitDocs = clinic.collection("visits")
+                .whereEqualTo("date", todayText).limit(50).get().await().documents
+            val paidVisitIds = clinic.collection("payments")
+                .whereEqualTo("date", todayText).limit(100).get().await().documents
+                .map { it.getString("visitId").orEmpty() }
+                .filter { it.isNotBlank() }
+                .toSet()
+            val followUpPatients = clinic.collection("followups")
+                .whereGreaterThanOrEqualTo("date", todayText).limit(100).get().await().documents
+                .filter { d ->
+                    val done = d.getBoolean("done") ?: false
+                    val cancelled = d.getBoolean("cancelled") ?: false
+                    !done && !cancelled
+                }
+                .mapNotNull { it.getString("patientId") }
+                .toSet()
+
+            val rows = visitDocs.mapNotNull { d ->
+                val at = runCatching { Instant.parse(d.getString("createdAt").orEmpty()) }.getOrNull()
+                    ?: return@mapNotNull null
+                UnpaidVisit.Row(
+                    id = d.id,
+                    patientId = d.getString("patientId").orEmpty(),
+                    at = at,
+                    isFollowUp = d.getBoolean("followUp") ?: false
+                )
+            }
+            for (v in UnpaidVisit.due(rows, paidVisitIds, followUpPatients, Instant.now())) {
+                val name = clinic.collection("patients").document(v.patientId).get().await()
+                    .getString("name").orEmpty()
+                // مفتاح الزيارة: إشعار واحد لكل زيارة، مهما دار الفحص.
+                NotifyGate.once(
+                    app,
+                    "unpaid:" + v.id,
+                    Long.MAX_VALUE / 4,
+                    UnpaidVisit.title(),
+                    UnpaidVisit.body(),
+                    "accounts",
+                    listOf(UnpaidVisit.detail(name, v.at))
+                )
+            }
+
+            // أسعار الخدمات: نفس الفحص، نفس الجولة.
+            val services = clinic.collection("services").limit(200).get().await().documents
+            val current = services.mapNotNull { d ->
+                val price = (d.get("price") as? Number)?.toDouble() ?: return@mapNotNull null
+                d.id to price
+            }.toMap()
+            val previous = ServicePrices.load(app)
+            for (id in ServicePrices.changed(previous, current)) {
+                val doc = services.firstOrNull { it.id == id } ?: continue
+                val byUid = doc.getString("updatedBy").orEmpty()
+                if (byUid.isNotBlank() && byUid == me()) continue
+                val by = if (byUid.isBlank()) "" else userName(app, byUid)
+                NotifyGate.once(
+                    app,
+                    "price:" + id + ":" + current[id],
+                    Long.MAX_VALUE / 4,
+                    ServicePrices.title(),
+                    ServicePrices.body(by),
+                    "settings",
+                    listOf(ServicePrices.detail(doc.getString("name").orEmpty(), current[id] ?: 0.0, by))
+                )
+            }
+            ServicePrices.save(app, current)
+            Result.success()
+        } catch (e: Exception) {
+            Diag.record("SWEEP", "الفحص الدوري فشل", e.message ?: e.javaClass.simpleName)
+            Result.retry()
+        }
+    }
+
+    private fun me(): String = runCatching { Cloud.auth().currentUser?.uid.orEmpty() }.getOrDefault("")
+
+    private suspend fun userName(ctx: Context, uid: String): String = try {
+        Cloud.db().document(Cloud.CLINIC_PATH).collection("users").document(uid)
+            .get().await().getString("name").orEmpty()
+    } catch (e: Exception) {
+        ""
+    }
+}
+
+/** الجدولة: كل نص ساعة، من غير شرط شبكة، على جهاز المدير. */
+object SweepSchedule {
+
+    const val NAME = "clinic-sweep-30m"
+
+    fun ensure(ctx: Context) {
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
+        val req = PeriodicWorkRequestBuilder<SweepWorker>(30, TimeUnit.MINUTES)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
+            .build()
+        WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    fun cancel(ctx: Context) {
+        if (BuildConfig.DEMO_MODE || BuildConfig.READ_ONLY) return
+        WorkManager.getInstance(ctx).cancelUniqueWork(NAME)
+    }
+}
