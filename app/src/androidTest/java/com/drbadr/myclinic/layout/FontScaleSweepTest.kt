@@ -24,8 +24,8 @@ class FontScaleSweepTest : LayoutTestBase() {
         setFontScale(2.0f)
         listOf("الرئيسية", "الحجوزات", "المرضى", "التقارير", "المزيد").forEach { tab ->
             if (!tapTab(tab)) return@forEach
-            rule.waitForIdle()
-            Thread.sleep(400)
+            // الشاشة سكنت فعلًا قبل ما تتقاس — مش ٤٠٠ms وخلاص.
+            settleScreen("tab $tab")
             sweepScreen("tab $tab")
         }
         finish("every bottom tab at font 2.0")
@@ -39,8 +39,7 @@ class FontScaleSweepTest : LayoutTestBase() {
             "الإشعارات", "الإعدادات", "سجل الأخطاء"
         ).forEach { row ->
             if (!fromDrawer(row)) return@forEach
-            rule.waitForIdle()
-            Thread.sleep(500)
+            settleScreen("drawer $row")
             sweepScreen("drawer $row")
         }
         finish("every drawer screen at font 2.0")

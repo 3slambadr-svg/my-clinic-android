@@ -125,11 +125,19 @@ class FirestoreRepo(
     private val cloudDocs = mutableMapOf<String, Map<String, DocumentSnapshot>>()
 
     /**
-     * المستمعين المفتوحين على مسارات التحميل. المرآة كانت بتتقري مرة واحدة عند الدخول،
+     * المستمعين المفتوحين على نوافذ القراءة. المرآة كانت بتتقري مرة واحدة عند الدخول،
      * فحجز اتشال على الصفحة كان يفضل في الطابور، والدفعة تتأخر لحد «زامن» — والاتنين
      * بيوصلوا دلوقتي مع كل تغيير.
      */
     private val liveRegistrations = mutableListOf<ListenerRegistration>()
+
+    /**
+     * التطبيق في الخلفية؟ (`SPEC 6`: التطبيق في الخلفية = صفر مستمعين، صفر قراءات.)
+     *
+     * المرآة بتفضل زي ما هي — اللي في الطابور عليها، والشاشات بتقرا منها وهي أوفلاين.
+     * اللي بيتقفل هو الشبكة، مش البيانات.
+     */
+    private var livePaused = false
 
     /**
      * بيتنادى لما المرآة تتغير من برّه — الشاشة بتعيد الرسم بـ `bumpRevision`.
@@ -138,24 +146,117 @@ class FirestoreRepo(
     var onLiveChange: (() -> Unit)? = null
         set(value) { field = value; attachLive() }
 
-    /** مستمع لحظي على نفس مسارات `loadAll` (١١ مجموعة): نفس `fill` بتاع التحميل، بس مع كل تغيير. */
+    /** التطبيق رجع للمقدمة: المستمعين بيتفتحوا تاني على نفس النوافذ. */
+    fun resumeLive() {
+        livePaused = false
+        attachLive()
+    }
+
+    /**
+     * التطبيق رايح للخلفية: المستمعين بيتقفلوا، والقراءات بتقف.
+     *
+     * أول ما يرجع، أول لقطة في كل نافذة هي اللي بتصلّح الشاشة: اللي اتضاف واللي
+     * اتغيّر واللي اتمسح وهو بره (شوف [pruneWindow]) — من غير قراية كاملة.
+     */
+    fun pauseLive() {
+        livePaused = true
+        stopLive()
+    }
+
+    /** المستمعين مفتوحين دلوقتي؟ الشاشة بتقرر: تعتمد عليهم ولا تعمل قراية كاملة. */
+    fun liveAttached(): Boolean = liveRegistrations.isNotEmpty()
+
+    /**
+     * مستمع لحظي على **نوافذ** القراءة، مش على المجموعات كاملة.
+     *
+     * الفرق مش تجميل. مستمع على مجموعة كاملة بيدفع قراية لكل مستند في نتيجته عند
+     * كل فتحة: ١١ مجموعة × سقف ٢٠٠٠ = لحد ٢٢٠٠٠ قراءة في الفتحة الواحدة، والسقف
+     * المجاني ٥٠٠٠٠ في اليوم للتطبيق والصفحة مع بعض. النافذة بتحصر النتيجة في اللي
+     * الشاشات بتشتغل عليه فعلاً (يوم/شهر)، فالثمن مابيكبرش مع تاريخ العيادة.
+     */
     private fun attachLive() {
         if (readOnly) return
         if (onLiveChange == null) return
+        if (livePaused) return
         if (liveRegistrations.isNotEmpty()) return
         // مفيش مرآة بعد: `loadAll` هتنادي تاني لما تخلص بنجاح.
         if (!loaded) return
-        for (name in LIVE_COLLECTIONS) {
-            val reg = clinic.collection(name).limit(2000).addSnapshotListener { snap, error ->
+        for (w in LIVE_WINDOWS) {
+            val reg = liveQuery(w).addSnapshotListener { snap, error ->
                 if (error != null || snap == null) return@addSnapshotListener
-                // نفس مسار التحميل بالحرف: السحابة الأول وبعدها اللي في الطابور فوقها.
-                fill(name, snap.documents)
+                applyLiveWindow(w, snap)
                 // السحابة ردّت فعلًا: «القراية من الكاش بس» مابقتش صحيحة، وسطر
                 // «مش قادر أقرا» (`Money.couldNotRead`) لازم يقفل وهو شايف صفوف حقيقية.
                 if (!snap.metadata.isFromCache) fromCacheOnly = false
                 onLiveChange?.invoke()
             }
             liveRegistrations.add(reg)
+        }
+    }
+
+    /** الاستعلام اللي بيتفتح للمجموعة: النافذة لو لها تاريخ، وكله لو المجموعة صغيرة. */
+    private fun liveQuery(w: LiveWindow): Query {
+        val from = w.days?.let { LocalDate.now().minusDays(it).toString() }
+        return if (w.field != null && from != null) {
+            clinic.collection(w.name).whereGreaterThanOrEqualTo(w.field, from).limit(2000)
+        } else {
+            clinic.collection(w.name).limit(2000)
+        }
+    }
+
+    /**
+     * لقطة من مستمع نافذة: بتحط اللي في السحابة، وبتشيل اللي السحابة مابقاش فيها.
+     *
+     * **الشيل هو نص الشغل.** أول لقطة بعد الرجوع من الخلفية مابتجيبش «حذف» — بتحط
+     * الحاضر بس. فحجز اتمسح على الصفحة والتطبيق في الخلفية كان يفضل على الشاشة،
+     * والدكتور يدوس عليه ويكتبه تاني من غير مريض. عشان كده أي صف في المرآة جوه
+     * النافذة ومش موجود في اللقطة بيتشال — والنافذة هي اللي بتحدد المدى، فتاريخ
+     * العيادة بره النافذة مابيتلمسش.
+     */
+    private fun applyLiveWindow(w: LiveWindow, snap: com.google.firebase.firestore.QuerySnapshot) {
+        val docs = snap.documents
+        // لقطة من الكاش المحلي ممكن تكون ناقصة: الشيل بيتأجل لحد ما السحابة ترد،
+        // وإلا صف حقيقي يختفي من الشاشة ثانية ويرجع — واللي بيشوفه الدكتور غلط.
+        if (!snap.metadata.isFromCache) pruneWindow(w, docs.map { it.id }.toHashSet())
+        val queued = Outbox.pendingIds(w.name)
+        if (queued.isNotEmpty()) {
+            // أساس الدمج للي في الطابور: أحدث مستند شافته السحابة، عشان بند الطابور
+            // يتحط فوقه هو مش فوق مستند من تحميل فات.
+            cloudDocs[w.name] = cloudDocs[w.name].orEmpty() +
+                docs.filter { it.id in queued }.associateBy { it.id }
+        }
+        docs.forEach { d ->
+            val key = "${w.name}/${d.id}"
+            cloudPending[key] = d.metadata.hasPendingWrites()
+            rowOf(w.name, d.id, DocFields(d), onUnreadableDate = { unreadableDates++ })
+                ?.let { mergeRow(w.name, it) }
+            loadedIds[w.name]?.add(d.id)
+        }
+        overlayPending(w.name)
+    }
+
+    /**
+     * اللي جوه النافذة ومش في اللقطة بيتشال من المرآة.
+     *
+     * الشرط على **تاريخ الصف نفسه** مش على المجموعة: صف بره النافذة مابيتشالش أبداً،
+     * لأن السحابة مااتسألتش عنه أصلاً. و`localDate` بتقرا ISO بس، فأي صف داخل
+     * النافذة هنا ليه نفس شكل الحقل اللي الاستعلام سأل عليه — يعني الشيل مابيوقعش
+     * على صف تاريخه بصيغة تانية (ده بيتقرا ١٩٧٠ ويفضل بره النافذة، ومابيتلمسش).
+     */
+    private fun pruneWindow(w: LiveWindow, ids: Set<String>) {
+        val from = w.days?.let { LocalDate.now().minusDays(it) } ?: return
+        val fromInstant = from.atStartOfDay(ZoneId.systemDefault()).toInstant()
+        when (w.name) {
+            "bookings" -> bookingList.removeAll { it.id !in ids && it.date >= from }
+            "followups" -> followUpList.removeAll { it.id !in ids && it.due >= from }
+            "visits" -> visitList.removeAll { it.id !in ids && it.at >= fromInstant }
+            "payments" -> paymentList.removeAll { it.id !in ids && it.at >= fromInstant }
+            "discounts" -> discountList.removeAll {
+                it.id !in ids && (localDate(it.date) ?: unknownDay) >= from
+            }
+            "prescriptions" -> rxList.removeAll { it.id !in ids && it.at >= fromInstant }
+            "expenses" -> expenseList.removeAll { it.id !in ids && it.at >= fromInstant }
+            "patients" -> patientList.removeAll { it.id !in ids && it.createdAt >= fromInstant }
         }
     }
 
@@ -1611,11 +1712,40 @@ class FirestoreRepo(
  * الطابور. مصدر واحد للاتنين: قايمة `loadAll` وقايمة الشغل المعلّق.
  */
 /**
- * اللي بيتابع لحظياً والتطبيق مفتوح: **نفس المسارات اللي `loadAll` بيقراها**،
- * مش الحجوزات والدفعات بس. حجز أو دفعة أو مريض أو خصم بيتكتب من الصفحة لازم يوصل
- * للشاشة وهو مفتوح — «زامن» مش بديل، لأن اللي بيشوف رقم قديم بيسجّل على أساسه.
+ * نافذة مستمع: مجموعة، وحقل التاريخ اللي بتتقاس بيه، وقد إيه لورا.
+ *
+ * `field = null` معناها المجموعة كلها — للمجموعات الصغيرة اللي بتتعدل نادراً
+ * (خدمات، أدوية، مستلزمات).
  */
-internal val LIVE_COLLECTIONS: List<String> get() = PENDING_COLLECTIONS
+internal data class LiveWindow(val name: String, val field: String?, val days: Long?)
+
+/**
+ * اللي بيتابع لحظياً والتطبيق في المقدمة — **بنوافذ، مش مجموعات كاملة**.
+ *
+ * ليه نوافذ: مستمع المجموعة كاملة بيدفع قراية لكل مستند في نتيجته في كل فتحة،
+ * والـ١١ مجموعة مع بعض توصل ٢٢٠٠٠ قراءة في الفتحة الواحدة (السقف المجاني كله
+ * ٥٠٠٠٠ في اليوم، والصفحة بتقرا من نفس المشروع). النافذة بتخلي الثمن على قد
+ * الشغل الحاصل مش على قد تاريخ العيادة.
+ *
+ * المقاسات: الشاشات اللي بتتحرك لحظياً هي قايمة النهاردة والفلوس والملفات —
+ * أسبوع للحجوزات والزيارات والدفعات والخصومات والروشتات (تقارير الشهر بتتقري
+ * كاملة عند الفتح)، شهرين للمتابعات (المتأخرة بتفضل باينة)، ١٤ يوم للمرضى الجدد،
+ * و٤٠ يوم للمصروفات. اللي بره النافذة بيتحدّث في القراية الكاملة (الإقلاع + كل
+ * ٦ ساعات) — ومكتوب في `docs/LIVE-REFRESH.md` بالحرف.
+ */
+internal val LIVE_WINDOWS = listOf(
+    LiveWindow("bookings", "date", 7),
+    LiveWindow("followups", "date", 60),
+    LiveWindow("visits", "date", 7),
+    LiveWindow("payments", "date", 7),
+    LiveWindow("discounts", "date", 7),
+    LiveWindow("prescriptions", "date", 7),
+    LiveWindow("expenses", "date", 40),
+    LiveWindow("patients", "createdAt", 14),
+    LiveWindow("services", null, null),
+    LiveWindow("drugs", null, null),
+    LiveWindow("supplies", null, null)
+)
 
 internal val PENDING_COLLECTIONS = listOf(
     "patients", "bookings", "visits", "payments", "followups", "discounts",

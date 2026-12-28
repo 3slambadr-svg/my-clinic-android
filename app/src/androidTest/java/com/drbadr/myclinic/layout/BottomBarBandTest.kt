@@ -52,12 +52,11 @@ class BottomBarBandTest : LayoutTestBase() {
         val was = if (offersDay) "night" else "day"
         if (offersDay) {
             tapDrawerRow("الوضع النهاري")
-            rule.waitForIdle()
-            Thread.sleep(600)
+            // تبديل الثيم بيعيد رسم الشاشة كلها: القياس بيستنى سكونها، مش ٦٠٠ms.
+            settleScreen("day mode")
         }
         tapDrawerRow("اقفل الآن")
-        rule.waitForIdle()
-        Thread.sleep(400)
+        settleScreen("lock screen")
         return was
     }
 
@@ -71,8 +70,7 @@ class BottomBarBandTest : LayoutTestBase() {
             finish(screen)
             return
         }
-        rule.waitForIdle()
-        Thread.sleep(400)
+        settleScreen(screen)
         // **خمس تابات، مش خمس تسميات.** على مقاسات الخط الكبيرة التصميم بيرسم تسمية
         // التاب النشط بس والباقي أيقونات — ده تصميم إسلام مش نقص، والفحص كان بيسقط
         // قبله ويقول «الشريط ماتقاسش» بدل ما يقيس. فالبوابة بقت على الخمس تابات
@@ -158,8 +156,7 @@ class BottomBarBandTest : LayoutTestBase() {
             finish(screen)
             return
         }
-        rule.waitForIdle()
-        Thread.sleep(400)
+        settleScreen(screen)
         // نفس القاعدة هنا: خمس تابات مطلوبة، والتسميات لو ظاهرة بتتقاس، ولو التصميم
         // مخبّيها على المقاس الكبير بنقيس الخليتين من التابات نفسها.
         val tabs = flatten().filter { n ->

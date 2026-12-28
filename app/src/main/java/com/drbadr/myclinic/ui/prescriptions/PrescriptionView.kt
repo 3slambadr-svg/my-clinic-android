@@ -207,6 +207,13 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             val hasNumber = Wa.number(patient?.phone ?: "").isNotEmpty()
+            // **«انسخ الروشتة» بتلف على سطرين من 1.5 وفوق.**
+            // الصف تلات أزرار بـ`weight(1f)` على عرض الشاشة: على 384dp كل زرار
+            // ~113dp = 226px، وناقص حشو الزرار 12dp يفضل 202px للنص. الكلمة على 2.0
+            // أطول من كده، و`maxLines = 1` + `softWrap = false` معناها قصّ حرف —
+            // «انسخ الروشت» بدل «انسخ الروشتة». «إغلاق» كان مسموح له سطرين من الأول،
+            // وده نفس الحل. على 1.0 و1.3 سطر واحد زي ما هو.
+            val wrapButton = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
             if (!hasNumber) {
                 Text("المريض ملوش رقم مسجّل", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 OutlinedButton(onClick = { state.open(Route.PatientFile(rx.patientId)) }) { Text("ضيف رقم") }
@@ -259,7 +266,14 @@ fun PrescriptionView(state: AppState, rx: Prescription, onClose: () -> Unit) {
                     )
                     line = "الروشتة اتنسخت"
                 }
-            ) { Text("انسخ الروشتة", maxLines = 1, softWrap = false) }
+            ) {
+                Text(
+                    "انسخ الروشتة",
+                    maxLines = if (wrapButton) 2 else 1,
+                    softWrap = wrapButton,
+                    textAlign = TextAlign.Center
+                )
+            }
             OutlinedButton(
                 modifier = Modifier.weight(1f),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),

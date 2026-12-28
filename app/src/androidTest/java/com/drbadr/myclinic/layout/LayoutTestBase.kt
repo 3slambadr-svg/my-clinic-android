@@ -534,6 +534,40 @@ abstract class LayoutTestBase {
     }.isSuccess
 
     /**
+     * الشاشة وقفت تتغيّر — شرط، مش تخمين زمني.
+     *
+     * **ليه:** الجهاز بيفتح أول شاشة في ٢٧ ثانية (`C08 OPENED in 27421 ms`)، فأي
+     * `Thread.sleep(400)` بعد انتقال هو تخمين إن الانتقال خلص. نفس الشجرة، نفس الجهاز،
+     * أخضر مرة وأحمر مرة — وده بالظبط اللي التستات دي كانت بتعمله.
+     *
+     * الشرط هنا هو اللي التست بيقيسه فعلًا: النصوص على الشاشة مابقيتش بتتغيّر. بنستنى
+     * `waitForIdle` الأول (عشان حركات الـcompose تخلص)، وبعدين نشوف بصمة النصوص:
+     * لو زي اللي قبلها ٣ مرات ورا بعض، الشاشة سكنت. مفيش رقم سحري بيقول «خلاص».
+     *
+     * بيرجّع `false` لو الشاشة فضلت تتغيّر لحد المهلة (ساعة بتعدّ، أو تحميل لسه شغال):
+     * بيتكتب في اللوج **ومابيفشلش التست** — القياس اللي بعده هو اللي يحكم، مش الانتظار.
+     */
+    protected fun settleScreen(what: String, timeoutMs: Long = 20_000): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        var previous = ""
+        var stable = 0
+        while (System.currentTimeMillis() < deadline) {
+            runCatching { rule.waitForIdle() }
+            val now = allTexts().sorted().joinToString("\u0001")
+            stable = if (now.isNotEmpty() && now == previous) stable + 1 else 0
+            if (stable >= 2) {
+                log("SETTLE $what after ${timeoutMs - (deadline - System.currentTimeMillis())} ms")
+                return true
+            }
+            previous = now
+            // استنى دورة قصيرة وبص تاني: ده استطلاع بمهلة، مش انتظار ثابت بيقول «خلص».
+            Thread.sleep(150)
+        }
+        log("SETTLE $what: still changing after ${timeoutMs}ms — measuring anyway")
+        return false
+    }
+
+    /**
      * Scrolls the label into the visible area, and says whether it got there.
      *
      * A node below the fold — in a `LazyColumn`, or in a `Column(verticalScroll)`
@@ -650,13 +684,24 @@ abstract class LayoutTestBase {
             return false
         }
         rule.waitForIdle()
-        Thread.sleep(800) // the sheet widens, then the labels fade in
-        rule.waitForIdle()
+        // التسميات بتظهر بعد الشيت (labelsDelayMs)، والانتظار عليها بقى في [tapDrawerRow]
+        // نفسه: بيستنى الصف المطلوب يبقى على الشاشة قبل ما يدوّر عليه. الـ`sleep` اللي
+        // كان هنا (800ms) كان تخمين لوقت ظهور التسميات على جهاز بيفتح شاشته في ٢٧ ثانية.
         return waitForText("خروج", 6_000)
     }
 
     protected fun tapDrawerRow(label: String): Boolean {
         val all = rule.onAllNodesWithText(label)
+        // الصف بيتكوّن بعد الشيت (التسميات بتظهر بـ`labelsAlpha`)، فالسؤال «موجود؟»
+        // بيتسأل بمهلة، مش بعد `sleep` واحد. `onCanvas` أفقي بس: صف تحت الطية لسه
+        // «على الشاشة» بالنسبة للسؤال ده، واللي بيتعامل مع الطية هو [bringOnScreen].
+        val appeared = runCatching {
+            rule.waitUntil(6_000) { all.fetchSemanticsNodes().any { onCanvas(it) } }
+        }.isSuccess
+        if (!appeared) {
+            skippedStep("drawer row «$label»", "it never appeared in the open drawer")
+            return false
+        }
         val nodes = all.fetchSemanticsNodes()
         if (nodes.isEmpty()) {
             skippedStep("drawer row «$label»", "not in the drawer", required = false)

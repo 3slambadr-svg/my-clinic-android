@@ -47,8 +47,9 @@ class BottomBarLabelsTest : LayoutTestBase() {
     @Test
     fun theFiveLabelsAtFontOneAreTheOnesWeMeasured() {
         setFontScale(1.0f)
-        rule.waitForIdle()
-        Thread.sleep(400)
+        // بعد تغيير مقياس الخط (و`recreate`) الشجرة بتبدأ فاضية وبتترسم بعدها: القياس
+        // بيستنى سكونها، مش ٤٠٠ms. على جهاز بيفتح شاشته في ٢٧ ثانية الرقم ده تخمين.
+        settleScreen("five labels at font 1.0")
         val comparable = screenDp() == baselineScreen
         var compared = 0
         tabs.forEach { label ->
@@ -98,8 +99,7 @@ class BottomBarLabelsTest : LayoutTestBase() {
     @Test
     fun theFiveLabelsAtFontTwoAreNotCut() {
         setFontScale(2.0f)
-        rule.waitForIdle()
-        Thread.sleep(400)
+        settleScreen("five labels at font 2.0")
         val pill = pillBounds(tabs)
         if (pill == null) log("PILL-UNKNOWN font 2.0: no common ancestor for the five icons — window only")
         val drawn = tabs.filter { barLabelNodes(it).isNotEmpty() }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -268,16 +269,37 @@ private fun HeadRow(
     // تلات صفوف مش صف واحد: ست حاجات في سطر واحد بتقص آخر واحدة، وكانت «مسح الملف بالكامل»
     // اللي بتتقص — أخطر زرار في الشاشة.
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)) {
+        // **العنوان بينزل سطر لوحده على 1.5 وفوق.**
+        // المقيس على جهاز (خط 2.0، إطار 1080px): «‹ المرضى» 241px + «ملف المريض» 270px
+        // + «تعديل البيانات» 381px = 892px (الإطار ده كان فيه «‹ المرضى»؛ «‹ رجوع»
+        // أضيق، فده أسوأ حالة). على شاشة 393dp (1080px) بيدخل بالعافية،
+        // وعلى 384dp (768px، api34-small) المتاح 728px بس — العنوان اللي واخد
+        // `weight(1f)` بيفضل له ~100px فبيتقص (maxLines = 1، مفيش لف).
+        // الحل: على 1.5 وفوق الزرارين في سطر والعنوان سطر كامل تحته. على 1.0 و1.3
+        // السطر زي ما هو بالحرف.
+        val titleOnOwnLine = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text("‹ رجوع", maxLines = 1, softWrap = false) }
+            if (titleOnOwnLine) {
+                Spacer(Modifier.weight(1f))
+            } else {
+                Text(
+                    "ملف المريض",
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+            }
+            TextButton(onClick = onEditData) { Text("تعديل البيانات", maxLines = 1, softWrap = false) }
+        }
+        if (titleOnOwnLine) {
             Text(
                 "ملف المريض",
-                Modifier.weight(1f),
+                Modifier.fillMaxWidth().padding(horizontal = 6.dp),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1
+                fontWeight = FontWeight.Bold
             )
-            TextButton(onClick = onEditData) { Text("تعديل البيانات", maxLines = 1, softWrap = false) }
         }
         // الاسم بياخد سطر كامل بعرض الشاشة وبيلفّ على قد ما يحتاج: الصف بيكبر،
         // والاسم مابيتقصّش. قبل كده كان بيلفّ مع الأزرار في سطر واحد ويتقصّ بالـ«…»

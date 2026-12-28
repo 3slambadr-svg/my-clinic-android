@@ -33,8 +33,8 @@ class ReportsDividersTest : LayoutTestBase() {
         // «النهاردة» فاضية في بيانات النسخة التجريبية (الدفعات قبل يومين و٩ أيام)،
         // و«أسبوع» فيها ٢٠٠ و٢٥٠ — الفترة اللي ليها سطور أصلاً.
         if (!clickText("أسبوع")) log("REPORTS «أسبوع» was not found — measuring the period the screen opened on")
-        rule.waitForIdle()
-        Thread.sleep(400)
+        // الفترة بتغيّر الأرقام والسطور: بنستنى الشاشة تسكن قبل ما نعدّ، مش ٤٠٠ms.
+        settleScreen("reports «أسبوع»")
         val money = flatten().count { textOf(it).contains("ج.م") }
         log("REPORTS money-nodes=$money at ${screenDp()} font ${config().fontScale}")
         if (money == 0) problem("reports: no money on the screen, so there is nothing to photograph")
@@ -45,8 +45,8 @@ class ReportsDividersTest : LayoutTestBase() {
         // بيوصل جدول المرضى/المدفوعات اللي فيه أكتر من سطر.
         repeat(3) {
             runCatching { rule.onAllNodes(androidx.compose.ui.test.isRoot())[0].performTouchInput { swipeUp() } }
-            rule.waitForIdle()
-            Thread.sleep(250)
+            // السحب بيحرّك الليستة: بنستنى حركة السحب تخلص قبل السحب اللي بعده.
+            settleScreen("reports scroll", timeoutMs = 5_000)
         }
         val rows = flatten().count { textOf(it).contains("ج.م") }
         log("REPORTS after scroll: money-nodes=$rows at ${screenDp()}")

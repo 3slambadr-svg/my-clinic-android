@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -169,45 +170,97 @@ fun AccountsScreen(state: AppState, todayMode: Boolean = false) {
         }
 
         // التلات أرقام في صف واحد، كل واحد بلونه ومعناه.
+        //
+        // **على خط 2.0 التلاتة جنب بعض مش بيسعوا الشرح.** عرض التلة الواحدة
+        // (393 - 28 هامش - 20 فواصل) / 3 = 115dp، وجوّاها 95dp بعد هامش 10dp من
+        // الناحيتين. سطر الشرح «مفيش مرضى · 200 ج.م في المتابعة» عند 20sp عرضه
+        // 266dp — يعني 2.8 سطر في صندوق مسموح له بسطرين، والكومبوزر بيقصّه
+        // (`overflowH`، رن 52323860183 · measure/font-x2 · f92969e · api34-font2).
+        // على سطر كامل (345dp) نفس السطر بياخد 0.77 سطر.
+        //
+        // فالشكل بيتغيّر مع مقاس الخط مش مع العرض — نفس اللي اتعمل في
+        // `StoreMoneyBlock` (SupplyRow.kt:218) لنفس العيب في خلايا الفلوس: على 1.0
+        // تلاتة في صف **زي ما هما بالحرف** (وعلى 1.3 الشرح 1.8 سطر وبيدخل)، ومن
+        // 1.4 وفوق كل رقم سطر كامل. الحد عند 1.4 مش 1.5 لأن على 1.5 الشرح بيكسر
+        // 2.1 سطر في التوزيع الجانبي، يعني كان هيفضل مقصوص.
+        val stacked = LocalDensity.current.fontScale >= 1.4f
         if (ready) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                StatTile(
-                    label = "إجمالي المديونيات",
-                    value = amountPart(money, totalDebt),
-                    unit = " ج.م",
-                    hint = Ar.debtors(debts.size) + (if (inFollowUp > 0L) " · ${money.text(inFollowUp)} في المتابعة" else ""),
-                    tint = MaterialTheme.colorScheme.errorContainer,
-                    ink = MaterialTheme.colorScheme.onErrorContainer,
-                    border = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.weight(1f)
-                )
-                StatTile(
-                    label = "متأخرين ${Ar.days(money.overdueThreshold().toInt())}+",
-                    value = overdue.size.toString(),
-                    unit = null,
-                    // الشرح بيتكتب لما يبقى فيه متأخرين فعلًا: رقم صفر وتحته تحذير = إنذار فاضي.
-                    hint = if (overdue.isEmpty()) "" else "${overdue.size} محتاجين تنبيه",
-                    tint = MaterialTheme.colorScheme.tertiaryContainer,
-                    ink = MaterialTheme.colorScheme.onTertiaryContainer,
-                    border = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.weight(1f)
-                )
-                StatTile(
-                    // الصفحة القديمة بتحط «المحصل النهاردة» مش الشهر (app.js:2358):
-                    // الرقم اللي الدكتور بيقراه كل يوم هو اللي اتقبض النهاردة، وشهر
-                    // لسه في أوله بيقرا رقم غير اللي هو شايفه في إيده.
-                    label = "المحصل النهاردة",
-                    value = amountPart(money, todayTotal.collected),
-                    unit = " ج.م",
-                    hint = Ar.payments(todayTotal.payments),
-                    tint = MaterialTheme.colorScheme.primaryContainer,
-                    ink = MaterialTheme.colorScheme.onPrimaryContainer,
-                    border = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
-                )
+            if (stacked) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    StatTile(
+                        label = "إجمالي المديونيات",
+                        value = amountPart(money, totalDebt),
+                        unit = " ج.م",
+                        hint = Ar.debtors(debts.size) + (if (inFollowUp > 0L) " · ${money.text(inFollowUp)} في المتابعة" else ""),
+                        tint = MaterialTheme.colorScheme.errorContainer,
+                        ink = MaterialTheme.colorScheme.onErrorContainer,
+                        border = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    StatTile(
+                        label = "متأخرين ${Ar.days(money.overdueThreshold().toInt())}+",
+                        value = overdue.size.toString(),
+                        unit = null,
+                        hint = if (overdue.isEmpty()) "" else "${overdue.size} محتاجين تنبيه",
+                        tint = MaterialTheme.colorScheme.tertiaryContainer,
+                        ink = MaterialTheme.colorScheme.onTertiaryContainer,
+                        border = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    StatTile(
+                        label = "المحصل النهاردة",
+                        value = amountPart(money, todayTotal.collected),
+                        unit = " ج.م",
+                        hint = Ar.payments(todayTotal.payments),
+                        tint = MaterialTheme.colorScheme.primaryContainer,
+                        ink = MaterialTheme.colorScheme.onPrimaryContainer,
+                        border = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    StatTile(
+                        label = "إجمالي المديونيات",
+                        value = amountPart(money, totalDebt),
+                        unit = " ج.م",
+                        hint = Ar.debtors(debts.size) + (if (inFollowUp > 0L) " · ${money.text(inFollowUp)} في المتابعة" else ""),
+                        tint = MaterialTheme.colorScheme.errorContainer,
+                        ink = MaterialTheme.colorScheme.onErrorContainer,
+                        border = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatTile(
+                        label = "متأخرين ${Ar.days(money.overdueThreshold().toInt())}+",
+                        value = overdue.size.toString(),
+                        unit = null,
+                        // الشرح بيتكتب لما يبقى فيه متأخرين فعلًا: رقم صفر وتحته تحذير = إنذار فاضي.
+                        hint = if (overdue.isEmpty()) "" else "${overdue.size} محتاجين تنبيه",
+                        tint = MaterialTheme.colorScheme.tertiaryContainer,
+                        ink = MaterialTheme.colorScheme.onTertiaryContainer,
+                        border = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatTile(
+                        // الصفحة القديمة بتحط «المحصل النهاردة» مش الشهر (app.js:2358):
+                        // الرقم اللي الدكتور بيقراه كل يوم هو اللي اتقبض النهاردة، وشهر
+                        // لسه في أوله بيقرا رقم غير اللي هو شايفه في إيده.
+                        label = "المحصل النهاردة",
+                        value = amountPart(money, todayTotal.collected),
+                        unit = " ج.م",
+                        hint = Ar.payments(todayTotal.payments),
+                        tint = MaterialTheme.colorScheme.primaryContainer,
+                        ink = MaterialTheme.colorScheme.onPrimaryContainer,
+                        border = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         } else {
             AccountsCard { Text("بيتم التحميل…", style = MaterialTheme.typography.bodyLarge) }

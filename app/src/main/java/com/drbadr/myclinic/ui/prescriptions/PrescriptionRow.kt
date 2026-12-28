@@ -129,19 +129,27 @@ fun RxListRow(
                     softWrap = false
                 )
             }
+            // **الاسم وسطر التفاصيل بيلفّوا على 2.0 بدل ما يتقصّوا بنقط.**
+            // المقيس على جهاز (رن 52036848767، api34-small، 768px، خط 2.0): عمود
+            // النص 306px، وصندوق سطر التفاصيل 306x57، و«24/12/2026 · 2 أدوية ·
+            // Augmentin 1g» طلع `ellipsized=true` — النص أطول من السطر الواحد اللي
+            // السقف سامح بيه فاتقطع بنقط. الاسم نفس الحكاية مع أي اسم طويل.
+            // السقف بيفضل سطر واحد تحت 1.5 (زي StoreMoneyBlock): على 1.0 الشكل
+            // بالحرف زي ما هو، والفرق بيبدأ من 1.5.
+            val wrapAll = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                 Text(
                     text = name,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
+                    maxLines = if (wrapAll) Int.MAX_VALUE else 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = date + " · " + (if (count == 1) "دواء واحد" else "$count أدوية") +
                         if (firstDrug.isBlank()) "" else " · " + firstDrug,
                     style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
+                    maxLines = if (wrapAll) Int.MAX_VALUE else 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }

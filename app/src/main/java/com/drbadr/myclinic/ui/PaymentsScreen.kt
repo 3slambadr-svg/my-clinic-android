@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -215,8 +216,22 @@ fun PaymentsScreen(state: AppState) {
                             .then(if (queuedNow) Modifier.testTag("queued_row") else Modifier)
                             .semantics(mergeDescendants = true) {}
                     ) {
+                        // **المبلغ ليه مكانه على 2.0 مهما كان طول الاسم.**
+                        // الصف `SpaceBetween` من غير `weight`: النص الأول بياخد العرض
+                        // اللي هو محتاجه (على 2.0 الاسم الطويل 4-5 سطور بعرض الصف كله)،
+                        // والمبلغ بيتزنق في اللي فاضل — صفر أو بره الصف. نفس العيب اللي
+                        // اتصلح في ليستة المرضى بـ`weight(1f)` على العمود.
+                        // من 1.5 وفوق الاسم بياخد `weight` والمبلغ بياخد حاجته الأول؛
+                        // تحت 1.5 الصف زي ما هو بالحرف.
+                        val keepAmount = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(patient.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                patient.name,
+                                if (keepAmount) Modifier.weight(1f) else Modifier,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            if (keepAmount) Spacer(Modifier.width(8.dp))
                             MoneyText(money, money.piasters(pay.amount), MaterialTheme.colorScheme.onSurface)
                         }
                         Text(

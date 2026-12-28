@@ -231,6 +231,19 @@ fun BookingsPage(state: AppState) {
         message = text
     }
 
+    /**
+     * الصف اللي على الشاشة ممكن يكون **اتشال من الصفحة** والمستمع لسه ماجاش (أو النت واقع).
+     *
+     * الضغطة عليه ممنوع تكتب أي حاجة: الكتابة `update()` بترفض، بس الرسالة «جرّب تاني»
+     * بتخلي الدكتور يعيد الضغط وهو فاكر إنها مشكلة شبكة. الصح إنه يعرف إن الحجز اتشال،
+     * والصف يتشال من المرآة قدامه. (المسار ده مقيس في الهارنس: سيناريو Z.)
+     */
+    fun goneFromCloud(id: String): Boolean {
+        if (state.repo.bookings().any { it.id == id }) return false
+        afterWrite("الحجز ده اتشال من الصفحة — اتشال من عندك")
+        return true
+    }
+
     Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("bookingsscreen:1")).screenBottomInset().padding(bottom = 16.dp)
@@ -253,7 +266,12 @@ fun BookingsPage(state: AppState) {
                             "تمام",
                             state.diag
                         )
-                    } else {
+                    } else if (!formOpen) {
+                        // الفورم مفتوح خلاص: دوسة تانية على الزرار مش فتحة جديدة.
+                        // قبل كده كانت بتزوّد `formSession`، و`key(formSession)` بيعيد
+                        // بناء الحوار من الأول — يعني اللي اتكتب في النص بين الدوستين
+                        // بيتمسح، وعقدة `booking_patient_search` بتتدمر وتتبني تاني،
+                        // فعدّاد الفورم في التست بيشوف صفر لحظة.
                         editing = null
                         formSession++
                         formOpen = true
@@ -411,9 +429,11 @@ fun BookingsPage(state: AppState) {
             canDelete = canDelete,
             onClose = { actionsFor = null },
             onMove = { status, text ->
-                val receipt = state.repo.setBookingStatus(b.id, status)
                 actionsFor = null
-                afterWrite(if (receipt.state == WriteState.FAILED) "الحجز ماتحركش — جرّب تاني" else text)
+                if (!goneFromCloud(b.id)) {
+                    val receipt = state.repo.setBookingStatus(b.id, status)
+                    afterWrite(if (receipt.state == WriteState.FAILED) "الحجز ماتحركش — جرّب تاني" else text)
+                }
             },
             onCheckout = { actionsFor = null; checkoutFor = b },
             onEdit = { actionsFor = null; editing = b; formSession++; formOpen = true },
@@ -427,9 +447,11 @@ fun BookingsPage(state: AppState) {
             booking = b,
             onClose = { cancelFor = null },
             onConfirm = { kind, text ->
-                val receipt = state.repo.setBookingStatus(b.id, BookingStatus.CANCELLED, kind)
                 cancelFor = null
-                afterWrite(if (receipt.state == WriteState.FAILED) "الإلغاء ماتسجلش — جرّب تاني" else text)
+                if (!goneFromCloud(b.id)) {
+                    val receipt = state.repo.setBookingStatus(b.id, BookingStatus.CANCELLED, kind)
+                    afterWrite(if (receipt.state == WriteState.FAILED) "الإلغاء ماتسجلش — جرّب تاني" else text)
+                }
             }
         )
     }

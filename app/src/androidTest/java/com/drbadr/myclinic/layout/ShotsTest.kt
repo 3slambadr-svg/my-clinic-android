@@ -81,8 +81,7 @@ class ShotsTest : LayoutTestBase() {
                 skippedStep("bottom bar at $scale", "the home tab was not on screen")
                 return@forEach
             }
-            rule.waitForIdle()
-            Thread.sleep(500)
+            settleScreen("bottom bar at $scale")
             shot("bottom-bar-f$scale")
         }
         finish("bottom bar")

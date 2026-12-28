@@ -422,10 +422,18 @@ fun HomeScreen(state: AppState) {
                                 if (b.isFollowUp) add("متابعة")
                                 if (b.note.isNotBlank()) add(b.note)
                             }.joinToString(" · ")
+                            // سطر «متابعة · ملاحظة»: على 2.0 الوقت والقرص والزرار
+                            // والأيقونتين بياكلوا العرض، والعمود الفاضل بيبقى أضيق من
+                            // النص — «حساسية» طلعت بنقط (`ellipsized=true`، رن
+                            // 52043504865، api34-small، خط 2.0). بيلف على قد ما
+                            // يحتاج بدل ما يتقص، والسقف سطر واحد بيفضل تحت 1.5 عشان
+                            // شكل 1.0 مايتغيّرش.
+                            val subWrapAll = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
                             if (sub.isNotBlank()) Text(
                                 sub, Modifier.weight(1f),
                                 style = TextStyle(fontSize = TS.meta, color = p.muted),
-                                maxLines = 1, overflow = TextOverflow.Ellipsis
+                                maxLines = if (subWrapAll) Int.MAX_VALUE else 1,
+                                overflow = TextOverflow.Ellipsis
                             ) else Spacer(Modifier.weight(1f))
                             val warnNow = com.drbadr.myclinic.core.BookingStatus.waiting(st)
                             Surface(
@@ -965,10 +973,17 @@ fun PatientsScreen(state: AppState) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
+                            // **الاسم على 2.0 بيلف على قد ما يحتاج.** الصف بيدي الاسم
+                            // 437px على 1.0 (BOUNDS، رن 52043504865)، والاسم الطويل
+                            // (70 حرف) على 2.0 محتاج 4 سطور في 648px — يعني في 437px
+                            // أكتر من السقف 2 اللي كان بيقصّه بالنقط. السقف بيفضل 2
+                            // تحت 1.5 عشان الصف مايطولش ويوطّي اللي بعده، وده اللي
+                            // مكتوب فوق.
+                            val nameWrapAll = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
                             Text(
                                 p.name,
                                 style = MaterialTheme.typography.titleMedium,
-                                maxLines = 2,
+                                maxLines = if (nameWrapAll) Int.MAX_VALUE else 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(

@@ -1017,23 +1017,33 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         }
         // القفل التلقائي بيتقاس من دورة حياة الشاشة، مش من مؤقّت شغال في الخلفية:
         // التطبيق مابيصرفش بطارية وهو مقفول، ولسه بيعرف عدّى قد إيه.
-        // **مفيش مؤقّت هنا، وده مقصود.** `loadAll` بيقرا مستند العيادة + كل مستندات
-        // تسع مجموعات (حد أقصى ٢٠٠٠ لكل واحدة). مؤقّت كل دقيقة على يوم شغل ٨ ساعات =
-        // ٤٨٠ دورة، يعني مئات الآلاف من القراءات في اليوم مقابل ٥٠ ألف في المجاني —
-        // وده بالظبط اللي حرق حصة الدكتور مرة وخلى التطبيق القديم يتسد. حتى كل ٥
-        // دقايق مش كفاية. فالبديل المؤقت بيقرا **لما يرجع للتطبيق بس**، وبحد أدنى
-        // دقيقتين بين قراءتين: نفس تكلفة ما بيدفعه دلوقتي لما يقفل التطبيق ويفتحه،
-        // ومفيش قراءة وهو قاعد على شاشة أو التطبيق في الخلفية.
-        // البديل الصح هو قراءة **الجديد بس** (زي `SyncWorker`: `updatedAt` أحدث من
-        // آخر مزامنة) أو مستمع لحظي — الاتنين محتاجين إعادة كتابة مسار القراءة، مش
-        // سطرين قبل الظهر.
-        val lastRefreshAt = remember { java.util.concurrent.atomic.AtomicLong(0L) }
-        val refresher = { ->
+        //
+        // **القراية الكاملة إمتى:** عند الإقلاع (اللي `restoreSession` بيعمله)، وبعد كده
+        // كل ٦ ساعات على الأكثر — مش مع كل رجوع للتطبيق.
+        //
+        // السبب رقم مش ذوق: `loadAll` بتقرا كل مجموعة لحد ٢٠٠٠ مستند (١١ مجموعة = لحد
+        // ٢٢٠٠٠ قراءة)، والرجوع للتطبيق عشرين مرة في اليوم كان معناه مئات الآلاف من
+        // القراءات مقابل ٥٠٠٠٠ في اليوم على المجاني — نفس اللي حرق حصة الدكتور مرة
+        // وخلى التطبيق القديم يتسد. الطريق الأساسي بقى المستمع اللحظي بنوافذ
+        // (`FirestoreRepo.attachLive`)، والقراية الكاملة استثناء: الإقلاع، وكل ٦ ساعات،
+        // و«زامن» اليدوي من الإعدادات.
+        //
+        // والبديل المؤقت لسه موجود لما المستمعين مايفتحوش (بناء قراءة فقط، أو المرآة
+        // لسه مامحمّلة): ساعتها الرجوع بيقرا بفاصل دقيقتين زي الأول — لأن من غير مستمع
+        // مفيش حاجة تانية بتحدّث الشاشة.
+        val lastFullReadAt = remember { java.util.concurrent.atomic.AtomicLong(System.currentTimeMillis()) }
+        val lastFallbackReadAt = remember { java.util.concurrent.atomic.AtomicLong(0L) }
+        val refresh = { ->
             val now = System.currentTimeMillis()
-            val previous = lastRefreshAt.get()
-            if (now - previous >= 120_000L) {
-                (state.repo as? FirestoreRepo)?.let { r ->
-                    lastRefreshAt.set(now)
+            (state.repo as? FirestoreRepo)?.let { r ->
+                // المستمعين اللي اتقفلوا في الخلفية بيتفتحوا هنا، وأول لقطة في كل
+                // نافذة هي اللي بتحط اللي اتغيّر وهو بره وتشيل اللي اتمسح.
+                r.resumeLive()
+                val full = now - lastFullReadAt.get() >= 6 * 60 * 60 * 1000L
+                val fallback = !r.liveAttached() && now - lastFallbackReadAt.get() >= 120_000L
+                if (full || fallback) {
+                    lastFullReadAt.set(now)
+                    lastFallbackReadAt.set(now)
                     r.loadAll { ok, _ -> state.noteRead(ok); state.bumpRevision(); state.rolloverNow() }
                 }
             }
@@ -1042,13 +1052,19 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
         DisposableEffect(lifecycleOwner) {
             val observer = LifecycleEventObserver { _, event ->
                 when (event) {
-                    Lifecycle.Event.ON_STOP -> state.onBackground()
+                    Lifecycle.Event.ON_STOP -> {
+                        state.onBackground()
+                        // التطبيق في الخلفية: المستمعين بيتقفلوا — صفر قراءات وهو
+                        // مقفول (`SPEC 6`). المرآة والطابور بيفضلوا على الجهاز.
+                        (state.repo as? FirestoreRepo)?.pauseLive()
+                    }
                     Lifecycle.Event.ON_START -> {
                         state.onForeground()
                         // التحويل بيلف مع الرجوع للتطبيق: الصفحة بتحوّل لوحدها كل يوم.
                         state.rolloverNow()
-                        // رجوع للتطبيق: قراية واحدة لو عدّت دقيقتين. مش مؤقّت شغال.
-                        refresher()
+                        // رجوع للتطبيق: المستمعين بيفتحوا تاني، وقراية كاملة بس لو
+                        // عدّى ٦ ساعات. مش مؤقّت شغال.
+                        refresh()
                         // إعداد الحركة بيتغيّر من بره التطبيق — بيتقرا مع الرجوع.
                         motionOn = android.animation.ValueAnimator.areAnimatorsEnabled()
                     }
