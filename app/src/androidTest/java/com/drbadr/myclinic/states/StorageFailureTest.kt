@@ -12,7 +12,7 @@ import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.ui.AppState
-import com.drbadr.myclinic.ui.PaymentsScreen
+import com.drbadr.myclinic.ui.patients.PatientFileScreen
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import org.junit.Assert.assertTrue
@@ -112,7 +112,7 @@ class StorageFailureTest {
         val state = AppState(demo = true, initialRepo = repo)
         state.identity = IdentityState.Ready(UID, "doctor@clinic.test", Role.ADMIN, emptyMap())
         state.session.signIn(UID)
-        rule.setContent { MaterialTheme { PaymentsScreen(state) } }
+        rule.setContent { MaterialTheme { PatientFileScreen(state, PATIENT_ID) } }
         rule.waitForIdle()
 
         // (أ) الطابور بيكتب على القرص فعلًا في الإعداد ده.
@@ -140,7 +140,7 @@ class StorageFailureTest {
                 )
             }
 
-            val filled = PaymentPath.openAndFill(rule, PATIENT, PHONE, "200")
+            val filled = PaymentPath.openAndFill(rule, "200")
             if (!filled) {
                 throw AssertionError(
                     "زرار «+ دفعة» مافتحش حوار الدفعة. اللي على الشاشة: " + texts().take(30)

@@ -16,6 +16,7 @@ sh gate/stress-airplane.sh > results/stress/airplane.txt 2>&1
 # ٢) اختبارات الحالات: الراديو، التخزين، الحركة، الرجوع، الشيك أوت، تعديل الفلوس.
 gradle :app:connectedDemoAndroidTest --no-daemon \
   -Pandroid.testInstrumentationRunnerArguments.package=com.drbadr.myclinic.states \
+  -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
   > results/stress/gradle.log 2>&1
 rc=$?
 tail -n 40 results/stress/gradle.log

@@ -12,7 +12,7 @@ import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Outbox
 import com.drbadr.myclinic.core.Role
 import com.drbadr.myclinic.ui.AppState
-import com.drbadr.myclinic.ui.PaymentsScreen
+import com.drbadr.myclinic.ui.patients.PatientFileScreen
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.firestore.FirebaseFirestore
@@ -159,14 +159,14 @@ class AirplaneTest {
         val state = AppState(demo = true, initialRepo = repo)
         state.identity = IdentityState.Ready(UID, "doctor@clinic.test", Role.ADMIN, emptyMap())
         state.session.signIn(UID)
-        rule.setContent { MaterialTheme { PaymentsScreen(state) } }
+        rule.setContent { MaterialTheme { PatientFileScreen(state, PATIENT_ID) } }
         rule.waitForIdle()
 
         // الشاشة فتحت، والمرآة فيها المريض ورصيده — ده اللي لازم يعيش بعد ما الإشارة تروح.
         assertTrue(
-            "شاشة المدفوعات مافتحتش قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. " +
+            "ملف المريض مافتحش قبل ما نقفل الشبكة — الاختبار ماقاسش حاجة. " +
                 "اللي على الشاشة: " + texts().take(25),
-            awaitTrue(20_000) { texts().isNotEmpty() && texts().any { it.contains("+ دفعة") } }
+            awaitTrue(20_000) { texts().any { it.contains(PATIENT) } && texts().any { it.contains("+ دفعة") } }
         )
         assertEquals(
             "المريض مش في المرآة قبل ما نقفل الشبكة — مفيش حاجة تتقاس بعدها",
@@ -188,7 +188,7 @@ class AirplaneTest {
             val stillThere = awaitTrue(10_000) {
                 repo.patient(PATIENT_ID)?.name == PATIENT &&
                     repo.balance(PATIENT_ID) > 299.0 &&
-                    texts().isNotEmpty() &&
+                    texts().any { it.contains(PATIENT) } &&
                     texts().none { it.contains("حصل خطأ في الشاشة") }
             }
             shot("airplane-screen")
@@ -200,7 +200,7 @@ class AirplaneTest {
             )
 
             // ---- ٣) دفعة والإشارة مقطوعة: لازم تبقى على القرص ----
-            val filled = PaymentPath.openAndFill(rule, PATIENT, PHONE, "200")
+            val filled = PaymentPath.openAndFill(rule, "200")
             if (!filled) {
                 throw AssertionError(
                     "زرار «+ دفعة» مافتحش حوار الدفعة والراديو مقفول. " +

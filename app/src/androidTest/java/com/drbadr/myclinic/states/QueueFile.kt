@@ -19,8 +19,16 @@ object QueueFile {
         "shared_prefs/outbox.xml"
     )
 
-    /** نص الملف زي ما هو على القرص، أو "" لو مش موجود. */
-    fun text(): String = runCatching { file().readText() }.getOrDefault("")
+    /**
+     * نص الملف زي ما هو على القرص، أو "" لو مش موجود — **بعد فك ترميز الـXML**.
+     *
+     * الملف بتاع `SharedPreferences` ملف XML، فعلامات التنصيص جوّاه بتتكتب `&quot;`.
+     * البحث عن `"collection":"payments"` في النص الخام عمره ما بيلاقي حاجة، وكان ده
+     * اللي خلّى الاختبار يقول «مش على القرص» والدفعة على القرص.
+     */
+    fun text(): String = runCatching {
+        file().readText().replace("&quot;", "\"").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+    }.getOrDefault("")
 
     /** فيه بند للمجموعة دي على القرص؟ */
     fun has(collection: String): Boolean = text().contains("\"collection\":\"" + collection + "\"")
