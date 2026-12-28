@@ -264,8 +264,11 @@ def main():
     # Two things are checked, both on code with comments stripped:
     #   what the payload is allowed to contribute (kind, by), and
     #   what the builder is allowed to interpolate into the visible text.
+    # Audit.kt بيبني نص إشعار المسح من غير ما يلمس NotificationCompat، فكان خارج
+    # الفحص وهو بيبعت نص عام — بقى داخل.
     notif = [p for p in src
-             if ("FirebaseMessagingService" in read(p)) or ("NotificationCompat" in read(p))]
+             if ("FirebaseMessagingService" in read(p)) or ("NotificationCompat" in read(p))
+             or p.endswith("Audit.kt")]
     if not notif:
         check("S12", "notification_text_has_no_patient_data", "NOT-APPLICABLE",
               "no FirebaseMessagingService and no NotificationCompat in this build, so there is "

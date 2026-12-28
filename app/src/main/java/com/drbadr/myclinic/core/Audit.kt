@@ -222,12 +222,16 @@ object AuditFeed {
                 // سطر السجل المحلي، ونص الإشعار نفسه مافيهوش لا اسم ولا رقم.
                 val name = doc.getString("targetName").orEmpty()
                 val note = doc.getString("note").orEmpty()
-                NotificationCenter.reminder(
+                // **نص الإشعار هو سطر السجل نفسه**: إيه اللي اتمسح، ومين. كان
+                // «افتح التنبيهات للتفاصيل» والاسم في السجل بس (قراره 28/12 23:34).
+                val detail = AuditText.detail(kind, name, by, note)
+                val body = listOf(detail.first, detail.second).filter { it.isNotBlank() }.joinToString(" · ")
+                if (body.isNotBlank()) NotificationCenter.reminder(
                     ctx, key,
                     AuditText.title(kind),
-                    AuditText.body(by),
+                    body,
                     "notifications",
-                    listOf(AuditText.detail(kind, name, by, note))
+                    listOf(detail)
                 )
             }
         }
@@ -249,10 +253,6 @@ object AuditText {
         Audit.KIND_PAYMENT_DELETE -> "دفعة اتمسحت"
         else -> "حدث في العيادة"
     }
-
-    /** جسم الإشعار اللي بيبان على الشاشة: مين مسح، وبس. */
-    fun body(by: String): String =
-        if (by.isBlank()) "افتح التنبيهات للتفاصيل" else "مسحه: " + by + " — افتح التنبيهات للتفاصيل"
 
     /** سطر السجل المحلي: إيه اللي اتمسح، ومين، والمبلغ لو كان دفعة. */
     fun detail(kind: String, targetName: String, by: String, note: String): Pair<String, String> {
