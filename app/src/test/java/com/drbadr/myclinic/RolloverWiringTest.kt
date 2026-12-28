@@ -63,7 +63,7 @@ class RolloverWiringTest {
         val home = flat(bodyOf(source(screens), "fun HomeScreen(state: AppState)"))
         assertTrue(
             "«خلص» في طابور الرئيسية لازم يفتح حوار الحساب نفسه (زي app.js:2037)، مش يقدّم الحالة",
-            home.contains("checkoutFor = b")
+            Regex("checkoutFor\\s*=\\s*\\w+").containsMatchIn(home)
         )
         assertTrue(
             "الحوار لازم يكون حوار الحجوزات نفسه (CheckoutDialog)، مش نسخة تانية",
@@ -89,7 +89,8 @@ class RolloverWiringTest {
         val move = flat(bodyOf(src, "fun moveBooking(b: com.drbadr.myclinic.core.Booking, next: String)"))
         assertTrue(
             "«خلص» لازم يفتح حوار الحساب قبل أي كتابة",
-            move.contains("BookingStatus.DONE) { checkoutFor = b; return }")
+            // السلوك، مش اسم المتغير: أي مرشّح بيتحط في checkoutFor ثم رجوع قبل الكتابة.
+            Regex("BookingStatus\\.DONE\\)\\s*\\{\\s*checkoutFor\\s*=\\s*\\w+;\\s*return\\s*}").containsMatchIn(move)
         )
     }
 
