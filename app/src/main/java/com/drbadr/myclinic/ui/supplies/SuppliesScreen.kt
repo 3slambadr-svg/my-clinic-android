@@ -3,7 +3,6 @@ package com.drbadr.myclinic.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -154,7 +153,7 @@ fun SuppliesTab(state: AppState) {
             }
         }
 
-        // كارت الأرقام + التنبيه الجاي + «+ استور جديد».
+        // كارت الأرقام + «+ استور جديد».
         SupplyCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 SupplyStat("مطلوب طلبه", pendingAll.size.toString(), "${local.stores.size} استور", Modifier.weight(1f))
@@ -166,16 +165,9 @@ fun SuppliesTab(state: AppState) {
                 )
             }
             Spacer(Modifier.height(8.dp))
-            Text(
-                "التنبيه الجاي: " + SuppliesLocal.nextReminderText(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                "الرسالة بتفتح في واتساب على رقم الاستور وانت اللي بتدوس إرسال — واتساب العادي، مش البزنس.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            // «التنبيه الجاي: الأربع 9 بالليل» مابيتعرضش على الشاشة. الميعاد نفسه زي ما
+            // هو: التنبيه بيطلع من `Reminders.suppliesReminder` الأربع والسبت ٩ بالليل —
+            // اللي اتشال هو السطر اللي بيعرض الميعاد، مش التنبيه.
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = { newStore = true }) { Text("+ استور جديد") }
         }
@@ -211,10 +203,18 @@ fun SuppliesTab(state: AppState) {
                     }
                 }
                 if (money) StoreMoneyBlock(s.opening, local.paid(s.id), local.left(s.id))
-                FlowRow(
+                // خط فاصل بين الهيدر (الاسم والرقم والفلوس) وأزرار الاستور.
+                SupplyDivider()
+                // الأزرار سطرين متوازنين، مش سطر واحد بيلف لوحده:
+                // الكارت فيه **خمس** أزرار — «ابعت الطلب» و«تم الإرسال» (جوّه
+                // `StoreOrderButtons`)، وبعدهم «+ دفعة» و«الدفعات» و«الكل وصل».
+                // على 384dp العرض الداخلي 324dp، ونصوص الخمسة لوحدها 326dp بخط 14sp
+                // (قيسوا بخط Noto Sans Arabic) — يعني سطر واحد مستحيل من غير قص كلمة.
+                // فالتقسيم مقصود: سطر للأوامر، وسطر للسجل والفلوس — ومفيش زرار لوحده.
+                Row(
                     Modifier.fillMaxWidth().padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (need.isNotEmpty()) {
                         StoreOrderButtons(
@@ -230,14 +230,16 @@ fun SuppliesTab(state: AppState) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    if (canPay) {
-                        OutlinedButton(onClick = { payStore = s }) { Text("+ دفعة") }
-                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (canPay) StoreBtn("+ دفعة") { payStore = s }
                     // «الدفعات (N)» سجل، مش دفعة جديدة — نفس زرار الصفحة (app.js:4529).
-                    OutlinedButton(onClick = { logStore = s }) { Text("الدفعات (${pays.size})") }
-                    if (notArrived.isNotEmpty()) {
-                        OutlinedButton(onClick = { arriveAllAt = s }) { Text("الكل وصل") }
-                    }
+                    StoreBtn("الدفعات (${pays.size})") { logStore = s }
+                    if (notArrived.isNotEmpty()) StoreBtn("الكل وصل") { arriveAllAt = s }
                 }
                 // الصفوف: اللي لسه ما وصلش، **و** اللي وصل وتحت الحد الأدنى (محتاج
                 // يتطلب تاني). القاعدة من `Reminders.supplyNeeded` — نفس اللي التذكير
@@ -245,15 +247,17 @@ fun SuppliesTab(state: AppState) {
                 val shown = storeItems.filter {
                     SupplyState.of(it.status) != SupplyState.ARRIVED || Reminders.supplyNeeded(it)
                 }
-                Spacer(Modifier.height(6.dp))
+                // خط فاصل بين أزرار الاستور وقايمة بنوده.
+                SupplyDivider()
                 if (shown.isEmpty()) {
                     Text(
                         "مفيش نواقص للاستور ده.",
+                        Modifier.padding(top = 8.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    shown.forEach { item ->
+                    shown.forEachIndexed { i, item ->
                         SupplyRow(
                             item = item,
                             onRequest = {
@@ -270,6 +274,8 @@ fun SuppliesTab(state: AppState) {
                             onEdit = { editItem = item },
                             onDelete = { deleteItem = item }
                         )
+                        // خط فاصل بين كل بند وبند — ومش بعد آخر بند (كان هيبان كخط تحت القايمة).
+                        if (i != shown.lastIndex) SupplyDivider()
                     }
                 }
             }
@@ -286,7 +292,8 @@ fun SuppliesTab(state: AppState) {
                     )
                     OutlinedButton(onClick = { clearArrived = true }) { Text("شيل اللي وصل") }
                 }
-                arrivedAll.forEach { item ->
+                SupplyDivider()
+                arrivedAll.forEachIndexed { i, item ->
                     ArrivedSupplyRow(
                         item = item,
                         storeName = local.storeName(item.storeId),
@@ -297,6 +304,7 @@ fun SuppliesTab(state: AppState) {
                         },
                         onDelete = { deleteItem = item }
                     )
+                    if (i != arrivedAll.lastIndex) SupplyDivider()
                 }
             }
         }
@@ -308,17 +316,14 @@ fun SuppliesTab(state: AppState) {
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
-                Text(
-                    "دي أصناف كان استورها اتشال — محفوظة زي ما هي، اختار لها استور عشان تدخل في رسالة الطلب.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                orphans.forEach { item ->
+                SupplyDivider()
+                orphans.forEachIndexed { i, item ->
                     OrphanSupplyRow(
                         item = item,
                         onAssign = { moveItem = item },
                         onDelete = { deleteItem = item }
                     )
+                    if (i != orphans.lastIndex) SupplyDivider()
                 }
             }
         }
@@ -366,11 +371,6 @@ fun SuppliesTab(state: AppState) {
                 )
                 OutlinedButton(onClick = { newStore = true }) { Text("+ استور جديد") }
             }
-            Text(
-                "كل استور ليه رقم واتساب، وبتحدد لكل صنف هتجيبه منين.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 
@@ -453,17 +453,9 @@ fun SuppliesTab(state: AppState) {
         AlertDialog(
             onDismissRequest = { deleteStore = null },
             title = { Text("مسح الاستور") },
-            text = {
-                val itsPays = local.paysOf(s.id)
-                val paidSum = itsPays.sumOf { it.amount }
-                Text(
-                    "تشيل استور «${s.name}»؟" +
-                        if (its.isEmpty()) "" else " الأصناف اللي عليه (${its.size}) هتتنقل للاستور التاني." +
-                        if (itsPays.isEmpty()) "" else
-                            " وفيه ${itsPays.size} دفعة بإجمالي ${Fmt.money(paidSum)} — هتفضل محسوبة في " +
-                                "المصروفات، وهتظهر تحت «دفعات استورات اتشالت» عشان تشوفها وتقرر."
-                )
-            },
+            // الحوار عنوان وزرارين وبس: «امسح» / «إلغاء». الفقرة اللي كانت بتشرح نقل
+            // الأصناف ومصير الدفعات اتشالت — واللي بيحصل فعلاً زي ما هو في `onClick`
+            // تحته، والرسالة بعده بتقول اللي حصل.
             confirmButton = {
                 TextButton(onClick = {
                     its.forEach { item -> local.setStore(item, other?.id ?: "") }
@@ -540,10 +532,10 @@ fun SuppliesTab(state: AppState) {
 /** كارت في شاشة المستلزمات — نفس شكل كروت الحسابات. */
 @Composable
 fun SupplyCard(content: @Composable () -> Unit) {
-    Card(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) { Column(Modifier.padding(14.dp)) { content() } }
+    // نفس كارت تاب التقارير بالحرف (`CardBox` هناك = `ClinicCard`): زجاج شفاف، حد
+    // أبيض رفيع، نصف قطر 16، حشو 16. كان `Card` عادي بسطح مصمت، فالمستلزمات كانت
+    // عيلة بصرية تانية جنب باقي الشاشات.
+    ClinicCard { content() }
 }
 
 @Composable

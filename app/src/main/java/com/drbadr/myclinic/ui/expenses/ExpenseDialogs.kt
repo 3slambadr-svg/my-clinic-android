@@ -178,11 +178,6 @@ internal fun ExpenseDialog(
                     placeholder = { Text("اختياري") },
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text(
-                    "علامة + جنب النوع بتضيف نوع من عندك، ويفضل محفوظ بعد كده.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
                 line?.let {
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 }
@@ -249,11 +244,6 @@ internal fun ExpenseCatDialog(
                     singleLine = true,
                     placeholder = { Text("مثال: أدوات تعقيم") },
                     modifier = Modifier.fillMaxWidth()
-                )
-                Text(
-                    "النوع بيتحفظ مع بيانات العيادة، وبيفضل موجود في القايمة بعد كده.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 line?.let {
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)

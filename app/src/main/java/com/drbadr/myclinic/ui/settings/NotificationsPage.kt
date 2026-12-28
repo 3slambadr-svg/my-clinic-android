@@ -239,8 +239,6 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
                 }
             }
         } else {
-            CardBody("دوسة واحدة بس على الزرار اللي تحت، وبعدها كل التنبيهات بتيجي لوحدها على شاشة الموبايل حتى لو التطبيق مقفول.")
-            CardHint("كل واحد بيفعّلها على جهازه هو — المدير والمساعدين كلهم.")
             PrimaryBtn("اسمح بالإشعارات") {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     ask.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -272,7 +270,6 @@ private fun StatusCard(state: AppState, rev: Int, onChanged: () -> Unit) {
         if (perm != 1) {
             CardHint("الإذن مقفول من إعدادات الموبايل. افتح إعدادات الموبايل ← التطبيقات ← التطبيق ده ← الإشعارات ← سماح.")
         }
-        CardHint("«جرّب إشعار» بيطلع إشعار من التطبيق نفسه من غير إنترنت — لو ظهر يبقى الشاشة والإذن تمام، ولو مش ظهر يبقى المانع من الموبايل.")
 
         note?.let { CardHint(it) }
 

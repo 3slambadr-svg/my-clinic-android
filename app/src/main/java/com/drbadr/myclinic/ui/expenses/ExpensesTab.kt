@@ -225,12 +225,9 @@ fun ExpensesTab(state: AppState) {
                     )
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "دوس «+ نوع» تضيف نوع من عندك، ويفضل محفوظ. الأنواع اللي ضفتها بس هي اللي بتنشال.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            // العنوان والشرايب وزرار «+ نوع» وبس: سطر «دوس + نوع تضيف نوع…» اتشال.
+            // الأنواع المضافة بتتحفظ، والافتراضية مابتتشالش، و«×» بتشيل اللي هو ضافه بس —
+            // كله في المنطق زي ما هو.
         }
 
         // حسب النوع.

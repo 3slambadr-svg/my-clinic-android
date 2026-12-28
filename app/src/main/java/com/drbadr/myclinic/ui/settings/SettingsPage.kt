@@ -117,7 +117,6 @@ fun SettingsPage(state: AppState) {
                         Pill("انت", p.primaryWeak, p.primaryDark)
                         Spacer(Modifier.height(0.dp))
                     }
-                    CardHint("الحساب ده هو اللي التطبيق بيكتب باسمه.")
                 }
                 is IdentityState.Inactive -> {
                     Line("مين داخل", id.email)
@@ -157,7 +156,6 @@ fun SettingsPage(state: AppState) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SegBtn("📱 حسب النظام", state.themeMode == ThemeMode.SYSTEM) { state.themeMode = ThemeMode.SYSTEM }
             }
-            CardHint("«حسب النظام» بيمشي على وضع الموبايل، وبيتغيّر معاه والتطبيق مفتوح. الاختيار بيتحفظ على الجهاز وبيسري على طول.")
         }
 
         // ---------- 5) كلمة السر ----------
@@ -248,7 +246,7 @@ private fun SyncCard(
 
     SettingsCard {
         HeadRow("المزامنة السحابية") {
-            // اللون والنص من `syncBadge` — نفس الحالة اللي بتتشرح في السطر اللي تحتها.
+            // اللون والنص من `syncBadge` — الشارة لوحدها بتقول الحالة.
             val tone = when (badge.tone) {
                 SyncTone.LOCAL -> Pair(p.surface2, p.muted)
                 SyncTone.OFF -> Pair(p.warnWeak, p.warn)
@@ -258,7 +256,6 @@ private fun SyncCard(
             }
             Pill(badge.label, tone.first, tone.second)
         }
-        CardBody(badge.body)
         Line("آخر مزامنة", when {
             lastMine > 0 -> Fmt.dateTime(Instant.ofEpochMilli(lastMine))
             !lastWorker.isNullOrBlank() -> lastWorker ?: ""
@@ -303,9 +300,6 @@ private fun SyncCard(
                 SegBtn("شغالة", enabled) { if (!enabled) { SettingsStore.setSyncEnabled(ctx, uid, true, state.diag); state.bumpRevision() } }
                 SegBtn("موقوفة", !enabled) { if (enabled) { SettingsStore.setSyncEnabled(ctx, uid, false, state.diag); state.bumpRevision() } }
             }
-            CardHint("الإيقاف بيوقف المزامنة الدورية على الجهاز ده. الدكتور بس اللي بيغيّرها.")
-        } else {
-            CardHint("الدكتور يقدر يشغّلها أو يوقفها.")
         }
     }
 }
@@ -341,7 +335,6 @@ private fun ClinicCard(state: AppState, ctx: Context, rev: Int, say: (String) ->
                 state.bumpRevision()
             }
         }
-        CardHint("الاسم والتليفون والعنوان والمواعيد هم اللي بيطبعوا على الروشتة.")
     }
 }
 
@@ -476,7 +469,6 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
             SegBtn("٥", state.lockAfterMinutes == 5) { state.lockAfterMinutes = 5 }
             SegBtn("١٥", state.lockAfterMinutes == 15) { state.lockAfterMinutes = 15 }
         }
-        CardHint("لو التطبيق قعد في الخلفية المدة دي، بيفتح مقفول وبيطلب الباسورد أو البصمة.")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GhostBtn("اقفل الآن") { state.lockNow() }
             GhostBtn("تسجيل الخروج") {
@@ -484,7 +476,6 @@ private fun SecurityCard(state: AppState, ctx: Context, say: (String) -> Unit) {
                 say("خرجت — البيانات اللي على الجهاز اتمسحت من الجلسة")
             }
         }
-        CardHint("الخروج بيمسح الجلسة والصلاحيات والطابور، واللي بعده بيدخل بالباسورد مرة.")
     }
 }
 
@@ -600,7 +591,6 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
         if (presenceError != null && all?.isNotEmpty() == true) {
             CardHint("مش قادر أقرا حضور المستخدمين دلوقتي — الحالة اللي تحت مش معروفة.")
         }
-        CardHint("المساعد بيدخل بإيميله وكلمة السر اللي هتحددها. الصلاحيات بتتحكم في اللي بيشوفه ويعمله.")
         if (pending.isNotEmpty()) {
             CardHint("فيه ${pending.size} طلب انضمام مستني موافقتك فوق.")
         }
@@ -609,14 +599,6 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
     if (showAdd) AlertDialog(
         onDismissRequest = { showAdd = false },
         title = { Text("إضافة مساعد") },
-        text = {
-            Text(
-                "في الوضع السحابي، المساعد بيعمل حسابه بنفسه:\n\n" +
-                    "1. ابعتهوله لينك التطبيق.\n" +
-                    "2. يفتحه ويختار «مساعد جديد؟ اعمل حساب» ويكتب اسمه وإيميله وكلمة سر.\n" +
-                    "3. هتلاقيه هنا تحت «طلبات انضمام» وتوافق عليه وتحدد صلاحياته."
-            )
-        },
         confirmButton = { TextButton(onClick = { showAdd = false }) { Text("تمام") } }
     )
 
@@ -717,7 +699,6 @@ private fun ServicesCard(
             }
         }
         note?.let { CardHint(it) }
-        CardHint("تقدر تضيف خدمة بسعر مخصص وقت الحجز أو الزيارة من غير ما تحفظها هنا.")
     }
 
     val target = edit
@@ -742,7 +723,6 @@ private fun ServicesCard(
                         Checkbox(checked = active, onCheckedChange = { active = it })
                         Text("شغالة", style = TextStyle(fontSize = TS.body))
                     }
-                    CardHint("الخدمة «المتوقفة» بتفضل في تاريخ المرضى، وبتختفي من القوايم الجديدة.")
                 }
             },
             confirmButton = {
@@ -804,9 +784,7 @@ fun MedicinesCard(state: AppState, rev: Int, say: (String) -> Unit) {
 
     SettingsCard {
         HeadRow("قائمة الأدوية") { GhostBtn("+ دوا") { adding = true } }
-        if (list.isEmpty()) {
-            CardHint("ضيف الأدوية والجرعات اللي بتستخدمها كتير عشان تختارها بسرعة في الروشتة.")
-        } else {
+        if (list.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 list.forEach { m ->
                     val label = if (m.dose.isBlank()) m.name else m.name + " · " + m.dose
@@ -820,7 +798,6 @@ fun MedicinesCard(state: AppState, rev: Int, say: (String) -> Unit) {
                     )
                 }
             }
-            CardHint("دوس على أي دوا تعدّل اسمه أو جرعته، ومن هناك تقدر تمسحه كمان.")
         }
     }
 

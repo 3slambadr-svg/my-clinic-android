@@ -173,10 +173,6 @@ fun SignInScreen(state: AppState) {
             }
         }
 
-        Spacer(Modifier.height(12.dp))
-        CardHint("الدخول بحسابك. لو معاك مساعد جديد، يفتح نفس الرابط ويعمل حساب من «مساعد جديد؟ اعمل حساب».")
-        Spacer(Modifier.height(6.dp))
-        CardHint("بياناتك على السحابة، ونسخة بتتعمل من الإعدادات.")
     }
 
     if (showReset) ResetDialog(
@@ -235,7 +231,6 @@ private fun ResetDialog(initialEmail: String, onDismiss: () -> Unit, onSent: (St
         title = { Text("استرجاع كلمة السر") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("اكتب إيميلك وهنبعتلك لينك تغيّر منه كلمة السر.")
                 Field("الإيميل", mail, { mail = it }, KeyboardType.Email)
                 err?.let { Text(it, style = TextStyle(fontSize = TS.secondary, color = LocalPalette.current.danger)) }
                 if (busy) CardHint("بيبعت…")
@@ -284,7 +279,6 @@ private fun SignupDialog(onDismiss: () -> Unit, onDone: (String) -> Unit) {
                 Field("كلمة السر", pass, { pass = it }, password = true)
                 Field("تأكيد كلمة السر", confirm, { confirm = it }, password = true)
                 err?.let { Text(it, style = TextStyle(fontSize = TS.secondary, color = p.danger)) }
-                CardHint("الحساب بيفضل موقوف لحد ما الدكتور يفعّله ويحدد صلاحياته.")
                 if (busy) CardHint("بنعمل الحساب…")
             }
         },

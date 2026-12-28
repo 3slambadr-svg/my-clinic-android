@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -157,6 +160,30 @@ fun AddVisitDialog(
     )
 }
 
+/**
+ * طرق الدفع في عمود واحد — كل طريقة في سطر لوحدها بعرض الحوار، زي اختيار الخدمة في
+ * «+ زيارة / خدمة». مفيش `maxLines` ولا `softWrap = false`، فمفيش كلمة بتتقص:
+ * «إنستاباي» و«فودافون كاش» و«اتصالات كاش» بيطلعوا كاملين.
+ *
+ * **والعمود بيتزحلق.** تسع طرق × ~48dp = 432dp — أطول من نص الشاشة على أصغر شاشة
+ * بنشتغل عليها (384×592dp)، فمن غير سقف الحوار كان بيطلع بره الشاشة و«حفظ» تبقى
+ * مش قابلة للوصول. السقف 220dp (حوالي أربع صفوف ونص) والباقي بيتسحب، فالحوار كله
+ * بيفضل جوه الشاشة على أي مقاس.
+ */
+@Composable
+private fun PayMethodList(method: PayMethod, onPick: (PayMethod) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState())
+    ) {
+        PayMethod.entries.forEach { m ->
+            OutlinedButton(
+                onClick = { onPick(m) },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+            ) { Text((if (m == method) "✓ " else "") + m.label) }
+        }
+    }
+}
+
 /** «+ دفعة»: مبلغ وطريقة دفع، ومين سجّلها من الحساب الداخل. */
 @Composable
 fun AddPaymentDialog(
@@ -188,23 +215,9 @@ fun AddPaymentDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                // كل طرق الدفع، أربعة في السطر — القديم بيعرضها كلها
-                PayMethod.entries.chunked(4).forEach { row ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(top = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        row.forEach { m ->
-                            OutlinedButton(onClick = { method = m }, modifier = Modifier.weight(1f)) {
-                                Text(
-                                    (if (m == method) "✓ " else "") + m.label,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-                    }
-                }
+                // كل طريقة دفع في سطر لوحدها — كانت أربعة في السطر بـ`weight(1f)`
+                // و`softWrap = false`، فـ«إنستاباي» و«فودافون كاش» بيتقطعوا لنص كلمة.
+                PayMethodList(method) { method = it }
             }
         },
         confirmButton = {
@@ -426,13 +439,9 @@ fun EditPaymentDialog(
                 Column {
                     Text("دفعة " + Fmt.money(payment.amount) + " · " + payment.method.label)
                     OutlinedTextField(amountText, { amountText = it }, label = { Text("المبلغ") }, singleLine = true)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        PayMethod.entries.forEach { m ->
-                            TextButton(onClick = { method = m }) {
-                                Text((if (m == method) "• " else "") + m.label)
-                            }
-                        }
-                    }
+                    // نفس القايمة العمودية: كان صف واحد فيه تسع أزرار من غير أوزان ولا
+                    // لف، فالأزرار بتطلع بره عرض الحوار و«بطاقة» و«WE Pay» بيتقصّوا.
+                    PayMethodList(method) { method = it }
                 }
             },
             confirmButton = {
