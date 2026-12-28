@@ -116,7 +116,14 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         Unit
     }
     val ctx = LocalContext.current
-    val money = remember(state.revision, patientId) { patientMoney(state.repo, patientId) }
+    val money = remember(state.revision, patientId) {
+        patientMoney(
+            state.repo,
+            patientId,
+            // التعارض المستني قرار بيتشال من الإجمالي، والزيادة المدفوعة ليها سطرها.
+            com.drbadr.myclinic.core.PaymentConflicts.pendingAmount(ctx)
+        )
+    }
     val rows = remember(state.revision, patientId) { statementRows(state.repo, patientId) }
     var dialog by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }

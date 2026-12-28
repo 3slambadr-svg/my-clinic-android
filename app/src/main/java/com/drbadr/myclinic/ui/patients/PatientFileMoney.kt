@@ -77,7 +77,7 @@ fun visitDiscount(v: Visit): Double = Money.discountOf(v) / 100.0
  * olderNet = charges − curNet، والمدفوعات بتتخصم من الأقدم للأحدث،
  * فاللي بيفضل من القديم هو carried، محصور بين صفر والرصيد الكلي.
  */
-fun patientMoney(repo: ClinicRepo, patientId: String): PatientMoney {
+fun patientMoney(repo: ClinicRepo, patientId: String, disputedPiasters: Long = 0L): PatientMoney {
     val m = Money(repo)
     val visits = repo.visitsOf(patientId).sortedBy { it.at }
     val charges = m.charges(patientId)
@@ -91,7 +91,9 @@ fun patientMoney(repo: ClinicRepo, patientId: String): PatientMoney {
         currentVisitNetPiasters = curNet,
         currentVisitDate = cur?.at,
         carriedPiasters = carried,
-        balancePiasters = bal,
+        // **المبلغ المتنازع عليه مابيدخلش الإجمالي** لحد ما الدكتور يقرر (٢٩/١٢):
+        // الجهاز ده سجّل رقم، والسحابة فيها رقم تاني، والصفر الصامت هو اللي بيبلع دفعة.
+        balancePiasters = (bal - disputedPiasters).coerceAtLeast(0L),
         ready = true
     )
 }

@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import com.drbadr.myclinic.ui.GlassAlertDialog
+import com.drbadr.myclinic.ui.GlassBackdrop
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -993,7 +994,10 @@ internal fun CheckoutDialog(
     }
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = p.surface) {
+        // شاشة كاملة زجاج زي `EditMoneyDialog`: `Surface` شفاف (بوابة S27 محتاجاه)
+        // و`GlassBackdrop` جواه، والمحتوى والأزرار المثبتة زي ما هي بالحرف.
+        Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
+            GlassBackdrop {
             Column(Modifier.fillMaxSize().imePadding()) {
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberKeptScroll("bookingsscreen:2")).padding(16.dp)
@@ -1155,6 +1159,7 @@ internal fun CheckoutDialog(
                     TextButton(onClick = onClose, modifier = Modifier.weight(1f)) { Text("إلغاء") }
                     Button(onClick = { submit(false) }, modifier = Modifier.weight(2f)) { Text("حفظ") }
                 }
+            }
             }
         }
     }
@@ -1393,7 +1398,9 @@ private fun BookingFormDialog(
     }
 
     Dialog(onDismissRequest = { guard.close(onClose) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = p.surface) {
+        // نفس الزجاج: «حجز جديد» و«تعديل حجز» شاشة واحدة، والعنوان هو اللي بيتغيّر.
+        Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
+            GlassBackdrop {
             Column(Modifier.fillMaxSize().imePadding()) {
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberKeptScroll("bookingsscreen:3")).padding(16.dp)
@@ -1580,6 +1587,7 @@ private fun BookingFormDialog(
                         Text(if (editing != null) "حفظ التعديل" else "حفظ الحجز")
                     }
                 }
+            }
             }
         }
     }

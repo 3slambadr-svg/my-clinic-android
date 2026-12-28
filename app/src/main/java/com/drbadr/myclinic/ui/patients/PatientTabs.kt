@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.drbadr.myclinic.ui.GlassBackdrop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -256,8 +257,15 @@ fun PatientTabs(
                         onDismissRequest = { viewing = null },
                         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
                     ) {
-                        androidx.compose.material3.Surface(Modifier.fillMaxSize()) {
+                        // شاشة الروشتة الكاملة زجاج زي باقي الشاشات الكاملة: `Surface`
+                        // شفاف و`GlassBackdrop` جواه، والورقة وأزرارها زي ما هي.
+                        androidx.compose.material3.Surface(
+                            Modifier.fillMaxSize(),
+                            color = androidx.compose.ui.graphics.Color.Transparent
+                        ) {
+                            GlassBackdrop {
                             PrescriptionView(state, rx, onClose = { viewing = null })
+                            }
                         }
                     }
                 }

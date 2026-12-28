@@ -549,6 +549,9 @@ object Outbox {
 /** بيفرّغ الطابور على السحابة. اللي بيفشل بيفضل في الطابور — مفيش ضياع. */
 private enum class PaymentOutcome { WROTE, ALREADY, CONFLICT }
 
+/** المبلغ بالقرش: التطبيق بيحسب بالقرش، والسحابة بتخزّن بالجنيه. */
+private fun piasters(amount: Double): Long = Math.round(amount * 100.0)
+
 /** كل قد إيه يتقال إن فيه دفعة متعارضة على نفس الحجز. */
 private const val CONFLICT_GAP_MS = 6L * 60L * 60L * 1000L
 
@@ -582,8 +585,9 @@ private suspend fun flushPayment(
         val stored = (snap.get("amount") as? Number)?.toDouble() ?: 0.0
         val storedBy = snap.getString("by") ?: ""
         if (stored == incoming && storedBy == incomingBy) return@runTransaction PaymentOutcome.ALREADY to null
+        val conflictId = id + "-conflict-" + System.currentTimeMillis()
         tx.set(
-            ref.parent.document(id + "-conflict-" + System.currentTimeMillis()),
+            ref.parent.document(conflictId),
             mapOf(
                 "kind" to "payment_conflict",
                 "paymentId" to id,
@@ -604,14 +608,22 @@ private suspend fun flushPayment(
             )
         )
         PaymentOutcome.CONFLICT to PaymentConflict(
+            conflictDocId = conflictId,
             paymentId = id,
             patientId = map["patientId"] as? String ?: "",
+            patientName = map["patientName"] as? String ?: "",
+            // معرّف الحجز: الـcheckout بيسمّي الدفعة `pay` + معرّف الحجز، فبنعرفه من
+            // المعرّف نفسه لو الحقل مش موجود.
+            bookingId = (map["bookingId"] as? String)
+                ?: id.removePrefix("pay").takeIf { id.startsWith("pay") && it.isNotBlank() } ?: "",
             visitId = map["visitId"] as? String ?: "",
-            existingAmount = stored,
-            existingBy = storedBy,
-            incomingAmount = incoming,
-            incomingBy = incomingBy,
-            at = System.currentTimeMillis()
+            amountA = piasters(stored),
+            byA = storedBy,
+            atA = (snap.getString("createdAt") ?: "").let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrDefault(0L) },
+            amountB = piasters(incoming),
+            byB = incomingBy,
+            atB = System.currentTimeMillis(),
+            bookingLabel = map["bookingLabel"] as? String ?: ""
         )
     }.await()
 }

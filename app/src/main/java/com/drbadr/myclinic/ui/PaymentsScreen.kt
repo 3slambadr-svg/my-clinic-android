@@ -328,9 +328,9 @@ internal fun PaymentWriteLine(state: AppState, paymentId: String, onRetry: () ->
     val write = writeStateOf(state.repo, "payments", paymentId)
     // **التعارض قبل أي حالة تانية** (قراره ٢٩/١٢): الدفعة اللي ليها تعارض مابتقولش
     // «هتتبعت» ولا «خلصت» — بتقول إن فيه سؤال مستني قراره، والصف بيفضل كده لحد ما يجاوب.
-    val conflicted = com.drbadr.myclinic.core.PaymentConflicts.has(
-        androidx.compose.ui.platform.LocalContext.current, paymentId
-    )
+    val conflicted = com.drbadr.myclinic.core.PaymentConflicts
+        .all(androidx.compose.ui.platform.LocalContext.current)
+        .any { it.paymentId == paymentId }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             if (conflicted) "متعارضة — راجع" else writeLabel(write),
@@ -491,7 +491,9 @@ internal fun PaymentDialog(
     // الكارت القديم كان أطول من المساحة فوق الكيبورد، فالكيبورد أو لوحة الحافظة بتغطي
     // «احفظ» — واللي مش شايف الزرار بيدوس عليه مرتين ومفيش حاجة بتحصل.
     Dialog(onDismissRequest = { guard.close(onDismiss) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        // الشاشة الكاملة زجاج زي `EditMoneyDialog`: `Surface` شفاف و`GlassBackdrop` جواه.
+        Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color.Transparent) {
+            GlassBackdrop {
             Column(Modifier.fillMaxSize().imePadding()) {
                 Column(
                     Modifier
@@ -655,6 +657,7 @@ internal fun PaymentDialog(
                         modifier = Modifier.weight(2f)
                     ) { Text(if (saving) "بيتحفظ…" else "احفظ") }
                 }
+            }
             }
         }
     }
