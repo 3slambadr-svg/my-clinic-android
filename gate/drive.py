@@ -3395,6 +3395,71 @@ def check_consistency():
               "every verdict agrees with the tree it recorded", d, synthetic=True)
 
 
+def check_eye_shots():
+    """أربع صور للعين، من غير أي حكم على الشكل.
+
+    شارة الميعاد والشريط السفلي على خط 2.0 اتقال عنهم كلام كتير، واللي بيحكم عليهم في الآخر
+    عين إسلام على تليفونه. الفحص ده بيصوّر بس: الرئيسية عند «متابعات قريبة» نهار، ونفس المكان
+    ليل، وشاشة المصروفات، وشاشة القفل. **مابيدّيش PASS ولا FAIL على التخطيط** — لو صورة ناقصة
+    بيتكتب اسمها في الـdetail والحكم NOT-TESTED، عشان أداة تصوير وقعت ماتبقاش عيب تطبيق.
+    """
+    d = os.path.join(OUT, "C30")
+    os.makedirs(d, exist_ok=True)
+    names = [
+        ("home-followups-day.png", "الرئيسية عند «متابعات قريبة» نهار"),
+        ("home-followups-night.png", "نفس المكان في الوضع الليلي"),
+        ("expenses-screen.png", "شاشة المصروفات"),
+        ("lock-screen.png", "شاشة القفل"),
+    ]
+    got = {}
+
+    def save(name):
+        path = os.path.join(d, name)
+        try:
+            shot(path)
+        except Exception as e:
+            note("EYE shot %s failed: %s" % (name, e))
+        got[name] = os.path.isfile(path) and os.path.getsize(path) > 1024
+
+    def home_followups():
+        ensure_home()
+        find_scroll("متابعات قريبة", max_swipes=5)
+
+    try:
+        home_followups()
+        save("home-followups-day.png")
+    except Exception as e:
+        note("EYE home day failed: %s" % e)
+    try:
+        tap_first(["الوضع الليلي", "🌙"], wait=2.0, swipes=3)
+        home_followups()
+        save("home-followups-night.png")
+        tap_first(["الوضع النهاري", "الوضع الليلي", "🌙"], wait=2.0, swipes=3)
+    except Exception as e:
+        note("EYE night failed: %s" % e)
+    try:
+        ensure_home()
+        tap_first(["القائمة"], wait=2.0, swipes=2)
+        tap_first(["المصروفات"], wait=2.0, swipes=3)
+        save("expenses-screen.png")
+    except Exception as e:
+        note("EYE expenses failed: %s" % e)
+    try:
+        lock_app(CFG["lock"])
+        save("lock-screen.png")
+        dismiss_keyguard()
+    except Exception as e:
+        note("EYE lock failed: %s" % e)
+
+    missing = [n for n, _ in names if not got.get(n)]
+    detail = "أربع صور: " + " · ".join("%s %s" % (label, "موجودة" if got.get(n) else "ناقصة")
+                                       for n, label in names)
+    if missing:
+        check("C30", "eye_shots", "NOT-TESTED", detail + " — ناقص: " + ", ".join(missing), d, env=True)
+    else:
+        check("C30", "eye_shots", "PASS", detail, d)
+
+
 def check_evidence():
     d = os.path.join(OUT, "C15")
     os.makedirs(d, exist_ok=True)
@@ -4070,6 +4135,7 @@ def main():
 
     check_crash_scan()
     check_consistency()
+    check_eye_shots()
     check_evidence()
     write_summary(sha, md5, ver)
     stop_logs()
