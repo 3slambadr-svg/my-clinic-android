@@ -1,11 +1,14 @@
 package com.drbadr.myclinic
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -91,6 +94,25 @@ class QueuedPaymentRestartTest {
         private const val PATIENT_ID = "p-restart"
         private const val PAY_ID = "pay-restart"
 
+        /**
+         * تطبيق فايربيز **باسمه**، مش الافتراضي.
+         *
+         * الافتراضي في نفس اللين ممكن يكون اتفتح قبل التست ده على المشروع الحقيقي
+         * (`MainActivity` بينادي `Cloud.init`)، و`getApps().isEmpty()` مش حارس: أول
+         * ما تطبيق تاني يفتح الافتراضي، `initializeApp(ctx, options)` بترجّع الموجود
+         * وساعتها كل النداءات بتروح لمشروع مش بتاعنا. وباسم، التست بيملك مثيله
+         * ومحدش بيشاركه، و`FirestoreRepo` بياخده بالحقن.
+         */
+        private const val APP_NAME = "queued-restart"
+
+        @Volatile
+        private var app: FirebaseApp? = null
+
+        /** قاعدة بيانات التست: مثيل التطبيق المسمّى، ومابيترجعش الافتراضي أبدًا. */
+        fun testDb(): FirebaseFirestore = FirebaseFirestore.getInstance(
+            app ?: error("تطبيق «$APP_NAME» ماتعملش — @BeforeClass ماشتغلتش")
+        )
+
         @BeforeClass
         @JvmStatic
         fun pointAtNothingReal() {
@@ -100,9 +122,10 @@ class QueuedPaymentRestartTest {
                 .setProjectId("demo-clinic")
                 .setApiKey("offline-only")
                 .build()
-            if (FirebaseApp.getApps(ctx).isEmpty()) FirebaseApp.initializeApp(ctx, options)
+            app = FirebaseApp.getApps(ctx).firstOrNull { it.name == APP_NAME }
+                ?: FirebaseApp.initializeApp(ctx, options, APP_NAME)
             // نفس اللي بيحصل على تليفونه في الشارع: مفيش شبكة. مفيش مشروع حقيقي هنا.
-            runCatching { Tasks.await(FirebaseFirestore.getInstance().disableNetwork(), 30, TimeUnit.SECONDS) }
+            runCatching { Tasks.await(testDb().disableNetwork(), 30, TimeUnit.SECONDS) }
         }
 
         private fun phase(): String =
@@ -275,7 +298,7 @@ class QueuedPaymentRestartTest {
             Outbox.pendingIds("payments").contains(PAY_ID)
         )
 
-        val repo = FirestoreRepo(UID, readOnly = false)
+        val repo = FirestoreRepo(UID, readOnly = false, injectedDb = testDb())
         // الشبكة مقفولة، وفايرستور بيرد على `get()` من الكاش المحلي **بنجاح**. يعني
         // `loaded` بيبقى true والقراية ناقصة — والفحص القديم هنا كان بيعتبر ده فشل
         // (`assertFalse(loadOffline(repo))`)، وده كان بيوصف تطبيق سحابي مش تطبيق
@@ -309,8 +332,20 @@ class QueuedPaymentRestartTest {
         // «مفيش نت» فوق القايمة بيزق أول صف تحت الشاشة، والصف موجود في الشجرة
         // ومش معروض — `assertIsDisplayed` لوحدها فشلت على ده في 52031017980.
         try {
-            rule.onNode(hasText("منى", substring = true)).performScrollTo().assertIsDisplayed()
-            rule.onNodeWithText("هيتبعت لما النت يرجع").performScrollTo().assertIsDisplayed()
+            // السحب على **الحاوية** مش على الصف: على 384x592dp الصف بيقع تحت الطية،
+            // وعقدته كانت بتتقاس صفرية — و`performScrollTo` على عقدة صفرية مابيسحبش
+            // حاجة. `performScrollToNode` بتسحب اللستة لحد ما الصف يبان، وبعدها بنقيس
+            // **حجمه**: صفر يعني لسه مش متحطّ، مش «ظاهر».
+            rule.onNodeWithTag("payments_list").performScrollToNode(hasTestTag("queued_row"))
+            rule.waitForIdle()
+            val rowBounds = rule.onNodeWithTag("queued_row").fetchSemanticsNode().boundsInRoot
+            assertTrue(
+                "الصف في الشجرة بمساحة ${rowBounds.width}x${rowBounds.height} — " +
+                    "بعد السحب لازم يبقى له عرض وارتفاع حقيقيين، مش عقدة صفرية",
+                rowBounds.width > 0f && rowBounds.height > 0f
+            )
+            rule.onNode(hasText("منى", substring = true)).assertIsDisplayed()
+            rule.onNodeWithText("هيتبعت لما النت يرجع").assertIsDisplayed()
         } catch (e: AssertionError) {
             // الصف مش ظاهر ومش بيتسحب ليه: الصورة وشجرة الشجرة هما الدليل، ومن
             // غيرهم «الصف مش ظاهر» تخمين. اللانة بتسحبهم من files/queued.
@@ -333,7 +368,7 @@ class QueuedPaymentRestartTest {
         // الشغل اتبعت: الطابور فضي، والسجل مش على الشاشة كحاجة مستنية.
         Outbox.clear()
 
-        val repo = FirestoreRepo(UID, readOnly = false)
+        val repo = FirestoreRepo(UID, readOnly = false, injectedDb = testDb())
         // نفس قراية المرحلة اللي فوق بالحرف — والفرق الوحيد إن الطابور فضي.
         loadOffline(repo)
         assertTrue(

@@ -36,10 +36,21 @@ class FirestoreRepo(
     private val readOnly: Boolean = BuildConfig.READ_ONLY,
     // «عرض المرضى»: الليستة والبحث. من غيرها `patients()` بترجع فاضية، وشاشة
     // المرضى بتقول السبب. الاختيار (حجز/روشتة) بيفضل شغّال من `patientsForLookup`.
-    override val canBrowsePatients: Boolean = false
+    override val canBrowsePatients: Boolean = false,
+    /**
+     * قاعدة البيانات اللي المستودع بيقرا ويكتب فيها. الافتراضي هو الافتراضي
+     * (`Cloud.db()`) وده اللي التطبيق بيشتغل عليه.
+     *
+     * الاختبارات بتديها مثيل من تطبيق فايربيز **باسمه**
+     * (`FirebaseApp.initializeApp(ctx, options, name)`): الافتراضي في نفس اللين ممكن
+     * يكون اتفتح على المشروع الحقيقي من `MainActivity` أو من تست تاني قبله، وساعتها
+     * `FirebaseFirestore.getInstance()` بترجع المشروع الحقيقي — والتست بيقيس حاجة
+     * تانية خالص وهو فاكر إنه بيقيس الطابور.
+     */
+    private val injectedDb: FirebaseFirestore? = null
 ) : ClinicRepo, ClinicInfo {
 
-    private val db: FirebaseFirestore get() = Cloud.db()
+    private val db: FirebaseFirestore get() = injectedDb ?: Cloud.db()
 
     companion object {
         /** تصنيف مصروف دفعة الاستور — نفس تصنيف الصفحة `SUPPLY_EXPENSE_CAT`. */

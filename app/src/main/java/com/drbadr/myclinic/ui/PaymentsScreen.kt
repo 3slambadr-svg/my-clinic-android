@@ -2,6 +2,7 @@ package com.drbadr.myclinic.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -124,7 +125,11 @@ fun PaymentsScreen(state: AppState) {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset().padding(bottom = 12.dp)) {
+    // علامة على الحاوية: الفحص بيسحب اللستة نفسها لحد الصف، مش الصف لوحده.
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).screenBottomInset()
+            .padding(bottom = 12.dp).testTag("payments_list")
+    ) {
         if (message != null) {
             PaymentBox {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -196,7 +201,19 @@ fun PaymentsScreen(state: AppState) {
                             modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
                         )
                     }
-                    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).semantics(mergeDescendants = true) {}) {
+                    // **الصف لازم يبقى له حجم على أي شاشة.** على 384x592dp كان بيتعمل
+                    // بمساحة صفر، و`performScrollTo` مابيسحبش عقدة صفرية — يعني الفحص
+                    // مش قادر يقيسه أصلاً. الحد الأدنى 48dp بيخلّي الصف بأبعاد حقيقية
+                    // على أصغر شاشة (ونفس مقاس أي سطر بيتداس)، والعلامة بتخلي الفحص
+                    // يلاقيه بالسحب على اللستة بدل ما يخمّن.
+                    val queuedNow = writeStateOf(state.repo, "payments", pay.id) != WriteState.ACKED
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp)
+                            .padding(vertical = 5.dp)
+                            .then(if (queuedNow) Modifier.testTag("queued_row") else Modifier)
+                            .semantics(mergeDescendants = true) {}
+                    ) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(patient.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                             MoneyText(money, money.piasters(pay.amount), MaterialTheme.colorScheme.onSurface)
