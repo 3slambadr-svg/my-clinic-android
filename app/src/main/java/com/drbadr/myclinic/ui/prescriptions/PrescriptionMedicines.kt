@@ -24,8 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.drbadr.myclinic.core.Drug
 import com.drbadr.myclinic.core.WriteState
-import com.drbadr.myclinic.core.arabicKey
-import com.drbadr.myclinic.core.nameMatches
+import com.drbadr.myclinic.core.drugPickerView
 
 /**
  * قايمة الأدوية المحفوظة (SPEC 4.9): بتفلتر بالعربي وانت بتكتب (أي جزء من الاسم)،
@@ -46,9 +45,16 @@ fun MedicinePicker(
     onPick: (Drug) -> Unit
 ) {
     val store = RxStore.of(state)
-    val all = store.medicines(state)
-    val q = query.trim()
-    val found = if (q.isEmpty()) all else all.filter { nameMatches(q, it.name) }
+    // **P27:** القايمة في المستودع (ليستة عادية مش observable)، فالقراية من غير أي
+    // حالة Compose بتتقرا معاها مابتتعملش تاني بعد الإضافة أو المسح: سطر «+ إضافة»
+    // بيفضل معروض والدوا ما بيظهرش. نفس اللي `MedicinesCard` في الإعدادات بيعمله:
+    // عدّاد محلي + عدّاد التطبيق، والقراية `remember` عليهم.
+    var localRev by remember { mutableStateOf(0) }
+    val appRev = state.revision
+    val all = remember(appRev, localRev) { store.medicines(state) }
+    val view = drugPickerView(all, query)
+    val q = view.typed
+    val found = view.found
     var askDelete by remember { mutableStateOf<Drug?>(null) }
     var note by remember { mutableStateOf<String?>(null) }
 
@@ -76,12 +82,16 @@ fun MedicinePicker(
             }
             // «+ إضافة» لما اللي مكتوب مش في القايمة — المطابقة بالتطبيع، مش بالحرف،
             // عشان «أوجمنتين» مايتضافش تاني جنب «اوجمنتين».
-            val typed = arabicKey(q)
-            if (q.isNotEmpty() && all.none { arabicKey(it.name) == typed }) {
+            if (view.offerAdd) {
                 TextButton(onClick = {
                     val r = store.addMedicine(state, q, "")
                     note = if (r.state == WriteState.FAILED) "الدوا ماتضافش — جرّب تاني"
                     else "الدوا اتضاف للقايمة"
+                    // بعد الكتابة: القايمة تتقرا تاني والسطر يختفي والدوا يظهر في نفس
+                    // اللحظة. من غير السطرين دول الإضافة بتحصل في السحابة والشاشة
+                    // بتفضل زي ما هي، فالدكتور يدوس تاني ويبقى عندنا دوا مكرر.
+                    localRev++
+                    state.bumpRevision()
                 }) {
                     Text("+ إضافة «$q» لقائمة الأدوية")
                 }
@@ -102,6 +112,10 @@ fun MedicinePicker(
                     val r = store.deleteMedicine(state, m.id)
                     note = if (r.state == WriteState.FAILED) "الدوا ماتمسحش — جرّب تاني" else "الدوا اتمسح"
                     askDelete = null
+                    // نفس السبب: المسح بيشيل من المستودع، والشاشة لازم تعيد القراية
+                    // وإلا الدوا يفضل معروض بعد ما الدكتور قال «مسح».
+                    localRev++
+                    state.bumpRevision()
                 }) { Text("مسح") }
             },
             dismissButton = { TextButton(onClick = { askDelete = null }) { Text("إلغاء") } }

@@ -110,7 +110,17 @@ fun PrescriptionForm(
                 )
                 // «مسح» بالكلمة والأيقونة (SPEC 4.9): آخر سطر بيفضى نفسه ومابيختفيش
                 TextButton(onClick = {
-                    if (drafts.size == 1) { d.name = ""; d.dose = "" } else drafts.removeAt(i)
+                    if (drafts.size == 1) { d.name = ""; d.dose = "" } else {
+                        drafts.removeAt(i)
+                        // المؤشر كان بيفضل على رقم السطر القديم: مسح السطر الأول كان
+                        // بيسيب القايمة تحت السطر اللي بعده، ومسح آخر سطر كان بيسيب
+                        // المؤشر بره القايمة. الحذف بيصلّح المؤشر معاه.
+                        active = when {
+                            active > i -> active - 1
+                            active >= drafts.size -> drafts.size - 1
+                            else -> active
+                        }
+                    }
                 }) {
                     Icon(Icons.Filled.Delete, contentDescription = null)
                     Text("مسح", style = MaterialTheme.typography.bodyMedium)
@@ -252,9 +262,23 @@ class RxStore private constructor() {
         return state.repo.drugs().firstOrNull { arabicKey(it.name) == key }
     }
 
+    /**
+     * إضافة دوا للقايمة — **مرة واحدة بالاسم**. دوسة تانية على «+ إضافة» (أو قايمة
+     * قديمة على الشاشة) كانت بتعمل مستند جديد بمعرّف جديد، فالدوا الواحد بيبقى
+     * سطرين في القايمة وسجلين في السحابة. الموجود بيتكتب عليه الجرعة لو جت جرعة،
+     * وإلا مفيش كتابة أصلاً.
+     */
     fun addMedicine(state: AppState, name: String, dose: String = ""): WriteReceipt {
         val clean = name.trim()
         if (clean.isBlank()) return WriteReceipt("drugs", "", WriteState.FAILED)
+        val existing = findMedicine(state, clean)
+        if (existing != null) {
+            val wanted = dose.trim()
+            if (wanted.isBlank() || existing.dose == wanted) {
+                return WriteReceipt("drugs", existing.id, WriteState.ACKED)
+            }
+            return state.repo.updateDrug(existing.copy(dose = wanted))
+        }
         val d = Drug(id = newId("dr"), name = clean, dose = dose.trim())
         return state.repo.addDrug(d)
     }
