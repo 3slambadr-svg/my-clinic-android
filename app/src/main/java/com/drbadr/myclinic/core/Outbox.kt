@@ -547,6 +547,66 @@ object Outbox {
 }
 
 /** بيفرّغ الطابور على السحابة. اللي بيفشل بيفضل في الطابور — مفيش ضياع. */
+private enum class PaymentOutcome { WROTE, ALREADY, CONFLICT }
+
+/** كل قد إيه يتقال إن فيه دفعة متعارضة على نفس الحجز. */
+private const val CONFLICT_GAP_MS = 6L * 60L * 60L * 1000L
+
+/**
+ * كتابة دفعة **مرة واحدة**، ومن غير ما تمسح دفعة تانية.
+ *
+ * ليه transaction مش `set(merge)`: معرّف المستند كان بيشتغل كأنه «مفتاح تسوية»،
+ * فجهازين على نفس الحجز بيكتبوا نفس المستند — والتاني بيكسب وفلوس الأول تضيع
+ * بلا أثر. ومعرّف عشوائي (مسار «+ دفعة») بيعمل العكس: مستندين وفلوس مضاعفة.
+ * القاعدة اللي بنمشي عليها: **دفعة اتسجلت ماتضيعش وماتتضاعفش**.
+ *
+ * - المستند مش موجود → بيتكتب.
+ * - موجود بنفس المبلغ ونفس اللي سجّله → خلص خلاص (بالظبط مرة).
+ * - موجود بمبلغ أو مسجّل مختلف → **مفيش أي مبلغ بيتغيّر**: بيتكتب مستند تعارض
+ *   جنبه فيه المبلغين والاتنين اللي سجّلوا والوقتين، والأصلي بيفضل زي ما هو.
+ *   الدمج التلقائي مش قرار التطبيق — ده قرار الدكتور.
+ */
+private suspend fun flushPayment(
+    ref: com.google.firebase.firestore.DocumentReference,
+    id: String,
+    map: Map<String, Any?>
+): PaymentOutcome {
+    val incoming = (map["amount"] as? Number)?.toDouble() ?: 0.0
+    val incomingBy = map["by"] as? String ?: ""
+    return Cloud.db().runTransaction { tx ->
+        val snap = tx.get(ref)
+        if (!snap.exists()) {
+            tx.set(ref, map)
+            return@runTransaction PaymentOutcome.WROTE
+        }
+        val stored = (snap.get("amount") as? Number)?.toDouble() ?: 0.0
+        val storedBy = snap.getString("by") ?: ""
+        if (stored == incoming && storedBy == incomingBy) return@runTransaction PaymentOutcome.ALREADY
+        tx.set(
+            ref.parent.document(id + "-conflict-" + System.currentTimeMillis()),
+            mapOf(
+                "kind" to "payment_conflict",
+                "paymentId" to id,
+                "patientId" to (map["patientId"] ?: ""),
+                "visitId" to (map["visitId"] ?: ""),
+                // اللي في السحابة
+                "existingAmount" to stored,
+                "existingBy" to storedBy,
+                "existingUid" to (snap.getString("updatedBy") ?: ""),
+                "existingAt" to (snap.getString("createdAt") ?: ""),
+                // اللي جاي من الجهاز التاني
+                "incomingAmount" to incoming,
+                "incomingBy" to incomingBy,
+                "incomingUid" to (map["updatedBy"] ?: ""),
+                "incomingAt" to (map["createdAt"] ?: ""),
+                "resolved" to false,
+                "at" to com.google.firebase.firestore.FieldValue.serverTimestamp()
+            )
+        )
+        PaymentOutcome.CONFLICT
+    }.await()
+}
+
 class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
     override suspend fun doWork(): Result {
@@ -630,6 +690,32 @@ class OutboxWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                                 break
                             }
                             failed++
+                        }
+                    }
+                    continue
+                }
+                // **الدفعة مش كتابة عمياء** (مراجعة 29/12، فلوسه): جهازين على نفس
+                // الحجز بيكتبوا نفس المستند، فالتاني كان بيمسح الأول من غير ما حد
+                // يعرف. الكتابة بقت في transaction: موجود بنفس المبلغ ونفس اللي
+                // سجّله = خلص خلاص؛ موجود بمبلغ تاني = المستند الأصلي مايتلمسش
+                // وبيتكتب تعارض جنبه، والاتنين بيفضلوا في السجل.
+                if (collection == "payments") {
+                    when (flushPayment(doc, id, map)) {
+                        PaymentOutcome.WROTE, PaymentOutcome.ALREADY ->
+                            Outbox.removeIfUnchanged(collection, id, sentRev)
+                        PaymentOutcome.CONFLICT -> {
+                            Outbox.removeIfUnchanged(collection, id, sentRev)
+                            Outbox.recordRefusal(collection, id, item.optString("uid"), "CONFLICT")
+                            // ممنوع يكون صامت: الدكتور يعرف من جهازه إن فيه دفعة
+                            // متعارضة مستنية قراره. من غير مبالغ — القرار في الشاشة.
+                            NotifyGate.once(
+                                applicationContext,
+                                "conflict:" + id,
+                                CONFLICT_GAP_MS,
+                                "دفعة متعارضة",
+                                "دفعة اتسجلت على نفس الحجز بمبلغ مختلف من جهاز تاني — راجع الحسابات",
+                                "accounts"
+                            )
                         }
                     }
                     continue
