@@ -327,7 +327,7 @@ class RemindersTest {
 
     @Test
     fun booking_log_names_the_patient_the_day_and_the_recorder() {
-        val line = EventDetails.booking("منى", "24/12/2026", "10:30", "حشو", "أحمد")
+        val line = EventDetails.booking(Role.ADMIN, "منى", "24/12/2026", "10:30", "حشو", "أحمد")
         assertEquals("حجز جديد — منى", line.first)
         assertTrue(line.second.contains("24/12/2026"))
         assertTrue(line.second.contains("10:30"))

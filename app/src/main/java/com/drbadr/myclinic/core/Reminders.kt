@@ -168,7 +168,11 @@ object Reminders {
         // **بالأسماء والمبلغ في الإشعار نفسه** (قراره 28/12 23:34: «مديونية ← الاسم +
         // المبلغ + كام يوم»). قبل كده كان «عندك N مريض متأخر — افتح الحسابات» والأسماء
         // في السجل بس. أول [NAMES_SHOWN] بالاسم والمبلغ، والباقي بيتعدّ.
-        val shownDebt = due.take(NAMES_SHOWN).joinToString("، ") { it.name + " " + it.owed }
+        // **الاسم والمبلغ وكام يوم** في النص (طلبه 28/12 23:39: «مديونية ← الاسم +
+        // المبلغ + كام يوم»). الأيام كانت في السجل بس.
+        val shownDebt = due.take(NAMES_SHOWN).joinToString("، ") {
+            it.name + " " + it.owed + " · " + it.days + " يوم"
+        }
         val moreDebt = if (due.size > NAMES_SHOWN) " وكمان " + (due.size - NAMES_SHOWN) + " تاني" else ""
         return Reminder(
             key = key,

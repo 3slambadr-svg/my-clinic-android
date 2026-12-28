@@ -137,6 +137,8 @@ object AlertLog {
         val (title, body) = Notify.textFor("test", "")
         val n = NotificationCompat.Builder(ctx, Notify.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tooth)
+            // زرار «جرّب إشعار» كان الوحيد من غير الأيقونة الكبيرة.
+            .setLargeIcon(NotificationCenter.largeIconBitmap(ctx))
             .setContentTitle(title)
             .setContentText(body)
             .setAutoCancel(true)

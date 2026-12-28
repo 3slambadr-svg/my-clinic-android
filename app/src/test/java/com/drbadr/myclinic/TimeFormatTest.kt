@@ -91,8 +91,7 @@ class TimeFormatTest {
      */
     @Test
     fun `the booking log line shows the time in twelve hour form`() {
-        val (_, body) = EventDetails.booking(
-            name = "منى سعيد",
+        val (_, body) = EventDetails.booking(Role.ADMIN, name = "منى سعيد",
             day = "16/12/2026",
             time = "16:30",
             service = "حشو",

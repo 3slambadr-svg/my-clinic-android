@@ -26,6 +26,7 @@ object EventPoster {
                 val by = text(doc, "by").ifBlank { text(doc, "recordedBy") }
                 val name = text(doc, "patientName").ifBlank { patientName(ctx, text(doc, "patientId")) }
                 val details = EventDetails.booking(
+                    role = role,
                     name = name,
                     day = day(text(doc, "date")),
                     time = text(doc, "time"),
@@ -179,7 +180,11 @@ object EventPoster {
         val value = (raw as? Number)?.toDouble() ?: return ""
         // Missing or invalid numbers must not become a plausible zero, and a negative
         // value must not be shown as positive because Money.textOf formats absolute value.
-        if (!value.isFinite() || value < 0.0) return ""
+        if (!value.isFinite()) return ""
+        // صفر مش «0 ج.م»: الحجز اللي مالوش سعر مايقولش صفر — بيقول مفيش سعر.
+        if (value == 0.0) return ""
+        // والسالب بيتكتب بعلامته، مش موجب (إشعار خصم).
+        if (value < 0.0) return "-" + Fmt.money(-value)
         return Fmt.money(value)
     }
 
