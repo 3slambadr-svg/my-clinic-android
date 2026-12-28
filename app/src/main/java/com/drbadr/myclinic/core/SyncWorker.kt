@@ -118,7 +118,10 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         // المجموعات اللي قرايتها فشلت في الجولة دي — أساس إشعار «السحابة مش متزامنة».
         val failed = mutableListOf<String>()
 
+        // مجموعات الفلوس مابتتطلبش لحساب القواعد بترفضها له — وإلا كل جولة «فشلت».
+        val canMoney = MembershipGate.canSeeMoney(signedIn.uid)
         for (name in COLLECTIONS) {
+            if (!canMoney && name in listOf("visits", "payments", "discounts", "expenses")) continue
             val mark = lastSync(applicationContext, signedIn.uid, name)
             if (mark == null) {
                 // أول جولة: بتثبت العلامة بس، مفيش قراية ومفيش حدث.

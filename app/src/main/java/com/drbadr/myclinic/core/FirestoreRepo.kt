@@ -381,7 +381,7 @@ class FirestoreRepo(
         val canMoney = who.canSeeMoney()
         return PENDING_COLLECTIONS.filter {
             when (it) {
-                "payments", "discounts", "expenses" -> canMoney
+                "visits", "payments", "discounts", "expenses" -> canMoney
                 else -> true
             }
         }
