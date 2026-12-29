@@ -37,9 +37,36 @@ INFO: Running Android Instrumentation driver.
 INFO: Copying files from device to host: /sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output to /home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/connected_android_test_additional_output/demoAndroidTest/connected/emulator-5554 - 14
 INFO: Stop logcat streaming.
 INFO: Execute com.drbadr.myclinic.states.AirplaneTest.theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk: PASSED
-INFO: Execute com.drbadr.myclinic.states.AnimationsOffTest.everyScreenStillOpensWithAnimatorsDisabled: PASSED
-INFO: Execute com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryTabReturnsHome: PASSED
-INFO: Execute com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryDrawerScreenReturnsHome: PASSED
+SEVERE: Execute com.drbadr.myclinic.states.AnimationsOffTest.everyScreenStillOpensWithAnimatorsDisabled: FAILED
+java.lang.AssertionError: java.lang.AssertionError: الرجوع من ««المدفوعات» والحركة مقفولة» ماوصلش للرئيسية بعد 3 دوسات. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 2:16 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 2:16 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:67)
+at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:59)
+at com.drbadr.myclinic.states.AnimationsOffTest.everyScreenStillOpensWithAnimatorsDisabled(AnimationsOffTest.kt:76)
+
+java.lang.AssertionError: الرجوع من ««المدفوعات» والحركة مقفولة» ماوصلش للرئيسية بعد 3 دوسات. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 2:16 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 2:16 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:67)
+at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:59)
+at com.drbadr.myclinic.states.AnimationsOffTest.everyScreenStillOpensWithAnimatorsDisabled(AnimationsOffTest.kt:76)
+SEVERE: Execute com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryTabReturnsHome: FAILED
+java.lang.AssertionError: java.lang.AssertionError: الرجوع من «تاب «الحجوزات»» ماوصلش للرئيسية بعد 3 دوسات. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, الحجوزات, + حجز جديد, ‹ اليوم السابق, 29/12/2026, اليوم التالي ›, النهاردة, النهاردة · 29/12/2026, بحث بالاسم أو رقم الموبايل, 2 محجوز, 0 في الانتظار, 0 خلص, 2:17 ص, محجوز, كريم عبد الله, 0 ج.م, واتساب, 2:17 ص, محجوز, هدى فتحي, حساسية, 0 ج.م, واتساب, الرئيسية]
+at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:67)
+at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:59)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryTabReturnsHome(BackFromEveryScreenTest.kt:24)
+
+java.lang.AssertionError: الرجوع من «تاب «الحجوزات»» ماوصلش للرئيسية بعد 3 دوسات. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, الحجوزات, + حجز جديد, ‹ اليوم السابق, 29/12/2026, اليوم التالي ›, النهاردة, النهاردة · 29/12/2026, بحث بالاسم أو رقم الموبايل, 2 محجوز, 0 في الانتظار, 0 خلص, 2:17 ص, محجوز, كريم عبد الله, 0 ج.م, واتساب, 2:17 ص, محجوز, هدى فتحي, حساسية, 0 ج.م, واتساب, الرئيسية]
+at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:67)
+at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:59)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryTabReturnsHome(BackFromEveryScreenTest.kt:24)
+SEVERE: Execute com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryDrawerScreenReturnsHome: FAILED
+java.lang.AssertionError: java.lang.AssertionError: الرجوع من ««المدفوعات»» ماوصلش للرئيسية بعد 3 دوسات. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 2:17 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 2:17 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:67)
+at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:59)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryDrawerScreenReturnsHome(BackFromEveryScreenTest.kt:37)
+
+java.lang.AssertionError: الرجوع من ««المدفوعات»» ماوصلش للرئيسية بعد 3 دوسات. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 2:17 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 2:17 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:67)
+at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:59)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryDrawerScreenReturnsHome(BackFromEveryScreenTest.kt:37)
 INFO: Execute com.drbadr.myclinic.states.CheckoutServiceListTest.theCheckoutShowsThePriceList: PASSED
 INFO: Execute com.drbadr.myclinic.states.DarkMidScreenTest.nightTurningOnWithTheBookingFormOpenKeepsItAndItsText: PASSED
 INFO: Execute com.drbadr.myclinic.states.DarkMidScreenTest.nightTurningOnWithThePaymentDialogOpenKeepsItAndItsAmount: PASSED
