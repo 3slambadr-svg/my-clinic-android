@@ -145,6 +145,11 @@ fun statementRows(repo: ClinicRepo, patientId: String): List<StatementRow> {
         visitExtra[v.at] = m.visitGross(v) to m.visitDiscount(v)
     }
     repo.paymentsOf(patientId).forEach { p ->
+        // **الملغاة مش دفعة** (٢٩/١٢): المبلغ لسه في المستند والسجل، بس مابيدخلش الكشف
+        // ولا «الرصيد بعدها». من غير السطر ده، آخر سطر هنا كان بيطلع أقل من رصيد الكارت
+        // فوقه بقيمة الدفعة الملغاة بالظبط — `Money.statement` و`Money.paid`
+        // و«محصّل النهاردة» كلهم بيستثنوها، والملف ده كان الوحيد اللي لسه بيحسبها.
+        if (p.isVoided) return@forEach
         val label = "دفعة · " + p.method.label
         moves.add(Triple(p.at, label to false, m.piasters(p.amount)))
     }

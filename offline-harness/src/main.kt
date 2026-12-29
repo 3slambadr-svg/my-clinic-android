@@ -427,6 +427,81 @@ fun main() {
         pcheck("brief.doctor.price", (doctor.bookings().firstOrNull { it.id == bid }?.price ?: -1.0).toString(), "500.0")
     }
 
+    // ---------------------------------------------------------------- V
+    // الدفعة الملغاة: مش فلوس في أي مكان، ورصيد الكارت = آخر رصيد في الكشف.
+    //
+    // الإلغاء بقرار (٢٩/١٢) بيسيب المستند بمبلغه وبمين سجّله، وبيشيله من المجاميع.
+    // اللي كان ناقص: كشف **ملف المريض** (`statementRows`) لسه بيعدّها دفعة، فآخر سطر
+    // فيه كان بيطلع أقل من رصيد الكارت فوقه بقيمة الدفعة الملغاة بالظبط.
+    hdr("V", "a voided payment is not money anywhere, and the card equals the statement")
+    run {
+        FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE
+        val pid = "p-void"
+        seed("patients/$pid", "name" to "هدى", "phone" to "0100")
+        val repo = FirestoreRepo("uid-doctor", readOnly = false)
+        repo.loadAll { _, _ -> }
+        repo.addVisit(Visit("v-void", pid, at, listOf(VisitLine("s1", "حشو", 500.0)), 0.0, 500.0))
+        repo.addDiscount(Discount("d-void", pid, 50.0, date = "2026-12-25", note = "خصم"))
+
+        // (١) دفعة عادية: تتسجل ومحدش بيمنعها
+        val payId = newId("pay")
+        val r = repo.addPayment(Payment(payId, pid, 200.0, PayMethod.CASH, at, "د/ إسلام", "", "v-void"))
+        val doc = FakeServer.docs["$CLINIC/payments/$payId"]
+        pcheck("normal.recorded", r.state.toString(), "ACKED")
+        pcheck("normal.amount", (doc?.get("amount") as? Number)?.toDouble().toString(), "200.0")
+        pcheck("normal.by", (doc?.get("by") ?: "—").toString(), "د/ إسلام")
+        val m0 = Money(repo)
+        pcheck("normal.in_today", m0.collectedOn(day).collected.toString(), "20000")
+        pcheck("normal.balance", m0.balance(pid).toString(), "25000")
+        pcheck("normal.in_statement", m0.statement(pid).count { it.text.contains("دفعة") }.toString(), "1")
+
+        // (٢) إلغاء الدفعة: المستند بيفضل، والفلوس بتخرج
+        val v = repo.voidPayment(payId, "د/ إسلام")
+        val voidDoc = FakeServer.docs["$CLINIC/payments/$payId"]
+        pcheck("void.recorded", v.state.toString(), "ACKED")
+        pcheck("void.cloud_voided", (voidDoc?.get("voidedAt") != null).toString(), "true")
+        pcheck("void.amount_kept", (voidDoc?.get("amount") as? Number)?.toDouble().toString(), "200.0")
+        pcheck("void.by_kept", (voidDoc?.get("voidedBy") ?: "—").toString(), "د/ إسلام")
+
+        val m = Money(repo)
+        val st = m.statement(pid)
+        pcheck("void.out_of_today", m.collectedOn(day).collected.toString(), "0")
+        pcheck("void.out_of_statement", st.count { it.text.contains("دفعة") }.toString(), "0")
+        pcheck("void.card_equals_statement", st.last().after.toString(), m.balance(pid).toString())
+
+        // (٣) وكشف ملف المريض — نفس الشاشة اللي الكارت فوقها
+        val rows = com.drbadr.myclinic.ui.patients.statementRows(repo, pid)
+        val card = com.drbadr.myclinic.ui.patients.patientMoney(repo, pid)
+        pcheck("file.no_voided_row", rows.count { it.label.contains("دفعة") }.toString(), "0")
+        pcheck("file.card_equals_last_row",
+            (rows.last().after * 100.0).toLong().toString(), card.balancePiasters.toString())
+
+        // (٤) إقلاع بارد من كاش الجهاز، وبعدين دمج مع السحابة: الدفعة العادية بتفضل
+        FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE
+        seed("patients/p-cache", "name" to "منى", "phone" to "0100")
+        val first = FirestoreRepo("uid-doctor", readOnly = false)
+        first.loadAll { _, _ -> }
+        first.addVisit(Visit("v-cache", "p-cache", at, listOf(VisitLine("s1", "حشو", 400.0)), 0.0, 400.0))
+        first.addPayment(Payment(newId("pay"), "p-cache", 150.0, PayMethod.CASH, at, "د/ إسلام", "", "v-cache"))
+        FakeServer.mode = FakeServer.Mode.ERROR
+        val cold = FirestoreRepo("uid-doctor", readOnly = false)
+        cold.loadAll { _, _ -> }
+        pcheck("cache.payment_from_disk", cold.paymentsOf("p-cache").size.toString(), "1")
+        pcheck("cache.not_voided", cold.paymentsOf("p-cache").all { !it.isVoided }.toString(), "true")
+        cold.addPayment(Payment(newId("pay"), "p-cache", 100.0, PayMethod.CASH, at, "د/ إسلام", "", "v-cache"))
+        FakeServer.mode = FakeServer.Mode.ONLINE
+        runBlocking { OutboxWorker(ctx, WorkerParameters()).doWork() }
+        val merged = FirestoreRepo("uid-doctor", readOnly = false)
+        merged.loadAll { _, _ -> }
+        val m2 = Money(merged)
+        pcheck("merge.no_duplicate",
+            FakeServer.docs.keys.count { it.contains("/payments/") && !it.contains("-conflict-") }.toString(), "2")
+        pcheck("merge.both_kept", merged.paymentsOf("p-cache").size.toString(), "2")
+        pcheck("merge.none_voided", merged.paymentsOf("p-cache").all { !it.isVoided }.toString(), "true")
+        pcheck("merge.today_counts_both", m2.collectedOn(day).collected.toString(), "25000")
+        pcheck("merge.balance", m2.balance("p-cache").toString(), "15000")
+    }
+
     // ---------------------------------------------------------------- N
     hdr("N", "the readonly build: a payment, a booking, an expense")
     FakeServer.reset(); Outbox.clear(); FakeServer.mode = FakeServer.Mode.ONLINE

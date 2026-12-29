@@ -83,14 +83,18 @@ jobs:
           set -euo pipefail
           CP=json-20240303.jar:kotlinx-coroutines-core-jvm-1.8.1.jar
           JAVA_OPTS=-Xmx640m kotlinc/bin/kotlinc -nowarn -cp "$CP" \
-            -d /tmp/x.jar offline-harness/stubs/*.kt offline-harness/real/*.kt
+            -d /tmp/x.jar offline-harness/stubs/*.kt offline-harness/real/*.kt \
+            app/src/main/java/com/drbadr/myclinic/ui/patients/PatientFileMoney.kt
 
       - name: Compile the harness against this branch's code
         run: |
           set -euo pipefail
           CP=json-20240303.jar:kotlinx-coroutines-core-jvm-1.8.1.jar
+          # `PatientFileMoney.kt` ملف أرقام بدون Compose (زي ما مكتوب في أوله) عشان يتقاس
+          # على JVM: سيناريو V بيقيس كشف ملف المريض نفسه، مش نسخة منه.
           JAVA_OPTS=-Xmx640m kotlinc/bin/kotlinc -nowarn -cp "$CP" \
-            -d out.jar offline-harness/stubs/*.kt offline-harness/src/main.kt offline-harness/real/*.kt
+            -d out.jar offline-harness/stubs/*.kt offline-harness/src/main.kt offline-harness/real/*.kt \
+            app/src/main/java/com/drbadr/myclinic/ui/patients/PatientFileMoney.kt
 
       - name: Run the scenarios
         run: |
