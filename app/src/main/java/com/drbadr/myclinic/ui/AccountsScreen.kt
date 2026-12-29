@@ -488,8 +488,20 @@ private fun StatTile(
         color = tint,
         border = BorderStroke(1.dp, border)
     ) {
+        // **مفيش سقف سطور على العنوان ولا على الشرح.**
+        //
+        // الشرح كان `maxLines = 2`، والسقف ده هو اللي بيقصّ الكلام: «مفيش مرضى ·
+        // 200 ج.م في المتابعة» عند خط 2.0 محتاج سطرين على عرض 384dp وبالتلاتة على
+        // عرض أضيق (أو مع مبلغ أطول)، واللي بعد السطر التاني بيتشال بالسكوت — الشاشة
+        // بتطلع ناقصة رقم ومحدش يعرف. نفس الحكاية في العنوان لو العنوان طال.
+        //
+        // السقف مكنش بيحمي حاجة: الكارت بيطول لوحده مع محتواه (Column جوه Surface،
+        // من غير ارتفاع ثابت)، والصف اللي جنبه بياخد أطول كارت. عند 1.0 السطر بيدخل
+        // في سطر واحد زي ما هو، فالشكل على الخط العادي مابيتغيّرش بالحرف — الفرق
+        // بيبان بس في الحالة اللي كان فيها قص. ده نفس قاعدة الشاشة اللي فوق: الكلام
+        // كله يتقري، والكارت يطول.
         Column(Modifier.padding(horizontal = 10.dp, vertical = 9.dp)) {
-            Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 10.sp), color = ink, maxLines = 2)
+            Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 10.sp), color = ink)
             Spacer(Modifier.height(2.dp))
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(value, style = MaterialTheme.typography.titleMedium, color = ink)
@@ -498,7 +510,7 @@ private fun StatTile(
                 }
             }
             if (hint.isNotBlank()) {
-                Text(hint, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 10.sp), color = ink, maxLines = 2)
+                Text(hint, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 10.sp), color = ink)
             }
         }
     }

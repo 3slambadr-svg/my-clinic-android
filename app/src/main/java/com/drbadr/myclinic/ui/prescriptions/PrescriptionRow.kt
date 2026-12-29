@@ -2,6 +2,7 @@ package com.drbadr.myclinic.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -87,6 +88,17 @@ fun RxDrugRow(number: Int, name: String, dose: String, modifier: Modifier = Modi
  * صف الروشتة في القايمة — نسخة RxTab في التطبيق القديم بالحرف: أفاتار بحرف الاسم،
  * الاسم، وتحته «التاريخ · دواء واحد/N أدوية · أول دوا»، وجنبه «طباعة» وسلة (لصاحب
  * صلاحية الحذف بس)، والدوس على الصف بيفتح الروشتة.
+ *
+ * **سطر التفاصيل بيلفّ ومابيقفّش بنقط، والزرارين بينزلوا سطر تحت عند الخط الكبير.**
+ *
+ * المقيس (عرض 384dp، خط 2.0): «25/12/2026 · 2 أدوية · Augmentin 1g» كان بيلاقي عمود
+ * نص بعرض ~110–140dp بس — «طباعة» (28sp) والسلة (48dp) واخدين الباقي من 340dp —
+ * يعني 4 سطور في عمود ضيق، ولما كان السقف سطر واحد كان بيتقصّ بنقط. الحل مش سقف
+ * أعلى: الزرارين بينزلوا سطر لوحدهم تحت النص، فالنص ياخد العرض كله (~300dp) والسطر
+ * يبقى سطرين كاملين.
+ *
+ * والقرار مش على `fontScale` لوحده: سطر التفاصيل بلا سقف سطور في الحالتين، فحتى لو
+ * الزرارين فضلوا جنبه على عرض ضيق، الكلام بيتقري كله والصف بيطول — مش بيتقص.
  */
 @Composable
 fun RxListRow(
@@ -99,66 +111,115 @@ fun RxListRow(
     onPrint: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val pal = LocalPalette.current
+    val actionsOnOwnLine = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
+    val detail = date + " · " + (if (count == 1) "دواء واحد" else "$count أدوية") +
+        if (firstDrug.isBlank()) "" else " · " + firstDrug
     Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp)) {
-        Row(
-            // السطر كله بيتفتح بالدوس عليه، زي القديم بالظبط — مفيش زرار «فتح» ظاهر.
-            // الوصف ده لقارئ الشاشة (ومسار الفحص بيدوّر على «فتح»): بيقول إن دوسة
-            // السطر بتفتح الروشتة، من غير ما نزوّد زرار مش موجود في القديم.
-            Modifier.fillMaxWidth().clickable { onOpen() }
-                .semantics { contentDescription = "فتح" }
-                .padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // الدايرة 40dp ثابتة، والحرف جواها بخط صغير بسطر واحد.
-            //
-            // القياس على 768px بخط 2.0: الحرف كان `bodyLarge` (14sp × 2 = 56px،
-            // ارتفاع سطر 68px) في صندوق 34dp = 68px — يعني الحرف كان بيملا الدايرة
-            // من فوق لتحت وبيبان طالع منها. الخط الصغير بيسيب فراغ حوالين الحرف
-            // على 1.0 و2.0 بنفس الشكل.
-            Box(
-                Modifier.size(40.dp).background(pal.primaryWeak, CircleShape),
-                contentAlignment = Alignment.Center
+        if (actionsOnOwnLine) {
+            Column(
+                Modifier.fillMaxWidth()
+                    .padding(start = 14.dp, top = 8.dp, bottom = 4.dp, end = 6.dp)
             ) {
-                Text(
-                    name.trim().take(1),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = pal.primaryDark,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-            // **الاسم وسطر التفاصيل بيلفّوا على 2.0 بدل ما يتقصّوا بنقط.**
-            // المقيس على جهاز (رن 52036848767، api34-small، 768px، خط 2.0): عمود
-            // النص 306px، وصندوق سطر التفاصيل 306x57، و«24/12/2026 · 2 أدوية ·
-            // Augmentin 1g» طلع `ellipsized=true` — النص أطول من السطر الواحد اللي
-            // السقف سامح بيه فاتقطع بنقط. الاسم نفس الحكاية مع أي اسم طويل.
-            // السقف بيفضل سطر واحد تحت 1.5 (زي StoreMoneyBlock): على 1.0 الشكل
-            // بالحرف زي ما هو، والفرق بيبدأ من 1.5.
-            val wrapAll = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
-            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = if (wrapAll) Int.MAX_VALUE else 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = date + " · " + (if (count == 1) "دواء واحد" else "$count أدوية") +
-                        if (firstDrug.isBlank()) "" else " · " + firstDrug,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = if (wrapAll) Int.MAX_VALUE else 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            TextButton(onClick = onPrint) { Text("طباعة", maxLines = 1, softWrap = false) }
-            if (canDelete) {
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Filled.Delete, contentDescription = "مسح الروشتة")
+                Row(
+                    // السطر بيتفتح بالدوس عليه، زي القديم بالظبط — مفيش زرار «فتح» ظاهر.
+                    // الوصف ده لقارئ الشاشة (ومسار الفحص بيدوّر على «فتح»): بيقول إن
+                    // دوسة السطر بتفتح الروشتة، من غير ما نزوّد زرار مش موجود في القديم.
+                    Modifier.fillMaxWidth().clickable { onOpen() }
+                        .semantics { contentDescription = "فتح" },
+                    verticalAlignment = Alignment.Top
+                ) {
+                    RxAvatar(name)
+                    RxLines(
+                        name = name,
+                        detail = detail,
+                        wrapName = true,
+                        modifier = Modifier.weight(1f).padding(horizontal = 10.dp)
+                    )
+                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RxActions(canDelete = canDelete, onPrint = onPrint, onDelete = onDelete)
                 }
             }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().clickable { onOpen() }
+                    .semantics { contentDescription = "فتح" }
+                    .padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                RxAvatar(name)
+                RxLines(
+                    name = name,
+                    detail = detail,
+                    wrapName = false,
+                    modifier = Modifier.weight(1f).padding(horizontal = 10.dp)
+                )
+                RxActions(canDelete = canDelete, onPrint = onPrint, onDelete = onDelete)
+            }
+        }
+    }
+}
+
+/**
+ * الدايرة 40dp ثابتة، والحرف جواها بخط صغير بسطر واحد.
+ *
+ * القياس على 768px بخط 2.0: الحرف كان `bodyLarge` (14sp × 2 = 56px، ارتفاع سطر
+ * 68px) في صندوق 34dp = 68px — يعني الحرف كان بيملا الدايرة من فوق لتحت وبيبان
+ * طالع منها. الخط الصغير بيسيب فراغ حوالين الحرف على 1.0 و2.0 بنفس الشكل.
+ */
+@Composable
+private fun RxAvatar(name: String) {
+    val pal = LocalPalette.current
+    Box(
+        Modifier.size(40.dp).background(pal.primaryWeak, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            name.trim().take(1),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = pal.primaryDark,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+/**
+ * الاسم وسطر التفاصيل.
+ *
+ * سطر التفاصيل **بلا سقف سطور**: اللف بدل النقط. السقف اللي كان سطر واحد (وتحته
+ * `Ellipsis`) هو اللي كان بيخلّي «25/12/2026 · 2 أدوية · Augmentin 1g» ينتهي بنقط
+ * عند خط 2.0. والاسم بيفضل سطر واحد تحت 1.5 زي القديم، وبيلفّ من 1.5 وفوق.
+ */
+@Composable
+private fun RxLines(name: String, detail: String, wrapName: Boolean, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(
+            text = name,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold,
+            maxLines = if (wrapName) Int.MAX_VALUE else 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = detail,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
+}
+
+/** «طباعة» والسلة — بيتحطوا جنب النص أو في سطر تحت، حسب اللي الشاشة سامحة بيه. */
+@Composable
+private fun RxActions(canDelete: Boolean, onPrint: () -> Unit, onDelete: () -> Unit) {
+    TextButton(onClick = onPrint) { Text("طباعة", maxLines = 1, softWrap = false) }
+    if (canDelete) {
+        IconButton(onClick = onDelete) {
+            Icon(Icons.Filled.Delete, contentDescription = "مسح الروشتة")
         }
     }
 }
