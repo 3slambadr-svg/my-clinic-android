@@ -1050,6 +1050,9 @@ class AppState(
         // الخروج بيقفل البصمة كمان: الحساب اللي بعده يدخل باسوره مرة (SPEC 239).
         BioArm.disarm(appContext)
         diag.clear()
+        // **وسجل التنبيهات كمان.** نصوص التنبيهات المالية بتتخزن على الجهاز عشان
+        // ماتتكررش، فحساب بيدخل بعد الخروج كان يقرا مبالغ مش من حقه (مراجعة ٢٩/١٢).
+        appContext?.let { c -> runCatching { com.drbadr.myclinic.core.NotifyGate.clearAll(c) } }
         // المرآة والطابور بيتفضّوا: حساب خارج مابيسيبش كتاباته ولا بياناته لحساب تاني.
         (repo as? FirestoreRepo)?.reset()
         Outbox.parkForSignOut()

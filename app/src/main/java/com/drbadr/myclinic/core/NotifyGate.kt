@@ -59,4 +59,19 @@ object NotifyGate {
     fun clear(ctx: Context, key: String) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(key).apply()
     }
+
+    /**
+     * **مسحة الجهاز عند الخروج / تبديل الحساب.**
+     *
+     * التنبيه بيتخزن بمفتاحه (وقت آخر مرة اتقال) عشان مايتكررش — والنص اللي جنبه فيه
+     * مبالغ: «عليه ٣٠٠»، «محصّل النهاردة»، «دفعة ٣٠٠». فحساب خرج من التطبيق بيسيب
+     * على نفس التليفون سطور فيها فلوس، واللي بيدخل بعده — مساعد ممنوع من «الحسابات» —
+     * يقدر يقراها من الـSharedPreferences.
+     *
+     * المسحة هنا مش في شاشة: كل مسار خروج بيمرّ على `AppState.signOut`، وده اللي
+     * بيضمن إن مفيش مسار بيتنسى.
+     */
+    fun clearAll(ctx: Context) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+    }
 }
