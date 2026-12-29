@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
@@ -222,23 +223,36 @@ fun PaymentsScreen(state: AppState) {
                                 if (queuedNow) testTag = "queued_row"
                             }
                     ) {
-                        // **المبلغ ليه مكانه على 2.0 مهما كان طول الاسم.**
-                        // الصف `SpaceBetween` من غير `weight`: النص الأول بياخد العرض
-                        // اللي هو محتاجه (على 2.0 الاسم الطويل 4-5 سطور بعرض الصف كله)،
-                        // والمبلغ بيتزنق في اللي فاضل — صفر أو بره الصف. نفس العيب اللي
-                        // اتصلح في ليستة المرضى بـ`weight(1f)` على العمود.
-                        // من 1.5 وفوق الاسم بياخد `weight` والمبلغ بياخد حاجته الأول؛
-                        // تحت 1.5 الصف زي ما هو بالحرف.
-                        val keepAmount = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
+                        // **المبلغ ليه مكانه على أي خط وأي عرض — والاسم هو اللي يتنازل.**
+                        //
+                        // `Row` بيقيس الأولاد بالترتيب: اللي مالوش `weight` بيتقاس الأول
+                        // بالعرض اللي فاضل، واللي ليه `weight` بيتقاس بعده. الصف ده كان
+                        // من غير `weight` خالص، فالاسم (اللي مالوش weight) بيتقاس الأول
+                        // وياخد اللي هو عايزه، والمبلغ بيتقاس بـ**صفر** اللي فاضل —
+                        // صف من غير فلوس، وده أسوأ حاجة على شاشة فلوس.
+                        //
+                        // `weight(1f)` على الاسم بيخلّي المبلغ يتقاس **الأول** بالعرض
+                        // الكامل، فالاسم مايقدرش ياخد منه حاجة أبداً — مش «غالباً» ولا
+                        // «على 2.0» بس.
+                        //
+                        // و`fill = false` مقصودة: الاسم بياخد قدّ اللي هو محتاجه لما
+                        // يبقى فاضل مكان (نفس الشكل بالحرف على الخط العادي)، وبس يبقى
+                        // هو اللي بيتقصّر (وبيلفّ سطر زيادة) لما مايفضلش.
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(
                                 patient?.name ?: "—",
-                                if (keepAmount) Modifier.weight(1f) else Modifier,
+                                Modifier.weight(1f, fill = false),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold
                             )
-                            if (keepAmount) Spacer(Modifier.width(8.dp))
-                            MoneyText(money, money.piasters(pay.amount), MaterialTheme.colorScheme.onSurface)
+                            Spacer(Modifier.width(8.dp))
+                            // العلامة على صندوق حوالين المبلغ: الفحص بيقيس عرض المبلغ
+                            // نفسه، مش عرض الصف. وبيقراها من الشجرة **غير المدمجة**
+                            // (`useUnmergedTree`)، لأن الصف عنده `mergeDescendants` فالتاج
+                            // ده بيختفي من الشجرة المدمجة و`onNodeWithTag` مابتلاقيهوش.
+                            Box(Modifier.testTag("row_amount")) {
+                                MoneyText(money, money.piasters(pay.amount), MaterialTheme.colorScheme.onSurface)
+                            }
                         }
                         Text(
                             Fmt.dateTime(pay.at) + " · " + pay.method.label +
