@@ -203,29 +203,9 @@ fun PatientFileScreen(state: AppState, patientId: String) {
         if (canSeeMoney) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
                 PatientMoneyTiles(money)
-                // **الزيادة المدفوعة ليها سطر** (قراره ٢٩/١٢): الرصيد كان بيمتصّها،
-                // وصفر صامت هو اللي خلّى الدفعة المضاعفة تفضل مستخبية. الرقم بيتعرض
-                // باسمه لحد ما يتفضّ، ومابيتخصمش من مديونية زيارة تانية.
-                val credits = com.drbadr.myclinic.core.Money(state.repo).visitCreditLines(patientId)
-                if (credits.isNotEmpty()) {
-                    val total = credits.sumOf { it.excess }
-                    Text(
-                        "زيادة مدفوعة على زيارة: " + com.drbadr.myclinic.core.Fmt.money(total / 100.0),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = LocalPalette.current.warn,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                    credits.forEach { c ->
-                        Text(
-                            com.drbadr.myclinic.core.Fmt.date(c.at) + " · اتدفع " +
-                                com.drbadr.myclinic.core.Fmt.money(c.paid / 100.0) + " وصافيها " +
-                                com.drbadr.myclinic.core.Fmt.money(c.net / 100.0),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = LocalPalette.current.muted
-                        )
-                    }
-                }
+                // **مفيش سطر «زيادة مدفوعة»** (قراره ٢٩/١٢ 18:36: «سيبه خالص لو مش عامل
+                // مشكلة»). الرصيد «عليه X» زي ما هو بالحرف، ومفيش سطر بديل.
+                // `Money.visitCreditLines` لسه موجودة ومتقاسة، بس مفيش حاجة بترسمها.
             }
         }
 

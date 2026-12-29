@@ -120,29 +120,8 @@ fun PatientTabs(
                 // `VisitRow(v, showPrices = canSeeMoney)` بيرسم الاسم والتاريخ دايمًا،
                 // وبيشيل السعر والخصم و«زايد X» و«الخدمات X» لما الصلاحية مقفولة.
                 visits.forEach { v -> VisitRow(v, canSeeMoney, state.repo) }
-                // **الزيادة المدفوعة سطر باسمها** (قراره ٢٩/١٢): كانت بتتحسب وتختفي في
-                // الرصيد كـcredit، والدفعتين اللي عملوها ماكانوش بيتقالوا. دلوقتي بتتعرض
-                // كبند مستقل، ومابتتخصمش من مديونية زيارة تانية — القرار قراره.
-                // `visitCreditLines` على نسخة المستودع (زي `Money(repo)`)، مش على الـcompanion:
-                // الدالة بتقرا الدفعات والزيارات، فمحتاجة المستودع.
-                // **وهي أرقام فلوس**، فبتتعرض لصاحب «الحسابات» أو «شوف الأسعار» بس.
-                if (canSeeMoney) com.drbadr.myclinic.core.Money(state.repo).visitCreditLines(patient.id).forEach { c ->
-                    Line(
-                        left = Fmt.date(c.at),
-                        mid = "زيادة مدفوعة على زيارة",
-                        right = Fmt.money(c.excess / 100.0)
-                    )
-                    Text(
-                        "اتدفع " + Fmt.money(c.paid / 100.0) +
-                            " على زيارة صافيها " + Fmt.money(c.net / 100.0) +
-                            if (c.payments.isEmpty()) "" else " · " + c.payments.joinToString(" · ") { p ->
-                                Fmt.money(p.first) + if (p.second.isBlank()) "" else " (" + p.second + ")"
-                            },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = pal.muted,
-                        modifier = Modifier.padding(start = 12.dp, bottom = 6.dp)
-                    )
-                }
+                // **مفيش سطر «زيادة مدفوعة»** (قراره ٢٩/١٢ 18:36). الأرقام زي ما هي،
+                // والسطر اللي كان بيسمّي الزيادة اتشال من هنا ومن ملف المريض.
             }
             "payments" -> if (!canMoney) {
                 Text(
