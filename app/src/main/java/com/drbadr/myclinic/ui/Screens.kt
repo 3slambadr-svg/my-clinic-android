@@ -772,11 +772,11 @@ fun HomeScreen(state: AppState) {
                                     modifier = Modifier.padding(vertical = 3.dp),
                                     enabled = canMiss,
                                     onClick = {
-                                    // «لم يحضر»: الغياب بيتسجل والميعاد **مابيتنقلش** (قراره
-                                    // 28/12) — المتابعة تفضل في القايمة «متأخرة» لحد ما هو يحدد
-                                    // ميعاد جديد أو يشيلها. وقبل الميعاد ممنوع: الصفحة بترفض
-                                    // (app.js:5158)، والحكم في `followupMissAllowed` والمقارنة
-                                    // على تاريخ مش نص.
+                                    // «لم يحضر»: الغياب بيتسجل **والميعاد بيرجع لليوم اللي بعده**
+                                    // (طلبه ٢٩/١٢ ١٣:٣٧: «زي الأول»). قبل كده كان الغياب بيتسجل
+                                    // والميعاد ثابت، فالمتابعة تقعد «متأخرة» لحد ما يحدد ميعاد
+                                    // بإيده. وقبل الميعاد ممنوع: الصفحة بترفض (app.js:5158)،
+                                    // والحكم في `followupMissAllowed` والمقارنة على تاريخ مش نص.
                                     if (!com.drbadr.myclinic.core.followupMissAllowed(f.due, today)) {
                                         android.widget.Toast.makeText(
                                             ctx,
@@ -784,19 +784,13 @@ fun HomeScreen(state: AppState) {
                                             android.widget.Toast.LENGTH_SHORT
                                         ).show()
                                     } else {
-                                        // `missedOn` = يوم ما الغياب اتسجل، والصفحة بتقراها
-                                        // عشان «رجّعه النهاردة» (`fuUndoable`، `app.js:1831`).
-                                        // `prevDate` مابتتكتبش: الصفحة بتحطها «التاريخ اللي كان
-                                        // قبل النقل» (`app.js:5253`)، ومفيش نقل هنا.
+                                        // النقلة نفسها في `followUpAfterMiss` (زي
+                                        // `followUpAfterAttend`): `due + 1`، و`prevDate` التاريخ
+                                        // القديم، و`rolledAt` في نفس الـ`copy` عشان الترحيل
+                                        // التلقائي ماينقلهاش خطوة تانية نفس اليوم. الحكم في الكور
+                                        // عشان يتفحص من غير أندرويد.
                                         state.repo.addFollowUp(
-                                            f.copy(
-                                                missedCount = f.missedCount + 1,
-                                                missedOn = today,
-                                                // «لم يحضر» كمان بتتسجل بنفس الحقلين زي الصفحة
-                                                // (`app.js:5242`) — الغياب إجراء على المتابعة.
-                                                lastAction = FollowUp.MISSED,
-                                                lastActionAt = Instant.now()
-                                            )
+                                            com.drbadr.myclinic.core.followUpAfterMiss(f, today, Instant.now())
                                         )
                                         state.bumpRevision()
                                     }
@@ -822,7 +816,12 @@ fun HomeScreen(state: AppState) {
                                                 lastAction = com.drbadr.myclinic.core.FollowUp.RESTORED,
                                                 lastActionAt = Instant.now(),
                                                 missedOn = null,
-                                                prevDate = null
+                                                prevDate = null,
+                                                // **العلامة بتتشال مع الرجوع**: `rolledAt` بتاعة
+                                                // «لم يحضر» كانت هتخلّي الترحيل التلقائي يتخطى
+                                                // المتابعة النهاردة وهي راجعة على النهاردة —
+                                                // يعني «رجّعه» تبقى نص رجوع.
+                                                rolledAt = null
                                             )
                                         )
                                         state.bumpRevision()

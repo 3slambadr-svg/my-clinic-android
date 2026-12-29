@@ -192,9 +192,12 @@ class HomeQueueWiringTest {
             "ولازم يتكتبوا مع أي حفظ متابعة",
             repo.contains("\"missedOn\" to") && repo.contains("\"prevDate\" to")
         )
+        // «لم يحضر» بقى بينادي `followUpAfterMiss` (قرار ٢٩/١٢: الميعاد يرجع لليوم اللي
+        // بعده)، والقاعدة نفسها بتكتب `missedOn` و`prevDate` و`rolledAt` مع بعض —
+        // الحقلين لسه بيتكتبوا، بس من مكان واحد بدل ما الشاشة تكررهم.
         assertTrue(
-            "و«لم يحضر» في الرئيسية لازم يحددهم",
-            home().contains("missedOn = today")
+            "و«لم يحضر» في الرئيسية بيمشي على القاعدة",
+            home().contains("followUpAfterMiss(f, today, Instant.now())")
         )
         val model = source("src/main/java/com/drbadr/myclinic/core/Model.kt")
         assertTrue("والحقلين في نموذج المتابعة", model.contains("val missedOn") && model.contains("val prevDate"))

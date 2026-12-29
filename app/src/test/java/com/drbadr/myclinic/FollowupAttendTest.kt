@@ -136,23 +136,21 @@ class FollowupAttendTest {
     }
 
     @Test
-    fun `the miss button records the absence without moving the date`() {
+    fun `the miss button moves the date through the one rule`() {
         val miss = bodyOf(source(screens), "text = \"لم يحضر\",")
 
-        assertFalse(
-            "«لم يحضر» مابينقلش الميعاد لبكره (كان due = today.plusDays(1))",
-            miss.contains("plusDays(")
-        )
-        assertFalse(
-            "و`prevDate` مابتتكتبش — مفيش نقل يبقى فيه «تاريخ قبل النقل»",
-            miss.contains("prevDate =")
-        )
+        // القرار ٢٩/١٢ (١٣:٣٧): «لم يحضر» بيرجّع الميعاد لليوم اللي بعده «زي الأول».
+        // والنقلة نفسها في `followUpAfterMiss` في الكور — زي `followUpAfterAttend` —
+        // عشان تتحكم عليها من غير أندرويد؛ `FollowupMissRolloverTest` بيقيس القاعدة
+        // نفسها (due+1، prevDate، missedOn، rolledAt).
         assertTrue(
-            "و`missedOn` بتفضل — الصفحة بتقراها لـ«رجّعه النهاردة»",
-            miss.contains("missedOn = today")
+            "«لم يحضر» بينادي القاعدة الوحيدة",
+            miss.contains("followUpAfterMiss(f, today, Instant.now())")
         )
-        assertTrue("وعدّاد الغياب بيزيد", miss.contains("missedCount = f.missedCount + 1"))
-        assertTrue("والإجراء بيتسجل", miss.contains("FollowUp.MISSED"))
+        assertFalse(
+            "ومفيش نسخة تانية من القاعدة جوه الشاشة",
+            miss.contains("missedCount = f.missedCount + 1")
+        )
         assertTrue(
             "وقبل الميعاد لسه ممنوع",
             miss.contains("followupMissAllowed(")

@@ -100,7 +100,9 @@ fun PatientTabs(
             // عدّاد الزيارات مش رقم فلوس: التاب بيتقرا دلوقتي لكل الحسابات (الأسماء
             // والتواريخ)، فالعدّاد بيعدّ معاه بدل ما يقول «—» على تاب مفتوح.
             TabChip("visits", "الزيارات", visits.size.toString(), tab, onTab)
-            TabChip("payments", "المدفوعات", if (canMoney) pays.size.toString() else "—", tab, onTab)
+            // العدّاد بيسيب الملغاة بره (طلب ٢٩/١٢): تاب بيقول «٣ دفعات» ومجموعهم
+            // دفعتين كان بيخلي الدكتور يدوّر على الدفعة التالتة في المجاميع.
+            TabChip("payments", "المدفوعات", if (canMoney) pays.count { !it.isVoided }.toString() else "—", tab, onTab)
             TabChip("discounts", "الخصومات",
                 if (canMoney) (discs.size + visitDiscs.size).toString() else "—", tab, onTab)
             TabChip("followups", "المتابعات", fus.size.toString(), tab, onTab)
@@ -150,9 +152,11 @@ fun PatientTabs(
                     color = pal.muted
                 )
             } else pays.forEach { p ->
+                // **الملغاة سطر ظاهر ومعلّم**، مش سطر بيتشال: الدفعة اتسجلت فعلًا،
+                // والمبلغ مش داخل في الرصيد — السطر بيقول كده بدل ما يختفي.
                 Line(
                     left = Fmt.date(p.at),
-                    mid = "دفعة · " + p.method.label,
+                    mid = "دفعة · " + p.method.label + if (p.isVoided) " · ملغاة" else "",
                     right = Fmt.money(p.amount),
                     action = if (canEditPay) "تعديل" else null,
                     onAction = { onEditPayment(p) }
