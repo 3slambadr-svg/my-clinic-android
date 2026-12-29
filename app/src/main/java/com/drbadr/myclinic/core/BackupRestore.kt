@@ -10,7 +10,9 @@ import java.time.LocalDate
  * التخزين ورا ظهره. يعني القواعد اللي في التطبيق (الرصيد، التكرار، الصلاحيات)
  * بتفضل هي اللي بتحكم.
  *
- * اللي بينكتب: المرضى والأدوية والمدفوعات والزيارات والمتابعات. كل سجل ليه id،
+ * اللي بينكتب: كل مجموعات العيادة اللي الصفحة بتسترجعها — المرضى والأدوية والخدمات
+ * والمدفوعات والزيارات والمتابعات والخصومات والمصروفات والاستورات ودفعاتها والمستلزمات
+ * والحجوزات والروشتات (تلتاشر مجموعة، `BACKUP_COLLS` في backup.js). كل سجل ليه id،
  * والـ id اللي موجود بالفعل بيتخطى — فالاسترجاع مرتين مش بيضاعف الحاجة.
  *
  * الزيارات كانت **مش** بتترجع، لأن النسخة القديمة (إصدار 1) بتحفظ سعر الزيارة
@@ -183,7 +185,11 @@ object BackupRestore {
                 continue
             }
             val safeMethod = method ?: PayMethod.CASH
-            val at = try { Instant.parse(o.optString("date")) } catch (e: Exception) { Instant.now() }
+            // **التاريخ بيتقرا زي ما المستودع بيقراه، مش بـ`Instant.parse` وبس.**
+            // الصفحة بتكتب `date: "2026-12-20"` (يوم من غير وقت)، و`Instant.parse`
+            // بترمي عليها — فالاسترجاع كان بيحوّل تاريخ كل دفعة في نسخة الصفحة
+            // للنهاردة، ويحرّك تحصيل الشهر كله. `instant()` بياخد اليوم كبداية يوم.
+            val at = instant(o.optString("date")) ?: Instant.now()
             repo.addPayment(
                 Payment(
                     id = id,
@@ -237,7 +243,9 @@ object BackupRestore {
                 )
             } else lines
             if (pageLines.isEmpty()) visitsNoLines++
-            val at = try { Instant.parse(o.optString("date")) } catch (e: Exception) { Instant.now() }
+            // نفس قاعدة الدفعة: `date` عند الصفحة يوم من غير وقت، و`instant()` بتاخده
+            // كبداية اليوم بدل ما ترمي وتكتب الزيارة بتاريخ النهاردة.
+            val at = instant(o.optString("date")) ?: Instant.now()
             val override = if (o.has("priceOverride") && !o.isNull("priceOverride")) o.optDouble("priceOverride") else null
             // صف واحد بايظ مايوقفش الاسترجاع كله.
             val ok = runCatching {
@@ -349,7 +357,7 @@ object BackupRestore {
             if (id in linkedExpenseIds || o.optString("supplyPayId").isNotBlank()) { s++; continue }
             if (repo.expenses().any { it.id == id }) { s++; continue }
             val type = o.optString("category").ifBlank { o.optString("type") }.trim()
-            val at = try { Instant.parse(o.optString("date")) } catch (e: Exception) { Instant.now() }
+            val at = instant(o.optString("date")) ?: Instant.now()
             val ok = runCatching {
                 repo.addExpense(Expense(id = id, type = type, amount = o.optDouble("amount", 0.0), at = at, note = o.optString("note")))
             }.isSuccess
@@ -379,6 +387,38 @@ object BackupRestore {
             if (ok) { w++; knownStores += id } else f++
         }
         written["استورات"] = w; skipped["استورات"] = s; failed["استورات"] = f
+
+        // ---- المستلزمات ----
+        // **آخر مجموعة كانت بتتبلع بصمت.** القسم ده كان بيكتب في «مش قادر أسترجع»
+        // «مستلزمات: N في النسخة»، يعني الطلب اللي اتبعت للاستور كان بيرجع عيادة
+        // مافيهاش طلباتها. `saveSupply` هو نفس مسار الحفظ عند الصفحة (app.js:6014):
+        // استبدال بالمعرّف، والحالة والملاحظة ووقت الطلب بيتحفظوا زي ما هم.
+        w = 0; s = 0; f = 0
+        val suppliesJson = root.optJSONArray("supplies") ?: JSONArray()
+        val knownSupplies = repo.supplies().map { it.id }.toMutableSet()
+        for (i in 0 until suppliesJson.length()) {
+            val o = suppliesJson.optJSONObject(i) ?: continue
+            val id = o.optString("id").trim()
+            val name = o.optString("name").trim()
+            if (id.isEmpty() || name.isEmpty()) { s++; continue }
+            if (id in knownSupplies) { s++; continue }
+            val ok = runCatching {
+                repo.saveSupply(
+                    Supply(
+                        id = id,
+                        name = name,
+                        qty = if (o.has("qty")) o.optInt("qty", 1) else 1,
+                        minQty = if (o.has("minQty")) o.optInt("minQty", 0) else 0,
+                        storeId = o.optString("storeId"),
+                        status = o.optString("status").ifBlank { "need" },
+                        orderedAt = o.optString("orderedAt"),
+                        note = o.optString("note")
+                    )
+                )
+            }.getOrNull()
+            if (ok != null && ok.state != WriteState.FAILED) { w++; knownSupplies += id } else f++
+        }
+        written["مستلزمات"] = w; skipped["مستلزمات"] = s; failed["مستلزمات"] = f
 
         // ---- دفعات الاستورات ----
         // `addStorePay(attemptId = معرّف الصفحة)` هو اللي بيخلي الاسترجاع التاني يكتب نفس
@@ -468,9 +508,7 @@ object BackupRestore {
                 val dose = l.optString("dose").ifBlank { l.optString("doseAr") }
                 if (nm.isBlank() && dose.isBlank()) null else RxLine(nm, dose, l.optInt("qty", 1))
             }
-            val at = try {
-                Instant.parse(o.optString("date").ifBlank { o.optString("createdAt") })
-            } catch (e: Exception) { Instant.now() }
+            val at = instant(o.optString("date").ifBlank { o.optString("createdAt") }) ?: Instant.now()
             val notes = o.optString("notes").ifBlank { o.optString("note") }
             val ok = runCatching {
                 repo.addPrescription(
@@ -491,14 +529,6 @@ object BackupRestore {
 
         // اللي لسه ناقص، بسبب مكتوب — مش رقم مبهم.
         val notRestorable = linkedMapOf<String, String>()
-        // نسخة الصفحة بتحمل مجموعات التطبيق لسه مابيرجّعهاش. بنقول عددهم بالاسم
-        // بدل ما يسيبوا من غير ما حد يعرف إنهم في الملف.
-        for ((key, label) in listOf(
-            "supplies" to "مستلزمات"
-        )) {
-            val n = root.optJSONArray(key)?.length() ?: 0
-            if (n > 0) notRestorable[label] = "$n في النسخة، والتطبيق لسه مابيرجّعهمش"
-        }
         if (visitsNoLines > 0) {
             notRestorable["زيارات"] = "$visitsNoLines رجعت بالسعر من غير بنود الخدمة — النسخة القديمة مابتحفظهاش"
         }
@@ -530,7 +560,8 @@ object BackupRestore {
      */
     private fun preflight(root: JSONObject): String? {
         val known = listOf(
-            "patients", "drugs", "services", "payments", "visits", "followups", "discounts"
+            "patients", "drugs", "services", "payments", "visits", "followups", "discounts",
+            "expenses", "stores", "storePays", "bookings", "prescriptions", "supplies"
         )
         if (known.none { root.has(it) }) {
             return "الملف مش نسخة عيادة — مفيش فيه مرضى ولا مدفوعات ولا أي حاجة معروفة"
