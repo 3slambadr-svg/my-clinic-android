@@ -291,7 +291,10 @@ fun AddDiscountDialog(
                             id = attempt.id,
                             patientId = patient.id,
                             amount = v,
-                            date = Fmt.date(now),
+                            // **ISO، مش dd/MM/yyyy.** القارئ (`discountInstant`) والتقارير
+                            // وفلتر الفترة في الصفحة كلهم بيقروا ISO؛ الكتابة بالتنسيق
+                            // المعروض كانت بتخلّي الخصم «تاريخه مش مفهوم» = ١٩٧٠.
+                            date = LocalDate.now().toString(),
                             note = note.trim(),
                             createdAt = now.toString()
                         )
@@ -627,7 +630,10 @@ fun EditMoneyDialog(
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(d.note.ifBlank { "خصم" }, style = MaterialTheme.typography.bodyMedium)
-                                Text(d.date.ifBlank { "" }, style = MaterialTheme.typography.bodySmall)
+                                Text(
+                                    com.drbadr.myclinic.core.discountDateText(d),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
                             }
                             OutlinedTextField(
                                 value = discText[d.id] ?: plain(d.amount),

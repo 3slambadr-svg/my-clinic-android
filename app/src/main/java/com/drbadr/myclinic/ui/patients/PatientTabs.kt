@@ -160,7 +160,7 @@ fun PatientTabs(
                 }
                 discs.forEach { d ->
                     Line(
-                        left = d.date,
+                        left = com.drbadr.myclinic.core.discountDateText(d),
                         mid = if (d.note.isBlank()) "خصم" else "خصم · " + d.note,
                         right = Fmt.money(d.amount),
                         action = if (canDelete) "مسح" else null,

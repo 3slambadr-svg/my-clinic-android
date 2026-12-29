@@ -127,21 +127,38 @@ class StatementRow(
  * قبل كده كان الملف ده بيجمع بنفسه، فالسطر الأخير في الكشف كان بيطلع رقم
  * والكارت في نفس الشاشة رقم تاني.
  */
+/**
+ * رتبة السطر **جوه اليوم الواحد** — قراره ٢٩/١٢: الخدمات مع بعض، بعدهم المدفوعات،
+ * بعدهم الخصومات. الترتيب بالوقت لوحده كان بيحط الخصم (اللي تاريخه ٠٠:٠٠) قبل
+ * خدمات نفس اليوم، والشاشة كانت بتقرا كأنه حصل قبل الزيارة.
+ */
+private const val RANK_SERVICE = 0
+private const val RANK_PAYMENT = 1
+private const val RANK_DISCOUNT = 2
+
+private class StatementMove(
+    val at: java.time.Instant,
+    val label: String,
+    val charge: Boolean,
+    val amount: Long,
+    val rank: Int
+)
+
 fun statementRows(repo: ClinicRepo, patientId: String): List<StatementRow> {
     val m = Money(repo)
-    val moves = mutableListOf<Triple<java.time.Instant, Pair<String, Boolean>, Long>>()
+    val moves = mutableListOf<StatementMove>()
     val visitExtra = HashMap<java.time.Instant, Pair<Long, Long>>()
     repo.visitsOf(patientId).forEach { v ->
         // سطر خصم قديم (زيارة بسعر سالب): خصم في الكشف، مش زيارة بصفر — نفس
         // `Money.statement`، وإلا آخر «الرصيد بعدها» مش هو رصيد الكارت.
         if (Money.isCreditLine(v)) {
-            moves.add(Triple(v.at, "خصم" to false, -Money.chargeOf(v)))
+            moves.add(StatementMove(v.at, "خصم", false, -Money.chargeOf(v), RANK_DISCOUNT))
             return@forEach
         }
         // بيان الزيارة في كشف الحساب = `recNames`: الأسماء بـ « + » (مش « · »)،
         // والتفصيل بالسعر تحتيه في سطر الخصم.
         val label = v.services.joinToString(" + ") { it.name }.ifBlank { "زيارة" }
-        moves.add(Triple(v.at, label to true, m.visitNet(v)))
+        moves.add(StatementMove(v.at, label, true, m.visitNet(v), RANK_SERVICE))
         visitExtra[v.at] = m.visitGross(v) to m.visitDiscount(v)
     }
     repo.paymentsOf(patientId).forEach { p ->
@@ -151,28 +168,35 @@ fun statementRows(repo: ClinicRepo, patientId: String): List<StatementRow> {
         // و«محصّل النهاردة» كلهم بيستثنوها، والملف ده كان الوحيد اللي لسه بيحسبها.
         if (p.isVoided) return@forEach
         val label = "دفعة · " + p.method.label
-        moves.add(Triple(p.at, label to false, m.piasters(p.amount)))
+        moves.add(StatementMove(p.at, label, false, m.piasters(p.amount), RANK_PAYMENT))
     }
     // الخصومات داخلة الحركات بتاريتها، بترتيب المستودع نفسه (تاريخ ثم createdAt) —
     // نفس ترتيب الصفحة، عشان «الرصيد بعدها» يطلع زي ورقه.
     // خصم تاريخه مش مفهوم مابيتشالش: `balance()` بيطرحه، فشيله كان بيخلّي آخر «الرصيد
     // بعدها» هنا مش هو رصيد الكارت. بيتحط ١٩٧٠ والسطر بيقول إن تاريخه مش مفهوم.
     repo.discountsOf(patientId).forEach { d ->
-        val at = runCatching { java.time.Instant.parse(d.date) }.getOrNull()
-            ?: runCatching { java.time.LocalDate.parse(d.date.take(10)).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant() }.getOrNull()
+        // نفس قارئ الكور (`discountInstant`) — بيفهم ISO وdd/MM/yyyy، فالخصم القديم
+        // اللي اتكتب بالتنسيق المعروض مابقاش ينزل ١٩٧٠.
+        val at = com.drbadr.myclinic.core.discountInstant(d)
         val label = "خصم" + (if (d.note.isBlank()) "" else " · " + d.note)
-        moves.add(Triple(
+        moves.add(StatementMove(
             at ?: java.time.Instant.EPOCH,
-            (if (at == null) "$label · تاريخ مش مفهوم" else label) to false,
-            m.piasters(d.amount)
+            if (at == null) "$label · تاريخ مش مفهوم" else label,
+            false,
+            m.piasters(d.amount),
+            RANK_DISCOUNT
         ))
     }
     var running = 0L
-    return moves.sortedWith(compareBy({ it.first })).map { (at, pair, amount) ->
-        running += if (pair.second) amount else -amount
-        val extra = if (pair.second) visitExtra[at] else null
+    val zone = java.time.ZoneId.systemDefault()
+    return moves.sortedWith(
+        // اليوم أولًا، وبعده الرتبة (خدمات · مدفوعات · خصومات)، وبعدهم الوقت نفسه.
+        compareBy({ it.at.atZone(zone).toLocalDate() }, { it.rank }, { it.at })
+    ).map { move ->
+        running += if (move.charge) move.amount else -move.amount
+        val extra = if (move.charge) visitExtra[move.at] else null
         StatementRow(
-            at, pair.first, amount / 100.0, pair.second, running / 100.0,
+            move.at, move.label, move.amount / 100.0, move.charge, running / 100.0,
             gross = (extra?.first ?: 0L) / 100.0,
             discount = (extra?.second ?: 0L) / 100.0
         )

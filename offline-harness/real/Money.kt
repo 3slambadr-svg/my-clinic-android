@@ -1062,14 +1062,34 @@ fun ClinicRepo.couldNotRead(): Boolean =
 /** عدد السجلات اللي تاريخها مش مفهوم — الشاشات بتعرضه، مش بتصلّحه. */
 fun ClinicRepo.unreadableDates(): Int = (this as? FirestoreRepo)?.unreadableDates ?: 0
 
-/** تاريخ سطر الخصم: `date` نص ISO يوم أو وقت كامل، زي اللي الصفحة بتكتبه. */
-private fun discountInstant(d: Discount): Instant? {
+/**
+ * تاريخ سطر الخصم. بيفهم **تلات** صيغ: وقت ISO كامل، ويوم ISO (`yyyy-MM-dd`) زي اللي
+ * الصفحة و`EditMoneyDialog` بيكتبوا، و**`dd/MM/yyyy`** — الصيغة اللي `AddDiscountDialog`
+ * كان بيكتب بيها لحد ٢٩/١٢.
+ *
+ * القارئ ده كان ISO بس، فالخصم اللي بيتسجل من التطبيق كان تاريخه «مش مفهوم»:
+ * بيتحط ١٩٧٠ في الكشف (سطر «خصم · تاريخ مش مفهوم»)، و`discountDay` بترجّع null
+ * فبيغيب من تقارير الفترة كمان. الإصلاح من الطرفين: الكاتب بقى يكتب ISO، والقارئ
+ * بقى يفهم القديم اللي اتكتب.
+ */
+internal fun discountInstant(d: Discount): Instant? {
     if (d.date.isBlank()) return null
     runCatching { Instant.parse(d.date) }.getOrNull()?.let { return it }
-    return runCatching {
+    runCatching {
         LocalDate.parse(d.date.take(10)).atStartOfDay(ZoneId.systemDefault()).toInstant()
-    }.getOrNull()
+    }.getOrNull()?.let { return it }
+    val parts = d.date.trim().split('/')
+    if (parts.size == 3) {
+        runCatching {
+            LocalDate.of(parts[2].trim().toInt(), parts[1].trim().toInt(), parts[0].trim().toInt())
+                .atStartOfDay(ZoneId.systemDefault()).toInstant()
+        }.getOrNull()?.let { return it }
+    }
+    return null
 }
+
+/** تاريخ الخصم جاهز للعرض بـ`dd/MM/yyyy` مهما كانت الصيغة اللي اتخزن بيها. */
+fun discountDateText(d: Discount): String = discountInstant(d)?.let { Fmt.date(it) } ?: d.date
 
 private fun ClinicRepo.visitsOfEveryPatient(): List<Visit> {
     val out = mutableListOf<Visit>()
