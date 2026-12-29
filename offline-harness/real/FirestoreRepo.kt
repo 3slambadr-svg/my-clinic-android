@@ -5,6 +5,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.WriteBatch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -424,13 +425,55 @@ class FirestoreRepo(
         unreadableDates = 0
         deniedCollections.clear()
         val collections = readableCollections()
-        // مستند العيادة: إعداداته بتتقري مرة عند الفتح، وبتتحدّث لحظياً من `watchClinic`.
+        // مستند العيادة: إعداداته بتتقري مرة عند الفتح، وبتحدّث لحظياً من `watchClinic`.
         clinic.get().addOnSuccessListener { d -> applyClinic(ClinicSettings.from(d.getData())) }
+
+        // ---- ١) **الكاش أولًا.** الدكتور ٢٩/١٢: «عاوز البيانات المتخزنة على الجهاز
+        // وترسم في الخلفية، بحيث ميبانش حاجة فاضية أول ما أفتح». قبل كده كان
+        // `get()` عادي، وده بيروح للسيرفر الأول ويستنى — فنت ضعيف = شاشة أصفار.
+        // `Source.CACHE` بترجع اللي على الجهاز فورًا ومن غير أي شبكة.
+        var reported = false
+        var cacheLeft = collections.size
+        var cacheRows = 0
+        if (collections.isEmpty()) {
+            loaded = true
+            onDone(true, null)
+            reported = true
+        }
+        for (name in collections) {
+            clinic.collection(name).limit(2000).get(Source.CACHE)
+                .addOnSuccessListener { snap ->
+                    cacheRows += snap.documents.size
+                    fill(name, snap.documents)
+                }
+                .addOnCompleteListener {
+                    cacheLeft--
+                    if (cacheLeft == 0 && !reported) {
+                        // الشاشة جاهزة باللي في الجهاز — من غير ما تستنى ولا ثانية شبكة.
+                        loaded = true
+                        readRows = cacheRows
+                        fromCacheOnly = true
+                        PENDING_COLLECTIONS.forEach { overlayPending(it) }
+                        onDone(true, null)
+                        reported = true
+                        // ---- ٢) والسحابة في الخلفية، من غير أي مؤشر ظاهر.
+                        loadFromServer(collections, cacheRows)
+                    }
+                }
+        }
+    }
+
+    /**
+     * المرحلة التانية: القراية من السحابة بعد ما الشاشة بقت على الشاشة.
+     *
+     * مابتناديش `onDone` تاني: الشاشة جاهزة خلاص، واللي بيحصل هنا إن القوايم بتتملّى
+     * والـrevision بيزيد، فالشاشة تتحدّث لوحدها من غير ما ترجع لأصفار ولا تعرض «بيحمّل».
+     */
+    private fun loadFromServer(collections: List<String>, rowsBefore: Int) {
         var remaining = collections.size
         var failed: String? = null
-        // السؤال اللي الشاشات محتاجاه مش «فيه استثناء؟» بس: «القراية دي ممكن تكون ناقصة؟»
         var anyFromServer = false
-        var rows = 0
+        var rows = rowsBefore
         for (name in collections) {
             clinic.collection(name).limit(2000).get()
                 .addOnSuccessListener { snap ->
@@ -439,10 +482,6 @@ class FirestoreRepo(
                     fill(name, snap.documents)
                 }
                 .addOnFailureListener { e ->
-                    // «مرفوض» مش «فشل». قبل كده أي `permission-denied` على مجموعة واحدة
-                    // كان بيعلّم القراية كلها فاشلة، فالتطبيق يعرض «القراية ناقصة» في كل
-                    // شاشة — والمساعد مايفرقش بين «النت واقع» و«إنت مش مسموح». المجموعة
-                    // اللي مش من حقه بتتخطى وتتسجل في اللوج، والباقي بيكمل عادي.
                     val denied = (e as? FirebaseFirestoreException)?.code ==
                         FirebaseFirestoreException.Code.PERMISSION_DENIED
                     if (denied) {
@@ -456,17 +495,12 @@ class FirestoreRepo(
                     if (remaining == 0) {
                         loaded = failed == null
                         readRows = rows
-                        // كله من الكاش = ممكن يكون ناقص، حتى لو مفيش استثناء واحد.
                         fromCacheOnly = failed == null && !anyFromServer
                         lastError = failed
-                        // مفيش نت ومفيش كاش: قبل كده كل الشاشات كانت تفضل فاضية والدفعة
-                        // اللي في الطابور مش باينة — الدكتور يشوف عيادة فاضية ويسجل تاني.
-                        // اللي في الطابور هو العيادة دلوقتي، فبيتحط على الشاشة. والشرط
-                        // بقى «القراية ممكن تكون ناقصة» مش «فيه استثناء» بس.
                         if (failed != null || fromCacheOnly) PENDING_COLLECTIONS.forEach { overlayPending(it) }
-                        // والقراية الناجحة بتفتح المستمع اللحظي — من نفس المسارات.
                         if (failed == null) attachLive()
-                        onDone(failed == null, failed)
+                        // الشاشة تتحدّث بنفسها — مفيش حاجة تبان للمستخدم.
+                        onLiveChange?.invoke()
                     }
                 }
         }

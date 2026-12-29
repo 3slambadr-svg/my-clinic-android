@@ -531,14 +531,25 @@ fun main() {
     // نفس القاعدة بعد إعادة تشغيل والتحميل فشل: مستند موجود في السحابة، والنسخة دي
     // ماشافتهوش في أي تحميل. ممنوع تقول ACKED — «اتحفظ» ادعاء محتاج دليل حالي.
     // الضابط في الاتجاه التاني هو cloud_pending.reads_acked_after_cleared فوق.
+    // من ٢٩/١٢ الفتحة بتقرا الكاش الأول، فبقى فيه حالتين والفحص بيقيس التنين:
+    //   (أ) الجهاز شاف المستند قبل كده → القراية من الجهاز نفسها دليل إنه محفوظ.
+    //   (ب) جهاز نضيف مالوش كاش والسيرفر واقع → ممنوع يقول «اتحفظ».
+    // الحالة القديمة كانت بتخلط الاتنين: كانت بتفترض إن «التحميل فشل = شفنا صفر»،
+    // وده مابقاش صح بعد الكاش-أولًا.
     FakeServer.mode = FakeServer.Mode.ERROR
     val nf = FirestoreRepo("uid-doctor", readOnly = false)
     nf.loadAll { _, _ -> }
-    println("failed load: state=${nf.writeState("payments", "pay-cloud")} | in mirror=${nf.paymentsOf("p-queue").map { it.id }}")
+    println("failed load, device has it cached: state=${nf.writeState("payments", "pay-cloud")} | in mirror=${nf.paymentsOf("p-queue").map { it.id }}")
+    pcheck("restart_after_failed_load.cached_row_is_known",
+        nf.writeState("payments", "pay-cloud").toString(), "ACKED")
+    FakeServer.cache.clear()
+    val fresh = FirestoreRepo("uid-doctor", readOnly = false)
+    fresh.loadAll { _, _ -> }
+    println("failed load, empty cache: state=${fresh.writeState("payments", "pay-cloud")} | in mirror=${fresh.paymentsOf("p-queue").map { it.id }}")
     pcheck("restart_after_failed_load.unknown_row_is_queued",
-        nf.writeState("payments", "pay-cloud").toString(), "QUEUED")
+        fresh.writeState("payments", "pay-cloud").toString(), "QUEUED")
     pcheck("restart_after_failed_load.no_acked_claim",
-        (nf.writeState("payments", "pay-cloud") != WriteState.ACKED).toString(), "true")
+        (fresh.writeState("payments", "pay-cloud") != WriteState.ACKED).toString(), "true")
     FakeServer.mode = FakeServer.Mode.ONLINE
 
     // تعديل حالة اتسجل والشبكة واقعة، وبعدها تحميل ناجح: الصف لازم يفضل كامل

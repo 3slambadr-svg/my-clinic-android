@@ -2,6 +2,15 @@ package com.google.firebase.firestore
 
 import com.google.android.gms.tasks.Task
 
+/**
+ * مصدر القراية — زي الـSDK بالحرف.
+ *
+ * موجود عشان التطبيق بقى يقرا `Source.CACHE` الأول (٢٩/١٢: «البيانات المتخزنة على
+ * الجهاز ترسم في الخلفية قبل ما الشبكة ترد»). من غير الستب ده الهارنس مابيكومپايلش
+ * خالص، والسيناريو اللي بيتقاس (فتحة بالطيران مقفول) ماكانش ليه وجود في الفيك.
+ */
+enum class Source { DEFAULT, SERVER, CACHE }
+
 class FirebaseFirestoreException(m: String, val code: Code = Code.UNKNOWN) : Exception(m) {
     /**
      * نفس الشكل اللي التطبيق بيقرا منه: `e.code == FirebaseFirestoreException.Code.NOT_FOUND`.
@@ -27,7 +36,10 @@ object FakeServer {
      *  مستند بعينه عشان `metadata.hasPendingWrites()` تقدر تقول true ليه و false لغيره. */
     val pendingDocs = mutableSetOf<String>()
     val log = mutableListOf<String>()
-    fun reset() { docs.clear(); log.clear(); listeners.clear(); pendingDocs.clear(); mode = Mode.ONLINE }
+    // `cache` بيتفضّى مع `docs`: الفحص بيستدعي `reset` عشان يبدأ جهاز نضيف، ولو الكاش
+    // عاش بعده كانت الفتحة الجديدة بتقرا بيانات سيناريو قديم — وده اللي وقّع
+    // `restart_after_failed_load` (صف من سيناريو سابق بان «مؤكد» وهو مش موجود أصلاً).
+    fun reset() { docs.clear(); cache.clear(); log.clear(); listeners.clear(); pendingDocs.clear(); mode = Mode.ONLINE }
 
     /** بينده مستمع بالحالة الحالية — الـ SDK بيعمل ده لوحده، والفيك محتاج حد يقول له. */
     fun fire(reg: ListenerRegistration) {
@@ -56,6 +68,33 @@ object FakeServer {
     fun notify(prefix: String) {
         listeners.filter { it.active && it.path == prefix }.forEach { fire(it) }
     }
+
+    /**
+     * الكاش المحلي: آخر حالة الجهاز عرفها، وبيعيش بعد ما الشبكة تقطع.
+     *
+     * بيتحدّث مع كل قراية/كتابة ناجحة عبر السيرفر. `Source.CACHE` بيقرا منه هو،
+     * مش من `docs` — عشان الفحص يفرّق بين «الجهاز عنده» و«السيرفر رد».
+     */
+    val cache = mutableMapOf<String, Map<String, Any?>>()
+
+    /** بعد أي نجاح من السيرفر: الجهاز بقى عارف السطر ده. */
+    private fun remember(path: String) {
+        val d = docs[path]
+        if (d == null) cache.remove(path) else cache[path] = d
+    }
+
+    fun snapshotFrom(
+        map: Map<String, Map<String, Any?>>,
+        prefix: String,
+        field: String? = null,
+        min: Any? = null,
+        fromCache: Boolean = false
+    ): QuerySnapshot = QuerySnapshot(
+        map.filterKeys { it.startsWith("$prefix/") }
+            .filter { (_, d) -> inRange(d, field, min) }
+            .map { (p, d) -> DocumentSnapshot(p.substringAfterLast('/'), d, DocumentReference(p)) },
+        fromCache
+    )
 
     fun snapshot(prefix: String, field: String? = null, min: Any? = null): QuerySnapshot = QuerySnapshot(
         docs.filterKeys { it.startsWith("$prefix/") }
@@ -92,6 +131,7 @@ object FakeServer {
             Mode.ONLINE -> try {
                 fields.values.forEach { check(it) }
                 docs.getOrPut(path) { linkedMapOf() }.putAll(fields)
+                remember(path)
                 log.add("SET $path keys=${fields.keys}")
                 t.succeed(null)
             } catch (e: Exception) { t.fail(e) }
@@ -118,6 +158,7 @@ object FakeServer {
                         fields.values.forEach { check(it) }
                         doc.putAll(fields)
                         log.add("UPD $path keys=${fields.keys}")
+                        remember(path)
                         t.succeed(null)
                     } catch (e: Exception) { t.fail(e) }
                 }
@@ -131,7 +172,7 @@ object FakeServer {
         when (mode) {
             Mode.PENDING -> {}
             Mode.ERROR -> t.fail(FirebaseFirestoreException("UNAVAILABLE: Unable to resolve host"))
-            Mode.ONLINE -> { docs.remove(path); log.add("DEL $path"); t.succeed(null) }
+            Mode.ONLINE -> { docs.remove(path); remember(path); log.add("DEL $path"); t.succeed(null) }
         }
         return t
     }
@@ -142,8 +183,14 @@ object FakeServer {
      */
     var denyReads = false
 
-    fun read(path: String): Task<DocumentSnapshot> {
+    fun read(path: String, source: Source = Source.DEFAULT): Task<DocumentSnapshot> {
         val t = Task<DocumentSnapshot>()
+        // الكاش محلي: بيرد في أي وضع شبكة، ومابيسألش السيرفر.
+        if (source == Source.CACHE) {
+            log.add("CACHE-DOC $path")
+            t.succeed(DocumentSnapshot(path.substringAfterLast('/'), cache[path], DocumentReference(path)))
+            return t
+        }
         if (denyReads) {
             log.add("DENIED $path")
             t.fail(FirebaseFirestoreException("PERMISSION_DENIED: no", FirebaseFirestoreException.Code.PERMISSION_DENIED))
@@ -152,7 +199,7 @@ object FakeServer {
         when (mode) {
             Mode.PENDING -> {}
             Mode.ERROR -> t.fail(FirebaseFirestoreException("UNAVAILABLE: Unable to resolve host"))
-            Mode.ONLINE -> { log.add("GET $path"); t.succeed(DocumentSnapshot(path.substringAfterLast('/'), docs[path], DocumentReference(path))) }
+            Mode.ONLINE -> { log.add("GET $path"); remember(path); t.succeed(DocumentSnapshot(path.substringAfterLast('/'), docs[path], DocumentReference(path))) }
         }
         return t
     }
@@ -172,13 +219,20 @@ object FakeServer {
         return t
     }
 
-    fun query(prefix: String, field: String? = null, min: Any? = null): Task<QuerySnapshot> {
+    fun query(prefix: String, field: String? = null, min: Any? = null, source: Source = Source.DEFAULT): Task<QuerySnapshot> {
         val t = Task<QuerySnapshot>()
+        // الكاش الأول: بيرد في أي وضع شبكة، ومابيسجّلش قراية سيرفر في اللوج.
+        if (source == Source.CACHE) {
+            log.add("CACHE-Q $prefix")
+            t.succeed(snapshotFrom(cache, prefix, field, min, fromCache = true))
+            return t
+        }
         when (mode) {
             Mode.PENDING -> {}
             Mode.ERROR -> t.fail(FirebaseFirestoreException("UNAVAILABLE: Unable to resolve host"))
             Mode.ONLINE -> {
                 log.add("Q $prefix" + if (field != null && min != null) " where $field >= $min" else "")
+                docs.forEach { (p, _) -> remember(p) }
                 t.succeed(snapshot(prefix, field, min))
             }
         }
@@ -219,6 +273,7 @@ class DocumentReference(val path: String) {
         get() = CollectionReference(path.substringBeforeLast('/'))
 
     fun get(): Task<DocumentSnapshot> = FakeServer.read(path)
+    fun get(source: Source): Task<DocumentSnapshot> = FakeServer.read(path, source)
     fun delete(): Task<Void?> = FakeServer.delete(path)
     /**
      * مستمع على مستند واحد — زي الـSDK بالحرف: بيسجّل، وبيبعت الحالة الحالية على طول.
@@ -240,6 +295,7 @@ class CollectionReference(val path: String) {
     fun document(id: String): DocumentReference = DocumentReference("$path/$id")
     fun limit(n: Long): Query = Query(path)
     fun get(): Task<QuerySnapshot> = FakeServer.query(path)
+    fun get(source: Source): Task<QuerySnapshot> = FakeServer.query(path, source = source)
     fun whereEqualTo(field: String, value: Any?): Query = Query(path, field)
 }
 
@@ -250,6 +306,7 @@ class Query(val path: String, val field: String? = null, val min: Any? = null) {
     fun orderBy(field: String, direction: Direction): Query = this
     fun limit(n: Long): Query = Query(path, field, min)
     fun get(): Task<QuerySnapshot> = FakeServer.query(path, field, min)
+    fun get(source: Source): Task<QuerySnapshot> = FakeServer.query(path, field, min, source)
     /**
      * زي الـ SDK بالحرف: بيسجّل، **وبيبعت الحالة الحالية على طول** (مش يستنى تغيير)،
      * وبعدها كل تغيير بيوصل بـ `FakeServer.notify`. النسخة القديمة كانت بتسجّل بس
@@ -307,10 +364,10 @@ class DocumentSnapshot(val id: String, private val data: Map<String, Any?>?, val
 
 class QuerySnapshot(val documents: List<DocumentSnapshot>, val fromCache: Boolean = false) {
     /**
-     * الستب بيقول «جت من السيرفر» دايمًا: الـFakeServer مابيمثّلش كاش محلي، فمفيش
-     * سيناريو هنا بيعدّي على مسار «كله من الكاش» (`FirestoreRepo.fromCacheOnly`).
-     * يعني الحالة دي — تليفون من غير نت وكاش فاضي — **مابتتقاسش في الهارنس**،
-     * واللي بيقيسها الجهاز. مكتوب هنا عشان مايبانش إنها مغطّاة.
+     * `fromCache` بقى ليه معنى حقيقي (٢٩/١٢): `Source.CACHE` بيرجّع `true`،
+     * وقراية السيرفر بترجّع `false`. اللي لسه **مش** في الفيك: كاش فاضي على
+     * تليفون مالوش نت خالص من أول مرة — الفيك بيبدأ بكاش فاضي فعلاً، فالحالة
+     * دي بتتقاس لما الفحص يشغّل الهارنس من غير أي قراية سيرفر قبله.
      */
     val metadata: SnapshotMetadata get() = SnapshotMetadata(fromCache = fromCache)
     fun size(): Int = documents.size
