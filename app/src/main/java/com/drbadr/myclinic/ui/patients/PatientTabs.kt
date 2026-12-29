@@ -50,6 +50,7 @@ import com.drbadr.myclinic.ui.RxPdf
 import com.drbadr.myclinic.ui.TS
 import kotlinx.coroutines.launch
 import com.drbadr.myclinic.ui.rememberKeptScroll
+import com.drbadr.myclinic.ui.screenEdgeInset
 
 /**
  * تابات ملف المريض الخمسة بترتيب القديم: الزيارات · المدفوعات · الخصومات · المتابعات ·
@@ -268,7 +269,7 @@ fun PatientTabs(
                         androidx.compose.material3.Surface(
                             // الروشتة كاملة الشاشة: من غير الحافة، أزرارها تحت شريط
                             // التنقل على أندرويد ١٥.
-                            Modifier.fillMaxSize().imePadding().screenBottomInset(),
+                            Modifier.fillMaxSize().imePadding().screenEdgeInset(),
                             color = androidx.compose.ui.graphics.Color.Transparent
                         ) {
                             GlassBackdrop {

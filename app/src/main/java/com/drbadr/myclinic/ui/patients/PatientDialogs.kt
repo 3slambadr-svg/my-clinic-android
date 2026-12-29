@@ -57,6 +57,7 @@ import java.time.Instant
 import java.time.LocalDate
 import com.drbadr.myclinic.ui.UnsavedChangesDialog
 import com.drbadr.myclinic.ui.rememberDirtyGuard
+import com.drbadr.myclinic.ui.screenEdgeInset
 
 private fun newId(prefix: String): String = com.drbadr.myclinic.core.newId(prefix)
 
@@ -536,7 +537,7 @@ fun EditMoneyDialog(
                 // **حافة الشريط + الكيبورد** (عيب أندرويد ١٥): الحوار كامل الشاشة
                 // وحوافه مابيتاخدوش، فآخر حاجة فيه بتقعد تحت شريط التنقل.
                 Column(
-                    Modifier.fillMaxSize().imePadding().screenBottomInset()
+                    Modifier.fillMaxSize().imePadding().screenEdgeInset()
                         .verticalScroll(rememberScrollState()).padding(16.dp)
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

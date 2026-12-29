@@ -79,7 +79,7 @@ fun LockScreen(state: AppState) {
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
-            Modifier.fillMaxSize().imePadding().verticalScroll(rememberKeptScroll("lock:1")).screenBottomInset().padding(24.dp),
+            Modifier.fillMaxSize().imePadding().verticalScroll(rememberKeptScroll("lock:1")).screenEdgeInset().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {

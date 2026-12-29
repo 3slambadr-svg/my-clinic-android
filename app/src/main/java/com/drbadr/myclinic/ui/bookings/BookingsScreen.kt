@@ -100,6 +100,7 @@ import kotlinx.coroutines.delay
 import com.drbadr.myclinic.ui.rememberKeptScroll
 import com.drbadr.myclinic.ui.UnsavedChangesDialog
 import com.drbadr.myclinic.ui.rememberDirtyGuard
+import com.drbadr.myclinic.ui.screenEdgeInset
 
 /**
  * تاب الحجوزات — مطابق للتطبيق القديم (BookingsTab.java وBookingFormActivity.java)
@@ -1073,7 +1074,7 @@ internal fun CheckoutDialog(
         Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
             GlassBackdrop {
             // نفس عيب أندرويد ١٥: «حفظ» تحت شريط التنقل لو الحافة ماتاخدتش.
-            Column(Modifier.fillMaxSize().imePadding().screenBottomInset()) {
+            Column(Modifier.fillMaxSize().imePadding().screenEdgeInset()) {
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberKeptScroll("bookingsscreen:2")).padding(16.dp)
                         .semantics { testTagsAsResourceId = true }
@@ -1515,7 +1516,7 @@ private fun BookingFormDialog(
         Surface(Modifier.fillMaxSize(), color = Color.Transparent) {
             GlassBackdrop {
             // نفس عيب أندرويد ١٥: أزرار فورم الحجز تحت شريط التنقل.
-            Column(Modifier.fillMaxSize().imePadding().screenBottomInset()) {
+            Column(Modifier.fillMaxSize().imePadding().screenEdgeInset()) {
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberKeptScroll("bookingsscreen:3")).padding(16.dp)
                         .semantics { testTagsAsResourceId = true }
