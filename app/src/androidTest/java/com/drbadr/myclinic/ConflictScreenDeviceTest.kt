@@ -189,7 +189,11 @@ class ConflictScreenDeviceTest {
     private data class DialogText(
         val text: String,
         val layout: androidx.compose.ui.text.TextLayoutResult?,
-        val boxWidth: Float
+        /** مكان النص على الشاشة: نقطة البداية اللي نتيجة التنسيق بتتحسب منها. */
+        val left: Float,
+        /** حدود الأب: الكارت هو اللي بيقصّ، مش النص نفسه. */
+        val parentLeft: Float,
+        val parentRight: Float
     )
 
     /**
@@ -216,7 +220,14 @@ class ConflictScreenDeviceTest {
                 val holder = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
                 n.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)
                     ?.action?.invoke(holder)
-                out += DialogText(t, holder.firstOrNull(), n.boundsInRoot.width)
+                val parent = n.parent?.boundsInRoot
+                out += DialogText(
+                    t,
+                    holder.firstOrNull(),
+                    n.boundsInRoot.left,
+                    parent?.left ?: n.boundsInRoot.left,
+                    parent?.right ?: n.boundsInRoot.right
+                )
             }
             n.children.forEach { walk(it) }
         }
@@ -232,17 +243,22 @@ class ConflictScreenDeviceTest {
             val lr = t.layout
             val m = date.find(text) ?: return@forEach
             if (lr == null) return "«" + text + "» has no layout result, so nothing was measured"
-            // **القصّ مش بس «…».** الحوار بيقصّ بـ`TextOverflow.Clip`، والقصّ ده مابيسيبش
-            // «…» ولا `isLineEllipsized` بترجّع true. ولا `didOverflowWidth` مضمون: في
-            // جولة ٢٩/١٢ قال «مقصوص» على تاريخ كامل، وسكت على تاريخ ناقص رقم.
-            // الحكم من الهندسة: صندوق **آخر رقم** في التاريخ، مقابل الصندوق اللي اترسم
-            // فيه النص. لو الرقم الأخير بره الصندوق يبقى التاريخ مش كامل.
+            // **القصّ مش بس «…»، وبيحصل عند الأب مش عند النص.** الحوار بيقصّ
+            // بـ`TextOverflow.Clip` (مفيش «…»، و`isLineEllipsized` بترجّع false)،
+            // والـText بيرسم بعرضه الطبيعي فـ`didOverflowWidth` بيسكت. جولة ٢٩/١٢:
+            // الفحص قال «مقصوص» على تاريخ كامل وقال «تمام» على تاريخ ناقص رقم.
+            // الحكم من الهندسة: آخر رقم في التاريخ مقابل حدود الكارت اللي بيرسمه. الـText بيرسم بعرضه الطبيعي
+            // (`softWrap = false`)، والكارت هو اللي بيقصّه — فمقارنة الرقم بصندوق النص
+            // نفسه مابتكشفش حاجة (جولة ٢٩/١٢: الفحص عدّى على تاريخ ناقص رقم في الفريم).
+            // المقارنة الصح: آخر رقم في التاريخ مقابل حدود الأب.
             val lastDigit = m.range.last
             val bb = runCatching { lr.getBoundingBox(lastDigit) }.getOrNull()
                 ?: return "«" + text + "» has no box for its last digit, so nothing was measured"
-            if (bb.right > t.boxWidth + 0.5f || bb.left < -0.5f) {
-                return "«" + text + "»: its last digit ends at " + bb.right + "px but the box is " +
-                    t.boxWidth + "px wide — the date is cut"
+            val digitRight = t.left + bb.right
+            val digitLeft = t.left + bb.left
+            if (digitRight > t.parentRight + 0.5f || digitLeft < t.parentLeft - 0.5f) {
+                return "«" + text + "»: its last digit ends at " + digitRight.toInt() +
+                    "px but its card ends at " + t.parentRight.toInt() + "px — the date is cut"
             }
             for (i in 0 until lr.lineCount) {
                 if (lr.isLineEllipsized(i)) return "«" + text + "» line " + (i + 1) + " is ellipsized — the date is cut"
