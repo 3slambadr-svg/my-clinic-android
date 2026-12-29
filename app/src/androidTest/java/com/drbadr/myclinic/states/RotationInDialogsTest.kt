@@ -1,0 +1,104 @@
+package com.drbadr.myclinic.states
+
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * الدوران في نص الكتابة — في الحوارات **التانية** غير الحجز والدفعة.
+ *
+ * `InterruptionTest` بيغطي فورم الحجز وحوار الدفعة. الحوارات دي ليها حالة خاصة بها
+ * (`remember` جوه الحوار نفسه)، فنجاة الاتنين مش دليل على نجاة الباقي. اللي بيتقاس:
+ * الحوار يفضل مفتوح، واللي اتكتب يفضل مكانه.
+ *
+ * الحكم بعد ما الدوران نفسه يخلص (`rotateTo` بترجع بعد الاتجاه والمقاس والشجرة)، ولو
+ * الدوران ماحصلش الاختبار بيرمي «عيب في اللانة» مش «عيب في التطبيق».
+ */
+class RotationInDialogsTest : StatesBase() {
+
+    @Test
+    fun rotationKeepsTheNewPatientDialogAndItsName() {
+        openHome()
+        val tile = rule.onAllNodes(hasText("مريض جديد") and hasClickAction()).onLast()
+        tile.performClick()
+        awaitCondition(15_000) { exists(hasTestTag("new_patient_name")) }
+        assertTrue(
+            "حوار «مريض جديد» مافتحش — مفيش حاجة تتقاس. اللي على الشاشة: " + texts().take(25),
+            exists(hasTestTag("new_patient_name"))
+        )
+        rule.onAllNodes(hasTestTag("new_patient_name")).onFirst().performTextInput("سلمى")
+        rule.waitForIdle()
+
+        var openLandscape = false
+        var textLandscape: String? = null
+        try {
+            rotateTo(landscape = true)
+            openLandscape = exists(hasTestTag("new_patient_name"))
+            textLandscape = textOfTag("new_patient_name")
+            shot("rotate-patient-landscape")
+        } finally {
+            restoreRotation()
+        }
+        val openPortrait = exists(hasTestTag("new_patient_name"))
+        val textPortrait = textOfTag("new_patient_name")
+        assertTrue(
+            "حوار «مريض جديد» قفل مع الدوران: في الأفقي=$openLandscape، وبعد الرجوع=$openPortrait. " +
+                "اللي على الشاشة: " + texts().take(25),
+            openLandscape && openPortrait
+        )
+        assertEquals(
+            "اسم المريض ضاع مع الدوران: في الأفقي «$textLandscape» وبعد الرجوع «$textPortrait»",
+            "سلمى", textPortrait
+        )
+    }
+
+    @Test
+    fun rotationKeepsTheExpenseDialogAndItsAmount() {
+        openHome()
+        val before = signature()
+        openMoreRow("المصروفات")
+        awaitScreenChanged("«المصروفات»", before)
+        val newExpense = rule.onAllNodes(hasText("+ مصروف جديد") and hasClickAction()).onFirst()
+        newExpense.performScrollTo().performClick()
+        awaitCondition(15_000) { texts().any { it.contains("مصروف جديد") } }
+        assertTrue(
+            "حوار «مصروف جديد» مافتحش — مفيش حاجة تتقاس. اللي على الشاشة: " + texts().take(25),
+            texts().any { it.contains("مصروف جديد") }
+        )
+        // آخر خانة قابلة للكتابة: الخانات في الحوار بتتضاف بعده، فالأخير هو اللي في الحوار.
+        rule.onAllNodes(hasSetTextAction()).onLast().performTextInput("75")
+        rule.waitForIdle()
+
+        var openLandscape = false
+        var keptLandscape = false
+        try {
+            rotateTo(landscape = true)
+            openLandscape = texts().any { it.contains("مصروف جديد") }
+            keptLandscape = texts().any { it.contains("75") }
+            shot("rotate-expense-landscape")
+        } finally {
+            restoreRotation()
+        }
+        val openPortrait = texts().any { it.contains("مصروف جديد") }
+        val keptPortrait = texts().any { it.contains("75") }
+        assertTrue(
+            "حوار «مصروف جديد» قفل مع الدوران: في الأفقي=$openLandscape، وبعد الرجوع=$openPortrait. " +
+                "اللي على الشاشة: " + texts().take(25),
+            openLandscape && openPortrait
+        )
+        assertTrue(
+            "المبلغ اللي اتكتب في المصروف ضاع مع الدوران: في الأفقي=$keptLandscape، " +
+                "وبعد الرجوع=$keptPortrait. اللي على الشاشة: " + texts().take(25),
+            keptLandscape && keptPortrait
+        )
+    }
+}

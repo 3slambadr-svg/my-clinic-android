@@ -73,8 +73,7 @@ class AnimationsOffTest : StatesBase() {
             openMoreRow(label)
             awaitScreenChanged("«$label» من «المزيد» والحركة مقفولة", before)
             shot("anim-off-" + label.hashCode())
-            pressBack()
-            awaitHome("«$label» والحركة مقفولة")
+            backToHome("«$label» والحركة مقفولة")
         }
         assertTrue("الرئيسية رجعت بعد كل الشاشات والحركة مقفولة", homeShown())
     }
