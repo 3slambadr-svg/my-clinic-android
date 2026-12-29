@@ -3,6 +3,7 @@ package com.drbadr.myclinic.ui.patients
 import com.drbadr.myclinic.ui.screenBottomInset
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
