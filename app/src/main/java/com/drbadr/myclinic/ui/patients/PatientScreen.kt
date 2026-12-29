@@ -131,6 +131,46 @@ fun PatientFileScreen(state: AppState, patientId: String) {
     var editPay by remember { mutableStateOf<com.drbadr.myclinic.core.Payment?>(null) }
     var editDisc by remember { mutableStateOf<com.drbadr.myclinic.core.Discount?>(null) }
 
+    // **تعارض دفعة**: نفس الفلوس مسجلة مرتين على نفس المريض. السؤال بيتعرض على ملف
+    // المريض صاحبه — المكان اللي الرقم الغلط بيبان فيه — والحوار نفسه `ConflictScreenGuarded`
+    // بيسأل عن صلاحية «الحسابات» قبل ما يرسم أي مبلغ.
+    //
+    // القرار بيكتب عبر `ConflictResolve` (اللي بيمرّ على نفس حارس التعارض في
+    // `FirestoreRepo`)، وبعد ما ينجح السطر بيتشال من السجل المحلي. «بعدين» مش قرار:
+    // بيسيب السجل زي ما هو والحوار مايفتحش تاني في نفس الجلسة.
+    val actor = (state.identity as? IdentityState.Ready)
+        ?.let { com.drbadr.myclinic.core.displayNameOf(it).ifBlank { "—" } } ?: "—"
+    val pendingConflict = remember(state.revision) {
+        com.drbadr.myclinic.core.PaymentConflicts.all(ctx).firstOrNull { it.patientId == patientId }
+    }
+    var conflictLater by remember { mutableStateOf<String?>(null) }
+    if (pendingConflict != null && conflictLater != pendingConflict.conflictDocId) {
+        val c = pendingConflict
+        com.drbadr.myclinic.ui.ConflictScreenGuarded(
+            state = state,
+            conflict = c,
+            onBothAreRight = {
+                if (com.drbadr.myclinic.core.ConflictResolve.bothAreRight(state.repo, c, actor)) {
+                    com.drbadr.myclinic.core.PaymentConflicts.remove(ctx, c.conflictDocId)
+                }
+                state.bumpRevision()
+            },
+            onKeepFirst = {
+                if (com.drbadr.myclinic.core.ConflictResolve.keepFirst(state.repo, c, actor)) {
+                    com.drbadr.myclinic.core.PaymentConflicts.remove(ctx, c.conflictDocId)
+                }
+                state.bumpRevision()
+            },
+            onKeepSecond = {
+                if (com.drbadr.myclinic.core.ConflictResolve.keepSecond(state.repo, c, actor)) {
+                    com.drbadr.myclinic.core.PaymentConflicts.remove(ctx, c.conflictDocId)
+                }
+                state.bumpRevision()
+            },
+            onLater = { conflictLater = c.conflictDocId }
+        )
+    }
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberKeptScroll("patientscreen:3"))) {
         HeadRow(
             p = p,
