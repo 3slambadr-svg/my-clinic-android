@@ -29,7 +29,7 @@ class AttendBookingDeleteTest {
     private fun demo() = DemoRepo(today, canBrowsePatients = true)
 
     @Test
-    fun `deleting the booking a follow-up created puts the follow-up back on its own date`() {
+    fun `deleting the booking a follow-up created puts the follow-up back in today's list`() {
         val repo = demo()
         val originalDue = today.minusDays(2)
         // متابعة كانت مستحقة 26/12 واتنقلت قبل كده، فـ`origDate` متسجل.
@@ -55,7 +55,10 @@ class AttendBookingDeleteTest {
 
         val back = repo.followUps().firstOrNull { it.id == "f1" }
         assertTrue("المتابعة لازم ترجع لقايمة المتابعات", back != null)
-        assertEquals("بترجع على تاريخها الأصلي مش على تاريخ الحجز", originalDue, back!!.due)
+        // **قراره ٢٩/١٢ 17:15**: بترجع بتاريخ النهاردة عشان تبقى قدامه في قايمة النهاردة،
+        // والأصل (26/12) بيفضل على `origDate` وبيبان جنبها على الكارت.
+        assertEquals("بترجع بتاريخ الحجز (النهاردة)", today, back!!.due)
+        assertEquals("والأصل بيفضل مسجّل جنبها", originalDue, back.origDate)
         assertEquals("ومش متعلمة إنها خلصت", false, back.done)
         assertEquals("ومش متلغية", false, back.cancelled)
     }

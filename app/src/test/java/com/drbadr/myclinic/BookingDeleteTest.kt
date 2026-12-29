@@ -64,12 +64,19 @@ class BookingDeleteTest {
         assertNull(followUpToRestore("b1", null, listOf(fu(id = "f2"), fu(id = "f3"))))
     }
 
+    /**
+     * **قراره ٢٩/١٢ 17:15**: «يرجع تاني للمتابعات من جديد وأنا أحضره» — فبترجع **بتاريخ
+     * النهاردة** (تاريخ الحجز اللي اتمسح)، مش بأصلها. الأصل مايضيعش: بيفضل على
+     * `origDate`/`prevDate` وبيبان في سطر «الميعاد الأصلي» على الكارت.
+     */
     @Test
-    fun `it comes back on its original date, not the day he tapped حضر`() {
+    fun `it comes back on the day the booking was, with its original date kept beside it`() {
         val original = today.minusDays(2)
         val attended = fu(due = today.plusDays(30), origDate = original)
         val back = restoredFollowUp(attended, today)
-        assertEquals("«زي ما كانت» = تاريخها الأصلي", original, back.due)
+        assertEquals("بترجع بتاريخ الحجز (النهاردة)", today, back.due)
+        assertEquals("والأصل بيفضل مسجّل", original, back.origDate)
+        assertEquals("وبيبان كسطر «الميعاد الأصلي»", original, back.prevDate)
     }
 
     @Test
@@ -97,6 +104,7 @@ class BookingDeleteTest {
     fun `an explicit original date wins over the one on the record`() {
         val explicit = today.minusDays(9)
         val back = restoredFollowUp(fu(origDate = today.minusDays(2)), today, explicit)
-        assertEquals(explicit, back.due)
+        assertEquals("الميعاد = تاريخ الحجز", today, back.due)
+        assertEquals("والأصل الصريح هو اللي بيتسجل", explicit, back.origDate)
     }
 }
