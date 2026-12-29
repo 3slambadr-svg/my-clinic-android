@@ -1,14 +1,15 @@
-# gate — 0906c94773b4256448e6aa27904a49fb74214d61
+# gate — 576fccf6e63f07612702979ed8ec33f452dc9d4a
 
-RUN 52500984072  commit 0906c94773b4  written 2026-12-29T10:31:30Z
+RUN 52501566612  commit 576fccf6e63f  written 2026-12-29T10:37:22Z
 If those numbers are not the run and the commit you are reading about, this file is stale.
 
 ## what this run measured
 
-- unit tests: not measured — no result file in this run
+- unit tests: 604 tests, 2 failed, 0 skipped, 102 result files
 - device tests: not measured — no device lane ran in this run
 - static gates: 27 PASS, 0 FAIL, 2 not applicable
 
 ## red
 
-- none
+- unit com.drbadr.myclinic.RolloverTest.anOpenFollowUpFromYesterdayStaysWhereItIs
+- unit com.drbadr.myclinic.RolloverWiringTest.applyRolloverGoesThroughThePatch
