@@ -42,7 +42,8 @@ class MoneyLeakRemindersTest {
     @Test
     fun the_daily_report_carries_no_money_without_accounts() {
         val day = DayNumbers(collected = "1,250 ج.م", bookings = 8, waiting = 2)
-        val out = Reminders.evening(thursday, emptyList(), emptyList(), false, day, null, null)
+        val out = Reminders.evening(thursday, emptyList(), emptyList(), false, null, null) +
+            Reminders.night(false, thursday.toLocalDate(), day)
         assertEquals(
             "جهاز من غير «الحسابات» ماينفعش يوصله مبلغ في إشعار",
             0,
@@ -56,7 +57,7 @@ class MoneyLeakRemindersTest {
             LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 26),
             "9,000 ج.م", "2,000 ج.م", "7,000 ج.م"
         )
-        val out = Reminders.evening(saturday, emptyList(), emptyList(), false, null, week, null)
+        val out = Reminders.evening(saturday, emptyList(), emptyList(), false, week, null)
         assertEquals(
             "تقرير الأسبوع على جهاز من غير «الحسابات» ماينفعش فيه مبلغ",
             0,
@@ -70,7 +71,7 @@ class MoneyLeakRemindersTest {
             LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30),
             "9,000 ج.م", "2,000 ج.م", "7,000 ج.م"
         )
-        val out = Reminders.evening(firstOfMonth, emptyList(), emptyList(), false, null, null, month)
+        val out = Reminders.evening(firstOfMonth, emptyList(), emptyList(), false, null, month)
         assertEquals(
             "تقرير الشهر على جهاز من غير «الحسابات» ماينفعش فيه مبلغ",
             0,
