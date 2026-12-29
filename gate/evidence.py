@@ -563,6 +563,9 @@ def main():
     snap("08-used-before.png")
 
     # the reference: the home screen with its numbers, as it looks when the app is up
+    if not any("حجوزات النهاردة" in x for x in texts()):
+        open_app("حجوزات النهاردة")
+        time.sleep(1.5)
     drive.visible_rect()
     band = (int(drive.screen_height() * 0.28), int(drive.screen_height() * 0.52))
     ref_frame = _grab()
@@ -577,40 +580,65 @@ def main():
         time.sleep(2.0)
         t0 = time.time()
         am = drive.sh("am", "start", "-W", "-n", comp) or ""
-        t_am = (time.time() - t0) * 1000.0
         total = re.search(r"TotalTime:\s*(\d+)", am)
-        last_without = None
-        first_with = None
-        grabs = 0
-        # poll raw frames: one uiautomator dump costs ~2.2 s, which is wider than the
-        # thing being measured. A frame costs ~200-300 ms and the band comparison is
-        # done here, so the stopwatch resolution is the grab, not the dump.
-        while (time.time() - t0) < 20.0:
-            cur = _grab()
-            grabs += 1
-            now = (time.time() - t0) * 1000.0
-            if cur is not None and i == 0:
-                _save_ppm(cur, os.path.join(OUT, "startup-t1-%d-%dms.ppm" % (grabs, int(now))))
-            if cur is not None and ref_frame is not None:
-                d = _band_diff(ref_frame, cur, band[0], band[1])
-                if d < 0.02:
-                    first_with = now
-                    break
-            last_without = now
+        # this build does not keep a session: a cold start lands on the password
+        # screen, so the two numbers that matter are "first frame" and "from the
+        # moment the door opens to the dashboard with its numbers".
+        at_signin = False
+        for _ in range(8):
+            tt = texts()
+            if any(any(m in x for m in drive.SIGNIN_MARKERS) for x in tt) and any("دخول" in x for x in tt):
+                at_signin = True
+                break
+            time.sleep(0.6)
+        t_door = (time.time() - t0) * 1000.0
+        say("trial %d: first frame %s ms · password screen at %.0f ms (at_signin=%s)"
+            % (i + 1, total.group(1) if total else "?", t_door, at_signin))
+        snaps = 0
+        numbers_ms = None
+        door_t = time.time()
+        if at_signin:
+            # type it the way the gate does, then start the stopwatch on Enter
+            nodes, _ = drive.parse(drive.ui())
+            edits = [n for n in nodes if "EditText" in n["class"]]
+            if edits:
+                c = drive.center(edits[-1]["bounds"])
+                if c:
+                    drive.tap(c[0], c[1], "password field")
+                    time.sleep(0.6)
+                    drive.sh("input", "text", drive.DEMO_PASSWORD)
+                    time.sleep(0.4)
+                    door_t = time.time()
+                    drive.sh("input", "keyevent", "KEYCODE_ENTER")
+            last_without = None
+            grabs = 0
+            while (time.time() - door_t) < 25.0:
+                cur = _grab()
+                grabs += 1
+                now = (time.time() - door_t) * 1000.0
+                if cur is not None and i == 0 and snaps < 8:
+                    snaps += 1
+                    _save_ppm(cur, os.path.join(OUT, "startup-t%d-%d-%dms.ppm" % (i + 1, snaps, int(now))))
+                if cur is not None and ref_frame is not None:
+                    d = _band_diff(ref_frame, cur, band[0], band[1])
+                    if d < 0.02:
+                        tt = texts()   # confirm with the tree, not the picture alone
+                        if any("حجوزات النهاردة" in x for x in tt) and any("ج.م" in x for x in tt):
+                            numbers_ms = now
+                            break
+                last_without = now
         disp = drive.dev_sh("logcat -d -s ActivityTaskManager:I") or ""
         shown = [l for l in disp.splitlines() if "Displayed" in l]
         trials.append({
             "trial": i + 1,
-            "am_total_ms": int(total.group(1)) if total else None,
-            "am_wall_ms": int(t_am),
-            "grabs": grabs,
-            "numbers_seen_ms": int(first_with) if first_with else None,
-            "last_dump_without_ms": int(last_without) if last_without else None,
-            "displayed_log": (shown[-1].split("]", 1)[-1].strip()[:120] if shown else ""),
+            "first_frame_ms": int(total.group(1)) if total else None,
+            "password_screen_ms": int(t_door) if at_signin else None,
+            "door_to_numbers_ms": int(numbers_ms) if numbers_ms else None,
+            "displayed_log": (shown[-1].split("]", 1)[-1].strip()[:110] if shown else ""),
         })
-        say("trial %d: am TotalTime=%s ms · numbers matched at %s ms (last frame without: %s ms, %d frames) · %s"
-            % (i + 1, trials[-1]["am_total_ms"], trials[-1]["numbers_seen_ms"],
-               trials[-1]["last_dump_without_ms"], trials[-1]["grabs"], trials[-1]["displayed_log"]))
+        say("trial %d: first frame=%s ms · password screen=%s ms · dashboard with numbers %s ms after Enter"
+            % (i + 1, trials[-1]["first_frame_ms"], trials[-1]["password_screen_ms"],
+               trials[-1]["door_to_numbers_ms"]))
         snap("09-cold-start-%d.png" % (i + 1))
         dump("09-cold-start-%d" % (i + 1))
     FACTS["startup_trials"] = trials
