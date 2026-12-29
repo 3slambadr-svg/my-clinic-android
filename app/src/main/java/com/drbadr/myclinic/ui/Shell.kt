@@ -676,6 +676,20 @@ private fun NumberBadge(
     }
 }
 
+/**
+ * ضبط حرف الحباية من مكان واحد، عشان الفحص يقدر يقيس الحالتين على نفس الكوميت.
+ *
+ * `bottomEdgeAlpha` هي شفافية الحافة السفلية للحباية. كانت الحافة كلها أبيض ٠٫٢٨،
+ * فخط ٢px عند الحرف السفلي إضاءته ٢٣٧ والخلفية اللي تحته ٢١١ = فرق ٢٦، وده اللي
+ * بيتقري «شريط فاتح تحت البار». الافتراضي في الإنتاج ٠٫١٠؛ الفحص بيرجّعها ٠٫٢٨
+ * عشان يقيس الحالتين من نفس الكوميت.
+ *
+ * `mutableStateOf` مش `var` عادي: التغيير لازم يعيد الرسم.
+ */
+object PillTuning {
+    var bottomEdgeAlpha by mutableStateOf(0.10f)
+}
+
 /** الشريط السفلي: 50dp، خمسة عناصر، الأيقونة 19 والتسمية 10.2، النشط غامق وملوّن. */
 @Composable
 fun ClinicBottomBar(
@@ -721,6 +735,8 @@ fun ClinicBottomBar(
     // المكان اللي الشريط واقف فيه هو اللي أضيق.
     // `maxWidth` هنا هو نفسه اللي الشريط بيتقاس بيه، فالحباية مابتعديش النافذة.
     val dark = p.bg.luminance() < 0.35f
+    // مقروء هنا مش جوه الرسم: القراءة في الـcomposable هي اللي بتعمل recomposition لما الفحص يقلبه.
+    val pillBottomEdge = PillTuning.bottomEdgeAlpha
     BoxWithConstraints(modifier.fillMaxWidth().navigationBarsPadding()) {
     val pillW = minOf((maxWidth - 28.dp).coerceAtLeast(0.dp), 340.dp)
     // **الحجاب الضبابي اتشال، والمساحة فضلت** (طلبه ٢٩/١٢: «شيل المساحة الضبابية اللي
@@ -782,11 +798,26 @@ fun ClinicBottomBar(
                 // الصف عند ٢٢٦٨ = ٢٤٥٫٨، وجيرانه ٢١٩ و١٧٦. أبيض ٠٫٧٥ فوق خلفية ٢٢٣ =
                 // ٢٤٧ — الرقم نفسه. يعني الشريط مش خلفية ورا التسميات، هو حافة الحباية.
                 // ٠٫٢٨ بترجّعه لحد لامع (≈٢٣٢) بدل شريط أبيض، والفرق ينزل من ١٩ لخمسة.
-                .border(
-                    1.2.dp,
-                    androidx.compose.ui.graphics.Color.White.copy(alpha = if (dark) 0.30f else 0.28f),
-                    RoundedCornerShape(26.dp)
-                )
+                // **ومن تحت بقى أخف** (قرار إسلام ٣٠/١٢): الحد الموحّد ٠٫٢٨ كان لسه بيرسم
+                // خط ٢px إضاءته ٢٣٧ عند الحرف السفلي، والخلفية تحته ٢١١ = فرق ٢٦، وده
+                // اللي بيتقري شريط فاتح تحت البار. فوق لسه ٠٫٢٨ (اللمعة هي اللي بتخلي
+                // الحباية زجاج)، وتحت `PillTuning.bottomEdgeAlpha` = ٠٫١٠.
+                .drawWithContent {
+                    drawContent()
+                    val w = 1.2.dp.toPx()
+                    drawRoundRect(
+                        brush = Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = if (dark) 0.30f else 0.28f),
+                                Color.White.copy(alpha = pillBottomEdge)
+                            )
+                        ),
+                        topLeft = Offset(w / 2f, w / 2f),
+                        size = Size(size.width - w, size.height - w),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(26.dp.toPx() - w / 2f),
+                        style = Stroke(width = w)
+                    )
+                }
         ) {
             BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 6.dp).testTag("bottom-bar")) {
                 val cell = maxWidth / items.size
