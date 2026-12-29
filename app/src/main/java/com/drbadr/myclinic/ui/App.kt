@@ -1602,7 +1602,14 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     // **اسم المستخدم لو ناقص** (طلبه ٢٩/١٢ ٢٣:١٤): الحساب اللي اتعمل من الصفحة
     // مستنده فيه الإيميل بس، فتنبيه النشاط كان بيقول «مساعد» بدل الاسم. سؤال واحد
     // عند أول دخول، وبعدها الاسم بيتكتب على مستند العضوية والتنبيهات بتقراه.
-    if (!state.locked) NamePrompt(state)
+    // **ده مش باب، ومكتوب بشكل يبان إنه مش باب.** البوابة اللي بتقرر مين يعدّي هي
+    // `shouldStartSession` فوق (سطر ~١٢٨٦) وبتتنفّذ قبل أي شاشة. اللي هنا: حوار بيترسم
+    // بعد ما البوابة عدّت، وبيبان بس لما الحساب موجود واسمه لسه فاضي. مفيش `return`
+    // ومفيش شرط دخول — التضييق النوعي بيحصل عند النداء، والحوار بياخد الهوية جاهزة.
+    if (!state.locked) {
+        val who = state.identity
+        if (who is IdentityState.Ready && who.name.isBlank()) NamePrompt(state, who)
+    }
     // برّه `MyClinicTheme` عن قصد: بترسم لقطة قديمة، مش بتقرا لوحة.
     ThemeRevealOverlay(themeReveal)
     }
@@ -1901,9 +1908,7 @@ private fun AutoUnlock(state: AppState) {
  * حقل واحد ونص عربي وزر واحد: مفيش أي تغيير تاني في مسار الدخول.
  */
 @Composable
-private fun NamePrompt(state: AppState) {
-    val ready = state.identity as? IdentityState.Ready ?: return
-    if (ready.name.isNotBlank()) return
+private fun NamePrompt(state: AppState, ready: IdentityState.Ready) {
     val p = LocalPalette.current
     var text by remember(ready.uid) { mutableStateOf("") }
     var saving by remember(ready.uid) { mutableStateOf(false) }
