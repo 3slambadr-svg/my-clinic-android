@@ -2,6 +2,7 @@ package com.drbadr.myclinic.core
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * المواعيد اللي فاتت ومحدش علّمها — **الحجوزات بس**.
@@ -56,11 +57,36 @@ fun rolloverDue(
             )
         )
     }
-    // المتابعات مالهاش ترحيل (قراره 28/12): الميعاد الجاي بيتحدد بإيده كل مرة، واللي فات
-    // يومها بيفضل في القايمة «متأخرة» لحد ما يحدد ميعاد أو يشيلها. الحلقة اللي كانت هنا
-    // بتنقل `due` للنهاردة وتزوّد `rollCount` — اتشالت. `followUps` بتتاخد في التوقيع وبس
-    // (نفس نداء الشاشة)، واللي بيرجع منها فاضي عشان الشكل ما يتغيّرش.
-    return Rollover(movedBookings)
+    // **المتابعة تتنقل يوم واحد بالظبط، مرة واحدة في اليوم** (قراره ٢٩/١٢: «اللي انا
+    // محضرتهمش امبارح يتنقلو تلقائي للنهارده… لو محضرش في اليوم المحدد بيتنقل لليوم اللي
+    // بعده»). كانت متشالة خالص (قرار ٢٨/١٢)، والنتيجة إن قسم «متأخرة» قعد على 28/12
+    // والنهارده 29/12 — ١٢ متابعة مابيتحركوش.
+    //
+    // `due + 1` مش `today`: «النهاردة» بتنقل اللي فات بأسبوع لآخر يوم في نقلة واحدة،
+    // وده اللي اشتكى منه («جات الساعة ١٢ انت نقلتهم كذا يوم»). +١ يوم معناها إن كل يوم
+    // بيعدّي بيفضل خطوة واحدة ورا، مش قافز.
+    //
+    // **ومرة واحدة في اليوم**: `rolledAt` هو العلامة. من غيرها كل فتحة للتطبيق كانت
+    // هتنقل نفس المتابعة خطوة كمان، فاليوم اللي فيه خمس فتحات = خمس نقلات.
+    val todayZone = at.atZone(ZoneId.systemDefault()).toLocalDate()
+    val movedFollowUps = mutableListOf<FollowUp>()
+    for (f in followUps) {
+        if (f.done || f.cancelled) continue
+        if (!f.due.isBefore(today)) continue
+        val rolledToday = f.rolledAt?.atZone(ZoneId.systemDefault())?.toLocalDate() == todayZone
+        if (rolledToday) continue
+        val old = f.due
+        movedFollowUps.add(
+            f.copy(
+                due = old.plusDays(1),
+                origDate = f.origDate ?: old,
+                rollFrom = old,
+                rollCount = f.rollCount + 1,
+                rolledAt = at
+            )
+        )
+    }
+    return Rollover(movedBookings, movedFollowUps)
 }
 
 /**
@@ -92,7 +118,9 @@ object RolloverOnce {
 /** بيكتب نتيجة [rolloverDue] في المستودع، وبيرجّع عدد اللي اتحوّل. */
 fun applyRollover(repo: ClinicRepo, roll: Rollover): Rollover {
     // اللي السحابة رفضته مش بيتحسب في الإشعار: الإشعار بيقول اللي اتحوّل فعلًا.
-    // والمتابعات مش داخلة هنا خالص (قراره 28/12): الترحيل حجوزات بس.
+    // **والمتابعات بقت بتنزل معاه** (قرار ٢٩/١٢): `rollFollowUp` هي مسار الكتابة اللي
+    // الصفحة بتستخدمه لنفس النقلة (تاريخ + عدّاد + الأصل)، فمفيش كتابة جديدة بتخترع.
     val movedBookings = roll.bookings.filter { repo.rollBooking(it).state != WriteState.FAILED }
-    return Rollover(movedBookings)
+    val movedFollowUps = roll.followUps.filter { repo.rollFollowUp(it).state != WriteState.FAILED }
+    return Rollover(movedBookings, movedFollowUps)
 }

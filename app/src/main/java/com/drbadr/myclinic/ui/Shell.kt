@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
@@ -59,9 +60,12 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.focusRequester
@@ -93,7 +97,21 @@ import com.drbadr.myclinic.core.Role
  * المقاسات والألوان من Skin.java وTopBar.java وactivity_main.xml.
  */
 
-/** الكارت: نصف قطر 16، حد 1dp، حشو 16، ارتفاع 4dp. */
+/**
+ * الكارت: نصف قطر 16، حد 1dp، حشو 16، ارتفاع 4dp.
+ *
+ * **النهار والليل مسارين، مش لون واحد بمتغيّر.** الليل زي ما هو بالحرف (سطح ٣٠٪ + حد
+ * أبيض ٠٫٣ + ظل ٤dp). النهار كان بيطلع مستطيل فاتح حواليه إطار فاضي: التعبئة ٣٠٪ أبيض
+ * فوق ظل أسود ٤dp، فالظل بيبان من ورا التعبئة الشفافة كحلقة غامقة **جوه** حدود الكارت،
+ * والوسط الفاتح بيقرا مستطيل سايب إطار — والحلقة دي هي اللي بتخلي الكارت مش زجاج
+ * (طلب الدكتور ٢٩/١٢: «محتاج يكبر شوية، والزاوية تبقى مدورة، ويتناسق مع الشكل الزجاجي»).
+ * في الليل الظل أسود على تعبئة غامقة، فمابيبانش — وده اللي خلّى الليل مظبوط.
+ *
+ * النهار بقى بنفس مفردات الزجاج اللي في [FrostedPanel]: تلوين بيغطي الكارت من حرفه
+ * لحرفه بنفس نصف القطر، حد مرسوم **فوق** التلوين (مش تحته زي `Surface`)، غشاء إضاءة
+ * فوق، وخط سُمك تحت، وظل خفيف بدل الأسود التقيل. من غير لقطة ضباب: الكروت جوه ليستة
+ * بتتمرّر، ولقطة لكل كارت على كل فريم = شغل على تليفونه من غير مقابل.
+ */
 @Composable
 fun ClinicCard(
     modifier: Modifier = Modifier,
@@ -102,18 +120,74 @@ fun ClinicCard(
     content: @Composable () -> Unit
 ) {
     val p = LocalPalette.current
-    Surface(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
-        shape = RoundedCornerShape(16.dp),
-        // الزجاج: نفس الكارت ونفس الحشو ونفس نصف القطر — الشفافية والحد الشعري بس هما
-        // اللي اتغيروا، فالخلفية الناعمة بتبان من ورا الكارت.
-        color = (color ?: p.surface).copy(alpha = 0.30f),
-        // المحتوى جوّه الكارت بيتلوّن من هنا. من غير السطر ده Surface بيسيب
-        // LocalContentColor على الأسود الافتراضي، فأي Text مش بيحدد لونه
-        // بيطلع أسود على كارت غامق — ودي أول ملاحظة في الوضع الليلي.
-        contentColor = p.text,
-        border = BorderStroke(0.9.dp, (borderColor ?: Color.White).copy(alpha = 0.30f)),
-        shadowElevation = 4.dp
+    val dark = p.bg.luminance() < 0.35f
+    if (dark) {
+        Surface(
+            modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp),
+            shape = RoundedCornerShape(16.dp),
+            // الزجاج: نفس الكارت ونفس الحشو ونفس نصف القطر — الشفافية والحد الشعري بس هما
+            // اللي اتغيروا، فالخلفية الناعمة بتبان من ورا الكارت.
+            color = (color ?: p.surface).copy(alpha = 0.30f),
+            // المحتوى جوّه الكارت بيتلوّن من هنا. من غير السطر ده Surface بيسيب
+            // LocalContentColor على الأسود الافتراضي، فأي Text مش بيحدد لونه
+            // بيطلع أسود على كارت غامق — ودي أول ملاحظة في الوضع الليلي.
+            contentColor = p.text,
+            border = BorderStroke(0.9.dp, (borderColor ?: Color.White).copy(alpha = 0.30f)),
+            shadowElevation = 4.dp
+        ) {
+            Column(Modifier.padding(16.dp)) { content() }
+        }
+        return
+    }
+    val shape = RoundedCornerShape(16.dp)
+    val base = color ?: p.surface
+    val veil = GlassSpec.CARD_VEIL_LIGHT
+    val shadowColor = p.glassShadow.copy(alpha = GlassSpec.CARD_SHADOW_ALPHA)
+    val edge = borderColor ?: p.glassEdge
+    val edgeAlpha = if (borderColor != null) GlassSpec.CARD_EDGE_TINTED else GlassSpec.CARD_EDGE_LIGHT
+    Box(
+        modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp)
+            .shadow(
+                elevation = GlassSpec.CARD_SHADOW_DP.dp,
+                shape = shape,
+                clip = false,
+                ambientColor = shadowColor,
+                spotColor = shadowColor
+            )
+            .clip(shape)
+            .drawBehind {
+                // ١) التلوين: من حرف الكارت لحرفه، مقصوص على نصف قطره — مفيش إطار فاضي.
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(base.copy(alpha = veil), base.copy(alpha = veil - GlassSpec.VEIL_STEP))
+                    ),
+                    size = size
+                )
+                // ٢) غشاء الإضاءة على السطح العلوي.
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(p.glassSheen.copy(alpha = GlassSpec.TOP_OVERLAY), Color.Transparent)
+                    ),
+                    size = Size(size.width, size.height * 0.45f)
+                )
+                // ٣) خط السُمك في القاع.
+                drawLine(
+                    color = p.glassFoot.copy(alpha = GlassSpec.FOOT_ALPHA),
+                    start = Offset(0f, size.height - 1.dp.toPx()),
+                    end = Offset(size.width, size.height - 1.dp.toPx()),
+                    strokeWidth = 1.dp.toPx()
+                )
+            }
+            .drawWithContent {
+                drawContent()
+                // الحد فوق المحتوى وعلى نفس الشكل: الحلقة اللي الدكتور شافها كانت ظل
+                // بيدخل جوه الكارت، مش خط مرسوم على حرفه.
+                drawOutline(
+                    outline = shape.createOutline(size, layoutDirection, this),
+                    color = edge.copy(alpha = edgeAlpha),
+                    style = Stroke(width = 1.dp.toPx())
+                )
+            }
     ) {
         Column(Modifier.padding(16.dp)) { content() }
     }
@@ -990,7 +1064,16 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         // «شيل منها الرئيسية · الحجوزات · المرضي · التقارير» — «اللي انا قولته شيله
         // والباقي سيبه»). الأربعة دول في الشريط السفلي أصلًا، ووجودهم مرتين في نفس
         // الشاشة كان بيلخبطه. التنقّل ليهم زي ما هو من الشريط.
+        // **المنيو كامل تاني** (٢٩/١٢): كان اتشال منه الرئيسية والحجوزات والمرضى
+        // والتقارير بأمر سابق، والدكتور رجع قال «في حاجات انت شلتها من هنا رجعها
+        // تاني» وبعت صورة الدرج القديم بالـ١١ صف. الترتيب هو ترتيب القديم بالحرف،
+        // والجديد (سجل الأخطاء · الإعدادات · الوضع النهاري) في الآخر زي ما هو.
+        DrawerRow(state, Route.Home, R.drawable.ic_home, "الرئيسية", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
         if (allowed("accounts")) DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("accounts")) DrawerRow(state, Route.AccountsToday, R.drawable.ic_wallet, "حسابات النهاردة", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("accounts")) DrawerRow(state, Route.Payments, R.drawable.ic_payments, "المدفوعات", onPick, labelsAlpha = labelsAlpha)
         if (allowed("expenses")) DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
         // شارة النواقص على «مستلزمات العيادة» في يوم الطلب بس — زي `supplyNavBadgeHTML`
         // في الصفحة (app.js:4432). نفس العد اللي الشاشة بتعرضه: اللي حالته «محتاج».
@@ -1008,6 +1091,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
             badge = suppliesDue, labelsAlpha = labelsAlpha
         )
         if (allowed("prescribe")) DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("reports")) DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
         // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره
         val ctx = LocalContext.current
         val unread = remember(state.revision, AlertSignal.version) { AlertLog.unread(ctx).size }
@@ -1063,9 +1147,24 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
                 )
             }
         }
-        // «اقفل الآن» و«خروج» اتشالوا من الدرج بأمره (28/12 23:24: «في كلمة اقفل
-        // الآن وخروج برضو هنا شيلهم»). الوظيفتين زي ما هما وطريقهما باقي في
-        // الإعدادات: «اقفل الآن» (`SettingsPage.kt:479`) و«تسجيل الخروج»
-        // (`SettingsPage.kt:137`). اللي اتشال هو المكان المكرر، مش الوظيفة.
+        // **«اقفل الآن» و«خروج» رجعوا** (٢٩/١٢): الدكتور طلبهم بنفس الصورة القديمة
+        // بعد ما كان طلب شيلهم (٢٨/١٢ ٢٣:٢٤). نفس الصفين بالحرف اللي كانوا هنا:
+        // القفل بيقفل ويودّي الرئيسية، والخروج بيسجّل خروج ويودّي الرئيسية.
+        Row(
+            Modifier.fillMaxWidth().clickable { state.lockNow(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            LineIcon(R.drawable.ic_logout, 23, p.muted)
+            Text("اقفل الآن", style = TextStyle(fontSize = TS.drawerItem, color = p.text))
+        }
+        Row(
+            Modifier.fillMaxWidth().clickable { state.signOut(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            LineIcon(R.drawable.ic_logout, 23, p.danger)
+            Text("خروج", style = TextStyle(fontSize = TS.drawerItem, color = p.danger))
+        }
     }
 }

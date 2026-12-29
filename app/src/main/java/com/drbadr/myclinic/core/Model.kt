@@ -525,6 +525,17 @@ interface ClinicRepo {
      * الافتراضي فشل مش نجاح: مستودع مايعرفش يعدّل لازم يقول «ماتعدلش».
      */
     fun updateBooking(b: Booking): WriteReceipt = WriteReceipt("bookings", b.id, WriteState.FAILED)
+
+    /**
+     * تعديل حجز من غير صلاحية «الحسابات»: المريض والميعاد والخدمة والملاحظات — **والفلوس زي ما هي**.
+     *
+     * المساعد بيقرا الحجز من نسخة بلا فلوس (`BOOKING_BRIEF`)، فالسعر اللي في الفورم عنده صفر.
+     * لو التعديل كتب `price`، الكتابة بتمسح سعر الحجز الحقيقي وتخليه صفر على السحابة. القاعدة
+     * إن اللي مش شايف الفلوس مايكتبهاش: التعديل ده مابيبعتش `price`/`discount`/`serviceGross`/`items`
+     * خالص، فالمستند بيسيب اللي فيه.
+     */
+    fun updateBookingKeepingMoney(b: Booking): WriteReceipt = updateBooking(b)
+
     fun addPayment(p: Payment): WriteReceipt
 
     /**
@@ -951,7 +962,9 @@ class DemoRepo(
      */
     override fun balance(patientId: String): Double {
         val visits = visitList.filter { it.patientId == patientId }.sumOf { it.total }
-        val paid = paymentList.filter { it.patientId == patientId }.sumOf { it.amount }
+        // الملغاة مش فلوس — نفس قاعدة المستودع الحقيقي، وإلا نسخة العرض بتقيس رقم
+        // الدكتور بيشوفه غلط (الدفعة الملغاة كانت بتقلل الرصيد هنا وبتخرج منه هناك).
+        val paid = paymentList.filter { it.patientId == patientId && !it.isVoided }.sumOf { it.amount }
         val discounts = discountList.filter { it.patientId == patientId }.sumOf { it.amount }
         return visits - paid - discounts
     }

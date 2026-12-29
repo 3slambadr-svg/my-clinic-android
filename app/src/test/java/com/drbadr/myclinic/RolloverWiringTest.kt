@@ -175,11 +175,14 @@ class RolloverWiringTest {
         assertTrue("بينادي rollBooking", apply.contains("repo.rollBooking("))
         assertFalse("مش بيكتب الحجز كامل", apply.contains("repo.addBooking("))
         assertFalse("ولا المتابعة كاملة", apply.contains("repo.addFollowUp("))
-        // المتابعات مالهاش ترحيل (قراره 28/12): مسار الترحيل مايلمسهاش ولا بقراية.
-        assertFalse("ومفيش ترحيل للمتابعات", apply.contains("rollFollowUp("))
+        // **قرار 29/12**: المتابعة تتنقل يوم واحد، فمسار الكتابة بقى بيستخدم
+        // `rollFollowUp` — نفس المسار اللي الصفحة بتستخدمه، مش كتابة جديدة.
+        assertTrue("المتابعة بتتنقل بمسارها", apply.contains("repo.rollFollowUp("))
         val due = bodyOf(src, "fun rolloverDue(")
         assertFalse("ولا في rolloverDue نفسها", due.contains("due = today"))
-        assertTrue("والمتابعة مش بتترجع في النتيجة", due.contains("Rollover(movedBookings)"))
+        assertTrue("ويوم واحد بالظبط", due.contains("due = old.plusDays(1)"))
+        assertTrue("ومرة واحدة في اليوم", due.contains("rolledAt"))
+        assertTrue("والمتابعة بترجع في النتيجة", due.contains("Rollover(movedBookings, movedFollowUps)"))
     }
 
     @Test

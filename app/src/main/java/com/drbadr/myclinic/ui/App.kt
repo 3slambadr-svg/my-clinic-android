@@ -1135,7 +1135,14 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
     }
     // حاوية واحدة فوق التطبيق كله: اللقطة القديمة بتترسم فوقه طول حركة تبديل الوضع.
     val themeReveal = androidx.compose.runtime.remember { ThemeRevealState() }
-    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+    // **الشريط اللي فوق بلون التطبيق، من غير ما نعتمد على النافذة.** الدكتور بعت
+    // سكرين شوت ٢٩/١٢: شريط الحالة أبيض والتطبيق غامق. التطبيق edge-to-edge، فالشريط
+    // بيبان منه اللي *ورا* المحتوى — وخلفية النافذة لوحدها مش كفاية على كل الأجهزة.
+    // الصندوق ده بيغطي الشاشة كلها بلون اللوحة، فمهما كانت خلفية النافذة، اللي تحت
+    // الساعة والأيقونات هو لون التطبيق.
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxSize().background(LocalPalette.current.bg)
+    ) {
     // «تقليل الحركة» بيوصل للحوارات من هنا كمان: الحوار بيترسم في نافذة تانية بس
     // الـCompositionLocal بيعدي معاه، فمفيش حوار بيقرا الإعداد بنفسه.
     // اللقطة اللي الزجاج بيضبّبها: شجرة الـView بتاعت التطبيق، مش الشاشة (Frost.kt).
