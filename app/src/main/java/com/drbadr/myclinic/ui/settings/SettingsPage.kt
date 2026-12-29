@@ -631,7 +631,11 @@ private fun UsersCard(state: AppState, ctx: Context, myUid: String, say: (String
             onDismissRequest = { permsFor = null },
             title = { Text("صلاحيات " + (m.name.ifBlank { m.email })) },
             text = {
-                Column(Modifier.verticalScroll(rememberKeptScroll("settingspage:2"))) {
+                // **مفيش تمرير هنا** (كراش ٢٩/١٢ ٢٢:٥٠): `GlassDialog` بيلف جسم الحوار
+                // في `verticalScroll` بنفسه (Glass.kt:453)، والتمرير التاني جوه الأول
+                // بيرجّع `IllegalStateException: layout state is not idle before measure
+                // starts` وبيقفل العملية. التمرير واحد، وبيكون بتاع الحوار.
+                Column {
                     SettingsStore.PERMS.forEach { (key, label) ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(

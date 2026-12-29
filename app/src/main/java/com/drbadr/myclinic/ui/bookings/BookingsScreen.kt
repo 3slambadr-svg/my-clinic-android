@@ -1756,7 +1756,9 @@ private fun ServicePickerDialog(
         onDismissRequest = onClose,
         title = { Text("اختار الخدمة") },
         text = {
-            Column(Modifier.verticalScroll(rememberKeptScroll("bookingsscreen:4"))) {
+            // **مفيش تمرير هنا** — نفس كراش حوار الصلاحيات: الحوار بيتحرك لوحده
+            // (`Glass.kt:453`)، والتمرير جوه التمرير بيقفل التطبيق عند الفتح.
+            Column {
                 services.forEach { s ->
                     OutlinedButton(
                         onClick = { onPick(s.id, s.name, s.price) },
