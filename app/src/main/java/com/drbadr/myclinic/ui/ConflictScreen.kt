@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.drbadr.myclinic.ui.LocalPalette
 import com.drbadr.myclinic.core.Fmt
 import com.drbadr.myclinic.core.Money
@@ -85,24 +84,52 @@ fun ConflictScreen(
             Spacer(Modifier.height(10.dp))
             // المبلغين جانب بعض بنفس العرض: القرار مقارنة، والمقارنة اللي محتاجة تمرير
             // بتبقى قرار على اللي مكتوب في النص مش على الرقمين.
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ConflictSide(
-                    label = "الأول",
-                    amount = conflict.amountA,
-                    by = conflict.byA,
-                    at = conflict.atA,
-                    modifier = Modifier.weight(1f)
-                )
-                ConflictSide(
-                    label = "التاني",
-                    amount = conflict.amountB,
-                    by = conflict.byB,
-                    at = conflict.atB,
-                    modifier = Modifier.weight(1f)
-                )
+            //
+            // **وعلى الخط الكبير بقوا تحت بعض.** على ٢.٠ العمود الواحد بيبقى ~٩٨dp،
+            // و«29/12/2026» لوحده محتاج ~١١٠dp — فالتاريخ كان بيتقصّ («29/12/…»،
+            // رن 52442147875 على `api34-font2`، والتست `ConflictScreenDeviceTest`
+            // رجّع أحمر عليه: «the date is complete, not cut and not broken»).
+            // تصغير خط التاريخ مش حل: تاريخ من غير سنة مش تاريخ، و`Clip` بتخفي القصّ
+            // بدل ما توريه. من 1.5 وفوق كل ناحية بتاخد عرض اللوح كامل، فالمبلغ
+            // والاسم والتاريخ والوقت كلهم بحجمهم العادي. تحت 1.5 الشكل زي ما هو.
+            val wideFont = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
+            if (wideFont) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ConflictSide(
+                        label = "الأول",
+                        amount = conflict.amountA,
+                        by = conflict.byA,
+                        at = conflict.atA,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    ConflictSide(
+                        label = "التاني",
+                        amount = conflict.amountB,
+                        by = conflict.byB,
+                        at = conflict.atB,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            } else {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ConflictSide(
+                        label = "الأول",
+                        amount = conflict.amountA,
+                        by = conflict.byA,
+                        at = conflict.atA,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ConflictSide(
+                        label = "التاني",
+                        amount = conflict.amountB,
+                        by = conflict.byB,
+                        at = conflict.atB,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
             Spacer(Modifier.height(10.dp))
             Text(
@@ -226,15 +253,14 @@ private fun ConflictSide(
             // كامل على سطر (مفيش لف)، والوقت على سطر تحته.
             Text(
                 if (at > 0L) Fmt.date(Instant.ofEpochMilli(at)) else "الوقت مش مسجل",
-                // **خط أصغر من المبلغ، وبلا قصّ.** على خط ٢.٠ التاريخ كان بيطلع
-                // «29/12/…» — السنة اتشالت، والتاريخ اللي من غير سنة مش تاريخ.
-                // المقاس ده بيدخّل «29/12/2026» في نص عرض الكارت، و`Clip` مش
-                // `Ellipsis` عشان لو ضاق تاني يبان إنه مش داخل مش يبان تاريخ ناقص.
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
+                // نفس مقاس باقي السطر، ومفيش تصغير: الكارت على الخط الكبير بقى بعرض
+                // اللوح كامل (فوق)، فالتاريخ بيدخل بحجمه. ولو ضاق تاني، النقط بتبان
+                // (`Ellipsis`) بدل `Clip` اللي بتكتب «29/12/20» وتخلّي القصّ مستخبي.
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 softWrap = false,
-                overflow = TextOverflow.Clip
+                overflow = TextOverflow.Ellipsis
             )
             if (at > 0L) {
                 Text(
