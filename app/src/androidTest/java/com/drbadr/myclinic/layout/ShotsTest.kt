@@ -165,4 +165,50 @@ class ShotsTest : LayoutTestBase() {
         }
         finish("bottom bar")
     }
+
+    /**
+     * **نفس الشريط بالليل** — الدكتور طلب ٢٩/١٢: قصّة ١:١ نهار وليل من نفس كوميت الـAPK.
+     * الإطار النهاري لوحده مابيوريش إن الحباية مسطّحة بالليل كمان، واللون اللي فيها
+     * (1C2126) بيتحكم عليه من صورة مش من الكود.
+     *
+     * الطريق حقيقي: «حسب النظام» في الإعدادات + `cmd uimode night yes` + إعادة إنشاء،
+     * يعني نفس اللي بيحصل لما الموبايل يقلب لوحده (`ThemeFollowTest` بيقيس اللوحة،
+     * ده بياخد الصورة). وفي الآخر بيرجّع النهار عشان باقي الإطارات في نفس التشغيل
+     * ماتطلعش ليلية.
+     */
+    @Test
+    fun bottomBarNightFrame() {
+        setFontScale(2.0f)
+        if (fromDrawer("الإعدادات")) clickTextContains("حسب النظام")
+        rule.waitForIdle()
+        shell("cmd uimode night yes").onFailure {
+            skippedStep("bottom bar night", "the shell command for night mode failed (${it.message})")
+            return
+        }
+        Thread.sleep(1500)
+        val recreated = runCatching { rule.activityRule.scenario.recreate() }
+        if (recreated.isFailure) {
+            skippedStep(
+                "bottom bar night",
+                "the Activity could not be recreated after the night switch " +
+                    "(${recreated.exceptionOrNull()?.message})"
+            )
+            shell("cmd uimode night no")
+            return
+        }
+        rule.waitForIdle()
+        val mask = android.content.res.Configuration.UI_MODE_NIGHT_MASK
+        val night = (config().uiMode and mask) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        log("SHOTS night applied=$night screen=${screenDp()}")
+        if (!night) skippedStep("bottom bar night", "the device did not report night mode")
+        if (!tapTab("الرئيسية")) skippedStep("bottom bar night", "the home tab was not on screen")
+        settleScreen("bottom bar night")
+        shot("bottom-bar-night-f2.0")
+        // رجّع النهار
+        shell("cmd uimode night no")
+        Thread.sleep(800)
+        runCatching { rule.activityRule.scenario.recreate() }
+        rule.waitForIdle()
+        finish("bottom bar night")
+    }
 }
