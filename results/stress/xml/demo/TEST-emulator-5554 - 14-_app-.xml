@@ -1,59 +1,73 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<testsuite name="com.drbadr.myclinic.states.AirplaneTest" tests="15" failures="6" errors="0" skipped="0" time="224.794" timestamp="2026-12-29T03:00:43" hostname="localhost">
+<testsuite name="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" tests="8" failures="8" errors="0" skipped="0" time="115.277" timestamp="2026-12-29T03:27:11" hostname="localhost">
   <properties>
     <property name="device" value="emulator-5554 - 14" />
     <property name="flavor" value="" />
     <property name="project" value=":app" />
   </properties>
-  <testcase name="theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk" classname="com.drbadr.myclinic.states.AirplaneTest" time="19.494" />
-  <testcase name="everyScreenStillOpensWithAnimatorsDisabled" classname="com.drbadr.myclinic.states.AnimationsOffTest" time="21.902">
-    <failure>java.lang.AssertionError: الرجوع من ««المدفوعات» والحركة مقفولة» ماوصلش للرئيسية بعد 3 دوسات. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 2:57 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 2:57 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
-at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:76)
-at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:61)
-at com.drbadr.myclinic.states.AnimationsOffTest.everyScreenStillOpensWithAnimatorsDisabled(AnimationsOffTest.kt:76)
+  <testcase name="theExpenseDialogAtFont1" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="17.897">
+    <failure>java.lang.AssertionError: حوار المصروف على خط 1.0
+حوار المصروف على خط 1.0: الدرج مافتحش — مفيش شاشة مصروفات تتقاس
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.expenseDialog(GlassDialogsAtFont2Test.kt:194)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theExpenseDialogAtFont1(GlassDialogsAtFont2Test.kt:198)
 </failure>
   </testcase>
-  <testcase name="backFromEveryTabReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="15.148">
-    <failure>java.lang.AssertionError: الرجوع من «تاب «الحجوزات»» ماوصلش للرئيسية بعد 3 دوسات. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, الحجوزات, + حجز جديد, ‹ اليوم السابق, 29/12/2026, اليوم التالي ›, النهاردة, النهاردة · 29/12/2026, بحث بالاسم أو رقم الموبايل, 2 محجوز, 0 في الانتظار, 0 خلص, 2:57 ص, محجوز, كريم عبد الله, 0 ج.م, واتساب, 2:57 ص, محجوز, هدى فتحي, حساسية, 0 ج.م, واتساب, الرئيسية]
-at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:76)
-at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:61)
-at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryTabReturnsHome(BackFromEveryScreenTest.kt:24)
+  <testcase name="theExpenseDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="15.595">
+    <failure>java.lang.AssertionError: حوار المصروف على خط 2.0
+حوار المصروف على خط 2.0: الدرج مافتحش — مفيش شاشة مصروفات تتقاس
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.expenseDialog(GlassDialogsAtFont2Test.kt:194)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theExpenseDialogAtFont2(GlassDialogsAtFont2Test.kt:201)
 </failure>
   </testcase>
-  <testcase name="backFromEveryDrawerScreenReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="14.296">
-    <failure>java.lang.AssertionError: الرجوع من ««المدفوعات»» ماوصلش للرئيسية بعد 3 دوسات. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 2:57 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 2:57 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
-at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:76)
-at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:61)
-at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryDrawerScreenReturnsHome(BackFromEveryScreenTest.kt:37)
+  <testcase name="theConflictDialogAtFont1" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="13.213">
+    <failure>java.lang.AssertionError: حوار التعارض على خط 1.0
+حوار التعارض على خط 1.0: نص مرسوم فوق نص — «ملف المريض» × «200 ج.م» · «ملف المريض» × «منى (مساعد)» · «ملف المريض» × «300 ج.م» · «ملف المريض» × «د. محمود» · «تعديل البيانات» × «300 ج.م»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.conflictDialog(GlassDialogsAtFont2Test.kt:262)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theConflictDialogAtFont1(GlassDialogsAtFont2Test.kt:266)
 </failure>
   </testcase>
-  <testcase name="theCheckoutShowsThePriceList" classname="com.drbadr.myclinic.states.CheckoutServiceListTest" time="7.816" />
-  <testcase name="nightTurningOnWithTheBookingFormOpenKeepsItAndItsText" classname="com.drbadr.myclinic.states.DarkMidScreenTest" time="11.568" />
-  <testcase name="nightTurningOnWithThePaymentDialogOpenKeepsItAndItsAmount" classname="com.drbadr.myclinic.states.DarkMidScreenTest" time="15.752" />
-  <testcase name="savingANewDiscountActuallyRecordsIt" classname="com.drbadr.myclinic.states.EditMoneySaveTest" time="24.068">
-    <failure>java.lang.AssertionError: الحفظ ماقفلش الحوار (الزرار في Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)) — اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, ‹ رجوع, ملف المريض, تعديل البيانات, أحمد محمود, 01000000001, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 400 ج.م, 26/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 200 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, 📍 ابودره, كشف الحساب]
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.EditMoneySaveTest.savingANewDiscountActuallyRecordsIt(EditMoneySaveTest.kt:116)
+  <testcase name="theConflictDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="12.383">
+    <failure>java.lang.AssertionError: حوار التعارض على خط 2.0
+حوار التعارض على خط 2.0: نص مرسوم فوق نص — «د. محمود» × «دفعة متعارضة» · «د. محمود» × «أحمد محمود» · «تعديل البيانات» × «زيارة من غير حجز» · «تعديل البيانات» × «التاني» · «ملف المريض» × «الأول»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.conflictDialog(GlassDialogsAtFont2Test.kt:262)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theConflictDialogAtFont2(GlassDialogsAtFont2Test.kt:269)
 </failure>
   </testcase>
-  <testcase name="savingShowsAReceiptThatIsNotEmpty" classname="com.drbadr.myclinic.states.EditMoneySaveTest" time="22.887" />
-  <testcase name="savingANewVisitPriceActuallyChangesIt" classname="com.drbadr.myclinic.states.EditMoneySaveTest" time="22.242">
-    <failure>java.lang.AssertionError: الحفظ ماقفلش الحوار (الزرار في Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)، الخانة كانت في Rect.fromLTRB(44.0, 676.0, 374.0, 830.0)). قبل: «400»، اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, ‹ رجوع, ملف المريض, تعديل البيانات, أحمد محمود, 01000000001, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 400 ج.م, 26/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 200 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, 📍 ابودره, كشف الحساب]
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.EditMoneySaveTest.savingANewVisitPriceActuallyChangesIt(EditMoneySaveTest.kt:85)
+  <testcase name="theNewPatientDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="11.631">
+    <failure>java.lang.AssertionError: حوار المريض الجديد على خط ٢.٠
+حوار المريض الجديد على خط ٢.٠: نص مرسوم فوق نص — «د. محمود» × «مريض جديد» · «حجز جديد» × «الاسم» · «حجوزات النهاردة» × «رقم الموبايل / واتساب» · «مستنيين الدكتور» × «رقم الموبايل / واتساب» · «0» × «رقم الموبايل / واتساب»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theNewPatientDialogAtFont2(GlassDialogsAtFont2Test.kt:291)
 </failure>
   </testcase>
-  <testcase name="theMoneyEditorOpensWithThePatientsNumbers" classname="com.drbadr.myclinic.states.EditMoneyTest" time="8.31" />
-  <testcase name="rotationKeepsTheNewPatientDialogAndItsName" classname="com.drbadr.myclinic.states.RotationInDialogsTest" time="8.401" />
-  <testcase name="rotationKeepsTheExpenseDialogAndItsAmount" classname="com.drbadr.myclinic.states.RotationInDialogsTest" time="22.219">
-    <failure>java.lang.AssertionError: حوار «مصروف جديد» مافتحش (مفيش «حفظ»، و«إجمالي الشهر» لسه على الشاشة) — مفيش حاجة تتقاس. اللي دوسنا عليه: Rect.fromLTRB(39.0, 336.0, 408.0, 446.0). اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا, 600 ج.م, مستلزمات, 350 ج.م, آخر المصروفات, مستلزمات]
-at org.junit.Assert.fail(Assert.java:89)
-at org.junit.Assert.assertTrue(Assert.java:42)
-at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheExpenseDialogAndItsAmount(RotationInDialogsTest.kt:84)
+  <testcase name="theExpenseDialogAtFont13" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="14.461">
+    <failure>java.lang.AssertionError: حوار المصروف على خط 1.3
+حوار المصروف على خط 1.3: الدرج مافتحش — مفيش شاشة مصروفات تتقاس
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.expenseDialog(GlassDialogsAtFont2Test.kt:194)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theExpenseDialogAtFont13(GlassDialogsAtFont2Test.kt:204)
 </failure>
   </testcase>
-  <testcase name="aFailedDiskWriteReachesThePaymentRow" classname="com.drbadr.myclinic.states.StorageFailureTest" time="2.796" />
-  <testcase name="theSamePaymentTakenOnBothDevicesIsChargedOnce" classname="com.drbadr.myclinic.states.TwoDevicesTest" time="5.634" />
+  <testcase name="theMoneyDialogAtFont1" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="13.452">
+    <failure>java.lang.AssertionError: حوار تعديل الفلوس على خط 1.0
+حوار تعديل الفلوس على خط 1.0: «حفظ» مش موجود — الحوار مافتحش، فمفيش حاجة تتقاس
+حوار تعديل الفلوس على خط 1.0: نص مرسوم فوق نص — «د. محمود» × «غيّر أي مبلغ من هنا — » · «مدير» × «غيّر أي مبلغ من هنا — » · «ملف المريض» × «400 ج.م · 26/12/2026» · «ملف المريض» × «مفيش» · «ملف المريض» × «200 ج.م»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.moneyDialog(GlassDialogsAtFont2Test.kt:147)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theMoneyDialogAtFont1(GlassDialogsAtFont2Test.kt:151)
+</failure>
+  </testcase>
+  <testcase name="theMoneyDialogAtFont2" classname="com.drbadr.myclinic.layout.GlassDialogsAtFont2Test" time="14.99">
+    <failure>java.lang.AssertionError: حوار تعديل الفلوس على خط 2.0
+حوار تعديل الفلوس على خط 2.0: «حفظ» مش موجود — الحوار مافتحش، فمفيش حاجة تتقاس
+حوار تعديل الفلوس على خط 2.0: نص مرسوم فوق نص — «مدير» × «تعديل الفلوس — أحمد مح» · «مدير» × «غيّر أي مبلغ من هنا — » · «ملف المريض» × «غيّر أي مبلغ من هنا — » · «ملف المريض» × «خدمات الزيارة الحالية» · «ملف المريض» × «متأخر من قبل»
+at com.drbadr.myclinic.layout.LayoutTestBase.finish(LayoutTestBase.kt:158)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.moneyDialog(GlassDialogsAtFont2Test.kt:147)
+at com.drbadr.myclinic.layout.GlassDialogsAtFont2Test.theMoneyDialogAtFont2(GlassDialogsAtFont2Test.kt:154)
+</failure>
+  </testcase>
 </testsuite>

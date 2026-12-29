@@ -1,213 +1,180 @@
-12-29 03:01:14.792  7112  7134 I TestRunner: started: aBookingDeletedOnAnotherClientStopsBeingOfferedHere(com.drbadr.myclinic.LiveRefreshTest)
-12-29 03:01:14.809  7112  7134 W FileTestStorage: Output properties is not supported.
-12-29 03:01:14.809  7112  7134 I Tracing : Tracer added: class androidx.test.platform.tracing.AndroidXTracer
-12-29 03:01:14.814  7112  7112 D EventInjectionStrategy: Creating injection strategy with input manager.
-12-29 03:01:14.814  7112  7112 W r.myclinic.demo: Accessing hidden method Landroid/hardware/input/InputManager;->getInstance()Landroid/hardware/input/InputManager; (unsupported, reflection, allowed)
-12-29 03:01:14.814  7112  7112 W r.myclinic.demo: Accessing hidden method Landroid/hardware/input/InputManager;->injectInputEvent(Landroid/view/InputEvent;I)Z (unsupported, reflection, allowed)
-12-29 03:01:14.815  7112  7112 W r.myclinic.demo: Accessing hidden field Landroid/hardware/input/InputManager;->INJECT_INPUT_EVENT_MODE_WAIT_FOR_FINISH:I (unsupported, reflection, allowed)
-12-29 03:01:14.819  7112  7112 W r.myclinic.demo: Accessing hidden method Landroid/os/MessageQueue;->next()Landroid/os/Message; (unsupported, reflection, allowed)
-12-29 03:01:14.819  7112  7112 W r.myclinic.demo: Accessing hidden field Landroid/os/MessageQueue;->mMessages:Landroid/os/Message; (unsupported, reflection, allowed)
-12-29 03:01:14.819  7112  7112 W r.myclinic.demo: Accessing hidden method Landroid/os/Message;->recycleUnchecked()V (unsupported, reflection, allowed)
-12-29 03:01:14.819  7112  7134 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@83b0ef]
-12-29 03:01:14.837  7112  7134 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
-12-29 03:01:14.853   909   975 D SplashScreenView: Build android.window.SplashScreenView{7344eb7 V.E...... ......ID 0,0-0,0}
-12-29 03:01:14.853   909   975 D SplashScreenView: Icon: view: null drawable: null size: 0
-12-29 03:01:14.853   909   975 D SplashScreenView: Branding: view: android.view.View{9cb7624 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
-12-29 03:01:14.862   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
-12-29 03:01:14.891  7112  7153 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
-12-29 03:01:14.895  7112  7112 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31cb82c in: PRE_ON_CREATE
-12-29 03:01:14.897  7112  7112 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
-12-29 03:01:14.898  7112  7153 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
-12-29 03:01:14.902  7112  7153 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
-12-29 03:01:14.961  7112  7112 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31cb82c in: CREATED
-12-29 03:01:14.961  7112  7112 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@31cb82c
-12-29 03:01:14.964  7112  7112 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31cb82c in: STARTED
-12-29 03:01:14.965  7112  7112 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@31cb82c
-12-29 03:01:14.967  7112  7112 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31cb82c in: RESUMED
-12-29 03:01:14.968  7112  7112 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@31cb82c
-12-29 03:01:14.971  7112  7112 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
-12-29 03:01:14.973  7112  7112 W OpenGLRenderer: Unknown dataspace 0
-12-29 03:01:15.021  7112  7151 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-29 03:01:15.097   549  6444 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-29 03:01:15.429   156   156 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
-12-29 03:01:15.430  7112  7151 I Gralloc4: mapper 4.x is not supported
-12-29 03:01:15.583  7112  7112 I Choreographer: Skipped 35 frames!  The application may be doing too much work on its main thread.
-12-29 03:01:15.590  1192  1192 I ActivityThread: Schedule relaunch activity: com.google.android.apps.nexuslauncher.NexusLauncherActivity
-12-29 03:01:15.593  1192  2381 D OneSearchSuggestProvider: Shut down the binder channel
-12-29 03:01:15.593   549   566 W ziparchive: Unable to open '/data/app/~~3zTyHK_PIydWahvT99dBKA==/com.drbadr.myclinic.demo--qbY9G2QGpnFAWT7snHeHg==/base.dm': No such file or directory
-12-29 03:01:15.595  1192  1816 I IPCThreadState: oneway function results for code 2 on binder at 0x7ebb7c3fd7f0 will be dropped but finished with status UNKNOWN_TRANSACTION
-12-29 03:01:15.596   549   566 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +744ms
-12-29 03:01:15.598  1192  1232 I ImeTracker: com.google.android.apps.nexuslauncher:ec4f4490: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
-12-29 03:01:15.598  1192  1232 I ImeTracker: com.google.android.apps.nexuslauncher:ec4f4490: onFailed at PHASE_CLIENT_VIEW_SERVED
-12-29 03:01:15.603  1903  2414 W SearchServiceCore: Abort, client detached.
-12-29 03:01:15.616  7112  7134 D TrafficStats: tagSocket(112) with statsTag=0xffffffff, statsUid=-1
-12-29 03:01:15.616  1192  1192 D b/254119092: clearActivity
-12-29 03:01:15.616  1192  1192 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
-12-29 03:01:15.628  1192  1192 D AutofillManager: view is not autofillable - activity denied for autofill
-12-29 03:01:15.632  1903  3192 I PBSessionCacheImpl: Deleted sessionId[8371281023593647] from persistence.
-12-29 03:01:15.636  1192  1192 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@6378510
-12-29 03:01:15.643  1192  1192 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
-12-29 03:01:15.643  1192  1192 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
-12-29 03:01:15.681  7112  7134 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app peer-client
-12-29 03:01:15.709  5998  6130 I FontLog : Updating from directory version 0 to 25 from disk [CONTEXT service_id=132 ]
-12-29 03:01:15.755  1192  1192 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
-12-29 03:01:15.768  1192  1232 I AiAiSuggestUi: Connecting to system intelligence module.
-12-29 03:01:15.777  1192  1192 D DeviceSearchAlg: search timeout = %d200
-12-29 03:01:15.781  5998  6130 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
-12-29 03:01:15.781  5998  6130 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
-12-29 03:01:15.788  1192  1192 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
-12-29 03:01:15.788  1192  1192 W BcSmartspaceView: Current card is not present in the Adapter; cannot log.
-12-29 03:01:15.796  1192  1192 I OverviewComponentObserver: updateOverviewTargets: mIsHomeDisabled=false, isDefaultHomeNull=false, mIsDefaultHome=true
-12-29 03:01:15.799  1192  2762 I AiAiSuggestUi: Successfully connected to system intelligence:
-12-29 03:01:15.804  5998  6158 I FontLog : Using directory in FlatBuffer format [CONTEXT service_id=132 ]
-12-29 03:01:15.827  5998  6130 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
-12-29 03:01:15.871  1780  1780 I AiAiEcho: SearchContextManagerImpl::setSearchContext resultTypes=[141151] extras=[Bundle[mParcelledData.dataSize=684]] sessionId=[com.google.android.apps.nexuslauncher:a0d8e626-e788-4253-abf0-a808fc636e3a,0]
-12-29 03:01:15.872  1192  1232 D SearchTargetUtil:  query= size=1
-12-29 03:01:15.873  1192  1232 D SearchTargetUtil: layoutType=icon_row resultType=4096 packageName= extras=Bundle{icon_container_enabled=true,zero_state_all_apps_web_suggest_count=3,rank=1.0,key_ipc_start=347113,hide_subtitle=true,zero_state_qsb_web_suggest_count=10,}ParentID: null targetID: SESSION_INFO:0::zero_state_flags
-12-29 03:01:15.878  5998  6130 I FontLog : Pulling font file for id = 1, cache size = 1 [CONTEXT service_id=132 ]
-12-29 03:01:15.886  1192  1192 D AutofillManager: view is not autofillable - activity denied for autofill
-12-29 03:01:15.931  7112  7175 W DynamiteModule: Local module descriptor class for com.google.android.gms.providerinstaller.dynamite not found.
-12-29 03:01:15.937  5998  6130 I FontLog : Pulling font file for id = 1, cache size = 1 [CONTEXT service_id=132 ]
-12-29 03:01:15.962  5998  6130 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
-12-29 03:01:15.964   549  2772 D ConnectivityService: requestNetwork for uid/pid:10192/7112 activeRequest: null callbackRequest: 188 [NetworkRequest [ REQUEST id=189, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-29 03:01:15.965   549   839 D ConnectivityService: NetReassign [189 : null → 103] [c 1] [a 0] [i 1]
-12-29 03:01:15.965   549   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=189, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:15.965   549   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=189, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:15.965   549   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=189, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:15.965   549   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=189, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:15.984  1192  1192 I ContentCaptureHelper: Setting logging level to DEBUG
-12-29 03:01:15.984  1192  1192 D ContentCaptureManager: setFlushViewTreeAppearingEventDisabled(): setting to false
-12-29 03:01:15.984  1192  1192 D ContentCaptureManager: updateWindowAttributes(): window flags=-2137980672
-12-29 03:01:15.995  1903  1903 I ImeTracker: com.google.android.googlequicksearchbox:search:28f29f53: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
-12-29 03:01:15.995  7112  7175 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:0 and remote module com.google.android.gms.providerinstaller.dynamite:0
-12-29 03:01:15.995  7112  7175 W ProviderInstaller: Failed to load providerinstaller module: No acceptable module com.google.android.gms.providerinstaller.dynamite found. Local version is 0 and remote version is 0.
-12-29 03:01:15.996  1903  1903 I ImeTracker: com.google.android.googlequicksearchbox:search:28f29f53: onFailed at PHASE_CLIENT_VIEW_SERVED
-12-29 03:01:16.004  1192  1192 D ContentCaptureManager: updateWindowAttributes(): window flags=-2137980672
-12-29 03:01:16.023   909   973 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e351f53
-12-29 03:01:16.025   549  2770 W InputManager-JNI: Input channel object '1efe550 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
-12-29 03:01:16.029  1192  1232 I ImeTracker: com.google.android.apps.nexuslauncher:ffae8d1: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
-12-29 03:01:16.029  1192  1232 I ImeTracker: com.google.android.apps.nexuslauncher:ffae8d1: onFailed at PHASE_CLIENT_VIEW_SERVED
-12-29 03:01:16.064  7112  7175 D nativeloader: Configuring clns-9 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
-12-29 03:01:16.080  1903  1903 I ImeTracker: com.google.android.googlequicksearchbox:search:737071e5: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
-12-29 03:01:16.080  1903  1903 I ImeTracker: com.google.android.googlequicksearchbox:search:737071e5: onFailed at PHASE_CLIENT_VIEW_SERVED
-12-29 03:01:16.097  1903  1903 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@7dfc16f
-12-29 03:01:16.099  1192  1232 I ImeTracker: com.google.android.apps.nexuslauncher:7ba42dab: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
-12-29 03:01:16.099  1192  1232 I ImeTracker: com.google.android.apps.nexuslauncher:7ba42dab: onFailed at PHASE_CLIENT_VIEW_SERVED
-12-29 03:01:16.099   549  1005 W InputManager-JNI: Input channel object 'd35f5c3 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
-12-29 03:01:16.104  1192  1192 W BcSmartspaceCard: No title view to update
-12-29 03:01:16.105  1192  1192 I BcSmartspaceCard: setFormattedContentDescription: text=null, iconDescription=null, contentDescription=null
-12-29 03:01:16.105  7112  7175 D nativeloader: Configuring clns-10 for other apk /system/framework/com.android.media.remotedisplay.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
-12-29 03:01:16.107  1903  1903 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@41f0a45
-12-29 03:01:16.108   549  1005 W InputManager-JNI: Input channel object '6a24b0c com.google.android.googlequicksearchbox/android.app.ContextImpl (client)' was disposed without first being removed with the input manager!
-12-29 03:01:16.117  7112  7175 D nativeloader: Configuring clns-11 for other apk /system/framework/com.android.location.provider.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
-12-29 03:01:16.121  7112  7175 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
-12-29 03:01:16.121  7112  7175 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
-12-29 03:01:16.133  1192  1192 D MainContentCaptureSession: Destroying session (ctx=com.google.android.apps.nexuslauncher.NexusLauncherActivity@652a623, id=-997859563) with 0 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false]
-12-29 03:01:16.141  7112  7175 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
-12-29 03:01:16.142  7112  7175 D nativeloader: Configuring product-clns-12 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib64:/system/product/lib64
-12-29 03:01:16.143  1192  1192 D TISBindHelper: TIS service connected
-12-29 03:01:16.152  1192  1192 D b/254119092: Set mActivity=com.google.android.apps.nexuslauncher.NexusLauncherActivity@442722
-12-29 03:01:16.152  1192  1192 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
-12-29 03:01:16.162  7112  7175 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
-12-29 03:01:16.195  1192  1215 W System  : A resource failed to call release.
-12-29 03:01:16.195  1192  1215 W System  : A resource failed to call release.
-12-29 03:01:16.195  1192  1215 W System  : A resource failed to call release.
-12-29 03:01:16.195  1192  1215 W System  : A resource failed to call release.
-12-29 03:01:16.195  1192  1215 W System  : A resource failed to call release.
-12-29 03:01:16.195  1192  1215 W System  : A resource failed to call release.
-12-29 03:01:16.225  7112  7175 V NativeCrypto: Registering com/google/android/gms/org/conscrypt/NativeCrypto's 295 native methods...
-12-29 03:01:16.241  7112  7175 W r.myclinic.demo: Accessing hidden method Ljava/security/spec/ECParameterSpec;->getCurveName()Ljava/lang/String; (unsupported, reflection, allowed)
-12-29 03:01:16.337  7112  7175 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
-12-29 03:01:16.366   549  2770 D ConnectivityService: requestNetwork for uid/pid:10192/7112 activeRequest: null callbackRequest: 190 [NetworkRequest [ REQUEST id=191, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-29 03:01:16.368   549   839 D ConnectivityService: NetReassign [191 : null → 103] [c 1] [a 0] [i 1]
-12-29 03:01:16.368   549   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=191, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:16.368   549   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=191, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:16.368   549   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=191, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:16.368   549   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=191, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:16.402  7112  7181 D TrafficStats: tagSocket(126) with statsTag=0xffffffff, statsUid=-1
-12-29 03:01:16.903   909   909 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
-12-29 03:01:16.910   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
-12-29 03:01:16.938   549  2770 D ConnectivityService: requestNetwork for uid/pid:10192/7112 activeRequest: null callbackRequest: 192 [NetworkRequest [ REQUEST id=193, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-29 03:01:16.939   549   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=193, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:16.940   549   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=193, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:16.940   549   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=193, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:16.940   549   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=193, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:16.940   549   839 D ConnectivityService: NetReassign [193 : null → 103] [c 0] [a 1] [i 1]
-12-29 03:01:16.940  7112  7175 W DynamiteModule: Local module descriptor class for com.google.android.gms.providerinstaller.dynamite not found.
-12-29 03:01:16.942  5998  6130 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
-12-29 03:01:16.943  7112  7175 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:0 and remote module com.google.android.gms.providerinstaller.dynamite:0
-12-29 03:01:16.943  7112  7175 W ProviderInstaller: Failed to load providerinstaller module: No acceptable module com.google.android.gms.providerinstaller.dynamite found. Local version is 0 and remote version is 0.
-12-29 03:01:16.945   549  1039 D ConnectivityService: requestNetwork for uid/pid:10192/7112 activeRequest: null callbackRequest: 194 [NetworkRequest [ REQUEST id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-29 03:01:16.946   549   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:16.947   549   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:16.947   549   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:16.947   549   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
-12-29 03:01:16.947   549   839 D ConnectivityService: NetReassign [195 : null → 103] [c 0] [a 1] [i 0]
-12-29 03:01:16.990  7112  7181 D TrafficStats: tagSocket(129) with statsTag=0xffffffff, statsUid=-1
-12-29 03:01:17.609  7112  7134 W r.myclinic.demo: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
-12-29 03:01:17.609  7112  7134 W r.myclinic.demo: Common causes for lock verification issues are non-optimized dex code
-12-29 03:01:17.609  7112  7134 W r.myclinic.demo: and incorrect proguard optimizations.
-12-29 03:01:17.609  7112  7134 W r.myclinic.demo: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
-12-29 03:01:17.610  7112  7134 W r.myclinic.demo: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
-12-29 03:01:17.610  7112  7134 W r.myclinic.demo: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
-12-29 03:01:17.610  7112  7134 W r.myclinic.demo: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
-12-29 03:01:18.371  7112  7126 I OpenGLRenderer: Davey! duration=702ms; Flags=0, FrameTimelineVsyncId=51831, IntendedVsync=348868961065, Vsync=349118961055, InputEventId=0, HandleInputStart=349119416628, AnimationStart=349119418821, PerformTraversalsStart=349119419983, DrawStart=349182640638, FrameDeadline=348885627731, FrameInterval=349119231703, FrameStartTime=16666666, SyncQueued=349198550656, SyncStart=349198608262, IssueDrawCommandsStart=349198664666, SwapBuffers=349498430080, FrameCompleted=349571432805, DequeueBufferDuration=2915, QueueBufferDuration=188922, GpuCompleted=349571432805, SwapBuffersCompleted=349568236060, DisplayPresentTime=0, CommandSubmissionCompleted=349498430080,
-12-29 03:01:18.403   909   975 D SplashScreenView: Build android.window.SplashScreenView{4cb7aa2 V.E...... ......ID 0,0-0,0}
-12-29 03:01:18.403   909   975 D SplashScreenView: Icon: view: null drawable: null size: 0
-12-29 03:01:18.403   909   975 D SplashScreenView: Branding: view: android.view.View{54cc333 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
-12-29 03:01:18.406  7112  7112 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31cb82c in: PAUSED
-12-29 03:01:18.407  7112  7112 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@31cb82c
-12-29 03:01:18.411   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
-12-29 03:01:18.416   358   358 D Zygote  : Forked child process 7188
-12-29 03:01:18.458  7188  7188 I linic.demo.test: Late-enabling -Xcheck:jni
-12-29 03:01:18.511  7188  7188 I linic.demo.test: Using CollectorTypeCC GC.
-12-29 03:01:18.511  7188  7188 W linic.demo.test: Unexpected CPU variant for x86: x86_64.
-12-29 03:01:18.511  7188  7188 W linic.demo.test: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
-12-29 03:01:18.531   435   451 I adbd    : jdwp connection from 7188
-12-29 03:01:18.547  7188  7188 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10193; state: ENABLED
-12-29 03:01:18.548  7188  7188 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10193; state: ENABLED
-12-29 03:01:18.557  7188  7188 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
-12-29 03:01:18.565  7188  7188 D nativeloader: Configuring clns-6 for other apk /system/framework/android.test.mock.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/data/app/~~79tdpPqk3MDxFOYKgoT_Mw==/com.drbadr.myclinic.demo.test-ZhA5zuVdwqqL6ErPQjqHMA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.drbadr.myclinic.demo.test
-12-29 03:01:18.566  7188  7188 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
-12-29 03:01:18.570  7188  7188 D nativeloader: Configuring clns-7 for other apk /system/framework/android.test.runner.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/data/app/~~79tdpPqk3MDxFOYKgoT_Mw==/com.drbadr.myclinic.demo.test-ZhA5zuVdwqqL6ErPQjqHMA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.drbadr.myclinic.demo.test
-12-29 03:01:18.570  7188  7188 W ziparchive: Unable to open '/data/app/~~79tdpPqk3MDxFOYKgoT_Mw==/com.drbadr.myclinic.demo.test-ZhA5zuVdwqqL6ErPQjqHMA==/base.dm': No such file or directory
-12-29 03:01:18.570  7188  7188 W ziparchive: Unable to open '/data/app/~~79tdpPqk3MDxFOYKgoT_Mw==/com.drbadr.myclinic.demo.test-ZhA5zuVdwqqL6ErPQjqHMA==/base.dm': No such file or directory
-12-29 03:01:18.614  7188  7188 D nativeloader: Configuring clns-8 for other apk /data/app/~~79tdpPqk3MDxFOYKgoT_Mw==/com.drbadr.myclinic.demo.test-ZhA5zuVdwqqL6ErPQjqHMA==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~79tdpPqk3MDxFOYKgoT_Mw==/com.drbadr.myclinic.demo.test-ZhA5zuVdwqqL6ErPQjqHMA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.drbadr.myclinic.demo.test
-12-29 03:01:18.627  7188  7188 V GraphicsEnvironment: Currently set values for:
-12-29 03:01:18.627  7188  7188 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
-12-29 03:01:18.627  7188  7188 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
-12-29 03:01:18.627  7188  7188 V GraphicsEnvironment: ANGLE GameManagerService for com.drbadr.myclinic.demo.test: false
-12-29 03:01:18.627  7188  7188 V GraphicsEnvironment: com.drbadr.myclinic.demo.test is not listed in per-application setting
-12-29 03:01:18.627  7188  7188 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
-12-29 03:01:18.671  7188  7210 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
-12-29 03:01:18.679  7188  7210 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
-12-29 03:01:18.681  7188  7210 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
-12-29 03:01:18.725  5631  5693 D BtGatt.ScanManager: uid 10126 isForeground true scanMode -1
-12-29 03:01:18.725  5631  5693 D BtGatt.ScanManager: uid 10126 isForeground true scanMode -1
-12-29 03:01:18.726  7188  7188 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10193; state: DISABLED
-12-29 03:01:18.727  7188  7188 W OpenGLRenderer: Unknown dataspace 0
-12-29 03:01:18.881  7188  7208 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-29 03:01:19.083   156   156 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
-12-29 03:01:19.084  7188  7208 I Gralloc4: mapper 4.x is not supported
-12-29 03:01:19.281  5631  5693 D BtGatt.ScanManager: uid 10126 isForeground true scanMode -1
-12-29 03:01:19.281  5631  5693 D BtGatt.ScanManager: uid 10126 isForeground true scanMode -1
-12-29 03:01:19.288   549  1762 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
-12-29 03:01:19.289  1192  2381 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=69, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@5a2bed8
-12-29 03:01:19.291  7112  7112 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31cb82c in: STOPPED
-12-29 03:01:19.291  7112  7112 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@31cb82c
-12-29 03:01:19.314  1780  2121 I AiAiEcho: Predicting[0]:
-12-29 03:01:19.314  1780  2121 I AiAiEcho: EchoTargets:
-12-29 03:01:19.314  1780  2121 I AiAiEcho: Filtered by AiAi flag check:
-12-29 03:01:19.314  1780  2121 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
-12-29 03:01:19.321  1780  2121 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
-12-29 03:01:19.325  7112  7112 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31cb82c in: DESTROYED
-12-29 03:01:19.325  7112  7112 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
-12-29 03:01:19.332  7112  7112 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@a87cc89
-12-29 03:01:19.341   549  3160 W InputManager-JNI: Input channel object '606ac com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
-12-29 03:01:19.356  1903  1903 I A       : Constructor was called
-12-29 03:01:19.358  1903  1903 I A       : No savedInstanceState.
-12-29 03:01:19.358  1903  1903 I A       : makeRequest: subscribing to new source
-12-29 03:01:19.359  1903  1903 I A       : OnCreate Was Called
-12-29 03:01:19.359  1903  1903 I A       : getMinusOnePromotion
-12-29 03:01:19.360  7112  7134 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@83b0ef]
-12-29 03:01:19.360  7112  7134 I TestRunner: finished: aBookingDeletedOnAnotherClientStopsBeingOfferedHere(com.drbadr.myclinic.LiveRefreshTest)
+12-29 03:27:30.294  8282  8304 I TestRunner: started: aBookingDeletedOnAnotherClientStopsBeingOfferedHere(com.drbadr.myclinic.LiveRefreshTest)
+12-29 03:27:30.316  8282  8304 W FileTestStorage: Output properties is not supported.
+12-29 03:27:30.319  8282  8304 I Tracing : Tracer added: class androidx.test.platform.tracing.AndroidXTracer
+12-29 03:27:30.325  8282  8282 D EventInjectionStrategy: Creating injection strategy with input manager.
+12-29 03:27:30.325  8282  8282 W r.myclinic.demo: Accessing hidden method Landroid/hardware/input/InputManager;->getInstance()Landroid/hardware/input/InputManager; (unsupported, reflection, allowed)
+12-29 03:27:30.327  8282  8282 W r.myclinic.demo: Accessing hidden method Landroid/hardware/input/InputManager;->injectInputEvent(Landroid/view/InputEvent;I)Z (unsupported, reflection, allowed)
+12-29 03:27:30.327  8282  8282 W r.myclinic.demo: Accessing hidden field Landroid/hardware/input/InputManager;->INJECT_INPUT_EVENT_MODE_WAIT_FOR_FINISH:I (unsupported, reflection, allowed)
+12-29 03:27:30.331  8282  8282 W r.myclinic.demo: Accessing hidden method Landroid/os/MessageQueue;->next()Landroid/os/Message; (unsupported, reflection, allowed)
+12-29 03:27:30.331  8282  8282 W r.myclinic.demo: Accessing hidden field Landroid/os/MessageQueue;->mMessages:Landroid/os/Message; (unsupported, reflection, allowed)
+12-29 03:27:30.331  8282  8282 W r.myclinic.demo: Accessing hidden method Landroid/os/Message;->recycleUnchecked()V (unsupported, reflection, allowed)
+12-29 03:27:30.332  8282  8304 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.EspressoLink@afb03ff]
+12-29 03:27:30.345  8282  8304 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-29 03:27:30.368   914   967 D SplashScreenView: Build android.window.SplashScreenView{10dbfdc V.E...... ......ID 0,0-0,0}
+12-29 03:27:30.368   914   967 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-29 03:27:30.368   914   967 D SplashScreenView: Branding: view: android.view.View{377e8e5 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-29 03:27:30.409   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-29 03:27:30.507  8282  8282 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c8d09fc in: PRE_ON_CREATE
+12-29 03:27:30.507  8282  8282 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-29 03:27:30.524  8282  8324 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-29 03:27:30.534  1186  1864 D EGL_emulation: app_time_stats: avg=1619.77ms min=1619.77ms max=1619.77ms count=1
+12-29 03:27:30.563  8282  8282 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c8d09fc in: CREATED
+12-29 03:27:30.563  8282  8282 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@c8d09fc
+12-29 03:27:30.564  8282  8282 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c8d09fc in: STARTED
+12-29 03:27:30.565  8282  8282 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@c8d09fc
+12-29 03:27:30.566  8282  8324 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-29 03:27:30.567  8282  8324 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-29 03:27:30.631  8282  8282 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c8d09fc in: RESUMED
+12-29 03:27:30.631   545  8325 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-29 03:27:30.634  8282  8282 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@c8d09fc
+12-29 03:27:30.642  8282  8282 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-29 03:27:30.643  8282  8282 W OpenGLRenderer: Unknown dataspace 0
+12-29 03:27:30.818   914  1003 D EGL_emulation: app_time_stats: avg=4287.03ms min=38.42ms max=20930.67ms count=5
+12-29 03:27:30.963   914  1003 D EGL_emulation: app_time_stats: avg=2176.18ms min=31.18ms max=19160.46ms count=9
+12-29 03:27:30.963  8282  8321 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-29 03:27:31.054   158   158 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-29 03:27:31.058  8282  8321 I Gralloc4: mapper 4.x is not supported
+12-29 03:27:31.242   545   567 W ziparchive: Unable to open '/data/app/~~-7rA-sjNSt29xQf-81SvQg==/com.drbadr.myclinic.demo-W-a9wKB6ysdeoY6smMYtwQ==/base.dm': No such file or directory
+12-29 03:27:31.244   545   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo/androidx.activity.ComponentActivity for user 0: +893ms
+12-29 03:27:31.267  1186  2292 D OneSearchSuggestProvider: Shut down the binder channel
+12-29 03:27:31.268  1865  3398 I PBSessionCacheImpl: Deleted sessionId[8204155257660864] from persistence.
+12-29 03:27:31.271  1186  1236 I ImeTracker: com.google.android.apps.nexuslauncher:1ece8277: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-29 03:27:31.274  1865  2504 W SearchServiceCore: Abort, client detached.
+12-29 03:27:31.278  1186  1847 I IPCThreadState: oneway function results for code 2 on binder at 0x7ae593ea1fa0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-29 03:27:31.285   545  1879 I ImeTracker: com.google.android.apps.nexuslauncher:1ece8277: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 03:27:31.291   545  2460 I ImeTracker: com.drbadr.myclinic.demo:ba5466ba: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-29 03:27:31.291   545  2460 I ImeTracker: com.drbadr.myclinic.demo:ba5466ba: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 03:27:31.301  8282  8304 D TrafficStats: tagSocket(112) with statsTag=0xffffffff, statsUid=-1
+12-29 03:27:31.307  5759  5934 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-29 03:27:31.307  5759  5934 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-29 03:27:31.312  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-29 03:27:31.315  5759  5934 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-29 03:27:31.320  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-29 03:27:31.320  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.drbadr.myclinic.demo fieldId=0 fieldName=null extras=null}, false)
+12-29 03:27:31.321  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-29 03:27:31.348  5759  5823 I FontLog : Pulling font file for id = 2, cache size = 1 [CONTEXT service_id=132 ]
+12-29 03:27:31.353  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-29 03:27:31.360  5759  5823 I FontLog : Pulling font file for id = 2, cache size = 1 [CONTEXT service_id=132 ]
+12-29 03:27:31.368  8282  8304 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app peer-client
+12-29 03:27:31.459   545  2068 D ConnectivityService: requestNetwork for uid/pid:10192/8282 activeRequest: null callbackRequest: 241 [NetworkRequest [ REQUEST id=242, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-29 03:27:31.473  8282  8338 W DynamiteModule: Local module descriptor class for com.google.android.gms.providerinstaller.dynamite not found.
+12-29 03:27:31.524   545   839 D ConnectivityService: NetReassign [242 : null → 103] [c 3] [a 2] [i 1]
+12-29 03:27:31.524   545   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=242, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:31.524   545   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=242, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:31.524   545   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=242, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:31.524   545   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=242, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:31.540  5759  5823 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-29 03:27:31.541  8282  8338 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:0 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-29 03:27:31.560  8282  8338 W ProviderInstaller: Failed to load providerinstaller module: No acceptable module com.google.android.gms.providerinstaller.dynamite found. Local version is 0 and remote version is 0.
+12-29 03:27:31.604  8282  8338 D nativeloader: Configuring clns-9 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-29 03:27:31.613  8282  8338 D nativeloader: Configuring clns-10 for other apk /system/framework/com.android.media.remotedisplay.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-29 03:27:31.617   914   965 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@5b27647
+12-29 03:27:31.619   545  2068 W InputManager-JNI: Input channel object '6838de0 Splash Screen com.drbadr.myclinic.demo (client)' was disposed without first being removed with the input manager!
+12-29 03:27:31.622  8282  8338 D nativeloader: Configuring clns-11 for other apk /system/framework/com.android.location.provider.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-29 03:27:31.632  8282  8338 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-29 03:27:31.633  8282  8338 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-29 03:27:31.652  5849  5849 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.pay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-29 03:27:31.653  8282  8338 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-29 03:27:31.654  8282  8338 D nativeloader: Configuring product-clns-12 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib64:/system/product/lib64
+12-29 03:27:31.686  8282  8338 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-29 03:27:31.762  8282  8338 V NativeCrypto: Registering com/google/android/gms/org/conscrypt/NativeCrypto's 295 native methods...
+12-29 03:27:31.786  8282  8338 W r.myclinic.demo: Accessing hidden method Ljava/security/spec/ECParameterSpec;->getCurveName()Ljava/lang/String; (unsupported, reflection, allowed)
+12-29 03:27:31.893   914  1003 D EGL_emulation: app_time_stats: avg=122.93ms min=11.53ms max=588.72ms count=8
+12-29 03:27:31.908   914   914 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-29 03:27:31.937  8282  8338 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
+12-29 03:27:31.965   914  1003 D EGL_emulation: app_time_stats: avg=46.20ms min=1.54ms max=156.71ms count=16
+12-29 03:27:32.000   545  2460 D ConnectivityService: requestNetwork for uid/pid:10192/8282 activeRequest: null callbackRequest: 243 [NetworkRequest [ REQUEST id=244, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-29 03:27:32.010   545   839 D ConnectivityService: NetReassign [244 : null → 103] [c 0] [a 2] [i 1]
+12-29 03:27:32.010   545   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=244, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:32.010   545   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=244, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:32.010   545   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=244, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:32.010   545   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=244, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:32.212  8282  8345 D TrafficStats: tagSocket(127) with statsTag=0xffffffff, statsUid=-1
+12-29 03:27:32.857   545  2460 D ConnectivityService: requestNetwork for uid/pid:10192/8282 activeRequest: null callbackRequest: 245 [NetworkRequest [ REQUEST id=246, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-29 03:27:32.860  8282  8338 W DynamiteModule: Local module descriptor class for com.google.android.gms.providerinstaller.dynamite not found.
+12-29 03:27:32.864   545   839 D ConnectivityService: NetReassign [246 : null → 103] [c 0] [a 1] [i 1]
+12-29 03:27:32.864   545   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=246, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:32.865   545   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=246, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:32.865   545   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=246, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:32.865   545   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=246, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:32.866  5759  5823 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+12-29 03:27:32.869  8282  8338 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:0 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-29 03:27:32.869  8282  8338 W ProviderInstaller: Failed to load providerinstaller module: No acceptable module com.google.android.gms.providerinstaller.dynamite found. Local version is 0 and remote version is 0.
+12-29 03:27:32.879   545  2460 D ConnectivityService: requestNetwork for uid/pid:10192/8282 activeRequest: null callbackRequest: 247 [NetworkRequest [ REQUEST id=248, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-29 03:27:32.885   545   832 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=248, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:32.885   545   832 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=248, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:32.885   545   832 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=248, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:32.885   545   839 D ConnectivityService: NetReassign [248 : null → 103] [c 0] [a 3] [i 0]
+12-29 03:27:32.888   545   832 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=248, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.drbadr.myclinic.demo UnderlyingNetworks: Null] ]
+12-29 03:27:32.971  8282  8345 D TrafficStats: tagSocket(129) with statsTag=0xffffffff, statsUid=-1
+12-29 03:27:32.974   914  1003 D EGL_emulation: app_time_stats: avg=12.86ms min=1.32ms max=28.93ms count=53
+12-29 03:27:33.655  8282  8304 W r.myclinic.demo: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-29 03:27:33.655  8282  8304 W r.myclinic.demo: Common causes for lock verification issues are non-optimized dex code
+12-29 03:27:33.655  8282  8304 W r.myclinic.demo: and incorrect proguard optimizations.
+12-29 03:27:33.655  8282  8304 W r.myclinic.demo: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-29 03:27:33.655  8282  8304 W r.myclinic.demo: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-29 03:27:33.655  8282  8304 W r.myclinic.demo: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-29 03:27:33.655  8282  8304 W r.myclinic.demo: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-29 03:27:34.407  8282  8282 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c8d09fc in: PAUSED
+12-29 03:27:34.407  8282  8282 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@c8d09fc
+12-29 03:27:34.416  4480  4587 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-29 03:27:34.429   357   357 D Zygote  : Forked child process 8352
+12-29 03:27:34.431   914   967 D SplashScreenView: Build android.window.SplashScreenView{207db72 V.E...... ......ID 0,0-0,0}
+12-29 03:27:34.431   914   967 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-29 03:27:34.431   914   967 D SplashScreenView: Branding: view: android.view.View{e615bc3 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-29 03:27:34.460   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-29 03:27:34.478  8352  8352 I linic.demo.test: Late-enabling -Xcheck:jni
+12-29 03:27:34.539  8352  8352 I linic.demo.test: Using CollectorTypeCC GC.
+12-29 03:27:34.539  8352  8352 W linic.demo.test: Unexpected CPU variant for x86: x86_64.
+12-29 03:27:34.539  8352  8352 W linic.demo.test: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-29 03:27:34.584   914  1003 D EGL_emulation: app_time_stats: avg=2691.04ms min=2691.04ms max=2691.04ms count=1
+12-29 03:27:34.594   442   451 I adbd    : jdwp connection from 8352
+12-29 03:27:34.622  8352  8352 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10193; state: ENABLED
+12-29 03:27:34.626  8352  8352 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10193; state: ENABLED
+12-29 03:27:34.656  8352  8352 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-29 03:27:34.656  1186  1205 W System  : A resource failed to call release.
+12-29 03:27:34.656  1186  1205 W System  : A resource failed to call release.
+12-29 03:27:34.656  1186  1205 W System  : A resource failed to call release.
+12-29 03:27:34.657  1186  1205 W System  : A resource failed to call release.
+12-29 03:27:34.661  8352  8352 D nativeloader: Configuring clns-6 for other apk /system/framework/android.test.mock.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/data/app/~~LsbeMzR6aKl13nAYoTy1Nw==/com.drbadr.myclinic.demo.test-sqpYHHh1PDAKqE0gU083Mg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.drbadr.myclinic.demo.test
+12-29 03:27:34.662  8352  8352 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-29 03:27:34.664  8352  8352 D nativeloader: Configuring clns-7 for other apk /system/framework/android.test.runner.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/data/app/~~LsbeMzR6aKl13nAYoTy1Nw==/com.drbadr.myclinic.demo.test-sqpYHHh1PDAKqE0gU083Mg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.drbadr.myclinic.demo.test
+12-29 03:27:34.668  8352  8352 W ziparchive: Unable to open '/data/app/~~LsbeMzR6aKl13nAYoTy1Nw==/com.drbadr.myclinic.demo.test-sqpYHHh1PDAKqE0gU083Mg==/base.dm': No such file or directory
+12-29 03:27:34.668  8352  8352 W ziparchive: Unable to open '/data/app/~~LsbeMzR6aKl13nAYoTy1Nw==/com.drbadr.myclinic.demo.test-sqpYHHh1PDAKqE0gU083Mg==/base.dm': No such file or directory
+12-29 03:27:34.719  8352  8352 D nativeloader: Configuring clns-8 for other apk /data/app/~~LsbeMzR6aKl13nAYoTy1Nw==/com.drbadr.myclinic.demo.test-sqpYHHh1PDAKqE0gU083Mg==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~LsbeMzR6aKl13nAYoTy1Nw==/com.drbadr.myclinic.demo.test-sqpYHHh1PDAKqE0gU083Mg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.drbadr.myclinic.demo.test
+12-29 03:27:34.737  8352  8352 V GraphicsEnvironment: Currently set values for:
+12-29 03:27:34.737  8352  8352 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-29 03:27:34.737  8352  8352 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-29 03:27:34.740  8352  8352 V GraphicsEnvironment: ANGLE GameManagerService for com.drbadr.myclinic.demo.test: false
+12-29 03:27:34.740  8352  8352 V GraphicsEnvironment: com.drbadr.myclinic.demo.test is not listed in per-application setting
+12-29 03:27:34.741  8352  8352 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-29 03:27:34.757   914   914 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 03:27:34.785  8352  8373 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-29 03:27:34.787  8352  8373 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-29 03:27:34.788  8352  8373 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-29 03:27:34.907  8352  8352 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10193; state: DISABLED
+12-29 03:27:34.910  8352  8352 W OpenGLRenderer: Unknown dataspace 0
+12-29 03:27:34.969   914  1003 D EGL_emulation: app_time_stats: avg=90.76ms min=5.74ms max=1392.99ms count=21
+12-29 03:27:34.976  5352  5425 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 03:27:34.976  5352  5425 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 03:27:35.083  8352  8371 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-29 03:27:35.212   158   158 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-29 03:27:35.215  8352  8371 I Gralloc4: mapper 4.x is not supported
+12-29 03:27:35.446   545   567 W ziparchive: Unable to open '/data/app/~~LsbeMzR6aKl13nAYoTy1Nw==/com.drbadr.myclinic.demo.test-sqpYHHh1PDAKqE0gU083Mg==/base.dm': No such file or directory
+12-29 03:27:35.450   545   567 I ActivityTaskManager: Displayed com.drbadr.myclinic.demo.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity for user 0: +1s63ms
+12-29 03:27:35.458   423   423 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-29 03:27:35.474   545  1738 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-29 03:27:35.478  8282  8282 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c8d09fc in: STOPPED
+12-29 03:27:35.479  8282  8282 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@c8d09fc
+12-29 03:27:35.484  1186  2292 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=133, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@6b02d4b
+12-29 03:27:35.490  1756  2216 I AiAiEcho: Predicting[0]:
+12-29 03:27:35.490  1756  2216 I AiAiEcho: EchoTargets:
+12-29 03:27:35.490  1756  2216 I AiAiEcho: Filtered by AiAi flag check:
+12-29 03:27:35.490  1756  2216 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-29 03:27:35.491  1756  2216 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-29 03:27:35.519  8282  8282 D LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@c8d09fc in: DESTROYED
+12-29 03:27:35.519  8282  8282 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-29 03:27:35.520  8282  8282 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8789519
+12-29 03:27:35.549   545  2061 W InputManager-JNI: Input channel object '6872c3c com.drbadr.myclinic.demo/androidx.activity.ComponentActivity (client)' was disposed without first being removed with the input manager!
+12-29 03:27:35.600  8282  8304 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.EspressoLink@afb03ff]
+12-29 03:27:35.604  8282  8304 I TestRunner: finished: aBookingDeletedOnAnotherClientStopsBeingOfferedHere(com.drbadr.myclinic.LiveRefreshTest)
