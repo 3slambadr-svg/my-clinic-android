@@ -990,7 +990,16 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
         // «شيل منها الرئيسية · الحجوزات · المرضي · التقارير» — «اللي انا قولته شيله
         // والباقي سيبه»). الأربعة دول في الشريط السفلي أصلًا، ووجودهم مرتين في نفس
         // الشاشة كان بيلخبطه. التنقّل ليهم زي ما هو من الشريط.
+        // **المنيو كامل تاني** (٢٩/١٢): كان اتشال منه الرئيسية والحجوزات والمرضى
+        // والتقارير بأمر سابق، والدكتور رجع قال «في حاجات انت شلتها من هنا رجعها
+        // تاني» وبعت صورة الدرج القديم بالـ١١ صف. الترتيب هو ترتيب القديم بالحرف،
+        // والجديد (سجل الأخطاء · الإعدادات · الوضع النهاري) في الآخر زي ما هو.
+        DrawerRow(state, Route.Home, R.drawable.ic_home, "الرئيسية", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Bookings, R.drawable.ic_bookings, "الحجوزات", onPick, labelsAlpha = labelsAlpha)
+        DrawerRow(state, Route.Patients, R.drawable.ic_patients, "المرضى", onPick, labelsAlpha = labelsAlpha)
         if (allowed("accounts")) DrawerRow(state, Route.Accounts, R.drawable.ic_wallet, "الحسابات", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("accounts")) DrawerRow(state, Route.AccountsToday, R.drawable.ic_wallet, "حسابات النهاردة", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("accounts")) DrawerRow(state, Route.Payments, R.drawable.ic_payments, "المدفوعات", onPick, labelsAlpha = labelsAlpha)
         if (allowed("expenses")) DrawerRow(state, Route.Expenses, R.drawable.ic_receipt, "المصروفات", onPick, labelsAlpha = labelsAlpha)
         // شارة النواقص على «مستلزمات العيادة» في يوم الطلب بس — زي `supplyNavBadgeHTML`
         // في الصفحة (app.js:4432). نفس العد اللي الشاشة بتعرضه: اللي حالته «محتاج».
@@ -1008,6 +1017,7 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
             badge = suppliesDue, labelsAlpha = labelsAlpha
         )
         if (allowed("prescribe")) DrawerRow(state, Route.Prescriptions, R.drawable.ic_rx, "الروشتات", onPick, labelsAlpha = labelsAlpha)
+        if (allowed("reports")) DrawerRow(state, Route.Reports, R.drawable.ic_chart, "التقارير", onPick, labelsAlpha = labelsAlpha)
         // LocalContext.current قراية composable، مش تنفع جوه remember — فبتتقرا بره
         val ctx = LocalContext.current
         val unread = remember(state.revision, AlertSignal.version) { AlertLog.unread(ctx).size }
@@ -1063,9 +1073,24 @@ fun DrawerBody(state: AppState, labelsAlpha: Float = 1f, onPick: (Route) -> Unit
                 )
             }
         }
-        // «اقفل الآن» و«خروج» اتشالوا من الدرج بأمره (28/12 23:24: «في كلمة اقفل
-        // الآن وخروج برضو هنا شيلهم»). الوظيفتين زي ما هما وطريقهما باقي في
-        // الإعدادات: «اقفل الآن» (`SettingsPage.kt:479`) و«تسجيل الخروج»
-        // (`SettingsPage.kt:137`). اللي اتشال هو المكان المكرر، مش الوظيفة.
+        // **«اقفل الآن» و«خروج» رجعوا** (٢٩/١٢): الدكتور طلبهم بنفس الصورة القديمة
+        // بعد ما كان طلب شيلهم (٢٨/١٢ ٢٣:٢٤). نفس الصفين بالحرف اللي كانوا هنا:
+        // القفل بيقفل ويودّي الرئيسية، والخروج بيسجّل خروج ويودّي الرئيسية.
+        Row(
+            Modifier.fillMaxWidth().clickable { state.lockNow(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            LineIcon(R.drawable.ic_logout, 23, p.muted)
+            Text("اقفل الآن", style = TextStyle(fontSize = TS.drawerItem, color = p.text))
+        }
+        Row(
+            Modifier.fillMaxWidth().clickable { state.signOut(); onPick(Route.Home) }.padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            LineIcon(R.drawable.ic_logout, 23, p.danger)
+            Text("خروج", style = TextStyle(fontSize = TS.drawerItem, color = p.danger))
+        }
     }
 }
