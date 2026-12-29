@@ -139,16 +139,48 @@ class TwoDevicesTest {
             )
         }
         val repo = FirestoreRepo(UID, readOnly = false)
-        // نفس السبب: من غير الكولباك مفيش مستمع، والنافذة تطلع -1 بحكم الهارنس.
-        repo.onLiveChange = { }
+        // **المستمع بيتفتح لما `onLiveChange` يبقى مش null** (`attachLive` بترجع فورًا
+        // لو null). المستودع العريان ده كان بيقيس من غير ولا مستمع، فالرقم كان `-1`
+        // بحكم الهارنس مش بحكم التطبيق (٢٩/١٢، مرتين).
+        repo.onLiveChange = {}
         val latch = CountDownLatch(1)
         repo.loadAll { _, _ -> latch.countDown() }
         latch.await(45, TimeUnit.SECONDS)
+        check(repo.liveAttached()) { "المستمعين مافتحوش — الرقم مالوش معنى" }
+        // ---- تشخيص ٢٩/١٢: إيه اللي المستمع متسجل عليه، وهل بيرد أصلًا ----
+        // السؤال اللي الرقم `-1` مابيردش عليه: المستمع فتح (الفحص فوق عدّى) والنافذة
+        // لسه -1. فبنسجل تلات حاجات: الاستعلام اللي التطبيق بناه (الحقل والحد واليوم)،
+        // وكل لقطة بتوصل لمستمع تحكّم على نفس الاستعلام وبنفس نسخة فايرستور، وهل
+        // الدفعة وصلت السيرفر أصلًا.
+        val day = LocalDate.now()
+        val bound = day.minusDays(7).toString()
+        val control = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val controlReg = FirebaseFirestore.getInstance()
+            .collection("clinics").document("main2").collection("payments")
+            .whereGreaterThanOrEqualTo("date", bound)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    control.add("ERR:" + (err.message ?: ""))
+                } else {
+                    control.add("snap:" + (snap?.documents?.size ?: -1) +
+                        (snap?.documents?.joinToString(",") { it.id + "@" + (it.get("date") ?: "?") }?.let { "[" + it + "]" } ?: ""))
+                }
+            }
         val started = System.currentTimeMillis()
         runCatching {
             Tasks.await(
                 clinic.collection("payments").document("pay-window")
-                    .set(mapOf("patientId" to patient, "amount" to 150.0, "method" to "كاش", "at" to now, "createdAt" to now)),
+                    .set(
+                        mapOf(
+                            "patientId" to patient, "amount" to 150.0, "method" to "كاش",
+                            // `date` مش تزيين: نافذة الدفعات في التطبيق بتستعلم
+                            // `whereGreaterThanOrEqualTo("date", …)`، ومستند بلا `date`
+                            // مستحيل يرجع من المستمع — فالرقم كان `-1` بحكم المستند
+                            // اللي الهارنس كتبه، مش بحكم التطبيق (٢٩/١٢).
+                            "date" to LocalDate.now().toString(),
+                            "at" to now, "createdAt" to now
+                        )
+                    ),
                 10, TimeUnit.SECONDS
             )
         }
@@ -160,9 +192,41 @@ class TwoDevicesTest {
             }
             Thread.sleep(20)
         }
+        val serverHas = runCatching {
+            Tasks.await(clinic.collection("payments").document("pay-window").get(), 10, TimeUnit.SECONDS).exists()
+        }.getOrDefault(false)
+        runCatching { controlReg.remove() }
+        // **قناة تانية للتشخيص.** الملف اللي السكربت بيسحبه طلع فيه سطر النافذة بس في
+        // رنّين متتاليين، فالسطور مش بتوصل. اللوجكات بتتسحب لكل تست بالاسم، فبنكتب
+        // نفس السطور هناك كمان — والقناة اللي توصل هي اللي هتتحاكم.
+        runCatching {
+            android.util.Log.w(
+                "TwoDevices",
+                "diag day=" + day + " bound=" + bound + " attached=" + repo.liveAttached() +
+                    " server_has=" + serverHas + " control=" + control.joinToString("|") +
+                    " mirror=" + runCatching {
+                        repo.paymentsOf(patient).joinToString(",") { it.id + ":" + it.amount }
+                    }.getOrDefault("ERR") +
+                    " balance=" + runCatching { repo.balance(patient) }.getOrDefault(-1.0)
+            )
+        }
         runCatching {
             val dir = File(ctx.filesDir, "stress").apply { mkdirs() }
-            File(dir, "two-devices-window.txt").writeText("live_refresh_window_ms=" + window + "\n")
+            // **التشخيص في نفس الملف اللي السكربت بيسحبه.** `two-devices-diag.txt` لوحده
+            // مااتسحبش خالص في رن 52426993036 — السكربت بيسحب أسماء بعينها، والملف
+            // الجديد مكانش فيها، فالتشخيص كله ضاع مع الرن.
+            File(dir, "two-devices-window.txt").writeText("live_refresh_window_ms=" + window + "\n" +
+                buildString {
+                    appendLine("day=" + day + " bound=" + bound + " field=date limit=2000")
+                    appendLine("listener_attached=" + repo.liveAttached())
+                    appendLine("server_has_payment=" + serverHas)
+                    appendLine("control_events=" + control.joinToString(" | "))
+                    appendLine("mirror_payments=" + runCatching {
+                        repo.paymentsOf(patient).joinToString(",") { it.id + ":" + it.amount }
+                    }.getOrDefault("ERR"))
+                    appendLine("balance=" + runCatching { repo.balance(patient) }.getOrDefault(-1.0))
+                }
+            )
         }
         return window
     }
@@ -207,11 +271,15 @@ class TwoDevicesTest {
             paymentsOnServer() == 0
         )
 
+        // النافذة الأول، وقبل أي سباق: قد إيه التطبيق المفتوح بياخد لحد ما يشوف دفعة
+        // الجهاز التاني. الرقم ده مستقل عن نتيجة السباق، وهو اللي بيقول السباق ده
+        // نظري ولا حقيقي.
+        val window = measureWindowMs()
+
         // الدكتور بيفتح التطبيق: بيقرا 300 على المريض.
         val repo = FirestoreRepo(UID, readOnly = false)
-        // **مش سطر زيادة**: `attachLive` بترجع فورًا لو `onLiveChange` فاضية
-        // (`FirestoreRepo.kt:188`)، فمستودع من غير الكولباك ده بيفضل بلا مستمع خالص —
-        // والاختبار يقول «الشاشة ماشافتش» وهو اللي ماعندهاش مستمع أصلًا.
+        // من غير الكولباك مفيش مستمع خالص (`attachLive` بترجع فورًا لو null)، فالشاشة
+        // اللي الاختبار بيقيس عليها مالهاش مستمع أصلًا — والنتيجة تبقى عن الهارنس.
         repo.onLiveChange = { }
         val latch = CountDownLatch(1)
         repo.loadAll { _, _ -> latch.countDown() }
@@ -234,6 +302,9 @@ class TwoDevicesTest {
                     .set(
                         mapOf(
                             "patientId" to PATIENT_ID, "amount" to AMOUNT, "method" to "كاش",
+                            // نفس السبب: العميل التاني بيكتب بنفس شكل التطبيق
+                            // (`FirestoreRepo.addPayment` بيكتب `date` يوم بصيغة ISO).
+                            "date" to today,
                             "at" to now, "createdAt" to now, "recordedBy" to "assistant"
                         )
                     ),
@@ -250,7 +321,6 @@ class TwoDevicesTest {
         awaitTrue(20_000) { paymentsOnServer() >= 1 }
 
         val count = paymentsOnServer()
-        val window = measureWindowMs()
         assertEquals(
             "المريض دفع 300 مرة واحدة، والسيرفر عنده " + count + " دفعة. " +
                 "الجهاز التاني سجّل الدفعة والدكتور سجّل نفسها — " +
