@@ -196,6 +196,20 @@ class TwoDevicesTest {
             Tasks.await(clinic.collection("payments").document("pay-window").get(), 10, TimeUnit.SECONDS).exists()
         }.getOrDefault(false)
         runCatching { controlReg.remove() }
+        // **قناة تانية للتشخيص.** الملف اللي السكربت بيسحبه طلع فيه سطر النافذة بس في
+        // رنّين متتاليين، فالسطور مش بتوصل. اللوجكات بتتسحب لكل تست بالاسم، فبنكتب
+        // نفس السطور هناك كمان — والقناة اللي توصل هي اللي هتتحاكم.
+        runCatching {
+            android.util.Log.w(
+                "TwoDevices",
+                "diag day=" + day + " bound=" + bound + " attached=" + repo.liveAttached() +
+                    " server_has=" + serverHas + " control=" + control.joinToString("|") +
+                    " mirror=" + runCatching {
+                        repo.paymentsOf(patient).joinToString(",") { it.id + ":" + it.amount }
+                    }.getOrDefault("ERR") +
+                    " balance=" + runCatching { repo.balance(patient) }.getOrDefault(-1.0)
+            )
+        }
         runCatching {
             val dir = File(ctx.filesDir, "stress").apply { mkdirs() }
             // **التشخيص في نفس الملف اللي السكربت بيسحبه.** `two-devices-diag.txt` لوحده
