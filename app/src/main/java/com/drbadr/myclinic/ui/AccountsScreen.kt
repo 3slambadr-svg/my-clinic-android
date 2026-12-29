@@ -442,8 +442,13 @@ private fun BalanceLine(
             money.owed(row.balance),
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
+            // **اللي بيتبع مش مديون، فالرقم مايتلوّنش أحمر** (طلبه ٢٩/١٢ 19:21): السطر
+            // اللي فوق بيقول «بيتابع — مش مديونية» والرقم جنبه كان أحمر زي الدين،
+            // ومجموع المديونيات فوق مابيشملهوش. لون واحد للاتنين مش موجود: الرقم
+            // بيفضل ظاهر (هو فلوسه)، بس بحبر عادي — والحمرا للدين الحقيقي بس.
+            // `debt` في الكور بترجّع صفر للمتابعة، فصف المتأخرين (فوق) مايتشملهمش أصلاً.
             color = when {
-                row.balance > 0L -> MaterialTheme.colorScheme.error
+                row.balance > 0L && !row.openFollowUp -> MaterialTheme.colorScheme.error
                 row.balance < 0L -> MaterialTheme.colorScheme.primary
                 else -> MaterialTheme.colorScheme.onSurface
             }

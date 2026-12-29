@@ -80,7 +80,9 @@ fun PatientMoneyTiles(money: PatientMoney) {
     val due = money.balance > 0.001
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         MoneyTile(
-            label = "خدمات الزيارة الحالية",
+            // **العنوان بيقول اللي جواه.** الرقم ده `currentVisitNet` (الصافي بعد الخصم)،
+            // مش مجموع الخدمات — والعنوان القديم كان بيقول «خدمات».
+            label = "صافي الزيارة الحالية",
             // مريض ماعملش زيارة: الخانة بتقول «مفيش»، مش «0» ولا «مفيش زيارة» تحتها.
             value = if (money.hasVisits) Fmt.money(money.currentVisitNet) else NOTHING,
             hint = money.currentVisitDate?.let { Fmt.date(it) } ?: "مفيش زيارة",

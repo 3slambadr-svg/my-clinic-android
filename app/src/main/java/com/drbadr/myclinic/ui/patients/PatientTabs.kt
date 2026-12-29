@@ -119,7 +119,14 @@ fun PatientTabs(
                 // ومش عارف المريض اتعمل له إيه — والخدمة نفسها مش سر، سعرها هو السر.
                 // `VisitRow(v, showPrices = canSeeMoney)` بيرسم الاسم والتاريخ دايمًا،
                 // وبيشيل السعر والخصم و«زايد X» و«الخدمات X» لما الصلاحية مقفولة.
-                visits.forEach { v -> VisitRow(v, canSeeMoney, state.repo) }
+                // **الزيادة الحقيقية بس** — نفس قاعدة الكشف (`visitCreditLines`): زيارة
+                // صافيها صفر وعليها دفعة مش «زايد»، لأن الحساب لسه عليه فلوس. القايمة
+                // بتتحسب مرة واحدة للتاب، مش مرة لكل صف.
+                val creditVisits = if (canSeeMoney) {
+                    com.drbadr.myclinic.core.Money(state.repo).visitCreditLines(patient.id)
+                        .map { it.visitId }.toSet()
+                } else emptySet()
+                visits.forEach { v -> VisitRow(v, canSeeMoney, state.repo, creditVisits) }
                 // **مفيش سطر «زيادة مدفوعة»** (قراره ٢٩/١٢ 18:36). الأرقام زي ما هي،
                 // والسطر اللي كان بيسمّي الزيادة اتشال من هنا ومن ملف المريض.
             }
@@ -348,7 +355,12 @@ private fun Line(
  * `recItemsHTML` (البنود ثم الخصم) ونفس عمود السعر اللي بيحط «الخدمات X» تحت الصافي.
  */
 @Composable
-private fun VisitRow(v: Visit, showPrices: Boolean = true, repo: com.drbadr.myclinic.core.ClinicRepo? = null) {
+private fun VisitRow(
+    v: Visit,
+    showPrices: Boolean = true,
+    repo: com.drbadr.myclinic.core.ClinicRepo? = null,
+    creditVisits: Set<String> = emptySet()
+) {
     val pal = LocalPalette.current
     val items = visitItems(v)
     val disc = visitDiscount(v)
@@ -379,16 +391,16 @@ private fun VisitRow(v: Visit, showPrices: Boolean = true, repo: com.drbadr.mycl
                 // **«زايد X» قراره ٢٩/١٢**: عمود «الباقي» في الصفحة بيكتب الزيادة باسمها،
                 // وفي التطبيق السطر ده هو اللي بيقولها جنب الزيارة نفسها. «مسدد» و«فاضل»
                 // ليهم سطرهم في كشف الحساب، فمابيتكرروش هنا — اللي بيتقال هنا الزيادة بس.
-                if (repo != null) {
-                    val visitMoney = com.drbadr.myclinic.core.Money(repo).visitMoney(v)
-                    if (visitMoney.paid > visitMoney.net) {
-                        Text(
-                            com.drbadr.myclinic.core.Money(repo).visitStateText(v),
-                            style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
-                            fontWeight = FontWeight.Bold,
-                            color = pal.warn
-                        )
-                    }
+                // **«زايد X» بنفس قاعدة الكشف** (طلبه ٢٩/١٢ 19:21): السطر ده كان بيتكتب
+                // لما `paid > net` بس، فزيارة صافيها صفر وعليها دفعة ٦٠٠ كانت بتطلع
+                // «زايد ٦٠٠» والمريض لسه عليه فلوس — نفس الغلطة اللي اتشالت من الكشف.
+                if (repo != null && v.id in creditVisits) {
+                    Text(
+                        com.drbadr.myclinic.core.Money(repo).visitStateText(v),
+                        style = androidx.compose.ui.text.TextStyle(fontSize = TS.meta),
+                        fontWeight = FontWeight.Bold,
+                        color = pal.warn
+                    )
                 }
             }
         }
