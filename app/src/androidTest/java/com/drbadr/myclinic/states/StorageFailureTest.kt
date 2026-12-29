@@ -64,6 +64,16 @@ class StorageFailureTest {
         return out
     }
 
+    /** انتظار على شرط — الكلاس ده مابيرثش `ClinicStressBase` (مالوش Activity)، فبيدّي نفسه واحد. */
+    private fun awaitCondition(timeoutMs: Long, pollMs: Long = 150L, condition: () -> Boolean): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            if (condition()) return true
+            Thread.sleep(pollMs)
+        }
+        return condition()
+    }
+
     private fun shot(name: String): String? = runCatching {
         val bmp: Bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return null
         val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "stress").apply { mkdirs() }
