@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.drbadr.myclinic.states.AirplaneTest" tests="15" failures="6" errors="0" skipped="0" time="224.794" timestamp="2026-12-29T03:00:43" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="theRadioGoingOffKeepsTheScreenAndPutsThePaymentOnDisk" classname="com.drbadr.myclinic.states.AirplaneTest" time="19.494" />
+  <testcase name="everyScreenStillOpensWithAnimatorsDisabled" classname="com.drbadr.myclinic.states.AnimationsOffTest" time="21.902">
+    <failure>java.lang.AssertionError: الرجوع من ««المدفوعات» والحركة مقفولة» ماوصلش للرئيسية بعد 3 دوسات. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 2:57 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 2:57 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:76)
+at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:61)
+at com.drbadr.myclinic.states.AnimationsOffTest.everyScreenStillOpensWithAnimatorsDisabled(AnimationsOffTest.kt:76)
+</failure>
+  </testcase>
+  <testcase name="backFromEveryTabReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="15.148">
+    <failure>java.lang.AssertionError: الرجوع من «تاب «الحجوزات»» ماوصلش للرئيسية بعد 3 دوسات. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, الحجوزات, + حجز جديد, ‹ اليوم السابق, 29/12/2026, اليوم التالي ›, النهاردة, النهاردة · 29/12/2026, بحث بالاسم أو رقم الموبايل, 2 محجوز, 0 في الانتظار, 0 خلص, 2:57 ص, محجوز, كريم عبد الله, 0 ج.م, واتساب, 2:57 ص, محجوز, هدى فتحي, حساسية, 0 ج.م, واتساب, الرئيسية]
+at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:76)
+at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:61)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryTabReturnsHome(BackFromEveryScreenTest.kt:24)
+</failure>
+  </testcase>
+  <testcase name="backFromEveryDrawerScreenReturnsHome" classname="com.drbadr.myclinic.states.BackFromEveryScreenTest" time="14.296">
+    <failure>java.lang.AssertionError: الرجوع من ««المدفوعات»» ماوصلش للرئيسية بعد 3 دوسات. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 2:57 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 2:57 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:76)
+at com.drbadr.myclinic.states.StatesBase.backToHome$default(StatesBase.kt:61)
+at com.drbadr.myclinic.states.BackFromEveryScreenTest.backFromEveryDrawerScreenReturnsHome(BackFromEveryScreenTest.kt:37)
+</failure>
+  </testcase>
+  <testcase name="theCheckoutShowsThePriceList" classname="com.drbadr.myclinic.states.CheckoutServiceListTest" time="7.816" />
+  <testcase name="nightTurningOnWithTheBookingFormOpenKeepsItAndItsText" classname="com.drbadr.myclinic.states.DarkMidScreenTest" time="11.568" />
+  <testcase name="nightTurningOnWithThePaymentDialogOpenKeepsItAndItsAmount" classname="com.drbadr.myclinic.states.DarkMidScreenTest" time="15.752" />
+  <testcase name="savingANewDiscountActuallyRecordsIt" classname="com.drbadr.myclinic.states.EditMoneySaveTest" time="24.068">
+    <failure>java.lang.AssertionError: الحفظ ماقفلش الحوار (الزرار في Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)) — اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, ‹ رجوع, ملف المريض, تعديل البيانات, أحمد محمود, 01000000001, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 400 ج.م, 26/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 200 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, 📍 ابودره, كشف الحساب]
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.states.EditMoneySaveTest.savingANewDiscountActuallyRecordsIt(EditMoneySaveTest.kt:116)
+</failure>
+  </testcase>
+  <testcase name="savingShowsAReceiptThatIsNotEmpty" classname="com.drbadr.myclinic.states.EditMoneySaveTest" time="22.887" />
+  <testcase name="savingANewVisitPriceActuallyChangesIt" classname="com.drbadr.myclinic.states.EditMoneySaveTest" time="22.242">
+    <failure>java.lang.AssertionError: الحفظ ماقفلش الحوار (الزرار في Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)، الخانة كانت في Rect.fromLTRB(44.0, 676.0, 374.0, 830.0)). قبل: «400»، اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, ‹ رجوع, ملف المريض, تعديل البيانات, أحمد محمود, 01000000001, واتساب, تعديل الفلوس, مسح الملف بالكامل, خدمات الزيارة الحالية, 400 ج.م, 26/12/2026, متأخر من قبل, مفيش, إجمالي المبلغ على المريض, 200 ج.م, + زيارة / خدمة, + دفعة, + خصم, تعديل الفلوس, + متابعة, + روشتة, 📍 ابودره, كشف الحساب]
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.states.EditMoneySaveTest.savingANewVisitPriceActuallyChangesIt(EditMoneySaveTest.kt:85)
+</failure>
+  </testcase>
+  <testcase name="theMoneyEditorOpensWithThePatientsNumbers" classname="com.drbadr.myclinic.states.EditMoneyTest" time="8.31" />
+  <testcase name="rotationKeepsTheNewPatientDialogAndItsName" classname="com.drbadr.myclinic.states.RotationInDialogsTest" time="8.401" />
+  <testcase name="rotationKeepsTheExpenseDialogAndItsAmount" classname="com.drbadr.myclinic.states.RotationInDialogsTest" time="22.219">
+    <failure>java.lang.AssertionError: حوار «مصروف جديد» مافتحش (مفيش «حفظ»، و«إجمالي الشهر» لسه على الشاشة) — مفيش حاجة تتقاس. اللي دوسنا عليه: Rect.fromLTRB(39.0, 336.0, 408.0, 446.0). اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا, 600 ج.م, مستلزمات, 350 ج.م, آخر المصروفات, مستلزمات]
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at com.drbadr.myclinic.states.RotationInDialogsTest.rotationKeepsTheExpenseDialogAndItsAmount(RotationInDialogsTest.kt:84)
+</failure>
+  </testcase>
+  <testcase name="aFailedDiskWriteReachesThePaymentRow" classname="com.drbadr.myclinic.states.StorageFailureTest" time="2.796" />
+  <testcase name="theSamePaymentTakenOnBothDevicesIsChargedOnce" classname="com.drbadr.myclinic.states.TwoDevicesTest" time="5.634" />
+</testsuite>
