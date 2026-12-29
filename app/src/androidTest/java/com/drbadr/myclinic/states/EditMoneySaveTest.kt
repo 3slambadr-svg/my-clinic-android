@@ -71,6 +71,11 @@ class EditMoneySaveTest : StatesBase() {
         rule.waitForIdle()
 
         val save = rule.onAllNodes(hasTestTag("money_save")).onFirst()
+        // **`performScrollTo` مش تزيين**: في التشغيل اللي فات زرار «حفظ» كان مقاسه
+        // `Rect(0,0,0,0)` — العقدة في الشجرة وبرّه الشاشة تحت الطية، فالدوسة راحت
+        // على (0,0) والحوار ماقفلش. الدكتور بيسحب لحد الزرار؛ الاختبار بيسحب كمان.
+        runCatching { save.performScrollTo() }
+        rule.waitForIdle()
         val saveBounds = runCatching { save.fetchSemanticsNode().boundsInRoot.toString() }.getOrDefault("?")
         save.performClick()
         rule.waitForIdle()
@@ -101,10 +106,11 @@ class EditMoneySaveTest : StatesBase() {
         val newDiscount = rule.onAllNodes(hasTestTag("money_new_discount")).onFirst()
         newDiscount.performScrollTo().performTextReplacement("50")
         rule.waitForIdle()
-        val saveBounds = runCatching {
-            rule.onAllNodes(hasTestTag("money_save")).onFirst().fetchSemanticsNode().boundsInRoot.toString()
-        }.getOrDefault("?")
-        rule.onAllNodes(hasTestTag("money_save")).onFirst().performClick()
+        val saveNode = rule.onAllNodes(hasTestTag("money_save")).onFirst()
+        runCatching { saveNode.performScrollTo() }
+        rule.waitForIdle()
+        val saveBounds = runCatching { saveNode.fetchSemanticsNode().boundsInRoot.toString() }.getOrDefault("?")
+        saveNode.performClick()
         rule.waitForIdle()
 
         val closed = awaitCondition(15_000) { !exists(hasTestTag("money_save")) }
@@ -129,14 +135,22 @@ class EditMoneySaveTest : StatesBase() {
         openMoneyEditor()
         rule.onAllNodes(anyTagStartingWith("money_visit_")).onFirst().performTextReplacement("123")
         rule.waitForIdle()
-        rule.onAllNodes(hasTestTag("money_save")).onFirst().performClick()
+        val saveNode = rule.onAllNodes(hasTestTag("money_save")).onFirst()
+        runCatching { saveNode.performScrollTo() }
+        rule.waitForIdle()
+        saveNode.performClick()
         rule.waitForIdle()
         val closed = awaitCondition(15_000) { !exists(hasTestTag("money_save")) }
         // الإيصال بيظهر كسطر/توست على الشاشة اللي ورا الحوار.
-        val notice = texts().firstOrNull { it.contains("الفلوس") || it.contains("اتحفظ") || it.contains("اتعدل") }
+        // **مش «الفلوس» لوحدها**: زرار «تعديل الفلوس» على الشاشة فيه الكلمة دي،
+        // فالمطابقة القديمة كانت بتعدّي من غير أي إيصال. الإيصال بيبدأ بـ«الفلوس:».
+        val notice = texts().firstOrNull {
+            it.startsWith("الفلوس:") || it.contains("اتحفظ") || it.contains("اتعدل") ||
+                it.contains("اتسجل") || it.contains("ماحفظتش")
+        }
         shot("edit-money-receipt")
         assertTrue(
-            "بعد «حفظ» مفيش أي إيصال على الشاشة (مفيش سطر فيه «الفلوس» ولا «اتحفظ» ولا «اتعدل»). " +
+            "بعد «حفظ» مفيش أي إيصال على الشاشة (مفيش سطر بيبدأ بـ«الفلوس:» ولا فيه «اتحفظ»/«اتعدل»/«اتسجل»). " +
                 "قفل الحوار=$closed. اللي على الشاشة: " + texts().take(30),
             notice != null
         )

@@ -79,8 +79,13 @@ class RotationInDialogsTest : StatesBase() {
             found[it].boundsInRoot.width * found[it].boundsInRoot.height
         } ?: 0
         val clicked = candidates[idx]
-        val bounds = found.getOrNull(idx)?.boundsInRoot?.toString() ?: "?" +
-            " (${found.size} عقدة بنفس النص)"
+        // **كل المرشحين بحدودهم.** الرن اللي طبع حد واحد ساب السؤال مفتوح: هو ده
+        // الزرار ولا حاوية؟ الطباعة كلها بتخلي الجواب في اللوج، مش استنتاج.
+        val all = found.mapIndexed { i, n ->
+            "$i:${n.boundsInRoot.left.toInt()},${n.boundsInRoot.top.toInt()}→" +
+                "${n.boundsInRoot.right.toInt()},${n.boundsInRoot.bottom.toInt()}"
+        }.joinToString(" | ")
+        val bounds = "المرشحين(${found.size}) = [$all] · دوستا على #$idx"
         clicked.performScrollTo().performClick()
         rule.waitForIdle()
         shot("rotate-expense-clicked")
