@@ -1,6 +1,8 @@
 package com.drbadr.myclinic.layout
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -36,6 +38,28 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
         if (r.width <= 1f || r.height <= 1f) null else Txt(t, r)
     }
 
+    /**
+     * نصوص **جوه طبقة الحوار** بس.
+     *
+     * الحوار نافذة تانية، والشاشة اللي وراه لسه مرسومة وليها حدودها. مقارنة الاتنين
+     * مع بعض بتطلع «تراكب» لكل حاجة في الحوار — وده اللي حصل على `2546c84`: كل
+     * الأزواج كانت بين طبقة الحوار والشاشة اللي وراها («ملف المريض» × «200 ج.م»).
+     * الفحص بيقف على الجذر اللي فيه مرساة الحوار.
+     */
+    private fun textsInDialog(anchorTag: String): List<Txt> {
+        val anchor = rule.onAllNodesWithTag(anchorTag).fetchSemanticsNodes().firstOrNull()
+            ?: return emptyList()
+        val out = mutableListOf<Txt>()
+        fun walk(n: SemanticsNode) {
+            val t = textOf(n).trim()
+            val r = runCatching { n.boundsInRoot }.getOrNull()
+            if (t.isNotEmpty() && r != null && r.width > 1f && r.height > 1f) out.add(Txt(t, r))
+            n.children.forEach { walk(it) }
+        }
+        walk(anchor.root)
+        return out
+    }
+
     private fun contains(outer: Rect, inner: Rect): Boolean =
         outer.left <= inner.left + 1f && outer.top <= inner.top + 1f &&
             outer.right >= inner.right - 1f && outer.bottom >= inner.bottom - 1f
@@ -46,8 +70,8 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
      * الابن جوه الأب مش تراكب: عقدة قابلة للدوس بتشيل نص ابنها في نفس المكان، وده
      * الشكل الطبيعي للشجرة مش عيب على الشاشة.
      */
-    private fun checkNoOverlap(what: String) {
-        val nodes = textsOnScreen()
+    private fun checkNoOverlap(what: String, anchorTag: String? = null) {
+        val nodes = if (anchorTag == null) textsOnScreen() else textsInDialog(anchorTag)
         val bad = mutableListOf<String>()
         for (i in nodes.indices) for (j in i + 1 until nodes.size) {
             val a = nodes[i]
@@ -120,6 +144,8 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
             finish(what)
             return
         }
+        // الصف ممكن يكون تحت الطيّة في الليستة — السحب قبل الدوس.
+        revealText("أحمد محمود")
         if (!clickText("أحمد محمود")) {
             problem("$what: «أحمد محمود» مش في ليستة المرضى")
             restoreDevice()
@@ -136,7 +162,7 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
             if (waitForText("حفظ")) {
                 shot("money-dialog-font$scale")
                 checkLaidOut(what, "حفظ")
-                checkNoOverlap(what)
+                checkNoOverlap(what, "money_save")
             } else {
                 problem("$what: «حفظ» مظهرش — حوار تعديل الفلوس مافتحش")
             }
@@ -155,13 +181,18 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
 
     private fun openExpenses(what: String): Boolean {
         waitForHome()
-        if (!openDrawer()) {
-            problem("$what: الدرج مافتحش — مفيش شاشة مصروفات تتقاس")
-            return false
-        }
-        if (!tapDrawerRow("المصروفات")) {
-            problem("$what: «المصروفات» مش في الدرج")
-            return false
+        // **التاب الأول، والدرج بديل.** على `2546c84` الفحص كله وقع عند «الدرج
+        // مافتحش» قبل الحوار خالص — يعني قاس شاشة مش موجودة. «المصروفات» تاب في
+        // الشريط السفلي على المقاس الصغير، فالدوس عليه أضمن من فتح الدرج.
+        if (!tapTab("المصروفات")) {
+            if (!openDrawer()) {
+                problem("$what: مفيش تاب «المصروفات» والدرج مافتحش — مفيش شاشة تتقاس")
+                return false
+            }
+            if (!tapDrawerRow("المصروفات")) {
+                problem("$what: «المصروفات» مش في الدرج")
+                return false
+            }
         }
         if (!waitForText("+ مصروف جديد")) {
             problem("$what: شاشة المصروفات مافتحتش (مفيش «+ مصروف جديد»)")
@@ -181,7 +212,7 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
                 if (waitForText("حفظ")) {
                     // الصورة الأولى: لحظة الفتح، قبل أي سحبة.
                     shot("expense-dialog-font${scale}")
-                    checkNoOverlap(what)
+                    checkNoOverlap(what, "money_save")
                     checkReachable(what, "حفظ")
                 } else {
                     problem("$what: «حفظ» مظهرش — الحوار مافتحش")
@@ -243,7 +274,7 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
                 if (waitForTag("conflict.both")) {
                     // الصورة قبل أي سحبة: الحكم على لحظة الفتح.
                     shot("conflict-dialog-font$scale")
-                    checkNoOverlap(what)
+                    checkNoOverlap(what, "conflict.both")
                     checkReachable(what, "الدفعتين صح")
                     checkReachable(what, "احتفظ بالأول")
                     checkReachable(what, "احتفظ بالتاني")
@@ -279,7 +310,7 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
         if (clickText("مريض جديد")) {
             if (waitForTag("new_patient_name")) {
                 shot("patient-dialog-font2")
-                checkNoOverlap(what)
+                checkNoOverlap(what, "new_patient_name")
                 checkReachable(what, "حفظ")
             } else {
                 problem("$what: الحوار مافتحش (مفيش خانة الاسم)")
