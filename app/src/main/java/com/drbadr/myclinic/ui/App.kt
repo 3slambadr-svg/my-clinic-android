@@ -1312,7 +1312,21 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
             trailDepth = state.trailDepth,
             aboveHome = state.moreOpen || state.route != Route.Home
         )
-        androidx.activity.compose.BackHandler(enabled = step != com.drbadr.myclinic.core.BackStep.EXIT) {
+        // **سطر واحد بيقول الزرار شاف إيه.** التستات بتدوس رجوع ٣ مرات والشاشة
+        // مابعتش، ومفيش في اللوج حاجة تقول إن الدوسة وصلت أصلًا ولا الحارس كان
+        // متعطّل ولا الدرج كان مفتوح في نظر الحالة. الحارس بقى شغال دايمًا وبيسجّل
+        // اللي شافه، و`EXIT` بيتصرّف زي النظام بالظبط (التطبيق بيقفل) فمافيش تغيير
+        // في السلوك — بس بقى فيه دليل.
+        val hostActivity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+        androidx.activity.compose.BackHandler(enabled = true) {
+            android.util.Log.w(
+                "BackKey",
+                "step=" + step + " modal=" + (state.modalBack != null) +
+                    " drawerUp=" + drawerUp + " isOpen=" + drawerState.isOpen +
+                    " current=" + drawerState.currentValue + " target=" + drawerState.targetValue +
+                    " route=" + state.route + " trail=" + state.trailDepth +
+                    " moreOpen=" + state.moreOpen + " locked=" + state.locked
+            )
             when (step) {
                 // الحارس بيسأل «فيه بيانات مش محفوظة» أو يقفل — والاتنين من الفورم نفسه.
                 com.drbadr.myclinic.core.BackStep.MODAL -> {
@@ -1324,7 +1338,8 @@ fun MyClinicApp(state: AppState, systemDark: Boolean = isSystemInDarkTheme()) {
                     settle = true
                     state.back()
                 }
-                com.drbadr.myclinic.core.BackStep.EXIT -> Unit
+                // نفس اللي النظام بيعمله لما الحارس يكون متعطّل.
+                com.drbadr.myclinic.core.BackStep.EXIT -> hostActivity?.finish()
             }
         }
 

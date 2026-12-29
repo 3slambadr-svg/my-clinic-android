@@ -22,6 +22,30 @@ open class StatesBase : ClinicStressBase() {
 
     protected fun ui() = InstrumentationRegistry.getInstrumentation().uiAutomation
 
+    /**
+     * نص أمر شل. بيتقفل عشان مايسيبش واصف مفتوح، والناتج بيرجع مقصوص.
+     * بيتستعمل للتشخيص بس (مين واخد التركيز، الكيبورد مفتوح ولا لأ).
+     */
+    protected fun shellText(cmd: String): String = runCatching {
+        val pfd = ui().executeShellCommand(cmd)
+        val text = java.io.FileInputStream(pfd.fileDescriptor).bufferedReader().use { it.readText() }
+        pfd.close()
+        text
+    }.getOrDefault("")
+
+    /**
+     * اللي النظام شايفه دلوقتي عن التركيز والكيبورد — بيتطبع، مش بيتحكم بيه.
+     *
+     * سؤال «الرجوع راح فين؟» بيتقرا من هنا: لو الكيبورد مفتوح (`mInputShown=true`) أول
+     * رجوع بيروح ليه، ولو النافذة اللي واخدة التركيز مش نشاط التطبيق يبقى المفتاح
+     * ماراحش للتطبيق أصلًا.
+     */
+    protected fun inputFocus(): String {
+        val ime = shellText("dumpsys input_method").lines().firstOrNull { it.contains("mInputShown") }?.trim() ?: "mInputShown=?"
+        val win = shellText("dumpsys window").lines().firstOrNull { it.contains("mCurrentFocus") }?.trim() ?: "mCurrentFocus=?"
+        return "$ime · $win"
+    }
+
     /** أمر شل من جوه الاختبار (زي `adb shell`) — بيتقفل عشان مايسيبش واصف مفتوح. */
     protected fun shell(cmd: String) {
         runCatching { ui().executeShellCommand(cmd).close() }
@@ -66,16 +90,19 @@ open class StatesBase : ClinicStressBase() {
                 .performImeAction()
         }
         rule.waitForIdle()
+        // تشخيص، مش حكم: اللي النظام شايفه قبل أي دوسة وبعد كل دوسة.
+        val trace = StringBuilder("قبل: " + inputFocus())
         var presses = 0
         while (presses < maxPresses && !homeShown()) {
             pressBack()
             presses++
+            trace.append(" · بعد #" + presses + ": " + inputFocus())
             if (awaitCondition(PRESS_SETTLE_MS) { homeShown() }) break
         }
         if (!homeShown()) {
             throw AssertionError(
                 "الرجوع من «$what» ماوصلش للرئيسية بعد $presses دوسات. " +
-                    "اللي على الشاشة دلوقتي: " + texts().take(30)
+                    "التركيز: $trace. اللي على الشاشة دلوقتي: " + texts().take(30)
             )
         }
         return presses
