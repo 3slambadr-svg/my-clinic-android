@@ -3221,7 +3221,38 @@ def field_below(label):
 AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
 
-def patient_balance(name, d, tag):
+def _poll_balance(val, parse, poll_change_from, poll_seconds):
+    """Wait for the number to move, and say how long it took in milliseconds.
+
+    On api29-pixel2 and api34-small the balance read 200 before the save and 200 after it,
+    while the same payment passed C20a/b/c/e on those lanes: the row was written, the dialog
+    closed, the row said «اتحفظ». So the question is not "did the money move" but "how long
+    until the patient's file shows it" — and a number that arrives after six seconds is a
+    user-facing problem even when the money is saved.
+
+    Re-reads the screen already open; it does not navigate, so the milliseconds are the app's
+    refresh, not the driver's walking.
+    """
+    if poll_change_from is None:
+        return val
+    if abs(val - poll_change_from) > 0.01:
+        return val
+    t0 = time.time()
+    while time.time() - t0 < poll_seconds:
+        time.sleep(0.5)
+        again = parse(texts(ui()))
+        if again is None:
+            continue
+        if abs(again - poll_change_from) > 0.01:
+            print("BALANCE-CHANGED after %d ms (was %s, now %s)"
+                  % (int((time.time() - t0) * 1000), poll_change_from, again), flush=True)
+            return again
+        val = again
+    print("BALANCE-UNCHANGED after %d ms (still %s)" % (int(poll_seconds * 1000), val), flush=True)
+    return val
+
+
+def patient_balance(name, d, tag, poll_change_from=None, poll_seconds=10.0):
     """Open the patient file and read the balance the screen shows. Returns a float or None.
 
     The screen prints the balance the way the old app does — «الرصيد: عليه ٢٠٠ ج.م» when he
@@ -3287,7 +3318,7 @@ def patient_balance(name, d, tag):
     lines = texts(ui())
     val = _parse(lines)
     if val is not None:
-        return val
+        return _poll_balance(val, _parse, poll_change_from, poll_seconds)
 
     # مربع الرصيد بيقعد تحت الطية على ٣٨٤×٦٤٠: ملف المريض فيه هيدر واسم ومربعات فلوس
     # وكشف حساب، والقراءة كانت من أول شاشة بس، فالفحص قال «مش قادر أقرا الرصيد» على
@@ -3301,7 +3332,7 @@ def patient_balance(name, d, tag):
         if val is not None:
             print("BALANCE read on «%s» after %d swipe(s)" % (name, i), flush=True)
             shot(os.path.join(d, "shot_balance_%s_scrolled.png" % tag))
-            return val
+            return _poll_balance(val, _parse, poll_change_from, poll_seconds)
 
     near = [l for l in seen if "رصيد" in l][:3]
     print("BALANCE unreadable on «%s» after 3 swipe(s): %s"
@@ -3537,7 +3568,7 @@ def run_money():
           % (method, before_rows, after_rows,
              (" after walking the list (%d swipe(s))" % walked) if walked else " on the first screen"), d)
 
-    mid = patient_balance(name, d, "after")
+    mid = patient_balance(name, d, "after", poll_change_from=before)
     # The balance is signed the way the app prints it: «عليه 200» is -200, «له 200» is +200. A
     # payment always moves the printed number toward credit, so the move is mid - before. The
     # old `before - mid` expected the opposite sign and called a correct 200 -> 150 a red on all
@@ -3548,7 +3579,10 @@ def run_money():
     else:
         check(ids["d"], names["d"],
               "PASS" if abs(moved - amount) < 0.01 else "FAIL",
-              "balance %s -> %s, moved %s, recorded %s" % (before, mid, moved, amount), d)
+              "balance %s -> %s, moved %s, recorded %s%s"
+              % (before, mid, moved, amount,
+                 "" if abs(moved - amount) < 0.01 else
+                 " — الدفعة اتحفظت والرصيد مالوش بعد 10 ثواني"), d)
 
     # The snackbar is transient: it was on screen at the save (shot_after.png on
     # api34-small-bigfont reads «اتحفظ على الجهاز — مستني يتبعت للسحابة») and gone by the time the
