@@ -308,7 +308,8 @@ class RemindersTest {
     /** ٩ بالليل بقى مستلزمات ومديونيات بس — تقرير اليوم مش في الجولة دي خلاص. */
     @Test
     fun the_evening_bundle_has_no_daily_report_any_more() {
-        val out = Reminders.evening(thursday, listOf("مؤقت"), emptyList(), true, null, null)
+        // الأربع = يوم المستلزمات؛ على الخميس مفيش مستلزمات أصلاً فالفحص التاني مالوش معنى.
+        val out = Reminders.evening(wednesday, listOf("مؤقت"), emptyList(), true, null, null)
         assertTrue(
             "تقرير اليوم لسه بيطلع ٩ بالليل: " + out.map { it.title },
             out.none { it.title.startsWith("تقرير اليوم") }
