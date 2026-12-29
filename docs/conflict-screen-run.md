@@ -1,0 +1,1 @@
+Device run of the conflict-screen test: branch fix/conflict-screen-device, so the device-tests evidence can be published to evidence-layout. The test itself is app/src/androidTest/java/com/drbadr/myclinic/ConflictScreenDeviceTest.kt on this branch.
