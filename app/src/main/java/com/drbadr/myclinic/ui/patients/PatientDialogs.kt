@@ -315,9 +315,20 @@ fun AddFollowUpDialog(
     onDone: (String) -> Unit,
     onClose: () -> Unit
 ) {
+    val today = LocalDate.now()
     val presets = listOf(1 to "كل يوم", 2 to "يومين", 7 to "أسبوع", 15 to "15 يوم", 30 to "شهر")
     var days by remember { mutableStateOf(7) }
-    var manual by remember { mutableStateOf("") }
+    // **الخانة بتتكتب لوحدها** (طلبه ٢٩/١٢ 18:34، وتوضيحه بعده): كانت بتفضل بقيمة
+    // قديمة وسطر «الميعاد» بيقول تاريخ تاني، فالشاشة كانت بتوري تاريخين في نفس الوقت.
+    // دلوقتي بتفتح **بتاريخ اليوم** — «عاوزه يكتب تاريخ اليوم جوا لحد م انا اعدل فيه،
+    // اضغط على اي خيار» — وأول ما يدوس مدة بتتغيّر للتاريخ اللي هيطلع، ولو كتب بإيده
+    // بيفضل زي ما كتبه لحد ما يدوس مدة تانية.
+    var manual by remember { mutableStateOf(Fmt.date(today)) }
+    // مفيش مدة مختارة والحوار فاتح: التاريخ اللي جوه هو النهاردة، فعلامة ✓ على «أسبوع»
+    // كانت هتقول إن الميعاد 5/1 وهو مكتوب النهاردة.
+    var picked by remember { mutableStateOf(false) }
+    // و`days` بيفضل زي ما هو لو كتب بإيده، عشان `everyDays` (التكرار) مايتغيّرش من
+    // غير ما يطلبه.
     // المتابعة سجل زيه زي أي سجل: معرّف واحد للمحاولة وحارس قبل الكتابة.
     // قبل كده كان `newId("fu")` جوه الضغطة، فدوسة مزدوجة على «حفظ» كانت بتسجّل
     // متابعتين، وكل واحدة بمعرّف مختلف — يعني الطابور كان بيشيل الاتنين كمان،
@@ -325,8 +336,9 @@ fun AddFollowUpDialog(
     val attempt = rememberWriteAttempt("fu")
     // والقفل: من أول ما الكتابة تبدأ لحد ما تخلص، الزرار مش بيتداس تاني.
     var saving by remember { mutableStateOf(false) }
+    // القيمة اللي الحوار بيفتح عليها — والخانة بقت مليانة، فالمقارنة بتبدأ منها.
     val guard = rememberDirtyGuard(
-        "" to manual,
+        Fmt.date(today) to manual,
         7 to days,
     )
     GlassAlertDialog(
@@ -344,26 +356,35 @@ fun AddFollowUpDialog(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     presets.forEach { (d, label) ->
-                        OutlinedButton(onClick = { days = d }) {
-                            Text((if (days == d) "✓ " else "") + label)
+                        OutlinedButton(onClick = {
+                            days = d
+                            picked = true
+                            manual = Fmt.date(today.plusDays(d.toLong()))
+                        }) {
+                            Text((if (picked && days == d) "✓ " else "") + label)
                         }
                     }
                 }
                 OutlinedTextField(
                     manual,
-                    { manual = it },
-                    label = { Text("أو تاريخ: 16/12/2026") },
+                    { manual = it; picked = false },
+                    label = { Text("أو تاريخ") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("followup_date")
                 )
-                Text("الميعاد: " + Fmt.date(LocalDate.now().plusDays(days.toLong())), Modifier.padding(top = 6.dp))
+                // السطر بيقول الميعاد اللي هيتحفظ فعلًا: التاريخ اللي في الخانة لو
+                // مقروء، وإلا المدة المختارة.
+                Text(
+                    "الميعاد: " + Fmt.date(parseDay(manual) ?: today.plusDays(days.toLong())),
+                    Modifier.padding(top = 6.dp)
+                )
             }
         },
         confirmButton = {
             TextButton(onClick = {
                 if (!attempt.begin()) return@TextButton
                 saving = true
-                val due = parseDay(manual) ?: LocalDate.now().plusDays(days.toLong())
+                val due = parseDay(manual) ?: today.plusDays(days.toLong())
                 val r = repo.addFollowUp(
                     FollowUp(
                         id = attempt.id,

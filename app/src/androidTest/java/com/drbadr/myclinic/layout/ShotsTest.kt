@@ -116,6 +116,41 @@ class ShotsTest : LayoutTestBase() {
         finish("checkout frame")
     }
 
+    /**
+     * حوار «متابعة» بعد ما يدوس «شهر» — الإطار اللي بيوري إن خانة «أو تاريخ» بقت
+     * بتتكتب لوحدها (طلبه ٢٩/١٢ 18:34). الفحص في `FollowUpDateFieldTest`.
+     */
+    @Test
+    fun followUpDialogFrame() {
+        setFontScale(1.0f)
+        if (!tapTab("المرضى")) {
+            skippedStep("follow-up frame", "the patients tab was not on screen")
+            finish("follow-up frame")
+            return
+        }
+        settleScreen("follow-up frame: patients")
+        val opened = runCatching {
+            rule.onNodeWithText("أحمد محمود").performScrollTo().performClick()
+            rule.waitForIdle()
+            rule.onNodeWithText("+ متابعة").performScrollTo().performClick()
+            rule.waitForIdle()
+            true
+        }.getOrDefault(false)
+        if (!opened) {
+            skippedStep("follow-up frame", "the patient file or the follow-up dialog did not open")
+            finish("follow-up frame")
+            return
+        }
+        runCatching {
+            rule.onNodeWithText("شهر").performScrollTo().performClick()
+            rule.waitForIdle()
+        }
+        settleScreen("follow-up frame: dialog")
+        log("SHOTS follow-up texts=" + allTexts().take(16).joinToString(" | "))
+        shot("followup-dialog-f1.0")
+        finish("follow-up frame")
+    }
+
     /** الشريط في آخر شاشة حقيقية، على 1.0 و2.0 — الإطار اللي بيتحكم على «الزجاج» والشريط. */
     @Test
     fun bottomBarFrame() {
