@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.view.WindowInsets
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.drbadr.myclinic.ui.LightPalette
 import com.drbadr.myclinic.ui.SystemBarTuning
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -79,10 +80,16 @@ class SystemBarBandTest : LayoutTestBase() {
         val w = bmp.width
         // الشريط: نص ارتفاع الـinset (بعيد عن الأيقونات وعن مقبض الإيماءة).
         // المرجع: ٣٠px جوه المحتوى، بعيد عن منطقة الانتقال.
-        val navBandY = if (navPx > 0) h - navPx / 2 else h - 8
+        // **فوق مقبض الإيماءة، مش عليه.** العينة القديمة كانت عند h - navPx/2 = صف المقبض
+        // بالظبط، فالرقم بقى متوسط المقبض مع الخلفية (168.8 و194.0) بدل لون الخلفية.
+        val navBandY = if (navPx > 0) h - navPx + 8 else h - 8
         val navRefY = if (navPx > 0) h - navPx - 30 else h - 60
         val statusBandY = if (statusPx > 0) statusPx / 2 else 8
         val statusRefY = if (statusPx > 0) statusPx + 30 else 60
+        // لون اللوحة اللي الشريطين كانوا بيتصبغوا بيه. الحكم: «هل الشريط لسه بلون p.bg؟»
+        // مش «هل فرقه عن الصف اللي فوقه كام» — التدرّج نفسه بيتغيّر ١٤ وحدة في ٤٠px.
+        val pbg = LightPalette.bg
+        val pbgLuma = 0.2126 * (pbg.red * 255) + 0.7152 * (pbg.green * 255) + 0.0722 * (pbg.blue * 255)
 
         val navBand = lumaRow(bmp, navBandY)
         val navRef = lumaRow(bmp, navRefY)
@@ -113,9 +120,13 @@ class SystemBarBandTest : LayoutTestBase() {
                 " insetStatusPx=$statusPx insetNavPx=$navPx" +
                 " insetStatusDp=" + String.format("%.1f", statusPx / density()) +
                 " insetNavDp=" + String.format("%.1f", navPx / density()) +
+                " pbgLuma=" + String.format("%.1f", pbgLuma) +
+                " navBandMinusPbg=" + String.format("%.1f", navBand - pbgLuma) +
+                " statusBandMinusPbg=" + String.format("%.1f", statusBand - pbgLuma) +
                 " size=${w}x${h}px"
         )
-        return Triple(navBand, navRef, navBand - navRef)
+        // الأول: الفرق عن لون اللوحة، والتاني والتالت للتقارير زي ما كانوا.
+        return Triple(navBand - pbgLuma, navRef, statusBand - pbgLuma)
     }
 
     @Test
@@ -132,12 +143,11 @@ class SystemBarBandTest : LayoutTestBase() {
             SystemBarTuning.opaque = false
             rule.waitForIdle()
             val after = frameAndNumbers("after")
-            if (after != null && Math.abs(after.third) > 8.0) {
+            if (after != null && Math.abs(after.first) <= 15.0) {
                 problem(
-                    "system bar band at font $scale: the navigation bar is still a flat band " +
-                        String.format("%.1f", after.first) + " vs the app background " +
-                        String.format("%.1f", after.second) + " (delta " +
-                        String.format("%.1f", after.third) + ", allowed 8)"
+                    "system bar band at font $scale: the navigation bar is still painted with the palette " +
+                        "colour (navBand is " + String.format("%.1f", after.first) +
+                        " away from p.bg, needed more than 15) — the transparent colour did not take effect"
                 )
             }
 
@@ -145,11 +155,11 @@ class SystemBarBandTest : LayoutTestBase() {
             SystemBarTuning.opaque = true
             rule.waitForIdle()
             val before = frameAndNumbers("before")
-            if (before != null && Math.abs(before.third) < 15.0) {
+            if (before != null && Math.abs(before.first) > 2.0) {
                 problem(
-                    "system bar band at font $scale: the opaque bar did NOT reproduce the band " +
-                        "(delta " + String.format("%.1f", before.third) +
-                        ", needed 15) — so the opaque colour is not the cause"
+                    "system bar band at font $scale: the opaque bar did NOT reproduce the flat palette band " +
+                        "(navBand is " + String.format("%.1f", before.first) +
+                        " away from p.bg, needed at most 2) — so the opaque colour is not the cause"
                 )
             }
 
