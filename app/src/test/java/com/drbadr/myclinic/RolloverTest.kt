@@ -111,13 +111,31 @@ class RolloverTest {
     }
 
     @Test
-    fun `anOpenFollowUpFromYesterdayStaysWhereItIs`() {
-        // قرار 28/12: الميعاد الجاي بيحدده بإيده كل مرة — المتابعة اللي فات يومها
-        // مابتتنقلش لبكره لوحدها، وبتفضل في القايمة «متأخرة» لحد ما يحدد ميعاد أو يشيلها.
+    fun `anOpenFollowUpFromYesterdayMovesOneDay`() {
+        // **قرار 29/12** (بدّل قرار 28/12): «لو محضرش في اليوم المحدد بيتنقل لليوم اللي
+        // بعده» — يوم واحد بالظبط، مش «النهاردة». اللي فات يومه بيتنقل +1 يوم.
         val r = rolloverDue(emptyList(), listOf(followUp("f1", yesterday)), today, at)
-        assertTrue("مفيش ترحيل للمتابعات — حتى لو الميعاد فات", r.followUps.isEmpty())
-        assertEquals("ومحدش اتحوّل، فالإشعار مايقولش حاجة", 0, r.count)
-        assertTrue(r.isEmpty)
+        assertEquals("متابعة واحدة اتنقلت", 1, r.followUps.size)
+        assertEquals("والتاريخ الجديد هو اليوم اللي بعد ميعادها بالظبط", today, r.followUps[0].due)
+        assertEquals("والأصل بيتحفظ", yesterday, r.followUps[0].origDate)
+        assertEquals("وعدّاد التحويل زاد واحد", 1, r.followUps[0].rollCount)
+        assertEquals("ومفيش غياب ومفيش فلوس", 0, r.followUps[0].missedCount)
+    }
+
+    @Test
+    fun `aFollowUpThatMissedSeveralDaysMovesOneDayOnly`() {
+        // مش «النهاردة»: اللي فات ٥ أيام بيتنقل خطوة واحدة، مش قافز لليوم.
+        val r = rolloverDue(emptyList(), listOf(followUp("f1", today.minusDays(5))), today, at)
+        assertEquals("خطوة واحدة بس", today.minusDays(4), r.followUps[0].due)
+    }
+
+    @Test
+    fun `aFollowUpDoesNotMoveTwiceOnTheSameDay`() {
+        // **مرة واحدة في اليوم**: العلامة هي `rolledAt`. من غيرها كل فتحة للتطبيق
+        // بتنقل نفس المتابعة خطوة كمان.
+        val movedOnce = rolloverDue(emptyList(), listOf(followUp("f1", yesterday)), today, at)
+        val again = rolloverDue(emptyList(), movedOnce.followUps, today, at.plusSeconds(600))
+        assertTrue("اتنقلت خلاص النهاردة — مفيش نقلة تانية", again.followUps.isEmpty())
     }
 
     @Test

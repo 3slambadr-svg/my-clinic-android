@@ -118,7 +118,9 @@ object RolloverOnce {
 /** بيكتب نتيجة [rolloverDue] في المستودع، وبيرجّع عدد اللي اتحوّل. */
 fun applyRollover(repo: ClinicRepo, roll: Rollover): Rollover {
     // اللي السحابة رفضته مش بيتحسب في الإشعار: الإشعار بيقول اللي اتحوّل فعلًا.
-    // والمتابعات مش داخلة هنا خالص (قراره 28/12): الترحيل حجوزات بس.
+    // **والمتابعات بقت بتنزل معاه** (قرار ٢٩/١٢): `rollFollowUp` هي مسار الكتابة اللي
+    // الصفحة بتستخدمه لنفس النقلة (تاريخ + عدّاد + الأصل)، فمفيش كتابة جديدة بتخترع.
     val movedBookings = roll.bookings.filter { repo.rollBooking(it).state != WriteState.FAILED }
-    return Rollover(movedBookings)
+    val movedFollowUps = roll.followUps.filter { repo.rollFollowUp(it).state != WriteState.FAILED }
+    return Rollover(movedBookings, movedFollowUps)
 }
