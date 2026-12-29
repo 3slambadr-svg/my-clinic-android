@@ -43,6 +43,7 @@ import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.core.arabicKey
 import com.drbadr.myclinic.core.drugsAlphabetical
 import com.drbadr.myclinic.core.newId
+import com.drbadr.myclinic.core.followToday
 import com.drbadr.myclinic.ui.AppState
 import java.time.Instant
 import java.time.LocalDate
@@ -67,6 +68,9 @@ fun PrescriptionForm(
 ) {
     val drafts = remember { mutableStateListOf(RxDraft("", "")) }
     var dateText by remember { mutableStateOf(Fmt.date(LocalDate.now())) }
+    // اليوم اللي الفورم فتح عليه: الروشتة بتتطبع بتاريخ من غير ساعة، فالخانة اللي
+    // فضلت على «النهاردة» بتتحرك مع اليوم لو الحفظ حصل بعد نص الليل.
+    val openedOn = remember { LocalDate.now() }
     var notes by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<String?>(null) }
     var active by remember { mutableStateOf(0) }
@@ -169,7 +173,11 @@ fun PrescriptionForm(
                 val lines = drafts
                     .filter { it.name.isNotBlank() }
                     .map { RxLine(it.name.trim(), it.dose.trim()) }
-                val at = parseInstant(dateText)
+                val at = parseInstant(dateText)?.let { raw ->
+                    val zone = ZoneId.systemDefault()
+                    followToday(raw.atZone(zone).toLocalDate(), openedOn, LocalDate.now())
+                        .atStartOfDay(zone).toInstant()
+                }
                 message = when {
                     lines.isEmpty() -> "ضيف دوا واحد على الأقل"
                     at == null -> "التاريخ بالشكل ده: يوم/شهر/سنة مثال 16/12/2026"

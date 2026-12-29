@@ -1,6 +1,8 @@
 package com.drbadr.myclinic.core
 
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * «النهاردة» وهي بتتحرك — الشاشة اللي واقفة على النهاردة لازم تفضل على النهاردة.
@@ -18,3 +20,28 @@ import java.time.LocalDate
  */
 fun followToday(shown: LocalDate, seenToday: LocalDate, nowToday: LocalDate): LocalDate =
     if (shown == seenToday) nowToday else shown
+
+/**
+ * نفس القاعدة على **الكتابة**: اللحظة اللي بتتسجل على حركة.
+ *
+ * الفورم بياخد تاريخه الافتراضي وقت ما بيتفتح، والعيادة شغالة لآخر الليل: فورم دفعة
+ * اتفتح 23:58 يوم 29، الدكتور دوس «حفظ» 00:03 يوم 30. الخانة لسه 29، والقديم كان
+ * بيقارنها بـ`LocalDate.now()` وقت الحفظ — فبتقع على فرع «تاريخ مخصوص» وتتسجل
+ * **29/12 الساعة 12 الظهر**: كاش الليلة في تقرير امبارح، وساعة الحركة غلط.
+ *
+ * القاعدة هي هي [followToday]: خانة فضلت على «النهاردة» اللي فاتت بتتحرك مع الوقت
+ * الحقيقي، وتاريخ اختاره الدكتور بنفسه بيفضل على يومه بالساعة 12 الظهر (عُرف التطبيق
+ * في التسجيل بتاريخ مخصوص).
+ *
+ * [chosen] اللي في الخانة، [openedOn] اليوم اللي الفورم فتح عليه، [now] لحظة الحفظ.
+ */
+fun stampForEntry(
+    chosen: LocalDate,
+    openedOn: LocalDate,
+    now: Instant,
+    zone: ZoneId = ZoneId.systemDefault()
+): Instant {
+    val today = now.atZone(zone).toLocalDate()
+    val day = followToday(chosen, openedOn, today)
+    return if (day == today) now else day.atTime(12, 0).atZone(zone).toInstant()
+}

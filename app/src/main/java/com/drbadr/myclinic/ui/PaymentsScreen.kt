@@ -61,6 +61,7 @@ import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.isReady
 import com.drbadr.myclinic.core.loadError
 import com.drbadr.myclinic.core.couldNotRead
+import com.drbadr.myclinic.core.stampForEntry
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -95,7 +96,7 @@ fun PaymentsScreen(state: AppState) {
     }
 
     val money = Money(state.repo)
-    val today = LocalDate.now()
+    val today = rememberToday()
     // فتح الحوار بيتحفظ مع الدوران: remember عادي كان بيقفل الحوار عند
     // تدوير الجهاز، والدكتور بيدوّر تليفونه وهو بيكتب مبلغ.
     var showNew by rememberSaveable { mutableStateOf(false) }
@@ -411,7 +412,11 @@ internal fun PaymentDialog(
     var query by rememberSaveable { mutableStateOf("") }
     var patientId by rememberSaveable { mutableStateOf(presetPatientId) }
     var amountText by rememberSaveable { mutableStateOf("") }
-    var dateText by rememberSaveable { mutableStateOf(Fmt.date(LocalDate.now())) }
+    // اليوم اللي الحوار فتح عليه. الخانة بتتولد «النهاردة» وبتتحفظ مع الدوران،
+    // فاليوم ده كمان بيتحفظ: لو الحفظ حصل بعد نص الليل والخانة لسه عليه، الحركة
+    // بتتسجل على اليوم الجديد (`stampForEntry`) بدل ما ترجع ليوم فات.
+    val openedOn = rememberSaveable { LocalDate.now().toString() }
+    var dateText by rememberSaveable { mutableStateOf(Fmt.date(LocalDate.parse(openedOn))) }
     var method by remember { mutableStateOf(PayMethod.CASH) }
     var note by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -475,8 +480,7 @@ internal fun PaymentDialog(
             error = problem
             return
         }
-        val at: Instant = if (date == LocalDate.now()) Instant.now()
-        else date.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant()
+        val at: Instant = stampForEntry(date, LocalDate.parse(openedOn), Instant.now())
         // الزيارة المختارة بتتربط بالدفعة، والملاحظة بتتكتب لوحدها لو المستخدم سايبها فاضية —
         // نفس القديم: «مع الزيارة» / «متابعة» (`PaymentsTab.java:500`).
         val chosenVisit = if (serviceMode) {
@@ -520,7 +524,7 @@ internal fun PaymentDialog(
         (presetPatientId ?: "") to (patientId ?: ""),
         "" to query,
         "" to amountText,
-        Fmt.date(LocalDate.now()) to dateText,
+        Fmt.date(LocalDate.parse(openedOn)) to dateText,
         PayMethod.CASH to method,
         "" to note,
     )

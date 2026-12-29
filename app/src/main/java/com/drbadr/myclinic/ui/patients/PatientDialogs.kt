@@ -48,6 +48,8 @@ import com.drbadr.myclinic.core.VisitLine
 import com.drbadr.myclinic.core.can
 import com.drbadr.myclinic.core.visitWriteRefusal
 import com.drbadr.myclinic.core.WriteState
+import com.drbadr.myclinic.core.followToday
+import com.drbadr.myclinic.ui.rememberToday
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.GlassAlertDialog
 import com.drbadr.myclinic.ui.GlassBackdrop
@@ -321,7 +323,10 @@ fun AddFollowUpDialog(
     onDone: (String) -> Unit,
     onClose: () -> Unit
 ) {
-    val today = LocalDate.now()
+    val today = rememberToday()
+    // اليوم اللي الحوار فتح عليه: خانة «أو تاريخ» بتتولد «النهاردة»، فالحفظ بعد نص
+    // الليل وهي لسه على يومها لازم يحسب الميعاد من اليوم الجديد مش من اللي فات.
+    val openedOn = remember { LocalDate.now() }
     val presets = listOf(1 to "كل يوم", 2 to "يومين", 7 to "أسبوع", 15 to "15 يوم", 30 to "شهر")
     var days by remember { mutableStateOf(7) }
     // **الخانة بتتكتب لوحدها** (طلبه ٢٩/١٢ 18:34، وتوضيحه بعده): كانت بتفضل بقيمة
@@ -381,7 +386,8 @@ fun AddFollowUpDialog(
                 // السطر بيقول الميعاد اللي هيتحفظ فعلًا: التاريخ اللي في الخانة لو
                 // مقروء، وإلا المدة المختارة.
                 Text(
-                    "الميعاد: " + Fmt.date(parseDay(manual) ?: today.plusDays(days.toLong())),
+                    "الميعاد: " + Fmt.date(parseDay(manual)?.let { followToday(it, openedOn, today) }
+                        ?: today.plusDays(days.toLong())),
                     Modifier.padding(top = 6.dp)
                 )
             }
@@ -390,7 +396,8 @@ fun AddFollowUpDialog(
             TextButton(onClick = {
                 if (!attempt.begin()) return@TextButton
                 saving = true
-                val due = parseDay(manual) ?: today.plusDays(days.toLong())
+                val due = parseDay(manual)?.let { followToday(it, openedOn, today) }
+                    ?: today.plusDays(days.toLong())
                 val r = repo.addFollowUp(
                     FollowUp(
                         id = attempt.id,
@@ -449,6 +456,9 @@ fun EditMoneyDialog(
     var methodOpenFor by remember { mutableStateOf<String?>(null) }
     var newPayment by remember { mutableStateOf("") }
     var newPayMethod by remember { mutableStateOf(PayMethod.CASH) }
+    // اليوم اللي الحوار فتح عليه: خانتين الدفع والخصم بيتولدوا «النهاردة»، فاللي
+    // بيفضل منهم على يومه والحفظ بعد نص الليل بيتسجل على اليوم الجديد.
+    val openedOn = remember { LocalDate.now() }
     var newPayDate by remember { mutableStateOf(Fmt.date(LocalDate.now())) }
     var newDiscount by remember { mutableStateOf("") }
     var newDiscDate by remember { mutableStateOf(Fmt.date(LocalDate.now())) }
@@ -508,14 +518,16 @@ fun EditMoneyDialog(
                     id = com.drbadr.myclinic.core.newId("d"),
                     patientId = patient.id,
                     amount = amount,
-                    date = Fmt.day(newDiscDate)?.toString() ?: LocalDate.now().toString(),
+                    date = (Fmt.day(newDiscDate)?.let { followToday(it, openedOn, LocalDate.now()) }
+                        ?: LocalDate.now()).toString(),
                     note = newDiscNote.trim(),
                     createdAt = Instant.now().toString()
                 )
             )
         }
         numberOf(newPayment)?.takeIf { it > 0.0 }?.let { amount ->
-            val day = Fmt.day(newPayDate) ?: LocalDate.now()
+            val day = Fmt.day(newPayDate)?.let { followToday(it, openedOn, LocalDate.now()) }
+                ?: LocalDate.now()
             repo.addPayment(
                 Payment(
                     id = com.drbadr.myclinic.core.newId("pay"),
