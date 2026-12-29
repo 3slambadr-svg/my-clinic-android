@@ -241,8 +241,21 @@ class Money(private val repo: ClinicRepo) {
      * زيارة تانية.
      */
     fun visitCreditLines(patientId: String): List<VisitCredit> {
+        // **الزيادة الحقيقية بس** (طلبه ٢٩/١٢: «شيل الكلمة دي… وفي حد تاني عنده نفس
+        // الحاجة شيلها»). السطر ده معناه «دفع أكتر من اللي اتحمل عليه»، والحساب اللي
+        // لسه عليه فلوس مابقاش فيه زيادة: الدفعة المربوطة بمتابعة صافيها صفر بتسدّد
+        // دين قديم. ساندي مثالها: ٩٠٠ اتحملوا، ٨٠٠ اتدفعوا، **عليها ١٠٠** — والدفعة
+        // ٦٠٠ كانت مربوطة بمتابعة صفر، فالسطر كان بيقول «زيادة ٦٠٠» وهي مدينة.
+        //
+        // الرقم اللي بيتوزّع هو رصيد الزيادة الفعلي (`-balance`) مش مجموع فروق
+        // الزيارات: لو الحساب في زيادة ٧٠ وفروق الزيارات ١٠٠، السطر بيقول ٧٠ —
+        // اللي هو اللي عنده فعلًا. **مفيش أي مجموع بيتغيّر هنا:** دي شاشة عرض،
+        // والرصيد والمديونية بيتحسبوا من `balance` زي ما هما.
+        var room = (-balance(patientId)).coerceAtLeast(0L)
+        if (room <= 0L) return emptyList()
         val pays = repo.paymentsOf(patientId)
-        return repo.visitsOf(patientId).mapNotNull { v ->
+        // الأقدم الأول: الفلوس الزيادة بتسدّد أقدم زيادة الأول، والباقي هو اللي بيتعرض.
+        val excesses = repo.visitsOf(patientId).mapNotNull { v ->
             val paid = visitPaid(v)
             val net = visitNet(v)
             val excess = (paid - net).coerceAtLeast(0L)
@@ -257,7 +270,15 @@ class Money(private val repo: ClinicRepo) {
                     .sortedBy { it.at }
                     .map { p -> p.amount to p.recordedBy }
             )
-        }.sortedByDescending { it.at }
+        }.sortedBy { it.at }
+        val out = mutableListOf<VisitCredit>()
+        for (c in excesses) {
+            if (room <= 0L) break
+            val take = minOf(c.excess, room)
+            room -= take
+            out.add(if (take == c.excess) c else c.copy(excess = take))
+        }
+        return out.sortedByDescending { it.at }
     }
 
     fun visitCredit(patientId: String): Long =
