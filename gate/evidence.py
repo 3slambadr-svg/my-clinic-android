@@ -1,0 +1,560 @@
+#!/usr/bin/env python3
+"""Evidence shots for three claims that were built but never seen on a device.
+
+  A. the notification's large icon draws the black plate and the gold tooth
+  B. the bell badge prints the real number instead of «9+»
+  C. the app reads the network state instead of claiming it is connected
+
+Everything here is taken from the device: the screenshot at the moment of the
+claim, the accessibility tree beside it, and the app's own stored state where it
+can be read. The frames and the texts go to results/evidence; the reader looks
+at them.
+
+Two rules learned on run 52399683515, where a starving emulator ate the whole
+job: every phase runs under one deadline and a watchdog writes what it has
+before the job is killed, and a control is located once and then pressed at its
+own coordinates instead of dumping the tree for every press.
+
+Exit code 0 only if all three produced a frame. A frame that does not show the
+thing is not a pass — that is the reader's call, not this script's.
+"""
+import json
+import os
+import re
+import sys
+import threading
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import drive  # noqa: E402  one driver for the whole repo
+
+OUT = os.environ.get("EVIDENCE_OUT") or os.path.join(drive.ROOT, "results", "evidence")
+os.makedirs(OUT, exist_ok=True)
+
+PKG = os.environ.get("GATE_PKG") or drive.PKG
+BUDGET = int(os.environ.get("EVIDENCE_BUDGET_SECONDS") or 1500)
+T0 = time.time()
+LOG = []
+FAILED = []
+FACTS = {}
+
+
+def say(s):
+    print("EVIDENCE|%s" % s, flush=True)
+    LOG.append(s)
+
+
+def left():
+    return BUDGET - (time.time() - T0)
+
+
+def write_out(final=False):
+    try:
+        with open(os.path.join(OUT, "report.md"), "w", encoding="utf-8") as f:
+            f.write("# Evidence — three claims on the device\n\n")
+            f.write("- device API %s, package %s\n" % (FACTS.get("api", "?"), PKG))
+            f.write("- finished: %s\n" % ("yes" if final else "NO — the watchdog wrote this"))
+            f.write("\n" + "\n".join("- %s" % x for x in LOG) + "\n")
+            pngs = sorted(f for f in os.listdir(OUT) if f.endswith(".png"))
+            f.write("\n## Frames\n\n" + "\n".join("- %s" % p for p in pngs) + "\n")
+            if FAILED:
+                f.write("\n## Frames that failed to capture\n\n" +
+                        "\n".join("- %s" % p for p in FAILED) + "\n")
+        with open(os.path.join(OUT, "facts.json"), "w", encoding="utf-8") as f:
+            json.dump(dict(FACTS, log=LOG, failed=FAILED), f, ensure_ascii=False, indent=1)
+    except Exception as e:
+        print("EVIDENCE|could not write the report: %s" % e, flush=True)
+
+
+def watchdog():
+    def stop():
+        say("WATCHDOG: %.0fs budget spent — writing what exists and stopping" % BUDGET)
+        write_out(final=False)
+        os._exit(9)
+    t = threading.Timer(BUDGET, stop)
+    t.daemon = True
+    t.start()
+    return t
+
+
+def snap(name):
+    p = os.path.join(OUT, name)
+    ok = drive.shot(p)
+    size = os.path.getsize(p) if os.path.exists(p) else 0
+    say("shot %s %s bytes=%d (t=%.0fs)" % (name, "ok" if ok else "FAILED", size, time.time() - T0))
+    if not ok:
+        FAILED.append(name)
+        return None
+    return p
+
+
+def texts():
+    return drive.texts(drive.ui())
+
+
+def dump(name):
+    t = texts()
+    say("%s texts: %s" % (name, " | ".join(t)[:400]))
+    try:
+        with open(os.path.join(OUT, name + "-texts.txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(t))
+    except OSError:
+        pass
+    return t
+
+
+def clear_anr():
+    """A launcher ANR dialog is the device, not the app. Press «Wait» and go on."""
+    for _ in range(3):
+        t = texts()
+        if not any(any(w in x for w in drive.ANR_WORDS) for x in t):
+            return True
+        say("ANR dialog: %s" % " | ".join(t[:3]))
+        hits = drive.tappable(drive.find(drive.ui(), "Wait")) or \
+            drive.tappable(drive.find(drive.ui(), "انتظار"))
+        if hits:
+            drive.tap_center(hits[0]["bounds"], "Wait")
+        else:
+            drive.sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(2.0)
+    return False
+
+
+def open_app(anchor):
+    """Straight to the app, with a short budget — ensure_home has no deadline and
+    on a starving emulator it waited 26 minutes for a launcher that never came up."""
+    drive.sh("input", "keyevent", "KEYCODE_WAKEUP")
+    drive.dev_sh("wm dismiss-keyguard")
+    out = drive.sh("cmd", "package", "resolve-activity", "--brief", "-a",
+                   "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", PKG)
+    comp = [l.strip() for l in (out or "").splitlines() if "/" in l]
+    drive.sh("am", "force-stop", PKG)
+    time.sleep(1.0)
+    if comp:
+        drive.sh("am", "start", "-n", comp[-1])
+    else:
+        drive.sh("monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    end = time.time() + 120
+    while time.time() < end:
+        t = texts()
+        if any(anchor in x for x in t):
+            return True
+        if any(any(m in x for m in drive.SIGNIN_MARKERS) for x in t):
+            say("sign-in screen — typing the demo password")
+            try:
+                drive.sign_in_if_needed()
+            except Exception as e:
+                say("sign-in failed: %s" % e)
+        clear_anr()
+        time.sleep(2.0)
+    return False
+
+
+def tap_once(label, field="any", scroll=False, exact=False):
+    """Find a control once and press it. Returns the point it was pressed at.
+
+    exact=True keeps only the node whose own label IS this label. «جرّب إشعار»
+    also appears inside a hint sentence (««جرّب إشعار» بيطلع إشعار…»), and run
+    52397120315's successor pressed that sentence twelve times: the button never
+    moved and the log said posted=12 with alerts=0.
+    """
+    if scroll:
+        hits, swipes = drive.find_scroll(label, field=field, max_swipes=3)
+        say("find_scroll «%s» swipes=%d hits=%d" % (label, swipes, len(hits)))
+    else:
+        hits = drive.find(drive.ui(), label, field=field)
+    hits = drive.tappable(hits)
+    if exact:
+        want = drive._norm_label(label)
+        same = [h for h in hits if drive._norm_label(h.get("label", "")) == want]
+        say("exact «%s»: %d of %d hits match exactly" % (label, len(same), len(hits)))
+        if same:
+            hits = same
+    if not hits:
+        say("MISS «%s» on screen: %s" % (label, " | ".join(texts())[:300]))
+        return None
+    c = hits[0]["tap"]
+    drive.tap_center(hits[0]["bounds"], label)
+    time.sleep(1.2)
+    return tuple(c)
+
+
+def press_at(pt, times=1, gap=0.45, why=""):
+    for _ in range(times):
+        drive.tap(pt[0], pt[1], why)
+        time.sleep(gap)
+
+
+def button_point(label, min_gap=140, max_swipes=4):
+    """The button's own centre, only once it sits clear of the bottom bar band.
+
+    `center()` in the driver deliberately taps the bar when a node starts inside the
+    bar's band — that is the C17 fix, and it is right for a nav item. This button is
+    not a nav item: on run 52420086546 the status card had scrolled it to y=2034,
+    inside the band 1988..2274, so every press landed on the nav bar instead of the
+    button (posted=2, alerts=1, and the second press left the app). So the card is
+    scrolled until the control is clear of the band, and then the point is pressed
+    directly.
+    """
+    drive.visible_rect()   # fills _VISIBLE with the real window and the bar band
+    bar_top = drive._VISIBLE.get("bar_top")
+    want = drive._norm_label(label)
+    for i in range(max_swipes + 1):
+        nodes, _ = drive.parse(drive.ui())
+        for n in nodes:
+            if drive._norm_label(n["text"] or "") != want:
+                continue
+            nums = re.findall(r"-?\d+", n["bounds"] or "")
+            if len(nums) != 4:
+                continue
+            x1, y1, x2, y2 = (int(v) for v in nums)
+            gx, gy = (x1 + x2) // 2, (y1 + y2) // 2
+            if bar_top is None or gy < bar_top - min_gap:
+                return (gx, gy), n["bounds"], i
+            say("«%s» sits at y=%d inside the bar band (%s..) — scrolling it clear"
+                % (label, gy, bar_top))
+        drive.swipe_up()
+        time.sleep(0.9)
+    return None, None, max_swipes
+
+
+def start_live_service():
+    """Start the live service the way the app would, and see what its line says.
+
+    The demo build never starts it itself: `ClinicLiveService.start()` returns early
+    when `BuildConfig.DEMO_MODE` (ClinicLiveService.kt). The component is therefore
+    started as the app's own uid through `run-as`, which runs the real
+    `onStartCommand` → `build()` → `line(this)` path. Who starts it is the
+    instrument; what the bar says is the app's own reading of the network.
+    """
+    comp = "%s/com.drbadr.myclinic.core.ClinicLiveService" % PKG
+    for verb in ("start-foreground-service", "startservice"):
+        out = drive.dev_sh("run-as %s am %s -n %s" % (PKG, verb, comp)) or ""
+        out = " ".join(out.split())[:180]
+        say("%s -> %s" % (verb, out or "(no output)"))
+        time.sleep(2.5)
+        n = drive.dev_sh("dumpsys notification --noredact | grep -c 'pkg=%s'" % PKG) or "0"
+        if n.strip() not in ("", "0"):
+            say("the app now has %s notification line(s) in dumpsys" % n.strip())
+            return verb
+    return None
+
+
+def shade_line():
+    """What the shade says, read from the accessibility tree (SystemUI is in it)."""
+    drive.sh("cmd", "statusbar", "expand-notifications")
+    time.sleep(2.5)
+    t = texts()
+    say("shade texts: %s" % " | ".join(t)[:400])
+    return t
+
+
+def unread_from_prefs():
+    raw = drive.dev_sh("run-as %s cat shared_prefs/clinic_alerts.xml" % PKG) or ""
+    try:
+        with open(os.path.join(OUT, "clinic_alerts.xml"), "w", encoding="utf-8") as f:
+            f.write(raw)
+    except OSError:
+        pass
+    return len(re.findall(r"&quot;id&quot;", raw)), len(re.findall(r"&quot;read&quot;:false", raw))
+
+
+def digit_nodes():
+    xml = drive.ui()
+    nodes, _ = drive.parse(xml)
+    bell = [n for n in nodes if "الإشعارات" in (n["content-desc"] or "")]
+    bell_bounds = bell[0]["bounds"] if bell else None
+    nums = [{"text": (n["text"] or "").strip(), "bounds": n["bounds"]}
+            for n in nodes if re.fullmatch(r"\d+", (n["text"] or "").strip())]
+    say("bell=%s numbers=%s" % (bell_bounds, json.dumps(nums, ensure_ascii=False)))
+    return bell_bounds, nums
+
+
+def active_network():
+    d = drive.dev_sh(
+        "dumpsys connectivity | grep -E 'Active default network|NetworkAgentInfo' | head -3") or ""
+    say("connectivity: %s" % " / ".join(x.strip() for x in d.splitlines() if x.strip())[:300])
+    return d
+
+
+def banner_present(t=None):
+    t = t if t is not None else texts()
+    return [x for x in t if "مفيش نت" in x]
+
+
+def main():
+    watchdog()
+    FACTS["api"] = drive.dev_sh("getprop ro.build.version.sdk").strip()
+    say("device=%s pkg=%s budget=%ds" % (FACTS["api"], PKG, BUDGET))
+    drive.grant_runtime_permissions()
+    clear_anr()
+    home = open_app("حجوزات النهاردة")
+    FACTS["home"] = home
+    say("home reached=%s after %.0fs" % (home, time.time() - T0))
+    dump("00-home")
+    snap("00-home.png")
+
+    # ---------------------------------------------------------------- A + B
+    say("--- A/B: notifications (t=%.0fs left=%.0fs)" % (time.time() - T0, left()))
+    tap_once("الإشعارات", field="contentDesc")     # the bell in the header
+    time.sleep(1.0)
+    dump("01-notifications-page")
+    snap("01-notifications-page.png")
+
+    # the status card is folded away behind a toggle; «جرّب إشعار» lives inside it
+    for label in ("حالة الإشعارات والإعدادات", "إخفاء حالة الإشعارات"):
+        hits = drive.tappable(drive.find(drive.ui(), label))
+        hits = [h for h in hits if "‹" in h.get("label", "")] or hits
+        if hits:
+            drive.tap_center(hits[0]["bounds"], label)
+            say("opened the status card with «%s»" % label)
+            time.sleep(1.2)
+            break
+    dump("01b-status-card")
+    snap("01b-status-card.png")
+
+    before_total, before_unread = unread_from_prefs()
+    say("before: alerts=%d unread=%d" % (before_total, before_unread))
+    def press_until(target=12, max_presses=40):
+        """Press «جرّب إشعار» until the app's own count passes nine.
+
+        Each press is checked against the count the app itself stored, and the button
+        is located again every time: the first press adds a note line that shifts the
+        row, and the card can scroll the button into the bottom bar band, where a tap
+        lands on the nav bar instead (run 52420086546).
+        """
+        presses = 0
+        misses = 0
+        while presses < max_presses:
+            _, unread0 = unread_from_prefs()
+            if unread0 >= target:
+                return presses, unread0
+            clear_anr()
+            drive.dismiss_permission_card()
+            pt, bounds, swipes = button_point("جرّب إشعار")
+            if not pt:
+                misses += 1
+                say("press %d: «جرّب إشعار» not clear after %d swipes; screen: %s"
+                    % (presses + 1, swipes, " | ".join(texts())[:200]))
+                if misses >= 3:
+                    return presses, unread0
+                drive.sh("input", "keyevent", "KEYCODE_BACK")
+                time.sleep(1.0)
+                continue
+            drive.tap(pt[0], pt[1], "جرّب إشعار")
+            presses += 1
+            moved = False
+            for _ in range(5):
+                time.sleep(0.8)
+                _, unread1 = unread_from_prefs()
+                if unread1 > unread0:
+                    moved = True
+                    break
+            if not moved:
+                say("press %d moved nothing (button at %s, bar_top=%s)"
+                    % (presses, bounds, drive._VISIBLE.get("bar_top")))
+        return presses, unread_from_prefs()[1]
+
+    posted, unread = press_until(12, 40)
+    FACTS["posted"] = posted
+    time.sleep(1.0)
+    total, unread = unread_from_prefs()
+    FACTS.update({"alerts": total, "unread": unread, "posted": posted})
+    say("posted=%d alerts=%d unread=%d" % (posted, total, unread))
+    dump("02-notifications-after-posting")
+    snap("02-notifications-after-posting.png")
+
+    # back to the header, where the bell and its number are
+    # **the shade first, before the restart.** `am force-stop` (inside open_app) cancels
+    # the app's notifications, so a shade taken after the restart is empty — run
+    # 52422273734 proved the badge with twelve alerts and had zero rows in the bar.
+    drive.sh("cmd", "statusbar", "expand-notifications")
+    time.sleep(2.5)
+    appnots = drive.dev_sh(
+        "dumpsys notification --noredact | grep -c 'pkg=com.drbadr.myclinic.demo'") or ""
+    FACTS["app_notifications_in_shade"] = appnots.strip()
+    say("app notifications in the shade=%s" % appnots.strip()[:40])
+    snap("04-shade-large-icon.png")
+    drive.sh("cmd", "statusbar", "collapse")
+    time.sleep(1.0)
+
+    open_app("حجوزات النهاردة")
+    time.sleep(1.5)
+    dump("03-home-with-badge")
+    snap("03-home-with-badge.png")
+    bell_bounds, nums = digit_nodes()
+    FACTS.update({"bell_bounds": bell_bounds, "numbers": nums})
+
+
+    # ---------------------------------------------------------------- F
+    # «متصل» in the interface, with the network on: the live-service line.
+    say("--- F: the live line (t=%.0fs left=%.0fs)" % (time.time() - T0, left()))
+    started = start_live_service()
+    FACTS["live_service_started_via"] = started
+    t_shade = shade_line()
+    FACTS["shade_online"] = [x for x in t_shade if "متصل" in x or "آخر مزامنة" in x]
+    say("live line with the network on: %s" % (FACTS["shade_online"] or "not on screen"))
+    snap("04b-live-line-online.png")
+    drive.sh("cmd", "statusbar", "collapse")
+    time.sleep(1.0)
+
+    # ---------------------------------------------------------------- C
+    # The claim is that the app asks the system instead of asserting it is connected.
+    # The screen that carries that state on this build is the thin banner under the
+    # header, driven by NetWatch through AppState.offline.
+    #
+    # Three frames, and the off one is made deterministic by restarting the app while
+    # the radios are down: the first attempt caught the live listener flipping (run
+    # 52397120311) and the second did not (run 52406908780), which is a race in the
+    # instrument, not in the app. A restart asks the question again from the top.
+    say("--- C: network state (t=%.0fs left=%.0fs)" % (time.time() - T0, left()))
+    snap("05-network-on-before.png")
+    FACTS["banner_on_before"] = banner_present()
+    say("banner with the network on: %s" % (FACTS["banner_on_before"] or "none"))
+
+    drive.dev_sh("svc wifi disable")
+    drive.dev_sh("svc data disable")
+    time.sleep(6)
+    FACTS["connectivity_off"] = active_network()
+    # the live line with the network off, read before the restart that stops the service
+    if FACTS.get("live_service_started_via"):
+        t_shade_off = shade_line()
+        FACTS["shade_offline"] = [x for x in t_shade_off if "مفيش نت" in x or "آخر مزامنة" in x]
+        say("live line with the network off: %s" % (FACTS["shade_offline"] or "not on screen"))
+        snap("06c-live-line-offline.png")
+        drive.sh("cmd", "statusbar", "collapse")
+        time.sleep(1.0)
+
+    open_app("حجوزات النهاردة")
+    t_off = dump("06-network-off")
+    snap("06-network-off.png")
+    FACTS["banner_off"] = banner_present(t_off)
+    say("banner with the network off: %s" % (FACTS["banner_off"] or "none"))
+    if not FACTS["banner_off"]:
+        say("no banner after radios off — trying airplane mode")
+        drive.dev_sh("cmd connectivity airplane-mode enable")
+        time.sleep(6)
+        FACTS["connectivity_off"] = active_network()
+        open_app("حجوزات النهاردة")
+        t_off2 = dump("06b-network-off-airplane")
+        snap("06b-network-off-airplane.png")
+        FACTS["banner_off"] = banner_present(t_off2)
+        say("banner with airplane mode: %s" % (FACTS["banner_off"] or "none"))
+
+    drive.dev_sh("cmd connectivity airplane-mode disable")
+    drive.dev_sh("svc wifi enable")
+    drive.dev_sh("svc data enable")
+    time.sleep(6)
+    FACTS["connectivity_on"] = active_network()
+    back = False
+    for _ in range(10):
+        if not banner_present(texts()):
+            back = True
+            break
+        time.sleep(3)
+    FACTS["banner_gone_live"] = back
+    say("banner gone after the network returned (live, no restart): %s" % back)
+    if not back:
+        # the listener did not reach the screen in time; ask the same question the
+        # restart asks, so the "on" frame is the app's own reading either way
+        open_app("حجوزات النهاردة")
+    dump("07-network-back-on")
+    snap("07-network-back-on.png")
+
+
+    # ---------------------------------------------------------------- D
+    # A cold start of an app that has been used before, with the network ON:
+    # how long until the numbers are actually on screen. Measured per trial.
+    #
+    # What this can and cannot say on this build: the demo variant is not signed
+    # in and its data is DemoRepo's in-memory fixtures (App.kt:1059), so this is
+    # the app's own start-up and draw cost — not the cloud read. The real build
+    # reads FirestoreRepo behind a signed-in session, and that cannot be built in
+    # CI without the Firebase secrets and an account.
+    say("--- D: cold start with the network on (t=%.0fs left=%.0fs)" % (time.time() - T0, left()))
+    out = drive.sh("cmd", "package", "resolve-activity", "--brief", "-a",
+                   "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", PKG)
+    comp = [l.strip() for l in (out or "").splitlines() if "/" in l]
+    comp = comp[-1] if comp else ""
+    FACTS["component"] = comp
+    say("component=%s" % comp)
+
+    # use it once first: open a patient from the list, come back, then kill it.
+    use_once = tap_once("المرضى")
+    if use_once:
+        time.sleep(1.2)
+        tap_once("أحمد محمود")
+        time.sleep(1.2)
+        drive.sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(0.8)
+        drive.sh("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(0.8)
+    dump("08-used-before")
+    snap("08-used-before.png")
+
+    trials = []
+    for i in range(3):
+        drive.sh("logcat", "-c")
+        drive.sh("am", "force-stop", PKG)
+        time.sleep(2.0)
+        t0 = time.time()
+        am = drive.sh("am", "start", "-W", "-n", comp) or ""
+        t_am = (time.time() - t0) * 1000.0
+        total = re.search(r"TotalTime:\s*(\d+)", am)
+        last_without = None
+        first_with = None
+        dumps = 0
+        for _ in range(40):
+            xml = drive._dump_xml()
+            dumps += 1
+            tt = drive.texts(xml)
+            now = (time.time() - t0) * 1000.0
+            has_home = any("حجوزات النهاردة" in x for x in tt)
+            has_money = any("ج.م" in x for x in tt)
+            if has_home and has_money:
+                first_with = now
+                break
+            last_without = now
+        disp = drive.dev_sh("logcat -d -s ActivityTaskManager:I") or ""
+        shown = [l for l in disp.splitlines() if "Displayed" in l]
+        trials.append({
+            "trial": i + 1,
+            "am_total_ms": int(total.group(1)) if total else None,
+            "am_wall_ms": int(t_am),
+            "dumps": dumps,
+            "numbers_seen_ms": int(first_with) if first_with else None,
+            "last_dump_without_ms": int(last_without) if last_without else None,
+            "displayed_log": (shown[-1].split("]", 1)[-1].strip()[:120] if shown else ""),
+        })
+        say("trial %d: am TotalTime=%s ms · numbers seen at %s ms (last dump without: %s ms, %d dumps) · %s"
+            % (i + 1, trials[-1]["am_total_ms"], trials[-1]["numbers_seen_ms"],
+               trials[-1]["last_dump_without_ms"], dumps, trials[-1]["displayed_log"]))
+        snap("09-cold-start-%d.png" % (i + 1))
+        dump("09-cold-start-%d" % (i + 1))
+    FACTS["startup_trials"] = trials
+
+    # ---------------------------------------------------------------- E
+    # What the UI actually says about the connection on this build, with the
+    # network on: the sync pill in Settings, and the header with no banner.
+    say("--- E: the connection words on screen (t=%.0fs left=%.0fs)" % (time.time() - T0, left()))
+    FACTS["banner_with_network_on"] = banner_present()
+    snap("10-network-on-header.png")
+    more = tap_once("المزيد")
+    if more:
+        time.sleep(1.2)
+        if not tap_once("الإعدادات"):
+            drive.find_scroll("الإعدادات", max_swipes=2)
+            tap_once("الإعدادات")
+        time.sleep(1.5)
+    t_set = dump("11-settings")
+    snap("11-settings.png")
+    FACTS["settings_texts"] = [x for x in t_set if any(k in x for k in ("متصل", "متزامن", "محلي", "المزامنة"))]
+
+    write_out(final=True)
+    say("done failed_frames=%s total=%.0fs" % (FAILED or "none", time.time() - T0))
+    return 1 if FAILED else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
