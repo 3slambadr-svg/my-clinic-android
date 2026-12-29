@@ -1,0 +1,45 @@
+CONFLICTCHECK STORE keepFirst before=paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م after=paymentDocs=1 [pay1 200 ج.م كاش] paid=200 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK PASS «احتفظ بالأول» closes the question — conflict.both still up=false
+CONFLICTCHECK PASS «احتفظ بالأول» leaves one payment document — paymentDocs=1 [pay1 200 ج.م كاش] paid=200 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK PASS «احتفظ بالأول» puts the cloud amount back — paymentDocs=1 [pay1 200 ج.م كاش] paid=200 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK PASS the visit total is unchanged by the decision — paymentDocs=1 [pay1 200 ج.م كاش] paid=200 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK SHOT conflict-04-keep-first /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-04-keep-first.png 1080x2340
+CONFLICTCHECK PASS keep first — every check in this test passed
+CONFLICTCHECK STORE keepSecondDemo before=paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م after=paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK FAIL «احتفظ بالتاني» closes the question on the demo build — the dialog is still up after the press — the store under it refused: DemoRepo has no voidPayment (ClinicRepo default returns FAILED, Model.kt:541), so ConflictResolve.keepSecond returns false and the record is kept. store: paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK FAIL «احتفظ بالتاني» voids the first payment on the demo build — paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+CONFLICTCHECK SHOT conflict-05-keep-second-demo-build /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-05-keep-second-demo-build.png 1080x2340
+CONFLICTCHECK PASS another patient's file shows no question — conflict.both present=false | on screen: ‹ رجوع | تعديل البيانات | ملف المريض | منى سعيد | 01000000002 | واتساب | تعديل الفلوس | مسح الملف بالكامل | خدمات الزيارة الحالية | 250 ج.م | 19/12/2026 | متأخر من قبل | مفيش | رصيد له | 300 ج.م | + زيارة / خدمة | + دفعة | + خصم | تعديل الفلوس | + متابعة | + روشتة | 📍 دمنهور | كشف الحساب | له 300 ج.م | التاريخ | البيان | المبلغ | الرصيد بعدها | 19/12/2026 | تنظيف جير | 250 |  ج.م | عليه 250 ج.م |
+CONFLICTCHECK SHOT conflict-02-no-question-on-other-patient-p2 /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-02-no-question-on-other-patient-p2.png 1080x2340
+CONFLICTCHECK PASS no question on another patient — every check in this test passed
+CONFLICTCHECK PASS the assistant is told this is the doctor's permission — on screen: ‹ رجوع | تعديل البيانات | ملف المريض | أحمد محمود | 01000000001 | واتساب | + زيارة / خدمة | + دفعة | + خصم | تعديل الفلوس | + متابعة | + روشتة | 📍 ابودره | الزيارات (—) | المدفوعات (—) | الخصومات (—) | المتابعات (1) | الروشتات (1) | — الزيارات مش متاحة لحسابك — الدكتور بيقدر يفعّلها من الإعدادات ← المستخدمين والصلاحيات | محتاج صلاحية الحسابات | الشاشة دي فيها مبلغين مسجلين على نفس الدفعة. الدكتور يقدر يفعّل الحسابات للمساعد من الإعدادات ← المستخدمين والصلاحيات. | تمام
+CONFLICTCHECK PASS no amount is drawn for the assistant — money-shaped texts on screen: 
+CONFLICTCHECK PASS the amounts of the conflict are not on screen either — the money question itself is drawn for an assistant without «الحسابات»
+CONFLICTCHECK SHOT conflict-08-assistant-without-accounts /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-08-assistant-without-accounts.png 1080x2340
+CONFLICTCHECK PASS assistant guard — every check in this test passed
+CONFLICTCHECK STORE bothAreRight before=paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م after=paymentDocs=2 [pay1 300 ج.م كاش] [pay1-b 300 ج.م كاش] paid=600 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS «الدفعتين صح» closes the question — conflict.both still up=false
+CONFLICTCHECK PASS «الدفعتين صح» leaves two payment documents — paymentDocs=2 [pay1 300 ج.م كاش] [pay1-b 300 ج.م كاش] paid=600 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS «الدفعتين صح» adds up both amounts — paymentDocs=2 [pay1 300 ج.م كاش] [pay1-b 300 ج.م كاش] paid=600 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS the visit total is unchanged by the decision — paymentDocs=2 [pay1 300 ج.م كاش] [pay1-b 300 ج.م كاش] paid=600 ج.م charges=400 ج.م balance=200 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK SHOT conflict-03-both-are-right /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-03-both-are-right.png 1080x2340
+CONFLICTCHECK PASS both are right — every check in this test passed
+CONFLICTCHECK STORE keepSecondVoiding before=paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م after=paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS «احتفظ بالتاني» closes the question — conflict.both still up=false
+CONFLICTCHECK PASS the first payment is still in the record, marked voided — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS the second amount is a payment of its own — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS only the second amount counts — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK PASS the visit total is unchanged by the decision — paymentDocs=2 [pay1 300 ج.م VOIDED(د. محمود) كاش] [pay1-b 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=300 ج.م
+CONFLICTCHECK SHOT conflict-06-keep-second-voiding-store /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-06-keep-second-voiding-store.png 1080x2340
+CONFLICTCHECK PASS keep second (voiding store) — every check in this test passed
+CONFLICTCHECK PASS the question is on the owner's file — tag conflict.both present=true | on screen: ‹ رجوع | تعديل البيانات | ملف المريض | أحمد محمود | 01000000001 | واتساب | تعديل الفلوس | مسح الملف بالكامل | خدمات الزيارة الحالية | 400 ج.م | 26/12/2026 | متأخر من قبل | مفيش | رصيد له | 200 ج.م | + زيارة / خدمة | + دفعة | + خصم | تعديل الفلوس | + متابعة | + روشتة | 📍 ابودره | كشف الحساب | له 200 ج.م | التاريخ | البيان | المبلغ | الرصيد بعدها | 26/12/2026 | حشو | 400 |  ج.م | عليه 400 ج.م | 27/12/2026 | دفعة · كاش | 300 |  ج.م | عليه 100 ج.م | الزيارات (1) | المدفوعات (1) | الخصومات (0) | الم
+CONFLICTCHECK PASS both amounts are readable on the question — texts=400 ج.م | 200 ج.م | له 200 ج.م |  ج.م | عليه 400 ج.م |  ج.م | عليه 100 ج.م | 400 ج.م | 400 ج.م | 200 ج.م | 300 ج.م
+CONFLICTCHECK PASS the three buttons are on screen — both/keepFirst/keepSecond/later = conflict.both=true,conflict.keepFirst=true,conflict.keepSecond=true,conflict.later=true
+CONFLICTCHECK SHOT conflict-01-question-on-owner-p1 /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-01-question-on-owner-p1.png 1080x2340
+CONFLICTCHECK PASS question on the owner — every check in this test passed
+CONFLICTCHECK PASS «بعدين» closes the question — conflict.both still up=false
+CONFLICTCHECK PASS «بعدين» keeps the record — records=1
+CONFLICTCHECK PASS the question does not come back in the same session — after bumpRevision conflict.both up=false
+CONFLICTCHECK SHOT conflict-07-later /data/user/0/com.drbadr.myclinic.demo/files/layout-evidence/layout-shots/conflict-07-later.png 1080x2340
+CONFLICTCHECK NOTE after leaving the file and coming back: question up=true records=1
+CONFLICTCHECK PASS later — every check in this test passed

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.drbadr.myclinic.ConflictScreenDeviceTest" tests="8" failures="1" errors="0" skipped="0" time="35.577" timestamp="2026-12-29T02:06:36" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="keepFirstRestoresTheCloudAmount" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="7.139" />
+  <testcase name="keepSecondOnTheDemoBuild" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="4.42">
+    <failure>java.lang.AssertionError: keep second (demo)
+«احتفظ بالتاني» closes the question on the demo build — the dialog is still up after the press — the store under it refused: DemoRepo has no voidPayment (ClinicRepo default returns FAILED, Model.kt:541), so ConflictResolve.keepSecond returns false and the record is kept. store: paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+«احتفظ بالتاني» voids the first payment on the demo build — paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+at com.drbadr.myclinic.ConflictScreenDeviceTest.closeOut(ConflictScreenDeviceTest.kt:129)
+at com.drbadr.myclinic.ConflictScreenDeviceTest.keepSecondOnTheDemoBuild(ConflictScreenDeviceTest.kt:392)
+</failure>
+  </testcase>
+  <testcase name="theQuestionDoesNotAppearOnAnotherPatient" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="3.338" />
+  <testcase name="assistantWithoutAccountsSeesNoAmount" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="3.591" />
+  <testcase name="bothAreRightKeepsBothPayments" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="3.924" />
+  <testcase name="keepSecondWithAVoidingStore" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="3.293" />
+  <testcase name="theQuestionAppearsOnThePatientWhoOwnsIt" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="4.118" />
+  <testcase name="laterKeepsTheRecordAndStaysQuiet" classname="com.drbadr.myclinic.ConflictScreenDeviceTest" time="4.925" />
+</testsuite>

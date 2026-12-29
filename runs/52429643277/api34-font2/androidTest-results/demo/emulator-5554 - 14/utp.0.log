@@ -1,0 +1,57 @@
+INFO: Constructing runner from config.
+INFO: Configuring Android Instrumentation driver: android_instrumentation_runtime {
+  instrumentation_info {
+    app_package: "com.drbadr.myclinic.demo"
+    test_package: "com.drbadr.myclinic.demo.test"
+    test_runner_class: "androidx.test.runner.AndroidJUnitRunner"
+  }
+  instrumentation_args {
+    args_map {
+      key: "additionalTestOutputDir"
+      value: "/sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output"
+    }
+    args_map {
+      key: "class"
+      value: "com.drbadr.myclinic.ConflictScreenDeviceTest"
+    }
+  }
+}
+am_instrument_timeout: 31536000
+
+INFO: Configuring AndroidTestApkInstallerPlugin: apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk"
+  install_options {
+  }
+}
+apks_to_install {
+  apk_paths: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk"
+  install_options {
+  }
+}
+
+INFO: No installables found in test fixture. Nothing to install.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/demo/app-demo.apk] on device emulator-5554.
+INFO: Installing [/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/apk/androidTest/demo/app-demo-androidTest.apk] on device emulator-5554.
+INFO: Start logcat streaming.
+INFO: Running Android Instrumentation driver.
+INFO: Copying files from device to host: /sdcard/Android/media/com.drbadr.myclinic.demo/additional_test_output to /home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/connected_android_test_additional_output/demoAndroidTest/connected/emulator-5554 - 14
+INFO: Stop logcat streaming.
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.keepFirstRestoresTheCloudAmount: PASSED
+SEVERE: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.keepSecondOnTheDemoBuild: FAILED
+java.lang.AssertionError: java.lang.AssertionError: keep second (demo)
+«احتفظ بالتاني» closes the question on the demo build — the dialog is still up after the press — the store under it refused: DemoRepo has no voidPayment (ClinicRepo default returns FAILED, Model.kt:541), so ConflictResolve.keepSecond returns false and the record is kept. store: paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+«احتفظ بالتاني» voids the first payment on the demo build — paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+at com.drbadr.myclinic.ConflictScreenDeviceTest.closeOut(ConflictScreenDeviceTest.kt:129)
+at com.drbadr.myclinic.ConflictScreenDeviceTest.keepSecondOnTheDemoBuild(ConflictScreenDeviceTest.kt:392)
+
+java.lang.AssertionError: keep second (demo)
+«احتفظ بالتاني» closes the question on the demo build — the dialog is still up after the press — the store under it refused: DemoRepo has no voidPayment (ClinicRepo default returns FAILED, Model.kt:541), so ConflictResolve.keepSecond returns false and the record is kept. store: paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+«احتفظ بالتاني» voids the first payment on the demo build — paymentDocs=1 [pay1 300 ج.م كاش] paid=300 ج.م charges=400 ج.م balance=100 ج.م visit[v1] total=400 ج.م visitPaid=0 ج.م
+at com.drbadr.myclinic.ConflictScreenDeviceTest.closeOut(ConflictScreenDeviceTest.kt:129)
+at com.drbadr.myclinic.ConflictScreenDeviceTest.keepSecondOnTheDemoBuild(ConflictScreenDeviceTest.kt:392)
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.theQuestionDoesNotAppearOnAnotherPatient: PASSED
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.assistantWithoutAccountsSeesNoAmount: PASSED
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.bothAreRightKeepsBothPayments: PASSED
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.keepSecondWithAVoidingStore: PASSED
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.theQuestionAppearsOnThePatientWhoOwnsIt: PASSED
+INFO: Execute com.drbadr.myclinic.ConflictScreenDeviceTest.laterKeepsTheRecordAndStaysQuiet: PASSED

@@ -1,0 +1,437 @@
+# 2026-12-29T02:08:05.157390843Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 8
+}
+test_status: FAILED
+test_result {
+  test_case {
+    test_class: "ConflictScreenDeviceTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "keepFirstRestoresTheCloudAmount"
+    start_time {
+      seconds: 1798510029
+      nanos: 121000000
+    }
+    end_time {
+      seconds: 1798510038
+      nanos: 521000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.ConflictScreenDeviceTest-keepFirstRestoresTheCloudAmount.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "ConflictScreenDeviceTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "keepSecondOnTheDemoBuild"
+    start_time {
+      seconds: 1798510038
+      nanos: 570000000
+    }
+    end_time {
+      seconds: 1798510046
+      nanos: 606000000
+    }
+  }
+  test_status: FAILED
+  error {
+    error_message: "java.lang.AssertionError: keep second (demo)\n\302\253\330\247\330\255\330\252\331\201\330\270 \330\250\330\247\331\204\330\252\330\247\331\206\331\212\302\273 closes the question on the demo build \342\200\224 the dialog is still up after the press \342\200\224 the store under it refused: DemoRepo has no voidPayment (ClinicRepo default returns FAILED, Model.kt:541), so ConflictResolve.keepSecond returns false and the record is kept. store: paymentDocs=1 [pay1 300 \330\254.\331\205 \331\203\330\247\330\264] paid=300 \330\254.\331\205 charges=400 \330\254.\331\205 balance=100 \330\254.\331\205 visit[v1] total=400 \330\254.\331\205 visitPaid=0 \330\254.\331\205\n\302\253\330\247\330\255\330\252\331\201\330\270 \330\250\330\247\331\204\330\252\330\247\331\206\331\212\302\273 voids the first payment on the demo build \342\200\224 paymentDocs=1 [pay1 300 \330\254.\331\205 \331\203\330\247\330\264] paid=300 \330\254.\331\205 charges=400 \330\254.\331\205 balance=100 \330\254.\331\205 visit[v1] total=400 \330\254.\331\205 visitPaid=0 \330\254.\331\205\nat com.drbadr.myclinic.ConflictScreenDeviceTest.closeOut(ConflictScreenDeviceTest.kt:129)\nat com.drbadr.myclinic.ConflictScreenDeviceTest.keepSecondOnTheDemoBuild(ConflictScreenDeviceTest.kt:392)\n"
+    error_type: "java.lang.AssertionError"
+    stack_trace: "java.lang.AssertionError: keep second (demo)\n\302\253\330\247\330\255\330\252\331\201\330\270 \330\250\330\247\331\204\330\252\330\247\331\206\331\212\302\273 closes the question on the demo build \342\200\224 the dialog is still up after the press \342\200\224 the store under it refused: DemoRepo has no voidPayment (ClinicRepo default returns FAILED, Model.kt:541), so ConflictResolve.keepSecond returns false and the record is kept. store: paymentDocs=1 [pay1 300 \330\254.\331\205 \331\203\330\247\330\264] paid=300 \330\254.\331\205 charges=400 \330\254.\331\205 balance=100 \330\254.\331\205 visit[v1] total=400 \330\254.\331\205 visitPaid=0 \330\254.\331\205\n\302\253\330\247\330\255\330\252\331\201\330\270 \330\250\330\247\331\204\330\252\330\247\331\206\331\212\302\273 voids the first payment on the demo build \342\200\224 paymentDocs=1 [pay1 300 \330\254.\331\205 \331\203\330\247\330\264] paid=300 \330\254.\331\205 charges=400 \330\254.\331\205 balance=100 \330\254.\331\205 visit[v1] total=400 \330\254.\331\205 visitPaid=0 \330\254.\331\205\nat com.drbadr.myclinic.ConflictScreenDeviceTest.closeOut(ConflictScreenDeviceTest.kt:129)\nat com.drbadr.myclinic.ConflictScreenDeviceTest.keepSecondOnTheDemoBuild(ConflictScreenDeviceTest.kt:392)\n"
+  }
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.ConflictScreenDeviceTest-keepSecondOnTheDemoBuild.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "ConflictScreenDeviceTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "theQuestionDoesNotAppearOnAnotherPatient"
+    start_time {
+      seconds: 1798510046
+      nanos: 727000000
+    }
+    end_time {
+      seconds: 1798510052
+      nanos: 345000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.ConflictScreenDeviceTest-theQuestionDoesNotAppearOnAnotherPatient.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "ConflictScreenDeviceTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "assistantWithoutAccountsSeesNoAmount"
+    start_time {
+      seconds: 1798510052
+      nanos: 576000000
+    }
+    end_time {
+      seconds: 1798510059
+      nanos: 344000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.ConflictScreenDeviceTest-assistantWithoutAccountsSeesNoAmount.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "ConflictScreenDeviceTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "bothAreRightKeepsBothPayments"
+    start_time {
+      seconds: 1798510059
+      nanos: 400000000
+    }
+    end_time {
+      seconds: 1798510065
+      nanos: 343000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.ConflictScreenDeviceTest-bothAreRightKeepsBothPayments.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "ConflictScreenDeviceTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "keepSecondWithAVoidingStore"
+    start_time {
+      seconds: 1798510065
+      nanos: 345000000
+    }
+    end_time {
+      seconds: 1798510071
+      nanos: 232000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.ConflictScreenDeviceTest-keepSecondWithAVoidingStore.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "ConflictScreenDeviceTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "theQuestionAppearsOnThePatientWhoOwnsIt"
+    start_time {
+      seconds: 1798510071
+      nanos: 236000000
+    }
+    end_time {
+      seconds: 1798510076
+      nanos: 937000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.ConflictScreenDeviceTest-theQuestionAppearsOnThePatientWhoOwnsIt.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "ConflictScreenDeviceTest"
+    test_package: "com.drbadr.myclinic"
+    test_method: "laterKeepsTheRecordAndStaysQuiet"
+    start_time {
+      seconds: 1798510076
+      nanos: 945000000
+    }
+    end_time {
+      seconds: 1798510083
+      nanos: 167000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/logcat-com.drbadr.myclinic.ConflictScreenDeviceTest-laterKeepsTheRecordAndStaysQuiet.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/my-clinic-android/my-clinic-android/app/build/outputs/androidTest-results/connected/demo/emulator-5554 - 14/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}
