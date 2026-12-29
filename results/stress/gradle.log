@@ -83,31 +83,46 @@ Starting 15 tests on emulator-5554 - 14
 
 emulator-5554 - 14 Tests 0/15 completed. (0 skipped) (0 failed)
 emulator-5554 - 14 Tests 1/15 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 2/15 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 3/15 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 4/15 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 6/15 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 7/15 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 8/15 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 9/15 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 10/15 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 11/15 completed. (0 skipped) (0 failed)
-emulator-5554 - 14 Tests 12/15 completed. (0 skipped) (0 failed)
 
 > Task :app:connectedDemoAndroidTest
 
-com.drbadr.myclinic.states.RotationInDialogsTest > rotationKeepsTheExpenseDialogAndItsAmount[emulator-5554 - 14] [31mFAILED [0m
-	java.lang.AssertionError: المبلغ اللي اتكتب في المصروف ضاع مع الدوران: في الأفقي=false، وبعد الرجوع=false. اللي على الشاشة: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + مصروف جديد, الشهر, إجمالي الشهر, 950 ج.م, أنواع المصروفات, + نوع, خامات ومستلزمات, رواتب, إيجار, كهربا ومياه, صيانة أجهزة, إنترنت وتليفون, مواصلات, أخرى, أدوات تعقيم, ×, حسب النوع, كهربا]
-	at org.junit.Assert.fail(Assert.java:89)
+com.drbadr.myclinic.states.AnimationsOffTest > everyScreenStillOpensWithAnimatorsDisabled[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: الرجوع من ««المدفوعات» والحركة مقفولة» ماوصلش للرئيسية بعد 3 دوسات. التركيز: قبل: mInputShown=false · mCurrentFocus=null · بعد #1: mInputShown=false · mCurrentFocus=null · بعد #2: mInputShown=false · mCurrentFocus=null · بعد #3: mInputShown=false · mCurrentFocus=null. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 4:23 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 4:23 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+	at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:103)
 
-emulator-5554 - 14 Tests 15/15 completed. (0 skipped) (1 failed)
+emulator-5554 - 14 Tests 2/15 completed. (0 skipped) (1 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.states.BackFromEveryScreenTest > backFromEveryTabReturnsHome[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: الرجوع من «تاب «الحجوزات»» ماوصلش للرئيسية بعد 3 دوسات. التركيز: قبل: mInputShown=false · mCurrentFocus=null · بعد #1: mInputShown=false · mCurrentFocus=null · بعد #2: mInputShown=false · mCurrentFocus=null · بعد #3: mInputShown=false · mCurrentFocus=null. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, الحجوزات, + حجز جديد, ‹ اليوم السابق, 29/12/2026, اليوم التالي ›, النهاردة, النهاردة · 29/12/2026, بحث بالاسم أو رقم الموبايل, 2 محجوز, 0 في الانتظار, 0 خلص, 4:24 ص, محجوز, كريم عبد الله, 0 ج.م, واتساب, 4:24 ص, محجوز, هدى فتحي, حساسية, 0 ج.م, واتساب, الرئيسية]
+	at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:103)
+
+emulator-5554 - 14 Tests 3/15 completed. (0 skipped) (2 failed)
+
+> Task :app:connectedDemoAndroidTest
+
+com.drbadr.myclinic.states.BackFromEveryScreenTest > backFromEveryDrawerScreenReturnsHome[emulator-5554 - 14] [31mFAILED [0m
+	java.lang.AssertionError: الرجوع من ««المدفوعات»» ماوصلش للرئيسية بعد 3 دوسات. التركيز: قبل: mInputShown=false · mCurrentFocus=null · بعد #1: mInputShown=false · mCurrentFocus=null · بعد #2: mInputShown=false · mCurrentFocus=null · بعد #3: mInputShown=false · mCurrentFocus=null. اللي على الشاشة دلوقتي: [القائمة, د. محمود, مدير, بحث, الوضع الليلي, الإشعارات, الحسابات, + دفعة, التقرير, تحديث, تحصيل النهاردة, 0 ج.م, مفيش دفعات, تحصيل الشهر, 450 ج.م, دفعتين, دفعتين مسجلتين, 27/12/2026, أحمد محمود, 200,  ج.م, 27/12/2026 4:24 ص · كاش · سجّلها: د. محمود, اتحفظ, مسح, 20/12/2026, منى سعيد, 250,  ج.م, 20/12/2026 4:24 ص · إنستاباي · سجّلها: منى (مساعد), اتحفظ]
+	at com.drbadr.myclinic.states.StatesBase.backToHome(StatesBase.kt:103)
+
+emulator-5554 - 14 Tests 4/15 completed. (0 skipped) (3 failed)
+emulator-5554 - 14 Tests 5/15 completed. (0 skipped) (3 failed)
+emulator-5554 - 14 Tests 6/15 completed. (0 skipped) (3 failed)
+emulator-5554 - 14 Tests 7/15 completed. (0 skipped) (3 failed)
+emulator-5554 - 14 Tests 8/15 completed. (0 skipped) (3 failed)
+emulator-5554 - 14 Tests 9/15 completed. (0 skipped) (3 failed)
+emulator-5554 - 14 Tests 11/15 completed. (0 skipped) (3 failed)
+emulator-5554 - 14 Tests 12/15 completed. (0 skipped) (3 failed)
+emulator-5554 - 14 Tests 15/15 completed. (0 skipped) (3 failed)
+
+> Task :app:connectedDemoAndroidTest
+Tests on emulator-5554 - 14 failed: There was 3 failure(s).
+
 Finished 15 tests on emulator-5554 - 14
 
-> Task :app:connectedDemoAndroidTest
-Tests on emulator-5554 - 14 failed: There was 1 failure(s).
-
 > Task :app:connectedDemoAndroidTest FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798516364864.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1798518163680.json
 
 FAILURE: Build failed with an exception.
 
@@ -121,5 +136,5 @@ Execution failed for task ':app:connectedDemoAndroidTest'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 3m 15s
+BUILD FAILED in 4m 12s
 67 actionable tasks: 1 executed, 66 up-to-date
