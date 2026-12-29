@@ -139,9 +139,14 @@ class TwoDevicesTest {
             )
         }
         val repo = FirestoreRepo(UID, readOnly = false)
+        // **المستمع بيتفتح لما `onLiveChange` يبقى مش null** (`attachLive` بترجع فورًا
+        // لو null). المستودع العريان ده كان بيقيس من غير ولا مستمع، فالرقم كان `-1`
+        // بحكم الهارنس مش بحكم التطبيق (٢٩/١٢، مرتين).
+        repo.onLiveChange = {}
         val latch = CountDownLatch(1)
         repo.loadAll { _, _ -> latch.countDown() }
         latch.await(45, TimeUnit.SECONDS)
+        check(repo.liveAttached()) { "المستمعين مافتحوش — الرقم مالوش معنى" }
         val started = System.currentTimeMillis()
         runCatching {
             Tasks.await(
