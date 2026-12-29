@@ -8,8 +8,11 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.core.FirestoreRepo
 import com.drbadr.myclinic.core.IdentityState
 import com.drbadr.myclinic.core.Outbox
+import com.drbadr.myclinic.core.Patient
 import com.drbadr.myclinic.core.PayMethod
 import com.drbadr.myclinic.core.Role
+import com.drbadr.myclinic.core.Visit
+import com.drbadr.myclinic.core.VisitLine
 import com.drbadr.myclinic.core.WriteState
 import com.drbadr.myclinic.ui.AppState
 import com.drbadr.myclinic.ui.MyClinicTheme
