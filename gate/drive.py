@@ -3497,12 +3497,17 @@ def run_money():
     # old `before - mid` expected the opposite sign and called a correct 200 -> 150 a red on all
     # nine lanes (51972735253): frames show «المتبقي عليه 200» before and «150» after.
     moved = None if mid is None else round(mid - before, 2)
+    # patient_balance بيرجّع الرقم اللي على المريض موجبًا («إجمالي المبلغ على المريض: 200»
+    # و«عليه 200» الاتنين +200). الدفعة بتخفّضه، فالحركة المتوقّعة -amount. الإشارة مكتوبة
+    # صريحة عشان دفعة حرّكت الرصيد في الاتجاه الغلط (فوق، أو مامشيتش) تفضل حمرا.
+    expected = -amount
     if mid is None:
         check(ids["d"], names["d"], "FAIL", "the balance could not be read after the save", d)
     else:
         check(ids["d"], names["d"],
-              "PASS" if abs(moved - amount) < 0.01 else "FAIL",
-              "balance %s -> %s, moved %s, recorded %s" % (before, mid, moved, amount), d)
+              "PASS" if abs(moved - expected) < 0.01 else "FAIL",
+              "balance %s -> %s, moved %s, expected %s (a payment against a debt lowers it), "
+              "recorded %s" % (before, mid, moved, expected, amount), d)
 
     # The snackbar is transient: it was on screen at the save (shot_after.png on
     # api34-small-bigfont reads «اتحفظ على الجهاز — مستني يتبعت للسحابة») and gone by the time the
@@ -3529,11 +3534,24 @@ def run_money():
     # الفحص بيدوّر على سطر واحد فيه الاسم والطريقة والمبلغ، مش على المبلغ في أي مكان في
     # الشاشة: «50» موجودة جوّه «500» في إجمالي الشهر، والمطابقة الجزئية كانت هتنجح غلط.
     def payment_row(t):
+        """الصف بيتقرا من عقده كلها حوالين الاسم، مش بعقدة واحدة فيها التلاتة.
+
+        الصف في التطبيق: الاسم على اليمين، المبلغ على الشمال كعقدتين («50» و«ج.م»)،
+        والوسيلة في سطر نص طويل — وترتيبهم في الشجرة مش ترتيب القراءة. النافذة ست عقد
+        بترتيب الشجرة كانت بتفوّت المبلغ، فـC20f قال «مفيش صف» والصف مرسوم (الصورة).
+        الرقم بيتطابق بحدود رقمية: «50» مش جوّه «500» في إجمالي الشهر.
+        """
+        amt = str(cfg["amount"]).strip()
+        if amt.endswith(".0"):
+            amt = amt[:-2]
+        amount_re = re.compile(r"(?<![\d.,])" + re.escape(amt) + r"(?![\d.,])")
         for i, x in enumerate(t):
-            if name in x:
-                window = t[i:i + 6]
-                if any(cfg["method"] in y for y in window) and any(y.strip() == cfg["amount"] for y in window):
-                    return True, window
+            if name not in x:
+                continue
+            window = t[max(0, i - 8):i + 9]
+            joined = " | ".join(window)
+            if cfg["method"] in joined and amount_re.search(joined):
+                return True, window
         return False, []
 
     ensure_home()
@@ -3987,6 +4005,26 @@ def run_visit_items():
          "selected_labels": selected_labels(),
          "visit_lines_absent_after_walk": bool(missing),
          "visit_lines_seen": lines[:24]})
+    # الخصم مالوش سطر في تاب الزيارات: التطبيق بيدّيه تابّه «الخصومات (1)» — ده طلب إسلام
+    # نفسه، والملخص بيقوله `الزيارات (2) · المدفوعات (1) · الخصومات (1)`. الفحص كان بيدوّر
+    # على «خصم − 50» في الزيارات، فبيقول ناقص والخصم مرسوم في تابّه. بنفتح تاب الخصومات
+    # وندوّر هناك: الشرط زي ما هو (السطر لازم يبان)، والمكان بقى المكان اللي التطبيق بيحطه فيه.
+    if missing and all(("خصم" in m) for m in missing):
+        hits, _ = find_scroll("الخصومات")
+        if hits:
+            tap(*hits[0]["tap"])
+            time.sleep(1.5)
+            t0 = time.time()
+            while True:
+                lines2, missing2 = _visits_missing()
+                if not missing2 or time.time() - t0 > 8.0:
+                    break
+                time.sleep(0.6)
+            if not missing2:
+                print("C21e found the discount on the «الخصومات» tab: %s"
+                      % " | ".join(lines2[:6]), flush=True)
+                rec({"stage": "discounts_tab", "discount_lines": lines2[:24]})
+                missing, lines = missing2, lines2
     if missing:
         stop_at("e", "the الزيارات tab is missing %s after %d swipe(s) of the file, so they are not "
                  "on the page and not merely below the first screen (the screen says the "
