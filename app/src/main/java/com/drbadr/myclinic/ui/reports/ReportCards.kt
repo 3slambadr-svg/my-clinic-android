@@ -427,10 +427,6 @@ fun PaymentsTable(rows: List<Payment>, patientName: (String) -> String, expanded
         return
     }
     val sorted = rows.sortedByDescending { it.at }
-    // **الملغاة سطر ظاهر ومعلّم، ومش في العدّاد** (طلب ٢٩/١٢): الهيدر فوق الجدول
-    // بيجمع من `periodTotals` (اللي مابيعدّش الملغاة)، فالعدّاد هنا لازم يقول نفس الرقم
-    // — وإلا الدكتور يشوف «٩ دفعات» والجدول فيه ١٠ سطور.
-    val live = sorted.count { !it.isVoided }
     val shown = if (expanded) sorted else sorted.take(PAYMENTS_PREVIEW)
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         HeadCell("المريض", 1.6f)
@@ -455,19 +451,16 @@ fun PaymentsTable(rows: List<Payment>, patientName: (String) -> String, expanded
             NumCell(
                 if (amount < 0L) "مردود " + Money.textOf(-amount) else Money.textOf(amount),
                 1f,
-                color = if (pay.isVoided) p.muted else null,
                 ltr = amount >= 0L
             )
-            // «ملغاة» جنب التاريخ: الدفعة اتسجلت فعلًا (فالسطر بيفضل) ومش داخلة في
-            // المجموع اللي فوق. الخانة عربية هنا، فممنوع تتفرض LTR.
-            NumCell(Fmt.date(pay.at) + if (pay.isVoided) " · ملغاة" else "", 1f, p.muted, ltr = !pay.isVoided)
+            NumCell(Fmt.date(pay.at), 1f, p.muted)
         }
     }
     if (sorted.size > PAYMENTS_PREVIEW) {
         Spacer(Modifier.height(6.dp))
         OutlinedButton(onClick = onExpand, modifier = Modifier.fillMaxWidth()) {
             Text(
-                if (expanded) "اعرض أقل" else "شوف كل $live دفعة",
+                if (expanded) "اعرض أقل" else "شوف كل ${sorted.size} دفعة",
                 style = TextStyle(fontSize = TS.secondary)
             )
         }
