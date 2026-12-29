@@ -147,6 +147,25 @@ class TwoDevicesTest {
         repo.loadAll { _, _ -> latch.countDown() }
         latch.await(45, TimeUnit.SECONDS)
         check(repo.liveAttached()) { "المستمعين مافتحوش — الرقم مالوش معنى" }
+        // ---- تشخيص ٢٩/١٢: إيه اللي المستمع متسجل عليه، وهل بيرد أصلًا ----
+        // السؤال اللي الرقم `-1` مابيردش عليه: المستمع فتح (الفحص فوق عدّى) والنافذة
+        // لسه -1. فبنسجل تلات حاجات: الاستعلام اللي التطبيق بناه (الحقل والحد واليوم)،
+        // وكل لقطة بتوصل لمستمع تحكّم على نفس الاستعلام وبنفس نسخة فايرستور، وهل
+        // الدفعة وصلت السيرفر أصلًا.
+        val day = LocalDate.now()
+        val bound = day.minusDays(7).toString()
+        val control = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val controlReg = FirebaseFirestore.getInstance()
+            .collection("clinics").document("main2").collection("payments")
+            .whereGreaterThanOrEqualTo("date", bound)
+            .addSnapshotListener { snap, err ->
+                if (err != null) {
+                    control.add("ERR:" + (err.message ?: ""))
+                } else {
+                    control.add("snap:" + (snap?.documents?.size ?: -1) +
+                        (snap?.documents?.joinToString(",") { it.id + "@" + (it.get("date") ?: "?") }?.let { "[" + it + "]" } ?: ""))
+                }
+            }
         val started = System.currentTimeMillis()
         runCatching {
             Tasks.await(
@@ -173,9 +192,25 @@ class TwoDevicesTest {
             }
             Thread.sleep(20)
         }
+        val serverHas = runCatching {
+            Tasks.await(clinic.collection("payments").document("pay-window").get(), 10, TimeUnit.SECONDS).exists()
+        }.getOrDefault(false)
+        runCatching { controlReg.remove() }
         runCatching {
             val dir = File(ctx.filesDir, "stress").apply { mkdirs() }
             File(dir, "two-devices-window.txt").writeText("live_refresh_window_ms=" + window + "\n")
+            File(dir, "two-devices-diag.txt").writeText(
+                buildString {
+                    appendLine("day=" + day + " bound=" + bound + " field=date limit=2000")
+                    appendLine("listener_attached=" + repo.liveAttached())
+                    appendLine("server_has_payment=" + serverHas)
+                    appendLine("control_events=" + control.joinToString(" | "))
+                    appendLine("mirror_payments=" + runCatching {
+                        repo.paymentsOf(patient).joinToString(",") { it.id + ":" + it.amount }
+                    }.getOrDefault("ERR"))
+                    appendLine("balance=" + runCatching { repo.balance(patient) }.getOrDefault(-1.0))
+                }
+            )
         }
         return window
     }
