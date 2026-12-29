@@ -56,7 +56,12 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
             if (t.isNotEmpty() && r != null && r.width > 1f && r.height > 1f) out.add(Txt(t, r))
             n.children.forEach { walk(it) }
         }
-        walk(anchor.root)
+        // **لأعلى الأب، مش `anchor.root`.** `root` بترجع `RootForTest` (مش عقدة)،
+        // وكومبايل الرن ٥٢٤٤١٨٣٤٦٧٦ وقع عليها بالنص:
+        // `Argument type mismatch: actual type is 'RootForTest?', but 'SemanticsNode' was expected`.
+        var top = anchor
+        while (top.parent != null) top = top.parent!!
+        walk(top)
         return out
     }
 

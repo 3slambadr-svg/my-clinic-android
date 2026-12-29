@@ -4,6 +4,12 @@
 # وده اللي خلّى لانة كاملة تطلع بدون ولا اختبار (device-tests#254).
 set +e
 mkdir -p results/stress
+# **تفريغ قبل الشوط.** خطوة «Keep the evidence» بتاخد كل حاجة في `results/stress` ما عدا
+# `run-*`، فأي ملف الرن ده مابيكتبهوش بيتنقل من الرن اللي قبله باسم جديد: ملف نافذة
+# `-1` في «كل رن»، و`gradle.log` بيقول ١٥ تست في رن فيه ٨، وXML بتاع ٠٣:٢٧ تحت رن
+# ٠٣:٤٠. التفريغ هنا بيضمن إن اللي بيتنقل هو اللي الرن ده كتبه بس.
+rm -rf results/stress/xml results/stress/xml-control results/stress/shots
+rm -f results/stress/*.txt results/stress/*.log
 
 # ٠) التنصيب قبل أي حاجة: الفتحة الباردة في الخطوة اللي بعدها محتاجة التطبيق على الجهاز.
 apk=$(ls app/build/outputs/apk/demo/*.apk 2>/dev/null | head -n 1)

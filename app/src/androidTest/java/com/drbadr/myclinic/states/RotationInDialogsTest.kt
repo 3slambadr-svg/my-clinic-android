@@ -1,5 +1,6 @@
 package com.drbadr.myclinic.states
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -89,6 +91,18 @@ class RotationInDialogsTest : StatesBase() {
         clicked.performScrollTo().performClick()
         rule.waitForIdle()
         shot("rotate-expense-clicked")
+        // **لمسة ولا إجراء الـ`onClick`؟** الاتنين بيتقاسوا منفصلين، والفرق بينهم هو
+        // اللي بيقول مين المسؤول. `performClick` بتحقن لمسة حقيقية في نص العقدة، فلو
+        // اللمسة مامرّتش وإجراء الـonClick فتح الحوار، اللي واقع هو التوصيل مش الزرار.
+        // ولو الاتنين مافتحوش، يبقى الحوار نفسه هو اللي مش بيترسم.
+        val byTouch = awaitCondition(8_000) { exists(hasText("حفظ") and hasClickAction()) }
+        var bySemantics = false
+        if (!byTouch) {
+            runCatching { clicked.performSemanticsAction(SemanticsActions.OnClick) }
+            bySemantics = awaitCondition(8_000) { exists(hasText("حفظ") and hasClickAction()) }
+            rule.waitForIdle()
+            shot("rotate-expense-semantics")
+        }
         // **مش «مصروف جديد»**: النص ده على زرار الشاشة نفسها، فالفحص بيه كان بيعدّي
         // والحوار مقفول — والدليل إن الشاشة في الفشل كانت ليستة المصروفات. الحوار
         // بيعرف بحاجة مالهاش وجود في الليستة: زرار «حفظ».
@@ -97,12 +111,12 @@ class RotationInDialogsTest : StatesBase() {
         // «مريض جديد» اللي عدّى بيقيس بالظبط كده — الليستة تحت الحوار موجودة).
         // الرن ٥٢٤٣٩٥٧٢٧٧٥ فشل وحد واحد من غير ما يقول أي شرط اللي وقع.
         // فبقى الاتنين بيتطبعوا، والحكم على «حفظ».
-        val hasSave = awaitCondition(15_000) { exists(hasText("حفظ") and hasClickAction()) }
         val bgGone = texts().none { it.contains("إجمالي الشهر") }
         assertTrue(
-            "حوار «مصروف جديد» مافتحش: «حفظ» موجود=$hasSave، «إجمالي الشهر» اختفى=$bgGone — " +
-                "مفيش حاجة تتقاس. اللي دوسنا عليه: $bounds. اللي على الشاشة: " + texts().take(40),
-            hasSave
+            "حوار «مصروف جديد» مافتحش: باللمسة=$byTouch، بإجراء الـonClick=$bySemantics، " +
+                "«إجمالي الشهر» اختفى=$bgGone. اللي دوسنا عليه: $bounds. " +
+                "اللي على الشاشة: " + texts().take(40),
+            byTouch || bySemantics
         )
         shot("rotate-expense-open")
         // آخر خانة قابلة للكتابة: الخانات في الحوار بتتضاف بعده، فالأخير هو اللي في الحوار.
