@@ -207,7 +207,10 @@ class TwoDevicesTest {
                     " mirror=" + runCatching {
                         repo.paymentsOf(patient).joinToString(",") { it.id + ":" + it.amount }
                     }.getOrDefault("ERR") +
-                    " balance=" + runCatching { repo.balance(patient) }.getOrDefault(-1.0)
+                    " balance=" + runCatching { repo.balance(patient) }.getOrDefault(-1.0) +
+                    // **الرقم في السطر نفسه.** الملف اللي السكربت بيسحبه وصل ناقص في
+                    // رنّين، واللوجات بتتسحب ومابتمسحش — فالرقم لازم يبقى هنا كمان.
+                    " window_ms=" + window
             )
         }
         runCatching {

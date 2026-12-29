@@ -1,6 +1,7 @@
 package com.drbadr.myclinic.layout
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.drbadr.myclinic.core.PaymentConflict
@@ -83,6 +84,74 @@ class GlassDialogsAtFont2Test : LayoutTestBase() {
             log("$what: «$label» جوه الشاشة — (${r.left.toInt()},${r.top.toInt()} → ${r.right.toInt()},${r.bottom.toInt()})")
         }
     }
+
+    /**
+     * مستطيل الزر مش صفر.
+     *
+     * الرن `52434867170` طبع «حفظ» جوه حوار تعديل الفلوس بـ`Rect.fromLTRB(0,0,0,0)`:
+     * الحوار مفتوح ومحتواه مش متعمله layout، فالدوسة مابتوصلش والحفظ بيضيع. المستطيل
+     * الصفري هو الفحص اللي بيمسك ده — «النص موجود» مش كفاية.
+     */
+    private fun checkLaidOut(what: String, label: String) {
+        val nodes = rule.onAllNodesWithText(label).fetchSemanticsNodes()
+        if (nodes.isEmpty()) {
+            problem("$what: «$label» مش موجود — الحوار مافتحش، فمفيش حاجة تتقاس")
+            return
+        }
+        val r = nodes.first().boundsInRoot
+        log("$what: «$label» rect=(${r.left.toInt()},${r.top.toInt()} → ${r.right.toInt()},${r.bottom.toInt()})")
+        if (r.width <= 1f || r.height <= 1f) {
+            problem(
+                "$what: «$label» مستطيله ${r.width.toInt()}x${r.height.toInt()} — " +
+                    "الحوار مفتوح ومحتواه مش متعمله layout، فالدوسة مابتوصلش"
+            )
+        }
+    }
+
+    private fun moneyDialog(scale: Float) {
+        val what = "حوار تعديل الفلوس على خط $scale"
+        if (!setFontScale(scale)) {
+            finish("$what (اتخطى: مقاس الخط ماتغيرش)")
+            return
+        }
+        waitForHome()
+        if (!tapTab("المرضى")) {
+            problem("$what: تاب «المرضى» ماتداسش")
+            finish(what)
+            return
+        }
+        if (!clickText("أحمد محمود")) {
+            problem("$what: «أحمد محمود» مش في ليستة المرضى")
+            restoreDevice()
+            finish(what)
+            return
+        }
+        if (!waitForText("تعديل الفلوس")) {
+            problem("$what: ملف المريض مافتحش (مفيش «تعديل الفلوس»)")
+            restoreDevice()
+            finish(what)
+            return
+        }
+        if (clickText("تعديل الفلوس")) {
+            if (waitForText("حفظ")) {
+                shot("money-dialog-font$scale")
+                checkLaidOut(what, "حفظ")
+                checkNoOverlap(what)
+            } else {
+                problem("$what: «حفظ» مظهرش — حوار تعديل الفلوس مافتحش")
+            }
+        } else {
+            problem("$what: «تعديل الفلوس» ماتداسش")
+        }
+        restoreDevice()
+        finish(what)
+    }
+
+    @Test
+    fun theMoneyDialogAtFont1() = moneyDialog(1.0f)
+
+    @Test
+    fun theMoneyDialogAtFont2() = moneyDialog(2.0f)
 
     private fun openExpenses(what: String): Boolean {
         waitForHome()
